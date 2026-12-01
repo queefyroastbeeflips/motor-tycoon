@@ -2,7 +2,9 @@
 -- Wreck mutations: a salvage object rolls one visible variant when it spawns (and again each respawn).
 -- The variant scales that object's normal loot quantities (never rare drops, never contracts) and gets
 -- its own Codex entry (id = "mut_<name>"). Server-rolled. Odds and multipliers are test values.
--- Weather-only variants (Flood-Soaked, Frosted) and Barn-Fresh (barn zone only) are not added yet.
+-- Weather variants (planner M2) only roll while their weather is active; a rolled one stays on the object
+-- after the weather ends. Expected loot lift: clear 10.5 percent, rain 14.5, storm 16.5 (cap 20).
+-- Barn-Fresh (barn zone only) is not added yet.
 
 local Mutations = {}
 
@@ -14,6 +16,9 @@ export type Mutation = {
 	color: Color3,
 	material: Enum.Material,
 	neon: boolean, -- add a bright trim strip so it reads at 100 studs
+	trimColor: Color3?, -- neon trim colour (default warm yellow)
+	drip: boolean?, -- water drip particles
+	weather: { [string]: boolean }?, -- nil = any weather; otherwise only these Weather ids
 }
 
 Mutations.MAX_MULTIPLIER = 5
@@ -37,6 +42,28 @@ Mutations.LIST = {
 		material = Enum.Material.Metal,
 		neon = true,
 	},
+	{
+		id = "mut_FloodSoaked",
+		displayName = "Flood-Soaked",
+		multiplier = 2,
+		chance = 0.04,
+		color = Color3.fromRGB(45, 55, 60),
+		material = Enum.Material.SmoothPlastic,
+		neon = false,
+		drip = true,
+		weather = { Rain = true, Storm = true },
+	},
+	{
+		id = "mut_Frosted",
+		displayName = "Frosted",
+		multiplier = 2,
+		chance = 0.02,
+		color = Color3.fromRGB(200, 225, 245),
+		material = Enum.Material.Ice,
+		neon = true,
+		trimColor = Color3.fromRGB(150, 210, 255),
+		weather = { Storm = true },
+	},
 } :: { Mutation }
 
 function Mutations.byId(id: string): Mutation?
@@ -49,8 +76,13 @@ function Mutations.byId(id: string): Mutation?
 end
 
 -- Roll once with r in [0,1). Checks the rarest first so the odds stay independent of list order.
-function Mutations.roll(r: number, oddsMult: number?): Mutation?
-	local sorted = table.clone(Mutations.LIST)
+function Mutations.roll(r: number, oddsMult: number?, weather: string?): Mutation?
+	local sorted = {}
+	for _, m in Mutations.LIST do
+		if not m.weather or (weather ~= nil and m.weather[weather]) then
+			table.insert(sorted, m)
+		end
+	end
 	table.sort(sorted, function(a, b)
 		return a.chance < b.chance
 	end)

@@ -19,6 +19,7 @@ local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 
 local NotifyService = require(script.Parent.NotifyService)
 local ScrapRushService = require(script.Parent.ScrapRushService)
+local WeatherService = require(script.Parent.WeatherService)
 
 local Sinister = require(game.ReplicatedStorage.Shared.Config.Sinister)
 
@@ -50,18 +51,41 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	SalvageService.devForceMutation = nil
 	local mutation = if forced
 		then Mutations.byId(forced)
-		else Mutations.roll(math.random(), ScrapRushService.mutationMultiplier())
+		else Mutations.roll(
+			math.random(),
+			ScrapRushService.mutationMultiplier(),
+			WeatherService.get()
+		)
 	local body = model:FindFirstChild("Body") :: BasePart?
 	local old = model:FindFirstChild("MutationTrim")
 	if old then
 		old:Destroy()
 	end
+	local oldDrip = body and body:FindFirstChild("MutationDrip")
+	if oldDrip then
+		oldDrip:Destroy()
+	end
 	local gui = body and body:FindFirstChildOfClass("BillboardGui")
 	local label = gui and gui:FindFirstChildOfClass("TextLabel")
 	local typeId = model:GetAttribute("SalvageType")
 	local def = if typeof(typeId) == "string" then SalvageObjects[typeId] else nil
+	-- Remember the plain look once, so a respawn without a mutation goes back to it.
+	if body and body:GetAttribute("BaseColor") == nil then
+		body:SetAttribute("BaseColor", body.Color)
+		body:SetAttribute("BaseMaterial", body.Material.Name)
+	end
 	if not mutation then
 		model:SetAttribute("Mutation", nil)
+		if body then
+			local c = body:GetAttribute("BaseColor")
+			local m = body:GetAttribute("BaseMaterial")
+			if typeof(c) == "Color3" then
+				body.Color = c
+			end
+			if typeof(m) == "string" then
+				body.Material = (Enum.Material :: any)[m]
+			end
+		end
 		if label and def then
 			label.Text = def.displayName
 		end
@@ -71,13 +95,25 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	if body then
 		body.Color = mutation.color
 		body.Material = mutation.material
+		if mutation.drip then
+			local drip = Instance.new("ParticleEmitter")
+			drip.Name = "MutationDrip"
+			drip.Color = ColorSequence.new(Color3.fromRGB(120, 170, 220))
+			drip.Size = NumberSequence.new(0.15)
+			drip.Lifetime = NumberRange.new(0.6, 0.9)
+			drip.Rate = 6
+			drip.Speed = NumberRange.new(0)
+			drip.Acceleration = Vector3.new(0, -20, 0)
+			drip.Transparency = NumberSequence.new(0.3)
+			drip.Parent = body
+		end
 		if mutation.neon then
 			local trim = Instance.new("Part")
 			trim.Name = "MutationTrim"
 			trim.Anchored = true
 			trim.CanCollide = false
 			trim.Material = Enum.Material.Neon
-			trim.Color = Color3.fromRGB(255, 240, 120)
+			trim.Color = mutation.trimColor or Color3.fromRGB(255, 240, 120)
 			trim.Size = Vector3.new(body.Size.X + 0.2, 0.4, body.Size.Z + 0.2)
 			trim.CFrame = body.CFrame * CFrame.new(0, body.Size.Y / 2 - 0.2, 0)
 			trim.Parent = model
