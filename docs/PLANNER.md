@@ -32,7 +32,7 @@ brainstorm; where they disagree with this file, this file wins.
 ## NEXT UP (planner, 2026-12-01 16:00). Research is in docs/RESEARCH.md; read its Rules first.
 DONE and verified by the builder: T, C, A, G, W, N, B v1 (bundle crates). Builder is fast, so keep these
 batches chunky: do several items per session, in this order, and write one HANDOFF section per item.
-Order now: J (dismantle juice) -> F (first five minutes check) -> M (mutations) -> V (vehicle and cargo anti-exploit
+Order now: J (dismantle juice) -> F (first five minutes check) -> M (mutations, done) -> M2 -> V (vehicle and cargo anti-exploit
 pass) -> R (conditional rares, weather and night now exist) -> K (Codex milestones, Showroom Wall) -> S1 (secrets
 batch 1) -> L (Scrap Rush weekly event) -> X (convoy contracts) -> Z (regions and landmarks) -> B v2 -> Y -> U
 (if the queue runs dry, add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF) (see item B notes below).
@@ -170,6 +170,15 @@ values only, max x5, shown as a floating tag and a Codex mutation row (never in 
 distinct look readable at 100 studs (colour or neon trim). Server-rolled, per object, no client input.
 Acceptance: force each mutation with a Studio hook, loot value scales, the tag shows, Codex records it once
 ($25 first time), rate sampling: 500 spawns land within 20 percent of the target odds.
+
+### M2. Weather mutations (READY, small, after V)
+M review (planner): good, 5000-roll sampling matched targets; expected income lift is about 10 percent
+(0.12*0.5 + 0.03*1.5), acceptable. Add the weather set now that weather exists: Flood-Soaked x2 (only while
+Weather is Rain or Storm, wet dark skin plus a drip particle), Frosted x2 (Storm only, pale blue neon trim).
+Rolled at spawn and respawn only while the weather is active; the mutation stays on the object after the
+weather ends but new spawns stop rolling it. Keep total expected lift under 20 percent. Barn-Fresh x3 inside the
+Barn zone only (one hidden barn car loot bonus, not general wrecks).
+Acceptance: force weather with the Weather hook, 2000 rolls match the odds, none roll when Clear, Codex rows pay once.
 
 ### R. Conditional rare wrecks (needs W, then N)
 From Lumber Tycoon 2 Spook and Sinister (1 in 100 variants that ignore biome rules) and Fisch conditions.
