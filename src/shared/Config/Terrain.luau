@@ -15,9 +15,11 @@ Terrain.mudPatches = {
 	{ name = "Far Wallow", x = -20, z = 250, width = 100, depth = 90 },
 } :: { MudPatch }
 
-function Terrain.inMud(x: number, z: number): boolean
+-- scale grows each patch around its center (weather); the visual slab uses the same scale.
+function Terrain.inMud(x: number, z: number, scale: number?): boolean
+	local s = scale or 1
 	for _, p in Terrain.mudPatches do
-		if math.abs(x - p.x) <= p.width / 2 and math.abs(z - p.z) <= p.depth / 2 then
+		if math.abs(x - p.x) <= p.width * s / 2 and math.abs(z - p.z) <= p.depth * s / 2 then
 			return true
 		end
 	end

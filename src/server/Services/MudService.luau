@@ -27,6 +27,20 @@ function MudService.start()
 		slab.Position = Vector3.new(p.x, 0.15, p.z)
 		slab.Parent = folder
 	end
+
+	-- Weather grows the patches: resize each slab with the same scale the speed zone uses.
+	local function applyScale()
+		local scale = Workspace:GetAttribute("MudScale")
+		local s = if typeof(scale) == "number" then scale else 1
+		for _, p in Terrain.mudPatches do
+			local slab = folder:FindFirstChild("Mud_" .. p.name)
+			if slab and slab:IsA("BasePart") then
+				slab.Size = Vector3.new(p.width * s, 0.3, p.depth * s)
+			end
+		end
+	end
+	Workspace:GetAttributeChangedSignal("MudScale"):Connect(applyScale)
+	applyScale()
 end
 
 return MudService

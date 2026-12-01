@@ -553,7 +553,9 @@ function VehicleService.start()
 			end
 			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
 			local pos = v.seat.Position
-			local inMud = Terrain.inMud(pos.X, pos.Z)
+			local mudScale = Workspace:GetAttribute("MudScale")
+			local inMud =
+				Terrain.inMud(pos.X, pos.Z, if typeof(mudScale) == "number" then mudScale else 1)
 			if inMud then
 				local offRoad = Vehicles[v.vehicleId].offRoad
 				speedFactor *= Terrain.mudSpeedFactor(offRoad)

@@ -258,6 +258,10 @@ task.spawn(function()
 				text ..= "  |  MUD"
 			end
 		end
+		local weather = Workspace:GetAttribute("Weather")
+		if typeof(weather) == "string" and weather ~= "Clear" then
+			text ..= "  |  " .. string.upper(weather)
+		end
 		hud.Text = text
 		task.wait(0.4)
 	end
@@ -849,6 +853,47 @@ codexButton.Activated:Connect(function()
 		renderCodex()
 		Remotes.get("RequestCodex"):FireServer()
 	end
+end)
+
+-- Weather visuals: screen dimming and rain particles above the camera (cosmetic only) ---------------
+local WeatherConfig = require(Config:WaitForChild("Weather"))
+local Lighting = game:GetService("Lighting")
+
+local weatherDim = Instance.new("ColorCorrectionEffect")
+weatherDim.Name = "WeatherDim"
+weatherDim.Brightness = 0
+weatherDim.Parent = Lighting
+
+local rainPart = Instance.new("Part")
+rainPart.Name = "RainEmitterPart"
+rainPart.Anchored = true
+rainPart.CanCollide = false
+rainPart.CanQuery = false
+rainPart.CanTouch = false
+rainPart.Transparency = 1
+rainPart.Size = Vector3.new(60, 1, 60)
+local rain = Instance.new("ParticleEmitter")
+rain.Name = "Rain"
+rain.Rate = 0
+rain.Lifetime = NumberRange.new(1.2, 1.6)
+rain.Speed = NumberRange.new(70, 90)
+rain.EmissionDirection = Enum.NormalId.Bottom
+rain.Size = NumberSequence.new(0.12)
+rain.Transparency = NumberSequence.new(0.35)
+rain.Color = ColorSequence.new(Color3.fromRGB(170, 190, 230))
+rain.Orientation = Enum.ParticleOrientation.VelocityParallel
+rain.Parent = rainPart
+rainPart.Parent = Workspace
+
+RunService.RenderStepped:Connect(function()
+	local state = WeatherConfig.STATES[tostring(Workspace:GetAttribute("Weather"))]
+	local camera = Workspace.CurrentCamera
+	if camera then
+		rainPart.Position = camera.CFrame.Position + Vector3.new(0, 35, 0)
+	end
+	local rate = if state then state.rain else 0
+	rain.Rate = rate
+	weatherDim.Brightness = -(if state then state.dim else 0)
 end)
 
 -- Paint picker (garage cosmetics) -------------------------------------------------------------

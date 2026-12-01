@@ -28,6 +28,7 @@ local PlotService = require(script.Parent.PlotService)
 local ContractService = require(script.Parent.ContractService)
 local BarnService = require(script.Parent.BarnService)
 local CodexService = require(script.Parent.CodexService)
+local WeatherService = require(script.Parent.WeatherService)
 
 local WorldService = {}
 
@@ -636,6 +637,23 @@ function WorldService.start()
 			end
 			table.sort(keys)
 			print("[DevCodex]", action, "money", data.money, table.concat(keys, ","))
+		end)
+		-- DevWeather(stateId, seconds): force a weather state; it returns to Clear afterwards.
+		local devWeather = Instance.new("BindableEvent")
+		devWeather.Name = "DevWeather"
+		devWeather.Parent = ServerStorage
+		devWeather.Event:Connect(function(stateId: string, seconds: number?)
+			WeatherService.set(stateId, seconds, "Clear")
+			local slab = Workspace:FindFirstChild("MudPatches")
+				and Workspace.MudPatches:FindFirstChild("Mud_South Pond")
+			print(
+				"[DevWeather]",
+				WeatherService.get(),
+				"MudScale",
+				Workspace:GetAttribute("MudScale"),
+				"slab",
+				slab and slab.Size
+			)
 		end)
 		local devBarn = Instance.new("BindableEvent")
 		devBarn.Name = "DevBarn"
