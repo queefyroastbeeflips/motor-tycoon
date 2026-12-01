@@ -35,6 +35,11 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		return false
 	end
 
+	-- A depleted object gives nothing until it respawns (otherwise extra steps would re-roll the loot).
+	if object:GetAttribute("Depleted") == true then
+		return false
+	end
+
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if

@@ -101,3 +101,6 @@ VERIFIED: goals 3 (buy Sorting Conveyor, -$400), 4 (place, +$50), 5 (process, +$
 VERIFIED: cargo slowdown. Pickup holding 517/600 peaked at 39 studs/s; empty peaked at 56.8 (formula predicts ~39.5 vs 55).
 Quirks: DevGrant ignores the carry limit (carry read 80/60). The 517 cargo weight came from the dev test (pickup loaded by the wreck dismantle path); not re-investigated, check wreck loot weight vs. the SteelSheet weight of 5 when tuning.
 Still unverified: goal order by hand (E/F/G/H prompts), tutorial.done persistence (needs published place), day/night look.
+
+### Bug fix (untested in Studio): depleted salvage re-rolled loot
+Found by reading SalvageService after a wreck gave 517 cargo weight in a test: dismantleStep had no Depleted check, so extra steps after the last stage each rolled and paid rewards again, and stacked respawn timers. Fix: reject steps on a Depleted object. Lint passes (0 errors). NOT yet re-run in Studio; to verify, DevDismantle a wreck with 10 steps and expect cargo weight under ~90. Next restart of the playtest picks it up.
