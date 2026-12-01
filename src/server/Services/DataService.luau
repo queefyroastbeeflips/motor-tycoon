@@ -29,9 +29,13 @@ type Session = {
 	data: Types.PlayerData,
 	dirty: boolean,
 	released: boolean,
+	ephemeral: boolean?, -- true when running in an unpublished place: nothing is saved
 }
 
-local store = DataStoreService:GetDataStore(STORE_NAME)
+-- Created lazily: GetDataStore throws in an unpublished place, so never call it at require time.
+local function getStore(): DataStore
+	return DataStoreService:GetDataStore(STORE_NAME)
+end
 local sessions: { [Player]: Session } = {}
 
 local DataService = {}
@@ -65,11 +69,23 @@ local function migrate(data: any): Types.PlayerData
 end
 
 local function loadProfile(player: Player): Session?
+	-- Unpublished place (GameId 0): DataStores are unavailable. Use a throwaway in-memory profile
+	-- so Studio testing works. This path never touches the DataStore, so it cannot overwrite saves.
+	if game.GameId == 0 then
+		warn("[DataService] Unpublished place: using in-memory profile, nothing will be saved")
+		return {
+			data = Types.defaultPlayerData(),
+			dirty = false,
+			released = false,
+			ephemeral = true,
+		}
+	end
+
 	local acquired: Types.PlayerData? = nil
 	local locked = false
 
 	local ok = retry(function()
-		store:UpdateAsync(key(player), function(old: Record?)
+		getStore():UpdateAsync(key(player), function(old: Record?)
 			local now = os.time()
 			if
 				old
@@ -100,8 +116,11 @@ local function loadProfile(player: Player): Session?
 end
 
 local function saveProfile(player: Player, session: Session, release: boolean): boolean
+	if session.ephemeral then
+		return true
+	end
 	local ok = retry(function()
-		store:UpdateAsync(key(player), function(old: Record?)
+		getStore():UpdateAsync(key(player), function(old: Record?)
 			if old and old.lockJobId ~= game.JobId then
 				return nil -- lost the lock; never write
 			end

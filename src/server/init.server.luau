@@ -12,6 +12,7 @@ local MachineService = require(Services.MachineService)
 
 DataService.start()
 SalvageService.start()
+require(Services.WorldService).start()
 
 local DISMANTLE_COOLDOWN = 0.4
 local lastDismantle: { [Player]: number } = {}
