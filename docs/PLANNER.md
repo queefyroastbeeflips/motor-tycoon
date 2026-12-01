@@ -29,71 +29,82 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
-## Build queue (in order)
-Each item lists the acceptance test the builder should run with the existing dev hooks and real remotes.
+## Done so far (planner review: 2026-12-01 afternoon)
+Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
+removal of the public Metal Press stations, Q1), event participation bonus, hidden barn and classic
+restoration. Planner review notes for the builder, please handle when convenient:
+- Contract rerolls happen on every join. Players could rejoin to reroll for better contracts. Fine for
+  now (no saving), but if contracts ever pay a lot, save the 3 contracts in memory per server and keep
+  them across respawn, and cap rerolls.
+- Barn sell pays 2500 once per 24h and the discovery pays 250 once. Keep the 24h cooldown stored in
+  saved data by os.time so a rejoin cannot skip it (verify this in code review).
+- Public contract and barn money counts toward neither tier nor totalEarned (event bonus rule). Keep it
+  that way so tiers stay tied to selling raw materials, unless the planner says otherwise.
 
-### 1. Yard growth (READY, in progress)
-Finish what is started. Acceptance: buy extra cells with real remote, grid grows, placed machines stay
-valid, rejoin rebuild still works in code review; update PERSISTENCE_SCHEMA.md if the schema changes.
+## Build queue (in order). Each item has an acceptance test; use the dev hooks and real remotes.
 
-### 2. Contract board (READY, highest priority after yard growth)
-Why: gives direction after the tutorial and turns materials into timed goals.
+### 5. Tools and Miller's Hardware (READY, quick win, do this first)
+Problem: CuttingTorch and HandCart exist in Config/Shops (Miller's Hardware, $150 / $120) but there is
+no Miller's Hardware in the world and the tools do nothing.
 Spec:
-- ContractService + a Contract Board prop in town at about (0,0,-55). ProximityPrompt opens a panel.
-- Per player, 3 contracts at a time, generated when the profile loads and refilled when one is
-  completed or expires. Not saved in v1 (they regenerate on join); save only the count completed
-  in data.stats.contractsDone (read with `or 0`, no schema bump needed).
-- A contract is { material, qty, reward, expiresAt }. Material pool by tier: tier 0 = MixedScrap,
-  SteelSheet, CopperWire; tier 1+ adds SteelBundle, CopperBundle. Quantity ranges so the weight is
-  between 40 and 200. reward = ceil(qty * rawValue * mult) with mult 1.3 for small, up to 1.6 for large.
-  Expiry 20 minutes.
-- Deliver: server removes the materials from the player's INVENTORY (not the truck) and pays; update
-  stats.totalEarned and call ProgressionService.check. Reject if short on materials or expired.
-- Remotes: ContractState (S->C list), DeliverContract (C->S index). Client panel with big buttons,
-  shows time left, grey when you lack the materials.
-- Add an objective "first_contract" (+100) after the career goals.
-Acceptance: DevGrant materials, deliver through the real remote, check money delta equals the listed
-reward, delivering twice fails, an expired contract is refused, a new one appears, tier-0 pool has no
-bundles. Check the HUD/panel text on a screenshot.
+- Place Miller's Hardware in town next to the other shops, for example at (-50,0,-30), using makeShop.
+- HandCart: carry limit on foot 60 -> 100 (CargoService.carryLimit takes the player and checks
+  unlocks["owned_HandCart"]). The HUD already shows Carry x/limit from the CarryLimit attribute.
+- CuttingTorch: dismantling a Car Wreck, Pileup Wreck or Appliance needs one step fewer (stages - 1,
+  minimum 2) for that player. Server enforced in SalvageService (per object per player progress rule:
+  the final step is reached when stage >= stages - 1 for torch owners). Show "Torch" in the prompt text.
+- Update the shop text so the item row shows what it does (one short line under the name).
+- Objective buy_tool (+50) after career goals: buy either tool.
+Acceptance: buy each tool through the real Purchase remote, CarryLimit attribute becomes 100 for a HandCart
+owner, a wreck dismantles in 3 steps for a torch owner and 4 for a non-owner, a non-owner cannot get the
+torch effect by any remote, rejoin keeps ownership (owned_ unlocks are already saved).
 
-### 3. Event participation bonus (READY, small)
-Spec: SalvageService tells EventService when a player dismantles an object that belongs to the active
-event (tag the spawned objects with attribute EventId). At event end, every player who dismantled at
-least one gets bonus = 100 * (1 + 0.5 * (participants - 1)), capped at 400, paid with toast
-"Event bonus +$X (N players)". Solo play still gets 100.
-Acceptance: DevStartEvent within 45s of playtest start, dismantle one crate, force the end by lowering
-the duration in a Studio-only hook, confirm the bonus and that a non-participant gets nothing.
-
-### 4. Barn find and restoration (READY, the signature secret)
-Why: this is the Lava-Wood style chase. Rare, discoverable, permanent bragging.
+### 6. Rare materials and the Salvage Codex (READY, the collection hook)
+Why: collection and rarity are the long-term chase in Lumber Tycoon. We already have the saved
+discoveries table.
 Spec:
-- 3 candidate hidden spots near the map edge (radius about 280, behind trees or rocks). Each server picks
-  one at start and spawns a ruined Barn with a ClassicChassis prop inside. The location is never
-  announced. First time a player gets within 15 studs: discoveries["barn_found"] = true, toast and +$250.
-- ClassicChassis is a salvage-style object with 3 restoration stages. Each stage asks for materials
-  (stage 1: 20 SteelSheet, stage 2: 12 CopperWire + 30 MixedScrap, stage 3: 4 SteelBundle) delivered
-  from inventory with a held prompt. It is per player (each player sees their own progress; store
-  stage in data.discoveries as "classic_stage_N").
-- On completion the player chooses: Sell ($2500) or Display (a decorative restored car on their yard pad,
-  sets discoveries["classic_displayed"], purely cosmetic). Only one per player per 24 hours so it stays rare.
-Acceptance: DevGrant the materials, run all three stages through the real prompt handler or a dev hook,
-verify the payout/Display flag, verify the discovery bonus pays only once, verify the barn spawns at one
-of the 3 spots and not in the middle of the yards or mud.
+- Rare materials with high value and low weight: Chrome Trim (raw 60, weight 1), Gold Wire (raw 140,
+  weight 1), Vintage Badge (raw 400, weight 1). Chance per FINAL dismantle step: 3% / 1% / 0.2% for
+  Car Wrecks and Pileup Wrecks only, 1% / 0.3% / 0% for appliances and cabinets. They go through
+  CargoService.placeRewards like other loot. They cannot be pressed.
+- First time a player gets each rare material or dismantles each salvage type: write
+  discoveries["codex_<id>"] = true, toast "Codex: <name> discovered", and pay a small bonus ($25 for
+  materials, $100 for rare materials).
+- Codex panel (client, button next to Yard): grid of every material and salvage type with a locked or
+  unlocked tile and a count. Completing groups pays a milestone: all common materials +$300, all
+  salvage objects +$300, all rare +$2000 (once, saved as discoveries["codex_milestone_<n>"]).
+- Contracts must never ask for rare materials (pool stays common).
+Acceptance: DevGrant roll hook forcing a rare drop (Studio only), verify discovery flag, payout once,
+milestone paid once, Codex panel screenshot shows locked and unlocked tiles, rare items sell at raw value,
+weight is 1 each.
 
-### 5. Adjacency chains (READY, bigger refactor, do after 2-4)
+### 7. Adjacency chains (READY, bigger refactor)
 Spec: give every placed machine a stable `uid` (PlacedMachine.uid, schema v4, migrate old saves by
 assigning uids). PendingJob gets machineUid. Status labels and lamps then work PER MACHINE (this also
-fixes the "two conveyors both show busy" gap). Chain rule: when a job finishes in machine A and a machine B
-shares an edge with A and has a recipe whose input is A's output, B automatically starts as many full
+fixes the "two conveyors both show busy" gap). Chain rule: when a job finishes in machine A and a machine
+B shares an edge with A and has a recipe whose input is A's output, B automatically starts as many full
 batches as the output allows, 20% faster. Show a small arrow between linked machines.
 Acceptance: place conveyor next to press, run a conveyor job, confirm the press starts by itself and the
 bundle appears sooner than a manual run; move the press away and confirm the chain stops; schema v4
-migration keeps old placed machines.
+migration keeps old placed machines; two conveyors show independent status.
 
-### 6. Garage cosmetics (READY, low priority)
+### 8. Garage cosmetics (READY, low priority)
 Paint color picker (6 colors) and a license plate with the player's name for every owned truck.
 Stored in data.unlocks as paint_<id>. Acceptance: change color through the real remote, respawn from the
 garage, color persists in data, no effect on handling.
+
+### 9. Weather (READY after 7)
+Spec: WeatherService with states Clear (70%), Rain (25%), Storm (5%), changing every 6-10 minutes,
+published as Workspace attribute Weather. Rain: mud patches grow 25% (MudService scales the slabs and the
+speed zone together), light rain particles on the client, slightly dimmer Lighting. Storm: mud +50% and the
+Cargo Spill/Pileup duration is not affected. Never remove loot. HUD shows a small weather icon text.
+Acceptance: force each state with a Studio hook, check mud factor, check the patch visual size matches the
+speed zone, check the state returns to Clear.
+
+### 10. Night wrecks (READY after 9)
+Spec: while Lighting.ClockTime is between 20 and 5, one Night Wreck (glowing, cyan neon trim) spawns at a
+random wreck spot; it despawns at dawn. Loot like a Car Wreck plus double rare-material chances.
+Acceptance: set ClockTime in Studio, confirm spawn, confirm despawn at 5, confirm rare chance doubled.
 
 ## Deferred or needs the owner
 - Physical bundles (NEEDS OWNER DECISION): Lumber Tycoon's heart is physical logs you drag and load. We
