@@ -33,6 +33,7 @@ require(Services.ConditionalWreckService).start()
 require(Services.ScrapRushService).start()
 require(Services.BuriedCadillacService).start()
 require(Services.GhostCarService).start()
+require(Services.ShowroomService).start()
 require(Services.BundleService).start()
 
 local DISMANTLE_COOLDOWN = 0.4

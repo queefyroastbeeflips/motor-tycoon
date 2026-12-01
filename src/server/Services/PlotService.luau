@@ -535,6 +535,7 @@ local function claim(player: Player)
 	end
 	PlotService.refreshDisplay(player)
 	PlotService.refreshLinks(player)
+	PlotService.claimed:Fire(player)
 	PlotService.sendState(player)
 	NotifyService.send(player, "Your yard is ready. Use the Yard Office to travel there.")
 end
@@ -559,6 +560,9 @@ function PlotService.teleportToYard(player: Player)
 	local size = state.cells * Yard.CELL
 	character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2, 5, size + 4)))
 end
+
+-- Fires (player) after a yard is built, so other services can add their own yard pieces.
+PlotService.claimed = Instance.new("BindableEvent")
 
 function PlotService.get(player: Player): PlotState?
 	return plots[player]

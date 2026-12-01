@@ -331,3 +331,9 @@ VERIFIED (Studio): forced drive with nobody near: followers 0, no wreck. Natural
 NOT verified: how the car looks while following on foot at night by eye, retry timing, two players following, selling Spectral Chrome (value 0).
 Studio note: Studio crashed with a DXGI swapchain error mid-test; killed it, reopened a Baseplate, restarted rojo serve (it was not running), accepted the initial sync. Clicked "Ignore" on an Auto Recovery prompt. Nothing saved or published.
 Next: Radio static secret (S1 secret 2), Showroom Wall (K part 2), convoy contracts (X).
+
+## 2026-12-01 - Planner item K (part 2): Showroom Wall
+Built: ShowroomService. Every yard gets a wooden Showroom wall on its west edge with 4 shelves. Owner-only prompt per shelf: "Display rare" moves the player's most valuable rare item from the inventory onto the shelf (shown as a coloured block with a name label; Spectral Chrome glows); "Take back" returns it. Shelved items are out of the inventory, so they cannot be sold or pressed. Saved as discoveries["shelf_<n>_<materialId>"] (no schema change). PlotService now fires PlotService.claimed(player) after a yard is built. Hook: DevShowroom(player, display n | take n | info).
+VERIFIED (Studio): with no rares, display was refused; after granting 1 Gold Wire and 2 Chrome Trim, shelf 1 took Gold Wire (highest value) and shelf 2 took Chrome Trim; displaying onto the filled shelf 2 was refused; inventory went Gold 1 to 0 and Chrome 2 to 1; take back on shelf 2 returned Chrome (2). The wall and the Gold Wire block are visible on screen.
+NOT verified: real prompt by hand, a visitor seeing it (needs two players), rejoin persistence, the wall after a yard expansion (it sits on the fixed west edge, so expansion should not move it).
+Next: Radio static secret, convoy contracts (X), regional wreck tables (Z).
