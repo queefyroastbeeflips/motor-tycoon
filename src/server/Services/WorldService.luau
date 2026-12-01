@@ -22,6 +22,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local WorldService = {}
 
@@ -226,6 +227,31 @@ local function makeStation(
 	end)
 end
 
+local function makeGarage(position: Vector3, parent: Instance)
+	local pad = Instance.new("Part")
+	pad.Name = "StarterGarage"
+	pad.Anchored = true
+	pad.Size = Vector3.new(10, 6, 6)
+	pad.Color = Color3.fromRGB(170, 120, 40)
+	pad.Material = Enum.Material.Concrete
+	pad.Position = position + Vector3.new(0, 3, 0)
+	pad.Parent = parent
+	addLabel(pad, "Starter Garage")
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Get starter pickup"
+	prompt.ObjectText = "Starter Garage"
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = pad
+	prompt.Triggered:Connect(function(player: Player)
+		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
+		VehicleService.spawnPickup(player, CFrame.new(position + Vector3.new(0, 0, 22)))
+		NotifyService.send(player, "Your starter pickup is ready. Hop in!")
+	end)
+end
+
 local function setupStats(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
@@ -263,6 +289,7 @@ function WorldService.start()
 	makeDealer(Vector3.new(0, 0, -30), field)
 	makeShop("IronworksEquipment", "Ironworks Equipment (shop)", Vector3.new(-25, 0, -30), field)
 	makeShop("CountyTrailerSales", "County Trailer Sales (shop)", Vector3.new(25, 0, -30), field)
+	makeGarage(Vector3.new(45, 0, 0), field)
 	makeStation("SortingConveyor", 1, Vector3.new(-12, 0, 20), field)
 	makeStation("MetalPress", 1, Vector3.new(0, 0, 20), field)
 	makeStation("MetalPress", 2, Vector3.new(12, 0, 20), field)
@@ -284,6 +311,23 @@ function WorldService.start()
 		devGrant.Event:Connect(function(player: Player, materialId: string, amount: number)
 			EconomyService.addMaterial(player, materialId, amount)
 		end)
+	end
+
+	if RunService:IsStudio() then
+		local devPickup = Instance.new("BindableEvent")
+		devPickup.Name = "DevSpawnPickup"
+		devPickup.Parent = ServerStorage
+		devPickup.Event:Connect(function(player: Player)
+			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22))
+		end)
+		local devDrive = Instance.new("BindableEvent")
+		devDrive.Name = "DevDrive"
+		devDrive.Parent = ServerStorage
+		devDrive.Event:Connect(
+			function(player: Player, throttle: number, steer: number, seconds: number)
+				VehicleService.devDrive(player, throttle, steer, seconds)
+			end
+		)
 	end
 
 	Players.PlayerAdded:Connect(setupStats)

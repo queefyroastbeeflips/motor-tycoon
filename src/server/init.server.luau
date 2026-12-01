@@ -15,6 +15,7 @@ Remotes.init()
 DataService.start()
 SalvageService.start()
 MachineService.start()
+require(Services.VehicleService).start()
 require(Services.WorldService).start()
 
 local DISMANTLE_COOLDOWN = 0.4

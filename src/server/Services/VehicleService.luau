@@ -1,0 +1,277 @@
+--!strict
+-- VehicleService: gray-box drivable starter pickup built from Parts and constraints.
+--   * Rear wheels: HingeConstraint motors. Front wheels: servo-steered knuckles.
+--   * Driven from VehicleSeat input on the server each Heartbeat. Roblox gives the seated driver
+--     network ownership of the assembly, so driving feels responsive for them.
+--   * Owner-only seat (trusted friends / employees come later with property permissions).
+--
+-- STATUS: first draft. Tuning numbers (speed, torque, friction) are guesses to be adjusted by
+-- driving it in Studio. Direction signs are constants below in case a wheel spins backwards.
+-- The server must still validate anything valuable (cargo, money); never trust vehicle physics.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local VehicleService = {}
+
+-- Tuning ------------------------------------------------------------------------------------------
+local WHEEL_RADIUS = 1.5
+local MAX_SPEED = 55 -- studs/second
+local MOTOR_TORQUE = 60000
+local STEER_ANGLE = 30 -- degrees at full lock
+local STEER_SPEED = 3 -- servo angular speed
+local DRIVE_SIGN = -1
+local STEER_SIGN = -1
+
+type Vehicle = {
+	model: Model,
+	seat: VehicleSeat,
+	motors: { HingeConstraint },
+	servos: { HingeConstraint },
+	owner: Player,
+	devOverride: { throttle: number, steer: number, untilTime: number }?,
+	connections: { RBXScriptConnection },
+}
+
+local vehicles: { [Player]: Vehicle } = {}
+
+local function newPart(
+	name: string,
+	size: Vector3,
+	color: Color3,
+	cframe: CFrame,
+	parent: Instance
+): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.Color = color
+	p.CFrame = cframe
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function weld(a: BasePart, b: BasePart)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = a
+	w.Part1 = b
+	w.Parent = a
+end
+
+local function attach(part: BasePart, local_cf: CFrame, name: string): Attachment
+	local a = Instance.new("Attachment")
+	a.Name = name
+	a.CFrame = local_cf
+	a.Parent = part
+	return a
+end
+
+local function makeWheel(name: string, cframe: CFrame, parent: Instance): Part
+	local wheel = newPart(
+		name,
+		Vector3.new(1, WHEEL_RADIUS * 2, WHEEL_RADIUS * 2),
+		Color3.fromRGB(25, 25, 25),
+		cframe,
+		parent
+	)
+	wheel.Shape = Enum.PartType.Cylinder -- cylinder axis is the part's X axis
+	wheel.Material = Enum.Material.Rubber
+	wheel.CustomPhysicalProperties = PhysicalProperties.new(1, 2, 0.1, 1, 1)
+	return wheel
+end
+
+function VehicleService.despawn(player: Player)
+	local v = vehicles[player]
+	if not v then
+		return
+	end
+	for _, c in v.connections do
+		c:Disconnect()
+	end
+	v.model:Destroy()
+	vehicles[player] = nil
+end
+
+-- groundCFrame: where the pickup's ground contact point should be, facing the front (-Z).
+function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
+	VehicleService.despawn(player)
+
+	local model = Instance.new("Model")
+	model.Name = "StarterPickup_" .. player.Name
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("VehicleType", "StarterPickup")
+
+	local base = groundCFrame * CFrame.new(0, WHEEL_RADIUS + 1, 0)
+	local chassis =
+		newPart("Chassis", Vector3.new(6, 1, 12), Color3.fromRGB(170, 40, 40), base, model)
+	chassis.CustomPhysicalProperties = PhysicalProperties.new(2, 0.3, 0, 1, 1)
+	model.PrimaryPart = chassis
+
+	-- Visual body (massless so it does not change handling), welded to the chassis.
+	local cab = newPart(
+		"Cab",
+		Vector3.new(6, 3.5, 5),
+		Color3.fromRGB(190, 55, 55),
+		base * CFrame.new(0, 2.25, -3),
+		model
+	)
+	cab.Massless = true
+	cab.CanCollide = false
+	weld(chassis, cab)
+	local bed = newPart(
+		"Bed",
+		Vector3.new(6, 0.6, 5.5),
+		Color3.fromRGB(90, 90, 95),
+		base * CFrame.new(0, 0.8, 3),
+		model
+	)
+	bed.Massless = true
+	weld(chassis, bed)
+
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "DriverSeat"
+	seat.Size = Vector3.new(2, 1, 2)
+	seat.CFrame = base * CFrame.new(0, 1.3, -2.5)
+	seat.MaxSpeed = 0 -- we drive with constraints, not the seat's built-in movers
+	seat.Torque = 0
+	seat.TurnSpeed = 0
+	seat.Massless = true
+	seat.Parent = model
+	weld(chassis, seat)
+
+	local motors: { HingeConstraint } = {}
+	local servos: { HingeConstraint } = {}
+	local wheelY = -1.0
+	local halfTrack = 3.9
+	local halfBase = 4
+
+	-- Rear drive wheels.
+	for _, side in { -1, 1 } do
+		local pos = Vector3.new(side * halfTrack, wheelY, halfBase)
+		local wheel = makeWheel("RearWheel" .. side, base * CFrame.new(pos), model)
+		local a0 = attach(chassis, CFrame.new(pos), "RearAxle" .. side)
+		local a1 = attach(wheel, CFrame.new(), "Hub")
+		local motor = Instance.new("HingeConstraint")
+		motor.ActuatorType = Enum.ActuatorType.Motor
+		motor.MotorMaxTorque = MOTOR_TORQUE
+		motor.MotorMaxAcceleration = 200
+		motor.AngularVelocity = 0
+		motor.Attachment0 = a0
+		motor.Attachment1 = a1
+		motor.Parent = wheel
+		table.insert(motors, motor)
+	end
+
+	-- Front wheels: chassis -(servo, vertical axis)-> knuckle -(free hinge)-> wheel.
+	for _, side in { -1, 1 } do
+		local pos = Vector3.new(side * halfTrack, wheelY, -halfBase)
+		local knuckle = newPart(
+			"Knuckle" .. side,
+			Vector3.new(0.6, 0.6, 0.6),
+			Color3.fromRGB(80, 80, 80),
+			base * CFrame.new(pos),
+			model
+		)
+		knuckle.CanCollide = false
+		local up = CFrame.Angles(0, 0, math.rad(90)) -- rotates the hinge axis from X to Y
+		local c0 = attach(chassis, CFrame.new(pos) * up, "SteerPivot" .. side)
+		local k0 = attach(knuckle, up, "SteerPivot")
+		local servo = Instance.new("HingeConstraint")
+		servo.ActuatorType = Enum.ActuatorType.Servo
+		servo.ServoMaxTorque = MOTOR_TORQUE
+		servo.AngularSpeed = STEER_SPEED
+		servo.LimitsEnabled = true
+		servo.LowerAngle = -STEER_ANGLE
+		servo.UpperAngle = STEER_ANGLE
+		servo.TargetAngle = 0
+		servo.Attachment0 = c0
+		servo.Attachment1 = k0
+		servo.Parent = knuckle
+		table.insert(servos, servo)
+
+		local wheel = makeWheel("FrontWheel" .. side, base * CFrame.new(pos), model)
+		local k1 = attach(knuckle, CFrame.new(), "WheelHub")
+		local w1 = attach(wheel, CFrame.new(), "Hub")
+		local free = Instance.new("HingeConstraint")
+		free.ActuatorType = Enum.ActuatorType.None
+		free.Attachment0 = k1
+		free.Attachment1 = w1
+		free.Parent = wheel
+	end
+
+	model.Parent = Workspace
+
+	local vehicle: Vehicle = {
+		model = model,
+		seat = seat,
+		motors = motors,
+		servos = servos,
+		owner = player,
+		devOverride = nil,
+		connections = {},
+	}
+	vehicles[player] = vehicle
+
+	-- Owner-only seat.
+	table.insert(
+		vehicle.connections,
+		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+			local humanoid = seat.Occupant
+			if not humanoid then
+				return
+			end
+			local sitter = Players:GetPlayerFromCharacter(humanoid.Parent)
+			if sitter ~= player then
+				seat.Disabled = true
+				task.defer(function()
+					humanoid.Sit = false
+				end)
+				task.delay(1, function()
+					if seat.Parent then
+						seat.Disabled = false
+					end
+				end)
+			end
+		end)
+	)
+	return vehicle
+end
+
+-- Studio-only test hook: force throttle/steer for a few seconds (ignores real input).
+function VehicleService.devDrive(player: Player, throttle: number, steer: number, seconds: number)
+	local v = vehicles[player]
+	if v then
+		v.devOverride = { throttle = throttle, steer = steer, untilTime = os.clock() + seconds }
+	end
+end
+
+function VehicleService.start()
+	Players.PlayerRemoving:Connect(VehicleService.despawn)
+
+	RunService.Heartbeat:Connect(function()
+		for _, v in vehicles do
+			local throttle = v.seat.ThrottleFloat
+			local steer = v.seat.SteerFloat
+			local o = v.devOverride
+			if o then
+				if os.clock() < o.untilTime then
+					throttle, steer = o.throttle, o.steer
+				else
+					v.devOverride = nil
+				end
+			end
+			local omega = DRIVE_SIGN * throttle * (MAX_SPEED / WHEEL_RADIUS)
+			for _, motor in v.motors do
+				motor.AngularVelocity = omega
+			end
+			for _, servo in v.servos do
+				servo.TargetAngle = STEER_SIGN * steer * STEER_ANGLE
+			end
+		end
+	end)
+end
+
+return VehicleService

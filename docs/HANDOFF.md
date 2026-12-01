@@ -24,8 +24,22 @@ Not verified: respawn timers, range rejection, multi-player, real DataStore pers
 ## Known gaps / next
 
 1. DONE (untested in Studio): machine jobs persist in PlayerData.pendingJobs and finish by os.time(), even across leave/rejoin once real saves work.
-2. Starter pickup + utility trailer, cargo loading.
+2. Starter pickup: gray-box DONE and drive-tested (see 2026-11-30 night 2). Utility trailer + hitch, cargo loading still todo.
 3. Player yard plots, grid placement.
 4. Real DataStore test after publishing a test place; consider ProfileStore.
 5. Machine animation and physical input/output areas.
 6. Two-player test.
+
+## 2026-11-30 (night 2): starter pickup
+
+VehicleService (gray-box pickup: chassis, motorized rear wheels, servo-steered front wheels, owner-only seat) is wired in. Garage pad at (45,0,0) with a "Get starter pickup" prompt spawns it at (45,0,22).
+
+Verified in Studio (solo, PC): owner gets seated and network ownership; W drives toward -Z (front of truck); forced left steer turned it about 44 degrees toward -X, so DRIVE_SIGN = -1 and STEER_SIGN = -1 are correct. It stops at the Metal Crate near (45,0,8) (collision works).
+
+Not verified: the garage prompt by hand (only the dev spawn hook), non-owner seat rejection, respawn, tuning (speed/torque feel), controller/mobile, multi-player.
+
+Studio-only hooks (ServerStorage BindableEvents, not created live):
+- DevSpawnPickup:Fire(player)
+- DevDrive:Fire(player, throttle, steer, seconds) forces input, because the real seated client overrides server-set Throttle/Steer.
+
+Gotchas: the Studio build crashed once with "Device removed" (GPU driver); kill RobloxStudioBeta and reopen, then reconnect Rojo. Do NOT use Ctrl+S in a fresh place: it opens a Save-to-Roblox (publish) dialog. Cancel it.
