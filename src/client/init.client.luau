@@ -851,4 +851,55 @@ codexButton.Activated:Connect(function()
 	end
 end)
 
+-- Paint picker (garage cosmetics) -------------------------------------------------------------
+local PaintConfig = require(Config:WaitForChild("Paint"))
+
+local paintButton = Instance.new("TextButton")
+paintButton.Name = "PaintButton"
+paintButton.AnchorPoint = Vector2.new(0, 1)
+paintButton.Position = UDim2.new(0, 250, 1, -10)
+paintButton.Size = UDim2.fromOffset(110, 48)
+paintButton.BackgroundColor3 = Color3.fromRGB(150, 90, 50)
+paintButton.Text = "Paint"
+paintButton.TextColor3 = Color3.new(1, 1, 1)
+paintButton.TextScaled = true
+paintButton.Font = Enum.Font.GothamBold
+paintButton.Parent = gui
+Instance.new("UICorner").Parent = paintButton
+
+local paintFrame = Instance.new("Frame")
+paintFrame.Name = "PaintPanel"
+paintFrame.AnchorPoint = Vector2.new(0, 1)
+paintFrame.Position = UDim2.new(0, 250, 1, -64)
+paintFrame.Size = UDim2.fromOffset(258, 120)
+paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+paintFrame.Visible = false
+paintFrame.Parent = gui
+Instance.new("UICorner").Parent = paintFrame
+local paintTitle = Instance.new("TextLabel")
+paintTitle.Size = UDim2.new(1, -16, 0, 24)
+paintTitle.Position = UDim2.fromOffset(8, 6)
+paintTitle.BackgroundTransparency = 1
+paintTitle.TextColor3 = Color3.new(1, 1, 1)
+paintTitle.Font = Enum.Font.GothamBold
+paintTitle.TextScaled = true
+paintTitle.Text = "Truck paint (applies live)"
+paintTitle.Parent = paintFrame
+for i, entry in PaintConfig.COLORS do
+	local swatch = Instance.new("TextButton")
+	swatch.Name = "Swatch" .. i
+	swatch.Size = UDim2.fromOffset(72, 36)
+	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 3) * 80, 36 + math.floor((i - 1) / 3) * 44)
+	swatch.BackgroundColor3 = entry.color
+	swatch.Text = ""
+	swatch.Parent = paintFrame
+	Instance.new("UICorner").Parent = swatch
+	swatch.Activated:Connect(function()
+		Remotes.get("SetPaint"):FireServer(i)
+	end)
+end
+paintButton.Activated:Connect(function()
+	paintFrame.Visible = not paintFrame.Visible
+end)
+
 print("[MotorTycoon] client started")

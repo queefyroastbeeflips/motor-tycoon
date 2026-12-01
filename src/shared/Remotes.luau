@@ -24,6 +24,7 @@ Remotes.NAMES = {
 	"DeliverContract", -- client -> server: contract index (1..3)
 	"CodexState", -- server -> client: { found = { [id] = bool }, paid = { [groupKey] = bool } }
 	"RequestCodex", -- client -> server: ask for a CodexState refresh
+	"SetPaint", -- client -> server: paint color index 1..6 for the player's truck
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

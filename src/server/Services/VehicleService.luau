@@ -20,6 +20,8 @@ local ObjectiveService = require(script.Parent.ObjectiveService)
 local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
+local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
 local VehicleService = {}
 
@@ -132,6 +134,12 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	VehicleService.despawn(player)
 	local id = vehicleId or "StarterPickup"
 	local colors = VEHICLE_COLORS[id] or VEHICLE_COLORS.StarterPickup
+	local profile = DataService.get(player)
+	local paintIndex = if profile then Paint.activeIndex(profile.unlocks) else nil
+	if paintIndex then
+		local painted = Paint.COLORS[paintIndex].color
+		colors = { chassis = painted:Lerp(Color3.new(0, 0, 0), 0.2), cab = painted }
+	end
 
 	local model = Instance.new("Model")
 	model.Name = id .. "_" .. player.Name
@@ -158,6 +166,32 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	)
 	bed.Massless = true
 	weld(chassis, bed)
+
+	-- License plate on the rear (+Z) showing the player's name.
+	local plate = newPart(
+		"Plate",
+		Vector3.new(3.2, 0.9, 0.2),
+		Color3.fromRGB(240, 240, 235),
+		base * CFrame.new(0, 0.2, 6.1),
+		model
+	)
+	plate.Massless = true
+	plate.CanCollide = false
+	weld(chassis, plate)
+	local plateGui = Instance.new("SurfaceGui")
+	plateGui.Name = "PlateGui"
+	plateGui.Face = Enum.NormalId.Back
+	plateGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	plateGui.PixelsPerStud = 50
+	plateGui.Parent = plate
+	local plateText = Instance.new("TextLabel")
+	plateText.Size = UDim2.fromScale(1, 1)
+	plateText.BackgroundTransparency = 1
+	plateText.TextColor3 = Color3.fromRGB(20, 20, 30)
+	plateText.TextScaled = true
+	plateText.Font = Enum.Font.GothamBold
+	plateText.Text = string.upper(string.sub(player.Name, 1, 10))
+	plateText.Parent = plateGui
 
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "DriverSeat"
@@ -452,9 +486,52 @@ function VehicleService.devDrive(player: Player, throttle: number, steer: number
 	end
 end
 
+-- Saves the paint choice (exactly one unlocks["paint_<n>"] key) and repaints the live truck.
+function VehicleService.setPaint(player: Player, index: unknown): boolean
+	if typeof(index) ~= "number" or index ~= math.floor(index) then
+		return false
+	end
+	local entry = Paint.COLORS[index]
+	local data = DataService.get(player)
+	if not entry or not data then
+		return false
+	end
+	for i = 1, #Paint.COLORS do
+		data.unlocks[Paint.key(i)] = nil
+	end
+	data.unlocks[Paint.key(index)] = true
+	DataService.markDirty(player)
+	local v = vehicles[player]
+	if v then
+		local cab = v.model:FindFirstChild("Cab")
+		local chassis = v.model:FindFirstChild("Chassis")
+		if cab and cab:IsA("BasePart") then
+			cab.Color = entry.color
+		end
+		if chassis and chassis:IsA("BasePart") then
+			chassis.Color = entry.color:Lerp(Color3.new(0, 0, 0), 0.2)
+		end
+	end
+	NotifyService.send(player, "Paint: " .. entry.name)
+	return true
+end
+
 function VehicleService.start()
 	-- Runs before the profile is saved, so cargo handed back to the inventory is not lost on leave.
 	DataService.onBeforeRelease(VehicleService.despawn)
+
+	local lastPaint: { [Player]: number } = {}
+	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)
+		local now = os.clock()
+		if now - (lastPaint[player] or 0) < 0.5 then
+			return
+		end
+		lastPaint[player] = now
+		VehicleService.setPaint(player, index)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		lastPaint[player] = nil
+	end)
 
 	RunService.Heartbeat:Connect(function()
 		for _, v in vehicles do
