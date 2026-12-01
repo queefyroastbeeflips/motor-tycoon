@@ -33,4 +33,41 @@ function Contracts.reward(rawValue: number, unitWeight: number, qty: number): nu
 	return math.ceil(qty * rawValue * mult)
 end
 
+-- Convoy contracts (planner X): one public order per server that is too heavy for one truck.
+Contracts.CONVOY_MIN_WEIGHT = 500
+Contracts.CONVOY_MAX_WEIGHT = 900
+Contracts.CONVOY_MULT = 1.8 -- reward over raw value when completed
+Contracts.CONVOY_PARTIAL = 0.5 -- an expired convoy pays this share of the delivered fraction
+Contracts.CONVOY_SECONDS = 1800
+Contracts.CONVOY_POOL = { "SteelSheet", "CopperWire", "MixedScrap" }
+
+-- Splits `total` money by contributed weight. contributions: { [userId] = weight }.
+-- Floors each share and gives the leftover cents to the biggest contributor, so the sum is exact.
+function Contracts.convoySplit(
+	contributions: { [number]: number },
+	total: number
+): { [number]: number }
+	local sum = 0
+	for _, w in contributions do
+		sum += w
+	end
+	local out: { [number]: number } = {}
+	if sum <= 0 or total <= 0 then
+		return out
+	end
+	local paid, topId, topW = 0, nil :: number?, -1
+	for id, w in contributions do
+		local share = math.floor(total * w / sum)
+		out[id] = share
+		paid += share
+		if w > topW then
+			topId, topW = id, w
+		end
+	end
+	if topId then
+		out[topId] += total - paid
+	end
+	return out
+end
+
 return Contracts

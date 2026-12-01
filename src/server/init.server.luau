@@ -39,6 +39,7 @@ require(Services.BuriedCadillacService).start()
 require(Services.GhostCarService).start()
 require(Services.ShowroomService).start()
 require(Services.RadioWreckService).start()
+require(Services.ConvoyService).start()
 require(Services.BundleService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before

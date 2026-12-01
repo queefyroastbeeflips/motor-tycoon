@@ -1,0 +1,234 @@
+--!strict
+-- ConvoyService (planner X): one public convoy order per server, too heavy for one truck. A Convoy board
+-- next to the Contract Board shows progress; "Contribute" takes as much of the ordered material from the
+-- player's inventory as is still needed and credits its weight to the player's UserId. When the order is
+-- full, the reward splits by delivered weight (Contracts.convoySplit) to contributors who are online.
+-- If it expires unfinished, contributors get CONVOY_PARTIAL of the delivered share. A new order follows.
+-- Offline contributors are not paid (contributions are in memory only); noted in HANDOFF.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+
+local Contracts = require(game.ReplicatedStorage.Shared.Config.Contracts)
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
+local NotifyService = require(script.Parent.NotifyService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+
+local ConvoyService = {}
+
+type Order = {
+	material: string,
+	qty: number, -- units ordered
+	delivered: number, -- units delivered
+	reward: number,
+	expiresAt: number,
+	byUser: { [number]: number }, -- userId -> delivered weight
+}
+
+local BOARD_POS = Vector3.new(14, 0, -55)
+local order: Order? = nil
+local label: TextLabel? = nil
+
+local function newOrder(): Order
+	local material = Contracts.CONVOY_POOL[math.random(1, #Contracts.CONVOY_POOL)]
+	local m = Materials[material]
+	local weight = math.random(Contracts.CONVOY_MIN_WEIGHT, Contracts.CONVOY_MAX_WEIGHT)
+	local qty = math.max(1, math.floor(weight / m.weight))
+	return {
+		material = material,
+		qty = qty,
+		delivered = 0,
+		reward = math.ceil(qty * m.rawValue * Contracts.CONVOY_MULT),
+		expiresAt = os.time() + Contracts.CONVOY_SECONDS,
+		byUser = {},
+	}
+end
+
+local function refreshLabel()
+	if not label or not order then
+		return
+	end
+	local o = order :: Order
+	local m = Materials[o.material]
+	local left = math.max(0, o.expiresAt - os.time())
+	label.Text = string.format(
+		"CONVOY: %d / %d %s (%d kg)\n$%d split by weight  |  %d:%02d left",
+		o.delivered,
+		o.qty,
+		m.displayName,
+		o.qty * m.weight,
+		o.reward,
+		left // 60,
+		left % 60
+	)
+end
+
+-- Pays `total` split by weight to online contributors. Returns userId -> amount actually paid.
+local function payOut(o: Order, total: number, reason: string): { [number]: number }
+	local shares = Contracts.convoySplit(o.byUser, total)
+	local paid: { [number]: number } = {}
+	for userId, amount in shares do
+		local player = Players:GetPlayerByUserId(userId)
+		if player and amount > 0 and Ledger.source(player, "contract", amount) then
+			local data = DataService.get(player)
+			if data then
+				data.stats.totalEarned += amount
+				DataService.markDirty(player)
+			end
+			paid[userId] = amount
+			NotifyService.send(player, string.format("%s: your share +$%d", reason, amount))
+		end
+	end
+	return paid
+end
+
+local function finish(o: Order, complete: boolean): { [number]: number }
+	local paid
+	if complete then
+		paid = payOut(o, o.reward, "Convoy delivered")
+	else
+		local total = math.floor(o.reward * (o.delivered / o.qty) * Contracts.CONVOY_PARTIAL)
+		paid = payOut(o, total, "Convoy expired")
+	end
+	order = newOrder()
+	refreshLabel()
+	return paid
+end
+
+-- Contribution from a real player. Returns units taken.
+function ConvoyService.contribute(player: Player): number
+	local o = order
+	local data = DataService.get(player)
+	if not o or not data then
+		return 0
+	end
+	local have = data.inventory[o.material] or 0
+	local need = o.qty - o.delivered
+	local take = math.min(have, need)
+	if take <= 0 then
+		NotifyService.send(
+			player,
+			"The convoy needs " .. Materials[o.material].displayName .. " from your inventory"
+		)
+		return 0
+	end
+	data.inventory[o.material] = if have - take > 0 then have - take else nil
+	DataService.markDirty(player)
+	o.delivered += take
+	o.byUser[player.UserId] = (o.byUser[player.UserId] or 0) + take * Materials[o.material].weight
+	NotifyService.send(
+		player,
+		string.format("Loaded %d %s onto the convoy", take, Materials[o.material].displayName)
+	)
+	if o.delivered >= o.qty then
+		finish(o, true)
+	else
+		refreshLabel()
+	end
+	return take
+end
+
+local function buildBoard()
+	local board = Instance.new("Part")
+	board.Name = "ConvoyBoard"
+	board.Anchored = true
+	board.Size = Vector3.new(10, 8, 1.5)
+	board.Color = Color3.fromRGB(70, 90, 120)
+	board.Material = Enum.Material.Wood
+	board.Position = BOARD_POS + Vector3.new(0, 4, 0)
+	board.Parent = Workspace
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(300, 64)
+	gui.StudsOffset = Vector3.new(0, 6, 0)
+	gui.MaxDistance = 80
+	gui.Parent = board
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 0.3
+	t.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.TextScaled = true
+	t.Parent = gui
+	label = t
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Contribute"
+	prompt.ObjectText = "Convoy"
+	prompt.HoldDuration = 0.6
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = board
+	RateLimit.connectPrompt(prompt, "ConvoyService.contribute", function(player: Player)
+		ConvoyService.contribute(player)
+	end)
+end
+
+function ConvoyService.start()
+	order = newOrder()
+	buildBoard()
+	refreshLabel()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local o = order
+			if o and os.time() >= o.expiresAt then
+				finish(o, false)
+			else
+				refreshLabel()
+			end
+		end
+	end)
+	if RunService:IsStudio() then
+		-- DevConvoy(action, a, b): "credit" userId units (fake contributor) | "complete" | "expire" |
+		-- "split" (pure check) | "info".
+		local dev = Instance.new("BindableEvent")
+		dev.Name = "DevConvoy"
+		dev.Parent = ServerStorage
+		dev.Event:Connect(function(action: string, a: number?, b: number?)
+			local o = order :: Order
+			local result = ""
+			if action == "credit" and a and b then
+				o.delivered += b
+				o.byUser[a] = (o.byUser[a] or 0) + b * Materials[o.material].weight
+			elseif action == "split" then
+				local s = Contracts.convoySplit({ [1] = 300, [2] = 100, [3] = 1 }, 1000)
+				result = string.format("split 300/100/1 of 1000 -> %d %d %d", s[1], s[2], s[3])
+			elseif action == "complete" or action == "expire" then
+				local before = table.clone(o.byUser)
+				local paid = finish(o, action == "complete")
+				local shares = Contracts.convoySplit(
+					before,
+					if action == "complete"
+						then o.reward
+						else math.floor(
+							o.reward * (o.delivered / o.qty) * Contracts.CONVOY_PARTIAL
+						)
+				)
+				local parts = {}
+				for id, amt in shares do
+					table.insert(
+						parts,
+						string.format("%d:%d%s", id, amt, if paid[id] then "(paid)" else "")
+					)
+				end
+				result = "shares " .. table.concat(parts, " ")
+			end
+			local cur = order :: Order
+			print(
+				"[DevConvoy]",
+				action,
+				result,
+				"| order",
+				cur.material,
+				cur.delivered .. "/" .. cur.qty,
+				"reward",
+				cur.reward
+			)
+		end)
+	end
+end
+
+return ConvoyService
