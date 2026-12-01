@@ -7,6 +7,7 @@ local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local WorldService = require(script.Parent.WorldService)
+local ConditionalWreckService = require(script.Parent.ConditionalWreckService)
 
 local NightWreckService = {}
 
@@ -16,6 +17,7 @@ local NIGHT_START = 20
 local NIGHT_END = 5
 
 local wreck: Model? = nil
+local nightCounter = 0
 local spawnedTonight = false
 
 function NightWreckService.isNight(): boolean
@@ -47,6 +49,8 @@ local function spawnWreck()
 	light.Brightness = 2
 	light.Parent = body
 	model:SetAttribute("Night", true)
+	nightCounter += 1
+	ConditionalWreckService.register(model, nightCounter)
 	wreck = model
 end
 

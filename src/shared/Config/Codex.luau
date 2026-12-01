@@ -59,7 +59,25 @@ Codex.GROUPS = {
 		milestone = 200,
 		milestoneKey = "codex_milestone_4",
 	},
+	{
+		key = "conditional",
+		title = "Conditional finds",
+		kind = "salvage",
+		ids = { "NightWreck", "StormWreck", "sinister" },
+		entryBonus = 50,
+		milestone = 500,
+		milestoneKey = "codex_milestone_5",
+	},
 } :: { Group }
+
+-- Names for ids that are not a material, salvage type or mutation, and the spawn condition shown
+-- for conditional finds.
+Codex.EXTRA_NAMES = { sinister = "Sinister Grade" } :: { [string]: string }
+Codex.CONDITIONS = {
+	NightWreck = "Night (20:00-05:00)",
+	StormWreck = "Rain or storm",
+	sinister = "1 in 100 on a Night or Storm Wreck",
+} :: { [string]: string }
 
 -- Entry-count milestones (across every group). Paid once, saved as discoveries[key].
 Codex.COUNT_MILESTONES = {

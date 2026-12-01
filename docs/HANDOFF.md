@@ -303,3 +303,9 @@ Built: Codex.COUNT_MILESTONES at 5 / 10 / 15 entries pay $150 / $400 / $1000 onc
 VERIFIED (Studio): with 0 entries SetPaint 7 was refused ("Collector Gold needs 10 Codex entries"); after discovering 10 entries money went 5000 to 6100 exactly (10 x 25 + 300 group + 150 + 400); SetPaint 7 then succeeded ("Paint: Collector Gold") and the panel looks right. stylua, selene clean.
 NOT done: Showroom Wall shelves for rare finds, a 50-entry tier (only 18 entries exist today), titles, rejoin persistence, truck colour by eye.
 Next: R (conditional rare wrecks) or S1.
+
+## 2026-12-01 - Planner item R: conditional rare wrecks and Sinister grade
+Built: ConditionalWreckService. Storm Wreck (new salvage type, Night Wreck loot) exists only while weather is Rain or Storm, one per wet spell, removed when it clears. Sinister grade: 1 in 100 on any Night or Storm Wreck (red glow and trim, "Sinister" label), seeded per day so server hopping does not re-roll it; final dismantle pays $1500 once and discovers Codex id "sinister". Cap of 2 live conditional wrecks. New Codex group "Conditional finds" (NightWreck, StormWreck, sinister; $50 each, $500 milestone) with Codex.CONDITIONS text (not yet shown in the panel). Hook: DevSinister().
+VERIFIED (Studio): no Storm Wreck before the storm; DevSinister then DevWeather Storm spawned one within seconds with Sinister=true and the label; dismantle paid exactly $1500 + Codex entries (money 5000 to 6850 matches 1500 + 2x50 + 3x25 + 150 count milestone + 25 objective); 60 s after the storm ended 0 Storm Wrecks remained. stylua, selene clean.
+NOT verified: natural 1 percent rate, cap enforcement with a forced third spawn, Sinister on a Night Wreck, the condition text in the Codex panel, the look at night.
+Next: S1 secrets or Showroom Wall; then L.

@@ -796,7 +796,10 @@ local function codexName(id: string): string
 		return s.displayName
 	end
 	local mut = MutationsConfig.byId(id)
-	return if mut then mut.displayName else id
+	if mut then
+		return mut.displayName
+	end
+	return CodexConfig.EXTRA_NAMES[id] or id
 end
 
 local function renderCodex()

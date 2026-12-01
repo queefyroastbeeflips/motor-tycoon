@@ -16,7 +16,10 @@ local EventParticipation = require(script.Parent.EventParticipation)
 local Mutations = require(game.ReplicatedStorage.Shared.Config.Mutations)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 
+local NotifyService = require(script.Parent.NotifyService)
+
 local MAX_INTERACT_DISTANCE = 12
+local SINISTER_PAYOUT = 1500 -- keep in step with ConditionalWreckService.SINISTER_PAYOUT
 
 local stageByObject: { [Instance]: number } = {}
 
@@ -164,6 +167,15 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		CodexService.discover(player, def.id)
 		if typeof(mutationId) == "string" then
 			CodexService.discover(player, mutationId)
+		end
+		-- Sinister grade (Night/Storm wreck, 1 in 100): Codex entry plus a big one-time payout.
+		if object:GetAttribute("Sinister") == true then
+			CodexService.discover(player, "sinister")
+			local sdata = DataService.get(player)
+			if sdata then
+				sdata.money += SINISTER_PAYOUT
+				NotifyService.send(player, string.format("Sinister find! +$%d", SINISTER_PAYOUT))
+			end
 		end
 	end
 	stageByObject[object] = stage

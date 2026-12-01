@@ -26,7 +26,10 @@ local function nameOf(id: string): string
 		return s.displayName
 	end
 	local mut = Mutations.byId(id)
-	return if mut then mut.displayName else id
+	if mut then
+		return mut.displayName
+	end
+	return Codex.EXTRA_NAMES[id] or id
 end
 
 -- State sent to the client: which ids are discovered and which milestones are paid.

@@ -97,6 +97,19 @@ local SalvageObjects: { [string]: SalvageDef } = {
 			{ material = "MixedScrap", min = 4, max = 8 },
 		},
 	},
+	-- Spawned by ConditionalWreckService while the weather is Rain or Storm; same loot as a Night Wreck.
+	StormWreck = {
+		id = "StormWreck",
+		rareChances = NIGHT_RARE,
+		displayName = "Storm Wreck",
+		stages = 4,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 2, max = 4 },
+			{ material = "MixedScrap", min = 4, max = 8 },
+		},
+	},
 	-- Spawned by the Cargo Spill world event; one quick step, never respawns on its own.
 	SpillCrate = {
 		id = "SpillCrate",

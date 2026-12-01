@@ -29,6 +29,7 @@ require(Services.CodexService).start()
 require(Services.WorldService).start()
 require(Services.EventService).start()
 require(Services.NightWreckService).start()
+require(Services.ConditionalWreckService).start()
 require(Services.BundleService).start()
 
 local DISMANTLE_COOLDOWN = 0.4
