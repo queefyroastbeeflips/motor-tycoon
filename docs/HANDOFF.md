@@ -127,3 +127,14 @@ NOT verified: a real player leave or a real server shutdown (needs a published t
 Server poll now publishes player attributes Tier, TotalEarned and Owned_<itemId>. The shop window shows the player's tier in its title, "(needs Tier N)" with a grey Locked button for tier-locked items, "Owned" for one-off items already bought (machines stay buyable), and refreshes about 1s after a purchase.
 VERIFIED in Studio with a REAL mouse click on the Buy button: Tier 0 shows both Westfield items Locked; after selling to reach Tier 1 they show Buy; clicking Buy on the Heavy-Duty Pickup took $1800 and the row became Owned. Lint clean.
 NOT verified: touch/gamepad use of the shop, many items overflowing the list (scroll frame exists), Offroad4x4 delivery (bought items other than the Heavy Pickup are not yet delivered by the garage).
+
+## 2026-12-01 (scheduled run): Off-Road 4x4 delivery
+
+Status check: the "Known gaps" items for utility trailer, cargo loading and yard plots are all DONE (see night 2 sections above); that list is stale.
+
+Changed (UNVERIFIED in Studio, code only):
+- WorldService.deliverVehicles: garage now delivers the best owned truck (Offroad4x4 > HeavyPickup > StarterPickup) and the ready toast names it.
+- VehicleService: per-vehicle colors table (VEHICLE_COLORS); Offroad4x4 is green. Capacity already came from Config/Vehicles (800). The offRoad traction rating is still not used by physics.
+Verified: stylua clean, selene 0 errors/0 warnings, `rojo build` succeeds (tools live in %USERPROFILE%\.rokit\bin, not on the Desktop Commander PATH).
+NOT verified: no Studio playtest this run (Studio was running; I did not drive it). Re-check: DevGrant money, Purchase Offroad4x4 (needs tier 1), DevGarage, confirm green truck with CargoCapacity 800.
+Next: Studio check of the above; use offRoad for traction; two-player test; real DataStore test (user must publish a test place).

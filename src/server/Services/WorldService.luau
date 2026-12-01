@@ -209,19 +209,25 @@ end
 -- Garage delivery: the free starter pickup always, plus the utility trailer if the player owns it.
 local function deliverVehicles(player: Player, groundCFrame: CFrame)
 	local data = DataService.get(player)
-	local heavy = data ~= nil and data.unlocks["owned_HeavyPickup"] == true
-	VehicleService.spawnPickup(player, groundCFrame, if heavy then "HeavyPickup" else nil)
+	local unlocks = if data then data.unlocks else {}
+	-- Best owned truck wins: Off-Road 4x4, then Heavy-Duty, else the free starter.
+	local vehicleId: string? = nil
+	if unlocks["owned_Offroad4x4"] == true then
+		vehicleId = "Offroad4x4"
+	elseif unlocks["owned_HeavyPickup"] == true then
+		vehicleId = "HeavyPickup"
+	end
+	local label = if vehicleId == "Offroad4x4"
+		then "off-road 4x4"
+		elseif vehicleId == "HeavyPickup" then "heavy-duty pickup"
+		else "starter pickup"
+	VehicleService.spawnPickup(player, groundCFrame, vehicleId)
 	CargoService.attachPrompts(player)
 	if data and data.unlocks["owned_UtilityTrailer"] then
 		VehicleService.spawnTrailer(player)
 		NotifyService.send(player, "Your pickup and utility trailer are ready. Hop in!")
 	else
-		NotifyService.send(
-			player,
-			if heavy
-				then "Your heavy-duty pickup is ready. Hop in!"
-				else "Your starter pickup is ready. Hop in!"
-		)
+		NotifyService.send(player, string.format("Your %s is ready. Hop in!", label))
 	end
 end
 

@@ -120,11 +120,17 @@ function VehicleService.despawn(player: Player)
 	vehicles[player] = nil
 end
 
+local VEHICLE_COLORS: { [string]: { chassis: Color3, cab: Color3 } } = {
+	StarterPickup = { chassis = Color3.fromRGB(170, 40, 40), cab = Color3.fromRGB(190, 55, 55) },
+	HeavyPickup = { chassis = Color3.fromRGB(50, 70, 110), cab = Color3.fromRGB(65, 90, 135) },
+	Offroad4x4 = { chassis = Color3.fromRGB(60, 100, 50), cab = Color3.fromRGB(80, 125, 65) },
+}
+
 -- groundCFrame: where the pickup's ground contact point should be, facing the front (-Z).
 function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicleId: string?)
 	VehicleService.despawn(player)
 	local id = vehicleId or "StarterPickup"
-	local isHeavy = id == "HeavyPickup"
+	local colors = VEHICLE_COLORS[id] or VEHICLE_COLORS.StarterPickup
 
 	local model = Instance.new("Model")
 	model.Name = id .. "_" .. player.Name
@@ -132,24 +138,13 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	model:SetAttribute("VehicleType", id)
 
 	local base = groundCFrame * CFrame.new(0, WHEEL_RADIUS + 1, 0)
-	local chassis = newPart(
-		"Chassis",
-		Vector3.new(6, 1, 12),
-		if isHeavy then Color3.fromRGB(50, 70, 110) else Color3.fromRGB(170, 40, 40),
-		base,
-		model
-	)
+	local chassis = newPart("Chassis", Vector3.new(6, 1, 12), colors.chassis, base, model)
 	chassis.CustomPhysicalProperties = PhysicalProperties.new(2, 0.3, 0, 1, 1)
 	model.PrimaryPart = chassis
 
 	-- Visual body (massless so it does not change handling), welded to the chassis.
-	local cab = newPart(
-		"Cab",
-		Vector3.new(6, 3.5, 5),
-		if isHeavy then Color3.fromRGB(65, 90, 135) else Color3.fromRGB(190, 55, 55),
-		base * CFrame.new(0, 2.25, -3),
-		model
-	)
+	local cab =
+		newPart("Cab", Vector3.new(6, 3.5, 5), colors.cab, base * CFrame.new(0, 2.25, -3), model)
 	cab.Massless = true
 	cab.CanCollide = false
 	weld(chassis, cab)
