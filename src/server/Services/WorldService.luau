@@ -32,6 +32,8 @@ local LOOKS: { [string]: { size: Vector3, color: Color3 } } = {
 	Appliance = { size = Vector3.new(3, 4, 3), color = Color3.fromRGB(225, 225, 230) },
 	MetalCrate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(110, 115, 120) },
 	ElectricalCabinet = { size = Vector3.new(2.5, 5, 2), color = Color3.fromRGB(90, 130, 110) },
+	CarWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(120, 70, 50) },
+	SpillCrate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(200, 170, 70) },
 }
 
 local SALVAGE_ORDER = { "Appliance", "MetalCrate", "ElectricalCabinet" }
@@ -54,7 +56,7 @@ local function addLabel(part: BasePart, text: string)
 	label.Parent = gui
 end
 
-local function makeSalvage(typeId: string, position: Vector3, parent: Instance)
+local function makeSalvage(typeId: string, position: Vector3, parent: Instance): Model
 	local def = SalvageObjects[typeId]
 	local look = LOOKS[typeId]
 
@@ -102,7 +104,12 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance)
 
 	model.Parent = parent
 	CollectionService:AddTag(model, "Salvage")
+	return model
 end
+
+WorldService.spawnSalvage = makeSalvage
+
+local WRECK_SPOTS = { 20, 100, 160, 215 } -- degrees around the field, radius 105
 
 local function makeDealer(position: Vector3, parent: Instance)
 	local stand = Instance.new("Part")
@@ -303,6 +310,12 @@ function WorldService.start()
 	makeStation("MetalPress", 1, Vector3.new(0, 0, 20), field)
 	makeStation("MetalPress", 2, Vector3.new(12, 0, 20), field)
 
+	for _, degrees in WRECK_SPOTS do
+		local angle = math.rad(degrees)
+		local pos = Vector3.new(math.cos(angle) * 105, 0, math.sin(angle) * 105)
+		makeSalvage("CarWreck", pos, field)
+	end
+
 	for i = 1, OBJECT_COUNT do
 		local angle = (i / OBJECT_COUNT) * math.pi * 2
 		local radius = 45 + (i % 3) * 15
@@ -370,6 +383,12 @@ function WorldService.start()
 					return
 				end
 			end
+		end)
+		local devHitch = Instance.new("BindableEvent")
+		devHitch.Name = "DevHitch"
+		devHitch.Parent = ServerStorage
+		devHitch.Event:Connect(function(player: Player)
+			print("[DevHitch]", VehicleService.toggleHitch(player))
 		end)
 		local devGarage = Instance.new("BindableEvent")
 		devGarage.Name = "DevGarage"

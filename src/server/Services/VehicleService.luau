@@ -14,6 +14,9 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local EconomyService = require(script.Parent.EconomyService)
+local NotifyService = require(script.Parent.NotifyService)
+local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
+local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 
 local VehicleService = {}
 
@@ -33,6 +36,8 @@ export type Vehicle = {
 	servos: { HingeConstraint },
 	owner: Player,
 	trailer: Model?,
+	hitch: BallSocketConstraint?,
+	hitched: boolean,
 	cargo: { [string]: number },
 	devOverride: { throttle: number, steer: number, untilTime: number }?,
 	connections: { RBXScriptConnection },
@@ -227,6 +232,8 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 		servos = servos,
 		owner = player,
 		trailer = nil,
+		hitch = nil,
+		hitched = false,
 		cargo = {},
 		devOverride = nil,
 		connections = {},
@@ -340,10 +347,92 @@ function VehicleService.spawnTrailer(player: Player)
 	ball.Attachment0 = hitchTruck
 	ball.Attachment1 = hitchTongue
 	ball.Parent = tongue
+	v.hitch = ball
+	v.hitched = true
+
+	-- Hitch toggle prompt on the tongue (owner only).
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Unhitch"
+	prompt.ObjectText = "Utility trailer"
+	prompt.KeyboardKeyCode = Enum.KeyCode.T
+	prompt.HoldDuration = 0.6
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = tongue
+	prompt.Triggered:Connect(function(who: Player)
+		if who ~= player then
+			return
+		end
+		local ok, reason = VehicleService.toggleHitch(player)
+		if not ok and reason then
+			NotifyService.send(player, reason)
+		end
+		prompt.ActionText = if v.hitched then "Unhitch" else "Hitch"
+	end)
 
 	model.Parent = Workspace
 	v.trailer = model
+	v.model:SetAttribute("TrailerHitched", true)
 	return model
+end
+
+local REHITCH_RANGE = 18
+
+-- Unhitches (leaves the trailer where it is) or re-hitches (snaps it behind the pickup if close).
+-- Unhitching is refused while the cargo would not fit in the pickup alone.
+function VehicleService.toggleHitch(player: Player): (boolean, string?)
+	local v = vehicles[player]
+	if not v or not v.trailer then
+		return false, "You have no trailer."
+	end
+	local truck = v.model.PrimaryPart :: BasePart
+	local trailer = v.trailer
+	local deck = trailer.PrimaryPart :: BasePart
+	if v.hitched then
+		local total = 0
+		for materialId, qty in v.cargo do
+			total += (Materials[materialId] and Materials[materialId].weight or 0) * qty
+		end
+		if total > Vehicles.StarterPickup.maxCargoWeight then
+			return false, "Unload some cargo first: it will not fit in the pickup alone."
+		end
+		if v.hitch then
+			v.hitch:Destroy()
+			v.hitch = nil
+		end
+		v.hitched = false
+		v.model:SetAttribute("TrailerHitched", false)
+		v.model:SetAttribute("CargoCapacity", Vehicles.StarterPickup.maxCargoWeight)
+		return true, nil
+	end
+	local hitchPoint = truck.CFrame * CFrame.new(0, -0.2, 6.5)
+	if (deck.Position - hitchPoint.Position).Magnitude > REHITCH_RANGE then
+		return false, "Bring the pickup's rear closer to the trailer."
+	end
+	-- Snap the trailer straight behind the truck, then recreate the ball socket.
+	trailer:PivotTo(truck.CFrame * CFrame.new(0, -0.2, 13.5))
+	deck.AssemblyLinearVelocity = Vector3.zero
+	deck.AssemblyAngularVelocity = Vector3.zero
+	local tongue = trailer:FindFirstChild("Tongue") :: BasePart
+	local hitchTruck = truck:FindFirstChild("HitchBall") :: Attachment
+	local hitchTongue = tongue:FindFirstChild("HitchSocket") :: Attachment
+	local ball = Instance.new("BallSocketConstraint")
+	ball.LimitsEnabled = true
+	ball.UpperAngle = 50
+	ball.TwistLimitsEnabled = true
+	ball.TwistLowerAngle = -8
+	ball.TwistUpperAngle = 8
+	ball.Attachment0 = hitchTruck
+	ball.Attachment1 = hitchTongue
+	ball.Parent = tongue
+	v.hitch = ball
+	v.hitched = true
+	v.model:SetAttribute("TrailerHitched", true)
+	v.model:SetAttribute(
+		"CargoCapacity",
+		Vehicles.StarterPickup.maxCargoWeight + Vehicles.UtilityTrailer.maxCargoWeight
+	)
+	return true, nil
 end
 
 -- Studio-only test hook: force throttle/steer for a few seconds (ignores real input).

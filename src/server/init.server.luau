@@ -19,6 +19,7 @@ MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()
 require(Services.WorldService).start()
+require(Services.EventService).start()
 
 local DISMANTLE_COOLDOWN = 0.4
 local lastDismantle: { [Player]: number } = {}

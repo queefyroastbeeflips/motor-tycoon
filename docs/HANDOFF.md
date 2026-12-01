@@ -77,3 +77,15 @@ NOT verified: driving the ghost with a real mouse/touch (only code-reviewed, the
 Design notes: the public starter stations (-12/0/20 etc.) still exist and work alongside yard machines; decide whether to keep them past onboarding. Machines are bought in unlimited quantity (no price scaling yet).
 Bug caught by selene this batch: a scripted edit had cut makeShop/makeStation out of WorldService; restored from git and re-applied. Lesson: lint on the PC after every scripted multi-edit.
 Next ideas: two-player test, publish a test place for real DataStore (user must publish), unhitch/re-hitch trailer, vehicle handling vs cargo weight, machine animations, physical input/output bins, tutorial hints.
+
+## 2026-11-30 (night 2, batch 2): wrecks, world event, hitch toggle, closing old gaps
+
+Built:
+- Car Wreck salvage (4 stages, 8-12 steel + 2-4 copper + 4-8 scrap, 300s respawn), 4 placed at radius 105 (angles 20/100/160/215). Loot is usually over the 60 carry limit, so it needs the pickup nearby.
+- EventService: Cargo Spill (the first launch event from Config/Events). Auto-starts 45s after server start in Studio (120s live), then every duration+cooldown; spawns a jackknifed-truck prop, a tall neon beacon and 8 SpillCrate salvage objects near (110,0,-70), announces the clue to all players, cleans up when the timer ends. Only one event at a time. Studio hook DevStartEvent:Fire(eventId).
+- Trailer hitch toggle: prompt on the tongue (T, hold) unhitches/re-hitches; re-hitch only within 18 studs of the pickup rear and snaps the trailer straight behind; unhitch refused if cargo would not fit in the pickup alone; trailer capacity counts only while hitched. Studio hook DevHitch:Fire(player).
+
+Verified in solo Studio (hooks + real remotes): out-of-range dismantle rejected; respawn of a 2-stage crate after 125s (depleted false, stage 0); wreck on foot with 20 weight carried: steps 1-3 fine, 4th refused, with the pickup parked next to it it completed and 69 weight went to cargo (69/600); event auto-started, duplicate start refused, ends-in countdown 589s, 8 crates + beacon present, one spill crate looted for 8 items; hitch toggle: unhitch cap 1800 -> 600, far re-hitch refused, near re-hitch cap 1800, gap 13.5. selene 0 errors.
+
+NOT verified: event end/cleanup after the real 600s timer, event clue as in-world sign (only toast + beacon), the T/E/F/G/H prompts by hand, wreck visuals, multi-player, real DataStore. Cargo Spill loot is quick money: tune later with the economy sheet.
+Next ideas: two-player test; publish a test place for real DataStore (user does the publish); vehicle handling vs cargo weight; machine animation + physical input/output bins; tutorial hints; second event type; day/night + region scaffolding; mobile layout pass.

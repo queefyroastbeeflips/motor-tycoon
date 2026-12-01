@@ -23,7 +23,7 @@ end
 
 function CargoService.capacity(vehicle: VehicleService.Vehicle): number
 	local cap = Vehicles.StarterPickup.maxCargoWeight
-	if vehicle.trailer then
+	if vehicle.trailer and vehicle.hitched then
 		cap += Vehicles.UtilityTrailer.maxCargoWeight
 	end
 	return cap

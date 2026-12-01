@@ -39,6 +39,30 @@ local SalvageObjects: { [string]: SalvageDef } = {
 			{ material = "MixedScrap", min = 1, max = 3 },
 		},
 	},
+	-- Heavy vehicle wreck found away from town: too much loot to carry, needs the pickup.
+	CarWreck = {
+		id = "CarWreck",
+		displayName = "Car Wreck",
+		stages = 4,
+		respawnSeconds = 300,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 2, max = 4 },
+			{ material = "MixedScrap", min = 4, max = 8 },
+		},
+	},
+	-- Spawned by the Cargo Spill world event; one quick step, never respawns on its own.
+	SpillCrate = {
+		id = "SpillCrate",
+		displayName = "Spilled Crate",
+		stages = 1,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "MixedScrap", min = 4, max = 8 },
+			{ material = "SteelSheet", min = 1, max = 3 },
+			{ material = "CopperWire", min = 1, max = 3 },
+		},
+	},
 }
 
 return SalvageObjects
