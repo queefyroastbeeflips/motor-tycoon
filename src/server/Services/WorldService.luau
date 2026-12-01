@@ -228,6 +228,19 @@ local function makeStation(
 	end)
 end
 
+-- Garage delivery: the free starter pickup always, plus the utility trailer if the player owns it.
+local function deliverVehicles(player: Player, groundCFrame: CFrame)
+	VehicleService.spawnPickup(player, groundCFrame)
+	CargoService.attachPrompts(player)
+	local data = DataService.get(player)
+	if data and data.unlocks["owned_UtilityTrailer"] then
+		VehicleService.spawnTrailer(player)
+		NotifyService.send(player, "Your pickup and utility trailer are ready. Hop in!")
+	else
+		NotifyService.send(player, "Your starter pickup is ready. Hop in!")
+	end
+end
+
 local function makeGarage(position: Vector3, parent: Instance)
 	local pad = Instance.new("Part")
 	pad.Name = "StarterGarage"
@@ -248,9 +261,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	prompt.Parent = pad
 	prompt.Triggered:Connect(function(player: Player)
 		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
-		VehicleService.spawnPickup(player, CFrame.new(position + Vector3.new(0, 0, 22)))
-		CargoService.attachPrompts(player)
-		NotifyService.send(player, "Your starter pickup is ready. Hop in!")
+		deliverVehicles(player, CFrame.new(position + Vector3.new(0, 0, 22)))
 	end)
 end
 
@@ -339,6 +350,12 @@ function WorldService.start()
 				player
 			)
 			print("[DevCargo]", action, amount, reason)
+		end)
+		local devGarage = Instance.new("BindableEvent")
+		devGarage.Name = "DevGarage"
+		devGarage.Parent = ServerStorage
+		devGarage.Event:Connect(function(player: Player)
+			deliverVehicles(player, CFrame.new(45, 0, 22))
 		end)
 		local devTrailer = Instance.new("BindableEvent")
 		devTrailer.Name = "DevSpawnTrailer"
