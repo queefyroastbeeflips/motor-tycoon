@@ -308,6 +308,16 @@ local function setupStats(player: Player)
 					+ (data.unlocks["tier_2"] and 1 or 0)
 				player:SetAttribute("Tier", tier)
 				player:SetAttribute("TotalEarned", data.stats.totalEarned)
+				-- Machines owned (unplaced + placed) drive the scaled shop price on the client.
+				for machineId in Machines do
+					local count = data.inventory["machine_" .. machineId] or 0
+					for _, placed in data.plot.placed do
+						if placed.machineId == machineId then
+							count += 1
+						end
+					end
+					player:SetAttribute("MachineCount_" .. machineId, count)
+				end
 				for key, owned in data.unlocks do
 					if owned and string.sub(key, 1, 6) == "owned_" then
 						player:SetAttribute("Owned_" .. string.sub(key, 7), true)

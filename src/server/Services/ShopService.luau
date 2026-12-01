@@ -3,6 +3,7 @@
 -- Purchase is a single synchronous server step (check, deduct, grant) so it cannot half-apply.
 
 local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
+local Pricing = require(game.ReplicatedStorage.Shared.Config.Pricing)
 local DataService = require(script.Parent.DataService)
 
 local ShopService = {}
@@ -39,11 +40,21 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 	if item.stock == "Restricted" and tier < (item.unlockTier or 0) then
 		return { ok = false, reason = "locked" }
 	end
-	if data.money < item.price then
+	local owned = 0
+	if item.kind == "Machine" then
+		owned = data.inventory["machine_" .. itemId] or 0
+		for _, placed in data.plot.placed do
+			if placed.machineId == itemId then
+				owned += 1
+			end
+		end
+	end
+	local price = Pricing.price(item.kind, item.price, owned)
+	if data.money < price then
 		return { ok = false, reason = "insufficient_funds" }
 	end
 
-	data.money -= item.price
+	data.money -= price
 	if item.kind == "Machine" then
 		data.inventory["machine_" .. itemId] = (data.inventory["machine_" .. itemId] or 0) + 1
 	else

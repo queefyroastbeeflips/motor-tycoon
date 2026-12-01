@@ -17,6 +17,7 @@ local Shops = require(Config:WaitForChild("Shops"))
 local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
 local Yard = require(Config:WaitForChild("Yard"))
+local Pricing = require(Config:WaitForChild("Pricing"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -143,6 +144,12 @@ local function renderShop(shopId: string)
 			and player:GetAttribute("Owned_" .. item.itemId) == true
 		local needTier = if item.stock == "Restricted" then (item.unlockTier or 0) else 0
 		local locked = tier < needTier
+		local ownedCount = player:GetAttribute("MachineCount_" .. item.itemId)
+		local price = Pricing.price(
+			item.kind,
+			item.price,
+			if typeof(ownedCount) == "number" then ownedCount else 0
+		)
 
 		local name = Instance.new("TextLabel")
 		name.Size = UDim2.new(1, -120, 1, 0)
@@ -158,11 +165,11 @@ local function renderShop(shopId: string)
 			name.Text = string.format(
 				"%s  -  $%d  (needs Tier %d)",
 				displayName(item.itemId),
-				item.price,
+				price,
 				needTier
 			)
 		else
-			name.Text = string.format("%s  -  $%d", displayName(item.itemId), item.price)
+			name.Text = string.format("%s  -  $%d", displayName(item.itemId), price)
 		end
 		name.Parent = row
 

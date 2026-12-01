@@ -169,3 +169,10 @@ VERIFIED in Studio (server command bar, lane x=70 from z=40 reversing +Z through
 FIXED: the client HUD only looked for StarterPickup_<name>, so HeavyPickup and Offroad4x4 never showed Truck cargo. It now finds any own vehicle model with CargoCapacity (VERIFIED: 'Carry 0/60 | Truck 0/800' with the Off-Road 4x4) and appends '| MUD' when InMud (code only, tag itself not seen on screen). HUD width 300 -> 420.
 Studio tip: click the command bar with a triple-click before ctrl+a, otherwise ctrl+a selects the Output pane.
 
+
+## 2026-12-01 (live session, later 3): machine price scaling
+
+Built: Config/Pricing.luau (machine price = base * (1 + 0.25 * machines owned), owned = inventory + placed; vehicles/tools stay base price). ShopService charges it server-side; WorldService publishes player attribute MachineCount_<id>; the shop UI shows the same price.
+VERIFIED in Studio (real Purchase remote, client command bar): 3 Sorting Conveyors cost 400, 500, 600 (money 5000 -> 3500), MachineCount 3. stylua clean, selene 0/0.
+NOT verified: the shop window text showing the scaled price (client code only), price after placing/picking up machines, a price cap. First purchase is unchanged, so the pacing script and goal 3 (-$400) still hold.
+
