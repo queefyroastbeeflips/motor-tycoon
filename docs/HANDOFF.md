@@ -24,7 +24,7 @@ Not verified: respawn timers, range rejection, multi-player, real DataStore pers
 ## Known gaps / next
 
 1. DONE (untested in Studio): machine jobs persist in PlayerData.pendingJobs and finish by os.time(), even across leave/rejoin once real saves work.
-2. Starter pickup: gray-box DONE and drive-tested (see 2026-11-30 night 2). Utility trailer + hitch, cargo loading still todo.
+2. Starter pickup: gray-box DONE and drive-tested (see 2026-11-30 night 2). Utility trailer + ball-socket hitch DONE and tracking-tested (night 2); cargo loading still todo.
 3. Player yard plots, grid placement.
 4. Real DataStore test after publishing a test place; consider ProfileStore.
 5. Machine animation and physical input/output areas.
@@ -43,3 +43,5 @@ Studio-only hooks (ServerStorage BindableEvents, not created live):
 - DevDrive:Fire(player, throttle, steer, seconds) forces input, because the real seated client overrides server-set Throttle/Steer.
 
 Gotchas: the Studio build crashed once with "Device removed" (GPU driver); kill RobloxStudioBeta and reopen, then reconnect Rojo. Do NOT use Ctrl+S in a fresh place: it opens a Save-to-Roblox (publish) dialog. Cancel it.
+
+Trailer (night 2, later): VehicleService.spawnTrailer(player) builds a gray-box utility trailer (deck, rails, two free wheels) hitched to the pickup rear with a BallSocketConstraint (50 deg swing, 8 deg twist). Studio hook: ServerStorage.DevSpawnTrailer:Fire(player) after DevSpawnPickup. Verified: starting gap 13.5 studs, trailer followed through reverse and a forward left turn and stayed attached (gap about 13.2). Reverse showed the trailer folding in (gap 10.6), so expect jackknifing; tune limits later. Not wired to the garage or to ownership (UtilityTrailer purchase) yet. Not verified: cargo, handling feel, unhitch.

@@ -30,6 +30,7 @@ type Vehicle = {
 	motors: { HingeConstraint },
 	servos: { HingeConstraint },
 	owner: Player,
+	trailer: Model?,
 	devOverride: { throttle: number, steer: number, untilTime: number }?,
 	connections: { RBXScriptConnection },
 }
@@ -90,6 +91,9 @@ function VehicleService.despawn(player: Player)
 	end
 	for _, c in v.connections do
 		c:Disconnect()
+	end
+	if v.trailer then
+		v.trailer:Destroy()
 	end
 	v.model:Destroy()
 	vehicles[player] = nil
@@ -210,6 +214,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 		motors = motors,
 		servos = servos,
 		owner = player,
+		trailer = nil,
 		devOverride = nil,
 		connections = {},
 	}
@@ -238,6 +243,94 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 		end)
 	)
 	return vehicle
+end
+
+-- Attaches a gray-box utility trailer behind the player's pickup via a ball-socket hitch.
+function VehicleService.spawnTrailer(player: Player)
+	local v = vehicles[player]
+	if not v then
+		return nil
+	end
+	if v.trailer then
+		v.trailer:Destroy()
+		v.trailer = nil
+	end
+	local truckBase = v.model.PrimaryPart.CFrame
+	local TR = 1.2 -- trailer wheel radius
+	local model = Instance.new("Model")
+	model.Name = "UtilityTrailer_" .. player.Name
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("VehicleType", "UtilityTrailer")
+
+	local deck = newPart(
+		"Deck",
+		Vector3.new(6, 0.6, 8),
+		Color3.fromRGB(80, 80, 90),
+		truckBase * CFrame.new(0, -0.2, 13.5),
+		model
+	)
+	deck.CustomPhysicalProperties = PhysicalProperties.new(1, 0.3, 0, 1, 1)
+	model.PrimaryPart = deck
+	local tongue = newPart(
+		"Tongue",
+		Vector3.new(0.6, 0.6, 3),
+		Color3.fromRGB(60, 60, 60),
+		truckBase * CFrame.new(0, -0.2, 8),
+		model
+	)
+	tongue.CanCollide = false
+	tongue.Massless = true
+	weld(deck, tongue)
+
+	-- Side rails so cargo visually sits in something.
+	for _, side in { -1, 1 } do
+		local rail = newPart(
+			"Rail" .. side,
+			Vector3.new(0.4, 1, 8),
+			Color3.fromRGB(110, 110, 120),
+			deck.CFrame * CFrame.new(side * 2.8, 0.8, 0),
+			model
+		)
+		rail.Massless = true
+		weld(deck, rail)
+	end
+
+	for _, side in { -1, 1 } do
+		local wheel = newPart(
+			"TrailerWheel" .. side,
+			Vector3.new(0.8, TR * 2, TR * 2),
+			Color3.fromRGB(25, 25, 25),
+			deck.CFrame * CFrame.new(side * 3.5, -1.1, 0),
+			model
+		)
+		wheel.Shape = Enum.PartType.Cylinder
+		wheel.Material = Enum.Material.Rubber
+		wheel.CustomPhysicalProperties = PhysicalProperties.new(1, 2, 0.1, 1, 1)
+		local a0 = attach(deck, CFrame.new(side * 3.5, -1.1, 0), "AxleAttach" .. side)
+		local a1 = attach(wheel, CFrame.new(), "Hub")
+		local hinge = Instance.new("HingeConstraint")
+		hinge.ActuatorType = Enum.ActuatorType.None
+		hinge.Attachment0 = a0
+		hinge.Attachment1 = a1
+		hinge.Parent = wheel
+	end
+
+	-- Hitch: truck rear <-> trailer tongue tip.
+	local hitchTruck = attach(v.model.PrimaryPart, CFrame.new(0, -0.2, 6.5), "HitchBall")
+	local hitchTongue = attach(tongue, CFrame.new(0, 0, -1.5), "HitchSocket")
+	local ball = Instance.new("BallSocketConstraint")
+	ball.LimitsEnabled = true
+	ball.UpperAngle = 50
+	ball.TwistLimitsEnabled = true
+	ball.TwistLowerAngle = -8
+	ball.TwistUpperAngle = 8
+	ball.Attachment0 = hitchTruck
+	ball.Attachment1 = hitchTongue
+	ball.Parent = tongue
+
+	model.Parent = Workspace
+	v.trailer = model
+	return model
 end
 
 -- Studio-only test hook: force throttle/steer for a few seconds (ignores real input).

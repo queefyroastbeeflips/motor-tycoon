@@ -320,6 +320,12 @@ function WorldService.start()
 		devPickup.Event:Connect(function(player: Player)
 			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22))
 		end)
+		local devTrailer = Instance.new("BindableEvent")
+		devTrailer.Name = "DevSpawnTrailer"
+		devTrailer.Parent = ServerStorage
+		devTrailer.Event:Connect(function(player: Player)
+			VehicleService.spawnTrailer(player)
+		end)
 		local devDrive = Instance.new("BindableEvent")
 		devDrive.Name = "DevDrive"
 		devDrive.Parent = ServerStorage
