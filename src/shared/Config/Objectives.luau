@@ -33,6 +33,11 @@ local Objectives: { Objective } = {
 	{ id = "buy_press", text = "Buy a Metal Press at Ironworks Equipment", reward = 100 },
 	{ id = "reach_tier1", text = "Earn $1,500 in total sales to reach Tier 1", reward = 100 },
 	{ id = "buy_big_truck", text = "Buy a bigger truck at Westfield Motors", reward = 200 },
+	{
+		id = "first_contract",
+		text = "Deliver a contract from the Contract Board in town",
+		reward = 100,
+	},
 }
 
 return Objectives

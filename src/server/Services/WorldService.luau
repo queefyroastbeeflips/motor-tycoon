@@ -25,6 +25,7 @@ local SalvageService = require(script.Parent.SalvageService)
 local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
 local PlotService = require(script.Parent.PlotService)
+local ContractService = require(script.Parent.ContractService)
 
 local WorldService = {}
 
@@ -302,6 +303,29 @@ local function makeYardOffice(position: Vector3, parent: Instance)
 	end)
 end
 
+local function makeContractBoard(position: Vector3, parent: Instance)
+	local board = Instance.new("Part")
+	board.Name = "ContractBoard"
+	board.Anchored = true
+	board.Size = Vector3.new(10, 8, 1.5)
+	board.Color = Color3.fromRGB(120, 85, 50)
+	board.Material = Enum.Material.Wood
+	board.Position = position + Vector3.new(0, 4, 0)
+	board.Parent = parent
+	addLabel(board, "Contract Board")
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Read contracts"
+	prompt.ObjectText = "Contract Board"
+	prompt.HoldDuration = 0.2
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = board
+	prompt.Triggered:Connect(function(player: Player)
+		ContractService.open(player)
+	end)
+end
+
 local function setupStats(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
@@ -332,6 +356,10 @@ local function setupStats(player: Player)
 					+ (data.unlocks["tier_2"] and 1 or 0)
 				player:SetAttribute("Tier", tier)
 				player:SetAttribute("TotalEarned", data.stats.totalEarned)
+				-- Inventory counts for UI (contract board shows "you have N").
+				for materialId in Materials do
+					player:SetAttribute("Inv_" .. materialId, data.inventory[materialId] or 0)
+				end
 				-- Machines owned (unplaced + placed) drive the scaled shop price on the client.
 				for machineId in Machines do
 					local count = data.inventory["machine_" .. machineId] or 0
@@ -364,9 +392,9 @@ function WorldService.start()
 	makeShop("WestfieldMotors", "Westfield Motors (shop)", Vector3.new(50, 0, -30), field)
 	makeGarage(Vector3.new(45, 0, 0), field)
 	makeYardOffice(Vector3.new(-45, 0, 0), field)
+	makeContractBoard(Vector3.new(0, 0, -55), field)
 	makeStation("SortingConveyor", 1, Vector3.new(-12, 0, 20), field)
-	makeStation("MetalPress", 1, Vector3.new(0, 0, 20), field)
-	makeStation("MetalPress", 2, Vector3.new(12, 0, 20), field)
+	-- The public Metal Press stations were removed (planner Q1): bundles now need your own press.
 
 	for _, degrees in WRECK_SPOTS do
 		local angle = math.rad(degrees)
@@ -460,6 +488,39 @@ function WorldService.start()
 		devGarage.Parent = ServerStorage
 		devGarage.Event:Connect(function(player: Player)
 			deliverVehicles(player, CFrame.new(45, 0, 22))
+		end)
+		-- DevContracts:Fire(player, "list" | "reroll" | "expire", index?) for contract board tests.
+		local devContracts = Instance.new("BindableEvent")
+		devContracts.Name = "DevContracts"
+		devContracts.Parent = ServerStorage
+		devContracts.Event:Connect(function(player: Player, action: string, index: number?)
+			if action == "reroll" then
+				ContractService.devReroll(player)
+			elseif action == "expire" then
+				ContractService.devExpire(player, index or 1)
+			elseif action == "open" then
+				ContractService.open(player)
+			elseif action == "grant" then
+				local c = ContractService.devList(player)[index or 1]
+				if c then
+					EconomyService.addMaterial(player, c.material, c.qty)
+				end
+			end
+			local parts = {}
+			for i, c in ContractService.devList(player) do
+				table.insert(
+					parts,
+					string.format(
+						"#%d %s x%d $%d in %ds",
+						i,
+						c.material,
+						c.qty,
+						c.reward,
+						c.expiresAt - os.time()
+					)
+				)
+			end
+			print("[DevContracts]", action, table.concat(parts, " | "))
 		end)
 		local devExpand = Instance.new("BindableEvent")
 		devExpand.Name = "DevExpandYard"

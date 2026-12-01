@@ -20,6 +20,8 @@ Remotes.NAMES = {
 	"YardState", -- server -> client: { unplaced = { [machineId] = count } }
 	"RequestYard", -- client -> server: ask for a YardState refresh
 	"Objective", -- server -> client: { index, total, text? } current onboarding objective
+	"ContractState", -- server -> client: { open: boolean, contracts: { {materialId, qty, reward, secondsLeft} } }
+	"DeliverContract", -- client -> server: contract index (1..3)
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

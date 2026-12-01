@@ -198,3 +198,11 @@ VERIFIED in Studio: cells 12 -> 14 -> 16, pad 48 -> 56 -> 64 studs, money 4600 -
 NOT verified: the F prompt by hand, the client ghost bounds after expanding (code only), rebuild of the larger plot after rejoin (needs a real save), pad overlap with the neighbouring slot visually (64 studs in 70 spacing).
 Added docs/IDEAS.md: a shared ideas and planning file for the planning chat (10 ideas, status IDEA/READY/DONE).
 
+
+## 2026-12-01 (live session, later 7): contract board (planner item 2) + Q1
+
+Built per docs/PLANNER.md item 2: Config/Contracts (pool by tier, qty range for 40-200 weight, reward = ceil(qty*raw*mult) with mult 1.3-1.6), ContractService (3 contracts per player, 20 min expiry, rerolled on join, refilled on delivery/expiry, only stats.contractsDone saved, no schema bump), remotes ContractState and DeliverContract, Contract Board prop at (0,0,-55) with a Read contracts prompt, client panel with countdown and 'you have N' (server publishes Inv_<material> attributes), objective first_contract (+100; 12 goals now). Deliver takes materials from INVENTORY only. Studio hook DevContracts(player, list|reroll|expire|grant|open, index).
+Also Q1: removed the two public Metal Press stations (Sorting Conveyor station kept).
+VERIFIED in Studio: tier-0 rolls only MixedScrap/SteelSheet/CopperWire (8 rerolls, no bundles); contract 94 x MixedScrap showed $297 = formula (mult 1.5775); real DeliverContract paid 397 = 297 + 100 first_contract goal; second delivery with no materials paid 0; an expired contract with materials in inventory was refused (delta 0, items kept); panel screenshot shows 3 rows, countdown, grey Deliver buttons; HUD 'Goal 1/12'; 0 press labels and 1 sorting label in the starter field.
+NOT verified: tier-1 pool (bundles) in game, a replacement contract appearing after delivery (code refills; list printed 3 contracts after the expire), the board prompt by hand (panel opened through DevContracts open), the green Deliver button state on screen, mobile layout.
+

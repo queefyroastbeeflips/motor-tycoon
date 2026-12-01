@@ -570,4 +570,154 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 	end
 end)
 
+-- Contract board panel --------------------------------------------------------------------------
+local Materials = require(Config:WaitForChild("Materials"))
+
+local contractFrame = Instance.new("Frame")
+contractFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+contractFrame.Position = UDim2.fromScale(0.5, 0.5)
+contractFrame.Size = UDim2.fromOffset(420, 330)
+contractFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+contractFrame.Visible = false
+contractFrame.Parent = gui
+local contractCorner = Instance.new("UICorner")
+contractCorner.CornerRadius = UDim.new(0, 10)
+contractCorner.Parent = contractFrame
+
+local contractTitle = Instance.new("TextLabel")
+contractTitle.Size = UDim2.new(1, -60, 0, 44)
+contractTitle.Position = UDim2.fromOffset(12, 4)
+contractTitle.BackgroundTransparency = 1
+contractTitle.TextXAlignment = Enum.TextXAlignment.Left
+contractTitle.TextColor3 = Color3.new(1, 1, 1)
+contractTitle.TextScaled = true
+contractTitle.Font = Enum.Font.GothamBold
+contractTitle.Text = "Contract Board"
+contractTitle.Parent = contractFrame
+
+local contractClose = Instance.new("TextButton")
+contractClose.Size = UDim2.fromOffset(44, 44)
+contractClose.Position = UDim2.new(1, -50, 0, 4)
+contractClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+contractClose.Text = "X"
+contractClose.TextColor3 = Color3.new(1, 1, 1)
+contractClose.TextScaled = true
+contractClose.Parent = contractFrame
+contractClose.Activated:Connect(function()
+	contractFrame.Visible = false
+end)
+
+local contractList = Instance.new("Frame")
+contractList.Position = UDim2.fromOffset(8, 56)
+contractList.Size = UDim2.new(1, -16, 1, -64)
+contractList.BackgroundTransparency = 1
+contractList.Parent = contractFrame
+local contractLayout = Instance.new("UIListLayout")
+contractLayout.Padding = UDim.new(0, 8)
+contractLayout.Parent = contractList
+
+type ContractRow = { materialId: string, qty: number, reward: number, secondsLeft: number }
+local contractRows: { ContractRow } = {}
+local contractStamp = 0 -- os.clock() when the rows arrived, for the local countdown
+
+local function formatTime(seconds: number): string
+	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function renderContracts()
+	for _, child in contractList:GetChildren() do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	local elapsed = math.floor(os.clock() - contractStamp)
+	for index, row in contractRows do
+		local def = Materials[row.materialId]
+		local have = player:GetAttribute("Inv_" .. row.materialId)
+		local haveNumber = if typeof(have) == "number" then have else 0
+		local canDeliver = haveNumber >= row.qty
+		local left = math.max(0, row.secondsLeft - elapsed)
+
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(1, 0, 0, 78)
+		frame.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
+		frame.Parent = contractList
+		local frameCorner = Instance.new("UICorner")
+		frameCorner.CornerRadius = UDim.new(0, 8)
+		frameCorner.Parent = frame
+
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.new(1, -130, 0.6, 0)
+		text.Position = UDim2.fromOffset(10, 4)
+		text.BackgroundTransparency = 1
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.TextColor3 = Color3.new(1, 1, 1)
+		text.TextScaled = true
+		text.Font = Enum.Font.GothamMedium
+		text.Text = string.format(
+			"%d x %s  -  $%d",
+			row.qty,
+			if def then def.displayName else row.materialId,
+			row.reward
+		)
+		text.Parent = frame
+
+		local sub = Instance.new("TextLabel")
+		sub.Size = UDim2.new(1, -130, 0.3, 0)
+		sub.Position = UDim2.new(0, 10, 0.64, 0)
+		sub.BackgroundTransparency = 1
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
+		sub.TextScaled = true
+		sub.Font = Enum.Font.Gotham
+		sub.Text = string.format("Time left %s  |  you have %d", formatTime(left), haveNumber)
+		sub.Parent = frame
+
+		local deliver = Instance.new("TextButton")
+		deliver.Size = UDim2.fromOffset(110, 56)
+		deliver.Position = UDim2.new(1, -118, 0, 11)
+		deliver.TextColor3 = Color3.new(1, 1, 1)
+		deliver.TextScaled = true
+		deliver.Text = "Deliver"
+		deliver.Parent = frame
+		if canDeliver and left > 0 then
+			deliver.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+			deliver.Activated:Connect(function()
+				Remotes.get("DeliverContract"):FireServer(index)
+			end)
+		else
+			deliver.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			deliver.AutoButtonColor = false
+		end
+	end
+end
+
+Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
+	if typeof(state) ~= "table" then
+		return
+	end
+	local s = state :: any
+	if typeof(s.contracts) ~= "table" then
+		return
+	end
+	contractRows = s.contracts
+	contractStamp = os.clock()
+	if s.open == true then
+		contractFrame.Visible = true
+	end
+	if contractFrame.Visible then
+		renderContracts()
+	end
+end)
+
+-- Keep the countdown and "you have" numbers fresh while the panel is open.
+task.spawn(function()
+	while true do
+		task.wait(1)
+		if contractFrame.Visible then
+			renderContracts()
+		end
+	end
+end)
+
 print("[MotorTycoon] client started")
