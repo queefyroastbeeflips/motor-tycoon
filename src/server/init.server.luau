@@ -21,6 +21,7 @@ require(Services.VehicleService).start()
 PlotService.start()
 ObjectiveService.start()
 require(Services.LightingService).start()
+require(Services.MudService).start()
 require(Services.WorldService).start()
 require(Services.EventService).start()
 

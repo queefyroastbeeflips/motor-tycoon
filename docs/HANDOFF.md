@@ -154,3 +154,11 @@ Not verified: driving feel, offRoad traction (no mud/terrain zones exist yet), g
 Access note: the scheduled run needs a Studio computer-use approval each run; the task prompt now requests it first and falls back to unverified work with a push notification.
 Next: two-player test, real DataStore test (user must publish), terrain/mud zones so offRoad matters, machine animations, tutorial hints.
 
+
+## 2026-12-01 (live session, later): mud patches make offRoad matter
+
+Built: Config/Terrain.luau (mud patches + mudSpeedFactor = 0.3 + 0.7*offRoad), MudService (cosmetic non-colliding slabs in Workspace.MudPatches), VehicleService applies the mud factor to top speed and sets model attribute InMud. Patches: South Pond (45,120) 80x120, West Bog (-90,110) 90x100, Far Wallow (-20,250) 100x90.
+VERIFIED in Studio (server command bar): starter pickup entering the old small pond had InMud true and wheel omega 21.2 vs 36.6 on dry ground (formula predicts 21.3 = 55*0.58/1.5). Patches render. stylua clean, selene 0/0.
+NOT verified: the enlarged patches (config edited after the test; in two fresh-play runs the pickup stopped at z=49 before reaching them, unidentified obstacle near (45,49), not seen in the earlier run), actual speed drop over a long crossing (the old 40-stud pond was crossed too fast), Offroad4x4 in mud (formula says 0.965), HUD mud indicator, mud visuals up close. The Studio server view hung after a GetPartBoundsInBox command bar call, so the playtest was stopped.
+Next: find the z=49 obstacle, re-test a long mud crossing for starter vs Offroad4x4, add a HUD 'Mud' hint, then machine animations / tutorial hints.
+

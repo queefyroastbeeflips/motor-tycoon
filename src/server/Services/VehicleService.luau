@@ -19,6 +19,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
+local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 
 local VehicleService = {}
 
@@ -474,6 +475,15 @@ function VehicleService.start()
 				load = math.clamp(weight / capacity, 0, 1)
 			end
 			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
+			local pos = v.seat.Position
+			local inMud = Terrain.inMud(pos.X, pos.Z)
+			if inMud then
+				local offRoad = Vehicles[v.vehicleId].offRoad
+				speedFactor *= Terrain.mudSpeedFactor(offRoad)
+			end
+			if v.model:GetAttribute("InMud") ~= inMud then
+				v.model:SetAttribute("InMud", inMud)
+			end
 			local omega = DRIVE_SIGN * throttle * (MAX_SPEED * speedFactor / WHEEL_RADIUS)
 			for _, motor in v.motors do
 				motor.AngularVelocity = omega
