@@ -19,8 +19,9 @@ local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local NotifyService = require(script.Parent.NotifyService)
 local ScrapRushService = require(script.Parent.ScrapRushService)
 
+local Sinister = require(game.ReplicatedStorage.Shared.Config.Sinister)
+
 local MAX_INTERACT_DISTANCE = 12
-local SINISTER_PAYOUT = 1500 -- keep in step with ConditionalWreckService.SINISTER_PAYOUT
 
 local stageByObject: { [Instance]: number } = {}
 
@@ -116,6 +117,36 @@ local function rollRewards(
 	return out
 end
 
+-- Sinister payout (planner Q4): $1500 the first time ever, then $300, at most Sinister.DAILY_CAP paid
+-- finds per profile per UTC day. Returns the amount paid.
+function SalvageService.paySinister(player: Player, now: number?): number
+	local data = DataService.get(player)
+	if not data then
+		return 0
+	end
+	local firstEver = CodexService.discover(player, "sinister")
+	local day = Sinister.day(now or os.time())
+	local paid = Sinister.paidToday(data.discoveries, day)
+	local amount = Sinister.payout(firstEver, paid)
+	if amount <= 0 then
+		NotifyService.send(player, "Sinister find (daily limit)")
+		return 0
+	end
+	-- Drop old days' keys so they do not pile up, then record today's paid find.
+	local prefix = "sinister_paid_"
+	local today = string.format("%s%d_", prefix, day)
+	for key in data.discoveries do
+		if string.sub(key, 1, #prefix) == prefix and string.sub(key, 1, #today) ~= today then
+			data.discoveries[key] = nil
+		end
+	end
+	data.discoveries[Sinister.key(day, paid + 1)] = true
+	data.money += amount
+	DataService.markDirty(player)
+	NotifyService.send(player, string.format("Sinister find! +$%d", amount))
+	return amount
+end
+
 function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	if not CollectionService:HasTag(object, "Salvage") or not object:IsA("Model") then
 		return false
@@ -180,12 +211,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		ScrapRushService.claim(player)
 		-- Sinister grade (Night/Storm wreck, 1 in 100): Codex entry plus a big one-time payout.
 		if object:GetAttribute("Sinister") == true then
-			CodexService.discover(player, "sinister")
-			local sdata = DataService.get(player)
-			if sdata then
-				sdata.money += SINISTER_PAYOUT
-				NotifyService.send(player, string.format("Sinister find! +$%d", SINISTER_PAYOUT))
-			end
+			SalvageService.paySinister(player)
 		end
 	end
 	stageByObject[object] = stage

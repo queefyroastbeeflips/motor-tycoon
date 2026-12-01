@@ -343,3 +343,10 @@ Built: RadioWreckService. An old radio on a table beside the Yard Office (-37, 0
 VERIFIED (Studio): at ClockTime 3 the broadcast read minus-one-four-eight / one-four-eight and the wreck was at (-148, 148); at ClockTime 14 it said "Only static"; full strip gave codex_RadioWreck + codex_ChromeTrim and money 5000 to 5325 (150 + 100 + 3 x 25).
 NOT verified: the real Tune prompt by hand (toast text length on screen), the radio prop by eye, week rollover.
 Test note: a dev PivotTo of the truck is (correctly) rubber-banded by the speed guard; move the wreck to the truck instead when testing.
+
+## 2026-12-01 - Planner item H: Q4 hotfix, Sinister payout no longer farmable
+Built: Config/Sinister.luau (pure: CHANCE, FIRST 1500, REPEAT 300, DAILY_CAP 3, day, key, paidToday, payout, rolls). SalvageService.paySinister pays 1500 only on the first-ever Sinister (Codex entry new), then 300, max 3 paid per profile per UTC day, then 0 with the toast "Sinister find (daily limit)"; paid finds saved as discoveries sinister_paid_<day>_<n>, other days pruned. ConditionalWreckService now rolls with a per-server salt (JobId hash + random at start) mixed with day and counter. DevSinister gained "pay" (player, dayOffset) and "roll".
+VERIFIED (Studio): pays 1500, 300, 300, 0 on one day and 300 on the next; money 5000 to 7450 (= 2400 + 50 Codex entry). Two salts over 2000 counters: 12 vs 25 hits, first hits at 21 vs 15, 37 counters differ. stylua, selene clean. QUESTIONS.md Q4 answered.
+NOT verified: the daily-limit toast on screen, a real Sinister wreck strip after the change (same call path).
+Studio: took docs/STUDIO_LOCK.md (owner: build) before this test.
+Next: E2 remote hardening, then E1 ledger, then P data safety.
