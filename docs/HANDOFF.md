@@ -278,3 +278,9 @@ Next: item F (first five minutes), then V (anti-exploit), then M.
 Measured (Studio, server-side): spawn to nearest wreck (Old Appliance) = 38.5 studs (about 2.4 s at walk speed 16); Metal Crate dismantle = 2 stages x 0.6 s hold. Local Scrap Dealer is visible from spawn (not precisely measured; my sell-prompt query matched the barn classic prompt instead).
 Estimate only: first sale in well under 3 minutes if the player follows the HUD goals. NOT a timed run with a real player; the confetti/rank-up joyful moment on first sale was NOT checked or added. No code changed.
 Next: V (vehicle and cargo anti-exploit pass), then M (wreck mutations).
+
+## 2026-12-01 - Planner item V (partial): vehicle speed guard
+Built: VehicleService Heartbeat guard. Every 0.25 s it compares flat position delta to MAX_SPEED x SPEED_TOLERANCE (2.2, about 121 studs/s). Over the limit: logs a warning with a violation count, puts the vehicle back at the last good pivot and zeroes velocities.
+VERIFIED (Studio): a 400-stud teleport of the starter pickup was reset to 0.003 studs from its start and logged "speed violation #1: 1501 studs/s". A 20-stud move (80 studs/s) was kept. stylua and selene clean.
+NOT done / NOT verified: (1) seat network ownership check, (2) cargo weld through a hard turn, (4) loose debris cap and despawn timer, (5) wreck anchoring audit. Legit server teleports of a seated vehicle (garage, yard teleport) would trip the guard; none seen yet. No two-player test. Spec items 1, 2, 4, 5 remain for the next V pass.
+Next: M (wreck mutations), then the rest of V.

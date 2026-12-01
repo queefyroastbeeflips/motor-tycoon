@@ -28,6 +28,7 @@ local VehicleService = {}
 -- Tuning ------------------------------------------------------------------------------------------
 local WHEEL_RADIUS = 1.5
 local MAX_SPEED = 55 -- studs/second
+local SPEED_TOLERANCE = 2.2 -- flat speed above MAX_SPEED * this counts as a violation (falls/ramps stay legal)
 local MOTOR_TORQUE = 60000
 local STEER_ANGLE = 30 -- degrees at full lock
 local STEER_SPEED = 3 -- servo angular speed
@@ -553,6 +554,37 @@ function VehicleService.start()
 			end
 			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
 			local pos = v.seat.Position
+			-- Anti-teleport: if the vehicle covers ground faster than physics allows, put it back.
+			local nowT = os.clock()
+			local g = v.guard
+			if not g then
+				v.guard = { t = nowT, pos = pos, cf = v.model:GetPivot(), strikes = 0 }
+			elseif nowT - g.t >= 0.25 then
+				local flat = Vector3.new(pos.X - g.pos.X, 0, pos.Z - g.pos.Z).Magnitude
+				local speed = flat / (nowT - g.t)
+				if speed > MAX_SPEED * SPEED_TOLERANCE then
+					g.strikes += 1
+					v.violations = (v.violations or 0) + 1
+					warn(
+						string.format(
+							"[VehicleService] speed violation #%d: %.0f studs/s, rubber-banding",
+							v.violations,
+							speed
+						)
+					)
+					v.model:PivotTo(g.cf)
+					for _, part in v.model:GetDescendants() do
+						if part:IsA("BasePart") and not part.Anchored then
+							part.AssemblyLinearVelocity = Vector3.zero
+							part.AssemblyAngularVelocity = Vector3.zero
+						end
+					end
+					g.t = nowT
+					pos = v.seat.Position
+				else
+					g.t, g.pos, g.cf = nowT, pos, v.model:GetPivot()
+				end
+			end
 			local mudScale = Workspace:GetAttribute("MudScale")
 			local inMud =
 				Terrain.inMud(pos.X, pos.Z, if typeof(mudScale) == "number" then mudScale else 1)
