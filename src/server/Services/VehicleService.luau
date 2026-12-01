@@ -30,6 +30,8 @@ local VehicleService = {}
 local WHEEL_RADIUS = 1.5
 local MAX_SPEED = 55 -- studs/second
 local SPEED_TOLERANCE = 2.2 -- flat speed above MAX_SPEED * this counts as a violation (falls/ramps stay legal)
+local STRIKE_LIMIT = 5 -- this many violations inside STRIKE_WINDOW seconds resets the vehicle
+local STRIKE_WINDOW = 60
 local MOTOR_TORQUE = 60000
 local STEER_ANGLE = 30 -- degrees at full lock
 local STEER_SPEED = 3 -- servo angular speed
@@ -602,6 +604,21 @@ function VehicleService.start()
 				local speed = flat / (nowT - g.t)
 				if speed > MAX_SPEED * SPEED_TOLERANCE then
 					g.strikes += 1
+					-- Repeated violations: stop looping, reset the vehicle (cargo goes back to the inventory).
+					g.recent = g.recent or {}
+					table.insert(g.recent, nowT)
+					while g.recent[1] and nowT - g.recent[1] > STRIKE_WINDOW do
+						table.remove(g.recent, 1)
+					end
+					if #g.recent >= STRIKE_LIMIT then
+						local ownerPlayer = v.owner
+						task.defer(function()
+							VehicleService.despawn(ownerPlayer)
+							NotifyService.send(ownerPlayer, "Vehicle reset")
+						end)
+						warn("[VehicleService] vehicle reset after repeated speed violations")
+						continue
+					end
 					v.violations = (v.violations or 0) + 1
 					warn(
 						string.format(

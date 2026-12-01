@@ -350,3 +350,8 @@ VERIFIED (Studio): pays 1500, 300, 300, 0 on one day and 300 on the next; money 
 NOT verified: the daily-limit toast on screen, a real Sinister wreck strip after the change (same call path).
 Studio: took docs/STUDIO_LOCK.md (owner: build) before this test.
 Next: E2 remote hardening, then E1 ledger, then P data safety.
+
+## 2026-12-01 - Planner V review asks (QUESTIONS.md, V part 1 review)
+Built: (1) VehicleService.teleport(player, cf) (the planner's allowTeleport) moves a vehicle and re-baselines the speed guard; no server code moves vehicles today, so nothing else calls it yet. (2) STRIKE_LIMIT 5 violations inside 60 s now despawns the vehicle (cargo is returned to the inventory by despawn) with the toast "Vehicle reset", instead of rubber-banding forever.
+VERIFIED (Studio): five 400-stud teleports 0.6 s apart: violations 1-4 rubber-banded, the 5th logged "vehicle reset after repeated speed violations" and the vehicle model was gone (Parent nil). stylua, selene clean.
+NOT verified: the "Vehicle reset" toast on screen, cargo return on reset (despawn's existing code path).
