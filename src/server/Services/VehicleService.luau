@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local EconomyService = require(script.Parent.EconomyService)
 local NotifyService = require(script.Parent.NotifyService)
+local ObjectiveService = require(script.Parent.ObjectiveService)
 local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 
@@ -28,6 +29,7 @@ local STEER_ANGLE = 30 -- degrees at full lock
 local STEER_SPEED = 3 -- servo angular speed
 local DRIVE_SIGN = -1
 local STEER_SIGN = -1
+local MAX_CARGO_SLOWDOWN = 0.35 -- top speed lost when the hold is completely full
 
 export type Vehicle = {
 	model: Model,
@@ -239,6 +241,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 		connections = {},
 	}
 	vehicles[player] = vehicle
+	ObjectiveService.report(player, "get_pickup")
 
 	-- Owner-only seat.
 	table.insert(
@@ -458,7 +461,14 @@ function VehicleService.start()
 					v.devOverride = nil
 				end
 			end
-			local omega = DRIVE_SIGN * throttle * (MAX_SPEED / WHEEL_RADIUS)
+			local weight = v.model:GetAttribute("CargoWeight")
+			local capacity = v.model:GetAttribute("CargoCapacity")
+			local load = 0
+			if typeof(weight) == "number" and typeof(capacity) == "number" and capacity > 0 then
+				load = math.clamp(weight / capacity, 0, 1)
+			end
+			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
+			local omega = DRIVE_SIGN * throttle * (MAX_SPEED * speedFactor / WHEEL_RADIUS)
 			for _, motor in v.motors do
 				motor.AngularVelocity = omega
 			end

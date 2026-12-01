@@ -1,0 +1,33 @@
+--!strict
+-- Onboarding objectives. Steps are completed by game events (ObjectiveService.report), in any order;
+-- the HUD shows the first unfinished one. Rewards are test values: see docs/ECONOMY.md pacing notes.
+
+export type Objective = {
+	id: string, -- also the event name services report
+	text: string,
+	reward: number,
+}
+
+local Objectives: { Objective } = {
+	{ id = "salvage", text = "Hold E on a crate to dismantle it", reward = 25 },
+	{ id = "sell", text = "Sell your materials at the Local Scrap Dealer", reward = 75 },
+	{
+		id = "buy_machine",
+		text = "Save $400 and buy a Sorting Conveyor (Ironworks Equipment)",
+		reward = 0,
+	},
+	{
+		id = "place_machine",
+		text = "Open Yard, tap Place, and put the machine in your yard",
+		reward = 50,
+	},
+	{ id = "process", text = "Run 10 Mixed Scrap through your machine", reward = 50 },
+	{ id = "get_pickup", text = "Get your free pickup at the Starter Garage", reward = 0 },
+	{
+		id = "haul",
+		text = "Dismantle a far-off Car Wreck and haul the loot in your pickup",
+		reward = 150,
+	},
+}
+
+return Objectives

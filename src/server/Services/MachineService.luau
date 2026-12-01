@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
+local ObjectiveService = require(script.Parent.ObjectiveService)
 
 local MachineService = {}
 
@@ -83,6 +84,7 @@ function MachineService.startJob(
 		qty = recipe.outputQty * batches,
 		finishAt = os.time() + recipe.seconds * batches,
 	})
+	ObjectiveService.report(player, "process")
 	return true, nil
 end
 

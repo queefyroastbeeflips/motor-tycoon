@@ -11,6 +11,8 @@ local ShopService = require(Services.ShopService)
 local MachineService = require(Services.MachineService)
 local NotifyService = require(Services.NotifyService)
 local PlotService = require(Services.PlotService)
+local ObjectiveService = require(Services.ObjectiveService)
+local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
 
 Remotes.init()
 DataService.start()
@@ -18,6 +20,8 @@ SalvageService.start()
 MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()
+ObjectiveService.start()
+require(Services.LightingService).start()
 require(Services.WorldService).start()
 require(Services.EventService).start()
 
@@ -57,6 +61,9 @@ Remotes.get("Purchase").OnServerEvent
 		if result.ok then
 			NotifyService.send(player, "Purchased!")
 			PlotService.sendState(player)
+			if typeof(itemId) == "string" and Machines[itemId] then
+				ObjectiveService.report(player, "buy_machine")
+			end
 		else
 			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")
 		end

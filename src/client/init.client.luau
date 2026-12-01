@@ -201,6 +201,35 @@ task.spawn(function()
 	end
 end)
 
+-- Objective line (top, under the toast) ------------------------------------------------------------
+local objective = Instance.new("TextLabel")
+objective.AnchorPoint = Vector2.new(0.5, 0)
+objective.Position = UDim2.new(0.5, 0, 0, 62)
+objective.Size = UDim2.new(0.6, 0, 0, 30)
+objective.BackgroundColor3 = Color3.fromRGB(30, 60, 40)
+objective.BackgroundTransparency = 0.25
+objective.TextColor3 = Color3.new(1, 1, 1)
+objective.TextScaled = true
+objective.Font = Enum.Font.Gotham
+objective.Visible = false
+objective.Parent = gui
+local objectiveCorner = Instance.new("UICorner")
+objectiveCorner.CornerRadius = UDim.new(0, 8)
+objectiveCorner.Parent = objective
+
+Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
+	if typeof(state) ~= "table" then
+		return
+	end
+	local s = state :: any
+	if typeof(s.text) == "string" then
+		objective.Text = string.format("Goal %d/%d: %s", s.index, s.total, s.text)
+		objective.Visible = true
+	else
+		objective.Visible = false
+	end
+end)
+
 -- Yard: panel + grid placement ----------------------------------------------------------------
 local unplaced: { [string]: number } = {}
 local placing: { machineId: string, rot: number, w: number, d: number, cx: number, cz: number }? =

@@ -131,10 +131,13 @@ end
 
 -- Routes salvage rewards: into the inventory if the player can carry them, otherwise into the
 -- pickup if it is close with room, otherwise refuses (all or nothing) and tells the player why.
-function CargoService.placeRewards(player: Player, rewards: { [string]: number }): boolean
+function CargoService.placeRewards(
+	player: Player,
+	rewards: { [string]: number }
+): (boolean, boolean)
 	local data = DataService.get(player)
 	if not data then
-		return false
+		return false, false
 	end
 	local incoming = weightOf(rewards)
 	if weightOf(data.inventory) + incoming <= CARRY_LIMIT then
@@ -142,7 +145,7 @@ function CargoService.placeRewards(player: Player, rewards: { [string]: number }
 			data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
 		end
 		DataService.markDirty(player)
-		return true
+		return true, false
 	end
 	local vehicle = VehicleService.get(player)
 	if
@@ -155,13 +158,13 @@ function CargoService.placeRewards(player: Player, rewards: { [string]: number }
 		end
 		publish(vehicle)
 		NotifyService.send(player, "Loaded into your pickup.")
-		return true
+		return true, true
 	end
 	NotifyService.send(
 		player,
 		"Too heavy to carry. Bring your pickup close (get one at the garage)."
 	)
-	return false
+	return false, false
 end
 
 local function respond(player: Player, label: string, amount: number?, reason: string?)

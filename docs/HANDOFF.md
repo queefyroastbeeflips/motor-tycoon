@@ -89,3 +89,9 @@ Verified in solo Studio (hooks + real remotes): out-of-range dismantle rejected;
 
 NOT verified: event end/cleanup after the real 600s timer, event clue as in-world sign (only toast + beacon), the T/E/F/G/H prompts by hand, wreck visuals, multi-player, real DataStore. Cargo Spill loot is quick money: tune later with the economy sheet.
 Next ideas: two-player test; publish a test place for real DataStore (user does the publish); vehicle handling vs cargo weight; machine animation + physical input/output bins; tutorial hints; second event type; day/night + region scaffolding; mobile layout pass.
+
+## Batch 3 (night 3)
+Built: Objectives (ObjectiveService, Config/Objectives, Objective remote, HUD line, schema v3), cargo-weight speed factor, LightingService, ROADMAP.md.
+Verified in Studio: HUD shows Goal 1/7 on join; real salvage paid +25 and advanced the goal; selling paid the +75 reward and the HUD moved to Goal 3/7. Selene: 0 errors.
+NOT verified: goals 3-7 end to end, the loaded-vs-empty speed difference, the day/night look, persistence of `tutorial.done` (needs a published place).
+Note: `SellAll` takes a materialId argument. Studio launcher window can cover Place1; minimize it before clicking toolbar buttons.

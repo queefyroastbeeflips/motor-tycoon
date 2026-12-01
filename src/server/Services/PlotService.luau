@@ -16,6 +16,7 @@ local Yard = require(ReplicatedStorage.Shared.Config.Yard)
 local DataService = require(script.Parent.DataService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
+local ObjectiveService = require(script.Parent.ObjectiveService)
 
 local PlotService = {}
 
@@ -212,6 +213,7 @@ function PlotService.place(
 	DataService.markDirty(player)
 	buildMachineModel(player, state, placed)
 	PlotService.sendState(player)
+	ObjectiveService.report(player, "place_machine")
 	return true, nil
 end
 

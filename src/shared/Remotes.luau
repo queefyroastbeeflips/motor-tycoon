@@ -19,6 +19,7 @@ Remotes.NAMES = {
 	"PlaceMachine", -- client -> server: machineId, cx, cz, rot
 	"YardState", -- server -> client: { unplaced = { [machineId] = count } }
 	"RequestYard", -- client -> server: ask for a YardState refresh
+	"Objective", -- server -> client: { index, total, text? } current onboarding objective
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

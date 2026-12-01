@@ -23,10 +23,11 @@ export type PlayerData = {
 	stats: { salvageDismantled: number, totalEarned: number },
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard
+	tutorial: { done: { [string]: boolean } }, -- completed onboarding objectives (ids from Config/Objectives)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 2 -- v2 adds plot (migrate() fills missing top-level fields)
+Types.SCHEMA_VERSION = 3 -- v2 adds plot, v3 adds tutorial (migrate() fills missing top-level fields)
 
 function Types.defaultPlayerData(): PlayerData
 	return {
@@ -38,6 +39,7 @@ function Types.defaultPlayerData(): PlayerData
 		stats = { salvageDismantled = 0, totalEarned = 0 },
 		pendingJobs = {},
 		plot = { placed = {} },
+		tutorial = { done = {} },
 	}
 end
 
