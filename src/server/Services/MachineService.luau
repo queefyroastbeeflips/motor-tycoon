@@ -12,6 +12,8 @@ local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local CodexService = require(script.Parent.CodexService)
+local BundleService = require(script.Parent.BundleService)
+local Bundles = require(game.ReplicatedStorage.Shared.Config.Bundles)
 
 local MachineService = {}
 
@@ -190,7 +192,12 @@ function MachineService.start()
 						local job = data.pendingJobs[i]
 						if job.finishAt <= now then
 							table.remove(data.pendingJobs, i)
-							EconomyService.addMaterial(player, job.output, job.qty)
+							if job.machineUid and Bundles.isPhysical(job.output) then
+								-- Placed machines drop bundles as crates in the yard (BundleService).
+								BundleService.deliver(player, job.output, job.qty)
+							else
+								EconomyService.addMaterial(player, job.output, job.qty)
+							end
 							CodexService.discover(player, job.output)
 							NotifyService.send(player, "Processing finished!")
 							chainFrom(player, data, job)

@@ -29,6 +29,7 @@ local ContractService = require(script.Parent.ContractService)
 local BarnService = require(script.Parent.BarnService)
 local CodexService = require(script.Parent.CodexService)
 local WeatherService = require(script.Parent.WeatherService)
+local BundleService = require(script.Parent.BundleService)
 
 local WorldService = {}
 
@@ -654,6 +655,40 @@ function WorldService.start()
 				Workspace:GetAttribute("MudScale"),
 				"slab",
 				slab and slab.Size
+			)
+		end)
+		-- DevBundle(player, action, a, b): "deliver" material qty | "carry" | "load" (first crate) |
+		-- "timeout" seconds | "info".
+		local devBundle = Instance.new("BindableEvent")
+		devBundle.Name = "DevBundle"
+		devBundle.Parent = ServerStorage
+		devBundle.Event:Connect(function(player: Player, action: string, a: any, b: any)
+			local data = DataService.get(player)
+			if not data then
+				return
+			end
+			local crates = BundleService.devCrates(player)
+			if action == "deliver" then
+				BundleService.deliver(player, a, b)
+			elseif action == "carry" then
+				print("[DevBundle] carry", crates[1] and BundleService.carry(player, crates[1]))
+			elseif action == "load" then
+				print("[DevBundle] load", crates[1] and BundleService.loadTruck(player, crates[1]))
+			elseif action == "timeout" then
+				BundleService.timeoutOverride = a
+			end
+			local active, waiting = BundleService.devInfo(player)
+			print(
+				"[DevBundle]",
+				action,
+				"crates",
+				active,
+				"queued",
+				waiting,
+				"inv steel",
+				data.inventory.SteelBundle,
+				"copper",
+				data.inventory.CopperBundle
 			)
 		end)
 		local devBarn = Instance.new("BindableEvent")

@@ -90,6 +90,32 @@ function CargoService.load(player: Player): (number?, string?)
 	return loaded, nil
 end
 
+-- Puts `qty` of one material straight into the player's truck if it is near and has room.
+function CargoService.addToVehicle(
+	player: Player,
+	materialId: string,
+	qty: number,
+	fromPosition: Vector3?
+): (boolean, string?)
+	local vehicle = VehicleService.get(player)
+	local def = Materials[materialId]
+	if not vehicle or not def then
+		return false, "You have no pickup."
+	end
+	local chassis = vehicle.model.PrimaryPart
+	if
+		not chassis or (fromPosition and (fromPosition - chassis.Position).Magnitude > USE_RANGE)
+	then
+		return false, "Too far from your pickup."
+	end
+	if CargoService.weight(vehicle) + def.weight * qty > CargoService.capacity(vehicle) then
+		return false, "Your truck is full."
+	end
+	vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + qty
+	publish(vehicle)
+	return true, nil
+end
+
 -- Moves everything in the vehicle back to the inventory. Returns weight unloaded, or nil + reason.
 function CargoService.unload(player: Player): (number?, string?)
 	local vehicle = VehicleService.get(player)
