@@ -95,3 +95,9 @@ Built: Objectives (ObjectiveService, Config/Objectives, Objective remote, HUD li
 Verified in Studio: HUD shows Goal 1/7 on join; real salvage paid +25 and advanced the goal; selling paid the +75 reward and the HUD moved to Goal 3/7. Selene: 0 errors.
 NOT verified: goals 3-7 end to end, the loaded-vs-empty speed difference, the day/night look, persistence of `tutorial.done` (needs a published place).
 Note: `SellAll` takes a materialId argument. Studio launcher window can cover Place1; minimize it before clicking toolbar buttons.
+
+### Batch 3 verification (follow-up, real remotes + dev hooks, solo Studio)
+VERIFIED: goals 3 (buy Sorting Conveyor, -$400), 4 (place, +$50), 5 (process, +$50), 6 (spawn pickup) and 7 (wreck loot loaded into the pickup, +$150) all complete in order; HUD advances each time.
+VERIFIED: cargo slowdown. Pickup holding 517/600 peaked at 39 studs/s; empty peaked at 56.8 (formula predicts ~39.5 vs 55).
+Quirks: DevGrant ignores the carry limit (carry read 80/60). The 517 cargo weight came from the dev test (pickup loaded by the wreck dismantle path); not re-investigated, check wreck loot weight vs. the SteelSheet weight of 5 when tuning.
+Still unverified: goal order by hand (E/F/G/H prompts), tutorial.done persistence (needs published place), day/night look.
