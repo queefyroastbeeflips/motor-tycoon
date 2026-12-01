@@ -1032,7 +1032,7 @@ local paintFrame = Instance.new("Frame")
 paintFrame.Name = "PaintPanel"
 paintFrame.AnchorPoint = Vector2.new(0, 1)
 paintFrame.Position = UDim2.new(0, 250, 1, -64)
-paintFrame.Size = UDim2.fromOffset(258, 120)
+paintFrame.Size = UDim2.fromOffset(258, 164)
 paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 paintFrame.Visible = false
 paintFrame.Parent = gui
@@ -1052,7 +1052,8 @@ for i, entry in PaintConfig.COLORS do
 	swatch.Size = UDim2.fromOffset(72, 36)
 	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 3) * 80, 36 + math.floor((i - 1) / 3) * 44)
 	swatch.BackgroundColor3 = entry.color
-	swatch.Text = ""
+	swatch.Text = if entry.requiresEntries then "Codex " .. entry.requiresEntries else ""
+	swatch.TextScaled = true
 	swatch.Parent = paintFrame
 	Instance.new("UICorner").Parent = swatch
 	swatch.Activated:Connect(function()

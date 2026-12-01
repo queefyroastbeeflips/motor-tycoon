@@ -297,3 +297,9 @@ VERIFIED (Studio): seated owner got ownership, a DevDrive moved the truck 13 stu
 By design (no change needed): cargo is a weight attribute, not loose parts, so it cannot detach in a turn; bundle crates are capped at 6 per player, expire, are removed below KILL_Y, and have network owner nil. Trailer cargo weld not tested.
 NOT done: wreck anchoring audit (wrecks are anchored Parts in WorldService), two-player ownership test, 10-truck load test.
 Next: R or K.
+
+## 2026-12-01 - Planner item K (part 1): Codex entry-count milestones and Collector Gold paint
+Built: Codex.COUNT_MILESTONES at 5 / 10 / 15 entries pay $150 / $400 / $1000 once (discoveries codex_count_N, no schema change). New 7th paint colour Collector Gold, locked until 10 Codex entries (server-checked in VehicleService.setPaint, with a refusal toast; the swatch shows "Codex 10"). Paint panel enlarged.
+VERIFIED (Studio): with 0 entries SetPaint 7 was refused ("Collector Gold needs 10 Codex entries"); after discovering 10 entries money went 5000 to 6100 exactly (10 x 25 + 300 group + 150 + 400); SetPaint 7 then succeeded ("Paint: Collector Gold") and the panel looks right. stylua, selene clean.
+NOT done: Showroom Wall shelves for rare finds, a 50-entry tier (only 18 entries exist today), titles, rejoin persistence, truck colour by eye.
+Next: R (conditional rare wrecks) or S1.

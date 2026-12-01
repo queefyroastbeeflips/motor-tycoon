@@ -61,6 +61,31 @@ Codex.GROUPS = {
 	},
 } :: { Group }
 
+-- Entry-count milestones (across every group). Paid once, saved as discoveries[key].
+Codex.COUNT_MILESTONES = {
+	{ count = 5, money = 150, key = "codex_count_5", text = "Collector (5 entries)" },
+	{
+		count = 10,
+		money = 400,
+		key = "codex_count_10",
+		text = "Curator (10 entries) - Collector Gold paint unlocked",
+	},
+	{ count = 15, money = 1000, key = "codex_count_15", text = "Archivist (15 entries)" },
+}
+
+-- How many entries this discoveries table holds.
+function Codex.countEntries(discoveries: { [string]: boolean }): number
+	local n = 0
+	for _, group in Codex.GROUPS do
+		for _, id in group.ids do
+			if discoveries[Codex.discoveryKey(id)] then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
 function Codex.discoveryKey(id: string): string
 	return "codex_" .. id
 end

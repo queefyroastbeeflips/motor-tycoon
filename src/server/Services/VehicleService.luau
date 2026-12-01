@@ -21,6 +21,7 @@ local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Mat
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
 local VehicleService = {}
@@ -509,6 +510,13 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 	local entry = Paint.COLORS[index]
 	local data = DataService.get(player)
 	if not entry or not data then
+		return false
+	end
+	if entry.requiresEntries and Codex.countEntries(data.discoveries) < entry.requiresEntries then
+		NotifyService.send(
+			player,
+			string.format("%s needs %d Codex entries", entry.name, entry.requiresEntries)
+		)
 		return false
 	end
 	for i = 1, #Paint.COLORS do

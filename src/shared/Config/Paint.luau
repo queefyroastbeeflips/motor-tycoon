@@ -12,7 +12,9 @@ Paint.COLORS = {
 	{ name = "Sun Yellow", color = Color3.fromRGB(230, 190, 50) },
 	{ name = "Midnight", color = Color3.fromRGB(40, 42, 55) },
 	{ name = "Pearl White", color = Color3.fromRGB(225, 225, 230) },
-}
+	-- Codex reward: locked until the player has this many Codex entries.
+	{ name = "Collector Gold", color = Color3.fromRGB(212, 175, 55), requiresEntries = 10 },
+} :: { { name: string, color: Color3, requiresEntries: number? } }
 
 function Paint.key(index: number): string
 	return "paint_" .. index

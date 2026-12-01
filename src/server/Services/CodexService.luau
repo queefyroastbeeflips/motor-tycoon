@@ -83,6 +83,15 @@ function CodexService.discover(player: Player, id: string): boolean
 			)
 		end
 	end
+	-- Entry-count milestones.
+	local total = Codex.countEntries(data.discoveries)
+	for _, ms in Codex.COUNT_MILESTONES do
+		if total >= ms.count and not data.discoveries[ms.key] then
+			data.discoveries[ms.key] = true
+			data.money += ms.money
+			NotifyService.send(player, string.format("Codex milestone: %s +$%d", ms.text, ms.money))
+		end
+	end
 	DataService.markDirty(player)
 	CodexService.pushState(player)
 	return true
