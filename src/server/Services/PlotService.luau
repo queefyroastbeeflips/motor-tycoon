@@ -127,6 +127,34 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	model.Name = "Machine_" .. placed.machineId
 	part.Parent = model
 	model.PrimaryPart = part
+
+	-- Visual state: a spinning fan blade and a status lamp on top (animated by the status loop).
+	local fan = Instance.new("Part")
+	fan.Name = "Fan"
+	fan.Anchored = true
+	fan.CanCollide = false
+	fan.Size = Vector3.new(math.min(w, d) * Yard.CELL * 0.6, 0.3, 0.7)
+	fan.Color = Color3.fromRGB(60, 60, 66)
+	fan.Material = Enum.Material.Metal
+	fan.CFrame = CFrame.new(part.Position + Vector3.new(0, MACHINE_HEIGHT / 2 + 0.4, 0))
+	fan.Parent = model
+	local lamp = Instance.new("Part")
+	lamp.Name = "Lamp"
+	lamp.Shape = Enum.PartType.Ball
+	lamp.Anchored = true
+	lamp.CanCollide = false
+	lamp.Size = Vector3.new(1.6, 1.6, 1.6)
+	lamp.Color = Color3.fromRGB(70, 150, 70)
+	lamp.Material = Enum.Material.SmoothPlastic
+	lamp.Position = part.Position + Vector3.new(0, MACHINE_HEIGHT / 2 + 1.6, 0)
+	lamp.Parent = model
+	local lampLight = Instance.new("PointLight")
+	lampLight.Range = 14
+	lampLight.Brightness = 2
+	lampLight.Color = Color3.fromRGB(255, 200, 90)
+	lampLight.Enabled = false
+	lampLight.Parent = lamp
+
 	model.Parent = state.model
 	state.machineModels[placed] = model
 
@@ -382,12 +410,44 @@ function PlotService.start()
 					local label = gui and gui:FindFirstChild("Label")
 					if label and label:IsA("TextLabel") then
 						local endsAt = player:GetAttribute("Job_" .. placed.machineId)
-						if typeof(endsAt) == "number" and endsAt > now then
+						local working = typeof(endsAt) == "number" and endsAt > now
+						if working then
 							label.Text = string.format("Working %ds", endsAt - now)
 							label.TextColor3 = Color3.fromRGB(255, 220, 120)
 						else
 							label.Text = "Idle"
 							label.TextColor3 = Color3.fromRGB(150, 255, 150)
+						end
+						model:SetAttribute("Working", working)
+						local lamp = model:FindFirstChild("Lamp")
+						if lamp and lamp:IsA("BasePart") then
+							lamp.Color = if working
+								then Color3.fromRGB(255, 190, 60)
+								else Color3.fromRGB(70, 150, 70)
+							lamp.Material = if working
+								then Enum.Material.Neon
+								else Enum.Material.SmoothPlastic
+							local light = lamp:FindFirstChildOfClass("PointLight")
+							if light then
+								light.Enabled = working
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	-- Fan blades spin while their machine is working (about 7 updates a second, anchored parts).
+	task.spawn(function()
+		while true do
+			task.wait(0.15)
+			for _, state in plots do
+				for _, model in state.machineModels do
+					if model:GetAttribute("Working") == true then
+						local fan = model:FindFirstChild("Fan")
+						if fan and fan:IsA("BasePart") then
+							fan.CFrame *= CFrame.Angles(0, math.rad(40), 0)
 						end
 					end
 				end

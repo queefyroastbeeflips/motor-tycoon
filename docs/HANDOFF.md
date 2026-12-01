@@ -176,3 +176,10 @@ Built: Config/Pricing.luau (machine price = base * (1 + 0.25 * machines owned), 
 VERIFIED in Studio (real Purchase remote, client command bar): 3 Sorting Conveyors cost 400, 500, 600 (money 5000 -> 3500), MachineCount 3. stylua clean, selene 0/0.
 NOT verified: the shop window text showing the scaled price (client code only), price after placing/picking up machines, a price cap. First purchase is unchanged, so the pacing script and goal 3 (-$400) still hold.
 
+
+## 2026-12-01 (live session, later 4): machine animation
+
+Built: placed yard machines get a spinning Fan blade and a status Lamp (ball, Neon amber + PointLight while working, dim green plastic when idle) plus model attribute Working, driven by the existing 1s status loop in PlotService (fan spins in a 0.15s loop).
+VERIFIED in Studio (real Purchase + PlaceMachine from the client bar, DevGrant + DevPlacedStation on the server): Working true, lamp Neon, light on, fan yaw changed -160 -> 120 in 1s. selene 0/0.
+NOT verified: lamp/fan returning to idle after the job ends (code symmetric), how it looks (no screenshot taken), fan cost with many machines. Known: status is still per machine TYPE, so two of the same type both show busy.
+
