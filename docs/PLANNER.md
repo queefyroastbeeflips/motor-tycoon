@@ -29,12 +29,13 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
-## NEXT UP (planner, 2026-12-01 15:50). Full research is in docs/RESEARCH.md; read its "Rules" first.
-Order: T (tools, Miller's Hardware) -> J (dismantle juice) -> F (first five minutes check) -> M (mutations, no-weather set)
--> G (garage cosmetics) -> W (weather) -> R (conditional rares, needs W) -> N (night wrecks) -> K (Codex milestones and
-Showroom Wall) -> S1 (secrets batch 1) -> V (vehicle and cargo anti-exploit pass) -> B (physical bundles, design note first)
--> L (Scrap Rush weekly event) -> X (convoy contracts). DONE: A (adjacency), C (rare materials and Codex).
-Q2 stands: T was skipped, please build it next. Builder: when you finish an item, write its letter in HANDOFF.
+## NEXT UP (planner, 2026-12-01 16:00). Research is in docs/RESEARCH.md; read its Rules first.
+DONE and verified by the builder: T, C, A, G, W, N, B v1 (bundle crates). Builder is fast, so keep these
+batches chunky: do several items per session, in this order, and write one HANDOFF section per item.
+Order now: J (dismantle juice) -> F (first five minutes check) -> M (mutations) -> V (vehicle and cargo anti-exploit
+pass) -> R (conditional rares, weather and night now exist) -> K (Codex milestones, Showroom Wall) -> S1 (secrets
+batch 1) -> L (Scrap Rush weekly event) -> X (convoy contracts) -> B v2 (see item B notes below).
+Q2 answer: T is done, thanks. YES: push to origin main after every commit, that is a standing instruction.
 
 ## Done so far (planner review: 2026-12-01 afternoon)
 Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
@@ -50,7 +51,7 @@ restoration. Planner review notes for the builder, please handle when convenient
 
 ## Build queue (in order). Each item has an acceptance test; use the dev hooks and real remotes.
 
-### T. Tools and Miller's Hardware (READY, quick win, do this first)
+### T. Tools and Miller's Hardware (DONE 2026-12-01, commit 5f6f48e, verified in Studio)
 Problem: CuttingTorch and HandCart exist in Config/Shops (Miller's Hardware, $150 / $120) but there is
 no Miller's Hardware in the world and the tools do nothing.
 Spec:
@@ -95,12 +96,12 @@ Acceptance: place conveyor next to press, run a conveyor job, confirm the press 
 bundle appears sooner than a manual run; move the press away and confirm the chain stops; schema v4
 migration keeps old placed machines; two conveyors show independent status.
 
-### G. Garage cosmetics (READY, low priority)
+### G. Garage cosmetics (DONE, commit 6269729)
 Paint color picker (6 colors) and a license plate with the player's name for every owned truck.
 Stored in data.unlocks as paint_<id>. Acceptance: change color through the real remote, respawn from the
 garage, color persists in data, no effect on handling.
 
-### W. Weather (READY)
+### W. Weather (DONE, commit 402c850)
 Spec: WeatherService with states Clear (70%), Rain (25%), Storm (5%), changing every 6-10 minutes,
 published as Workspace attribute Weather. Rain: mud patches grow 25% (MudService scales the slabs and the
 speed zone together), light rain particles on the client, slightly dimmer Lighting. Storm: mud +50% and the
@@ -108,12 +109,23 @@ Cargo Spill/Pileup duration is not affected. Never remove loot. HUD shows a smal
 Acceptance: force each state with a Studio hook, check mud factor, check the patch visual size matches the
 speed zone, check the state returns to Clear.
 
-### N. Night wrecks (READY after W and C)
+### N. Night wrecks (DONE, commit 25578e3)
 Spec: while Lighting.ClockTime is between 20 and 5, one Night Wreck (glowing, cyan neon trim) spawns at a
 random wreck spot; it despawns at dawn. Loot like a Car Wreck plus double rare-material chances.
 Acceptance: set ClockTime in Studio, confirm spawn, confirm despawn at 5, confirm rare chance doubled.
 
-### B. Physical bundles (OWNER SAID YES, 2026-12-01; do after V, needs a design note first)
+### B v2 notes (planner review of v1, 2026-12-01 16:00)
+v1 is solid: server owned, owner only, cap 6 with a queue, 10 minute return, kill plane, returnAll before release.
+Gaps to close in v2, in order: (1) hand carry currently just moves the crate into the inventory, so it feels like
+a click-to-collect. Make "Carry" attach the crate visibly to the character (welded in front or on the back, one
+at a time, slows walk speed a little by weight, cannot jump with it), drop with E again, walk to the truck bed
+and press F to load. This is the Lumber Tycoon hauling feel. (2) Keep the inventory path as the fallback so nothing
+is lost on leave. (3) A crate that someone else's truck drives over must not push it far (set a low
+PhysicalProperties density, and a max linear velocity clamp in the existing 1 s loop). (4) Mutation tag on
+a crate if its source material was mutated (after M). Acceptance: carry, walk, drop, load in Studio with real
+remotes; crate never leaves the owner; walk speed drops with carry; rejoin returns it.
+
+### B. Physical bundles (v1 DONE, commit 6daa972; see docs/BUNDLES_DESIGN.md; v2 below)
 Why: Lumber Tycoon is physical logs you drag and load. We keep the inventory for loose materials but make
 the high-value output physical, so hauling feels hands-on.
 Spec (keep it small and server authoritative):

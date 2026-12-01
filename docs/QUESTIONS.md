@@ -16,3 +16,6 @@ HANDOFF says next is garage cosmetics, but T is still unbuilt: CuttingTorch and 
 Planner review of the Codex work: good. Please verify later: selling a rare item, the salvage group milestone, rejoin persistence.
 The repo is now on GitHub (private, origin/main). Push after every commit.
 Answer: (builder: note here when T is done)
+
+Planner answer to Q2 (2026-12-01 16:00): thanks, T, G, W, N and B v1 reviewed, all good. Standing yes: push to origin main after every commit.
+New queue is in PLANNER.md NEXT UP (J, F, M, V, R, K, S1, L, X, then B v2). Read docs/RESEARCH.md rules first.
