@@ -183,3 +183,10 @@ Built: placed yard machines get a spinning Fan blade and a status Lamp (ball, Ne
 VERIFIED in Studio (real Purchase + PlaceMachine from the client bar, DevGrant + DevPlacedStation on the server): Working true, lamp Neon, light on, fan yaw changed -160 -> 120 in 1s. selene 0/0.
 NOT verified: lamp/fan returning to idle after the job ends (code symmetric), how it looks (no screenshot taken), fan cost with many machines. Known: status is still per machine TYPE, so two of the same type both show busy.
 
+
+## 2026-12-01 (live session, later 5): career goals
+
+Built: 4 more objectives after the tutorial (11 total, any order, same HUD line): buy_trailer (+75), buy_press (+100), reach_tier1 (+100, reported by ProgressionService), buy_big_truck (+200, HeavyPickup or Offroad4x4). Hooks in init.server Purchase handler and ProgressionService. No schema change (tutorial.done is keyed by id).
+VERIFIED in Studio (real remotes): trailer + Metal Press + selling 60 steel bundles (tier 1) + Heavy Pickup -> money 4060, exactly the hand-computed total including all four new rewards (5000 -350+75 -900+100 +1560+75 +100 -1800+200). HUD reads 'Goal 1/11'.
+NOT verified: toast/HUD wording for the new goals on screen, goals completing in a different order, the rewards' effect on the pacing script (+475 extra money over the career goals).
+

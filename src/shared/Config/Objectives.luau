@@ -28,6 +28,11 @@ local Objectives: { Objective } = {
 		text = "Dismantle a far-off Car Wreck and haul the loot in your pickup",
 		reward = 150,
 	},
+	-- Career goals after the tutorial (also completed by game events, in any order).
+	{ id = "buy_trailer", text = "Buy a Utility Trailer at County Trailer Sales", reward = 75 },
+	{ id = "buy_press", text = "Buy a Metal Press at Ironworks Equipment", reward = 100 },
+	{ id = "reach_tier1", text = "Earn $1,500 in total sales to reach Tier 1", reward = 100 },
+	{ id = "buy_big_truck", text = "Buy a bigger truck at Westfield Motors", reward = 200 },
 }
 
 return Objectives
