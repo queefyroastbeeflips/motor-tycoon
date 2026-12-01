@@ -1,10 +1,12 @@
 --!strict
 -- MachineService: server-timed processing. A job takes input from the owner's inventory up front
--- and delivers output when finished. Pending jobs are NOT persisted yet; see docs/PERSISTENCE_SCHEMA.md
--- (open item: persist jobs so a crash cannot eat input).
+-- and delivers output when finished. Pending jobs are stored in PlayerData.pendingJobs and saved.
 
 local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
+local Players = game:GetService("Players")
+
 local DataService = require(script.Parent.DataService)
+local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 
 local MachineService = {}
@@ -51,11 +53,37 @@ function MachineService.startJob(
 	end
 	DataService.markDirty(player)
 
-	task.delay(recipe.seconds * batches, function()
-		-- Player may have left; DataService.get returns nil then and the job is lost (known gap).
-		EconomyService.addMaterial(player, recipe.output, recipe.outputQty * batches)
-	end)
+	-- The job lives in the player's saved data, so leaving or crashing cannot lose it. It completes
+	-- when the player is next in a server (see the loop in start()).
+	table.insert(data.pendingJobs, {
+		output = recipe.output,
+		qty = recipe.outputQty * batches,
+		finishAt = os.time() + recipe.seconds * batches,
+	})
 	return true, nil
+end
+
+-- Delivers finished jobs for every player in this server.
+function MachineService.start()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local now = os.time()
+			for _, player in Players:GetPlayers() do
+				local data = DataService.get(player)
+				if data then
+					for i = #data.pendingJobs, 1, -1 do
+						local job = data.pendingJobs[i]
+						if job.finishAt <= now then
+							table.remove(data.pendingJobs, i)
+							EconomyService.addMaterial(player, job.output, job.qty)
+							NotifyService.send(player, "Processing finished!")
+						end
+					end
+				end
+			end
+		end
+	end)
 end
 
 return MachineService

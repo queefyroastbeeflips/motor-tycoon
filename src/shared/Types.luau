@@ -1,6 +1,12 @@
 --!strict
 -- Shared types. PlayerData is the persisted schema; bump SCHEMA_VERSION on any change and add a migration.
 
+export type PendingJob = {
+	output: string, -- material id delivered when finished
+	qty: number,
+	finishAt: number, -- os.time() when the job completes
+}
+
 export type PlayerData = {
 	schemaVersion: number,
 	money: number,
@@ -8,6 +14,7 @@ export type PlayerData = {
 	unlocks: { [string]: boolean },
 	discoveries: { [string]: boolean }, -- personal, permanent
 	stats: { salvageDismantled: number, totalEarned: number },
+	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 }
 
 local Types = {}
@@ -21,6 +28,7 @@ function Types.defaultPlayerData(): PlayerData
 		unlocks = {},
 		discoveries = {},
 		stats = { salvageDismantled = 0, totalEarned = 0 },
+		pendingJobs = {},
 	}
 end
 

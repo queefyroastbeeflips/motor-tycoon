@@ -9,6 +9,15 @@ local FOLDER_NAME = "MotorRemotes"
 
 local Remotes = {}
 
+Remotes.NAMES = { "Dismantle", "SellAll", "Purchase", "StartJob", "Notify", "OpenShop" }
+
+-- Server: create every remote up front so clients never wait on one that has not been used yet.
+function Remotes.init()
+	for _, name in Remotes.NAMES do
+		Remotes.get(name)
+	end
+end
+
 function Remotes.get(name: string): RemoteEvent
 	local folder = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
 	if RunService:IsServer() then

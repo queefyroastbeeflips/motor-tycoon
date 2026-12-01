@@ -11,8 +11,8 @@ Items follow MASTER_PLAN section 17. Status: `todo` unless noted.
 | 4 | Starter pickup + trailer | Drive on PC, controller, mobile. Trailer hitches and follows. Test with 4 players. | todo |
 | 5 | Cargo loading | Snap-place crates on bed; cargo weight affects handling; disconnect mid-haul loses nothing valid. | todo |
 | 6 | Player yard | Each player gets a plot, persists layout, grid-snap placement validated on server. | todo |
-| 7 | Sorting conveyor + metal press | Scrap in → bundles out, server-timed, animated, premium over raw sale. | todo |
-| 8 | Equipment shop | Data-driven catalog; purchase is atomic; unlocks persist. | todo |
+| 7 | Sorting conveyor + metal press | Scrap in → bundles out, server-timed, animated, premium over raw sale. | logic verified in Studio solo playtest (gray-box stations, no animation yet): 20 scrap + 8 steel + 8 copper -> 6 bundles sold for 198; needs animation, physical input/output areas, persisted jobs |
+| 8 | Equipment shop | Data-driven catalog; purchase is atomic; unlocks persist. | shop menu + purchase + locked-tier + insufficient-input messages verified in Studio solo playtest; persistence untested |
 | 9 | Multiplayer test | 2–4 players, friend helps load cargo, reward split transparent. | todo |
 | 10 | Retention playtest | Run the 30-minute pacing script with new players; record where they stall. | todo |
 

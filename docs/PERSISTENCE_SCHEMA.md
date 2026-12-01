@@ -16,13 +16,13 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 | unlocks | map string->bool | `owned_<id>`, `tier_N` |
 | discoveries | map string->bool | permanent personal finds |
 | stats | table | counters |
+| pendingJobs | list | machine jobs {output, qty, finishAt}; delivered when finishAt passes while the player is online |
 
 ## Planned additions
 
 - vehicles: list of owned vehicles with condition and upgrades
 - yard: grid placements (machine id, cell, rotation), versioned
 - permissions: per-yard roles (Owner, Trusted, Employee, Visitor)
-- pendingJobs: machine jobs persisted so a crash cannot consume input (currently a known gap)
 - transactions: ids of applied trades for idempotency
 
 ## Rules
@@ -36,5 +36,6 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 ## Known gaps
 
 - Draft code has not been run against a real DataStore.
+- Jobs only complete while the player is in a server; offline time counts via finishAt but delivery waits for rejoin.
 - Locked-out players get kicked rather than queued.
 - No backup/versioned snapshots yet.

@@ -8,13 +8,19 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Machines = require(ReplicatedStorage.Shared.Config.Machines)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
+local MachineService = require(script.Parent.MachineService)
+local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
 
 local WorldService = {}
@@ -131,6 +137,95 @@ local function makeDealer(position: Vector3, parent: Instance)
 	end)
 end
 
+local JOB_TEXT = {
+	bad_args = "Invalid request",
+	unknown_recipe = "Unknown recipe",
+	bad_batches = "Nothing to process",
+	no_profile = "Your data is still loading",
+	machine_not_owned = "You need to buy this machine first (Ironworks Equipment)",
+	insufficient_input = "Not enough material",
+}
+
+local function makeShop(shopId: string, label: string, position: Vector3, parent: Instance)
+	local stand = Instance.new("Part")
+	stand.Name = shopId
+	stand.Anchored = true
+	stand.Size = Vector3.new(12, 8, 8)
+	stand.Color = Color3.fromRGB(70, 90, 160)
+	stand.Material = Enum.Material.Concrete
+	stand.Position = position + Vector3.new(0, 4, 0)
+	stand.Parent = parent
+	addLabel(stand, label)
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Browse"
+	prompt.ObjectText = label
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = stand
+	prompt.Triggered:Connect(function(player: Player)
+		Remotes.get("OpenShop"):FireClient(player, shopId)
+	end)
+end
+
+-- One station per recipe. Runs as many full batches as the player's inventory allows (max 20).
+local function makeStation(
+	machineId: string,
+	recipeIndex: number,
+	position: Vector3,
+	parent: Instance
+)
+	local def = Machines[machineId]
+	local recipe = def.recipes[recipeIndex]
+
+	local part = Instance.new("Part")
+	part.Name = machineId .. "_" .. recipeIndex
+	part.Anchored = true
+	part.Size = Vector3.new(6, 5, 6)
+	part.Color = Color3.fromRGB(200, 120, 40)
+	part.Material = Enum.Material.DiamondPlate
+	part.Position = position + Vector3.new(0, 2.5, 0)
+	part.Parent = parent
+
+	local inputName = Materials[recipe.input].displayName
+	local outputName = Materials[recipe.output].displayName
+	addLabel(part, string.format("%s: %s", def.displayName, inputName))
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Process"
+	prompt.ObjectText = string.format("%s -> %s", inputName, outputName)
+	prompt.HoldDuration = 0.4
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = part
+	prompt.Triggered:Connect(function(player: Player)
+		local data = DataService.get(player)
+		if not data then
+			return
+		end
+		local batches =
+			math.min(20, math.floor((data.inventory[recipe.input] or 0) / recipe.inputQty))
+		if batches < 1 then
+			NotifyService.send(player, string.format("Need %d %s", recipe.inputQty, inputName))
+			return
+		end
+		local ok, reason = MachineService.startJob(player, machineId, recipeIndex, batches)
+		if ok then
+			NotifyService.send(
+				player,
+				string.format(
+					"Processing %d batch(es), ready in %ds",
+					batches,
+					recipe.seconds * batches
+				)
+			)
+		else
+			NotifyService.send(player, JOB_TEXT[reason or ""] or "Could not start")
+		end
+	end)
+end
+
 local function setupStats(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
@@ -166,12 +261,29 @@ function WorldService.start()
 	field.Parent = Workspace
 
 	makeDealer(Vector3.new(0, 0, -30), field)
+	makeShop("IronworksEquipment", "Ironworks Equipment (shop)", Vector3.new(-25, 0, -30), field)
+	makeShop("CountyTrailerSales", "County Trailer Sales (shop)", Vector3.new(25, 0, -30), field)
+	makeStation("SortingConveyor", 1, Vector3.new(-12, 0, 20), field)
+	makeStation("MetalPress", 1, Vector3.new(0, 0, 20), field)
+	makeStation("MetalPress", 2, Vector3.new(12, 0, 20), field)
 
 	for i = 1, OBJECT_COUNT do
 		local angle = (i / OBJECT_COUNT) * math.pi * 2
 		local radius = 45 + (i % 3) * 15
 		local pos = Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 		makeSalvage(SALVAGE_ORDER[(i % #SALVAGE_ORDER) + 1], pos, field)
+	end
+
+	-- Studio-only dev hook. From the command bar (Server view):
+	--   game.ServerStorage.DevGrant:Fire(game.Players:GetPlayers()[1], "MixedScrap", 20)
+	-- Not created in live servers.
+	if RunService:IsStudio() then
+		local devGrant = Instance.new("BindableEvent")
+		devGrant.Name = "DevGrant"
+		devGrant.Parent = ServerStorage
+		devGrant.Event:Connect(function(player: Player, materialId: string, amount: number)
+			EconomyService.addMaterial(player, materialId, amount)
+		end)
 	end
 
 	Players.PlayerAdded:Connect(setupStats)

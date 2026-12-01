@@ -9,9 +9,12 @@ local SalvageService = require(Services.SalvageService)
 local EconomyService = require(Services.EconomyService)
 local ShopService = require(Services.ShopService)
 local MachineService = require(Services.MachineService)
+local NotifyService = require(Services.NotifyService)
 
+Remotes.init()
 DataService.start()
 SalvageService.start()
+MachineService.start()
 require(Services.WorldService).start()
 
 local DISMANTLE_COOLDOWN = 0.4
@@ -34,9 +37,24 @@ Remotes.get("SellAll").OnServerEvent:Connect(function(player: Player, materialId
 	end
 end)
 
+local PURCHASE_TEXT = {
+	bad_args = "Invalid request",
+	unknown_shop = "Unknown shop",
+	not_sold_here = "Not sold here",
+	no_profile = "Your data is still loading",
+	already_owned = "You already own that",
+	locked = "Not unlocked yet",
+	insufficient_funds = "Not enough money",
+}
+
 Remotes.get("Purchase").OnServerEvent
 	:Connect(function(player: Player, shopId: unknown, itemId: unknown)
-		ShopService.purchase(player, shopId, itemId)
+		local result = ShopService.purchase(player, shopId, itemId)
+		if result.ok then
+			NotifyService.send(player, "Purchased!")
+		else
+			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")
+		end
 	end)
 
 Remotes.get("StartJob").OnServerEvent

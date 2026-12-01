@@ -73,8 +73,10 @@ local function loadProfile(player: Player): Session?
 	-- so Studio testing works. This path never touches the DataStore, so it cannot overwrite saves.
 	if game.GameId == 0 then
 		warn("[DataService] Unpublished place: using in-memory profile, nothing will be saved")
+		local testData = Types.defaultPlayerData()
+		testData.money = 5000 -- Studio-only test money so every shop item can be tried
 		return {
-			data = Types.defaultPlayerData(),
+			data = testData,
 			dirty = false,
 			released = false,
 			ephemeral = true,
