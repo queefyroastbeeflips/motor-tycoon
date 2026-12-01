@@ -138,3 +138,11 @@ Changed (UNVERIFIED in Studio, code only):
 Verified: stylua clean, selene 0 errors/0 warnings, `rojo build` succeeds (tools live in %USERPROFILE%\.rokit\bin, not on the Desktop Commander PATH).
 NOT verified: no Studio playtest this run (Studio was running; I did not drive it). Re-check: DevGrant money, Purchase Offroad4x4 (needs tier 1), DevGarage, confirm green truck with CargoCapacity 800.
 Next: Studio check of the above; use offRoad for traction; two-player test; real DataStore test (user must publish a test place).
+
+## 2026-12-01 (second scheduled run): no Studio access
+
+Studio (Place1) was running, but computer use had no granted apps and nobody was present to approve, so no playtest was driven. No code changed this run.
+Re-checked on the PC: stylua --check clean, selene 0 errors/0 warnings, rojo build succeeds. Still UNVERIFIED in Studio: Off-Road 4x4 delivery (DevGrant money, Purchase Offroad4x4 needs tier 1, DevGarage, green truck with CargoCapacity 800).
+Deferred: using the offRoad rating needs terrain or mud zones that do not exist yet, so that is a design item, not a quick fix.
+Next: grant Studio access (or run interactively), verify Off-Road delivery, two-player test, real DataStore test on a published place (user must publish).
+
