@@ -27,6 +27,14 @@ local Events: { [string]: EventDef } = {
 		clue = "A truck jackknifed near the Ironworks gate. Crates everywhere.",
 		enabledAtLaunch = true,
 	},
+	HighwayPileup = {
+		id = "HighwayPileup",
+		displayName = "Highway Pileup",
+		durationSeconds = 900,
+		cooldownSeconds = 1800,
+		clue = "Smoke is rising over the highway west of town. A pileup, and plenty of wrecks.",
+		enabledAtLaunch = true,
+	},
 	TravelingMerchant = {
 		id = "TravelingMerchant",
 		displayName = "Traveling Merchant",

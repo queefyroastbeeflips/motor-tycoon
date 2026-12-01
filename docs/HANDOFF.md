@@ -105,3 +105,15 @@ Still unverified: goal order by hand (E/F/G/H prompts), tutorial.done persistenc
 ### Bug fix (untested in Studio): depleted salvage re-rolled loot
 Found by reading SalvageService after a wreck gave 517 cargo weight in a test: dismantleStep had no Depleted check, so extra steps after the last stage each rolled and paid rewards again, and stacked respawn timers. Fix: reject steps on a Depleted object. Lint passes (0 errors). VERIFIED in Studio: a 10-step dismantle on a wreck gave 4 ok steps then 6 refused, cargo weight 73, Depleted true.
 Studio note: Studio exited on its own during a restart (cause unknown); recovery = reopen Baseplate, Rojo panel auto-reconnects to localhost:34872, Window > Output to bring the Output panel back. Xbox Game Bar widgets can steal focus and block input.
+
+## Batch 4 (big batch: progression, heavy pickup, machine status, second event)
+Built:
+- Progression tiers (Config/Progression, ProgressionService): lifetime earnings of 1500 / 6000 unlock tier_1 / tier_2. Before this, tiered shop items could never be bought. Hooked into EconomyService.sellAll.
+- Westfield Motors shop in town at (50,0,-30) selling the Heavy-Duty Pickup (tier 1, $1800).
+- Garage now delivers the Heavy-Duty Pickup (blue, capacity 1400) once owned, else the starter. Vehicle capacity now comes from its config (Vehicle.vehicleId).
+- Yard machines show a status label (Idle / Working Ns). Per-machine-TYPE, not per instance: two conveyors would both show busy. PendingJob has an optional machineId (no schema bump needed).
+- Sorting Conveyor now gives 5 steel sheets per 10 scrap (was 4, which had zero value gain).
+- Second world event Highway Pileup (3 PileupWrecks at (-110,0,-70), 900s, never respawn); events rotate Cargo Spill -> Highway Pileup.
+VERIFIED in solo Studio: tier 1 unlocked on selling 60 bundles (toast shown) and the Heavy Pickup then purchased (blocked with "Not unlocked yet" before); garage delivered HeavyPickup with CargoCapacity 1400; yard conveyor label showed "Working 14s" then finished with output; Highway Pileup started with 3 wrecks, a wreck dismantled into the pickup (4 ok steps then refused, cargo 63, depleted). Lint 0 errors/0 warnings.
+NOT verified: Westfield Motors prompt by hand, heavy pickup handling (same physics as starter; heavier capacity does not change mass), pileup event end/cleanup after 900s, event rotation after the first, tier 2 unlock.
+Test note: DevStartEvent returns false while another event is active; restart the playtest and fire it within 45s to test a specific event.

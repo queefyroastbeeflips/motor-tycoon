@@ -30,7 +30,7 @@ local Machines: { [string]: MachineDef } = {
 				input = "MixedScrap",
 				inputQty = 10,
 				output = "SteelSheet",
-				outputQty = 4,
+				outputQty = 5, -- 10 scrap (20 coins) -> 5 sheets (25 coins): +25% sorting premium
 				seconds = 8,
 			},
 		},

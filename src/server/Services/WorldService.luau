@@ -33,6 +33,7 @@ local LOOKS: { [string]: { size: Vector3, color: Color3 } } = {
 	MetalCrate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(110, 115, 120) },
 	ElectricalCabinet = { size = Vector3.new(2.5, 5, 2), color = Color3.fromRGB(90, 130, 110) },
 	CarWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(120, 70, 50) },
+	PileupWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(80, 80, 90) },
 	SpillCrate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(200, 170, 70) },
 }
 
@@ -207,14 +208,20 @@ end
 
 -- Garage delivery: the free starter pickup always, plus the utility trailer if the player owns it.
 local function deliverVehicles(player: Player, groundCFrame: CFrame)
-	VehicleService.spawnPickup(player, groundCFrame)
-	CargoService.attachPrompts(player)
 	local data = DataService.get(player)
+	local heavy = data ~= nil and data.unlocks["owned_HeavyPickup"] == true
+	VehicleService.spawnPickup(player, groundCFrame, if heavy then "HeavyPickup" else nil)
+	CargoService.attachPrompts(player)
 	if data and data.unlocks["owned_UtilityTrailer"] then
 		VehicleService.spawnTrailer(player)
 		NotifyService.send(player, "Your pickup and utility trailer are ready. Hop in!")
 	else
-		NotifyService.send(player, "Your starter pickup is ready. Hop in!")
+		NotifyService.send(
+			player,
+			if heavy
+				then "Your heavy-duty pickup is ready. Hop in!"
+				else "Your starter pickup is ready. Hop in!"
+		)
 	end
 end
 
@@ -304,6 +311,7 @@ function WorldService.start()
 	makeDealer(Vector3.new(0, 0, -30), field)
 	makeShop("IronworksEquipment", "Ironworks Equipment (shop)", Vector3.new(-25, 0, -30), field)
 	makeShop("CountyTrailerSales", "County Trailer Sales (shop)", Vector3.new(25, 0, -30), field)
+	makeShop("WestfieldMotors", "Westfield Motors (shop)", Vector3.new(50, 0, -30), field)
 	makeGarage(Vector3.new(45, 0, 0), field)
 	makeYardOffice(Vector3.new(-45, 0, 0), field)
 	makeStation("SortingConveyor", 1, Vector3.new(-12, 0, 20), field)

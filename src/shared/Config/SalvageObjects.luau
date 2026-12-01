@@ -51,6 +51,18 @@ local SalvageObjects: { [string]: SalvageDef } = {
 			{ material = "MixedScrap", min = 4, max = 8 },
 		},
 	},
+	-- Spawned by the Highway Pileup world event; same loot as a wreck but never respawns on its own.
+	PileupWreck = {
+		id = "PileupWreck",
+		displayName = "Pileup Wreck",
+		stages = 4,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 2, max = 4 },
+			{ material = "MixedScrap", min = 4, max = 8 },
+		},
+	},
 	-- Spawned by the Cargo Spill world event; one quick step, never respawns on its own.
 	SpillCrate = {
 		id = "SpillCrate",

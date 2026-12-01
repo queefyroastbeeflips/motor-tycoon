@@ -32,6 +32,7 @@ local STEER_SIGN = -1
 local MAX_CARGO_SLOWDOWN = 0.35 -- top speed lost when the hold is completely full
 
 export type Vehicle = {
+	vehicleId: string,
 	model: Model,
 	seat: VehicleSeat,
 	motors: { HingeConstraint },
@@ -119,17 +120,24 @@ function VehicleService.despawn(player: Player)
 end
 
 -- groundCFrame: where the pickup's ground contact point should be, facing the front (-Z).
-function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
+function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicleId: string?)
 	VehicleService.despawn(player)
+	local id = vehicleId or "StarterPickup"
+	local isHeavy = id == "HeavyPickup"
 
 	local model = Instance.new("Model")
-	model.Name = "StarterPickup_" .. player.Name
+	model.Name = id .. "_" .. player.Name
 	model:SetAttribute("OwnerUserId", player.UserId)
-	model:SetAttribute("VehicleType", "StarterPickup")
+	model:SetAttribute("VehicleType", id)
 
 	local base = groundCFrame * CFrame.new(0, WHEEL_RADIUS + 1, 0)
-	local chassis =
-		newPart("Chassis", Vector3.new(6, 1, 12), Color3.fromRGB(170, 40, 40), base, model)
+	local chassis = newPart(
+		"Chassis",
+		Vector3.new(6, 1, 12),
+		if isHeavy then Color3.fromRGB(50, 70, 110) else Color3.fromRGB(170, 40, 40),
+		base,
+		model
+	)
 	chassis.CustomPhysicalProperties = PhysicalProperties.new(2, 0.3, 0, 1, 1)
 	model.PrimaryPart = chassis
 
@@ -137,7 +145,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 	local cab = newPart(
 		"Cab",
 		Vector3.new(6, 3.5, 5),
-		Color3.fromRGB(190, 55, 55),
+		if isHeavy then Color3.fromRGB(65, 90, 135) else Color3.fromRGB(190, 55, 55),
 		base * CFrame.new(0, 2.25, -3),
 		model
 	)
@@ -228,6 +236,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 	model.Parent = Workspace
 
 	local vehicle: Vehicle = {
+		vehicleId = id,
 		model = model,
 		seat = seat,
 		motors = motors,
@@ -396,7 +405,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		for materialId, qty in v.cargo do
 			total += (Materials[materialId] and Materials[materialId].weight or 0) * qty
 		end
-		if total > Vehicles.StarterPickup.maxCargoWeight then
+		if total > Vehicles[v.vehicleId].maxCargoWeight then
 			return false, "Unload some cargo first: it will not fit in the pickup alone."
 		end
 		if v.hitch then
@@ -405,7 +414,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		end
 		v.hitched = false
 		v.model:SetAttribute("TrailerHitched", false)
-		v.model:SetAttribute("CargoCapacity", Vehicles.StarterPickup.maxCargoWeight)
+		v.model:SetAttribute("CargoCapacity", Vehicles[v.vehicleId].maxCargoWeight)
 		return true, nil
 	end
 	local hitchPoint = truck.CFrame * CFrame.new(0, -0.2, 6.5)
@@ -433,7 +442,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 	v.model:SetAttribute("TrailerHitched", true)
 	v.model:SetAttribute(
 		"CargoCapacity",
-		Vehicles.StarterPickup.maxCargoWeight + Vehicles.UtilityTrailer.maxCargoWeight
+		Vehicles[v.vehicleId].maxCargoWeight + Vehicles.UtilityTrailer.maxCargoWeight
 	)
 	return true, nil
 end

@@ -1,5 +1,5 @@
 --!strict
--- EventService: server-driven world events (config in Config/Events). Launch scope: Cargo Spill only.
+-- EventService: server-driven world events (config in Config/Events). Implemented: Cargo Spill, Highway Pileup.
 -- Events never destroy player assets. Each event spawns a temporary folder in Workspace, announces an
 -- in-world clue to everyone, shows a beacon, and cleans itself up when the timer ends.
 
@@ -17,12 +17,39 @@ local EventService = {}
 local FIRST_EVENT_DELAY = if RunService:IsStudio() then 45 else 120
 local SPILL_CENTER = Vector3.new(110, 0, -70) -- "Ironworks gate" east of town
 local SPILL_CRATES = 8
+local PILEUP_CENTER = Vector3.new(-110, 0, -70) -- "the highway" west of town
+local PILEUP_WRECKS = 3
+local ROTATION = { "CargoSpill", "HighwayPileup" }
 
 local active: string? = nil
 
 local function broadcast(text: string)
 	for _, player in Players:GetPlayers() do
 		NotifyService.send(player, text)
+	end
+end
+
+local function addBeacon(folder: Folder, center: Vector3, color: Color3)
+	-- Tall thin neon column so the site can be spotted from town.
+	local beacon = Instance.new("Part")
+	beacon.Name = "Beacon"
+	beacon.Anchored = true
+	beacon.CanCollide = false
+	beacon.Material = Enum.Material.Neon
+	beacon.Color = color
+	beacon.Size = Vector3.new(1.5, 90, 1.5)
+	beacon.Position = center + Vector3.new(0, 45, 0)
+	beacon.Parent = folder
+end
+
+local function spawnHighwayPileup(folder: Folder)
+	addBeacon(folder, PILEUP_CENTER, Color3.fromRGB(255, 90, 60))
+	for i = 1, PILEUP_WRECKS do
+		local angle = (i / PILEUP_WRECKS) * math.pi * 2 + math.random() * 0.5
+		local radius = 10 + math.random() * 8
+		local pos = PILEUP_CENTER
+			+ Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		WorldService.spawnSalvage("PileupWreck", pos, folder)
 	end
 end
 
@@ -37,16 +64,7 @@ local function spawnCargoSpill(folder: Folder)
 		* CFrame.Angles(0, math.rad(35), 0)
 	prop.Parent = folder
 
-	-- Beacon: tall thin neon column so the spill can be spotted from town.
-	local beacon = Instance.new("Part")
-	beacon.Name = "Beacon"
-	beacon.Anchored = true
-	beacon.CanCollide = false
-	beacon.Material = Enum.Material.Neon
-	beacon.Color = Color3.fromRGB(255, 200, 60)
-	beacon.Size = Vector3.new(1.5, 90, 1.5)
-	beacon.Position = SPILL_CENTER + Vector3.new(0, 45, 0)
-	beacon.Parent = folder
+	addBeacon(folder, SPILL_CENTER, Color3.fromRGB(255, 200, 60))
 
 	for i = 1, SPILL_CRATES do
 		local angle = (i / SPILL_CRATES) * math.pi * 2 + math.random() * 0.4
@@ -62,8 +80,13 @@ function EventService.run(eventId: string): boolean
 	if not def or active then
 		return false
 	end
-	if eventId ~= "CargoSpill" then
-		return false -- only the launch event is implemented
+	local spawners: { [string]: (Folder) -> () } = {
+		CargoSpill = spawnCargoSpill,
+		HighwayPileup = spawnHighwayPileup,
+	}
+	local spawn = spawners[eventId]
+	if not spawn then
+		return false -- not implemented yet
 	end
 	active = eventId
 	local folder = Instance.new("Folder")
@@ -72,7 +95,7 @@ function EventService.run(eventId: string): boolean
 	Workspace:SetAttribute("ActiveEvent", eventId)
 	Workspace:SetAttribute("ActiveEventEndsAt", os.time() + def.durationSeconds)
 
-	spawnCargoSpill(folder)
+	spawn(folder)
 	broadcast(def.clue)
 
 	task.delay(def.durationSeconds, function()
@@ -88,9 +111,12 @@ end
 function EventService.start()
 	task.spawn(function()
 		task.wait(FIRST_EVENT_DELAY)
+		local nextIndex = 1
 		while true do
-			local def = Events.CargoSpill
-			if EventService.run("CargoSpill") then
+			local eventId = ROTATION[nextIndex]
+			local def = Events[eventId]
+			if EventService.run(eventId) then
+				nextIndex = nextIndex % #ROTATION + 1
 				task.wait(def.durationSeconds + def.cooldownSeconds)
 			else
 				task.wait(30)

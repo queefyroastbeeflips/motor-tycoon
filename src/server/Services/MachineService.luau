@@ -82,6 +82,7 @@ function MachineService.startJob(
 	table.insert(data.pendingJobs, {
 		output = recipe.output,
 		qty = recipe.outputQty * batches,
+		machineId = machineId,
 		finishAt = os.time() + recipe.seconds * batches,
 	})
 	ObjectiveService.report(player, "process")
@@ -135,6 +136,17 @@ function MachineService.start()
 							EconomyService.addMaterial(player, job.output, job.qty)
 							NotifyService.send(player, "Processing finished!")
 						end
+					end
+					-- Publish per-machine status so yard machines can show "Working 12s".
+					local latest: { [string]: number } = {}
+					for _, job in data.pendingJobs do
+						if job.machineId then
+							latest[job.machineId] =
+								math.max(latest[job.machineId] or 0, job.finishAt)
+						end
+					end
+					for machineId in Machines do
+						player:SetAttribute("Job_" .. machineId, latest[machineId])
 					end
 				end
 			end

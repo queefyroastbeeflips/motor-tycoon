@@ -107,6 +107,22 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	part:SetAttribute("D", d)
 	addLabel(part, def.displayName, MACHINE_HEIGHT / 2 + 1.5)
 
+	local statusGui = Instance.new("BillboardGui")
+	statusGui.Name = "Status"
+	statusGui.Size = UDim2.fromOffset(150, 26)
+	statusGui.StudsOffset = Vector3.new(0, MACHINE_HEIGHT / 2 + 4, 0)
+	statusGui.MaxDistance = 70
+	statusGui.Parent = part
+	local statusLabel = Instance.new("TextLabel")
+	statusLabel.Name = "Label"
+	statusLabel.Size = UDim2.fromScale(1, 1)
+	statusLabel.BackgroundTransparency = 0.5
+	statusLabel.BackgroundColor3 = Color3.new(0, 0, 0)
+	statusLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+	statusLabel.TextScaled = true
+	statusLabel.Text = "Idle"
+	statusLabel.Parent = statusGui
+
 	local model = Instance.new("Model")
 	model.Name = "Machine_" .. placed.machineId
 	part.Parent = model
@@ -353,6 +369,31 @@ function PlotService.start()
 		onAdded(player)
 	end
 	Players.PlayerRemoving:Connect(release)
+
+	-- Once a second, refresh each placed machine's status label from the owner's job attribute.
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local now = os.time()
+			for player, state in plots do
+				for placed, model in state.machineModels do
+					local part = model.PrimaryPart
+					local gui = part and part:FindFirstChild("Status")
+					local label = gui and gui:FindFirstChild("Label")
+					if label and label:IsA("TextLabel") then
+						local endsAt = player:GetAttribute("Job_" .. placed.machineId)
+						if typeof(endsAt) == "number" and endsAt > now then
+							label.Text = string.format("Working %ds", endsAt - now)
+							label.TextColor3 = Color3.fromRGB(255, 220, 120)
+						else
+							label.Text = "Idle"
+							label.TextColor3 = Color3.fromRGB(150, 255, 150)
+						end
+					end
+				end
+			end
+		end
+	end)
 
 	Remotes.get("PlaceMachine").OnServerEvent
 		:Connect(

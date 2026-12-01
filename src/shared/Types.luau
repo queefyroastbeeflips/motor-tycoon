@@ -4,6 +4,7 @@
 export type PendingJob = {
 	output: string, -- material id delivered when finished
 	qty: number,
+	machineId: string?, -- which machine type ran the job (drives the yard status label)
 	finishAt: number, -- os.time() when the job completes
 }
 

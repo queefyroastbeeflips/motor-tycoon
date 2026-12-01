@@ -68,7 +68,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			data.stats.salvageDismantled += 1
 		end
 		ObjectiveService.report(player, "salvage")
-		if toCargo and typeId == "CarWreck" then
+		if toCargo and (typeId == "CarWreck" or typeId == "PileupWreck") then
 			ObjectiveService.report(player, "haul")
 		end
 		object:SetAttribute("Depleted", true)

@@ -22,7 +22,7 @@ function CargoService.carryLimit(): number
 end
 
 function CargoService.capacity(vehicle: VehicleService.Vehicle): number
-	local cap = Vehicles.StarterPickup.maxCargoWeight
+	local cap = Vehicles[vehicle.vehicleId].maxCargoWeight
 	if vehicle.trailer and vehicle.hitched then
 		cap += Vehicles.UtilityTrailer.maxCargoWeight
 	end

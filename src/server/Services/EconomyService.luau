@@ -4,6 +4,7 @@
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local ProgressionService = require(script.Parent.ProgressionService)
 
 local EconomyService = {}
 
@@ -34,6 +35,7 @@ function EconomyService.sellAll(player: Player, materialId: string): number
 	data.stats.totalEarned += earned
 	DataService.markDirty(player)
 	ObjectiveService.report(player, "sell")
+	ProgressionService.check(player)
 	return earned
 end
 
