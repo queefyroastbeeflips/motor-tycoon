@@ -782,6 +782,7 @@ codexLayout.Padding = UDim.new(0, 6)
 codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
 
+local MutationsConfig = require(Config:WaitForChild("Mutations"))
 local codexState: { found: { [string]: boolean }, paid: { [string]: boolean } } =
 	{ found = {}, paid = {} }
 
@@ -791,7 +792,11 @@ local function codexName(id: string): string
 		return m.displayName
 	end
 	local s = SalvageObjectsConfig[id]
-	return if s then s.displayName else id
+	if s then
+		return s.displayName
+	end
+	local mut = MutationsConfig.byId(id)
+	return if mut then mut.displayName else id
 end
 
 local function renderCodex()

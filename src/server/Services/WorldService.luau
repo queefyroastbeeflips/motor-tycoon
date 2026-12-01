@@ -85,6 +85,7 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 	model:SetAttribute("Depleted", false)
 
 	addLabel(body, def.displayName)
+	SalvageService.applyMutation(model)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Dismantle"
@@ -610,6 +611,36 @@ function WorldService.start()
 				print("[DevChain]", action, table.concat(parts, " | "))
 			end
 		)
+		-- DevMutation(player, mutationId): re-roll the nearest salvage object with that mutation forced
+		-- ("none" clears it). Prints the object name and its Mutation attribute.
+		local devMutation = Instance.new("BindableEvent")
+		devMutation.Name = "DevMutation"
+		devMutation.Parent = ServerStorage
+		devMutation.Event:Connect(function(player: Player, mutationId: string)
+			local root = player.Character
+				and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not root then
+				return
+			end
+			local best: Model? = nil
+			local bestDist = math.huge
+			for _, obj in CollectionService:GetTagged("Salvage") do
+				if obj:IsA("Model") and obj:GetAttribute("SalvageType") ~= "NightWreck" then
+					local d = (obj:GetPivot().Position - root.Position).Magnitude
+					if d < bestDist then
+						bestDist, best = d, obj
+					end
+				end
+			end
+			if best then
+				SalvageService.applyMutation(
+					best,
+					if mutationId == "none" then "_none" else mutationId
+				)
+				print("[DevMutation]", best:GetFullName(), best:GetAttribute("Mutation"), bestDist)
+			end
+		end)
+
 		-- DevCodex(player, action, id): "force" id (next final dismantle also drops that rare material) |
 		-- "discover" id | "info" | "reset" (clears codex flags).
 		local devCodex = Instance.new("BindableEvent")

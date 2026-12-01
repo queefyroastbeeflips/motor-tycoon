@@ -13,6 +13,9 @@ local CodexService = require(script.Parent.CodexService)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
 
+local Mutations = require(game.ReplicatedStorage.Shared.Config.Mutations)
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+
 local MAX_INTERACT_DISTANCE = 12
 
 local stageByObject: { [Instance]: number } = {}
@@ -22,10 +25,69 @@ local SalvageService = {}
 -- Studio-only: DevCodex sets this to force one rare material into the next final-step roll.
 SalvageService.devForceRare = nil :: string?
 
-local function rollRewards(def: SalvageObjects.SalvageDef): { [string]: number }
+-- Studio-only: DevMutation sets this to force a mutation id on the next rolled object.
+SalvageService.devForceMutation = nil :: string?
+
+-- Roll (or clear) the visible mutation on a salvage model. Stores attribute Mutation (Codex id) and
+-- re-skins the Body part. Call at spawn and at every respawn.
+function SalvageService.applyMutation(model: Model, forceId: string?)
+	if model:GetAttribute("SalvageType") == "NightWreck" then
+		return -- night wrecks keep their own glow look
+	end
+	local forced = forceId or SalvageService.devForceMutation
+	SalvageService.devForceMutation = nil
+	local mutation = if forced then Mutations.byId(forced) else Mutations.roll(math.random())
+	local body = model:FindFirstChild("Body") :: BasePart?
+	local old = model:FindFirstChild("MutationTrim")
+	if old then
+		old:Destroy()
+	end
+	local gui = body and body:FindFirstChildOfClass("BillboardGui")
+	local label = gui and gui:FindFirstChildOfClass("TextLabel")
+	local typeId = model:GetAttribute("SalvageType")
+	local def = if typeof(typeId) == "string" then SalvageObjects[typeId] else nil
+	if not mutation then
+		model:SetAttribute("Mutation", nil)
+		if label and def then
+			label.Text = def.displayName
+		end
+		return
+	end
+	model:SetAttribute("Mutation", mutation.id)
+	if body then
+		body.Color = mutation.color
+		body.Material = mutation.material
+		if mutation.neon then
+			local trim = Instance.new("Part")
+			trim.Name = "MutationTrim"
+			trim.Anchored = true
+			trim.CanCollide = false
+			trim.Material = Enum.Material.Neon
+			trim.Color = Color3.fromRGB(255, 240, 120)
+			trim.Size = Vector3.new(body.Size.X + 0.2, 0.4, body.Size.Z + 0.2)
+			trim.CFrame = body.CFrame * CFrame.new(0, body.Size.Y / 2 - 0.2, 0)
+			trim.Parent = model
+		end
+	end
+	if label and def then
+		label.Text =
+			string.format("%s %s x%.1f", mutation.displayName, def.displayName, mutation.multiplier)
+	end
+end
+
+local function rollRewards(
+	def: SalvageObjects.SalvageDef,
+	mutationId: unknown?
+): { [string]: number }
 	local out = {}
 	for _, r in def.rewards do
 		out[r.material] = math.random(r.min, r.max)
+	end
+	if typeof(mutationId) == "string" then
+		Mutations.scale(out, Mutations.byId(mutationId), function(id)
+			local m = Materials[id]
+			return m ~= nil and m.rare == true
+		end)
 	end
 	-- Rare finds: independent chance per entry, one unit each.
 	if def.rareChances then
@@ -86,7 +148,8 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	local toCargo = false
 	local lootTally: { [string]: number }? = nil
 	if stage >= needed then
-		local rewards = rollRewards(def)
+		local mutationId = object:GetAttribute("Mutation")
+		local rewards = rollRewards(def, mutationId)
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
@@ -99,6 +162,9 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			CodexService.discover(player, materialId)
 		end
 		CodexService.discover(player, def.id)
+		if typeof(mutationId) == "string" then
+			CodexService.discover(player, mutationId)
+		end
 	end
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
@@ -128,6 +194,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			stageByObject[object] = nil
 			object:SetAttribute("Stage", 0)
 			object:SetAttribute("Depleted", false)
+			SalvageService.applyMutation(object :: Model)
 		end)
 	end
 	return true

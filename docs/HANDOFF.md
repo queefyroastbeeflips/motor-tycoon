@@ -284,3 +284,9 @@ Built: VehicleService Heartbeat guard. Every 0.25 s it compares flat position de
 VERIFIED (Studio): a 400-stud teleport of the starter pickup was reset to 0.003 studs from its start and logged "speed violation #1: 1501 studs/s". A 20-stud move (80 studs/s) was kept. stylua and selene clean.
 NOT done / NOT verified: (1) seat network ownership check, (2) cargo weld through a hard turn, (4) loose debris cap and despawn timer, (5) wreck anchoring audit. Legit server teleports of a seated vehicle (garage, yard teleport) would trip the guard; none seen yet. No two-player test. Spec items 1, 2, 4, 5 remain for the next V pass.
 Next: M (wreck mutations), then the rest of V.
+
+## 2026-12-01 - Planner item M: wreck mutations (no-weather set)
+Built: Config/Mutations.luau (Sun-Bleached x1.5 at 12 percent, Chrome-Plated x2.5 at 3 percent, MAX x5). SalvageService.applyMutation rolls at spawn and every respawn, sets attribute Mutation, re-skins the Body, adds a neon trim for Chrome, relabels the floating tag ("Chrome-Plated Old Appliance x2.5"). Final-step loot quantities (common materials only, not rare drops) scale by the multiplier. First kill of each mutation pays the Codex entry bonus (new Codex group "Mutations",  each,  milestone). NightWreck is skipped. Hook: DevMutation(player, mutationId or "none").
+VERIFIED (Studio): 5000 rolls gave Sun-Bleached 610 (target 600) and Chrome 162 (target 150); forced Chrome on an Appliance, full dismantle gave codex_mut_ChromePlated; Mutations.scale on {3,1,1 rare} gave 8,3,1; the tag and neon trim showed on screen, and a natural Sun-Bleached Metal Crate appeared. stylua, selene clean.
+NOT verified: exact loot numbers from a real mutated dismantle (only carry 0 to 40 seen), the Codex panel row for the new group by eye, mutation persistence beyond respawn, Barn-Fresh, weather mutations (not built).
+Next: finish V (cargo weld, debris cap, ownership), then R or K.

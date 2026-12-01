@@ -50,6 +50,15 @@ Codex.GROUPS = {
 		milestone = 2000,
 		milestoneKey = "codex_milestone_3",
 	},
+	{
+		key = "mutations",
+		title = "Mutations",
+		kind = "mutation",
+		ids = { "mut_SunBleached", "mut_ChromePlated" },
+		entryBonus = 25,
+		milestone = 200,
+		milestoneKey = "codex_milestone_4",
+	},
 } :: { Group }
 
 function Codex.discoveryKey(id: string): string

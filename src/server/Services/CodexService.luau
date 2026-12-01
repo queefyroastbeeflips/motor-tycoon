@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Codex = require(ReplicatedStorage.Shared.Config.Codex)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
@@ -21,7 +22,11 @@ local function nameOf(id: string): string
 		return m.displayName
 	end
 	local s = SalvageObjects[id]
-	return if s then s.displayName else id
+	if s then
+		return s.displayName
+	end
+	local mut = Mutations.byId(id)
+	return if mut then mut.displayName else id
 end
 
 -- State sent to the client: which ids are discovered and which milestones are paid.
