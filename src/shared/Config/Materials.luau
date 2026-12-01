@@ -8,6 +8,7 @@ export type MaterialDef = {
 	rawValue: number, -- coins per unit when sold raw
 	weight: number, -- cargo weight per unit (test values)
 	processedInto: string?, -- material id produced by the metal press, if any
+	rare: boolean?, -- rare finds: dropped by salvage at low odds, never pressed, never in contracts
 }
 
 local Materials: { [string]: MaterialDef } = {
@@ -50,6 +51,34 @@ local Materials: { [string]: MaterialDef } = {
 		weight = 14,
 		rawValue = 47, -- 4 wire x 9 = 36 raw, +30% press premium
 		processedInto = nil,
+	},
+	-- Rare finds: high value, weight 1, cannot be pressed (docs/PLANNER.md "Rare materials and the Salvage Codex").
+	ChromeTrim = {
+		id = "ChromeTrim",
+		displayName = "Chrome Trim",
+		category = "Rare",
+		weight = 1,
+		rawValue = 60,
+		processedInto = nil,
+		rare = true,
+	},
+	GoldWire = {
+		id = "GoldWire",
+		displayName = "Gold Wire",
+		category = "Rare",
+		weight = 1,
+		rawValue = 140,
+		processedInto = nil,
+		rare = true,
+	},
+	VintageBadge = {
+		id = "VintageBadge",
+		displayName = "Vintage Badge",
+		category = "Rare",
+		weight = 1,
+		rawValue = 400,
+		processedInto = nil,
+		rare = true,
 	},
 }
 

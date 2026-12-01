@@ -22,6 +22,8 @@ Remotes.NAMES = {
 	"Objective", -- server -> client: { index, total, text? } current onboarding objective
 	"ContractState", -- server -> client: { open: boolean, contracts: { {materialId, qty, reward, secondsLeft} } }
 	"DeliverContract", -- client -> server: contract index (1..3)
+	"CodexState", -- server -> client: { found = { [id] = bool }, paid = { [groupKey] = bool } }
+	"RequestCodex", -- client -> server: ask for a CodexState refresh
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

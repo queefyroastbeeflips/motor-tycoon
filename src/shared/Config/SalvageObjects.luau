@@ -7,11 +7,24 @@ export type SalvageDef = {
 	stages: number, -- visible dismantle stages
 	respawnSeconds: number,
 	rewards: { { material: string, min: number, max: number } },
+	rareChances: { { material: string, chance: number } }?, -- per FINAL dismantle step, 1 unit each
+}
+
+-- Rare drop odds per final step (Chrome Trim / Gold Wire / Vintage Badge).
+local WRECK_RARE = {
+	{ material = "ChromeTrim", chance = 0.03 },
+	{ material = "GoldWire", chance = 0.01 },
+	{ material = "VintageBadge", chance = 0.002 },
+}
+local SMALL_RARE = {
+	{ material = "ChromeTrim", chance = 0.01 },
+	{ material = "GoldWire", chance = 0.003 },
 }
 
 local SalvageObjects: { [string]: SalvageDef } = {
 	Appliance = {
 		id = "Appliance",
+		rareChances = SMALL_RARE,
 		displayName = "Old Appliance",
 		stages = 3,
 		respawnSeconds = 180,
@@ -31,6 +44,7 @@ local SalvageObjects: { [string]: SalvageDef } = {
 	},
 	ElectricalCabinet = {
 		id = "ElectricalCabinet",
+		rareChances = SMALL_RARE,
 		displayName = "Electrical Cabinet",
 		stages = 3,
 		respawnSeconds = 240,
@@ -42,6 +56,7 @@ local SalvageObjects: { [string]: SalvageDef } = {
 	-- Heavy vehicle wreck found away from town: too much loot to carry, needs the pickup.
 	CarWreck = {
 		id = "CarWreck",
+		rareChances = WRECK_RARE,
 		displayName = "Car Wreck",
 		stages = 4,
 		respawnSeconds = 300,
@@ -54,6 +69,7 @@ local SalvageObjects: { [string]: SalvageDef } = {
 	-- Spawned by the Highway Pileup world event; same loot as a wreck but never respawns on its own.
 	PileupWreck = {
 		id = "PileupWreck",
+		rareChances = WRECK_RARE,
 		displayName = "Pileup Wreck",
 		stages = 4,
 		respawnSeconds = 99999,

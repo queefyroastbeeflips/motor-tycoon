@@ -11,6 +11,7 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local CodexService = require(script.Parent.CodexService)
 
 local MachineService = {}
 
@@ -190,6 +191,7 @@ function MachineService.start()
 						if job.finishAt <= now then
 							table.remove(data.pendingJobs, i)
 							EconomyService.addMaterial(player, job.output, job.qty)
+							CodexService.discover(player, job.output)
 							NotifyService.send(player, "Processing finished!")
 							chainFrom(player, data, job)
 						end

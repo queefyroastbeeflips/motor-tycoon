@@ -9,6 +9,7 @@ local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjec
 local DataService = require(script.Parent.DataService)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local CodexService = require(script.Parent.CodexService)
 local EventParticipation = require(script.Parent.EventParticipation)
 
 local MAX_INTERACT_DISTANCE = 12
@@ -17,10 +18,25 @@ local stageByObject: { [Instance]: number } = {}
 
 local SalvageService = {}
 
+-- Studio-only: DevCodex sets this to force one rare material into the next final-step roll.
+SalvageService.devForceRare = nil :: string?
+
 local function rollRewards(def: SalvageObjects.SalvageDef): { [string]: number }
 	local out = {}
 	for _, r in def.rewards do
 		out[r.material] = math.random(r.min, r.max)
+	end
+	-- Rare finds: independent chance per entry, one unit each.
+	if def.rareChances then
+		for _, rare in def.rareChances do
+			if math.random() < rare.chance then
+				out[rare.material] = (out[rare.material] or 0) + 1
+			end
+		end
+	end
+	if SalvageService.devForceRare then
+		out[SalvageService.devForceRare] = (out[SalvageService.devForceRare] or 0) + 1
+		SalvageService.devForceRare = nil
 	end
 	return out
 end
@@ -59,6 +75,11 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			return false
 		end
 		toCargo = loadedIntoTruck
+		-- Codex: first time each material or salvage type is obtained.
+		for materialId in rewards do
+			CodexService.discover(player, materialId)
+		end
+		CodexService.discover(player, def.id)
 	end
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage

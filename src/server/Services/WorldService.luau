@@ -27,6 +27,7 @@ local CargoService = require(script.Parent.CargoService)
 local PlotService = require(script.Parent.PlotService)
 local ContractService = require(script.Parent.ContractService)
 local BarnService = require(script.Parent.BarnService)
+local CodexService = require(script.Parent.CodexService)
 
 local WorldService = {}
 
@@ -605,6 +606,37 @@ function WorldService.start()
 				print("[DevChain]", action, table.concat(parts, " | "))
 			end
 		)
+		-- DevCodex(player, action, id): "force" id (next final dismantle also drops that rare material) |
+		-- "discover" id | "info" | "reset" (clears codex flags).
+		local devCodex = Instance.new("BindableEvent")
+		devCodex.Name = "DevCodex"
+		devCodex.Parent = ServerStorage
+		devCodex.Event:Connect(function(player: Player, action: string, id: string?)
+			local data = DataService.get(player)
+			if not data then
+				return
+			end
+			if action == "force" then
+				SalvageService.devForceRare = id
+			elseif action == "discover" and id then
+				print("[DevCodex] discover", id, CodexService.discover(player, id))
+			elseif action == "reset" then
+				for key in data.discoveries do
+					if string.sub(key, 1, 6) == "codex_" then
+						data.discoveries[key] = nil
+					end
+				end
+				CodexService.pushState(player)
+			end
+			local keys = {}
+			for key in data.discoveries do
+				if string.sub(key, 1, 6) == "codex_" then
+					table.insert(keys, key)
+				end
+			end
+			table.sort(keys)
+			print("[DevCodex]", action, "money", data.money, table.concat(keys, ","))
+		end)
 		local devBarn = Instance.new("BindableEvent")
 		devBarn.Name = "DevBarn"
 		devBarn.Parent = ServerStorage

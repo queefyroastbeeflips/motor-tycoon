@@ -720,4 +720,135 @@ task.spawn(function()
 	end
 end)
 
+-- Salvage Codex panel -----------------------------------------------------------------------------
+local CodexConfig = require(Config:WaitForChild("Codex"))
+local SalvageObjectsConfig = require(Config:WaitForChild("SalvageObjects"))
+
+local codexButton = Instance.new("TextButton")
+codexButton.Name = "CodexButton"
+codexButton.AnchorPoint = Vector2.new(0, 1)
+codexButton.Position = UDim2.new(0, 130, 1, -10)
+codexButton.Size = UDim2.fromOffset(110, 48)
+codexButton.BackgroundColor3 = Color3.fromRGB(100, 80, 140)
+codexButton.Text = "Codex"
+codexButton.TextColor3 = Color3.new(1, 1, 1)
+codexButton.TextScaled = true
+codexButton.Font = Enum.Font.GothamBold
+codexButton.Parent = gui
+Instance.new("UICorner").Parent = codexButton
+
+local codexFrame = Instance.new("Frame")
+codexFrame.Name = "CodexPanel"
+codexFrame.AnchorPoint = Vector2.new(0, 1)
+codexFrame.Position = UDim2.new(0, 130, 1, -64)
+codexFrame.Size = UDim2.fromOffset(380, 330)
+codexFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+codexFrame.Visible = false
+codexFrame.Parent = gui
+Instance.new("UICorner").Parent = codexFrame
+
+local codexScroll = Instance.new("ScrollingFrame")
+codexScroll.Position = UDim2.fromOffset(8, 8)
+codexScroll.Size = UDim2.new(1, -16, 1, -16)
+codexScroll.BackgroundTransparency = 1
+codexScroll.ScrollBarThickness = 6
+codexScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+codexScroll.CanvasSize = UDim2.new()
+codexScroll.Parent = codexFrame
+local codexLayout = Instance.new("UIListLayout")
+codexLayout.Padding = UDim.new(0, 6)
+codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
+codexLayout.Parent = codexScroll
+
+local codexState: { found: { [string]: boolean }, paid: { [string]: boolean } } =
+	{ found = {}, paid = {} }
+
+local function codexName(id: string): string
+	local m = Materials[id]
+	if m then
+		return m.displayName
+	end
+	local s = SalvageObjectsConfig[id]
+	return if s then s.displayName else id
+end
+
+local function renderCodex()
+	for _, child in codexScroll:GetChildren() do
+		if not child:IsA("UIListLayout") then
+			child:Destroy()
+		end
+	end
+	for order, group in CodexConfig.GROUPS do
+		local have = 0
+		for _, id in group.ids do
+			if codexState.found[id] then
+				have += 1
+			end
+		end
+		local header = Instance.new("TextLabel")
+		header.LayoutOrder = order * 2 - 1
+		header.Size = UDim2.new(1, -8, 0, 26)
+		header.BackgroundTransparency = 1
+		header.TextXAlignment = Enum.TextXAlignment.Left
+		header.TextColor3 = Color3.fromRGB(235, 220, 255)
+		header.Font = Enum.Font.GothamBold
+		header.TextScaled = true
+		header.Text = string.format(
+			"%s  %d/%d  %s",
+			group.title,
+			have,
+			#group.ids,
+			if codexState.paid[group.key]
+				then "(complete, paid)"
+				else "(+$" .. group.milestone .. " when complete)"
+		)
+		header.Parent = codexScroll
+
+		local grid = Instance.new("Frame")
+		grid.LayoutOrder = order * 2
+		grid.BackgroundTransparency = 1
+		grid.Size = UDim2.new(1, -8, 0, math.ceil(#group.ids / 3) * 52)
+		grid.Parent = codexScroll
+		local cells = Instance.new("UIGridLayout")
+		cells.CellSize = UDim2.new(0.333, -6, 0, 46)
+		cells.CellPadding = UDim2.fromOffset(6, 6)
+		cells.Parent = grid
+		for _, id in group.ids do
+			local found = codexState.found[id] == true
+			local tile = Instance.new("TextLabel")
+			tile.Name = "Tile_" .. id
+			tile.BackgroundColor3 = if found
+				then Color3.fromRGB(60, 120, 80)
+				else Color3.fromRGB(55, 55, 62)
+			tile.TextColor3 = if found then Color3.new(1, 1, 1) else Color3.fromRGB(130, 130, 140)
+			tile.TextScaled = true
+			tile.Font = Enum.Font.GothamMedium
+			tile.Text = if found then codexName(id) else "???"
+			tile.Parent = grid
+			Instance.new("UICorner").Parent = tile
+		end
+	end
+end
+
+Remotes.get("CodexState").OnClientEvent:Connect(function(state: unknown)
+	if typeof(state) ~= "table" then
+		return
+	end
+	local s = state :: any
+	if typeof(s.found) == "table" and typeof(s.paid) == "table" then
+		codexState = { found = s.found, paid = s.paid }
+		if codexFrame.Visible then
+			renderCodex()
+		end
+	end
+end)
+
+codexButton.Activated:Connect(function()
+	codexFrame.Visible = not codexFrame.Visible
+	if codexFrame.Visible then
+		renderCodex()
+		Remotes.get("RequestCodex"):FireServer()
+	end
+end)
+
 print("[MotorTycoon] client started")
