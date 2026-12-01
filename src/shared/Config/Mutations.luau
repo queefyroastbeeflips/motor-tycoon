@@ -49,14 +49,14 @@ function Mutations.byId(id: string): Mutation?
 end
 
 -- Roll once with r in [0,1). Checks the rarest first so the odds stay independent of list order.
-function Mutations.roll(r: number): Mutation?
+function Mutations.roll(r: number, oddsMult: number?): Mutation?
 	local sorted = table.clone(Mutations.LIST)
 	table.sort(sorted, function(a, b)
 		return a.chance < b.chance
 	end)
 	local acc = 0
 	for _, m in sorted do
-		acc += m.chance
+		acc += m.chance * (oddsMult or 1)
 		if r < acc then
 			return m
 		end

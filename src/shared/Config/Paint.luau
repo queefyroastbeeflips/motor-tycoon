@@ -5,16 +5,23 @@
 
 local Paint = {}
 
-Paint.COLORS = {
-	{ name = "Fire Red", color = Color3.fromRGB(190, 45, 45) },
-	{ name = "Ocean Blue", color = Color3.fromRGB(45, 95, 180) },
-	{ name = "Forest Green", color = Color3.fromRGB(50, 130, 70) },
-	{ name = "Sun Yellow", color = Color3.fromRGB(230, 190, 50) },
-	{ name = "Midnight", color = Color3.fromRGB(40, 42, 55) },
-	{ name = "Pearl White", color = Color3.fromRGB(225, 225, 230) },
-	-- Codex reward: locked until the player has this many Codex entries.
-	{ name = "Collector Gold", color = Color3.fromRGB(212, 175, 55), requiresEntries = 10 },
-} :: { { name: string, color: Color3, requiresEntries: number? } }
+Paint.COLORS =
+	{
+		{ name = "Fire Red", color = Color3.fromRGB(190, 45, 45) },
+		{ name = "Ocean Blue", color = Color3.fromRGB(45, 95, 180) },
+		{ name = "Forest Green", color = Color3.fromRGB(50, 130, 70) },
+		{ name = "Sun Yellow", color = Color3.fromRGB(230, 190, 50) },
+		{ name = "Midnight", color = Color3.fromRGB(40, 42, 55) },
+		{ name = "Pearl White", color = Color3.fromRGB(225, 225, 230) },
+		-- Codex reward: locked until the player has this many Codex entries.
+		{ name = "Collector Gold", color = Color3.fromRGB(212, 175, 55), requiresEntries = 10 },
+		-- Scrap Rush reward: locked until discoveries["rush_orange"] is set.
+		{
+			name = "Rush Orange",
+			color = Color3.fromRGB(255, 120, 20),
+			requiresDiscovery = "rush_orange",
+		},
+	} :: { { name: string, color: Color3, requiresEntries: number?, requiresDiscovery: string? } }
 
 function Paint.key(index: number): string
 	return "paint_" .. index

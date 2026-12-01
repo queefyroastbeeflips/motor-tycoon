@@ -519,6 +519,10 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 		)
 		return false
 	end
+	if entry.requiresDiscovery and not data.discoveries[entry.requiresDiscovery] then
+		NotifyService.send(player, entry.name .. " is a Scrap Rush reward")
+		return false
+	end
 	for i = 1, #Paint.COLORS do
 		data.unlocks[Paint.key(i)] = nil
 	end

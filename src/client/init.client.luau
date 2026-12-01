@@ -1055,7 +1055,10 @@ for i, entry in PaintConfig.COLORS do
 	swatch.Size = UDim2.fromOffset(72, 36)
 	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 3) * 80, 36 + math.floor((i - 1) / 3) * 44)
 	swatch.BackgroundColor3 = entry.color
-	swatch.Text = if entry.requiresEntries then "Codex " .. entry.requiresEntries else ""
+	swatch.Text = if entry.requiresEntries
+		then "Codex " .. entry.requiresEntries
+		elseif entry.requiresDiscovery then "Rush"
+		else ""
 	swatch.TextScaled = true
 	swatch.Parent = paintFrame
 	Instance.new("UICorner").Parent = swatch

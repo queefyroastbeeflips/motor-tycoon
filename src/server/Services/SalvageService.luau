@@ -17,6 +17,7 @@ local Mutations = require(game.ReplicatedStorage.Shared.Config.Mutations)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 
 local NotifyService = require(script.Parent.NotifyService)
+local ScrapRushService = require(script.Parent.ScrapRushService)
 
 local MAX_INTERACT_DISTANCE = 12
 local SINISTER_PAYOUT = 1500 -- keep in step with ConditionalWreckService.SINISTER_PAYOUT
@@ -39,7 +40,9 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	end
 	local forced = forceId or SalvageService.devForceMutation
 	SalvageService.devForceMutation = nil
-	local mutation = if forced then Mutations.byId(forced) else Mutations.roll(math.random())
+	local mutation = if forced
+		then Mutations.byId(forced)
+		else Mutations.roll(math.random(), ScrapRushService.mutationMultiplier())
 	local body = model:FindFirstChild("Body") :: BasePart?
 	local old = model:FindFirstChild("MutationTrim")
 	if old then
@@ -95,7 +98,7 @@ local function rollRewards(
 	-- Rare finds: independent chance per entry, one unit each.
 	if def.rareChances then
 		for _, rare in def.rareChances do
-			if math.random() < rare.chance then
+			if math.random() < rare.chance * ScrapRushService.rareMultiplier() then
 				out[rare.material] = (out[rare.material] or 0) + 1
 			end
 		end
@@ -168,6 +171,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if typeof(mutationId) == "string" then
 			CodexService.discover(player, mutationId)
 		end
+		ScrapRushService.claim(player)
 		-- Sinister grade (Night/Storm wreck, 1 in 100): Codex entry plus a big one-time payout.
 		if object:GetAttribute("Sinister") == true then
 			CodexService.discover(player, "sinister")
