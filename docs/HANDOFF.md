@@ -263,3 +263,7 @@ VERIFIED (Studio playtest): non-owner baseline: appliance finished on step 3 (no
 NOT verified: the Miller's Hardware shop panel by eye (row layout with the blurb line) and walking up to the shop prompt; rejoin keeps ownership (owned_ unlocks are saved like other tools, not exercised); the "Torch" text on the dismantle prompt (not done: prompts are shared per object, so a per-player label would need client-side text); the buy_tool toast/reward amount.
 Not pushed: I did not run git push (Q2 mentions origin/main). Say the word and the builder will push after each commit.
 Next: planner order after T is C (done), G (done), W (done), N (done), B (done v1). Check PLANNER.md for new items.
+
+## 2026-12-01 - Follow-up visual checks (Studio, after access was re-granted)
+VERIFIED by screenshot: Miller's Hardware shop panel shows Cutting Torch and Hand Cart rows with the one-line effect under each name and "Owned" state; HUD shows Carry 90/100 (Hand Cart limit) and the goal line reads Goal 2/13 (13 goals); the license plate PROJECTEVO is readable on the rear of the truck.
+Still NOT verified: the real world prompts by hand (walking to Miller's, barn prompts, crate E/F), rejoin persistence, two-player cases, natural drop rates.
