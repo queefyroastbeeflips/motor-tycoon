@@ -4,7 +4,6 @@
 -- Clients only request "dismantle step on object"; server validates distance and stage.
 
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
 
 local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
@@ -80,10 +79,6 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		end)
 	end
 	return true
-end
-
-function SalvageService.start()
-	Players.PlayerRemoving:Connect(function() end) -- placeholder: per-player cooldown cleanup goes here
 end
 
 return SalvageService

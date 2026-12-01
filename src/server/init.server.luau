@@ -16,7 +16,6 @@ local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
 
 Remotes.init()
 DataService.start()
-SalvageService.start()
 MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()

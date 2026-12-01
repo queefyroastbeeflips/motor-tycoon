@@ -63,7 +63,7 @@ end)
 local shopFrame = Instance.new("Frame")
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
-shopFrame.Size = UDim2.new(0, 380, 0, 360)
+shopFrame.Size = UDim2.fromOffset(380, 360)
 shopFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 shopFrame.Visible = false
 shopFrame.Parent = gui
