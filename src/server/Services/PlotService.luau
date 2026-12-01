@@ -376,6 +376,67 @@ function PlotService.expand(player: Player): (boolean, string?, number?)
 	return true, nil, price
 end
 
+-- Shows (or removes) the decorative restored classic in the yard when discoveries.classic_displayed is set.
+function PlotService.refreshDisplay(player: Player)
+	local state = plots[player]
+	local data = DataService.get(player)
+	if not state or not data then
+		return
+	end
+	local old = state.model:FindFirstChild("ClassicDisplay")
+	if old then
+		old:Destroy()
+	end
+	if not data.discoveries["classic_displayed"] then
+		return
+	end
+	local size = state.cells * Yard.CELL
+	local base = state.origin + Vector3.new(size / 2, 0.4, -8)
+	local car = Instance.new("Model")
+	car.Name = "ClassicDisplay"
+	local function piece(
+		name: string,
+		s: Vector3,
+		offset: Vector3,
+		color: Color3,
+		shape: Enum.PartType?
+	)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.Size = s
+		p.Position = base + offset
+		p.Color = color
+		p.Material = Enum.Material.SmoothPlastic
+		if shape then
+			p.Shape = shape
+		end
+		p.Parent = car
+	end
+	local red = Color3.fromRGB(170, 30, 35)
+	piece("Body", Vector3.new(6, 1.6, 12), Vector3.new(0, 2.2, 0), red)
+	piece("Cab", Vector3.new(5, 2.2, 5), Vector3.new(0, 4.1, -1), Color3.fromRGB(200, 205, 210))
+	for _, o in
+		{
+			Vector3.new(-3.4, 1.5, -4),
+			Vector3.new(3.4, 1.5, -4),
+			Vector3.new(-3.4, 1.5, 4),
+			Vector3.new(3.4, 1.5, 4),
+		}
+	do
+		piece(
+			"Wheel",
+			Vector3.new(1.2, 3, 3),
+			o,
+			Color3.fromRGB(30, 30, 32),
+			Enum.PartType.Cylinder
+		)
+	end
+	car:SetAttribute("Classic", true)
+	car.PrimaryPart = car:FindFirstChild("Body") :: BasePart
+	car.Parent = state.model
+end
+
 local function claim(player: Player)
 	if plots[player] then
 		return
@@ -402,6 +463,7 @@ local function claim(player: Player)
 			buildMachineModel(player, state, placed)
 		end
 	end
+	PlotService.refreshDisplay(player)
 	PlotService.sendState(player)
 	NotifyService.send(player, "Your yard is ready. Use the Yard Office to travel there.")
 end

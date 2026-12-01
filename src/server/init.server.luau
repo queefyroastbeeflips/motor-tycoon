@@ -23,6 +23,7 @@ ObjectiveService.start()
 require(Services.LightingService).start()
 require(Services.MudService).start()
 require(Services.ContractService).start()
+require(Services.BarnService).start()
 require(Services.WorldService).start()
 require(Services.EventService).start()
 

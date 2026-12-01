@@ -21,7 +21,12 @@ export type PlayerData = {
 	inventory: { [string]: number }, -- material id -> quantity (bulk, not physical parts)
 	unlocks: { [string]: boolean },
 	discoveries: { [string]: boolean }, -- personal, permanent
-	stats: { salvageDismantled: number, totalEarned: number, contractsDone: number? },
+	stats: {
+		salvageDismantled: number,
+		totalEarned: number,
+		contractsDone: number?,
+		classicAt: number?, -- os.time() of the last finished classic restoration (24h cooldown)
+	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard
 	tutorial: { done: { [string]: boolean } }, -- completed onboarding objectives (ids from Config/Objectives)

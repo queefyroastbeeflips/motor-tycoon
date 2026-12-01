@@ -213,3 +213,9 @@ Built: EventParticipation module (record/take/reset + bonusFor = min(400, 100*(1
 VERIFIED in Studio: CargoSpill crates carry EventId; dismantling one crate then the event ending paid exactly +100 (money delta 125 = 100 bonus + 25 first-dismantle goal); an event with no participants paid 0.
 NOT verified: multi-player scaling (needs 2 players; formula gives 150 for 2, 200 for 3, cap 400 at 7), a player leaving before the end (skipped by the Parent check, code only), toast on screen.
 
+
+## 2026-12-01 - Planner item 4: hidden barn and classic restoration
+Built: Config/Barn.luau, BarnService (random barn at 1 of 3 spots, ruined classic, prompts E restore / F sell / G display), PlotService.refreshDisplay (red ClassicDisplay car in the yard), DevBarn hook (teleport, restore, sell, display, reset).
+VERIFIED (Studio playtest, server hooks): barn spawned at a random spot (214,180 and -263,96 seen across runs); discovery paid +250 once (no repay on re-entry); restore refused without materials; 3 stages consumed materials in order; sell paid 2500 (plus a 100 objective bonus), stages reset, 24h cooldown blocked a second restore; display set classic_displayed and created Yard_<id>.ClassicDisplay; stylua/selene 0 issues; rojo build OK.
+NOT verified: the real ProximityPrompts by hand (E hold / F / G); persistence across rejoin; barn clear of yards and mud by eye (spots chosen by coordinates only); display persisting after rejoin (claim() calls refreshDisplay, untested).
+Next: planner item 5 (adjacency chains, schema v4) then item 6 (garage cosmetics).

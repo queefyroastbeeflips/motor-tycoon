@@ -26,6 +26,7 @@ local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
 local PlotService = require(script.Parent.PlotService)
 local ContractService = require(script.Parent.ContractService)
+local BarnService = require(script.Parent.BarnService)
 
 local WorldService = {}
 
@@ -528,6 +529,46 @@ function WorldService.start()
 		devExpand.Event:Connect(function(player: Player)
 			local ok, reason, price = PlotService.expand(player)
 			print("[DevExpandYard]", ok, reason, price)
+		end)
+		local devBarn = Instance.new("BindableEvent")
+		devBarn.Name = "DevBarn"
+		devBarn.Parent = ServerStorage
+		devBarn.Event:Connect(function(player: Player, action: string)
+			local data = DataService.get(player)
+			if action == "teleport" then
+				local at = BarnService.getSpot()
+				if at and player.Character then
+					player.Character:PivotTo(CFrame.new(at + Vector3.new(0, 4, 11)))
+				end
+			elseif action == "restore" then
+				BarnService.restore(player)
+			elseif action == "sell" then
+				BarnService.sell(player)
+			elseif action == "display" then
+				BarnService.display(player)
+			elseif action == "reset" then
+				BarnService.devReset(player)
+			end
+			if data then
+				print(
+					"[DevBarn]",
+					action,
+					"spot",
+					BarnService.getSpot(),
+					"money",
+					data.money,
+					"found",
+					data.discoveries.barn_found,
+					"stages",
+					data.discoveries.classic_stage_1,
+					data.discoveries.classic_stage_2,
+					data.discoveries.classic_stage_3,
+					"displayed",
+					data.discoveries.classic_displayed,
+					"classicAt",
+					data.stats.classicAt
+				)
+			end
 		end)
 		local devTrailer = Instance.new("BindableEvent")
 		devTrailer.Name = "DevSpawnTrailer"
