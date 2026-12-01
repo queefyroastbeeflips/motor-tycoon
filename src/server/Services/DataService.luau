@@ -14,10 +14,11 @@ local RunService = game:GetService("RunService")
 
 local Types = require(game.ReplicatedStorage.Shared.Types)
 
-local STORE_NAME = "PlayerData_v1"
+-- Studio (even a published place with API access) uses a separate _TEST store so tests never touch live saves.
+local STORE_NAME = if RunService:IsStudio() then "PlayerData_v1_TEST" else "PlayerData_v1"
 local LOCK_TIMEOUT = 600 -- seconds before a stale lock may be stolen
 local AUTOSAVE_INTERVAL = 60
-local MAX_RETRIES = 5
+local BIND_TO_CLOSE_BUDGET = 25 -- seconds; Roblox gives BindToClose 30 s in total
 
 type Record = {
 	data: Types.PlayerData,
@@ -32,30 +33,48 @@ type Session = {
 	ephemeral: boolean?, -- true when running in an unpublished place: nothing is saved
 }
 
--- Created lazily: GetDataStore throws in an unpublished place, so never call it at require time.
-local function getStore(): DataStore
-	return DataStoreService:GetDataStore(STORE_NAME)
-end
 local sessions: { [Player]: Session } = {}
 
 local DataService = {}
+
+DataService.STORE_NAME = STORE_NAME
+-- Waits between attempts (planner P: 1, 2, 4, 8 s, then give up and keep the profile in memory).
+DataService.BACKOFF = { 1, 2, 4, 8 }
+-- Studio tests can swap in a fake store with the same UpdateAsync(key, fn) shape.
+DataService.storeOverride = nil :: any
+
+-- Created lazily: GetDataStore throws in an unpublished place, so never call it at require time.
+local function getStore(): any
+	if DataService.storeOverride then
+		return DataService.storeOverride
+	end
+	return DataStoreService:GetDataStore(STORE_NAME)
+end
 
 local function key(player: Player): string
 	return "Player_" .. tostring(player.UserId)
 end
 
-local function retry<T>(fn: () -> T): (boolean, T | string)
+-- Runs fn, retrying with DataService.BACKOFF waits. Returns ok, result-or-error, attempts used.
+local function retry<T>(fn: () -> T): (boolean, T | string, number)
 	local lastErr = ""
-	for attempt = 1, MAX_RETRIES do
+	local attempts = 0
+	for i = 0, #DataService.BACKOFF do
+		attempts += 1
 		local ok, result = pcall(fn)
 		if ok then
-			return true, result
+			return true, result, attempts
 		end
 		lastErr = tostring(result)
-		task.wait(math.min(2 ^ attempt, 10))
+		local waitFor = DataService.BACKOFF[i + 1]
+		if waitFor then
+			task.wait(waitFor)
+		end
 	end
-	return false, lastErr
+	warn("[DataService] gave up after " .. attempts .. " attempts: " .. lastErr)
+	return false, lastErr, attempts
 end
+DataService.retry = retry
 
 local function migrate(data: any): Types.PlayerData
 	local defaults = Types.defaultPlayerData()
@@ -80,7 +99,7 @@ DataService.migrate = migrate
 local function loadProfile(player: Player): Session?
 	-- Unpublished place (GameId 0): DataStores are unavailable. Use a throwaway in-memory profile
 	-- so Studio testing works. This path never touches the DataStore, so it cannot overwrite saves.
-	if game.GameId == 0 then
+	if game.GameId == 0 and not DataService.storeOverride then
 		warn("[DataService] Unpublished place: using in-memory profile, nothing will be saved")
 		local testData = Types.defaultPlayerData()
 		testData.money = 5000 -- Studio-only test money so every shop item can be tried
@@ -130,9 +149,11 @@ local function saveProfile(player: Player, session: Session, release: boolean): 
 	if session.ephemeral then
 		return true
 	end
+	local lostLock = false
 	local ok = retry(function()
 		getStore():UpdateAsync(key(player), function(old: Record?)
 			if old and old.lockJobId ~= game.JobId then
+				lostLock = true
 				return nil -- lost the lock; never write
 			end
 			return {
@@ -143,11 +164,26 @@ local function saveProfile(player: Player, session: Session, release: boolean): 
 		end)
 		return true
 	end)
+	if lostLock then
+		-- Another server owns this profile now; stop saving from here so we never fight over it.
+		warn(
+			"[DataService] lost the session lock for "
+				.. key(player)
+				.. "; not saving from this server"
+		)
+		session.released = true
+		return false
+	end
 	if ok then
 		session.dirty = false
 	end
+	-- On failure the profile stays in memory and dirty, so the next autosave tries again.
 	return ok
 end
+
+-- Exposed for the Studio DevData hook only.
+DataService._loadProfile = loadProfile
+DataService._saveProfile = saveProfile
 
 function DataService.get(player: Player): Types.PlayerData?
 	local s = sessions[player]
@@ -227,8 +263,88 @@ function DataService.start()
 		for player in sessions do
 			task.spawn(onPlayerRemoving, player)
 		end
-		task.wait(5)
+		-- Wait until every save finished (sessions empties) or the time budget runs out.
+		local started = os.clock()
+		while next(sessions) ~= nil and os.clock() - started < BIND_TO_CLOSE_BUDGET do
+			task.wait(0.5)
+		end
 	end)
+
+	if RunService:IsStudio() then
+		-- DevData(action): runs the real load/save code against a fake store.
+		--   "loadfail": every UpdateAsync throws -> load must return nil (player kicked) and write nothing.
+		--   "savefail": every UpdateAsync throws -> save retries with backoff then gives up, profile kept.
+		--   "roundtrip": in-memory store: load (lock), save, release, load again.
+		--   "locked": a record locked by another JobId -> load returns nil and does not write.
+		local dev = Instance.new("BindableEvent")
+		dev.Name = "DevData"
+		dev.Parent = game:GetService("ServerStorage")
+		dev.Event:Connect(function(action: string)
+			local fakePlayer = { UserId = 999000111 } :: any
+			local writes, calls = 0, 0
+			local mem: { [string]: any } = {}
+			local throwing = action == "loadfail" or action == "savefail"
+			DataService.storeOverride = {
+				UpdateAsync = function(_self, k: string, fn: (any) -> any)
+					calls += 1
+					if throwing then
+						error("simulated DataStore outage")
+					end
+					local out = fn(mem[k])
+					if out ~= nil then
+						writes += 1
+						mem[k] = out
+					end
+					return out
+				end,
+			}
+			local t0 = os.clock()
+			if action == "loadfail" then
+				local s = loadProfile(fakePlayer)
+				print("[DevData] loadfail session", s, "calls", calls, "writes", writes)
+			elseif action == "savefail" then
+				local session = { data = Types.defaultPlayerData(), dirty = true, released = false }
+				local ok = saveProfile(fakePlayer, session :: any, false)
+				print(
+					string.format(
+						"[DevData] savefail ok %s calls %d writes %d dirty %s took %.1fs",
+						tostring(ok),
+						calls,
+						writes,
+						tostring(session.dirty),
+						os.clock() - t0
+					)
+				)
+			elseif action == "roundtrip" then
+				local s = loadProfile(fakePlayer)
+				local rec = mem[key(fakePlayer)]
+				print("[DevData] load ok", s ~= nil, "lock", rec and rec.lockJobId == game.JobId)
+				if s then
+					s.data.money = 4242
+					s.dirty = true
+					saveProfile(fakePlayer, s, true)
+					rec = mem[key(fakePlayer)]
+					print(
+						"[DevData] saved money",
+						rec.data.money,
+						"released lock",
+						rec.lockJobId == nil
+					)
+					local again = loadProfile(fakePlayer)
+					print("[DevData] reload money", again and again.data.money, "writes", writes)
+				end
+			elseif action == "locked" then
+				mem[key(fakePlayer)] = {
+					data = Types.defaultPlayerData(),
+					lockJobId = "OTHER-SERVER",
+					lockTime = os.time(),
+				}
+				local s = loadProfile(fakePlayer)
+				print("[DevData] locked session", s, "writes", writes)
+			end
+			DataService.storeOverride = nil
+		end)
+	end
 end
 
 return DataService
