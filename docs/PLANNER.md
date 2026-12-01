@@ -46,7 +46,8 @@ WAVE 3, in this order (each has a spec below with acceptance tests):
  6. H1 Bulletin board hints (teased secrets, weekly)
  7. V1 Visit a friend's yard (social, co-play signal)
  8. S2 Sound pass (engines, impacts, machines, UI)
- 9. Then the older leftovers: S1 rest (Radio static done? check, Ghost Car), K rest, Y, U, E4, M1, LC, F finish.
+ 9. LG Late game tiers 3 to 5 (after W2 and VR; the economy has nothing to chase after tier 2 today)
+10. Then the older leftovers: S1 rest (Radio static done? check, Ghost Car), K rest, Y, U, E4, M1, LC, F finish.
 If the queue runs dry add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF.
 
 ## Lanes (2026-12-01 17:10)
@@ -337,6 +338,28 @@ weights without a restart; a missing key falls back to defaults.
 If one material floods, drop its sell price 2 percent per unit sold by that player in the last 10 minutes, floor 70
 percent, recovering over 10 minutes. Per player so nobody can grief a shared price. Do not build before the
 ledger shows the need.
+
+### LG. Late game: tiers 3 to 5, smelting and the endgame curve (READY, large, DO AFTER W2 and VR)
+Gap found in review: Progression ends at tier 2 (6000 lifetime earned). A player passes that in a few hours and then has
+nothing to chase. Planner math from the current config (Car Wreck about 89 raw, Appliance about 28, strip rate about
+20 to 30 per minute by hand, tier 1 at about 60 minutes): the curve below keeps roughly 3x earned per tier while income
+per hour roughly doubles per tier through machines, vehicles and regions, giving about 3 to 4 hours to tier 3, 10 hours to
+tier 4, 25 hours to tier 5.
+Tiers (Config/Progression): tier 3 at 18000 earned, tier 4 at 50000, tier 5 at 130000. Messages name what unlocks.
+- Tier 3: Flatbed Truck (VR), Dismantle Bay (W2), Smelter machine (new), Ironworks second scrapyard (RequiresTier 3).
+- Tier 4: Semi cab and long trailer (new vehicle, capacity 3000, slow, needs wide roads), Refinery machine (new),
+  Pine Ridge rare wreck table (map lane Z reads tier), Yard expansion 3 and 4 (+2 cells per side again, prices 2500, 5000).
+- Tier 5: Mud Crawler tuned, Collector Showroom gold shelf, Legacy mastery perks (U), Convoy orders x1.5 size.
+New materials: SteelIngot (weight 12, raw 36, from the Smelter: 1 SteelBundle plus 5 seconds), CopperIngot (weight 9,
+raw 64, from the Refinery: 1 CopperBundle), both pressed-chain friendly (the adjacency chain rule A already links
+press to smelter). Smelter and Refinery follow the machine price scaling rule, recipes in Config/Machines, status
+labels and lamps per machine already work. Contracts at tier 3 and up may request ingots (add to the pool by tier).
+Money sinks that scale with tier (so inflation stays in check): yard expansion prices above, machine price scaling
+(+25 percent per owned), vehicle repairs (R1), semi and flatbed upkeep via repair price class.
+Acceptance: DevGrant jumps totalEarned past each threshold, the tier message and unlocks appear, shops mark items
+restricted below the tier on the SERVER, a Smelter placed next to a Press chains automatically (reuse DevChain), the
+pacing hook DevPacing (E4) prints approximate hours to each tier inside 3 to 4, 8 to 12, 20 to 30 hours; flag any
+tier that falls outside and say which price or threshold to change.
 
 ### W2. Whole-wreck towing and the Dismantle Bay (READY, large, the signature feature)
 Why: Lumber Tycoon is about dragging the big thing home. Today wrecks are anchored and you strip them where they lie.
