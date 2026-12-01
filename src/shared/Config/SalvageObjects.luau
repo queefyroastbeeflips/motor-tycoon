@@ -16,6 +16,11 @@ local WRECK_RARE = {
 	{ material = "GoldWire", chance = 0.01 },
 	{ material = "VintageBadge", chance = 0.002 },
 }
+-- Night wrecks double the wreck rare odds.
+local NIGHT_RARE = {}
+for _, r in WRECK_RARE do
+	table.insert(NIGHT_RARE, { material = r.material, chance = r.chance * 2 })
+end
 local SMALL_RARE = {
 	{ material = "ChromeTrim", chance = 0.01 },
 	{ material = "GoldWire", chance = 0.003 },
@@ -71,6 +76,19 @@ local SalvageObjects: { [string]: SalvageDef } = {
 		id = "PileupWreck",
 		rareChances = WRECK_RARE,
 		displayName = "Pileup Wreck",
+		stages = 4,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 2, max = 4 },
+			{ material = "MixedScrap", min = 4, max = 8 },
+		},
+	},
+	-- Spawned by NightWreckService between 20:00 and 05:00; wreck loot with doubled rare odds.
+	NightWreck = {
+		id = "NightWreck",
+		rareChances = NIGHT_RARE,
+		displayName = "Night Wreck",
 		stages = 4,
 		respawnSeconds = 99999,
 		rewards = {
