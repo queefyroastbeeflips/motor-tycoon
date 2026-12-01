@@ -7,8 +7,8 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
 local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjects)
-local EconomyService = require(script.Parent.EconomyService)
 local DataService = require(script.Parent.DataService)
+local CargoService = require(script.Parent.CargoService)
 
 local MAX_INTERACT_DISTANCE = 12
 
@@ -44,13 +44,18 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	end
 
 	local stage = (stageByObject[object] or 0) + 1
+	local rewards: { [string]: number }? = nil
+	if stage >= def.stages then
+		rewards = rollRewards(def)
+		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
+		if not CargoService.placeRewards(player, rewards) then
+			return false
+		end
+	end
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
 
 	if stage >= def.stages then
-		for material, amount in rollRewards(def) do
-			EconomyService.addMaterial(player, material, amount)
-		end
 		local data = DataService.get(player)
 		if data then
 			data.stats.salvageDismantled += 1

@@ -15,6 +15,11 @@ local VehicleService = require(script.Parent.VehicleService)
 local CargoService = {}
 
 local USE_RANGE = 20 -- studs from the pickup
+local CARRY_LIMIT = 60 -- weight a player can carry on foot (test value)
+
+function CargoService.carryLimit(): number
+	return CARRY_LIMIT
+end
 
 function CargoService.capacity(vehicle: VehicleService.Vehicle): number
 	local cap = Vehicles.StarterPickup.maxCargoWeight
@@ -107,6 +112,52 @@ function CargoService.unload(player: Player): (number?, string?)
 	DataService.markDirty(player)
 	publish(vehicle)
 	return unloaded, nil
+end
+
+local function weightOf(items: { [string]: number }): number
+	local total = 0
+	for materialId, qty in items do
+		local def = Materials[materialId]
+		if def then
+			total += def.weight * qty
+		end
+	end
+	return total
+end
+
+-- Routes salvage rewards: into the inventory if the player can carry them, otherwise into the
+-- pickup if it is close with room, otherwise refuses (all or nothing) and tells the player why.
+function CargoService.placeRewards(player: Player, rewards: { [string]: number }): boolean
+	local data = DataService.get(player)
+	if not data then
+		return false
+	end
+	local incoming = weightOf(rewards)
+	if weightOf(data.inventory) + incoming <= CARRY_LIMIT then
+		for materialId, qty in rewards do
+			data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
+		end
+		DataService.markDirty(player)
+		return true
+	end
+	local vehicle = VehicleService.get(player)
+	if
+		vehicle
+		and inRange(player, vehicle)
+		and CargoService.weight(vehicle) + incoming <= CargoService.capacity(vehicle)
+	then
+		for materialId, qty in rewards do
+			vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + qty
+		end
+		publish(vehicle)
+		NotifyService.send(player, "Loaded into your pickup.")
+		return true
+	end
+	NotifyService.send(
+		player,
+		"Too heavy to carry. Bring your pickup close (get one at the garage)."
+	)
+	return false
 end
 
 local function respond(player: Player, label: string, amount: number?, reason: string?)

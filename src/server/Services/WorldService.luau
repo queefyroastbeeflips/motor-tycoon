@@ -323,6 +323,14 @@ function WorldService.start()
 			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22))
 			CargoService.attachPrompts(player)
 		end)
+		local devDismantle = Instance.new("BindableEvent")
+		devDismantle.Name = "DevDismantle"
+		devDismantle.Parent = ServerStorage
+		devDismantle.Event:Connect(function(player: Player, object: Model, steps: number)
+			for _ = 1, steps do
+				print("[DevDismantle] step ok:", SalvageService.dismantleStep(player, object))
+			end
+		end)
 		local devCargo = Instance.new("BindableEvent")
 		devCargo.Name = "DevCargo"
 		devCargo.Parent = ServerStorage
