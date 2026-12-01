@@ -117,12 +117,16 @@ local function displayName(itemId: string): string
 	return itemId
 end
 
-local function openShop(shopId: string)
+local currentShop: string? = nil
+
+local function renderShop(shopId: string)
 	local shop = Shops[shopId]
 	if not shop then
 		return
 	end
-	title.Text = shop.displayName
+	local tierValue = player:GetAttribute("Tier")
+	local tier = if typeof(tierValue) == "number" then tierValue else 0
+	title.Text = string.format("%s  -  Tier %d", shop.displayName, tier)
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -134,6 +138,12 @@ local function openShop(shopId: string)
 		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
 		row.Parent = list
 
+		-- One-off items (vehicles, tools) can be owned once; machines can be bought repeatedly.
+		local owned = item.kind ~= "Machine"
+			and player:GetAttribute("Owned_" .. item.itemId) == true
+		local needTier = if item.stock == "Restricted" then (item.unlockTier or 0) else 0
+		local locked = tier < needTier
+
 		local name = Instance.new("TextLabel")
 		name.Size = UDim2.new(1, -120, 1, 0)
 		name.Position = UDim2.fromOffset(8, 0)
@@ -142,22 +152,52 @@ local function openShop(shopId: string)
 		name.TextColor3 = Color3.new(1, 1, 1)
 		name.TextScaled = true
 		name.Font = Enum.Font.Gotham
-		local suffix = if item.stock == "Restricted" then " (locked tier)" else ""
-		name.Text = string.format("%s%s  -  $%d", displayName(item.itemId), suffix, item.price)
+		if owned then
+			name.Text = string.format("%s  -  Owned", displayName(item.itemId))
+		elseif locked then
+			name.Text = string.format(
+				"%s  -  $%d  (needs Tier %d)",
+				displayName(item.itemId),
+				item.price,
+				needTier
+			)
+		else
+			name.Text = string.format("%s  -  $%d", displayName(item.itemId), item.price)
+		end
 		name.Parent = row
 
 		local buy = Instance.new("TextButton")
 		buy.Size = UDim2.fromOffset(100, 40)
 		buy.Position = UDim2.new(1, -108, 0, 6)
-		buy.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
-		buy.Text = "Buy"
 		buy.TextColor3 = Color3.new(1, 1, 1)
 		buy.TextScaled = true
 		buy.Parent = row
-		buy.Activated:Connect(function()
-			Remotes.get("Purchase"):FireServer(shopId, item.itemId)
-		end)
+		if owned or locked then
+			buy.Text = if owned then "Owned" else "Locked"
+			buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			buy.AutoButtonColor = false
+		else
+			buy.Text = "Buy"
+			buy.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+			buy.Activated:Connect(function()
+				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
+				-- Refresh after the server has had time to apply the purchase and update attributes.
+				task.delay(1, function()
+					if shopFrame.Visible and currentShop == shopId then
+						renderShop(shopId)
+					end
+				end)
+			end)
+		end
 	end
+end
+
+local function openShop(shopId: string)
+	if not Shops[shopId] then
+		return
+	end
+	currentShop = shopId
+	renderShop(shopId)
 	shopFrame.Visible = true
 end
 

@@ -297,6 +297,16 @@ local function setupStats(player: Player)
 				items.Value = total
 				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
 				player:SetAttribute("CarryLimit", CargoService.carryLimit())
+				-- Shop UI state: current tier and which one-off items are owned.
+				local tier = (data.unlocks["tier_1"] and 1 or 0)
+					+ (data.unlocks["tier_2"] and 1 or 0)
+				player:SetAttribute("Tier", tier)
+				player:SetAttribute("TotalEarned", data.stats.totalEarned)
+				for key, owned in data.unlocks do
+					if owned and string.sub(key, 1, 6) == "owned_" then
+						player:SetAttribute("Owned_" .. string.sub(key, 7), true)
+					end
+				end
 			end
 			task.wait(0.5)
 		end

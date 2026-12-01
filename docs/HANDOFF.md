@@ -122,3 +122,8 @@ Test note: DevStartEvent returns false while another event is active; restart th
 Before: DataService saved the profile on PlayerRemoving first, and VehicleService.despawn (which hands cargo back to the inventory) ran after the save started, so hauled cargo missed the save. BindToClose never despawned vehicles at all. Now DataService.onBeforeRelease hooks run before the save (leave and BindToClose both go through it); VehicleService registers despawn there.
 VERIFIED in Studio via the DevRelease hook: 50 weight in the pickup -> hooks run -> truck removed and inventory carry 50. Lint clean.
 NOT verified: a real player leave or a real server shutdown (needs a published test place).
+
+### Shop UI shows tiers, owned items and locks (batch 4b)
+Server poll now publishes player attributes Tier, TotalEarned and Owned_<itemId>. The shop window shows the player's tier in its title, "(needs Tier N)" with a grey Locked button for tier-locked items, "Owned" for one-off items already bought (machines stay buyable), and refreshes about 1s after a purchase.
+VERIFIED in Studio with a REAL mouse click on the Buy button: Tier 0 shows both Westfield items Locked; after selling to reach Tier 1 they show Buy; clicking Buy on the Heavy-Duty Pickup took $1800 and the row became Owned. Lint clean.
+NOT verified: touch/gamepad use of the shop, many items overflowing the list (scroll frame exists), Offroad4x4 delivery (bought items other than the Heavy Pickup are not yet delivered by the garage).
