@@ -40,6 +40,11 @@ Then content: M2, K rest (Showroom Wall), S1 rest (Radio static, Ghost Car), X, 
 table, M1 mobile pass, LC live config, E3 saturation (only after telemetry), F finish (Q3).
 If the queue runs dry add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF.
 
+## Lanes (2026-12-01 17:10)
+A third lane now builds the world itself: docs/MAP_LANE.md (files, rules, queue M1 to M8). Build lane: stay out of
+src/server/World, Config/Regions, Roads, Landmarks, MapBudget; item Z belongs to the map lane. Shared Studio is guarded
+by docs/STUDIO_LOCK.md. Map lane logs in docs/MAP_STATUS.md.
+
 ## Done so far (planner review: 2026-12-01 afternoon)
 Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
 removal of the public Metal Press stations, Q1), event participation bonus, hidden barn and classic
@@ -229,7 +234,7 @@ Some contract-board orders are too heavy for one truck; payout splits by verifie
 Acceptance: two contributions deliver and the payout splits proportionally (needs two players, so label
 unverified; simulate with a hook that credits two fake userIds).
 
-### Z. Regional wreck tables and landmark goals (READY, medium, makes Explore matter)
+### Z. Regional wreck tables and landmark goals (OWNED BY THE MAP LANE, see docs/MAP_LANE.md M5; build lane skip)
 From Lumber Tycoon 2 biomes (where you explore decides what you can harvest) and A Dusty Trip landmarks.
 Read docs/WORLD_LAYOUT.md first (Westfield, Ironworks, Pine Ridge). Add Config/Regions.luau: per region a
 spawn table of salvage objects and mutation weights, plus 2 named landmarks. Westfield: appliances and metal
