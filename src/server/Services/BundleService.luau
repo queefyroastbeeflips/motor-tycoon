@@ -69,7 +69,7 @@ function BundleService.carry(player: Player, part: Instance): boolean
 		return false
 	end
 	local weight = Materials[crate.material].weight
-	if CargoService.carriedWeight(data) + weight > CargoService.carryLimit() then
+	if CargoService.carriedWeight(data) + weight > CargoService.carryLimit(player) then
 		NotifyService.send(player, "Too heavy to carry. Load it into your pickup (F).")
 		return false
 	end

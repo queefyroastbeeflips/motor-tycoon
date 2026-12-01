@@ -76,6 +76,8 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_press")
 			elseif itemId == "HeavyPickup" or itemId == "Offroad4x4" then
 				ObjectiveService.report(player, "buy_big_truck")
+			elseif itemId == "CuttingTorch" or itemId == "HandCart" then
+				ObjectiveService.report(player, "buy_tool")
 			end
 		else
 			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")

@@ -17,7 +17,14 @@ local CargoService = {}
 local USE_RANGE = 20 -- studs from the pickup
 local CARRY_LIMIT = 60 -- weight a player can carry on foot (test value)
 
-function CargoService.carryLimit(): number
+local HAND_CART_LIMIT = 100 -- carry limit with the Hand Cart tool (Miller's Hardware)
+
+-- Weight a player can carry on foot: 60, or 100 with the Hand Cart (saved as unlocks.owned_HandCart).
+function CargoService.carryLimit(player: Player?): number
+	local data = if player then DataService.get(player) else nil
+	if data and data.unlocks["owned_HandCart"] then
+		return HAND_CART_LIMIT
+	end
 	return CARRY_LIMIT
 end
 
@@ -166,7 +173,7 @@ function CargoService.placeRewards(
 		return false, false
 	end
 	local incoming = weightOf(rewards)
-	if weightOf(data.inventory) + incoming <= CARRY_LIMIT then
+	if weightOf(data.inventory) + incoming <= CargoService.carryLimit(player) then
 		for materialId, qty in rewards do
 			data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
 		end

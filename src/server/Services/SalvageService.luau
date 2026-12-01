@@ -65,9 +65,25 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		return false
 	end
 
+	-- Cutting Torch owners need one step fewer (minimum 2) on wrecks and appliances. Checked here
+	-- on the server from saved ownership, so no client request can fake it.
+	local needed = def.stages
+	local profile = DataService.get(player)
+	if
+		profile
+		and profile.unlocks["owned_CuttingTorch"]
+		and (
+			typeId == "CarWreck"
+			or typeId == "PileupWreck"
+			or typeId == "NightWreck"
+			or typeId == "Appliance"
+		)
+	then
+		needed = math.max(2, def.stages - 1)
+	end
 	local stage = (stageByObject[object] or 0) + 1
 	local toCargo = false
-	if stage >= def.stages then
+	if stage >= needed then
 		local rewards = rollRewards(def)
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
@@ -84,7 +100,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
 
-	if stage >= def.stages then
+	if stage >= needed then
 		local data = DataService.get(player)
 		if data then
 			data.stats.salvageDismantled += 1

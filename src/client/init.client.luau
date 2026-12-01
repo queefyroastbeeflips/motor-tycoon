@@ -16,6 +16,7 @@ local Config = Shared:WaitForChild("Config")
 local Shops = require(Config:WaitForChild("Shops"))
 local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
+local Tools = require(Config:WaitForChild("Tools"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Pricing = require(Config:WaitForChild("Pricing"))
 
@@ -115,6 +116,10 @@ local function displayName(itemId: string): string
 	if vehicle then
 		return vehicle.displayName
 	end
+	local tool = Tools[itemId]
+	if tool then
+		return tool.name
+	end
 	return itemId
 end
 
@@ -152,7 +157,8 @@ local function renderShop(shopId: string)
 		)
 
 		local name = Instance.new("TextLabel")
-		name.Size = UDim2.new(1, -120, 1, 0)
+		local toolInfo = Tools[item.itemId]
+		name.Size = UDim2.new(1, -120, if toolInfo then 0.6 else 1, 0)
 		name.Position = UDim2.fromOffset(8, 0)
 		name.BackgroundTransparency = 1
 		name.TextXAlignment = Enum.TextXAlignment.Left
@@ -172,6 +178,18 @@ local function renderShop(shopId: string)
 			name.Text = string.format("%s  -  $%d", displayName(item.itemId), price)
 		end
 		name.Parent = row
+		if toolInfo then
+			local blurb = Instance.new("TextLabel")
+			blurb.Size = UDim2.new(1, -120, 0.36, 0)
+			blurb.Position = UDim2.new(0, 8, 0.62, 0)
+			blurb.BackgroundTransparency = 1
+			blurb.TextXAlignment = Enum.TextXAlignment.Left
+			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
+			blurb.TextScaled = true
+			blurb.Font = Enum.Font.Gotham
+			blurb.Text = toolInfo.blurb
+			blurb.Parent = row
+		end
 
 		local buy = Instance.new("TextButton")
 		buy.Size = UDim2.fromOffset(100, 40)

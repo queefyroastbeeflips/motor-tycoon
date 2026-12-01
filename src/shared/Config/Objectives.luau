@@ -38,6 +38,7 @@ local Objectives: { Objective } = {
 		text = "Deliver a contract from the Contract Board in town",
 		reward = 100,
 	},
+	{ id = "buy_tool", text = "Buy a tool at Miller's Hardware", reward = 50 },
 }
 
 return Objectives

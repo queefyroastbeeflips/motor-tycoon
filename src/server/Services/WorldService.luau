@@ -355,7 +355,7 @@ local function setupStats(player: Player)
 				end
 				items.Value = total
 				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
-				player:SetAttribute("CarryLimit", CargoService.carryLimit())
+				player:SetAttribute("CarryLimit", CargoService.carryLimit(player))
 				-- Shop UI state: current tier and which one-off items are owned.
 				local tier = (data.unlocks["tier_1"] and 1 or 0)
 					+ (data.unlocks["tier_2"] and 1 or 0)
@@ -395,6 +395,7 @@ function WorldService.start()
 	makeShop("IronworksEquipment", "Ironworks Equipment (shop)", Vector3.new(-25, 0, -30), field)
 	makeShop("CountyTrailerSales", "County Trailer Sales (shop)", Vector3.new(25, 0, -30), field)
 	makeShop("WestfieldMotors", "Westfield Motors (shop)", Vector3.new(50, 0, -30), field)
+	makeShop("MillersHardware", "Miller's Hardware (shop)", Vector3.new(-50, 0, -30), field)
 	makeGarage(Vector3.new(45, 0, 0), field)
 	makeYardOffice(Vector3.new(-45, 0, 0), field)
 	makeContractBoard(Vector3.new(0, 0, -55), field)
