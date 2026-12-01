@@ -34,7 +34,8 @@ DONE and verified by the builder: T, C, A, G, W, N, B v1 (bundle crates). Builde
 batches chunky: do several items per session, in this order, and write one HANDOFF section per item.
 Order now: J (dismantle juice) -> F (first five minutes check) -> M (mutations) -> V (vehicle and cargo anti-exploit
 pass) -> R (conditional rares, weather and night now exist) -> K (Codex milestones, Showroom Wall) -> S1 (secrets
-batch 1) -> L (Scrap Rush weekly event) -> X (convoy contracts) -> B v2 (see item B notes below).
+batch 1) -> L (Scrap Rush weekly event) -> X (convoy contracts) -> Z (regions and landmarks) -> B v2 -> Y -> U
+(if the queue runs dry, add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF) (see item B notes below).
 Q2 answer: T is done, thanks. YES: push to origin main after every commit, that is a standing instruction.
 
 ## Done so far (planner review: 2026-12-01 afternoon)
@@ -216,6 +217,34 @@ Acceptance: Studio hook starts the event, boost multiplier applies and ends, rew
 Some contract-board orders are too heavy for one truck; payout splits by verified delivered weight per player.
 Acceptance: two contributions deliver and the payout splits proportionally (needs two players, so label
 unverified; simulate with a hook that credits two fake userIds).
+
+### Z. Regional wreck tables and landmark goals (READY, medium, makes Explore matter)
+From Lumber Tycoon 2 biomes (where you explore decides what you can harvest) and A Dusty Trip landmarks.
+Read docs/WORLD_LAYOUT.md first (Westfield, Ironworks, Pine Ridge). Add Config/Regions.luau: per region a
+spawn table of salvage objects and mutation weights, plus 2 named landmarks. Westfield: appliances and metal
+crates (safe, low value). Ironworks: CarWreck and PileupWreck, steel heavy, Chrome-Plated common. Pine Ridge:
+rarest wrecks, Barn-Fresh, Flood-Soaked in rain, copper heavy, mud. Each landmark (a water tower, a drive-in
+sign, a ruined gas station) has a one-time "Discovered" toast, a Codex row under a new Places group, and
+pays $50 first visit. Landmark visit is detected on the server by proximity (30 studs, once per profile,
+saved in discoveries). A HUD line shows "Explored 3/9".
+Acceptance: Studio hook teleports to each landmark, discovery pays once and persists in discoveries, a region
+spawn sample of 200 objects follows its table within 15 percent, Codex Places group completes and pays a $300
+milestone once.
+
+### Y. Collector NPC and restoration ladder (READY after K, medium)
+From Car Mechanic Simulator barn finds. A collector NPC at the Property Office buys restored classics at a
+rotating price (x0.8 to x1.3 daily, server seeded) and asks for one "wanted" classic per day for a bonus. The barn
+classic gains a chain: Rust Bucket -> Driveable -> Show Quality, each step needs specific parts that come only from
+named wreck types, plus a slow guaranteed path (buy parts from Miller's at 3x). Display, sell or drive.
+Acceptance: each stage consumes the right parts, a wrong part is refused, price multiplier is server only,
+the bonus pays once per day (stored by os.time in discoveries).
+
+### U. Mastery perks (READY, medium, instead of any wipe rebirth)
+Per-skill mastery with small permanent perks: Salvage (torch cuts 5 percent faster at levels), Hauling (carry
+limit +5 each, max +25), Processing (machine time -3 percent each, max -15), Exploring (landmark pay +10 percent).
+Level up from counts (dismantled objects, kilos hauled, batches, landmarks). Total perk power capped at 25 percent
+overall, shown on a Mastery panel. Never resets.
+Acceptance: DevGrant jumps a level, perk applies server side, cap holds, panel shows progress, no schema break.
 
 ## Deferred or needs the owner
 - Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We
