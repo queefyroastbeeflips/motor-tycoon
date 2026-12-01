@@ -13,6 +13,8 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Validate = require(script.Parent.Parent.Util.Validate)
 
 local ContractService = {}
 
@@ -159,7 +161,14 @@ function ContractService.start()
 	end)
 
 	Remotes.get("DeliverContract").OnServerEvent:Connect(function(player: Player, index: unknown)
-		local ok, reason = ContractService.deliver(player, index)
+		if not RateLimit.allow(player, "DeliverContract") then
+			return
+		end
+		local i = Validate.number(index, 1, 3, true)
+		if not i then
+			return
+		end
+		local ok, reason = ContractService.deliver(player, i)
 		if not ok then
 			NotifyService.send(player, DELIVER_TEXT[reason or ""] or "Can't deliver that")
 		end

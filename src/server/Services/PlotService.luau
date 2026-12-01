@@ -18,6 +18,8 @@ local DataService = require(script.Parent.DataService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Validate = require(script.Parent.Parent.Util.Validate)
 
 local PlotService = {}
 
@@ -187,7 +189,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 		prompt.RequiresLineOfSight = false
 		prompt.UIOffset = Vector2.new(0, (index - 1) * 70)
 		prompt.Parent = part
-		prompt.Triggered:Connect(function(who: Player)
+		RateLimit.connectPrompt(prompt, "PlotService.prompt", function(who: Player)
 			if who ~= player then
 				NotifyService.send(who, "That's not your machine.")
 				return
@@ -206,7 +208,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	pickup.RequiresLineOfSight = false
 	pickup.UIOffset = Vector2.new(0, #def.recipes * 70)
 	pickup.Parent = part
-	pickup.Triggered:Connect(function(who: Player)
+	RateLimit.connectPrompt(pickup, "PlotService.pickup", function(who: Player)
 		if who ~= player then
 			NotifyService.send(who, "That's not your machine.")
 			return
@@ -645,7 +647,17 @@ function PlotService.start()
 	Remotes.get("PlaceMachine").OnServerEvent
 		:Connect(
 			function(player: Player, machineId: unknown, cx: unknown, cz: unknown, rot: unknown)
-				local ok, reason = PlotService.place(player, machineId, cx, cz, rot)
+				if not RateLimit.allow(player, "PlaceMachine") then
+					return
+				end
+				local id = Validate.key(machineId, Machines)
+				local x = Validate.number(cx, 0, 64, true)
+				local z = Validate.number(cz, 0, 64, true)
+				local r = Validate.number(rot, 0, 3, true)
+				if not (id and x and z and r) then
+					return
+				end
+				local ok, reason = PlotService.place(player, id, x, z, r)
 				if not ok then
 					local text = ({
 						bad_args = "Invalid placement",
@@ -659,6 +671,9 @@ function PlotService.start()
 			end
 		)
 	Remotes.get("RequestYard").OnServerEvent:Connect(function(player: Player)
+		if not RateLimit.allow(player, "RequestYard") then
+			return
+		end
 		PlotService.sendState(player)
 	end)
 end

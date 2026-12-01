@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
 
@@ -149,7 +150,7 @@ function ShowroomService.refresh(player: Player)
 		prompt.ObjectText = "Showroom shelf " .. n
 		prompt.ActionText = if id then "Take back" else "Display rare"
 		prompt.Parent = shelf
-		prompt.Triggered:Connect(function(who: Player)
+		RateLimit.connectPrompt(prompt, "ShowroomService.prompt", function(who: Player)
 			if who ~= player then
 				return -- only the owner can change the shelves
 			end

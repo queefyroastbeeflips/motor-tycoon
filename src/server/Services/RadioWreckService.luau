@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local WorldService = require(script.Parent.WorldService)
 local NotifyService = require(script.Parent.NotifyService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local RadioWreckService = {}
 
@@ -93,7 +94,7 @@ local function buildRadio()
 	prompt.MaxActivationDistance = 8
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = radio
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "RadioWreckService.prompt", function(player: Player)
 		NotifyService.send(player, RadioWreckService.broadcast())
 	end)
 end

@@ -17,6 +17,7 @@ local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
@@ -420,7 +421,7 @@ function VehicleService.spawnTrailer(player: Player)
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = tongue
-	prompt.Triggered:Connect(function(who: Player)
+	RateLimit.connectPrompt(prompt, "VehicleService.prompt", function(who: Player)
 		if who ~= player then
 			return
 		end
@@ -563,6 +564,9 @@ function VehicleService.start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)
+		if not RateLimit.allow(player, "SetPaint") then
+			return
+		end
 		local now = os.clock()
 		if now - (lastPaint[player] or 0) < 0.5 then
 			return

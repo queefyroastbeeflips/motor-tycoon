@@ -13,6 +13,9 @@ local NotifyService = require(Services.NotifyService)
 local PlotService = require(Services.PlotService)
 local ObjectiveService = require(Services.ObjectiveService)
 local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+local RateLimit = require(script.Util.RateLimit)
+local Validate = require(script.Util.Validate)
 
 Remotes.init()
 DataService.start()
@@ -37,23 +40,25 @@ require(Services.ShowroomService).start()
 require(Services.RadioWreckService).start()
 require(Services.BundleService).start()
 
-local DISMANTLE_COOLDOWN = 0.4
-local lastDismantle: { [Player]: number } = {}
-
+-- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before
+-- any service sees it.
 Remotes.get("Dismantle").OnServerEvent:Connect(function(player: Player, object: unknown)
-	local now = os.clock()
-	if now - (lastDismantle[player] or 0) < DISMANTLE_COOLDOWN then
+	if not RateLimit.allow(player, "Dismantle") then
 		return
 	end
-	lastDismantle[player] = now
-	if typeof(object) == "Instance" then
-		SalvageService.dismantleStep(player, object)
+	local inst = Validate.instanceIn(object, workspace)
+	if inst then
+		SalvageService.dismantleStep(player, inst)
 	end
 end)
 
 Remotes.get("SellAll").OnServerEvent:Connect(function(player: Player, materialId: unknown)
-	if typeof(materialId) == "string" then
-		EconomyService.sellAll(player, materialId)
+	if not RateLimit.allow(player, "SellAll") then
+		return
+	end
+	local id = Validate.key(materialId, Materials)
+	if id then
+		EconomyService.sellAll(player, id)
 	end
 end)
 
@@ -69,6 +74,17 @@ local PURCHASE_TEXT = {
 
 Remotes.get("Purchase").OnServerEvent
 	:Connect(function(player: Player, shopId: unknown, itemId: unknown)
+		if not RateLimit.allow(player, "Purchase") then
+			return
+		end
+		if
+			typeof(shopId) ~= "string"
+			or typeof(itemId) ~= "string"
+			or #shopId > 64
+			or #itemId > 64
+		then
+			return
+		end
 		local result = ShopService.purchase(player, shopId, itemId)
 		if result.ok then
 			NotifyService.send(player, "Purchased!")
@@ -82,7 +98,11 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_press")
 			elseif itemId == "HeavyPickup" or itemId == "Offroad4x4" then
 				ObjectiveService.report(player, "buy_big_truck")
-			elseif itemId == "CuttingTorch" or itemId == "HandCart" then
+			elseif
+				itemId == "CuttingTorch"
+				or itemId == "HandCart"
+				or itemId == "MetalDetector"
+			then
 				ObjectiveService.report(player, "buy_tool")
 			end
 		else
@@ -92,7 +112,32 @@ Remotes.get("Purchase").OnServerEvent
 
 Remotes.get("StartJob").OnServerEvent
 	:Connect(function(player: Player, machineId: unknown, recipe: unknown, batches: unknown)
-		MachineService.startJob(player, machineId, recipe, batches)
+		if not RateLimit.allow(player, "StartJob") then
+			return
+		end
+		local id = Validate.key(machineId, Machines)
+		local r = Validate.number(recipe, 1, 16, true)
+		local n = Validate.number(batches, 1, 100, true)
+		if id and r and n then
+			MachineService.startJob(player, id, r, n)
+		end
 	end)
+
+if game:GetService("RunService"):IsStudio() then
+	-- DevRemotes(player): print how many requests the rate limiter dropped and the flood flag.
+	local dev = Instance.new("BindableEvent")
+	dev.Name = "DevRemotes"
+	dev.Parent = game:GetService("ServerStorage")
+	dev.Event:Connect(function(player: Player)
+		print(
+			"[DevRemotes] dropped",
+			RateLimit.dropped(player),
+			"FloodFlag",
+			player:GetAttribute("FloodFlag"),
+			"flags logged",
+			#RateLimit.flags
+		)
+	end)
+end
 
 print("[MotorTycoon] server started")

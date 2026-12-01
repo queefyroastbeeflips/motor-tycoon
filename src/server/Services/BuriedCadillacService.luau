@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Terrain = require(game.ReplicatedStorage.Shared.Config.Terrain)
 local DataService = require(script.Parent.DataService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local CodexService = require(script.Parent.CodexService)
 local WeatherService = require(script.Parent.WeatherService)
@@ -111,7 +112,7 @@ local function build(pos: Vector3)
 	p.MaxActivationDistance = 10
 	p.RequiresLineOfSight = false
 	p.Parent = part
-	p.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(p, "BuriedCadillacService.p", function(player: Player)
 		BuriedCadillacService.dig(player)
 	end)
 	fin = part :: any

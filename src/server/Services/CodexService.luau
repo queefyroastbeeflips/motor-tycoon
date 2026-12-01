@@ -13,6 +13,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local CodexService = {}
 
@@ -102,6 +103,9 @@ end
 
 function CodexService.start()
 	Remotes.get("RequestCodex").OnServerEvent:Connect(function(player: Player)
+		if not RateLimit.allow(player, "RequestCodex") then
+			return
+		end
 		CodexService.pushState(player)
 	end)
 	Players.PlayerAdded:Connect(function(player: Player)

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local DataService = require(script.Parent.DataService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local VehicleService = require(script.Parent.VehicleService)
 
@@ -233,7 +234,7 @@ function CargoService.attachPrompts(player: Player)
 		prompt.RequiresLineOfSight = false
 		prompt.UIOffset = Vector2.new(0, action == "Load" and 0 or 60)
 		prompt.Parent = bed
-		prompt.Triggered:Connect(function(who: Player)
+		RateLimit.connectPrompt(prompt, "CargoService.prompt", function(who: Player)
 			if who ~= player then
 				NotifyService.send(who, "That's not your pickup.")
 				return

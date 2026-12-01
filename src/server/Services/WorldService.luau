@@ -18,6 +18,7 @@ local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local EconomyService = require(script.Parent.EconomyService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
@@ -97,7 +98,7 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = body
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		SalvageService.dismantleStep(player, model)
 	end)
 
@@ -140,7 +141,7 @@ local function makeDealer(position: Vector3, parent: Instance)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = stand
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		local data = DataService.get(player)
 		if not data then
 			return
@@ -176,7 +177,7 @@ local function makeShop(shopId: string, label: string, position: Vector3, parent
 	prompt.MaxActivationDistance = 14
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = stand
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		Remotes.get("OpenShop"):FireClient(player, shopId)
 	end)
 end
@@ -211,7 +212,7 @@ local function makeStation(
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = part
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		MachineService.runStation(player, machineId, recipeIndex)
 	end)
 end
@@ -259,7 +260,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = pad
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
 		deliverVehicles(player, CFrame.new(position + Vector3.new(0, 0, 22)))
 	end)
@@ -283,7 +284,7 @@ local function makeYardOffice(position: Vector3, parent: Instance)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = office
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		PlotService.teleportToYard(player)
 	end)
 
@@ -298,7 +299,7 @@ local function makeYardOffice(position: Vector3, parent: Instance)
 	expand.MaxActivationDistance = 12
 	expand.RequiresLineOfSight = false
 	expand.Parent = office
-	expand.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(expand, "WorldService.expand", function(player: Player)
 		local ok, reason, price = PlotService.expand(player)
 		if not ok then
 			if reason == "maxed" then
@@ -330,7 +331,7 @@ local function makeContractBoard(position: Vector3, parent: Instance)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = board
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		ContractService.open(player)
 	end)
 end

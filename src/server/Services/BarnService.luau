@@ -14,6 +14,7 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local BarnService = {}
 
@@ -270,7 +271,7 @@ local function buildBarn(position: Vector3)
 		prompt.MaxActivationDistance = 10
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = chassis
-		prompt.Triggered:Connect(spec.fn)
+		RateLimit.connectPrompt(prompt, "BarnService." .. spec.name, spec.fn)
 	end
 end
 

@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Bundles = require(ReplicatedStorage.Shared.Config.Bundles)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local CargoService = require(script.Parent.CargoService)
 
@@ -133,7 +134,7 @@ local function spawnCrate(player: Player, materialId: string)
 	carry.MaxActivationDistance = 10
 	carry.RequiresLineOfSight = false
 	carry.Parent = part
-	carry.Triggered:Connect(function(who: Player)
+	RateLimit.connectPrompt(carry, "BundleService.carry", function(who: Player)
 		if who ~= player then
 			NotifyService.send(who, "That's not your bundle.")
 			return
@@ -150,7 +151,7 @@ local function spawnCrate(player: Player, materialId: string)
 	load.RequiresLineOfSight = false
 	load.UIOffset = Vector2.new(0, 70)
 	load.Parent = part
-	load.Triggered:Connect(function(who: Player)
+	RateLimit.connectPrompt(load, "BundleService.load", function(who: Player)
 		if who ~= player then
 			NotifyService.send(who, "That's not your bundle.")
 			return
