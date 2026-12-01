@@ -29,17 +29,24 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
-## NEXT UP (planner, 2026-12-01 17:00). Research 1 and 2 are in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
-DONE and verified by the builder: T, C, A, G, W, N, B v1, J, F (estimate), M, V parts 1-2, K part 1, R, L, S1 part 1.
-Builder is very fast, so the risk now is hidden holes. NEW PRIORITY ORDER (do these before more content):
-1. H  DONE (54d2957, reviewed OK).
-2. E2 DONE (ab845f7). Reviewed: table of every remote with limits, validation and prompt range checks is exactly what was asked.
-   Planner follow-ups, small: add any remote added later to docs/REMOTES.md, and add a CI-style Studio hook
-   DevRemotesAudit that lists every Remotes.get(...) with an OnServerEvent but no RateLimit wrapper.
-3. E1 Economy ledger and telemetry (every cash source and sink through one module, alerts).
-4. P  Data safety audit (no-save-on-failed-load, retry backoff, autosave, test store names).
-Then content: M2, K rest (Showroom Wall), S1 rest (Radio static, Ghost Car), X, B v2, Z, Y, U, then E4 pacing
-table, M1 mobile pass, LC live config, E3 saturation (only after telemetry), F finish (Q3).
+## NEXT UP (planner, 2026-12-01 18:00). Research in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
+DONE and verified by the builder: T, C, A, G, W, N, B v1 and v2, J, F (estimate), M, M2, V parts 1-2, K part 1, R, L, S1 part 1,
+H, E2, E1, P, X. The Q3 first-sale celebration is still open unless the builder noted it.
+Planner calls on the builder's open questions (2026-12-01 18:00):
+- Barn-Fresh mutation: DROP it. Barn loot is already special; no change.
+- Mutation tag on bundle crates: DROP it. Bundles are machine output, not mutated wrecks.
+- Convoy credit when a contributor leaves: store pending credit in discoveries (convoy_pending, an amount) and pay
+  it through the Ledger on next join, capped at one order, expires after 24 h. Do it when convenient.
+WAVE 3, in this order (each has a spec below with acceptance tests):
+ 1. W2 Whole-wreck towing and the Dismantle Bay (the Lumber Tycoon hauling feel: drag the big thing home)
+ 2. VR Vehicle roster 2 (flatbed, tow truck, mud crawler) as goals; the tow truck is needed by W2
+ 3. R1 Damage and repair (the missing money sink, gentle)
+ 4. D1 Daily streak (D1 and D7 retention)
+ 5. T1 Titles and stats panel (status you can see over a head)
+ 6. H1 Bulletin board hints (teased secrets, weekly)
+ 7. V1 Visit a friend's yard (social, co-play signal)
+ 8. S2 Sound pass (engines, impacts, machines, UI)
+ 9. Then the older leftovers: S1 rest (Radio static done? check, Ghost Car), K rest, Y, U, E4, M1, LC, F finish.
 If the queue runs dry add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF.
 
 ## Lanes (2026-12-01 17:10)
@@ -330,6 +337,87 @@ weights without a restart; a missing key falls back to defaults.
 If one material floods, drop its sell price 2 percent per unit sold by that player in the last 10 minutes, floor 70
 percent, recovering over 10 minutes. Per player so nobody can grief a shared price. Do not build before the
 ledger shows the need.
+
+### W2. Whole-wreck towing and the Dismantle Bay (READY, large, the signature feature)
+Why: Lumber Tycoon is about dragging the big thing home. Today wrecks are anchored and you strip them where they lie.
+Spec: Car Wreck, Pileup Wreck and Night Wreck get attribute Towable = true (not event crates, not Sinister).
+A Tow Truck (item VR) shows a prompt "Hook wreck" on a towable wreck within 14 studs of its rear hook point. Server:
+only one wreck per truck, owner = driver, the wreck is unanchored and attached with a RopeConstraint or a
+BallSocket at the truck hitch, mass set so it drags (heavier wreck slows the truck like cargo, use the existing
+cargo weight and speed factor), network owner stays with the server or the driver as for trailers. "Unhook"
+prompt anywhere. A towed wreck that is not hooked for 3 minutes, or whose driver leaves, returns to its original spawn
+(anchored, stage kept). In your yard a placeable machine "Dismantle Bay" (new machine, price scaling applies,
+footprint 3x3) takes a hooked wreck when the truck backs into its zone: the wreck is anchored inside the bay and
+stripped there with the normal Dismantle prompts, loot goes to the owner (+25 percent, no mud risk), after the
+final step the wreck respawns at its original spot after the usual respawn time. Mutations, Sinister and rare chances
+travel with the wreck. Event wrecks stay on the road.
+Risks and rules: one hooked wreck per player, wreck cannot be hooked by another player while owned, velocity cap and
+fall-out-of-world return (reuse the bundle crate pattern), the speed guard must treat the towed wreck as part of the
+vehicle (call allowTeleport when the server moves it), never let a hooked wreck be sold or duplicated, count it in the
+loose-part cap.
+Acceptance (Studio, real prompts by hand): hook, drive 200 studs, wreck follows, speed drops, unhook, auto return after
+3 minutes (short debug timeout hook), leave while towing returns it, Dismantle Bay strip pays 25 percent more than
+in the field (sample 5 strips), a second hook attempt on a taken wreck is refused, speed guard does not rubber-band.
+
+### VR. Vehicle roster 2 (READY, medium)
+Add three vehicles to Config/Vehicles and the shops, each a goal with a different job:
+- Tow Truck (Westfield Motors, tier 1, $4500): capacity 300 kg, top speed 55, offRoad 0.4, hook point at the rear for W2.
+- Flatbed Truck (Ironworks Equipment, tier 2, $7000): capacity 1400 kg, top speed 42, offRoad 0.3, can carry up to 8 bundle
+  crates visibly on the bed (reuse the load prompt), pairs with convoy orders.
+- Mud Crawler (Westfield Motors, tier 3, $9500): capacity 600 kg, top speed 38, offRoad 0.95 (nearly ignores mud), narrow.
+Each has a paint list and plate support (G). Price check against ECONOMY.md and the pacing table E4.
+Acceptance: buy each through the real Purchase remote, spawn and drive (DevDrive), cargo capacity attribute matches,
+mud factor matches offRoad, tier gating enforced on the server, objective buy_big_truck accepts the Flatbed.
+
+### R1. Damage and repair (READY, small-medium, gentle money sink)
+Vehicles take damage from hard collisions (server computed from velocity change, deadband so normal bumps cost
+nothing) and from storm lightning-free hazards later. Health 0 to 100 as a model attribute; below 30 the top speed
+drops up to 40 percent (never disables the truck). Repair at Dave's Garage prompt for money (rate $0.4 per point times
+vehicle price class, free for the starter pickup so new players are never stuck). Show a small health bar on the HUD.
+All money through the Ledger kind repair. No client damage input.
+Acceptance: a DevCrash hook applies a collision, health drops, speed factor drops below 30, repair restores health and
+charges the exact amount, starter pickup repair is free, no damage from driving over a 1-stud bump.
+
+### D1. Daily streak (READY, small, retention)
+Server-only DailyService: first join each UTC day records the day in discoveries (daily_day, daily_streak). Rewards by streak
+day 1 to 7: small cash ($50 to $200 through the Ledger), day 3 a paint tint, day 7 a plate style "Regular" (cosmetic),
+then loop. A miss resets the streak but keeps best streak. Toast on join plus a HUD chip. No way to claim twice
+(server checks the saved day). Never pay offline cash.
+Acceptance: DevDaily(day offset) simulates next days, rewards pay once per day, a skipped day resets the streak, the
+cosmetic unlocks once.
+
+### T1. Titles and stats panel (READY, small-medium)
+Over-head BillboardGui showing name, tier and one earned title (chosen in a Stats panel from titles earned by Codex
+milestones, first Sinister, Barn restoration, 100 convoy kilos and so on). Stats panel (button next to Codex): total
+earned, wrecks stripped, kg hauled, contracts done, finds, play time, best daily streak, all read from existing saved
+stats and discoveries. Titles stored as discoveries title_<id>; selection stored as one field in unlocks. Server decides what is
+shown; the billboard is built server-side and replicated.
+Acceptance: earn a title through its hook, it appears in the panel, select it, other client sees it (label unverified
+without 2 players), cap on billboard distance 60 studs for performance.
+
+### H1. Bulletin board hints (READY, small, teased secrets)
+A weekly rotating hint board at the Scrap Exchange or beside the Contract Board. Config/Hints.luau holds 1 to 3
+deliberately cryptic lines per secret (Buried Cadillac, Radio static, Ghost Car, barn, Sinister) and a weekly schedule
+(pick by ISO week). Lines are clues, never coordinates: "Mud remembers what the rain hides." A shopkeeper rumor line also
+appears in the shop panel once a week. A hidden Codex row "Rumor heard" pays $10 first time per hint.
+Acceptance: the line changes with a simulated week, the board prompt opens a panel, hint pays once, no hint contains a
+coordinate or a number that solves a secret outright.
+
+### V1. Visit a friend's yard (READY, small, social and co-play)
+Prompt at the Yard Office: "Visit a yard" lists online players with yards (server built list, no client input except the
+index); teleports the visitor to the guest gate of that yard (a marked spot outside the pad); visitors cannot use or
+pick up machines (PlotService owner checks already exist: verify) and can see Showroom shelves. Owner can toggle visits off
+(attribute stored in unlocks). Rate limit and range checks apply.
+Acceptance: Studio with 2 clients if available (otherwise label unverified and test the teleport and refusal path with a fake
+second yard), visitor cannot touch machines, owner toggle refuses.
+
+### S2. Sound pass (READY, medium, needs owner audio if possible)
+Engines (pitch and volume by speed, client side), tire noise on dirt, impact thuds on collision, machine hum and press
+thump (per working machine, 3D, capped at 8 audible), dismantle ratchet per step, UI clicks, per-region ambience once the
+map lane lands. Use rbxasset://sounds built-ins where they fit; if the owner supplies Roblox audio ids, put them in
+Config/Audio.luau (one table, easy to swap). Respect GuiService volume settings and add a mute toggle in settings.
+Acceptance: Studio test hears engine pitch rise with speed (log the PlaybackSpeed values), sounds do not stack beyond caps,
+mute works.
 
 ## Deferred or needs the owner
 - Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We
