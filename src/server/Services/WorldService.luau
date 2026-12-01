@@ -24,6 +24,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
 local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
+local PlotService = require(script.Parent.PlotService)
 
 local WorldService = {}
 
@@ -139,15 +140,6 @@ local function makeDealer(position: Vector3, parent: Instance)
 	end)
 end
 
-local JOB_TEXT = {
-	bad_args = "Invalid request",
-	unknown_recipe = "Unknown recipe",
-	bad_batches = "Nothing to process",
-	no_profile = "Your data is still loading",
-	machine_not_owned = "You need to buy this machine first (Ironworks Equipment)",
-	insufficient_input = "Not enough material",
-}
-
 local function makeShop(shopId: string, label: string, position: Vector3, parent: Instance)
 	local stand = Instance.new("Part")
 	stand.Name = shopId
@@ -202,29 +194,7 @@ local function makeStation(
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = part
 	prompt.Triggered:Connect(function(player: Player)
-		local data = DataService.get(player)
-		if not data then
-			return
-		end
-		local batches =
-			math.min(20, math.floor((data.inventory[recipe.input] or 0) / recipe.inputQty))
-		if batches < 1 then
-			NotifyService.send(player, string.format("Need %d %s", recipe.inputQty, inputName))
-			return
-		end
-		local ok, reason = MachineService.startJob(player, machineId, recipeIndex, batches)
-		if ok then
-			NotifyService.send(
-				player,
-				string.format(
-					"Processing %d batch(es), ready in %ds",
-					batches,
-					recipe.seconds * batches
-				)
-			)
-		else
-			NotifyService.send(player, JOB_TEXT[reason or ""] or "Could not start")
-		end
+		MachineService.runStation(player, machineId, recipeIndex)
 	end)
 end
 
@@ -265,6 +235,29 @@ local function makeGarage(position: Vector3, parent: Instance)
 	end)
 end
 
+local function makeYardOffice(position: Vector3, parent: Instance)
+	local office = Instance.new("Part")
+	office.Name = "YardOffice"
+	office.Anchored = true
+	office.Size = Vector3.new(8, 6, 6)
+	office.Color = Color3.fromRGB(95, 120, 85)
+	office.Material = Enum.Material.Concrete
+	office.Position = position + Vector3.new(0, 3, 0)
+	office.Parent = parent
+	addLabel(office, "Yard Office")
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Go to my yard"
+	prompt.ObjectText = "Yard Office"
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = office
+	prompt.Triggered:Connect(function(player: Player)
+		PlotService.teleportToYard(player)
+	end)
+end
+
 local function setupStats(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
@@ -288,6 +281,8 @@ local function setupStats(player: Player)
 					end
 				end
 				items.Value = total
+				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
+				player:SetAttribute("CarryLimit", CargoService.carryLimit())
 			end
 			task.wait(0.5)
 		end
@@ -303,6 +298,7 @@ function WorldService.start()
 	makeShop("IronworksEquipment", "Ironworks Equipment (shop)", Vector3.new(-25, 0, -30), field)
 	makeShop("CountyTrailerSales", "County Trailer Sales (shop)", Vector3.new(25, 0, -30), field)
 	makeGarage(Vector3.new(45, 0, 0), field)
+	makeYardOffice(Vector3.new(-45, 0, 0), field)
 	makeStation("SortingConveyor", 1, Vector3.new(-12, 0, 20), field)
 	makeStation("MetalPress", 1, Vector3.new(0, 0, 20), field)
 	makeStation("MetalPress", 2, Vector3.new(12, 0, 20), field)
@@ -350,6 +346,30 @@ function WorldService.start()
 				player
 			)
 			print("[DevCargo]", action, amount, reason)
+		end)
+		local devYard = Instance.new("BindableEvent")
+		devYard.Name = "DevYardTeleport"
+		devYard.Parent = ServerStorage
+		devYard.Event:Connect(function(player: Player)
+			PlotService.teleportToYard(player)
+		end)
+		local devStation = Instance.new("BindableEvent")
+		devStation.Name = "DevPlacedStation"
+		devStation.Parent = ServerStorage
+		devStation.Event:Connect(function(player: Player, machineId: string, recipeIndex: number)
+			MachineService.runStation(player, machineId, recipeIndex)
+		end)
+		local devPickupMachine = Instance.new("BindableEvent")
+		devPickupMachine.Name = "DevPickupMachine"
+		devPickupMachine.Parent = ServerStorage
+		devPickupMachine.Event:Connect(function(player: Player, machineId: string)
+			local data = DataService.get(player)
+			for _, placed in data and data.plot.placed or {} do
+				if placed.machineId == machineId then
+					PlotService.pickup(player, placed)
+					return
+				end
+			end
 		end)
 		local devGarage = Instance.new("BindableEvent")
 		devGarage.Name = "DevGarage"

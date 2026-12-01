@@ -10,12 +10,14 @@ local EconomyService = require(Services.EconomyService)
 local ShopService = require(Services.ShopService)
 local MachineService = require(Services.MachineService)
 local NotifyService = require(Services.NotifyService)
+local PlotService = require(Services.PlotService)
 
 Remotes.init()
 DataService.start()
 SalvageService.start()
 MachineService.start()
 require(Services.VehicleService).start()
+PlotService.start()
 require(Services.WorldService).start()
 
 local DISMANTLE_COOLDOWN = 0.4
@@ -53,6 +55,7 @@ Remotes.get("Purchase").OnServerEvent
 		local result = ShopService.purchase(player, shopId, itemId)
 		if result.ok then
 			NotifyService.send(player, "Purchased!")
+			PlotService.sendState(player)
 		else
 			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")
 		end

@@ -6,6 +6,9 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -13,6 +16,7 @@ local Config = Shared:WaitForChild("Config")
 local Shops = require(Config:WaitForChild("Shops"))
 local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
+local Yard = require(Config:WaitForChild("Yard"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -160,6 +164,314 @@ end
 Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)
 	if typeof(shopId) == "string" then
 		openShop(shopId)
+	end
+end)
+
+-- HUD: carry / truck weight -----------------------------------------------------------------
+local hud = Instance.new("TextLabel")
+hud.AnchorPoint = Vector2.new(0.5, 1)
+hud.Position = UDim2.new(0.5, 0, 1, -8)
+hud.Size = UDim2.fromOffset(300, 30)
+hud.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+hud.BackgroundTransparency = 0.25
+hud.TextColor3 = Color3.new(1, 1, 1)
+hud.TextScaled = true
+hud.Font = Enum.Font.GothamMedium
+hud.Text = "Carry 0/60"
+hud.Parent = gui
+local hudCorner = Instance.new("UICorner")
+hudCorner.CornerRadius = UDim.new(0, 8)
+hudCorner.Parent = hud
+
+task.spawn(function()
+	while true do
+		local carry = player:GetAttribute("CarryWeight") or 0
+		local limit = player:GetAttribute("CarryLimit") or 0
+		local text = string.format("Carry %d/%d", carry, limit)
+		local truck = Workspace:FindFirstChild("StarterPickup_" .. player.Name)
+		if truck then
+			text ..= string.format(
+				"  |  Truck %d/%d",
+				truck:GetAttribute("CargoWeight") or 0,
+				truck:GetAttribute("CargoCapacity") or 0
+			)
+		end
+		hud.Text = text
+		task.wait(0.4)
+	end
+end)
+
+-- Yard: panel + grid placement ----------------------------------------------------------------
+local unplaced: { [string]: number } = {}
+local placing: { machineId: string, rot: number, w: number, d: number, cx: number, cz: number }? =
+	nil
+local ghost: Part? = nil
+
+local yardButton = Instance.new("TextButton")
+yardButton.AnchorPoint = Vector2.new(0, 1)
+yardButton.Position = UDim2.new(0, 10, 1, -10)
+yardButton.Size = UDim2.fromOffset(110, 48)
+yardButton.BackgroundColor3 = Color3.fromRGB(60, 110, 70)
+yardButton.Text = "Yard"
+yardButton.TextColor3 = Color3.new(1, 1, 1)
+yardButton.TextScaled = true
+yardButton.Font = Enum.Font.GothamBold
+yardButton.Parent = gui
+local ybCorner = Instance.new("UICorner")
+ybCorner.CornerRadius = UDim.new(0, 8)
+ybCorner.Parent = yardButton
+
+local yardPanel = Instance.new("Frame")
+yardPanel.AnchorPoint = Vector2.new(0, 1)
+yardPanel.Position = UDim2.new(0, 10, 1, -64)
+yardPanel.Size = UDim2.fromOffset(300, 220)
+yardPanel.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+yardPanel.Visible = false
+yardPanel.Parent = gui
+local ypCorner = Instance.new("UICorner")
+ypCorner.CornerRadius = UDim.new(0, 10)
+ypCorner.Parent = yardPanel
+local yardList = Instance.new("ScrollingFrame")
+yardList.Position = UDim2.fromOffset(8, 8)
+yardList.Size = UDim2.new(1, -16, 1, -16)
+yardList.BackgroundTransparency = 1
+yardList.ScrollBarThickness = 6
+yardList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+yardList.CanvasSize = UDim2.new()
+yardList.Parent = yardPanel
+local yardLayout = Instance.new("UIListLayout")
+yardLayout.Padding = UDim.new(0, 6)
+yardLayout.Parent = yardList
+
+-- Rotate / cancel bar (touch friendly) shown while placing.
+local placeBar = Instance.new("Frame")
+placeBar.AnchorPoint = Vector2.new(0.5, 1)
+placeBar.Position = UDim2.new(0.5, 0, 1, -48)
+placeBar.Size = UDim2.fromOffset(320, 52)
+placeBar.BackgroundTransparency = 1
+placeBar.Visible = false
+placeBar.Parent = gui
+local placeHint = Instance.new("TextLabel")
+placeHint.Size = UDim2.new(1, 0, 0, 20)
+placeHint.Position = UDim2.fromOffset(0, -22)
+placeHint.BackgroundTransparency = 1
+placeHint.TextColor3 = Color3.new(1, 1, 1)
+placeHint.TextStrokeTransparency = 0.5
+placeHint.TextScaled = true
+placeHint.Font = Enum.Font.Gotham
+placeHint.Text = "Click/tap to place  |  R rotate  |  Esc cancel"
+placeHint.Parent = placeBar
+
+local function barButton(text: string, x: number, color: Color3): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(150, 48)
+	b.Position = UDim2.fromOffset(x, 0)
+	b.BackgroundColor3 = color
+	b.Text = text
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.TextScaled = true
+	b.Font = Enum.Font.GothamBold
+	b.Parent = placeBar
+	return b
+end
+local rotateButton = barButton("Rotate", 0, Color3.fromRGB(70, 90, 160))
+local cancelButton = barButton("Cancel", 170, Color3.fromRGB(150, 50, 50))
+
+local function myPlot(): Model?
+	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
+	return if plot and plot:IsA("Model") then plot else nil
+end
+
+local function stopPlacing()
+	placing = nil
+	placeBar.Visible = false
+	if ghost then
+		ghost:Destroy()
+		ghost = nil
+	end
+end
+
+local function refreshYardList()
+	for _, child in yardList:GetChildren() do
+		if child:IsA("Frame") or child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+	local any = false
+	for machineId, count in unplaced do
+		any = true
+		local def = Machines[machineId]
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, 48)
+		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
+		row.Parent = yardList
+		local name = Instance.new("TextLabel")
+		name.Size = UDim2.new(1, -110, 1, 0)
+		name.Position = UDim2.fromOffset(8, 0)
+		name.BackgroundTransparency = 1
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextColor3 = Color3.new(1, 1, 1)
+		name.TextScaled = true
+		name.Font = Enum.Font.Gotham
+		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
+		name.Parent = row
+		local place = Instance.new("TextButton")
+		place.Size = UDim2.fromOffset(92, 38)
+		place.Position = UDim2.new(1, -98, 0, 5)
+		place.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+		place.Text = "Place"
+		place.TextColor3 = Color3.new(1, 1, 1)
+		place.TextScaled = true
+		place.Parent = row
+		place.Activated:Connect(function()
+			if not def or not myPlot() then
+				return
+			end
+			stopPlacing()
+			local w, d = Yard.footprint(def.footprint, 0)
+			placing = { machineId = machineId, rot = 0, w = w, d = d, cx = 0, cz = 0 }
+			ghost = Instance.new("Part")
+			ghost.Name = "PlacementGhost"
+			ghost.Anchored = true
+			ghost.CanCollide = false
+			ghost.CanQuery = false
+			ghost.Transparency = 0.5
+			ghost.Material = Enum.Material.Neon
+			ghost.Parent = Workspace
+			yardPanel.Visible = false
+			placeBar.Visible = true
+		end)
+	end
+	if not any then
+		local empty = Instance.new("TextLabel")
+		empty.Size = UDim2.new(1, -6, 0, 60)
+		empty.BackgroundTransparency = 1
+		empty.TextColor3 = Color3.fromRGB(200, 200, 200)
+		empty.TextWrapped = true
+		empty.TextScaled = true
+		empty.Font = Enum.Font.Gotham
+		empty.Text = "No machines to place. Buy some at Ironworks Equipment."
+		empty.Parent = yardList
+	end
+end
+
+Remotes.get("YardState").OnClientEvent:Connect(function(state: unknown)
+	if typeof(state) == "table" and typeof((state :: any).unplaced) == "table" then
+		unplaced = (state :: any).unplaced
+		refreshYardList()
+	end
+end)
+
+yardButton.Activated:Connect(function()
+	if placing then
+		stopPlacing()
+		return
+	end
+	Remotes.get("RequestYard"):FireServer()
+	yardPanel.Visible = not yardPanel.Visible
+end)
+
+local function rotatePlacing()
+	local p = placing
+	if not p then
+		return
+	end
+	local def = Machines[p.machineId]
+	p.rot = (p.rot + 1) % 4
+	p.w, p.d = Yard.footprint(def.footprint, p.rot)
+end
+
+rotateButton.Activated:Connect(rotatePlacing)
+cancelButton.Activated:Connect(stopPlacing)
+
+-- Cells already used by placed machines (read from the replicated attributes on each machine part).
+local function takenCells(plot: Model): { [string]: boolean }
+	local cells = {}
+	for _, inst in plot:GetDescendants() do
+		local machineId = inst:GetAttribute("MachineId")
+		if machineId then
+			local cx, cz = inst:GetAttribute("Cx"), inst:GetAttribute("Cz")
+			local w, d = inst:GetAttribute("W"), inst:GetAttribute("D")
+			for x = cx, cx + w - 1 do
+				for z = cz, cz + d - 1 do
+					cells[x .. "," .. z] = true
+				end
+			end
+		end
+	end
+	return cells
+end
+
+local function placementValid(
+	plot: Model,
+	p: { cx: number, cz: number, w: number, d: number }
+): boolean
+	if p.cx < 0 or p.cz < 0 or p.cx + p.w > Yard.CELLS or p.cz + p.d > Yard.CELLS then
+		return false
+	end
+	local taken = takenCells(plot)
+	for x = p.cx, p.cx + p.w - 1 do
+		for z = p.cz, p.cz + p.d - 1 do
+			if taken[x .. "," .. z] then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+RunService.RenderStepped:Connect(function()
+	local p = placing
+	local plot = myPlot()
+	if not p or not ghost then
+		return
+	end
+	if not plot then
+		stopPlacing()
+		return
+	end
+	local camera = Workspace.CurrentCamera
+	local origin = plot:GetAttribute("Origin") :: Vector3
+	local mouse = UserInputService:GetMouseLocation()
+	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	if math.abs(ray.Direction.Y) < 1e-4 then
+		return
+	end
+	local t = (origin.Y + 0.4 - ray.Origin.Y) / ray.Direction.Y
+	if t < 0 then
+		return
+	end
+	local hit = ray.Origin + ray.Direction * t
+	local rawX = (hit.X - origin.X) / Yard.CELL - p.w / 2
+	local rawZ = (hit.Z - origin.Z) / Yard.CELL - p.d / 2
+	p.cx = math.clamp(math.floor(rawX + 0.5), 0, Yard.CELLS - p.w)
+	p.cz = math.clamp(math.floor(rawZ + 0.5), 0, Yard.CELLS - p.d)
+	local center = Yard.cellCenter(origin, p.cx, p.cz, p.w, p.d)
+	ghost.Size = Vector3.new(p.w * Yard.CELL - 0.4, 5, p.d * Yard.CELL - 0.4)
+	ghost.Position = center + Vector3.new(0, 2.7, 0)
+	ghost.Color = if placementValid(plot, p)
+		then Color3.fromRGB(80, 220, 120)
+		else Color3.fromRGB(230, 70, 70)
+end)
+
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	local p = placing
+	if not p then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.R then
+		rotatePlacing()
+	elseif input.KeyCode == Enum.KeyCode.Escape then
+		stopPlacing()
+	elseif
+		not processed
+		and (
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		)
+	then
+		Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot)
+		stopPlacing()
 	end
 end)
 

@@ -7,6 +7,13 @@ export type PendingJob = {
 	finishAt: number, -- os.time() when the job completes
 }
 
+export type PlacedMachine = {
+	machineId: string,
+	cx: number, -- min-corner cell, 0-indexed
+	cz: number,
+	rot: number, -- quarter turns 0..3
+}
+
 export type PlayerData = {
 	schemaVersion: number,
 	money: number,
@@ -15,10 +22,11 @@ export type PlayerData = {
 	discoveries: { [string]: boolean }, -- personal, permanent
 	stats: { salvageDismantled: number, totalEarned: number },
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
+	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 1
+Types.SCHEMA_VERSION = 2 -- v2 adds plot (migrate() fills missing top-level fields)
 
 function Types.defaultPlayerData(): PlayerData
 	return {
@@ -29,6 +37,7 @@ function Types.defaultPlayerData(): PlayerData
 		discoveries = {},
 		stats = { salvageDismantled = 0, totalEarned = 0 },
 		pendingJobs = {},
+		plot = { placed = {} },
 	}
 end
 

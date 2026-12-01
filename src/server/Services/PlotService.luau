@@ -1,0 +1,376 @@
+--!strict
+-- PlotService: personal yards. Each player claims one plot slot when their profile loads. They place
+-- owned machines on a 4-stud grid; the server validates ownership, bounds, overlap and rotation.
+-- Placed machines are saved in PlayerData.plot.placed and rebuilt when the player rejoins.
+-- Gray-box: the pad, grid lines and machines are plain Parts.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Machines = require(ReplicatedStorage.Shared.Config.Machines)
+local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Yard = require(ReplicatedStorage.Shared.Config.Yard)
+local DataService = require(script.Parent.DataService)
+local MachineService = require(script.Parent.MachineService)
+local NotifyService = require(script.Parent.NotifyService)
+
+local PlotService = {}
+
+type PlotState = {
+	slot: number,
+	model: Model,
+	origin: Vector3,
+	machineModels: { [Types.PlacedMachine]: Model },
+}
+
+local plots: { [Player]: PlotState } = {}
+local slotTaken: { [number]: boolean } = {}
+
+local MACHINE_HEIGHT = 5
+
+local function addLabel(part: BasePart, text: string, lift: number)
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(180, 34)
+	gui.StudsOffset = Vector3.new(0, lift, 0)
+	gui.MaxDistance = 90
+	gui.Parent = part
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 0.4
+	label.BackgroundColor3 = Color3.new(0, 0, 0)
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextScaled = true
+	label.Text = text
+	label.Parent = gui
+end
+
+local function unplacedCounts(data: Types.PlayerData): { [string]: number }
+	local out = {}
+	for machineId in Machines do
+		local n = data.inventory["machine_" .. machineId] or 0
+		if n > 0 then
+			out[machineId] = n
+		end
+	end
+	return out
+end
+
+function PlotService.sendState(player: Player)
+	local data = DataService.get(player)
+	if data then
+		Remotes.get("YardState"):FireClient(player, { unplaced = unplacedCounts(data) })
+	end
+end
+
+local function occupied(data: Types.PlayerData, ignore: Types.PlacedMachine?): { [string]: boolean }
+	local cells = {}
+	for _, placed in data.plot.placed do
+		if placed ~= ignore then
+			local def = Machines[placed.machineId]
+			if def then
+				local w, d = Yard.footprint(def.footprint, placed.rot)
+				for x = placed.cx, placed.cx + w - 1 do
+					for z = placed.cz, placed.cz + d - 1 do
+						cells[x .. "," .. z] = true
+					end
+				end
+			end
+		end
+	end
+	return cells
+end
+
+local function buildMachineModel(player: Player, state: PlotState, placed: Types.PlacedMachine)
+	local def = Machines[placed.machineId]
+	if not def then
+		return
+	end
+	local w, d = Yard.footprint(def.footprint, placed.rot)
+	local center = Yard.cellCenter(state.origin, placed.cx, placed.cz, w, d)
+
+	local part = Instance.new("Part")
+	part.Name = "Placed_" .. placed.machineId
+	part.Anchored = true
+	part.Size = Vector3.new(w * Yard.CELL - 0.4, MACHINE_HEIGHT, d * Yard.CELL - 0.4)
+	part.Position = center + Vector3.new(0, MACHINE_HEIGHT / 2 + 0.2, 0)
+	part.Color = Color3.fromRGB(200, 120, 40)
+	part.Material = Enum.Material.DiamondPlate
+	part:SetAttribute("MachineId", placed.machineId)
+	part:SetAttribute("OwnerUserId", player.UserId)
+	part:SetAttribute("Cx", placed.cx)
+	part:SetAttribute("Cz", placed.cz)
+	part:SetAttribute("W", w)
+	part:SetAttribute("D", d)
+	addLabel(part, def.displayName, MACHINE_HEIGHT / 2 + 1.5)
+
+	local model = Instance.new("Model")
+	model.Name = "Machine_" .. placed.machineId
+	part.Parent = model
+	model.PrimaryPart = part
+	model.Parent = state.model
+	state.machineModels[placed] = model
+
+	-- One prompt per recipe (E / G), offset so they do not overlap, plus a held pick-up (H).
+	local keys = { Enum.KeyCode.E, Enum.KeyCode.G }
+	for index, recipe in def.recipes do
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "Recipe" .. index
+		prompt.ActionText = "Process"
+		prompt.ObjectText = string.format(
+			"%s -> %s",
+			Materials[recipe.input].displayName,
+			Materials[recipe.output].displayName
+		)
+		prompt.KeyboardKeyCode = keys[index] or Enum.KeyCode.E
+		prompt.HoldDuration = 0.4
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt.UIOffset = Vector2.new(0, (index - 1) * 70)
+		prompt.Parent = part
+		prompt.Triggered:Connect(function(who: Player)
+			if who ~= player then
+				NotifyService.send(who, "That's not your machine.")
+				return
+			end
+			MachineService.runStation(who, placed.machineId, index)
+		end)
+	end
+
+	local pickup = Instance.new("ProximityPrompt")
+	pickup.Name = "PickUp"
+	pickup.ActionText = "Pick up"
+	pickup.ObjectText = def.displayName
+	pickup.KeyboardKeyCode = Enum.KeyCode.H
+	pickup.HoldDuration = 1.2
+	pickup.MaxActivationDistance = 10
+	pickup.RequiresLineOfSight = false
+	pickup.UIOffset = Vector2.new(0, #def.recipes * 70)
+	pickup.Parent = part
+	pickup.Triggered:Connect(function(who: Player)
+		if who ~= player then
+			NotifyService.send(who, "That's not your machine.")
+			return
+		end
+		PlotService.pickup(who, placed)
+	end)
+end
+
+-- Validates and performs a placement. Returns true, or false + reason.
+function PlotService.place(
+	player: Player,
+	machineId: unknown,
+	cx: unknown,
+	cz: unknown,
+	rot: unknown
+): (boolean, string?)
+	if
+		typeof(machineId) ~= "string"
+		or typeof(cx) ~= "number"
+		or typeof(cz) ~= "number"
+		or typeof(rot) ~= "number"
+	then
+		return false, "bad_args"
+	end
+	local def = Machines[machineId]
+	local state = plots[player]
+	local data = DataService.get(player)
+	if not def or not state or not data then
+		return false, "no_plot"
+	end
+	if
+		cx ~= math.floor(cx)
+		or cz ~= math.floor(cz)
+		or rot ~= math.floor(rot)
+		or rot < 0
+		or rot > 3
+	then
+		return false, "bad_args"
+	end
+	if (data.inventory["machine_" .. machineId] or 0) < 1 then
+		return false, "not_owned"
+	end
+	local w, d = Yard.footprint(def.footprint, rot)
+	if cx < 0 or cz < 0 or cx + w > Yard.CELLS or cz + d > Yard.CELLS then
+		return false, "out_of_bounds"
+	end
+	local taken = occupied(data, nil)
+	for x = cx, cx + w - 1 do
+		for z = cz, cz + d - 1 do
+			if taken[x .. "," .. z] then
+				return false, "overlap"
+			end
+		end
+	end
+
+	local count = data.inventory["machine_" .. machineId] - 1
+	data.inventory["machine_" .. machineId] = if count > 0 then count else nil
+	local placed: Types.PlacedMachine = { machineId = machineId, cx = cx, cz = cz, rot = rot }
+	table.insert(data.plot.placed, placed)
+	DataService.markDirty(player)
+	buildMachineModel(player, state, placed)
+	PlotService.sendState(player)
+	return true, nil
+end
+
+function PlotService.pickup(player: Player, placed: Types.PlacedMachine)
+	local state = plots[player]
+	local data = DataService.get(player)
+	if not state or not data then
+		return
+	end
+	local index = table.find(data.plot.placed, placed)
+	if not index then
+		return
+	end
+	table.remove(data.plot.placed, index)
+	data.inventory["machine_" .. placed.machineId] = (
+		data.inventory["machine_" .. placed.machineId] or 0
+	) + 1
+	DataService.markDirty(player)
+	local model = state.machineModels[placed]
+	if model then
+		model:Destroy()
+	end
+	state.machineModels[placed] = nil
+	PlotService.sendState(player)
+	NotifyService.send(player, "Machine returned to your inventory.")
+end
+
+local function buildPlotModel(player: Player, slot: number): PlotState
+	local origin = Yard.slotOrigin(slot)
+	local size = Yard.CELLS * Yard.CELL
+
+	local model = Instance.new("Model")
+	model.Name = "Yard_" .. player.UserId
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("Slot", slot)
+	model:SetAttribute("Origin", origin)
+
+	local pad = Instance.new("Part")
+	pad.Name = "Pad"
+	pad.Anchored = true
+	pad.Size = Vector3.new(size, 0.4, size)
+	pad.Position = origin + Vector3.new(size / 2, 0.2, size / 2)
+	pad.Color = Color3.fromRGB(95, 120, 85)
+	pad.Material = Enum.Material.Grass
+	pad.Parent = model
+	addLabel(pad, player.DisplayName .. "'s Yard", 6)
+
+	-- Grid lines: thin Parts every cell, just above the pad.
+	for i = 0, Yard.CELLS do
+		local offset = i * Yard.CELL
+		local lineX = Instance.new("Part")
+		lineX.Name = "GridX"
+		lineX.Anchored = true
+		lineX.CanCollide = false
+		lineX.Size = Vector3.new(0.15, 0.05, size)
+		lineX.Color = Color3.fromRGB(235, 235, 235)
+		lineX.Position = origin + Vector3.new(offset, 0.42, size / 2)
+		lineX.Parent = model
+		local lineZ = lineX:Clone()
+		lineZ.Name = "GridZ"
+		lineZ.Size = Vector3.new(size, 0.05, 0.15)
+		lineZ.Position = origin + Vector3.new(size / 2, 0.42, offset)
+		lineZ.Parent = model
+	end
+
+	model.Parent = Workspace
+	return { slot = slot, model = model, origin = origin, machineModels = {} }
+end
+
+local function claim(player: Player)
+	if plots[player] then
+		return
+	end
+	local slot: number? = nil
+	for i = 1, Yard.SLOT_COUNT do
+		if not slotTaken[i] then
+			slot = i
+			break
+		end
+	end
+	if not slot then
+		NotifyService.send(player, "All yard plots are taken on this server.")
+		return
+	end
+	slotTaken[slot] = true
+	local state = buildPlotModel(player, slot)
+	plots[player] = state
+
+	local data = DataService.get(player)
+	if data then
+		for _, placed in data.plot.placed do
+			buildMachineModel(player, state, placed)
+		end
+	end
+	PlotService.sendState(player)
+	NotifyService.send(player, "Your yard is ready. Use the Yard Office to travel there.")
+end
+
+local function release(player: Player)
+	local state = plots[player]
+	if not state then
+		return
+	end
+	state.model:Destroy()
+	slotTaken[state.slot] = nil
+	plots[player] = nil
+end
+
+function PlotService.teleportToYard(player: Player)
+	local state = plots[player]
+	local character = player.Character
+	if not state or not character then
+		NotifyService.send(player, "Your yard is not ready yet.")
+		return
+	end
+	local size = Yard.CELLS * Yard.CELL
+	character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2, 5, size + 4)))
+end
+
+function PlotService.get(player: Player): PlotState?
+	return plots[player]
+end
+
+function PlotService.start()
+	local function onAdded(player: Player)
+		task.spawn(function()
+			while player.Parent and not DataService.get(player) do
+				task.wait(0.25)
+			end
+			if player.Parent then
+				claim(player)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(onAdded)
+	for _, player in Players:GetPlayers() do
+		onAdded(player)
+	end
+	Players.PlayerRemoving:Connect(release)
+
+	Remotes.get("PlaceMachine").OnServerEvent
+		:Connect(
+			function(player: Player, machineId: unknown, cx: unknown, cz: unknown, rot: unknown)
+				local ok, reason = PlotService.place(player, machineId, cx, cz, rot)
+				if not ok then
+					local text = ({
+						bad_args = "Invalid placement",
+						no_plot = "Your yard is not ready yet",
+						not_owned = "You don't have that machine",
+						out_of_bounds = "That doesn't fit inside your yard",
+						overlap = "Something is already there",
+					})[reason or ""] or "Can't place that"
+					NotifyService.send(player, text)
+				end
+			end
+		)
+	Remotes.get("RequestYard").OnServerEvent:Connect(function(player: Player)
+		PlotService.sendState(player)
+	end)
+end
+
+return PlotService

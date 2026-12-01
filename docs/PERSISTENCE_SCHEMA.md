@@ -16,6 +16,7 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 | unlocks | map string->bool | `owned_<id>`, `tier_N` |
 | discoveries | map string->bool | permanent personal finds |
 | stats | table | counters |
+| plot | table | v2: { placed = { {machineId, cx, cz, rot} } }; cx/cz are 0-indexed min-corner cells on a 12x12 grid of 4-stud cells |
 | pendingJobs | list | machine jobs {output, qty, finishAt}; delivered when finishAt passes while the player is online |
 
 ## Planned additions

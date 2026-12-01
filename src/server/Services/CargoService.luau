@@ -125,6 +125,10 @@ local function weightOf(items: { [string]: number }): number
 	return total
 end
 
+function CargoService.carriedWeight(data: { inventory: { [string]: number } }): number
+	return weightOf(data.inventory)
+end
+
 -- Routes salvage rewards: into the inventory if the player can carry them, otherwise into the
 -- pickup if it is close with room, otherwise refuses (all or nothing) and tells the player why.
 function CargoService.placeRewards(player: Player, rewards: { [string]: number }): boolean

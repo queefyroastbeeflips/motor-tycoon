@@ -1,0 +1,34 @@
+--!strict
+-- Personal yard plots: grid size, slot layout and footprint math. Shared by server (validation)
+-- and client (placement ghost). Numbers are test values.
+
+local Yard = {}
+
+Yard.CELL = 4 -- studs per grid cell
+Yard.CELLS = 12 -- plot is CELLS x CELLS cells (48 x 48 studs)
+Yard.SLOT_COUNT = 8
+
+local COLUMNS_X = { -130, -60, 10, 80 } -- west edge of each plot column
+local ROWS_Z = { -160, -240 } -- north edge of each plot row
+
+-- Min-corner (lowest x and z) of a plot slot, on the ground (y = 0).
+function Yard.slotOrigin(slot: number): Vector3
+	local col = (slot - 1) % #COLUMNS_X + 1
+	local row = math.floor((slot - 1) / #COLUMNS_X) + 1
+	return Vector3.new(COLUMNS_X[col], 0, ROWS_Z[row])
+end
+
+-- Footprint size in cells after rotation (rot 0..3, quarter turns).
+function Yard.footprint(footprint: Vector2, rot: number): (number, number)
+	if rot % 2 == 0 then
+		return footprint.X, footprint.Y
+	end
+	return footprint.Y, footprint.X
+end
+
+-- World position of the center of a footprint placed at cell (cx, cz), given the plot origin.
+function Yard.cellCenter(origin: Vector3, cx: number, cz: number, w: number, d: number): Vector3
+	return origin + Vector3.new((cx + w / 2) * Yard.CELL, 0, (cz + d / 2) * Yard.CELL)
+end
+
+return Yard

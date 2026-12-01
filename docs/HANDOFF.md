@@ -59,3 +59,21 @@ Loop re-check (night 2, after carry limit): fired the real Dismantle and SellAll
 
 Garage ownership (night 2, latest): the garage (and Studio hook ServerStorage.DevGarage:Fire(player)) now delivers the free starter pickup always, and hitches the utility trailer too if unlocks.owned_UtilityTrailer is set (bought at County Trailer Sales). Verified in solo Studio: before buying -> pickup only; Purchase remote on UtilityTrailer took 350 (5000 -> 4650); garage again -> pickup + trailer. Not verified: the real garage prompt by hand, unhitch/respawn UX, other vehicles (Heavy Pickup etc. still have no models), persistence across sessions (ephemeral profile in unpublished place).
 Next: yard plots with grid placement; then two-player test; real DataStore test on a published place (needs the user to publish; do not do it automatically).
+
+## 2026-11-30 (night 2, big batch): player yards, HUD
+
+Built (all gray-box):
+- Config/Yard.luau (shared): CELL 4 studs, 12x12 cells, 8 slots (4 columns x 2 rows at z -160 / -240), footprint + cell-center math.
+- PlotService (server): claims a slot when the profile loads, builds pad + grid lines + owner label, validates PlaceMachine (ownership via inventory machine_<id>, integer args, rot 0..3, bounds, overlap), saves placements in PlayerData.plot.placed (schema v2; DataService.migrate fills the missing field), rebuilds them on join, pick-up (hold H) returns the machine to inventory. Placed machine has one prompt per recipe (E, G) and only its owner can use it.
+- MachineService.owns(): a machine counts as owned if unplaced in inventory OR placed. MachineService.runStation() now holds the shared station logic (public starter stations and yard machines use it).
+- Remotes: PlaceMachine, YardState, RequestYard. Purchase now refreshes YardState.
+- Yard Office near spawn at (-45,0,0): "Go to my yard" teleport.
+- Client: Yard button + panel (lists unplaced machines, Place), placement ghost snapped to the grid (green valid / red invalid; R rotate, click/tap place, Esc cancel, Rotate/Cancel buttons for touch), HUD "Carry x/60 | Truck y/z".
+- Studio hooks added: DevYardTeleport, DevPlacedStation(player, machineId, recipeIndex), DevPickupMachine(player, machineId).
+
+Verified in solo Studio (real Purchase/PlaceMachine remotes from the Client command bar): bought Sorting Conveyor + 2 Metal Press for 2200 (5000 -> 2800); placed conveyor (0,0) 2x6, press (2,0) 3x3, press (6,0) 3x3; overlap rejected ("Something is already there"), out of bounds rejected, unowned third press rejected; yard shows pad, grid, machines, owner label; DevPlacedStation ran 20 scrap -> 8 steel in 16s, toast "Processing finished!", Items 8; HUD showed Carry 40/60; pick-up removed one machine model and a later run worked with the machine back in inventory. selene (PC): 0 errors, 1 old warning.
+
+NOT verified: driving the ghost with a real mouse/touch (only code-reviewed, the HUD and buttons rendered), rebuild of placed machines after rejoin (ephemeral profile in unpublished place), two players getting different slots, slot release on leave, the H/G/E prompts by hand, rotation visuals, mobile layout, yard fencing/other players entering.
+Design notes: the public starter stations (-12/0/20 etc.) still exist and work alongside yard machines; decide whether to keep them past onboarding. Machines are bought in unlimited quantity (no price scaling yet).
+Bug caught by selene this batch: a scripted edit had cut makeShop/makeStation out of WorldService; restored from git and re-applied. Lesson: lint on the PC after every scripted multi-edit.
+Next ideas: two-player test, publish a test place for real DataStore (user must publish), unhitch/re-hitch trailer, vehicle handling vs cargo weight, machine animations, physical input/output bins, tutorial hints.

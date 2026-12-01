@@ -3,6 +3,7 @@
 -- and delivers output when finished. Pending jobs are stored in PlayerData.pendingJobs and saved.
 
 local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local Players = game:GetService("Players")
 
 local DataService = require(script.Parent.DataService)
@@ -10,6 +11,28 @@ local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 
 local MachineService = {}
+
+local JOB_TEXT: { [string]: string } = {
+	bad_args = "Invalid request",
+	unknown_recipe = "Unknown recipe",
+	bad_batches = "Nothing to process",
+	no_profile = "Your data is still loading",
+	machine_not_owned = "You need to buy this machine first (Ironworks Equipment)",
+	insufficient_input = "Not enough material",
+}
+
+-- A machine counts as owned if it is in the inventory (unplaced) or placed in the yard.
+function MachineService.owns(data: any, machineId: string): boolean
+	if (data.inventory["machine_" .. machineId] or 0) >= 1 then
+		return true
+	end
+	for _, placed in data.plot.placed do
+		if placed.machineId == machineId then
+			return true
+		end
+	end
+	return false
+end
 
 local MAX_BATCHES = 20
 
@@ -38,7 +61,7 @@ function MachineService.startJob(
 	if not data then
 		return false, "no_profile"
 	end
-	if (data.inventory["machine_" .. machineId] or 0) < 1 then
+	if not MachineService.owns(data, machineId) then
 		return false, "machine_not_owned"
 	end
 	local need = recipe.inputQty * batches
@@ -61,6 +84,37 @@ function MachineService.startJob(
 		finishAt = os.time() + recipe.seconds * batches,
 	})
 	return true, nil
+end
+
+-- Station interaction: runs as many full batches as the player's inventory allows (max 20).
+-- Used by the public starter stations and by machines placed in a yard.
+function MachineService.runStation(player: Player, machineId: string, recipeIndex: number)
+	local def = Machines[machineId]
+	local recipe = def and def.recipes[recipeIndex]
+	local data = DataService.get(player)
+	if not def or not recipe or not data then
+		return
+	end
+	local inputName = Materials[recipe.input].displayName
+	local batches =
+		math.min(MAX_BATCHES, math.floor((data.inventory[recipe.input] or 0) / recipe.inputQty))
+	if batches < 1 then
+		NotifyService.send(player, string.format("Need %d %s", recipe.inputQty, inputName))
+		return
+	end
+	local ok, reason = MachineService.startJob(player, machineId, recipeIndex, batches)
+	if ok then
+		NotifyService.send(
+			player,
+			string.format(
+				"Processing %d batch(es), ready in %ds",
+				batches,
+				recipe.seconds * batches
+			)
+		)
+	else
+		NotifyService.send(player, JOB_TEXT[reason or ""] or "Could not start")
+	end
 end
 
 -- Delivers finished jobs for every player in this server.

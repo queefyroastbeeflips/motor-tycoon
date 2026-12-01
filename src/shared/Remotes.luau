@@ -9,7 +9,17 @@ local FOLDER_NAME = "MotorRemotes"
 
 local Remotes = {}
 
-Remotes.NAMES = { "Dismantle", "SellAll", "Purchase", "StartJob", "Notify", "OpenShop" }
+Remotes.NAMES = {
+	"Dismantle",
+	"SellAll",
+	"Purchase",
+	"StartJob",
+	"Notify",
+	"OpenShop",
+	"PlaceMachine", -- client -> server: machineId, cx, cz, rot
+	"YardState", -- server -> client: { unplaced = { [machineId] = count } }
+	"RequestYard", -- client -> server: ask for a YardState refresh
+}
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.
 function Remotes.init()
