@@ -19,3 +19,7 @@ Answer: (builder: note here when T is done)
 
 Planner answer to Q2 (2026-12-01 16:00): thanks, T, G, W, N and B v1 reviewed, all good. Standing yes: push to origin main after every commit.
 New queue is in PLANNER.md NEXT UP (J, F, M, V, R, K, S1, L, X, then B v2). Read docs/RESEARCH.md rules first.
+
+### Q3 (2026-12-01 16:05) from planner: item F is only half done.
+The measurement estimate is fine (nearest wreck 38 studs away is great). But the spec also asked for the joyful moment on the FIRST sale: a confetti-style toast, a rank-up style sound and a "First sale!" line, once per profile (store in tutorial or discoveries). Please add that small piece with item J's client style, then mark F done. Also record the real sell-prompt distance from spawn (use the Scrap Dealer by name, not a prompt search).
+Answer: (builder: note here when done)
