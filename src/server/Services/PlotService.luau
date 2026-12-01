@@ -24,8 +24,19 @@ type PlotState = {
 	slot: number,
 	model: Model,
 	origin: Vector3,
+	cells: number,
 	machineModels: { [Types.PlacedMachine]: Model },
 }
+
+local function expansionCount(data: Types.PlayerData): number
+	local n = 0
+	for i = 1, Yard.MAX_EXPANSIONS do
+		if data.unlocks["yard_expand_" .. i] then
+			n = i
+		end
+	end
+	return n
+end
 
 local plots: { [Player]: PlotState } = {}
 local slotTaken: { [number]: boolean } = {}
@@ -238,7 +249,7 @@ function PlotService.place(
 		return false, "not_owned"
 	end
 	local w, d = Yard.footprint(def.footprint, rot)
-	if cx < 0 or cz < 0 or cx + w > Yard.CELLS or cz + d > Yard.CELLS then
+	if cx < 0 or cz < 0 or cx + w > state.cells or cz + d > state.cells then
 		return false, "out_of_bounds"
 	end
 	local taken = occupied(data, nil)
@@ -285,15 +296,15 @@ function PlotService.pickup(player: Player, placed: Types.PlacedMachine)
 	NotifyService.send(player, "Machine returned to your inventory.")
 end
 
-local function buildPlotModel(player: Player, slot: number): PlotState
-	local origin = Yard.slotOrigin(slot)
-	local size = Yard.CELLS * Yard.CELL
-
-	local model = Instance.new("Model")
-	model.Name = "Yard_" .. player.UserId
-	model:SetAttribute("OwnerUserId", player.UserId)
-	model:SetAttribute("Slot", slot)
-	model:SetAttribute("Origin", origin)
+-- Builds (or rebuilds after an expansion) the pad, its label and the grid lines for `cells` cells.
+local function buildPad(model: Model, origin: Vector3, cells: number, player: Player)
+	for _, child in model:GetChildren() do
+		if child.Name == "Pad" or child.Name == "GridX" or child.Name == "GridZ" then
+			child:Destroy()
+		end
+	end
+	model:SetAttribute("Cells", cells)
+	local size = cells * Yard.CELL
 
 	local pad = Instance.new("Part")
 	pad.Name = "Pad"
@@ -306,7 +317,7 @@ local function buildPlotModel(player: Player, slot: number): PlotState
 	addLabel(pad, player.DisplayName .. "'s Yard", 6)
 
 	-- Grid lines: thin Parts every cell, just above the pad.
-	for i = 0, Yard.CELLS do
+	for i = 0, cells do
 		local offset = i * Yard.CELL
 		local lineX = Instance.new("Part")
 		lineX.Name = "GridX"
@@ -322,9 +333,47 @@ local function buildPlotModel(player: Player, slot: number): PlotState
 		lineZ.Position = origin + Vector3.new(size / 2, 0.42, offset)
 		lineZ.Parent = model
 	end
+end
+
+local function buildPlotModel(player: Player, slot: number, cells: number): PlotState
+	local origin = Yard.slotOrigin(slot)
+
+	local model = Instance.new("Model")
+	model.Name = "Yard_" .. player.UserId
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("Slot", slot)
+	model:SetAttribute("Origin", origin)
+	buildPad(model, origin, cells, player)
 
 	model.Parent = Workspace
-	return { slot = slot, model = model, origin = origin, machineModels = {} }
+	return { slot = slot, model = model, origin = origin, cells = cells, machineModels = {} }
+end
+
+-- Buys the next yard expansion with money. Returns ok, reason, price (price for insufficient_funds).
+function PlotService.expand(player: Player): (boolean, string?, number?)
+	local state = plots[player]
+	local data = DataService.get(player)
+	if not state or not data then
+		return false, "no_plot", nil
+	end
+	local n = expansionCount(data)
+	if n >= Yard.MAX_EXPANSIONS then
+		return false, "maxed", nil
+	end
+	local price = Yard.EXPANSION_PRICES[n + 1]
+	if data.money < price then
+		return false, "insufficient_funds", price
+	end
+	data.money -= price
+	data.unlocks["yard_expand_" .. (n + 1)] = true
+	DataService.markDirty(player)
+	state.cells = Yard.cellsFor(n + 1)
+	buildPad(state.model, state.origin, state.cells, player)
+	NotifyService.send(
+		player,
+		string.format("Yard expanded to %dx%d cells for $%d", state.cells, state.cells, price)
+	)
+	return true, nil, price
 end
 
 local function claim(player: Player)
@@ -343,10 +392,11 @@ local function claim(player: Player)
 		return
 	end
 	slotTaken[slot] = true
-	local state = buildPlotModel(player, slot)
+	local data = DataService.get(player)
+	local cells = Yard.cellsFor(if data then expansionCount(data) else 0)
+	local state = buildPlotModel(player, slot, cells)
 	plots[player] = state
 
-	local data = DataService.get(player)
 	if data then
 		for _, placed in data.plot.placed do
 			buildMachineModel(player, state, placed)
@@ -373,7 +423,7 @@ function PlotService.teleportToYard(player: Player)
 		NotifyService.send(player, "Your yard is not ready yet.")
 		return
 	end
-	local size = Yard.CELLS * Yard.CELL
+	local size = state.cells * Yard.CELL
 	character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2, 5, size + 4)))
 end
 

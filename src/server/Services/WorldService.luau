@@ -276,6 +276,30 @@ local function makeYardOffice(position: Vector3, parent: Instance)
 	prompt.Triggered:Connect(function(player: Player)
 		PlotService.teleportToYard(player)
 	end)
+
+	-- Second prompt (F): buy the next yard expansion. PlotService.expand sends the result toast.
+	local expand = Instance.new("ProximityPrompt")
+	expand.Name = "ExpandPrompt"
+	expand.ActionText = "Expand my yard"
+	expand.ObjectText = "Yard Office"
+	expand.KeyboardKeyCode = Enum.KeyCode.F
+	expand.UIOffset = Vector2.new(0, 70)
+	expand.HoldDuration = 0.6
+	expand.MaxActivationDistance = 12
+	expand.RequiresLineOfSight = false
+	expand.Parent = office
+	expand.Triggered:Connect(function(player: Player)
+		local ok, reason, price = PlotService.expand(player)
+		if not ok then
+			if reason == "maxed" then
+				NotifyService.send(player, "Your yard is already fully expanded.")
+			elseif reason == "insufficient_funds" then
+				NotifyService.send(player, string.format("Expanding costs $%d", price or 0))
+			else
+				NotifyService.send(player, "Your yard is not ready yet.")
+			end
+		end
+	end)
 end
 
 local function setupStats(player: Player)
@@ -436,6 +460,13 @@ function WorldService.start()
 		devGarage.Parent = ServerStorage
 		devGarage.Event:Connect(function(player: Player)
 			deliverVehicles(player, CFrame.new(45, 0, 22))
+		end)
+		local devExpand = Instance.new("BindableEvent")
+		devExpand.Name = "DevExpandYard"
+		devExpand.Parent = ServerStorage
+		devExpand.Event:Connect(function(player: Player)
+			local ok, reason, price = PlotService.expand(player)
+			print("[DevExpandYard]", ok, reason, price)
 		end)
 		local devTrailer = Instance.new("BindableEvent")
 		devTrailer.Name = "DevSpawnTrailer"

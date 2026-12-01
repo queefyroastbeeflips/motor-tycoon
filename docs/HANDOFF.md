@@ -190,3 +190,11 @@ Built: 4 more objectives after the tutorial (11 total, any order, same HUD line)
 VERIFIED in Studio (real remotes): trailer + Metal Press + selling 60 steel bundles (tier 1) + Heavy Pickup -> money 4060, exactly the hand-computed total including all four new rewards (5000 -350+75 -900+100 +1560+75 +100 -1800+200). HUD reads 'Goal 1/11'.
 NOT verified: toast/HUD wording for the new goals on screen, goals completing in a different order, the rewards' effect on the pacing script (+475 extra money over the career goals).
 
+
+## 2026-12-01 (live session, later 6): yard expansion + shared ideas file
+
+Built: yard expansion. Yard.cellsFor/EXPANSION_PRICES (500 then 1200, +2 cells per side, max 2), stored as unlocks yard_expand_1/2 (no schema change). PlotService.expand rebuilds the pad and grid in place (machines stay), tracks state.cells, uses it for placement bounds and the teleport spot; the plot model carries attribute Cells which the client ghost reads. Yard Office has a second prompt (hold F) 'Expand my yard'. Studio hook DevExpandYard.
+VERIFIED in Studio: cells 12 -> 14 -> 16, pad 48 -> 56 -> 64 studs, money 4600 -> 4100 -> 2900 (500, 1200), third attempt refused (maxed); placing a conveyor at cell x=12 was rejected before expanding and accepted after.
+NOT verified: the F prompt by hand, the client ghost bounds after expanding (code only), rebuild of the larger plot after rejoin (needs a real save), pad overlap with the neighbouring slot visually (64 studs in 70 spacing).
+Added docs/IDEAS.md: a shared ideas and planning file for the planning chat (10 ideas, status IDEA/READY/DONE).
+

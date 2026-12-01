@@ -497,7 +497,9 @@ local function placementValid(
 	plot: Model,
 	p: { cx: number, cz: number, w: number, d: number }
 ): boolean
-	if p.cx < 0 or p.cz < 0 or p.cx + p.w > Yard.CELLS or p.cz + p.d > Yard.CELLS then
+	local cells = plot:GetAttribute("Cells")
+	local limit = if typeof(cells) == "number" then cells else Yard.CELLS
+	if p.cx < 0 or p.cz < 0 or p.cx + p.w > limit or p.cz + p.d > limit then
 		return false
 	end
 	local taken = takenCells(plot)
@@ -535,8 +537,10 @@ RunService.RenderStepped:Connect(function()
 	local hit = ray.Origin + ray.Direction * t
 	local rawX = (hit.X - origin.X) / Yard.CELL - p.w / 2
 	local rawZ = (hit.Z - origin.Z) / Yard.CELL - p.d / 2
-	p.cx = math.clamp(math.floor(rawX + 0.5), 0, Yard.CELLS - p.w)
-	p.cz = math.clamp(math.floor(rawZ + 0.5), 0, Yard.CELLS - p.d)
+	local cellsAttr = plot:GetAttribute("Cells")
+	local limit = if typeof(cellsAttr) == "number" then cellsAttr else Yard.CELLS
+	p.cx = math.clamp(math.floor(rawX + 0.5), 0, limit - p.w)
+	p.cz = math.clamp(math.floor(rawZ + 0.5), 0, limit - p.d)
 	local center = Yard.cellCenter(origin, p.cx, p.cz, p.w, p.d)
 	ghost.Size = Vector3.new(p.w * Yard.CELL - 0.4, 5, p.d * Yard.CELL - 0.4)
 	ghost.Position = center + Vector3.new(0, 2.7, 0)
