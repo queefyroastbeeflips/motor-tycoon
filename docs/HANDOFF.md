@@ -146,3 +146,11 @@ Re-checked on the PC: stylua --check clean, selene 0 errors/0 warnings, rojo bui
 Deferred: using the offRoad rating needs terrain or mud zones that do not exist yet, so that is a design item, not a quick fix.
 Next: grant Studio access (or run interactively), verify Off-Road delivery, two-player test, real DataStore test on a published place (user must publish).
 
+
+## 2026-12-01 (live session): Off-Road 4x4 delivery VERIFIED
+
+Verified in a solo Studio playtest (Studio control was approved live): sold 60 SteelBundle (DevGrant) -> tier 1; real Purchase remote bought Offroad4x4 from WestfieldMotors (Owned_Offroad4x4 true); DevGarage delivered Offroad4x4_<player> with CargoCapacity 800 and chassis color (60,100,50) green.
+Not verified: driving feel, offRoad traction (no mud/terrain zones exist yet), garage prompt by hand, persistence.
+Access note: the scheduled run needs a Studio computer-use approval each run; the task prompt now requests it first and falls back to unverified work with a push notification.
+Next: two-player test, real DataStore test (user must publish), terrain/mud zones so offRoad matters, machine animations, tutorial hints.
+
