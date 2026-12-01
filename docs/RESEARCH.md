@@ -82,3 +82,63 @@ target find rates [one top-tier find per 10 to 20 hours]; restored classics trop
 - https://create.roblox.com/docs/performance-optimization/improve
 - https://create.roblox.com/docs/production/monetization/paid-random-items
 - https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543
+
+
+# Research pass 2 (2026-12-01): economy, launch, discovery, UX, anti-exploit, live ops
+Source labels: official Roblox docs and announcements are reliable; fan wikis and forums are opinion.
+
+## Headline
+Roblox's June 2026 discovery change ranks games on 28-day retention (day 1, 2 to 7, 8 to 28), first-play bounce and
+play-through, co-play and spend. A custom 16:9 thumbnail is required for Home recommendations (since 2026-10-19).
+So: a strong first ten minutes, no data loss, no runaway money. Integrity beats marketing.
+
+## Economy
+- Idle game cost curves use 1.07 to 1.15 per owned (Clicker Heroes 1.07, Cookie Clicker 1.15). Cost outruns output
+  on purpose. Idle Idol used one global cost-increase parameter to retune 40 upgrades at once.
+- MOTOR TYCOON: repeatable upgrades base x 1.15^level capped at 20 to 25 levels; discrete tiers 1.35 to 1.5x; every
+  tier should change gameplay. One soft currency, cash, earned only by play. Sell cosmetics and convenience, never cash.
+- Sinks: fuel, repairs, processing fees, contract deposits, land, repaints. Diminishing sell price on floods. No
+  offline cash at launch.
+- Real cases: Pet Simulator X added a daily cap on its Diamond Mine and removed bank interest; PS X bank dupes were
+  wiped and monitoring added after the damage; Adopt Me removed duped items from clear exploiters; Grow a Garden disabled
+  pet gifting during a dupe. Playbook: cap the faucet, kill-switch the feature, wipe offenders, add monitoring. Build
+  monitoring FIRST. Our crates and bundles are the loose-item dupe surface.
+- Telemetry (official): AnalyticsService LogEconomyEvent, LogFunnelStepEvent, LogCustomEvent, LogProgressionEvent;
+  limits 120 + 20 x CCU requests per minute, 10 economy resource types, 20 transaction types, 100 item SKUs, 10 funnels
+  x 100 steps, 100 custom event names. Charts take about 24 h. Roblox dashboards have no alerts, so own flags are needed.
+
+## Launch and testing
+- Maturity and Compliance questionnaire is mandatory (unrated experiences are unplayable for others). Paid random items
+  need odds, PolicyService gating and declaration; earned randomness is fine. Launch with no paid randomness.
+- Studio Server and Clients runs up to 8 simulated clients (local test players have negative UserIds, do not save them).
+  Use a separate test experience for beta builds; DataStores are per experience. Never test migrations on prod names.
+- DataStore limits per minute: reads 300 + 40 x CCU, writes 300 + 20 x CCU; UpdateAsync uses both. Session lock inside
+  UpdateAsync. Retries 1, 2, 4, 8 s. Do not save over a failed load. Use data store versioning for rollback.
+- Soft launch 2 weeks. Gates: zero unexplained wallet jumps, save_failed under 0.1 percent of sessions, onboarding
+  funnel above 60 percent through first sale.
+
+## Discovery
+- Thumbnails 16:9 1920x1080, 2 to 5 active thumbnails for personalization, icon 512x512 and readable at 150 px.
+  Do not mislead, bounce hurts. Ads cost roughly 7 to 11 USD per 1000 plays on average; developer results vary
+  widely; run only after retention is healthy, 5 to 7 USD a day for 7 to 10 days.
+- Co-play is a signal: convoy contracts, join friend, cosmetic invite rewards, group perk.
+
+## Mobile and UX
+- 44 px targets (56 for key), 8 px spacing, keep the bottom 25 percent free, ScreenInsets CoreUISafeInsets, bind
+  actions through ContextActionService for keyboard, touch and gamepad. Chase camera that lags and widens with speed,
+  a reverse assist for trailers. GuiService PreferredTextSize, PreferredTransparency, ReducedMotionEnabled are readable.
+- Perf budgets (community expert, validate yourself): under 500k triangles in scene, under 500 draw calls, under 1.3 GB
+  client memory for 2 GB phones. Official example: under 1000 draw calls and 1M triangles on a baseline device.
+
+## Anti-exploit
+- Official: exploiters can fire remotes with arbitrary arguments at any rate, fire prompts at any range, take ownership
+  of nearby unanchored parts. Threat model every feature at 1000 uses per second.
+- Defenses: token bucket per remote, intent-only remotes (server computes value), consumed ids for cargo and crates,
+  velocity checks (flat speed, ignore vertical), valuables anchored or server owned until validated pickup, idempotent
+  ProcessReceipt by PurchaseId, kill switch for trading, ring buffer log, Players:BanAsync with escalating durations,
+  high confidence rules only auto-action, otherwise quarantine and review.
+
+## Live ops
+One small data-driven rotation per week (under 2 hours), a content drop every 2 weeks, a bigger update every 4 to 6
+weeks, fixed update time, patch notes with an Economy section, cosmetic seasonal items only, one no-release week per
+6 to 8. Full 8 week calendar in docs/LAUNCH.md.

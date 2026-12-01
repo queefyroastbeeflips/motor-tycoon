@@ -29,14 +29,16 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
-## NEXT UP (planner, 2026-12-01 16:00). Research is in docs/RESEARCH.md; read its Rules first.
-DONE and verified by the builder: T, C, A, G, W, N, B v1 (bundle crates). Builder is fast, so keep these
-batches chunky: do several items per session, in this order, and write one HANDOFF section per item.
-Order now: J (dismantle juice) -> F (first five minutes check) -> M (mutations, done) -> M2 -> V (vehicle and cargo anti-exploit
-pass) -> R (conditional rares, weather and night now exist) -> K (Codex milestones, Showroom Wall) -> S1 (secrets
-batch 1) -> L (Scrap Rush weekly event) -> X (convoy contracts) -> Z (regions and landmarks) -> B v2 -> Y -> U
-(if the queue runs dry, add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF) (see item B notes below).
-Q2 answer: T is done, thanks. YES: push to origin main after every commit, that is a standing instruction.
+## NEXT UP (planner, 2026-12-01 17:00). Research 1 and 2 are in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
+DONE and verified by the builder: T, C, A, G, W, N, B v1, J, F (estimate), M, V parts 1-2, K part 1, R, L, S1 part 1.
+Builder is very fast, so the risk now is hidden holes. NEW PRIORITY ORDER (do these before more content):
+1. H  Hotfix Q4 (Sinister payout farmable, see QUESTIONS.md). Still unfixed as of this review. Do first.
+2. E2 Remote hardening (rate limits, validation). Nothing rate limits remotes today.
+3. E1 Economy ledger and telemetry (every cash source and sink through one module, alerts).
+4. P  Data safety audit (no-save-on-failed-load, retry backoff, autosave, test store names).
+Then content: M2, K rest (Showroom Wall), S1 rest (Radio static, Ghost Car), X, B v2, Z, Y, U, then E4 pacing
+table, M1 mobile pass, LC live config, E3 saturation (only after telemetry), F finish (Q3).
+If the queue runs dry add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF.
 
 ## Done so far (planner review: 2026-12-01 afternoon)
 Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
@@ -254,6 +256,73 @@ limit +5 each, max +25), Processing (machine time -3 percent each, max -15), Exp
 Level up from counts (dismantled objects, kilos hauled, batches, landmarks). Total perk power capped at 25 percent
 overall, shown on a Mastery panel. Never resets.
 Acceptance: DevGrant jumps a level, perk applies server side, cap holds, panel shows progress, no schema break.
+
+### H. Hotfix Q4 (URGENT, small)
+See QUESTIONS.md Q4. Sinister pays $1500 every time and rolls identically on every fresh server for a given
+day and spawn counter. Fix exactly as written there. Acceptance listed there.
+
+### E2. Remote hardening (READY, medium, do before more features)
+Roblox docs: exploiters can fire remotes and ProximityPrompts at any range and frequency. Add
+Server/Util/RateLimit.luau (token bucket per player per remote) and wrap EVERY OnServerEvent and every prompt
+Triggered handler that changes state. Numbers (tune later): sell and process 5/s burst 10; purchases 2/s burst 4;
+paint and UI info requests 10/s; contract accept or deliver 1 per 2 s; dismantle and dig follow prompt hold time
+(one step per hold duration minus 20 percent). Over limit: drop the request, count it; 3 floods in a minute writes
+a flag. All handlers validate types (number not NaN or inf, strings from a whitelist, Instances are real children
+of the expected parent), range (server position vs object), and ownership. Remotes carry intent only.
+Start in log-only mode for the first run if a handler is unsure; then enforce.
+Acceptance: a Studio hook fires a remote 200 times in a second, only the burst is accepted, a flood flag appears;
+a remote with a NaN, a table, or a huge string is dropped without error; a list of every remote with its limit is
+written to docs/REMOTES.md.
+
+### E1. Economy ledger and telemetry (READY, medium)
+Today services do money += directly. Add Server/Services/Ledger.luau with Ledger.source(player, kind, amount)
+and Ledger.sink(player, kind, amount) as the ONLY way to change money (kinds: sell, contract, event, codex,
+objective, barn, sinister, rush, fuel_none, shop, upgrade, plot, fee). Each call also does
+AnalyticsService:LogEconomyEvent (pcall, skipped in Studio, max 10 resource types, keep kinds under 20) and updates
+a per-player rolling cash-per-hour window. Flags (ring buffer of 200 plus AnalyticsService custom event
+anti_cheat_flag): cash per hour over 3x the tier ceiling in Config/EconomyLimits, one transaction over 10x the median
+of its kind, money changing by something the ledger cannot explain between two samples (compare data.money to a
+shadow total every 10 s). Funnel events: onboarding (spawn, first dismantle, first sell, first purchase, first contract).
+Acceptance: grep finds no money += or money -= outside Ledger; DevLedger hook prints sources and sinks by kind;
+a fake exploit (DevGrant 1000000) is flagged; sample funnel step events fire once each.
+
+### P. Data safety audit (READY, small, mostly reading)
+Check DataService against the research: (1) schemaVersion and ordered migrations (done, v4); (2) if the load
+fails the player is NOT saved over with defaults (profile marked unsaved and the player told); (3) UpdateAsync
+only, with session lock written inside UpdateAsync; (4) retry with backoff 1, 2, 4, 8 s then give up and keep
+the profile in memory; (5) autosave every 60 to 120 s plus BindToClose with a time budget; (6) in Studio use store
+names with a _TEST suffix; (7) budget: one write per player per autosave. Write findings and fixes in HANDOFF.
+Acceptance: a hook simulates a failing GetAsync and shows the player is not overwritten; a hook simulates
+UpdateAsync throwing and shows retry then give up; names confirmed.
+
+### E4. Pacing table and test (READY, small-medium)
+Targets (research, tune with telemetry): first purchasable upgrade in 2 to 4 minutes, first feel upgrade
+(second machine, trailer or better vehicle) in 10 to 15, first tier in 45 to 90 minutes of play. Add
+Config/EconomyTargets and a DevPacing hook that simulates an average player from config only (income per minute
+by tier from salvage rates and prices) and prints the three times. Cost curves: repeatable machine upgrades
+base x 1.15^level (cap 20), discrete tiers 1.35 to 1.5x the previous. Acceptance: DevPacing prints times inside the
+targets or the builder states which price to change and why.
+
+### M1. Mobile, controller and accessibility pass (READY, medium)
+Touch targets at least 44 px (56 for important), 8 px spacing, bottom 25 percent of screen kept free for the
+thumbstick, ScreenInsets CoreUISafeInsets. One context button that becomes Hitch, Load, Dig, Sell. Max one
+ProximityPrompt within 6 studs; hold 0.3 to 0.5 s. Gamepad navigation on every panel (GuiService.SelectedObject,
+NextSelection links, visible highlight). Read GuiService.PreferredTextSize, PreferredTransparency and
+ReducedMotionEnabled in the HUD and panels. Never color alone: mutations and conditions already have text tags,
+verify the Codex and shop. Phone budget to test on Studio emulator: under 500 draw calls, under 500k triangles.
+Acceptance: Studio device emulator screenshots (phone portrait and landscape, tablet), every button measured by
+script, tab navigation reaches every control with a gamepad emulator.
+
+### LC. Live config (READY, small)
+Server reads a LiveConfig table (weekly featured wreck class, contract modifier, Scrap Rush slot, banner text) from a
+ModuleScript default and, in a published game, a DataStore or MemoryStore key if present, so a weekly rotation
+costs one edit. Studio hook DevLiveConfig(key, value). Acceptance: changing the featured class changes spawn
+weights without a restart; a missing key falls back to defaults.
+
+### E3. Sell saturation (LATER, only after telemetry shows runaway income)
+If one material floods, drop its sell price 2 percent per unit sold by that player in the last 10 minutes, floor 70
+percent, recovering over 10 minutes. Per player so nobody can grief a shared price. Do not build before the
+ledger shows the need.
 
 ## Deferred or needs the owner
 - Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We
