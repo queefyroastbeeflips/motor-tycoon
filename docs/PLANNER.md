@@ -78,7 +78,7 @@ Acceptance: DevGrant roll hook forcing a rare drop (Studio only), verify discove
 milestone paid once, Codex panel screenshot shows locked and unlocked tiles, rare items sell at raw value,
 weight is 1 each.
 
-### 7. Adjacency chains (READY, bigger refactor)
+### 7. Adjacency chains (IN PROGRESS: builder has uncommitted Chain.luau, MachineService, PlotService, DataService, Types)
 Spec: give every placed machine a stable `uid` (PlacedMachine.uid, schema v4, migrate old saves by
 assigning uids). PendingJob gets machineUid. Status labels and lamps then work PER MACHINE (this also
 fixes the "two conveyors both show busy" gap). Chain rule: when a job finishes in machine A and a machine
@@ -106,8 +106,27 @@ Spec: while Lighting.ClockTime is between 20 and 5, one Night Wreck (glowing, cy
 random wreck spot; it despawns at dawn. Loot like a Car Wreck plus double rare-material chances.
 Acceptance: set ClockTime in Studio, confirm spawn, confirm despawn at 5, confirm rare chance doubled.
 
+### 11. Physical bundles (OWNER SAID YES, 2026-12-01; do after items 5-7, needs a design note first)
+Why: Lumber Tycoon is physical logs you drag and load. We keep the inventory for loose materials but make
+the high-value output physical, so hauling feels hands-on.
+Spec (keep it small and server authoritative):
+- A Metal Press or Compactor finishing a batch drops a physical Bundle part (a crate, weight from config,
+  attribute BundleMaterial, BundleOwner = userId, Anchored false) next to the machine instead of adding to
+  inventory. Cap of 6 uncollected bundles per yard; extra output waits as "queued" in the machine.
+- Pick up by hand (E hold) to carry ONE bundle (slows walking, counts toward the carry limit), or load it:
+  walk it to a vehicle bed or trailer and press E near the bed to load; the existing CargoService weight and
+  capacity rules apply. Sell by dropping it in the dealer's yard sell zone (tag SellZone) or loading the
+  truck and selling as today.
+- Persistence: bundles on the ground are not saved; a rejoin returns them to the machine queue. Bundles
+  left unclaimed for 10 minutes return to inventory so nothing is ever lost.
+- No physics exploits: bundles are server-owned, only the owner or a teammate within 12 studs can pick
+  up, network ownership stays with the server, unanchored bundles that fall below Y=-50 are returned.
+Acceptance: run a press job, a bundle appears (not in inventory), pick up and load onto a pickup via the
+real remotes, cargo weight rises, sell pays the same as the inventory path, 10 min timeout returns it
+(use a short debug timeout hook), a second player cannot take it (needs two players; label unverified).
+
 ## Deferred or needs the owner
-- Physical bundles (NEEDS OWNER DECISION): Lumber Tycoon's heart is physical logs you drag and load. We
+- Physical bundles (DECIDED YES, see item 11): Lumber Tycoon's heart is physical logs you drag and load. We
   chose bulk inventory in the MVP. Option: the Metal Press drops a physical bundle Part that players pick
   up or winch onto a flatbed. Big feel upgrade, big cost (network ownership, exploits, cleanup).
   Planner recommendation: do it after the queue above, only for bundles, and keep the inventory system.
