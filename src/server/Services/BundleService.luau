@@ -17,7 +17,7 @@ local CargoService = require(script.Parent.CargoService)
 
 local BundleService = {}
 
-type Crate = { part: BasePart, material: string, createdAt: number }
+type Crate = { part: BasePart, material: string, createdAt: number, carriedBy: Player? }
 
 local active: { [Player]: { Crate } } = {}
 local queued: { [Player]: { [string]: number } } = {}
@@ -59,26 +59,122 @@ local function nearEnough(player: Player, crate: Crate): boolean
 	return root ~= nil and (root.Position - crate.part.Position).Magnitude <= Bundles.PICKUP_RANGE
 end
 
--- Hand carry: moves the crate into the inventory when the player can carry its weight.
+-- B v2 hand carry: the crate is welded in front of the character (one at a time), walk speed drops by
+-- its weight and jumping is off. E again drops it on the ground; F near the pickup loads it.
+local carrying: { [Player]: Crate } = {}
+local CARRY_OFFSET = CFrame.new(0, -0.3, -2.4)
+
+local function setCarryMovement(player: Player, weight: number?)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	if weight then
+		if humanoid:GetAttribute("BaseWalkSpeed") == nil then
+			humanoid:SetAttribute("BaseWalkSpeed", humanoid.WalkSpeed)
+			humanoid:SetAttribute("BaseJumpHeight", humanoid.JumpHeight)
+			humanoid:SetAttribute("BaseJumpPower", humanoid.JumpPower)
+		end
+		local base = humanoid:GetAttribute("BaseWalkSpeed") :: number
+		humanoid.WalkSpeed = base
+			* (1 - math.min(Bundles.CARRY_MAX_SLOW, weight * Bundles.CARRY_SLOW_PER_WEIGHT))
+		humanoid.JumpHeight = 0
+		humanoid.JumpPower = 0
+	else
+		local ws = humanoid:GetAttribute("BaseWalkSpeed")
+		if typeof(ws) == "number" then
+			humanoid.WalkSpeed = ws
+			humanoid.JumpHeight = humanoid:GetAttribute("BaseJumpHeight") :: number
+			humanoid.JumpPower = humanoid:GetAttribute("BaseJumpPower") :: number
+		end
+		humanoid:SetAttribute("BaseWalkSpeed", nil)
+	end
+end
+
+local function setPromptTexts(crate: Crate, carried: boolean)
+	local carry = crate.part:FindFirstChild("Carry") :: ProximityPrompt?
+	if carry then
+		carry.ActionText = if carried then "Drop" else "Carry"
+	end
+end
+
+-- Puts a carried crate down in front of the player (or where it is, if the character is gone).
+function BundleService.drop(player: Player): boolean
+	local crate = carrying[player]
+	if not crate then
+		return false
+	end
+	carrying[player] = nil
+	crate.carriedBy = nil
+	local weld = crate.part:FindFirstChild("CarryWeld")
+	if weld then
+		weld:Destroy()
+	end
+	local root = player.Character
+		and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		crate.part.CFrame = root.CFrame * CFrame.new(0, -1.5, -3.5)
+	end
+	crate.part.CanCollide = true
+	crate.part.Massless = false
+	if crate.part.Parent then
+		pcall(function()
+			crate.part:SetNetworkOwner(nil)
+		end)
+	end
+	setPromptTexts(crate, false)
+	setCarryMovement(player, nil)
+	return true
+end
+
+-- E on your crate: pick it up (welded in front) or, if you already hold this one, put it down.
 function BundleService.carry(player: Player, part: Instance): boolean
 	local crate = findCrate(player, part)
-	local data = DataService.get(player)
-	if not crate or not data then
+	if not crate then
 		return false -- not this player's crate
+	end
+	if carrying[player] == crate then
+		return BundleService.drop(player)
+	end
+	if carrying[player] then
+		NotifyService.send(player, "You are already carrying a bundle. Drop it first (E).")
+		return false
 	end
 	if not nearEnough(player, crate) then
 		return false
 	end
-	local weight = Materials[crate.material].weight
-	if CargoService.carriedWeight(data) + weight > CargoService.carryLimit(player) then
-		NotifyService.send(player, "Too heavy to carry. Load it into your pickup (F).")
+	local root = player.Character
+		and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
 		return false
 	end
-	data.inventory[crate.material] = (data.inventory[crate.material] or 0) + 1
-	DataService.markDirty(player)
-	removeCrate(player, crate)
-	NotifyService.send(player, "Picked up " .. Materials[crate.material].displayName)
+	crate.part.CanCollide = false
+	crate.part.Massless = true
+	crate.part.CFrame = root.CFrame * CARRY_OFFSET
+	local weld = Instance.new("WeldConstraint")
+	weld.Name = "CarryWeld"
+	weld.Part0 = root
+	weld.Part1 = crate.part
+	weld.Parent = crate.part
+	crate.carriedBy = player
+	carrying[player] = crate
+	setPromptTexts(crate, true)
+	setCarryMovement(player, Materials[crate.material].weight)
+	-- Dying or respawning drops it where the body was.
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Died:Once(function()
+			if carrying[player] == crate then
+				BundleService.drop(player)
+			end
+		end)
+	end
 	return true
+end
+
+function BundleService.carried(player: Player): BasePart?
+	local crate = carrying[player]
+	return crate and crate.part
 end
 
 -- Truck load: puts the crate straight into the pickup bed if it is near and has room.
@@ -91,6 +187,10 @@ function BundleService.loadTruck(player: Player, part: Instance): boolean
 	if not ok then
 		NotifyService.send(player, reason or "Cannot load that.")
 		return false
+	end
+	if carrying[player] == crate then
+		carrying[player] = nil
+		setCarryMovement(player, nil)
 	end
 	removeCrate(player, crate)
 	NotifyService.send(
@@ -119,6 +219,8 @@ local function spawnCrate(player: Player, materialId: string)
 		then Color3.fromRGB(184, 115, 51)
 		else Color3.fromRGB(150, 155, 165)
 	part.Material = Enum.Material.Metal
+	-- Heavy and grippy, no bounce: a bumper nudges it instead of launching it (planner B v2 point 3).
+	part.CustomPhysicalProperties = PhysicalProperties.new(4, 1.2, 0, 100, 1)
 	part.Position = base + Vector3.new(math.random() * (size - 6) + 3, 6, -5 - math.random() * 3)
 	part:SetAttribute("BundleMaterial", materialId)
 	part:SetAttribute("BundleOwner", player.UserId)
@@ -186,6 +288,9 @@ end
 
 -- Returns every crate and queued bundle of this player to the inventory.
 local function returnAll(player: Player)
+	if carrying[player] then
+		BundleService.drop(player)
+	end
 	for _, crate in table.clone(active[player] or {}) do
 		returnToInventory(player, crate.material, 1)
 		removeCrate(player, crate)
@@ -223,6 +328,16 @@ function BundleService.start()
 			local timeout = BundleService.timeoutOverride or Bundles.TIMEOUT_SECONDS
 			for player, list in active do
 				for _, crate in table.clone(list) do
+					if crate.carriedBy and crate.part.Parent then
+						continue -- held crates never expire or get clamped
+					end
+					-- A truck bumping a crate must not launch it across the map.
+					if crate.part.Parent then
+						local v = crate.part.AssemblyLinearVelocity
+						if v.Magnitude > Bundles.MAX_PUSH_SPEED then
+							crate.part.AssemblyLinearVelocity = v.Unit * Bundles.MAX_PUSH_SPEED
+						end
+					end
 					if not crate.part.Parent then
 						-- destroyed some other way: give the item back
 						returnToInventory(player, crate.material, 1)
