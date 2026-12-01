@@ -35,8 +35,9 @@ SalvageService.devForceMutation = nil :: string?
 -- Roll (or clear) the visible mutation on a salvage model. Stores attribute Mutation (Codex id) and
 -- re-skins the Body part. Call at spawn and at every respawn.
 function SalvageService.applyMutation(model: Model, forceId: string?)
-	if model:GetAttribute("SalvageType") == "NightWreck" then
-		return -- night wrecks keep their own glow look
+	local kind = model:GetAttribute("SalvageType")
+	if kind == "NightWreck" or kind == "StormWreck" or kind == "GhostWreck" then
+		return -- conditional wrecks keep their own look
 	end
 	local forced = forceId or SalvageService.devForceMutation
 	SalvageService.devForceMutation = nil

@@ -502,6 +502,18 @@ function VehicleService.devDrive(player: Player, throttle: number, steer: number
 	end
 end
 
+-- Server-side move of a player's vehicle that the speed guard will not undo. Any future server code that
+-- teleports a vehicle (garage recall, yard teleport) must use this instead of PivotTo.
+function VehicleService.teleport(player: Player, cf: CFrame): boolean
+	local v = vehicles[player]
+	if not v then
+		return false
+	end
+	v.model:PivotTo(cf)
+	v.guard = nil -- the next Heartbeat re-baselines from the new spot
+	return true
+end
+
 -- Saves the paint choice (exactly one unlocks["paint_<n>"] key) and repaints the live truck.
 function VehicleService.setPaint(player: Player, index: unknown): boolean
 	if typeof(index) ~= "number" or index ~= math.floor(index) then

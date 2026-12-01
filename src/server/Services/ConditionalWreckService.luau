@@ -19,7 +19,8 @@ local ConditionalWreckService = {}
 ConditionalWreckService.SINISTER_CHANCE = 0.01
 ConditionalWreckService.SINISTER_PAYOUT = 1500
 local MAX_LIVE = 2 -- Night + Storm wrecks alive at the same time
-local SPOT_ANGLES = { 50, 130, 190, 250, 320 }
+-- Kept out of the yard rows (z -96 to -240 with expansions): 250 degrees would land inside slot 2.
+local SPOT_ANGLES = { 50, 130, 190, 320, 350 }
 local RADIUS = 105
 
 -- Studio-only: DevSinister sets this so the next conditional wreck is Sinister.

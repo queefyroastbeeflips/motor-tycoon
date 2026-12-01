@@ -80,6 +80,16 @@ local Materials: { [string]: MaterialDef } = {
 		processedInto = nil,
 		rare = true,
 	},
+	-- Ghost Wreck only. Codex trophy: worth nothing at the dealer, weightless.
+	SpectralChrome = {
+		id = "SpectralChrome",
+		displayName = "Spectral Chrome",
+		category = "Rare",
+		weight = 0,
+		rawValue = 0,
+		processedInto = nil,
+		rare = true,
+	},
 }
 
 return Materials

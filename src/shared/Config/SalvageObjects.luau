@@ -110,6 +110,19 @@ local SalvageObjects: { [string]: SalvageDef } = {
 			{ material = "MixedScrap", min = 4, max = 8 },
 		},
 	},
+	-- Revealed by following the Ghost Car on a stormy night (GhostCarService). Always 1 Spectral Chrome.
+	GhostWreck = {
+		id = "GhostWreck",
+		rareChances = NIGHT_RARE,
+		displayName = "Ghost Wreck",
+		stages = 4,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 3, max = 5 },
+			{ material = "SpectralChrome", min = 1, max = 1 },
+		},
+	},
 	-- Spawned by the Cargo Spill world event; one quick step, never respawns on its own.
 	SpillCrate = {
 		id = "SpillCrate",

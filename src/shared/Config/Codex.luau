@@ -72,9 +72,9 @@ Codex.GROUPS = {
 		key = "secrets",
 		title = "Secrets",
 		kind = "secret",
-		ids = { "BuriedCadillac" },
+		ids = { "BuriedCadillac", "GhostWreck", "SpectralChrome" },
 		entryBonus = 150,
-		milestone = 0,
+		milestone = 750,
 		milestoneKey = "codex_milestone_6",
 	},
 } :: { Group }
