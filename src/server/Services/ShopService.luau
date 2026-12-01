@@ -1,0 +1,56 @@
+--!strict
+-- ShopService: validates and executes purchases from the shared shop catalog.
+-- Purchase is a single synchronous server step (check, deduct, grant) so it cannot half-apply.
+
+local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
+local DataService = require(script.Parent.DataService)
+
+local ShopService = {}
+
+export type Result = { ok: boolean, reason: string? }
+
+function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown): Result
+	if typeof(shopId) ~= "string" or typeof(itemId) ~= "string" then
+		return { ok = false, reason = "bad_args" }
+	end
+	local shop = Shops[shopId]
+	if not shop then
+		return { ok = false, reason = "unknown_shop" }
+	end
+	local item
+	for _, candidate in shop.items do
+		if candidate.itemId == itemId then
+			item = candidate
+			break
+		end
+	end
+	if not item then
+		return { ok = false, reason = "not_sold_here" }
+	end
+
+	local data = DataService.get(player)
+	if not data then
+		return { ok = false, reason = "no_profile" }
+	end
+	if data.unlocks["owned_" .. itemId] and item.kind ~= "Machine" then
+		return { ok = false, reason = "already_owned" }
+	end
+	local tier = (data.unlocks["tier_1"] and 1 or 0) + (data.unlocks["tier_2"] and 1 or 0)
+	if item.stock == "Restricted" and tier < (item.unlockTier or 0) then
+		return { ok = false, reason = "locked" }
+	end
+	if data.money < item.price then
+		return { ok = false, reason = "insufficient_funds" }
+	end
+
+	data.money -= item.price
+	if item.kind == "Machine" then
+		data.inventory["machine_" .. itemId] = (data.inventory["machine_" .. itemId] or 0) + 1
+	else
+		data.unlocks["owned_" .. itemId] = true
+	end
+	DataService.markDirty(player)
+	return { ok = true }
+end
+
+return ShopService

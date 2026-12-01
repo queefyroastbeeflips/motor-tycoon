@@ -1,0 +1,96 @@
+--!strict
+-- Vehicle capability progression (not a forced purchase order). Numbers are test values.
+
+export type VehicleDef = {
+	id: string,
+	displayName: string,
+	price: number,
+	cargoSlots: number,
+	maxCargoWeight: number,
+	canTow: boolean,
+	canLiftPallets: boolean,
+	offRoad: number, -- 0..1 traction rating on dirt/mud
+	unlockTier: number,
+}
+
+local Vehicles: { [string]: VehicleDef } = {
+	StarterPickup = {
+		id = "StarterPickup",
+		displayName = "Starter Pickup",
+		price = 0,
+		cargoSlots = 4,
+		maxCargoWeight = 600,
+		canTow = true,
+		canLiftPallets = false,
+		offRoad = 0.4,
+		unlockTier = 0,
+	},
+	UtilityTrailer = {
+		id = "UtilityTrailer",
+		displayName = "Utility Trailer",
+		price = 350,
+		cargoSlots = 8,
+		maxCargoWeight = 1200,
+		canTow = false,
+		canLiftPallets = false,
+		offRoad = 0.4,
+		unlockTier = 0,
+	},
+	HeavyPickup = {
+		id = "HeavyPickup",
+		displayName = "Heavy-Duty Pickup",
+		price = 1800,
+		cargoSlots = 6,
+		maxCargoWeight = 1400,
+		canTow = true,
+		canLiftPallets = false,
+		offRoad = 0.5,
+		unlockTier = 1,
+	},
+	Offroad4x4 = {
+		id = "Offroad4x4",
+		displayName = "Off-Road 4x4",
+		price = 3200,
+		cargoSlots = 4,
+		maxCargoWeight = 800,
+		canTow = true,
+		canLiftPallets = false,
+		offRoad = 0.95,
+		unlockTier = 1,
+	},
+	Flatbed = {
+		id = "Flatbed",
+		displayName = "Flatbed Truck",
+		price = 6500,
+		cargoSlots = 14,
+		maxCargoWeight = 3500,
+		canTow = false,
+		canLiftPallets = false,
+		offRoad = 0.3,
+		unlockTier = 2,
+	},
+	TowTruck = {
+		id = "TowTruck",
+		displayName = "Tow Truck",
+		price = 8500,
+		cargoSlots = 2,
+		maxCargoWeight = 5000,
+		canTow = true,
+		canLiftPallets = false,
+		offRoad = 0.4,
+		unlockTier = 2,
+	},
+	Forklift = {
+		id = "Forklift",
+		displayName = "Forklift",
+		price = 5200,
+		cargoSlots = 2,
+		maxCargoWeight = 2000,
+		canTow = false,
+		canLiftPallets = true,
+		offRoad = 0.2,
+		unlockTier = 2,
+	},
+}
+
+return Vehicles

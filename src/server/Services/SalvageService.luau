@@ -1,0 +1,72 @@
+--!strict
+-- SalvageService: server tracks per-object stage and pays out rewards.
+-- Salvage objects are Models in workspace tagged "Salvage" with a string attribute SalvageType.
+-- Clients only request "dismantle step on object"; server validates distance and stage.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+
+local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjects)
+local EconomyService = require(script.Parent.EconomyService)
+local DataService = require(script.Parent.DataService)
+
+local MAX_INTERACT_DISTANCE = 12
+
+local stageByObject: { [Instance]: number } = {}
+
+local SalvageService = {}
+
+local function rollRewards(def: SalvageObjects.SalvageDef): { [string]: number }
+	local out = {}
+	for _, r in def.rewards do
+		out[r.material] = math.random(r.min, r.max)
+	end
+	return out
+end
+
+function SalvageService.dismantleStep(player: Player, object: Instance): boolean
+	if not CollectionService:HasTag(object, "Salvage") or not object:IsA("Model") then
+		return false
+	end
+	local typeId = object:GetAttribute("SalvageType")
+	local def = if typeof(typeId) == "string" then SalvageObjects[typeId] else nil
+	if not def then
+		return false
+	end
+
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if
+		not root
+		or (root.Position - object:GetPivot().Position).Magnitude > MAX_INTERACT_DISTANCE
+	then
+		return false
+	end
+
+	local stage = (stageByObject[object] or 0) + 1
+	stageByObject[object] = stage
+	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
+
+	if stage >= def.stages then
+		for material, amount in rollRewards(def) do
+			EconomyService.addMaterial(player, material, amount)
+		end
+		local data = DataService.get(player)
+		if data then
+			data.stats.salvageDismantled += 1
+		end
+		object:SetAttribute("Depleted", true)
+		task.delay(def.respawnSeconds, function()
+			stageByObject[object] = nil
+			object:SetAttribute("Stage", 0)
+			object:SetAttribute("Depleted", false)
+		end)
+	end
+	return true
+end
+
+function SalvageService.start()
+	Players.PlayerRemoving:Connect(function() end) -- placeholder: per-player cooldown cleanup goes here
+end
+
+return SalvageService

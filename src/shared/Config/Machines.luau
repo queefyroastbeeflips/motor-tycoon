@@ -1,0 +1,62 @@
+--!strict
+-- Machine definitions. Processing is server-timed and state-driven (no physics simulation).
+-- Press premium target: bundle value ~30% above raw value of inputs (see docs/ECONOMY.md).
+
+export type Recipe = {
+	input: string,
+	inputQty: number,
+	output: string,
+	outputQty: number,
+	seconds: number,
+}
+
+export type MachineDef = {
+	id: string,
+	displayName: string,
+	price: number,
+	footprint: Vector2, -- grid cells
+	recipes: { Recipe },
+}
+
+local Machines: { [string]: MachineDef } = {
+	SortingConveyor = {
+		id = "SortingConveyor",
+		displayName = "Sorting Conveyor",
+		price = 400,
+		footprint = Vector2.new(2, 6),
+		recipes = {
+			-- Sorts mixed scrap into material categories (fixed yield table, tuned in ECONOMY.md)
+			{
+				input = "MixedScrap",
+				inputQty = 10,
+				output = "SteelSheet",
+				outputQty = 4,
+				seconds = 8,
+			},
+		},
+	},
+	MetalPress = {
+		id = "MetalPress",
+		displayName = "Metal Press",
+		price = 900,
+		footprint = Vector2.new(3, 3),
+		recipes = {
+			{
+				input = "SteelSheet",
+				inputQty = 4,
+				output = "SteelBundle",
+				outputQty = 1,
+				seconds = 6,
+			},
+			{
+				input = "CopperWire",
+				inputQty = 4,
+				output = "CopperBundle",
+				outputQty = 1,
+				seconds = 6,
+			},
+		},
+	},
+}
+
+return Machines

@@ -1,0 +1,38 @@
+--!strict
+-- EconomyService: all money/inventory mutations go through here. Server-authoritative; clients never send amounts.
+
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+local DataService = require(script.Parent.DataService)
+
+local EconomyService = {}
+
+function EconomyService.addMaterial(player: Player, materialId: string, amount: number): boolean
+	local data = DataService.get(player)
+	if not data or Materials[materialId] == nil or amount <= 0 or amount ~= math.floor(amount) then
+		return false
+	end
+	data.inventory[materialId] = (data.inventory[materialId] or 0) + amount
+	DataService.markDirty(player)
+	return true
+end
+
+-- Sells everything of one material at its raw value. Returns coins earned.
+function EconomyService.sellAll(player: Player, materialId: string): number
+	local data = DataService.get(player)
+	local def = Materials[materialId]
+	if not data or not def then
+		return 0
+	end
+	local qty = data.inventory[materialId] or 0
+	if qty <= 0 then
+		return 0
+	end
+	local earned = qty * def.rawValue
+	data.inventory[materialId] = nil
+	data.money += earned
+	data.stats.totalEarned += earned
+	DataService.markDirty(player)
+	return earned
+end
+
+return EconomyService

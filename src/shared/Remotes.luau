@@ -1,0 +1,33 @@
+--!strict
+-- Remote names in one place. Server creates them; client waits for them.
+-- Every handler validates arguments and acts on server state only.
+
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local FOLDER_NAME = "MotorRemotes"
+
+local Remotes = {}
+
+function Remotes.get(name: string): RemoteEvent
+	local folder = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+	if RunService:IsServer() then
+		if not folder then
+			folder = Instance.new("Folder")
+			folder.Name = FOLDER_NAME
+			folder.Parent = ReplicatedStorage
+		end
+		local existing = folder:FindFirstChild(name)
+		if existing then
+			return existing :: RemoteEvent
+		end
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = name
+		remote.Parent = folder
+		return remote
+	end
+	folder = ReplicatedStorage:WaitForChild(FOLDER_NAME)
+	return folder:WaitForChild(name) :: RemoteEvent
+end
+
+return Remotes

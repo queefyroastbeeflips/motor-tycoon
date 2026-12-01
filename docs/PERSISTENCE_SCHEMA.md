@@ -1,0 +1,40 @@
+# Persistence Schema (draft, 2026-11-30)
+
+DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
+
+```
+{ data = PlayerData, lockJobId = string?, lockTime = number }
+```
+
+## PlayerData v1 (see src/shared/Types.luau)
+
+| Field | Type | Notes |
+|-------|------|-------|
+| schemaVersion | number | bump on change, add migration |
+| money | number | server-written only |
+| inventory | map string->number | materials, plus `machine_<id>` counts |
+| unlocks | map string->bool | `owned_<id>`, `tier_N` |
+| discoveries | map string->bool | permanent personal finds |
+| stats | table | counters |
+
+## Planned additions
+
+- vehicles: list of owned vehicles with condition and upgrades
+- yard: grid placements (machine id, cell, rotation), versioned
+- permissions: per-yard roles (Owner, Trusted, Employee, Visitor)
+- pendingJobs: machine jobs persisted so a crash cannot consume input (currently a known gap)
+- transactions: ids of applied trades for idempotency
+
+## Rules
+
+1. Load failure or foreign lock means the player is kicked with a retry message. Defaults are never written back.
+2. Session lock via UpdateAsync with a 10-minute stale timeout.
+3. Autosave every 60s when dirty, save on leave, BindToClose in live servers.
+4. Trades (later) apply in one UpdateAsync-style step per player with a shared transaction id; a MemoryStore or MessagingService handshake is needed for cross-server, so MVP restricts trades to same-server.
+5. Prefer swapping to ProfileStore before launch. The draft here shows the shape but ProfileStore is battle-tested.
+
+## Known gaps
+
+- Draft code has not been run against a real DataStore.
+- Locked-out players get kicked rather than queued.
+- No backup/versioned snapshots yet.
