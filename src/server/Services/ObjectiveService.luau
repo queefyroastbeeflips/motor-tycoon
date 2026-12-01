@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 
 local ObjectiveService = {}
@@ -49,7 +50,7 @@ function ObjectiveService.report(player: Player, eventId: string)
 		if objective.id == eventId then
 			data.tutorial.done[eventId] = true
 			if objective.reward > 0 then
-				data.money += objective.reward
+				Ledger.source(player, "objective", objective.reward)
 			end
 			DataService.markDirty(player)
 			local suffix = if objective.reward > 0

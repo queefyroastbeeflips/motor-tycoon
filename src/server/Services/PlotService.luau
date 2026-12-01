@@ -15,6 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
 local Chain = require(ReplicatedStorage.Shared.Config.Chain)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -375,7 +376,7 @@ function PlotService.expand(player: Player): (boolean, string?, number?)
 	if data.money < price then
 		return false, "insufficient_funds", price
 	end
-	data.money -= price
+	Ledger.sink(player, "plot", price)
 	data.unlocks["yard_expand_" .. (n + 1)] = true
 	DataService.markDirty(player)
 	state.cells = Yard.cellsFor(n + 1)

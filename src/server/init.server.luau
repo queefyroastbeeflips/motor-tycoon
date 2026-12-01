@@ -19,6 +19,7 @@ local Validate = require(script.Util.Validate)
 
 Remotes.init()
 DataService.start()
+require(Services.Ledger).start()
 MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()

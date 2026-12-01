@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local CodexService = require(script.Parent.CodexService)
@@ -141,7 +142,7 @@ function SalvageService.paySinister(player: Player, now: number?): number
 		end
 	end
 	data.discoveries[Sinister.key(day, paid + 1)] = true
-	data.money += amount
+	Ledger.source(player, "sinister", amount)
 	DataService.markDirty(player)
 	NotifyService.send(player, string.format("Sinister find! +$%d", amount))
 	return amount
@@ -230,6 +231,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			data.stats.salvageDismantled += 1
 		end
 		ObjectiveService.report(player, "salvage")
+		Ledger.funnel(player, 2)
 		local eventId = object:GetAttribute("EventId")
 		if typeof(eventId) == "string" then
 			EventParticipation.record(eventId, player)

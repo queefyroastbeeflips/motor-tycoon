@@ -12,6 +12,7 @@ local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
@@ -64,7 +65,7 @@ function CodexService.discover(player: Player, id: string): boolean
 		return false
 	end
 	data.discoveries[key] = true
-	data.money += group.entryBonus
+	Ledger.source(player, "codex", group.entryBonus)
 	NotifyService.send(
 		player,
 		string.format("Codex: %s discovered (+$%d)", nameOf(id), group.entryBonus)
@@ -80,7 +81,7 @@ function CodexService.discover(player: Player, id: string): boolean
 		end
 		if complete then
 			data.discoveries[group.milestoneKey] = true
-			data.money += group.milestone
+			Ledger.source(player, "codex", group.milestone)
 			NotifyService.send(
 				player,
 				string.format("Codex complete: %s! +$%d", group.title, group.milestone)
@@ -92,7 +93,7 @@ function CodexService.discover(player: Player, id: string): boolean
 	for _, ms in Codex.COUNT_MILESTONES do
 		if total >= ms.count and not data.discoveries[ms.key] then
 			data.discoveries[ms.key] = true
-			data.money += ms.money
+			Ledger.source(player, "codex", ms.money)
 			NotifyService.send(player, string.format("Codex milestone: %s +$%d", ms.text, ms.money))
 		end
 	end

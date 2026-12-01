@@ -10,6 +10,7 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -107,7 +108,8 @@ function ContractService.deliver(player: Player, index: unknown): (boolean, stri
 	end
 	local left = (data.inventory[contract.material] or 0) - contract.qty
 	data.inventory[contract.material] = if left > 0 then left else nil
-	data.money += contract.reward
+	Ledger.source(player, "contract", contract.reward)
+	Ledger.funnel(player, 5)
 	data.stats.totalEarned += contract.reward
 	data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
 	DataService.markDirty(player)

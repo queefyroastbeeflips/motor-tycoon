@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Barn = require(ReplicatedStorage.Shared.Config.Barn)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -141,7 +142,7 @@ function BarnService.sell(player: Player)
 	if not data then
 		return
 	end
-	data.money += Barn.SELL_PRICE
+	Ledger.source(player, "barn", Barn.SELL_PRICE)
 	data.stats.totalEarned += Barn.SELL_PRICE
 	DataService.markDirty(player)
 	NotifyService.send(player, string.format("Classic sold! +$%d", Barn.SELL_PRICE))
@@ -315,7 +316,7 @@ function BarnService.start()
 					)
 					if flat.Magnitude <= Barn.DISCOVER_RADIUS then
 						data.discoveries["barn_found"] = true
-						data.money += Barn.DISCOVERY_REWARD
+						Ledger.source(player, "barn", Barn.DISCOVERY_REWARD)
 						DataService.markDirty(player)
 						NotifyService.send(
 							player,

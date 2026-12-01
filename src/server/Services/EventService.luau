@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local CollectionService = game:GetService("CollectionService")
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local EventParticipation = require(script.Parent.EventParticipation)
 local NotifyService = require(script.Parent.NotifyService)
 local WorldService = require(script.Parent.WorldService)
@@ -94,7 +95,7 @@ local function payParticipationBonus(eventId: string)
 	for _, player in present do
 		local data = DataService.get(player)
 		if data then
-			data.money += bonus
+			Ledger.source(player, "event", bonus)
 			DataService.markDirty(player)
 			NotifyService.send(
 				player,

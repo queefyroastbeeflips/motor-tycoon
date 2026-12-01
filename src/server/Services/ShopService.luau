@@ -5,6 +5,7 @@
 local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
 local Pricing = require(game.ReplicatedStorage.Shared.Config.Pricing)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 
 local ShopService = {}
 
@@ -54,7 +55,8 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 		return { ok = false, reason = "insufficient_funds" }
 	end
 
-	data.money -= price
+	Ledger.sink(player, "shop", price)
+	Ledger.funnel(player, 4)
 	if item.kind == "Machine" then
 		data.inventory["machine_" .. itemId] = (data.inventory["machine_" .. itemId] or 0) + 1
 	else
