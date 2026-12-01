@@ -337,3 +337,9 @@ Built: ShowroomService. Every yard gets a wooden Showroom wall on its west edge 
 VERIFIED (Studio): with no rares, display was refused; after granting 1 Gold Wire and 2 Chrome Trim, shelf 1 took Gold Wire (highest value) and shelf 2 took Chrome Trim; displaying onto the filled shelf 2 was refused; inventory went Gold 1 to 0 and Chrome 2 to 1; take back on shelf 2 returned Chrome (2). The wall and the Gold Wire block are visible on screen.
 NOT verified: real prompt by hand, a visitor seeing it (needs two players), rejoin persistence, the wall after a yard expansion (it sits on the fixed west edge, so expansion should not move it).
 Next: Radio static secret, convoy contracts (X), regional wreck tables (Z).
+
+## 2026-12-01 - Planner item S1 (secret 2): Radio static
+Built: RadioWreckService. An old radio on a table beside the Yard Office (-37, 0, 5) with a "Tune" prompt. Outside 02:30-03:30 in-game it says "Only static..."; inside that window it reads this week's coordinates as spoken digits ("...minus-one-four-eight... one-four-eight..."). An unlabelled-looking "Abandoned Car" (RadioWreck) sits at those coordinates all week: weekly seed (same on every server), always north of town (angles 15-165 degrees, radius 160-210), so never near a yard. One per server per week; loot always includes 1 Chrome Trim; first strip gives Codex entry RadioWreck (Secrets group, now 4 entries). Hook: DevRadio(say | info).
+VERIFIED (Studio): at ClockTime 3 the broadcast read minus-one-four-eight / one-four-eight and the wreck was at (-148, 148); at ClockTime 14 it said "Only static"; full strip gave codex_RadioWreck + codex_ChromeTrim and money 5000 to 5325 (150 + 100 + 3 x 25).
+NOT verified: the real Tune prompt by hand (toast text length on screen), the radio prop by eye, week rollover.
+Test note: a dev PivotTo of the truck is (correctly) rubber-banded by the speed guard; move the wreck to the truck instead when testing.

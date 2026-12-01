@@ -43,6 +43,7 @@ local LOOKS: { [string]: { size: Vector3, color: Color3 } } = {
 	NightWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(30, 45, 60) },
 	StormWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(70, 80, 90) },
 	GhostWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(190, 230, 255) },
+	RadioWreck = { size = Vector3.new(6, 3, 12), color = Color3.fromRGB(60, 70, 55) },
 }
 
 local SALVAGE_ORDER = { "Appliance", "MetalCrate", "ElectricalCabinet" }

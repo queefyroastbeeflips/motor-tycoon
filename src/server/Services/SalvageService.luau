@@ -36,7 +36,12 @@ SalvageService.devForceMutation = nil :: string?
 -- re-skins the Body part. Call at spawn and at every respawn.
 function SalvageService.applyMutation(model: Model, forceId: string?)
 	local kind = model:GetAttribute("SalvageType")
-	if kind == "NightWreck" or kind == "StormWreck" or kind == "GhostWreck" then
+	if
+		kind == "NightWreck"
+		or kind == "StormWreck"
+		or kind == "GhostWreck"
+		or kind == "RadioWreck"
+	then
 		return -- conditional wrecks keep their own look
 	end
 	local forced = forceId or SalvageService.devForceMutation

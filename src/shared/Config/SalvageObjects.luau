@@ -123,6 +123,19 @@ local SalvageObjects: { [string]: SalvageDef } = {
 			{ material = "SpectralChrome", min = 1, max = 1 },
 		},
 	},
+	-- One per server per week at a seeded spot that the town radio reads out at 03:00 (RadioWreckService).
+	RadioWreck = {
+		id = "RadioWreck",
+		rareChances = NIGHT_RARE,
+		displayName = "Abandoned Car",
+		stages = 4,
+		respawnSeconds = 99999,
+		rewards = {
+			{ material = "SteelSheet", min = 8, max = 12 },
+			{ material = "CopperWire", min = 2, max = 4 },
+			{ material = "ChromeTrim", min = 1, max = 1 },
+		},
+	},
 	-- Spawned by the Cargo Spill world event; one quick step, never respawns on its own.
 	SpillCrate = {
 		id = "SpillCrate",
