@@ -29,6 +29,16 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
+## NEXT UP (planner, 2026-12-01 15:15). Items now have LETTER ids so numbers can never clash again.
+Order: T (tools and Miller's Hardware) -> C (rare materials and Codex) -> G (garage cosmetics) -> W (weather)
+-> N (night wrecks) -> B (physical bundles, design note first). A (adjacency) is DONE.
+Builder: the HANDOFF said "next: item 6 garage cosmetics" from the old numbering. Do T first, it is the
+quick win (two items already sell in the shop and do nothing).
+Planner review of A: good. Notes: (1) a chain eats the finished output right away, so a player who wanted to
+sell raw sheets gets bundles instead; fine, it is the point, but show the Chain toast (done). (2) please
+test three machines in a row and yard expansion with links when convenient. (3) cap chained speedup so
+it never stacks with a future tool bonus beyond 50% total.
+
 ## Done so far (planner review: 2026-12-01 afternoon)
 Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
 removal of the public Metal Press stations, Q1), event participation bonus, hidden barn and classic
@@ -43,7 +53,7 @@ restoration. Planner review notes for the builder, please handle when convenient
 
 ## Build queue (in order). Each item has an acceptance test; use the dev hooks and real remotes.
 
-### 5. Tools and Miller's Hardware (READY, quick win, do this first)
+### T. Tools and Miller's Hardware (READY, quick win, do this first)
 Problem: CuttingTorch and HandCart exist in Config/Shops (Miller's Hardware, $150 / $120) but there is
 no Miller's Hardware in the world and the tools do nothing.
 Spec:
@@ -59,7 +69,7 @@ Acceptance: buy each tool through the real Purchase remote, CarryLimit attribute
 owner, a wreck dismantles in 3 steps for a torch owner and 4 for a non-owner, a non-owner cannot get the
 torch effect by any remote, rejoin keeps ownership (owned_ unlocks are already saved).
 
-### 6. Rare materials and the Salvage Codex (READY, the collection hook)
+### C. Rare materials and the Salvage Codex (READY, the collection hook)
 Why: collection and rarity are the long-term chase in Lumber Tycoon. We already have the saved
 discoveries table.
 Spec:
@@ -78,7 +88,7 @@ Acceptance: DevGrant roll hook forcing a rare drop (Studio only), verify discove
 milestone paid once, Codex panel screenshot shows locked and unlocked tiles, rare items sell at raw value,
 weight is 1 each.
 
-### 7. Adjacency chains (IN PROGRESS: builder has uncommitted Chain.luau, MachineService, PlotService, DataService, Types)
+### A. Adjacency chains (DONE 2026-12-01, commit 82bf61f, verified in Studio; see HANDOFF)
 Spec: give every placed machine a stable `uid` (PlacedMachine.uid, schema v4, migrate old saves by
 assigning uids). PendingJob gets machineUid. Status labels and lamps then work PER MACHINE (this also
 fixes the "two conveyors both show busy" gap). Chain rule: when a job finishes in machine A and a machine
@@ -88,12 +98,12 @@ Acceptance: place conveyor next to press, run a conveyor job, confirm the press 
 bundle appears sooner than a manual run; move the press away and confirm the chain stops; schema v4
 migration keeps old placed machines; two conveyors show independent status.
 
-### 8. Garage cosmetics (READY, low priority)
+### G. Garage cosmetics (READY, low priority)
 Paint color picker (6 colors) and a license plate with the player's name for every owned truck.
 Stored in data.unlocks as paint_<id>. Acceptance: change color through the real remote, respawn from the
 garage, color persists in data, no effect on handling.
 
-### 9. Weather (READY after 7)
+### W. Weather (READY)
 Spec: WeatherService with states Clear (70%), Rain (25%), Storm (5%), changing every 6-10 minutes,
 published as Workspace attribute Weather. Rain: mud patches grow 25% (MudService scales the slabs and the
 speed zone together), light rain particles on the client, slightly dimmer Lighting. Storm: mud +50% and the
@@ -101,12 +111,12 @@ Cargo Spill/Pileup duration is not affected. Never remove loot. HUD shows a smal
 Acceptance: force each state with a Studio hook, check mud factor, check the patch visual size matches the
 speed zone, check the state returns to Clear.
 
-### 10. Night wrecks (READY after 9)
+### N. Night wrecks (READY after W and C)
 Spec: while Lighting.ClockTime is between 20 and 5, one Night Wreck (glowing, cyan neon trim) spawns at a
 random wreck spot; it despawns at dawn. Loot like a Car Wreck plus double rare-material chances.
 Acceptance: set ClockTime in Studio, confirm spawn, confirm despawn at 5, confirm rare chance doubled.
 
-### 11. Physical bundles (OWNER SAID YES, 2026-12-01; do after items 5-7, needs a design note first)
+### B. Physical bundles (OWNER SAID YES, 2026-12-01; do after T, C, G, W, needs a design note first)
 Why: Lumber Tycoon is physical logs you drag and load. We keep the inventory for loose materials but make
 the high-value output physical, so hauling feels hands-on.
 Spec (keep it small and server authoritative):
@@ -126,7 +136,7 @@ real remotes, cargo weight rises, sell pays the same as the inventory path, 10 m
 (use a short debug timeout hook), a second player cannot take it (needs two players; label unverified).
 
 ## Deferred or needs the owner
-- Physical bundles (DECIDED YES, see item 11): Lumber Tycoon's heart is physical logs you drag and load. We
+- Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We
   chose bulk inventory in the MVP. Option: the Metal Press drops a physical bundle Part that players pick
   up or winch onto a flatbed. Big feel upgrade, big cost (network ownership, exploits, cleanup).
   Planner recommendation: do it after the queue above, only for bundles, and keep the inventory system.
