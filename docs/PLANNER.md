@@ -32,8 +32,10 @@ brainstorm; where they disagree with this file, this file wins.
 ## NEXT UP (planner, 2026-12-01 17:00). Research 1 and 2 are in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
 DONE and verified by the builder: T, C, A, G, W, N, B v1, J, F (estimate), M, V parts 1-2, K part 1, R, L, S1 part 1.
 Builder is very fast, so the risk now is hidden holes. NEW PRIORITY ORDER (do these before more content):
-1. H  Hotfix Q4 (Sinister payout farmable, see QUESTIONS.md). Still unfixed as of this review. Do first.
-2. E2 Remote hardening (rate limits, validation). Nothing rate limits remotes today.
+1. H  DONE (54d2957, reviewed OK).
+2. E2 DONE (ab845f7). Reviewed: table of every remote with limits, validation and prompt range checks is exactly what was asked.
+   Planner follow-ups, small: add any remote added later to docs/REMOTES.md, and add a CI-style Studio hook
+   DevRemotesAudit that lists every Remotes.get(...) with an OnServerEvent but no RateLimit wrapper.
 3. E1 Economy ledger and telemetry (every cash source and sink through one module, alerts).
 4. P  Data safety audit (no-save-on-failed-load, retry backoff, autosave, test store names).
 Then content: M2, K rest (Showroom Wall), S1 rest (Radio static, Ghost Car), X, B v2, Z, Y, U, then E4 pacing
