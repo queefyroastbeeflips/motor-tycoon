@@ -103,23 +103,5 @@ Quirks: DevGrant ignores the carry limit (carry read 80/60). The 517 cargo weigh
 Still unverified: goal order by hand (E/F/G/H prompts), tutorial.done persistence (needs published place), day/night look.
 
 ### Bug fix (untested in Studio): depleted salvage re-rolled loot
-Found by reading SalvageService after a wreck gave 517 cargo weight in a test: dismantleStep had no Depleted check, so extra steps after the last stage each rolled and paid rewards again, and stacked respawn timers. Fix: reject steps on a Depleted object. Lint passes (0 errors). NOT yet re-run in Studio; to verify, DevDismantle a wreck with 10 steps and expect cargo weight under ~90. Next restart of the playtest picks it up.
-
-## 2026-12-01 (scheduled run, partly blocked: no code changes)
-
-Update (after the user pointed the run at the DayzServerCloset device, which has the repo, git, rojo, stylua, selene): stylua src exit 0 (no changes), selene 0 errors / 1 old warning, rojo build OK (mt.rbxlx in %TEMP%). The hung Studio was killed and `rojo serve` started, but computer use was then locked by another Claude session, so Studio was NOT reopened and the depleted-salvage fix is STILL NOT verified in a playtest. Rojo serve may still be running on the PC (stop it if unwanted).
-
-Original (first attempt, before the shell was found): no code written this run.
-
-Why:
-- This run had no usable shell on the PC. Remote Desktop Commander's online devices (ServerPC, DayzServerCloset) are other machines; the PC (desktop-5t4pk2a) was not among them. Computer use only grants PowerShell/terminals in click-only mode, so stylua, rojo and git could not be run.
-- Roblox Studio showed an old playtest (Server view, from before the depleted-salvage fix, so it does not contain the fix). It did not respond to the Stop click for about 10 s (screen and clock unchanged), so it looks hung; I did not kill it.
-- Item check: the trailer/cargo and yard-plot items listed as next are already DONE per the sections above; nothing new to start there.
-
-Incidental observation (stale session, weak evidence): the Studio client log showed "[TOAST] Cargo Spill has ended." so the event end toast fires at least once. Cleanup of crates/beacon was not checked.
-
-Still pending (unchanged):
-1. Verify the depleted-salvage fix: restart Play, DevDismantle a wreck with 10 steps, expect cargo weight under ~90.
-2. Run stylua on src and selene; commit docs/HANDOFF.md (this note is written to the PC folder but NOT committed, no git access).
-3. Two-player test, real DataStore test on a published place (user publishes), mobile/controller layout.
-To unblock future scheduled runs: connect the PC's Desktop Commander device (MainPC was offline 6h) so a real shell is available.
+Found by reading SalvageService after a wreck gave 517 cargo weight in a test: dismantleStep had no Depleted check, so extra steps after the last stage each rolled and paid rewards again, and stacked respawn timers. Fix: reject steps on a Depleted object. Lint passes (0 errors). VERIFIED in Studio: a 10-step dismantle on a wreck gave 4 ok steps then 6 refused, cargo weight 73, Depleted true.
+Studio note: Studio exited on its own during a restart (cause unknown); recovery = reopen Baseplate, Rojo panel auto-reconnects to localhost:34872, Window > Output to bring the Output panel back. Xbox Game Bar widgets can steal focus and block input.
