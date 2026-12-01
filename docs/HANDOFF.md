@@ -162,3 +162,10 @@ VERIFIED in Studio (server command bar): starter pickup entering the old small p
 NOT verified: the enlarged patches (config edited after the test; in two fresh-play runs the pickup stopped at z=49 before reaching them, unidentified obstacle near (45,49), not seen in the earlier run), actual speed drop over a long crossing (the old 40-stud pond was crossed too fast), Offroad4x4 in mud (formula says 0.965), HUD mud indicator, mud visuals up close. The Studio server view hung after a GetPartBoundsInBox command bar call, so the playtest was stopped.
 Next: find the z=49 obstacle, re-test a long mud crossing for starter vs Offroad4x4, add a HUD 'Mud' hint, then machine animations / tutorial hints.
 
+
+## 2026-12-01 (live session, later 2): mud VERIFIED, HUD fixed
+
+VERIFIED in Studio (server command bar, lane x=70 from z=40 reversing +Z through South Pond; the earlier z=49 stop was a salvage crate in the ring, not a bug): StarterPickup max speed 31 in mud vs 54 dry (0.57, formula 0.58); Offroad4x4 53 in mud vs 54-55 dry (0.97, formula 0.965). Enlarged patches confirmed.
+FIXED: the client HUD only looked for StarterPickup_<name>, so HeavyPickup and Offroad4x4 never showed Truck cargo. It now finds any own vehicle model with CargoCapacity (VERIFIED: 'Carry 0/60 | Truck 0/800' with the Off-Road 4x4) and appends '| MUD' when InMud (code only, tag itself not seen on screen). HUD width 300 -> 420.
+Studio tip: click the command bar with a triple-click before ctrl+a, otherwise ctrl+a selects the Output pane.
+

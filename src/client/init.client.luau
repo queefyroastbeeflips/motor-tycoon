@@ -211,7 +211,7 @@ end)
 local hud = Instance.new("TextLabel")
 hud.AnchorPoint = Vector2.new(0.5, 1)
 hud.Position = UDim2.new(0.5, 0, 1, -8)
-hud.Size = UDim2.fromOffset(300, 30)
+hud.Size = UDim2.fromOffset(420, 30)
 hud.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
 hud.BackgroundTransparency = 0.25
 hud.TextColor3 = Color3.new(1, 1, 1)
@@ -228,13 +228,28 @@ task.spawn(function()
 		local carry = player:GetAttribute("CarryWeight") or 0
 		local limit = player:GetAttribute("CarryLimit") or 0
 		local text = string.format("Carry %d/%d", carry, limit)
-		local truck = Workspace:FindFirstChild("StarterPickup_" .. player.Name)
+		-- Any of the player's vehicles (StarterPickup_, HeavyPickup_, Offroad4x4_ ...) has CargoCapacity.
+		local truck: Instance? = nil
+		local suffix = "_" .. player.Name
+		for _, child in Workspace:GetChildren() do
+			if
+				child:IsA("Model")
+				and child.Name:sub(-#suffix) == suffix
+				and child:GetAttribute("CargoCapacity") ~= nil
+			then
+				truck = child
+				break
+			end
+		end
 		if truck then
 			text ..= string.format(
 				"  |  Truck %d/%d",
 				truck:GetAttribute("CargoWeight") or 0,
 				truck:GetAttribute("CargoCapacity") or 0
 			)
+			if truck:GetAttribute("InMud") == true then
+				text ..= "  |  MUD"
+			end
 		end
 		hud.Text = text
 		task.wait(0.4)
