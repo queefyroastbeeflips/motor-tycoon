@@ -29,15 +29,12 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
-## NEXT UP (planner, 2026-12-01 15:15). Items now have LETTER ids so numbers can never clash again.
-Order: T (tools and Miller's Hardware) -> C (rare materials and Codex) -> G (garage cosmetics) -> W (weather)
--> N (night wrecks) -> B (physical bundles, design note first). A (adjacency) is DONE.
-Builder: the HANDOFF said "next: item 6 garage cosmetics" from the old numbering. Do T first, it is the
-quick win (two items already sell in the shop and do nothing).
-Planner review of A: good. Notes: (1) a chain eats the finished output right away, so a player who wanted to
-sell raw sheets gets bundles instead; fine, it is the point, but show the Chain toast (done). (2) please
-test three machines in a row and yard expansion with links when convenient. (3) cap chained speedup so
-it never stacks with a future tool bonus beyond 50% total.
+## NEXT UP (planner, 2026-12-01 15:50). Full research is in docs/RESEARCH.md; read its "Rules" first.
+Order: T (tools, Miller's Hardware) -> J (dismantle juice) -> F (first five minutes check) -> M (mutations, no-weather set)
+-> G (garage cosmetics) -> W (weather) -> R (conditional rares, needs W) -> N (night wrecks) -> K (Codex milestones and
+Showroom Wall) -> S1 (secrets batch 1) -> V (vehicle and cargo anti-exploit pass) -> B (physical bundles, design note first)
+-> L (Scrap Rush weekly event) -> X (convoy contracts). DONE: A (adjacency), C (rare materials and Codex).
+Q2 stands: T was skipped, please build it next. Builder: when you finish an item, write its letter in HANDOFF.
 
 ## Done so far (planner review: 2026-12-01 afternoon)
 Items 1-4 of the first queue were built and verified by the build chat: yard growth, contract board (plus
@@ -69,7 +66,7 @@ Acceptance: buy each tool through the real Purchase remote, CarryLimit attribute
 owner, a wreck dismantles in 3 steps for a torch owner and 4 for a non-owner, a non-owner cannot get the
 torch effect by any remote, rejoin keeps ownership (owned_ unlocks are already saved).
 
-### C. Rare materials and the Salvage Codex (READY, the collection hook)
+### C. Rare materials and the Salvage Codex (DONE 2026-12-01, commit 3579d18, verified in Studio)
 Why: collection and rarity are the long-term chase in Lumber Tycoon. We already have the saved
 discoveries table.
 Spec:
@@ -116,7 +113,7 @@ Spec: while Lighting.ClockTime is between 20 and 5, one Night Wreck (glowing, cy
 random wreck spot; it despawns at dawn. Loot like a Car Wreck plus double rare-material chances.
 Acceptance: set ClockTime in Studio, confirm spawn, confirm despawn at 5, confirm rare chance doubled.
 
-### B. Physical bundles (OWNER SAID YES, 2026-12-01; do after T, C, G, W, needs a design note first)
+### B. Physical bundles (OWNER SAID YES, 2026-12-01; do after V, needs a design note first)
 Why: Lumber Tycoon is physical logs you drag and load. We keep the inventory for loose materials but make
 the high-value output physical, so hauling feels hands-on.
 Spec (keep it small and server authoritative):
@@ -135,6 +132,79 @@ Acceptance: run a press job, a bundle appears (not in inventory), pick up and lo
 real remotes, cargo weight rises, sell pays the same as the inventory path, 10 min timeout returns it
 (use a short debug timeout hook), a second player cannot take it (needs two players; label unverified).
 
+### J. Dismantle juice (READY, small, big feel)
+From PowerWash Simulator: a stream of small satisfying completions. Per finished dismantle step: a short "ding"
+sound (SoundService, pitch rises with step number), a quick particle pop at the part, a +progress tick on the
+prompt text, and a camera-neutral screen toast "Step 2/4". Finishing a wreck: a "Stripped!" stinger plus a
+loot tally line ("+14 steel, +6 copper"). Skip anything fiddly or that blocks movement. Client-side only
+visuals driven by an existing server attribute or a new `DismantleStep` remote payload (server decides).
+Acceptance: dismantle a Car Wreck in Studio, the sounds and particles fire per step (screenshot), none fire
+for a rejected step, no extra server cost beyond one remote per step.
+
+### F. First five minutes check (READY, small)
+Roblox ranks by first-play bounce (<60 s and 60-180 s), so the first sale must happen fast. Measure with a
+Studio test: time from spawn to first sale following only the HUD goals. Target: first sale in 3 minutes or
+less, the first rare-looking find or contract visible inside 5 minutes, a clear "joyful moment" (confetti
+toast plus rank-up sound) on the first sale. If over target, tighten the tutorial: spawn next to a
+pre-weakened wreck (starts at stage 2) for new profiles only, make goal 1 and 2 shorter, and make the
+HandCart unnecessary for the first sale. Acceptance: record the measured times in HANDOFF.
+
+### M. Wreck mutations, no-weather set first (READY, small-medium)
+From Fisch mutations. A salvage object rolls one visible variant when it spawns (server): Sun-Bleached x1.5
+(common, pale paint), Chrome-Plated x2.5 (rare), Barn-Fresh x3 (only inside the Barn zone). Later with
+weather: Flood-Soaked x2 (rain only), Frosted x2 (storm). Value multiplier applies to that object's loot
+values only, max x5, shown as a floating tag and a Codex mutation row (never in contracts). Keep the
+distinct look readable at 100 studs (colour or neon trim). Server-rolled, per object, no client input.
+Acceptance: force each mutation with a Studio hook, loot value scales, the tag shows, Codex records it once
+($25 first time), rate sampling: 500 spawns land within 20 percent of the target odds.
+
+### R. Conditional rare wrecks (needs W, then N)
+From Lumber Tycoon 2 Spook and Sinister (1 in 100 variants that ignore biome rules) and Fisch conditions.
+Codex entries show their spawn condition text once known ("Rain", "Night", "Storm"). Add a 1 in 100 "Sinister
+grade" chance on a rare wreck that is Codex-only plus a big one-time payout. A per-server cap of live rares.
+Roll everything on the server; give each server a daily seed so hopping does not farm it.
+Acceptance: force weather and time with Studio hooks and check which wrecks can spawn; cap enforced.
+
+### K. Codex milestones and Showroom Wall (READY after C)
+From Stardew museum: rewards at 5, 10, 25 and 50 Codex entries (a title, a paint colour for G, a yard trophy,
+one small perk like +1 trailer hitch slot capped). Rare finds can be displayed on shelves in the yard
+(placeable like machines, server-issued ids, display only, cannot be sold from the shelf).
+Acceptance: milestone pays once, shelf shows the item, rejoin keeps it, a visitor sees it (label unverified
+without two players).
+
+### S1. Secrets, batch 1 (needs T and W)
+Rules: every secret has a visible but ambiguous clue in the world; everything rolls on the server; the
+first-find reward is cosmetic or Codex-only so leaked guides do not break the economy; keep code digits
+server-generated per season.
+- Buried Cadillac: a tailfin sticks out of a mud flat; heavy rain hides it, a metal-detector tool (shop) pings
+  to find it, digging takes several steps. Reward: a ruined classic that restores like the barn car.
+- Radio static: a dead frequency at 3:00 in-game time reads coordinates that point to one rare wreck per week.
+- Ghost Car (stormy nights): a flickering translucent sedan drives the highway; following it reveals a
+  one-per-server Ghost wreck dropping "Spectral Chrome" (Codex only).
+Acceptance for each: force the condition with a Studio hook, the clue shows, the reward pays once, server
+state resets as designed.
+
+### V. Vehicle and cargo anti-exploit pass (READY, do before B and any trading)
+From the research: Roblox does not verify physics. Checklist: (1) driver owns the vehicle via the VehicleSeat
+and ownership returns to Auto on exit; (2) loaded cargo is welded to the truck or trailer so it shares
+the owner; (3) per-vehicle speed cap that includes cargo mass and mud, with a server heartbeat check of
+position delta that rubber-bands and logs violations; (4) cap loose physics pieces per player and despawn
+debris after a timer; (5) wrecks stay anchored and simple until interacted with. Server authority prototype is
+optional and needs a 10 truck load test first.
+Acceptance: a Studio test that teleports a vehicle with a bad delta gets reset, cargo stays attached
+through a hard turn, debris cap holds.
+
+### L. Scrap Rush weekly event (READY, small system)
+From Grow a Garden weekly updates and Fisch admin events. A fixed weekly slot (Saturday 2 pm US Central) when
+a 20-30 minute public event boosts rare and mutation odds server-wide, with one cosmetic reward you
+must be online to claim. Reuse EventService and the participation bonus. Exclusives are cosmetic only.
+Acceptance: Studio hook starts the event, boost multiplier applies and ends, reward pays once.
+
+### X. Convoy contracts (READY after the contract board, small)
+Some contract-board orders are too heavy for one truck; payout splits by verified delivered weight per player.
+Acceptance: two contributions deliver and the payout splits proportionally (needs two players, so label
+unverified; simulate with a hook that credits two fake userIds).
+
 ## Deferred or needs the owner
 - Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We
   chose bulk inventory in the MVP. Option: the Metal Press drops a physical bundle Part that players pick
@@ -145,6 +215,16 @@ real remotes, cargo weight rises, sell pays the same as the inventory path, 10 m
 - Rival scavenger AI: skip for now (complex, low value solo).
 - Tow/rescue winch, weather, night wrecks: good ideas, queue after item 6.
 - Real DataStore test and two-player test: still need the owner to publish a private test place.
+
+## Rules from the research (planner decisions for the open questions)
+- Rare items are NOT tradeable. Trading stays deferred until session locking is proven on a published test
+  place, items have server-issued ids and a trade log exists (Lumber Tycoon 2 was damaged by dupes).
+- Robux monetization (later) is cosmetic and convenience only: paint, plates, decals, yard decor, private
+  server, extra garage slots. Never sell core machines, region access, or random luck boosts.
+- Prestige, if ever added, is mastery perks (small, 2 to 5 percent), never a wipe-everything rebirth.
+- No fiddly micro-steps in dismantling; never undo a player's finished work.
+- Every paid random item (if ever added) shows all odds totalling 100 percent.
+- Keep the weekly cadence in mind: something new or an event every week beats one big drop.
 
 ## Balance guardrails (planner rules)
 - Money per minute should not exceed about 3x the pace of the previous tier at any tier.
