@@ -398,6 +398,13 @@ function WorldService.start()
 		devHitch.Event:Connect(function(player: Player)
 			print("[DevHitch]", VehicleService.toggleHitch(player))
 		end)
+		local devRelease = Instance.new("BindableEvent")
+		devRelease.Name = "DevRelease"
+		devRelease.Parent = ServerStorage
+		devRelease.Event:Connect(function(player: Player)
+			DataService.runBeforeRelease(player)
+			print("[DevRelease] ran before-release hooks")
+		end)
 		local devGarage = Instance.new("BindableEvent")
 		devGarage.Name = "DevGarage"
 		devGarage.Parent = ServerStorage

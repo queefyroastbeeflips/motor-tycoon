@@ -117,3 +117,8 @@ Built:
 VERIFIED in solo Studio: tier 1 unlocked on selling 60 bundles (toast shown) and the Heavy Pickup then purchased (blocked with "Not unlocked yet" before); garage delivered HeavyPickup with CargoCapacity 1400; yard conveyor label showed "Working 14s" then finished with output; Highway Pileup started with 3 wrecks, a wreck dismantled into the pickup (4 ok steps then refused, cargo 63, depleted). Lint 0 errors/0 warnings.
 NOT verified: Westfield Motors prompt by hand, heavy pickup handling (same physics as starter; heavier capacity does not change mass), pileup event end/cleanup after 900s, event rotation after the first, tier 2 unlock.
 Test note: DevStartEvent returns false while another event is active; restart the playtest and fire it within 45s to test a specific event.
+
+### Fix: truck cargo could be lost when a player leaves
+Before: DataService saved the profile on PlayerRemoving first, and VehicleService.despawn (which hands cargo back to the inventory) ran after the save started, so hauled cargo missed the save. BindToClose never despawned vehicles at all. Now DataService.onBeforeRelease hooks run before the save (leave and BindToClose both go through it); VehicleService registers despawn there.
+VERIFIED in Studio via the DevRelease hook: 50 weight in the pickup -> hooks run -> truck removed and inventory carry 50. Lint clean.
+NOT verified: a real player leave or a real server shutdown (needs a published test place).

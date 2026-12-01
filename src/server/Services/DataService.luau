@@ -165,11 +165,29 @@ local function onPlayerAdded(player: Player)
 	sessions[player] = session
 end
 
+-- Hooks that must run BEFORE a player's profile is saved on leave (for example, returning vehicle
+-- cargo to the inventory so it is part of the saved data). Each hook gets the player.
+local beforeRelease: { (Player) -> () } = {}
+
+function DataService.onBeforeRelease(hook: (Player) -> ())
+	table.insert(beforeRelease, hook)
+end
+
+function DataService.runBeforeRelease(player: Player)
+	for _, hook in beforeRelease do
+		local ok, err = pcall(hook, player)
+		if not ok then
+			warn("[DataService] before-release hook failed:", err)
+		end
+	end
+end
+
 local function onPlayerRemoving(player: Player)
 	local session = sessions[player]
 	if not session or session.released then
 		return
 	end
+	DataService.runBeforeRelease(player)
 	session.released = true
 	saveProfile(player, session, true)
 	sessions[player] = nil

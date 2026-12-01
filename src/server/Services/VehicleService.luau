@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -456,7 +457,8 @@ function VehicleService.devDrive(player: Player, throttle: number, steer: number
 end
 
 function VehicleService.start()
-	Players.PlayerRemoving:Connect(VehicleService.despawn)
+	-- Runs before the profile is saved, so cargo handed back to the inventory is not lost on leave.
+	DataService.onBeforeRelease(VehicleService.despawn)
 
 	RunService.Heartbeat:Connect(function()
 		for _, v in vehicles do
