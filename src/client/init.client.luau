@@ -236,7 +236,7 @@ end)
 local hud = Instance.new("TextLabel")
 hud.AnchorPoint = Vector2.new(0.5, 1)
 hud.Position = UDim2.new(0.5, 0, 1, -8)
-hud.Size = UDim2.fromOffset(420, 30)
+hud.Size = UDim2.fromOffset(560, 30)
 hud.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
 hud.BackgroundTransparency = 0.25
 hud.TextColor3 = Color3.new(1, 1, 1)
@@ -279,6 +279,18 @@ task.spawn(function()
 		local weather = Workspace:GetAttribute("Weather")
 		if typeof(weather) == "string" and weather ~= "Clear" then
 			text ..= "  |  " .. string.upper(weather)
+		end
+		if Workspace:GetAttribute("ScrapRush") == true then
+			local left = (Workspace:GetAttribute("ScrapRushEndsAt") or 0) - os.time()
+			text ..= string.format(
+				"  |  RUSH %d:%02d",
+				math.max(0, left) // 60,
+				math.max(0, left) % 60
+			)
+		end
+		local ping = player:GetAttribute("DetectorPing")
+		if typeof(ping) == "string" and ping ~= "" then
+			text ..= "  |  Detector: " .. ping
 		end
 		hud.Text = text
 		task.wait(0.4)
@@ -1057,7 +1069,8 @@ for i, entry in PaintConfig.COLORS do
 	swatch.BackgroundColor3 = entry.color
 	swatch.Text = if entry.requiresEntries
 		then "Codex " .. entry.requiresEntries
-		elseif entry.requiresDiscovery then "Rush"
+		elseif entry.requiresDiscovery == "rush_orange" then "Rush"
+		elseif entry.requiresDiscovery then "???"
 		else ""
 	swatch.TextScaled = true
 	swatch.Parent = paintFrame

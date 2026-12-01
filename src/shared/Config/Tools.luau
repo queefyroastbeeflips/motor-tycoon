@@ -11,6 +11,11 @@ local Tools: { [string]: ToolDef } = {
 		blurb = "One fewer dismantle step on wrecks and appliances",
 	},
 	HandCart = { id = "HandCart", name = "Hand Cart", blurb = "Carry limit on foot 60 -> 100" },
+	MetalDetector = {
+		id = "MetalDetector",
+		name = "Metal Detector",
+		blurb = "Beeps near buried metal (HUD shows faint / strong / very strong)",
+	},
 }
 
 return Tools

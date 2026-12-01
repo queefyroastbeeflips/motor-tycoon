@@ -21,6 +21,12 @@ Paint.COLORS =
 			color = Color3.fromRGB(255, 120, 20),
 			requiresDiscovery = "rush_orange",
 		},
+		-- Secret reward: dig up the Buried Cadillac.
+		{
+			name = "Cadillac Pink",
+			color = Color3.fromRGB(240, 150, 180),
+			requiresDiscovery = "codex_BuriedCadillac",
+		},
 	} :: { { name: string, color: Color3, requiresEntries: number?, requiresDiscovery: string? } }
 
 function Paint.key(index: number): string

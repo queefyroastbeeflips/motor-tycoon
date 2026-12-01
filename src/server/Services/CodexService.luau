@@ -69,7 +69,7 @@ function CodexService.discover(player: Player, id: string): boolean
 		string.format("Codex: %s discovered (+$%d)", nameOf(id), group.entryBonus)
 	)
 	-- Milestone: every id in the group found, paid once.
-	if not data.discoveries[group.milestoneKey] then
+	if group.milestone > 0 and not data.discoveries[group.milestoneKey] then
 		local complete = true
 		for _, other in group.ids do
 			if not data.discoveries[Codex.discoveryKey(other)] then

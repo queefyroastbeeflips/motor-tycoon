@@ -68,11 +68,23 @@ Codex.GROUPS = {
 		milestone = 500,
 		milestoneKey = "codex_milestone_5",
 	},
+	{
+		key = "secrets",
+		title = "Secrets",
+		kind = "secret",
+		ids = { "BuriedCadillac" },
+		entryBonus = 150,
+		milestone = 0,
+		milestoneKey = "codex_milestone_6",
+	},
 } :: { Group }
 
 -- Names for ids that are not a material, salvage type or mutation, and the spawn condition shown
 -- for conditional finds.
-Codex.EXTRA_NAMES = { sinister = "Sinister Grade" } :: { [string]: string }
+Codex.EXTRA_NAMES = {
+	sinister = "Sinister Grade",
+	BuriedCadillac = "Buried Cadillac",
+} :: { [string]: string }
 Codex.CONDITIONS = {
 	NightWreck = "Night (20:00-05:00)",
 	StormWreck = "Rain or storm",

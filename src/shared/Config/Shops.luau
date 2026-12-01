@@ -55,6 +55,7 @@ local Shops: { [string]: ShopDef } = {
 		items = {
 			{ itemId = "CuttingTorch", kind = "Tool", price = 150, stock = "Standard" },
 			{ itemId = "HandCart", kind = "Tool", price = 120, stock = "Standard" },
+			{ itemId = "MetalDetector", kind = "Tool", price = 200, stock = "Standard" },
 		},
 	},
 	IronworksEquipment = {
