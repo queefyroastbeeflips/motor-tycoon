@@ -9,6 +9,7 @@ local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjec
 local DataService = require(script.Parent.DataService)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local EventParticipation = require(script.Parent.EventParticipation)
 
 local MAX_INTERACT_DISTANCE = 12
 
@@ -68,6 +69,10 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			data.stats.salvageDismantled += 1
 		end
 		ObjectiveService.report(player, "salvage")
+		local eventId = object:GetAttribute("EventId")
+		if typeof(eventId) == "string" then
+			EventParticipation.record(eventId, player)
+		end
 		if toCargo and (typeId == "CarWreck" or typeId == "PileupWreck") then
 			ObjectiveService.report(player, "haul")
 		end

@@ -206,3 +206,10 @@ Also Q1: removed the two public Metal Press stations (Sorting Conveyor station k
 VERIFIED in Studio: tier-0 rolls only MixedScrap/SteelSheet/CopperWire (8 rerolls, no bundles); contract 94 x MixedScrap showed $297 = formula (mult 1.5775); real DeliverContract paid 397 = 297 + 100 first_contract goal; second delivery with no materials paid 0; an expired contract with materials in inventory was refused (delta 0, items kept); panel screenshot shows 3 rows, countdown, grey Deliver buttons; HUD 'Goal 1/12'; 0 press labels and 1 sorting label in the starter field.
 NOT verified: tier-1 pool (bundles) in game, a replacement contract appearing after delivery (code refills; list printed 3 contracts after the expire), the board prompt by hand (panel opened through DevContracts open), the green Deliver button state on screen, mobile layout.
 
+
+## 2026-12-01 (live session, later 8): event participation bonus (planner item 3)
+
+Built: EventParticipation module (record/take/reset + bonusFor = min(400, 100*(1+0.5*(n-1)))), SalvageService records a player when they finish an object tagged EventId, EventService tags every salvage object it spawns with EventId and pays everyone who dismantled at least one when the event ends (toast 'Event bonus +$X (N players)'). Money only, not counted toward totalEarned/tier. DevStartEvent now takes an optional duration: DevStartEvent:Fire(eventId, seconds) (fire within 45s of Play start, before the auto event).
+VERIFIED in Studio: CargoSpill crates carry EventId; dismantling one crate then the event ending paid exactly +100 (money delta 125 = 100 bonus + 25 first-dismantle goal); an event with no participants paid 0.
+NOT verified: multi-player scaling (needs 2 players; formula gives 150 for 2, 200 for 3, cap 400 at 7), a player leaving before the end (skipped by the Parent check, code only), toast on screen.
+

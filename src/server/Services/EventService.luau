@@ -9,6 +9,9 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Events = require(ReplicatedStorage.Shared.Config.Events)
+local CollectionService = game:GetService("CollectionService")
+local DataService = require(script.Parent.DataService)
+local EventParticipation = require(script.Parent.EventParticipation)
 local NotifyService = require(script.Parent.NotifyService)
 local WorldService = require(script.Parent.WorldService)
 
@@ -75,7 +78,33 @@ local function spawnCargoSpill(folder: Folder)
 	end
 end
 
-function EventService.run(eventId: string): boolean
+-- Pays the participation bonus (planner item 3) to everyone who dismantled an event object.
+local function payParticipationBonus(eventId: string)
+	local participants = EventParticipation.take(eventId)
+	local present = {}
+	for player in participants do
+		if player.Parent == Players then
+			table.insert(present, player)
+		end
+	end
+	local bonus = EventParticipation.bonusFor(#present)
+	if bonus <= 0 then
+		return
+	end
+	for _, player in present do
+		local data = DataService.get(player)
+		if data then
+			data.money += bonus
+			DataService.markDirty(player)
+			NotifyService.send(
+				player,
+				string.format("Event bonus +$%d (%d players)", bonus, #present)
+			)
+		end
+	end
+end
+
+function EventService.run(eventId: string, durationOverride: number?): boolean
 	local def = Events[eventId]
 	if not def or active then
 		return false
@@ -93,12 +122,21 @@ function EventService.run(eventId: string): boolean
 	folder.Name = "Event_" .. eventId
 	folder.Parent = Workspace
 	Workspace:SetAttribute("ActiveEvent", eventId)
-	Workspace:SetAttribute("ActiveEventEndsAt", os.time() + def.durationSeconds)
+	local duration = durationOverride or def.durationSeconds
+	Workspace:SetAttribute("ActiveEventEndsAt", os.time() + duration)
 
+	EventParticipation.reset(eventId)
 	spawn(folder)
+	-- Tag every salvage object of this event so SalvageService can credit participants.
+	for _, descendant in folder:GetDescendants() do
+		if descendant:IsA("Model") and CollectionService:HasTag(descendant, "Salvage") then
+			descendant:SetAttribute("EventId", eventId)
+		end
+	end
 	broadcast(def.clue)
 
-	task.delay(def.durationSeconds, function()
+	task.delay(duration, function()
+		payParticipationBonus(eventId)
 		folder:Destroy()
 		Workspace:SetAttribute("ActiveEvent", nil)
 		Workspace:SetAttribute("ActiveEventEndsAt", nil)
@@ -129,8 +167,8 @@ function EventService.start()
 		local dev = Instance.new("BindableEvent")
 		dev.Name = "DevStartEvent"
 		dev.Parent = ServerStorage
-		dev.Event:Connect(function(eventId: string)
-			print("[DevStartEvent]", eventId, EventService.run(eventId))
+		dev.Event:Connect(function(eventId: string, durationSeconds: number?)
+			print("[DevStartEvent]", eventId, EventService.run(eventId, durationSeconds))
 		end)
 	end
 end
