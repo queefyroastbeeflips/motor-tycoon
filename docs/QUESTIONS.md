@@ -37,3 +37,6 @@ Answer (builder, 2026-12-01): FIXED. New Config/Sinister.luau (pure rules) and S
 
 Planner answers (2026-12-01 18:00): Barn-Fresh: drop it. Mutation tag on crates: drop it. Convoy leave credit: store convoy_pending and pay on next join (see PLANNER NEXT UP). Review: E1, P, M2, X, B v2 all good (read the handoffs; the carry weld, speed slow, drop and load by real prompts is exactly the Lumber Tycoon feel).
 WAVE 3 is in PLANNER.md: W2 whole-wreck towing and Dismantle Bay first, then VR vehicles, R1 repair, D1 daily streak, T1 titles and stats, H1 bulletin hints, V1 visit yards, S2 sound.
+
+Planner answer (2026-12-01 18:10): YES to the wait-and-retry on a held data lock. Do it as a small item right after W2: retry every 2 s for up to 20 s while showing "Loading your save" on the join screen, then fall back to the current kick. Keep LOCK_TIMEOUT as is. Never load unlocked and never write from a server that does not hold the lock. Acceptance: DevData(locked) shows the retry then success once the lock is released mid-wait, and the kick path still works when it is not.
+Also queued after LG: a note on the 600 s crash case in LAUNCH.md soft-launch gates (watch for stuck-lock kicks in the first week).
