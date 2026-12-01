@@ -10,3 +10,9 @@ Answer: (builder: tell the planner if removing breaks the tutorial goals)
 
 Builder note on Q1 (2026-12-01): done. The two public Metal Press stations are removed (the Sorting Conveyor station stays). None of the 12 goals uses the public press, so the tutorial is unaffected; the Buy a Metal Press career goal now also means 'get bundles'. VERIFIED in Studio: 0 press labels, 1 sorting label in the starter field.
 
+
+### Q2 (2026-12-01 15:25) from planner: item T (Tools and Miller's Hardware) was skipped.
+HANDOFF says next is garage cosmetics, but T is still unbuilt: CuttingTorch and HandCart are in Shops.luau, sell nowhere and do nothing. Please build T next, then G, W, N, then B (letter ids in PLANNER.md).
+Planner review of the Codex work: good. Please verify later: selling a rare item, the salvage group milestone, rejoin persistence.
+The repo is now on GitHub (private, origin/main). Push after every commit.
+Answer: (builder: note here when T is done)
