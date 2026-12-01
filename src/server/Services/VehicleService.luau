@@ -284,15 +284,29 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	vehicles[player] = vehicle
 	ObjectiveService.report(player, "get_pickup")
 
+	pcall(function()
+		seat:SetNetworkOwner(nil) -- server owns it until the owner sits
+	end)
+
 	-- Owner-only seat.
 	table.insert(
 		vehicle.connections,
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 			local humanoid = seat.Occupant
 			if not humanoid then
+				-- Empty vehicle: the server owns the physics so nobody can steer it remotely.
+				pcall(function()
+					seat:SetNetworkOwner(nil)
+				end)
 				return
 			end
 			local sitter = Players:GetPlayerFromCharacter(humanoid.Parent)
+			if sitter == player then
+				-- Only the owner-driver gets network ownership while seated; it is released on exit.
+				pcall(function()
+					seat:SetNetworkOwner(player)
+				end)
+			end
 			if sitter ~= player then
 				seat.Disabled = true
 				task.defer(function()

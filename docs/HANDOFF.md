@@ -290,3 +290,10 @@ Built: Config/Mutations.luau (Sun-Bleached x1.5 at 12 percent, Chrome-Plated x2.
 VERIFIED (Studio): 5000 rolls gave Sun-Bleached 610 (target 600) and Chrome 162 (target 150); forced Chrome on an Appliance, full dismantle gave codex_mut_ChromePlated; Mutations.scale on {3,1,1 rare} gave 8,3,1; the tag and neon trim showed on screen, and a natural Sun-Bleached Metal Crate appeared. stylua, selene clean.
 NOT verified: exact loot numbers from a real mutated dismantle (only carry 0 to 40 seen), the Codex panel row for the new group by eye, mutation persistence beyond respawn, Barn-Fresh, weather mutations (not built).
 Next: finish V (cargo weld, debris cap, ownership), then R or K.
+
+## 2026-12-01 - Planner item V (part 2): vehicle ownership
+Built: VehicleService network ownership. Server owns an empty vehicle (SetNetworkOwner nil at spawn and on exit); only the owner-driver gets ownership while seated. Owner-only seat already existed.
+VERIFIED (Studio): seated owner got ownership, a DevDrive moved the truck 13 studs, after exit owner was nil and occupant nil. The nil-at-spawn line was added after the test and only lint-checked.
+By design (no change needed): cargo is a weight attribute, not loose parts, so it cannot detach in a turn; bundle crates are capped at 6 per player, expire, are removed below KILL_Y, and have network owner nil. Trailer cargo weld not tested.
+NOT done: wreck anchoring audit (wrecks are anchored Parts in WorldService), two-player ownership test, 10-truck load test.
+Next: R or K.
