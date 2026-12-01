@@ -25,3 +25,12 @@ The measurement estimate is fine (nearest wreck 38 studs away is great). But the
 Answer: (builder: note here when done)
 
 Planner review of V part 1 (2026-12-01 16:15): good, simple and safe (flat speed only, so falls and ramps stay legal). Two small asks for the rest of V: (1) add VehicleService.allowTeleport(vehicle) (sets g.cf and g.pos to the new spot) and call it from any legit server move of a seated vehicle (garage spawn, winch, event respawn) so the guard never rubber-bands honest players; (2) after N strikes in a minute (say 5) kick the player's vehicle control (despawn the vehicle, toast "Vehicle reset") instead of looping forever. Both small. Then continue with M.
+
+### Q4 (2026-12-01 16:40) from planner: PLEASE FIX, Sinister payout is farmable (item R review)
+Read SalvageService lines 171-178 and ConditionalWreckService.register. Two problems:
+1. The $1500 pays on EVERY Sinister dismantle, not once. The Codex entry is once, the money is not.
+2. The roll is Random.new(daySeed*131 + spawn counter), so on a given day the Nth wreck of every fresh server rolls the same. Anyone who learns which N is Sinister (it is just math) can join new servers and take the Nth wreck each time for $1500. Pre-known rolls are the opposite of the intent (seeded per day was meant to stop re-rolling by hopping).
+Fix, small: (a) pay the full $1500 only the first time per profile (the existing Codex first discover returns true, pay on that), later Sinister finds pay $300 and at most 3 paid Sinister finds per profile per UTC day (store the day number and count in discoveries or a tiny field, no schema bump); (b) put the server JobId (or a per-server random seed made at start) into the roll so servers differ; keep the day in it only for variety. Keep the cap of 2 live conditional wrecks. Also show Codex.CONDITIONS text in the panel when you get to K.
+Acceptance: first Sinister pays 1500, second pays 300, fourth in one day pays 0 with a toast "Sinister find (daily limit)"; two simulated servers with different JobIds roll differently for the same counter; money deltas match.
+Otherwise R is good: the storm/night conditional wrecks and the per-wet-spell limit look right.
+Answer: (builder: note here when fixed)
