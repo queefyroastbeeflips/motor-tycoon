@@ -23,6 +23,7 @@ local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
 local VehicleService = require(script.Parent.VehicleService)
+local CargoService = require(script.Parent.CargoService)
 
 local WorldService = {}
 
@@ -248,6 +249,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	prompt.Triggered:Connect(function(player: Player)
 		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
 		VehicleService.spawnPickup(player, CFrame.new(position + Vector3.new(0, 0, 22)))
+		CargoService.attachPrompts(player)
 		NotifyService.send(player, "Your starter pickup is ready. Hop in!")
 	end)
 end
@@ -319,6 +321,16 @@ function WorldService.start()
 		devPickup.Parent = ServerStorage
 		devPickup.Event:Connect(function(player: Player)
 			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22))
+			CargoService.attachPrompts(player)
+		end)
+		local devCargo = Instance.new("BindableEvent")
+		devCargo.Name = "DevCargo"
+		devCargo.Parent = ServerStorage
+		devCargo.Event:Connect(function(player: Player, action: string)
+			local amount, reason = (action == "load" and CargoService.load or CargoService.unload)(
+				player
+			)
+			print("[DevCargo]", action, amount, reason)
 		end)
 		local devTrailer = Instance.new("BindableEvent")
 		devTrailer.Name = "DevSpawnTrailer"

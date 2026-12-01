@@ -24,7 +24,7 @@ Not verified: respawn timers, range rejection, multi-player, real DataStore pers
 ## Known gaps / next
 
 1. DONE (untested in Studio): machine jobs persist in PlayerData.pendingJobs and finish by os.time(), even across leave/rejoin once real saves work.
-2. Starter pickup: gray-box DONE and drive-tested (see 2026-11-30 night 2). Utility trailer + ball-socket hitch DONE and tracking-tested (night 2); cargo loading still todo.
+2. Starter pickup: gray-box DONE and drive-tested (see 2026-11-30 night 2). Utility trailer + ball-socket hitch DONE and tracking-tested (night 2); cargo load/unload DONE (night 2, see below).
 3. Player yard plots, grid placement.
 4. Real DataStore test after publishing a test place; consider ProfileStore.
 5. Machine animation and physical input/output areas.
@@ -45,3 +45,8 @@ Studio-only hooks (ServerStorage BindableEvents, not created live):
 Gotchas: the Studio build crashed once with "Device removed" (GPU driver); kill RobloxStudioBeta and reopen, then reconnect Rojo. Do NOT use Ctrl+S in a fresh place: it opens a Save-to-Roblox (publish) dialog. Cancel it.
 
 Trailer (night 2, later): VehicleService.spawnTrailer(player) builds a gray-box utility trailer (deck, rails, two free wheels) hitched to the pickup rear with a BallSocketConstraint (50 deg swing, 8 deg twist). Studio hook: ServerStorage.DevSpawnTrailer:Fire(player) after DevSpawnPickup. Verified: starting gap 13.5 studs, trailer followed through reverse and a forward left turn and stayed attached (gap about 13.2). Reverse showed the trailer folding in (gap 10.6), so expect jackknifing; tune limits later. Not wired to the garage or to ownership (UtilityTrailer purchase) yet. Not verified: cargo, handling feel, unhitch.
+
+Cargo (night 2, later): CargoService moves raw materials between inventory and the pickup's hold (Materials now have a `weight`). Capacity = pickup 600 (+1200 with trailer hitched), from Config/Vehicles. Server checks: own vehicle, within 20 studs, weight. Prompts on the pickup bed: Load (E) and Unload (F), attached by CargoService.attachPrompts after spawnPickup. Cargo lives in memory on the vehicle (attributes CargoWeight/CargoCapacity) and returns to inventory if the vehicle despawns. Studio hook: ServerStorage.DevCargo:Fire(player, "load" | "unload").
+
+Verified (solo Studio, via hook): 400 scrap (800 weight) far from truck -> rejected "Too far"; near -> 600 loaded (pickup cap); with trailer -> remaining 200 loaded (800 total); unload -> 0. Not verified: the E/F prompts by hand, cargo weight affecting driving, cargo not saved if the server shuts down mid-haul (only returned on despawn/leave while the server runs), salvage still goes straight to inventory (no haul requirement yet), other players' cargo, UI.
+Next: make salvage yield physical/bulk pickups that need the truck (design decision), garage tied to ownership, yard plots.

@@ -1,0 +1,159 @@
+--!strict
+-- CargoService: server-authoritative hauling. Raw materials move between a player's inventory and
+-- their vehicle's cargo hold. The server checks range, ownership and weight capacity; the client only
+-- asks. Cargo is held in memory on the vehicle and is returned to the inventory if the vehicle despawns.
+-- Capacity comes from Config/Vehicles (pickup, plus the utility trailer when it is hitched).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+local DataService = require(script.Parent.DataService)
+local NotifyService = require(script.Parent.NotifyService)
+local VehicleService = require(script.Parent.VehicleService)
+
+local CargoService = {}
+
+local USE_RANGE = 20 -- studs from the pickup
+
+function CargoService.capacity(vehicle: VehicleService.Vehicle): number
+	local cap = Vehicles.StarterPickup.maxCargoWeight
+	if vehicle.trailer then
+		cap += Vehicles.UtilityTrailer.maxCargoWeight
+	end
+	return cap
+end
+
+function CargoService.weight(vehicle: VehicleService.Vehicle): number
+	local total = 0
+	for materialId, qty in vehicle.cargo do
+		local def = Materials[materialId]
+		if def then
+			total += def.weight * qty
+		end
+	end
+	return total
+end
+
+local function inRange(player: Player, vehicle: VehicleService.Vehicle): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local chassis = vehicle.model.PrimaryPart
+	if not root or not chassis or not root:IsA("BasePart") then
+		return false
+	end
+	return (root.Position - chassis.Position).Magnitude <= USE_RANGE
+end
+
+local function publish(vehicle: VehicleService.Vehicle)
+	vehicle.model:SetAttribute("CargoWeight", CargoService.weight(vehicle))
+	vehicle.model:SetAttribute("CargoCapacity", CargoService.capacity(vehicle))
+end
+
+-- Moves as much raw inventory as fits into the vehicle. Returns weight loaded, or nil + reason.
+function CargoService.load(player: Player): (number?, string?)
+	local vehicle = VehicleService.get(player)
+	local data = DataService.get(player)
+	if not vehicle or not data then
+		return nil, "You have no pickup."
+	end
+	if not inRange(player, vehicle) then
+		return nil, "Too far from your pickup."
+	end
+	local room = CargoService.capacity(vehicle) - CargoService.weight(vehicle)
+	local loaded = 0
+	for materialId, def in Materials do
+		local have = data.inventory[materialId] or 0
+		if have > 0 and def.weight > 0 then
+			local fit = math.min(have, math.floor(room / def.weight))
+			if fit > 0 then
+				data.inventory[materialId] = have - fit
+				if data.inventory[materialId] == 0 then
+					data.inventory[materialId] = nil
+				end
+				vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + fit
+				room -= fit * def.weight
+				loaded += fit * def.weight
+			end
+		end
+	end
+	if loaded == 0 then
+		return nil, "Nothing to load (or the truck is full)."
+	end
+	DataService.markDirty(player)
+	publish(vehicle)
+	return loaded, nil
+end
+
+-- Moves everything in the vehicle back to the inventory. Returns weight unloaded, or nil + reason.
+function CargoService.unload(player: Player): (number?, string?)
+	local vehicle = VehicleService.get(player)
+	local data = DataService.get(player)
+	if not vehicle or not data then
+		return nil, "You have no pickup."
+	end
+	if not inRange(player, vehicle) then
+		return nil, "Too far from your pickup."
+	end
+	local unloaded = 0
+	for materialId, qty in vehicle.cargo do
+		data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
+		unloaded += (Materials[materialId] and Materials[materialId].weight or 0) * qty
+	end
+	vehicle.cargo = {}
+	if unloaded == 0 then
+		return nil, "The truck is empty."
+	end
+	DataService.markDirty(player)
+	publish(vehicle)
+	return unloaded, nil
+end
+
+local function respond(player: Player, label: string, amount: number?, reason: string?)
+	if amount then
+		NotifyService.send(player, string.format("%s %d weight", label, amount))
+	else
+		NotifyService.send(player, reason or "Cannot do that.")
+	end
+end
+
+-- Adds Load (E) and Unload (F) prompts to the pickup bed. Call after VehicleService.spawnPickup.
+function CargoService.attachPrompts(player: Player)
+	local vehicle = VehicleService.get(player)
+	if not vehicle then
+		return
+	end
+	local bed = vehicle.model:FindFirstChild("Bed")
+	if not bed then
+		return
+	end
+	local function makePrompt(
+		action: string,
+		key: Enum.KeyCode,
+		handler: (Player) -> (number?, string?)
+	)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = action .. "Prompt"
+		prompt.ActionText = action .. " cargo"
+		prompt.ObjectText = "Pickup bed"
+		prompt.KeyboardKeyCode = key
+		prompt.HoldDuration = 0.3
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt.UIOffset = Vector2.new(0, action == "Load" and 0 or 60)
+		prompt.Parent = bed
+		prompt.Triggered:Connect(function(who: Player)
+			if who ~= player then
+				NotifyService.send(who, "That's not your pickup.")
+				return
+			end
+			local amount, reason = handler(who)
+			respond(who, action == "Load" and "Loaded" or "Unloaded", amount, reason)
+		end)
+	end
+	makePrompt("Load", Enum.KeyCode.E, CargoService.load)
+	makePrompt("Unload", Enum.KeyCode.F, CargoService.unload)
+	publish(vehicle)
+end
+
+return CargoService

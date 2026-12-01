@@ -13,6 +13,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local EconomyService = require(script.Parent.EconomyService)
+
 local VehicleService = {}
 
 -- Tuning ------------------------------------------------------------------------------------------
@@ -24,13 +26,14 @@ local STEER_SPEED = 3 -- servo angular speed
 local DRIVE_SIGN = -1
 local STEER_SIGN = -1
 
-type Vehicle = {
+export type Vehicle = {
 	model: Model,
 	seat: VehicleSeat,
 	motors: { HingeConstraint },
 	servos: { HingeConstraint },
 	owner: Player,
 	trailer: Model?,
+	cargo: { [string]: number },
 	devOverride: { throttle: number, steer: number, untilTime: number }?,
 	connections: { RBXScriptConnection },
 }
@@ -84,6 +87,10 @@ local function makeWheel(name: string, cframe: CFrame, parent: Instance): Part
 	return wheel
 end
 
+function VehicleService.get(player: Player): Vehicle?
+	return vehicles[player]
+end
+
 function VehicleService.despawn(player: Player)
 	local v = vehicles[player]
 	if not v then
@@ -92,6 +99,11 @@ function VehicleService.despawn(player: Player)
 	for _, c in v.connections do
 		c:Disconnect()
 	end
+	-- Never lose cargo: hand it back to the owner's inventory when the vehicle goes away.
+	for materialId, qty in v.cargo do
+		EconomyService.addMaterial(player, materialId, qty)
+	end
+	v.cargo = {}
 	if v.trailer then
 		v.trailer:Destroy()
 	end
@@ -215,6 +227,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame)
 		servos = servos,
 		owner = player,
 		trailer = nil,
+		cargo = {},
 		devOverride = nil,
 		connections = {},
 	}
