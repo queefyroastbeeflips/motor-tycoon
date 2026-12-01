@@ -4,6 +4,7 @@
 
 local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+local Chain = require(game.ReplicatedStorage.Shared.Config.Chain)
 local Players = game:GetService("Players")
 
 local DataService = require(script.Parent.DataService)
@@ -41,7 +42,9 @@ function MachineService.startJob(
 	player: Player,
 	machineId: unknown,
 	recipeIndex: unknown,
-	batches: unknown
+	batches: unknown,
+	machineUid: number?, -- placed machine running the job (nil for public stations)
+	speed: number? -- time multiplier, e.g. Chain.SPEEDUP for chained batches
 ): (boolean, string?)
 	if
 		typeof(machineId) ~= "string"
@@ -83,7 +86,8 @@ function MachineService.startJob(
 		output = recipe.output,
 		qty = recipe.outputQty * batches,
 		machineId = machineId,
-		finishAt = os.time() + recipe.seconds * batches,
+		machineUid = machineUid,
+		finishAt = os.time() + math.ceil(recipe.seconds * batches * (speed or 1)),
 	})
 	ObjectiveService.report(player, "process")
 	return true, nil
@@ -91,7 +95,12 @@ end
 
 -- Station interaction: runs as many full batches as the player's inventory allows (max 20).
 -- Used by the public starter stations and by machines placed in a yard.
-function MachineService.runStation(player: Player, machineId: string, recipeIndex: number)
+function MachineService.runStation(
+	player: Player,
+	machineId: string,
+	recipeIndex: number,
+	machineUid: number?
+)
 	local def = Machines[machineId]
 	local recipe = def and def.recipes[recipeIndex]
 	local data = DataService.get(player)
@@ -105,7 +114,8 @@ function MachineService.runStation(player: Player, machineId: string, recipeInde
 		NotifyService.send(player, string.format("Need %d %s", recipe.inputQty, inputName))
 		return
 	end
-	local ok, reason = MachineService.startJob(player, machineId, recipeIndex, batches)
+	local ok, reason =
+		MachineService.startJob(player, machineId, recipeIndex, batches, machineUid, nil)
 	if ok then
 		NotifyService.send(
 			player,
@@ -117,6 +127,52 @@ function MachineService.runStation(player: Player, machineId: string, recipeInde
 		)
 	else
 		NotifyService.send(player, JOB_TEXT[reason or ""] or "Could not start")
+	end
+end
+
+-- Chain rule: a finished job in placed machine A starts every full batch its output allows in a
+-- neighbouring placed machine B whose recipe takes that output, 20% faster. Adjacency is checked
+-- against the current yard, so moving B away stops the chain.
+local function chainFrom(player: Player, data: any, job: any)
+	if not job.machineUid then
+		return
+	end
+	local source = nil
+	for _, placed in data.plot.placed do
+		if placed.uid == job.machineUid then
+			source = placed
+		end
+	end
+	if not source then
+		return
+	end
+	for _, target in data.plot.placed do
+		local index = Chain.recipeFor(target.machineId, job.output)
+		if target ~= source and index and Chain.sharedEdge(source, target) then
+			local recipe = Machines[target.machineId].recipes[index]
+			local batches = math.min(MAX_BATCHES, math.floor(job.qty / recipe.inputQty))
+			if batches >= 1 then
+				local ok = MachineService.startJob(
+					player,
+					target.machineId,
+					index,
+					batches,
+					target.uid,
+					Chain.SPEEDUP
+				)
+				if ok then
+					NotifyService.send(
+						player,
+						string.format(
+							"Chain: %s started %d batch(es) automatically",
+							Machines[target.machineId].displayName,
+							batches
+						)
+					)
+					return
+				end
+			end
+		end
 	end
 end
 
@@ -135,18 +191,28 @@ function MachineService.start()
 							table.remove(data.pendingJobs, i)
 							EconomyService.addMaterial(player, job.output, job.qty)
 							NotifyService.send(player, "Processing finished!")
+							chainFrom(player, data, job)
 						end
 					end
 					-- Publish per-machine status so yard machines can show "Working 12s".
+					-- Jobs from placed machines publish per uid ("JobU_<uid>"); public-station jobs
+					-- publish per machine type ("Job_<id>").
 					local latest: { [string]: number } = {}
+					local latestUid: { [number]: number } = {}
 					for _, job in data.pendingJobs do
-						if job.machineId then
+						if job.machineUid then
+							latestUid[job.machineUid] =
+								math.max(latestUid[job.machineUid] or 0, job.finishAt)
+						elseif job.machineId then
 							latest[job.machineId] =
 								math.max(latest[job.machineId] or 0, job.finishAt)
 						end
 					end
 					for machineId in Machines do
 						player:SetAttribute("Job_" .. machineId, latest[machineId])
+					end
+					for _, placed in data.plot.placed do
+						player:SetAttribute("JobU_" .. placed.uid, latestUid[placed.uid])
 					end
 				end
 			end

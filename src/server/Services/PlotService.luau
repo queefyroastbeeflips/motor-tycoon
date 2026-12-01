@@ -13,6 +13,7 @@ local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
+local Chain = require(ReplicatedStorage.Shared.Config.Chain)
 local DataService = require(script.Parent.DataService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
@@ -191,7 +192,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 				NotifyService.send(who, "That's not your machine.")
 				return
 			end
-			MachineService.runStation(who, placed.machineId, index)
+			MachineService.runStation(who, placed.machineId, index, placed.uid)
 		end)
 	end
 
@@ -263,10 +264,17 @@ function PlotService.place(
 
 	local count = data.inventory["machine_" .. machineId] - 1
 	data.inventory["machine_" .. machineId] = if count > 0 then count else nil
-	local placed: Types.PlacedMachine = { machineId = machineId, cx = cx, cz = cz, rot = rot }
+	local placed: Types.PlacedMachine = {
+		uid = Types.nextUid(data.plot.placed),
+		machineId = machineId,
+		cx = cx,
+		cz = cz,
+		rot = rot,
+	}
 	table.insert(data.plot.placed, placed)
 	DataService.markDirty(player)
 	buildMachineModel(player, state, placed)
+	PlotService.refreshLinks(player)
 	PlotService.sendState(player)
 	ObjectiveService.report(player, "place_machine")
 	return true, nil
@@ -292,6 +300,7 @@ function PlotService.pickup(player: Player, placed: Types.PlacedMachine)
 		model:Destroy()
 	end
 	state.machineModels[placed] = nil
+	PlotService.refreshLinks(player)
 	PlotService.sendState(player)
 	NotifyService.send(player, "Machine returned to your inventory.")
 end
@@ -374,6 +383,67 @@ function PlotService.expand(player: Player): (boolean, string?, number?)
 		string.format("Yard expanded to %dx%d cells for $%d", state.cells, state.cells, price)
 	)
 	return true, nil, price
+end
+
+-- Rebuilds the small arrows between linked machines (A feeds B) at their shared edge.
+function PlotService.refreshLinks(player: Player)
+	local state = plots[player]
+	local data = DataService.get(player)
+	if not state or not data then
+		return
+	end
+	local old = state.model:FindFirstChild("Links")
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Links"
+	local placedList = data.plot.placed
+	for _, a in placedList do
+		for _, b in placedList do
+			if Chain.feeds(a, b) then
+				local gx, gz = Chain.sharedEdge(a, b)
+				if gx and gz then
+					local at = state.origin + Vector3.new(gx * Yard.CELL, 0.7, gz * Yard.CELL)
+					local ac = Yard.cellCenter(
+						state.origin,
+						a.cx,
+						a.cz,
+						Yard.footprint(Machines[a.machineId].footprint, a.rot)
+					)
+					local bc = Yard.cellCenter(
+						state.origin,
+						b.cx,
+						b.cz,
+						Yard.footprint(Machines[b.machineId].footprint, b.rot)
+					)
+					local dir = Vector3.new(bc.X - ac.X, 0, bc.Z - ac.Z)
+					-- Arrow points along the dominant axis from A to B.
+					if math.abs(dir.X) > math.abs(dir.Z) then
+						dir = Vector3.new(math.sign(dir.X), 0, 0)
+					else
+						dir = Vector3.new(0, 0, math.sign(dir.Z))
+					end
+					local arrow = Instance.new("Part")
+					arrow.Name = "LinkArrow"
+					arrow.Anchored = true
+					arrow.CanCollide = false
+					arrow.Material = Enum.Material.Neon
+					arrow.Color = Color3.fromRGB(255, 225, 80)
+					arrow.Size = Vector3.new(0.8, 0.3, 3)
+					arrow.CFrame = CFrame.lookAt(at, at + dir)
+					arrow.Parent = folder
+					local head = arrow:Clone()
+					head.Name = "LinkArrowHead"
+					head.Size = Vector3.new(1.6, 0.3, 1.6)
+					head.CFrame = CFrame.lookAt(at + dir * 1.8, at + dir * 2.8)
+						* CFrame.Angles(0, math.rad(45), 0)
+					head.Parent = folder
+				end
+			end
+		end
+	end
+	folder.Parent = state.model
 end
 
 -- Shows (or removes) the decorative restored classic in the yard when discoveries.classic_displayed is set.
@@ -464,6 +534,7 @@ local function claim(player: Player)
 		end
 	end
 	PlotService.refreshDisplay(player)
+	PlotService.refreshLinks(player)
 	PlotService.sendState(player)
 	NotifyService.send(player, "Your yard is ready. Use the Yard Office to travel there.")
 end
@@ -521,7 +592,7 @@ function PlotService.start()
 					local gui = part and part:FindFirstChild("Status")
 					local label = gui and gui:FindFirstChild("Label")
 					if label and label:IsA("TextLabel") then
-						local endsAt = player:GetAttribute("Job_" .. placed.machineId)
+						local endsAt = player:GetAttribute("JobU_" .. placed.uid)
 						local working = typeof(endsAt) == "number" and endsAt > now
 						if working then
 							label.Text = string.format("Working %ds", endsAt - now)

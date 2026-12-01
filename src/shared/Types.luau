@@ -5,10 +5,12 @@ export type PendingJob = {
 	output: string, -- material id delivered when finished
 	qty: number,
 	machineId: string?, -- which machine type ran the job (drives the yard status label)
+	machineUid: number?, -- which placed machine ran it (nil for public stations); drives per-machine status
 	finishAt: number, -- os.time() when the job completes
 }
 
 export type PlacedMachine = {
+	uid: number, -- stable id within the player's yard, assigned on placement (v4)
 	machineId: string,
 	cx: number, -- min-corner cell, 0-indexed
 	cz: number,
@@ -33,7 +35,18 @@ export type PlayerData = {
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 3 -- v2 adds plot, v3 adds tutorial (migrate() fills missing top-level fields)
+Types.SCHEMA_VERSION = 4 -- v2 adds plot, v3 adds tutorial, v4 adds PlacedMachine.uid (migrate() fills both)
+
+-- Next unused machine uid for a list of placed machines.
+function Types.nextUid(placed: { { uid: number? } }): number
+	local highest = 0
+	for _, p in placed do
+		if p.uid and p.uid > highest then
+			highest = p.uid
+		end
+	end
+	return highest + 1
+end
 
 function Types.defaultPlayerData(): PlayerData
 	return {

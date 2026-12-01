@@ -64,9 +64,18 @@ local function migrate(data: any): Types.PlayerData
 			data[k] = v
 		end
 	end
+	-- v4: every placed machine gets a stable uid (old saves have none).
+	for _, placed in data.plot.placed do
+		if placed.uid == nil then
+			placed.uid = Types.nextUid(data.plot.placed)
+		end
+	end
 	data.schemaVersion = Types.SCHEMA_VERSION
 	return data
 end
+
+-- Exposed so Studio dev hooks can test the schema migration on a fake old save.
+DataService.migrate = migrate
 
 local function loadProfile(player: Player): Session?
 	-- Unpublished place (GameId 0): DataStores are unavailable. Use a throwaway in-memory profile

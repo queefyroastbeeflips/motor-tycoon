@@ -530,6 +530,81 @@ function WorldService.start()
 			local ok, reason, price = PlotService.expand(player)
 			print("[DevExpandYard]", ok, reason, price)
 		end)
+		-- DevChain(player, action, a, b, c, d): "place" machineId cx cz rot | "run" uid recipeIndex |
+		-- "pickup" uid | "info" | "migrate" (tests v3 -> v4 on a fake old save).
+		local devChain = Instance.new("BindableEvent")
+		devChain.Name = "DevChain"
+		devChain.Parent = ServerStorage
+		devChain.Event:Connect(
+			function(player: Player, action: string, a: any, b: any, c: any, d: any)
+				local data = DataService.get(player)
+				if not data then
+					return
+				end
+				if action == "place" then
+					data.inventory["machine_" .. a] = (data.inventory["machine_" .. a] or 0) + 1
+					print("[DevChain] place", PlotService.place(player, a, b, c, d))
+				elseif action == "run" then
+					for _, placed in data.plot.placed do
+						if placed.uid == a then
+							MachineService.runStation(player, placed.machineId, b, placed.uid)
+						end
+					end
+				elseif action == "pickup" then
+					for _, placed in data.plot.placed do
+						if placed.uid == a then
+							PlotService.pickup(player, placed)
+							break
+						end
+					end
+				elseif action == "migrate" then
+					local old: any = {
+						schemaVersion = 3,
+						plot = {
+							placed = {
+								{ machineId = "MetalPress", cx = 0, cz = 0, rot = 0 },
+								{ machineId = "SortingConveyor", cx = 4, cz = 0, rot = 0 },
+							},
+						},
+					}
+					local result: any = DataService.migrate(old)
+					print(
+						"[DevChain] migrate",
+						result.schemaVersion,
+						result.plot.placed[1].uid,
+						result.plot.placed[2].uid,
+						result.money
+					)
+				end
+				local parts = {}
+				for _, placed in data.plot.placed do
+					table.insert(
+						parts,
+						string.format(
+							"%d:%s@%d,%d r%d",
+							placed.uid,
+							placed.machineId,
+							placed.cx,
+							placed.cz,
+							placed.rot
+						)
+					)
+				end
+				for _, job in data.pendingJobs do
+					table.insert(
+						parts,
+						string.format(
+							"job %s x%d uid=%s in %ds",
+							job.output,
+							job.qty,
+							tostring(job.machineUid),
+							job.finishAt - os.time()
+						)
+					)
+				end
+				print("[DevChain]", action, table.concat(parts, " | "))
+			end
+		)
 		local devBarn = Instance.new("BindableEvent")
 		devBarn.Name = "DevBarn"
 		devBarn.Parent = ServerStorage
