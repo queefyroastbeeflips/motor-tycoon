@@ -10,6 +10,7 @@ local DataService = require(script.Parent.DataService)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local CodexService = require(script.Parent.CodexService)
+local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
 
 local MAX_INTERACT_DISTANCE = 12
@@ -83,8 +84,10 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	end
 	local stage = (stageByObject[object] or 0) + 1
 	local toCargo = false
+	local lootTally: { [string]: number }? = nil
 	if stage >= needed then
 		local rewards = rollRewards(def)
+		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
 		if not placed then
@@ -99,6 +102,13 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	end
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
+	-- Feedback for the acting player only (sound, particles, toast); one remote per accepted step.
+	Remotes.get("DismantleStep"):FireClient(player, {
+		object = object,
+		stage = math.min(stage, needed),
+		total = needed,
+		loot = lootTally,
+	})
 
 	if stage >= needed then
 		local data = DataService.get(player)

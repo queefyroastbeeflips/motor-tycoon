@@ -267,3 +267,9 @@ Next: planner order after T is C (done), G (done), W (done), N (done), B (done v
 ## 2026-12-01 - Follow-up visual checks (Studio, after access was re-granted)
 VERIFIED by screenshot: Miller's Hardware shop panel shows Cutting Torch and Hand Cart rows with the one-line effect under each name and "Owned" state; HUD shows Carry 90/100 (Hand Cart limit) and the goal line reads Goal 2/13 (13 goals); the license plate PROJECTEVO is readable on the rear of the truck.
 Still NOT verified: the real world prompts by hand (walking to Miller's, barn prompts, crate E/F), rejoin persistence, two-player cases, natural drop rates.
+
+## 2026-12-01 - Planner item J: dismantle juice
+Built: DismantleStep remote (server -> client) per accepted step; client shows a step toast ("n / total"), a ding, particles, and a final "Stripped! +loot" tally on the last step. Server: SalvageService fires it with a loot tally on completion.
+VERIFIED (Studio playtest): far-away step is rejected and sends nothing; step 1 sends "1 / 2"; final step sends loot tally and the "Stripped! +5 Mixed Scrap" toast showed on screen. stylua, selene (0 errors) and rojo build clean.
+NOT verified: particles and ding by eye/ear, real hold-E prompt (hooks used), other object types, multiplayer.
+Next: item F (first five minutes), then V (anti-exploit), then M.

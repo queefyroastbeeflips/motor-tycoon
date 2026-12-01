@@ -873,6 +873,99 @@ codexButton.Activated:Connect(function()
 	end
 end)
 
+-- Dismantle juice: a ding that rises each step, a particle pop, a step toast and a loot tally -------
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+
+local stepLabel = Instance.new("TextLabel")
+stepLabel.Name = "StepToast"
+stepLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+stepLabel.Position = UDim2.fromScale(0.5, 0.66)
+stepLabel.Size = UDim2.fromOffset(360, 40)
+stepLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+stepLabel.BackgroundTransparency = 0.25
+stepLabel.TextColor3 = Color3.fromRGB(255, 235, 150)
+stepLabel.TextScaled = true
+stepLabel.Font = Enum.Font.GothamBold
+stepLabel.Visible = false
+stepLabel.Parent = gui
+Instance.new("UICorner").Parent = stepLabel
+local stepToken = 0
+
+local function playDing(step: number, total: number, final: boolean)
+	local sound = Instance.new("Sound")
+	sound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	sound.Volume = 0.6
+	-- Pitch climbs with progress; the last step jumps higher as a stinger.
+	sound.PlaybackSpeed = 0.9 + 0.5 * (step / math.max(total, 1)) + (if final then 0.3 else 0)
+	sound.Parent = SoundService
+	sound:Play()
+	Debris:AddItem(sound, 3)
+end
+
+local function popAt(position: Vector3, big: boolean)
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one
+	anchor.Position = position
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Rate = 0
+	emitter.Lifetime = NumberRange.new(0.4, 0.8)
+	emitter.Speed = NumberRange.new(12, 22)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Size = NumberSequence.new(0.5, 0)
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(255, 120, 50))
+	emitter.LightEmission = 0.6
+	emitter.Parent = anchor
+	anchor.Parent = Workspace
+	emitter:Emit(if big then 40 else 14)
+	Debris:AddItem(anchor, 1.5)
+end
+
+Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
+	if typeof(payload) ~= "table" then
+		return
+	end
+	local p = payload :: any
+	if typeof(p.stage) ~= "number" or typeof(p.total) ~= "number" then
+		return
+	end
+	local final = typeof(p.loot) == "table"
+	playDing(p.stage, p.total, final)
+	if typeof(p.object) == "Instance" and p.object:IsA("Model") then
+		popAt(p.object:GetPivot().Position + Vector3.new(0, 2, 0), final)
+	end
+	local text = string.format("Step %d/%d", p.stage, p.total)
+	if final then
+		local parts = {}
+		for materialId, qty in p.loot do
+			local def = Materials[materialId]
+			table.insert(
+				parts,
+				string.format("+%d %s", qty, if def then def.displayName else materialId)
+			)
+		end
+		table.sort(parts)
+		text = "Stripped! " .. table.concat(parts, ", ")
+		stepLabel.Size = UDim2.fromOffset(520, 40)
+	else
+		stepLabel.Size = UDim2.fromOffset(240, 40)
+	end
+	stepToken += 1
+	local mine = stepToken
+	stepLabel.Text = text
+	stepLabel.Visible = true
+	task.delay(if final then 3 else 1.2, function()
+		if stepToken == mine then
+			stepLabel.Visible = false
+		end
+	end)
+end)
+
 -- Weather visuals: screen dimming and rain particles above the camera (cosmetic only) ---------------
 local WeatherConfig = require(Config:WaitForChild("Weather"))
 local Lighting = game:GetService("Lighting")
