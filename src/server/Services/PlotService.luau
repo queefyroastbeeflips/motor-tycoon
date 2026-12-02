@@ -387,6 +387,8 @@ function PlotService.expand(player: Player): (boolean, string?, number?)
 	DataService.markDirty(player)
 	state.cells = Yard.cellsFor(n + 1)
 	buildPad(state.model, state.origin, state.cells, player)
+	-- Decoration spots move with the yard edge (lazy require: DecorService needs PlotService loaded first).
+	require(script.Parent.DecorService).refresh(player)
 	NotifyService.send(
 		player,
 		string.format("Yard expanded to %dx%d cells for $%d", state.cells, state.cells, price)

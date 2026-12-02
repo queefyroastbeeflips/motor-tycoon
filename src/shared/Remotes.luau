@@ -26,6 +26,10 @@ Remotes.NAMES = {
 	"RequestCodex", -- client -> server: ask for a CodexState refresh
 	"SetPaint", -- client -> server: paint color index 1..6 for the player's truck
 	"DismantleStep", -- server -> client: { object, stage, total, loot? } after each accepted dismantle step
+	"PartsAction", -- client -> server: "buy" | "fit" | "open", part id (truck parts at the Starter Garage)
+	"DecorAction", -- client -> server: "buy" item id | "place" slot 1..8, item id or "" to clear (yard decorations)
+	"DecorState", -- server -> client: { owned = { [id] = true }, placed = { [slot] = id }, open = boolean? }
+	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, open = boolean? }
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

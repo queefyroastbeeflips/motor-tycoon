@@ -325,6 +325,20 @@ local function makeGarage(position: Vector3, parent: Instance)
 			NotifyService.send(player, "You only own the starter pickup so far.")
 		end
 	end)
+
+	-- Third prompt (G): open the truck parts panel (PartsService does the buying and fitting).
+	local parts = Instance.new("ProximityPrompt")
+	parts.Name = "PartsPrompt"
+	parts.ActionText = "Truck parts"
+	parts.ObjectText = "Starter Garage"
+	parts.KeyboardKeyCode = Enum.KeyCode.G
+	parts.HoldDuration = 0.2
+	parts.MaxActivationDistance = 12
+	parts.RequiresLineOfSight = false
+	parts.Parent = pad
+	RateLimit.connectPrompt(parts, "WorldService.prompt", function(player: Player)
+		require(script.Parent.PartsService).push(player, true)
+	end)
 end
 
 local function makeYardOffice(position: Vector3, parent: Instance)
@@ -453,6 +467,9 @@ local function setupStats(player: Player)
 end
 
 function WorldService.start()
+	-- Yard decorations and the trophy shelf (PlotService has already started, so yards exist or are on the way).
+	require(script.Parent.DecorService).start()
+
 	local field = Instance.new("Folder")
 	field.Name = "WestfieldStarterField"
 	field.Parent = Workspace

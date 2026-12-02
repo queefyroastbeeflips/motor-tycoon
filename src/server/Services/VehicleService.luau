@@ -25,6 +25,8 @@ local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
 local Trophies = require(game:GetService("ReplicatedStorage").Shared.Config.Trophies)
+local Parts = require(game:GetService("ReplicatedStorage").Shared.Config.Parts)
+local PartVisuals = require(script.Parent.PartVisuals)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
 local VehicleService = {}
@@ -270,6 +272,29 @@ function VehicleService.refreshTrophies(player: Player)
 	end
 end
 
+-- Truck parts -------------------------------------------------------------------------------------------
+-- The fitted parts (Config/Parts, saved in data.unlocks) become model attributes that the drive loop reads, plus
+-- a look built by PartVisuals. Called on spawn and by PartsService after a purchase or a swap.
+local function partAttr(model: Model, name: string, default: number): number
+	local value = model:GetAttribute(name)
+	return if typeof(value) == "number" then value else default
+end
+
+function VehicleService.refreshParts(player: Player)
+	local v = vehicles[player]
+	local data = DataService.get(player)
+	if not v or not data or not v.model.Parent then
+		return
+	end
+	local fitted = Parts.fitted(data.unlocks)
+	local effects = Parts.effects(fitted)
+	v.model:SetAttribute("PartSpeed", effects.speedMult)
+	v.model:SetAttribute("PartMud", effects.mudBonus)
+	v.model:SetAttribute("PartCargoSlow", effects.cargoSlowdown)
+	v.model:SetAttribute("PartTowSlow", effects.towSlowdown)
+	PartVisuals.build(v.model, Vehicles[v.vehicleId].bodyKind, fitted)
+end
+
 function VehicleService.get(player: Player): Vehicle?
 	return vehicles[player]
 end
@@ -511,6 +536,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 		)
 	end
 	buildTrophies(player, vehicle)
+	VehicleService.refreshParts(player)
 	ObjectiveService.report(player, "get_pickup")
 
 	pcall(function()
@@ -789,6 +815,8 @@ end
 function VehicleService.start()
 	-- Runs before the profile is saved, so cargo handed back to the inventory is not lost on leave.
 	DataService.onBeforeRelease(VehicleService.despawn)
+	-- Truck parts shop and remotes (lazy require: PartsService needs VehicleService loaded first).
+	require(script.Parent.PartsService).start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)
@@ -824,10 +852,13 @@ function VehicleService.start()
 			if typeof(weight) == "number" and typeof(capacity) == "number" and capacity > 0 then
 				load = math.clamp(weight / capacity, 0, 1)
 			end
-			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
+			-- Fitted parts (PartsService) set these model attributes; stock values when none are fitted.
+			local cargoSlow = partAttr(v.model, "PartCargoSlow", MAX_CARGO_SLOWDOWN)
+			local towSlow = partAttr(v.model, "PartTowSlow", TOW_SLOWDOWN)
+			local speedFactor = 1 - cargoSlow * load
 			local towLoad = v.model:GetAttribute("TowLoad") -- a hooked wreck (TowService) drags the truck
 			if typeof(towLoad) == "number" then
-				speedFactor *= 1 - TOW_SLOWDOWN * math.clamp(towLoad, 0, 1)
+				speedFactor *= 1 - towSlow * math.clamp(towLoad, 0, 1)
 			end
 			local pos = v.seat.Position
 			-- Anti-teleport: if the vehicle covers ground faster than physics allows, put it back.
@@ -880,9 +911,11 @@ function VehicleService.start()
 			local inMud =
 				Terrain.inMud(pos.X, pos.Z, if typeof(mudScale) == "number" then mudScale else 1)
 			if inMud then
-				local offRoad = Vehicles[v.vehicleId].offRoad
+				local offRoad =
+					math.min(1, Vehicles[v.vehicleId].offRoad + partAttr(v.model, "PartMud", 0))
 				speedFactor *= Terrain.mudSpeedFactor(offRoad)
 			end
+			speedFactor *= partAttr(v.model, "PartSpeed", 1)
 			if v.model:GetAttribute("InMud") ~= inMud then
 				v.model:SetAttribute("InMud", inMud)
 			end
