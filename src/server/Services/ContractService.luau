@@ -24,7 +24,7 @@ export type Contract = { material: string, qty: number, reward: number, expiresA
 local active: { [Player]: { Contract } } = {}
 
 local function tierOf(data: any): number
-	return (data.unlocks["tier_1"] and 1 or 0) + (data.unlocks["tier_2"] and 1 or 0)
+	return require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(data.unlocks)
 end
 
 local function roll(tier: number): Contract

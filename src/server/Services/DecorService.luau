@@ -475,8 +475,7 @@ function DecorService.buy(player: Player, id: unknown): (boolean, string)
 	if not inOwnYard(player) then
 		return false, "Go to your yard to buy decorations."
 	end
-	local tier = (if data.unlocks["tier_1"] then 1 else 0)
-		+ (if data.unlocks["tier_2"] then 1 else 0)
+	local tier = require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(data.unlocks)
 	if tier < item.unlockTier then
 		return false, string.format("%s needs Tier %d.", item.name, item.unlockTier)
 	end

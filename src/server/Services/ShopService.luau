@@ -37,7 +37,7 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 	if data.unlocks["owned_" .. itemId] and item.kind ~= "Machine" then
 		return { ok = false, reason = "already_owned" }
 	end
-	local tier = (data.unlocks["tier_1"] and 1 or 0) + (data.unlocks["tier_2"] and 1 or 0)
+	local tier = require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(data.unlocks)
 	if item.stock == "Restricted" and tier < (item.unlockTier or 0) then
 		return { ok = false, reason = "locked" }
 	end

@@ -498,3 +498,15 @@ VERIFIED (Studio, client command bar, truck spawned and seated, speed pushed by 
 NOT verified: anything by EAR (Studio audio cannot be heard from here): the built-in placeholder ids may not exist or sound wrong (bass.mp3 as engine, button.wav, switch.wav, impact_water.mp3), so the owner should listen once; the crash thud trigger; click sounds; the truck's own TopSpeed attribute (pitch uses 60 studs/s when it is missing); the mute button position on a phone. NOT built: tire noise on dirt, machine hum and press thump, dismantle ratchet per step, region ambience.
 
 Next: LG late-game tiers 3 to 5.
+
+## 2026-12-02 (build) LG: tier 3 and late-game chase (UNVERIFIED in Studio)
+
+Built: Config/Progression now has three tiers at 1,500 / 10,000 / 40,000 (QUESTIONS Q11; tier 2 was 6,000), with messages naming what unlocks. New Config/Tiers.of(unlocks) replaces the hard-coded "tier_1 + tier_2" in ShopService, ContractService, PartsService, DecorService, TitleService and WorldService (the DevVehicles "tier" hook now accepts 3); adding a tier is now a one-line config change. Late items: Apex Engine (tier 2, $12,000, +30 percent top speed) and Monster Tires (tier 3, $16,000, +0.7 mud bonus, red wheels and mud flaps) in Config/Parts, with their looks in PartVisuals; a "Magnate" title for tier 3.
+
+UNVERIFIED: stylua, selene and rojo build are clean, but the Studio check did NOT run. The Studio lock was taken by the planner (private TEST place publish, 15 minutes) and another Claude session was on the computer, so no playtest. Still to check: DevVehicles tier 2 refuses Monster Tires and allows Apex; tier 3 allows Monster Tires; the Tier attribute reads 3; the tier-3 toast and Magnate title; wheels turn red.
+
+NOT built from the LG item: Smelter and Refinery machines, SteelIngot and CopperIngot, semi truck, Dismantle Bay, Ironworks second yard gate, expansion 3 and 4, ingot contracts, shop price scaling x2.5 (Q11.1). These touch MachineService, EconomyService and Config/Machines, which the other lane has uncommitted edits in, so I left them alone.
+
+NOTE on Q11.2: my D1 daily streak differs from the approved design (a missed day RESETS the streak here, Q11 says it PAUSES; coins are flat $50 to $200, Q11 says minutes of income: 0.5 min days 1 to 6, 3 min day 7). Planner: say which you want and I will change DailyService.
+
+Next: retest LG in Studio when the lock is free, then H2-style older leftovers (S1 rest, K rest, Y, U, E4, M1, LC, F).

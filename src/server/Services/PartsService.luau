@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Parts = require(ReplicatedStorage.Shared.Config.Parts)
+local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
@@ -21,7 +22,7 @@ local PartsService = {}
 local GARAGE_RANGE = 40 -- studs from the Starter Garage pad
 
 local function tierOf(unlocks: { [string]: boolean }): number
-	return (if unlocks["tier_1"] then 1 else 0) + (if unlocks["tier_2"] then 1 else 0)
+	return Tiers.of(unlocks)
 end
 
 local function nearGarage(player: Player): boolean

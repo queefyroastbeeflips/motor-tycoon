@@ -437,8 +437,9 @@ local function setupStats(player: Player)
 				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
 				player:SetAttribute("CarryLimit", CargoService.carryLimit(player))
 				-- Shop UI state: current tier and which one-off items are owned.
-				local tier = (data.unlocks["tier_1"] and 1 or 0)
-					+ (data.unlocks["tier_2"] and 1 or 0)
+				local tier = require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(
+					data.unlocks
+				)
 				player:SetAttribute("Tier", tier)
 				player:SetAttribute("TotalEarned", data.stats.totalEarned)
 				-- Inventory counts for UI (contract board shows "you have N").
@@ -531,6 +532,7 @@ function WorldService.start()
 			if action == "tier" then
 				data.unlocks["tier_1"] = if a >= 1 then true else nil
 				data.unlocks["tier_2"] = if a >= 2 then true else nil
+				data.unlocks["tier_3"] = if a >= 3 then true else nil
 			elseif action == "money" then
 				data.money = a
 			elseif action == "buy" then

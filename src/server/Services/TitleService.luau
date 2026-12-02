@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Titles = require(ReplicatedStorage.Shared.Config.Titles)
+local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
@@ -22,7 +23,7 @@ local function source(data: any): Titles.Source
 end
 
 local function tierOf(data: any): number
-	return (if data.unlocks["tier_1"] then 1 else 0) + (if data.unlocks["tier_2"] then 1 else 0)
+	return Tiers.of(data.unlocks)
 end
 
 local function label(

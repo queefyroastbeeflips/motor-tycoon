@@ -107,6 +107,14 @@ Titles.LIST = {
 		end,
 	},
 	{
+		id = "magnate",
+		name = "Magnate",
+		how = "Reach Tier 3.",
+		earned = function(s: Source): boolean
+			return s.unlocks["tier_3"] == true
+		end,
+	},
+	{
 		id = "regular",
 		name = "Regular",
 		how = "Reach a 7-day daily streak.",

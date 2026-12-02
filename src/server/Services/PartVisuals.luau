@@ -18,6 +18,7 @@ local WHEEL_TINT: { [string]: Color3 } = {
 	StreetTires = Color3.fromRGB(25, 25, 25),
 	AllTerrainTires = Color3.fromRGB(55, 45, 35),
 	MudTires = Color3.fromRGB(85, 62, 38),
+	MonsterTires = Color3.fromRGB(150, 40, 30),
 }
 
 local function add(
@@ -72,7 +73,7 @@ function PartVisuals.build(model: Model, bodyKind: string, fitted: { [string]: P
 			wheel.Color = WHEEL_TINT[tires] or WHEEL_TINT.StreetTires
 		end
 	end
-	if tires == "MudTires" then
+	if tires == "MudTires" or tires == "MonsterTires" then
 		for _, side in { -1, 1 } do
 			add(
 				model,
@@ -86,8 +87,8 @@ function PartVisuals.build(model: Model, bodyKind: string, fitted: { [string]: P
 
 	-- Engine: exhaust stacks behind the cab, and a hood scoop for the turbo.
 	local engine = fitted.engine.id
-	if engine == "TunedEngine" or engine == "TurboEngine" then
-		local sides = if engine == "TurboEngine" then { -1, 1 } else { 1 }
+	if engine == "TunedEngine" or engine == "TurboEngine" or engine == "ApexEngine" then
+		local sides = if engine == "TunedEngine" then { 1 } else { -1, 1 }
 		for _, side in sides do
 			add(
 				model,

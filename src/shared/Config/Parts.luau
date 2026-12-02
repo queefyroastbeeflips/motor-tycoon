@@ -166,6 +166,25 @@ Parts.LIST = {
 		price = 800,
 		unlockTier = 0,
 	},
+	-- Late game (tier 2 and 3): the things to chase after the first hours. Test prices.
+	{
+		id = "ApexEngine",
+		slot = "engine",
+		name = "Apex Engine",
+		blurb = "Fastest top speed (+30 percent).",
+		price = 12000,
+		unlockTier = 2,
+		speedMult = 1.3,
+	},
+	{
+		id = "MonsterTires",
+		slot = "tires",
+		name = "Monster Tires",
+		blurb = "Big, loud, and nearly unstoppable in mud.",
+		price = 16000,
+		unlockTier = 3,
+		mudBonus = 0.7,
+	},
 } :: { Part }
 
 function Parts.byId(id: string): Part?
