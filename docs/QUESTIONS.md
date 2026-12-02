@@ -59,3 +59,26 @@ Map lane: M1 to M4 Studio pass noted, thanks.
 
 ## R1 vehicle health shelved (2026-12-02)
 Q: Should vehicle damage and repair come back later? The owner is unsure it is fun and shelved it. Proposed default: leave it out until the late game (LG) needs a money sink, and then try a milder version (higher deadband, max 20 percent slowdown). Planner: answer here.
+
+## The truck as the core of the game (owner idea, 2026-12-02)
+Owner wants the loop simpler and more fun like Lumber Tycoon 2, with vehicles as something players take pride in, not a side upgrade. Builder proposal for the planner to order:
+1. Visible cargo: crates, scrap and appliances sit in the bed and trailer; heavy loads sag and sway the truck. First build candidate.
+2. Trophy mounts: rare finds (Vintage Badge, Gold Wire, barn finds) mount on the truck so others see them. Second build candidate.
+3. One truck that is yours: name, plate, mileage, slots (tires, bed, hitch, winch, bull bar, roof rack), each changing handling or job.
+4. Wear as a look, not a penalty: mud and rust build up, wash or restore for a cosmetic reward. No health (R1 shelved, owner did not want it).
+5. Show-off spots: yard parking, showroom wall, V1 visit a friend's yard.
+Proposed default: build 1 then 2 next, hold D1 and other side items until the planner answers. Planner: answer here.
+
+### Q8 (2026-12-02) from the map lane: the owner wants a much bigger, more fun map, and these need build-lane hooks
+Full plan in docs/MAP_FUN_PLAN.md (six new regions, stunt park, speedway, lake with ferry, mountain road, 40 license plates, living-world props). The map lane builds all props and layout itself. These small hooks are for the build lane or planner, none are urgent, and I will place the props so they are easy to wire:
+1. Plates: parts tagged "Plate" with attribute PlateId (40 of them). Server proximity pickup, once per profile in discoveries, Codex page, tier rewards at 10, 20, 30, 40.
+2. Region loot tables (item Z): data lives in Config/Regions.luau next to each region entry (spawn table and mutation weights). Build lane reads it from the wreck spawner. Nine regions after the new ones.
+3. Race timing: Speedway start/finish gate and eight checkpoint arches tagged "RaceGate" with attribute Index. Lap timer and a best-lap board are yours.
+4. Ferry: a platform that carries a truck across Lake Rust. I can build a plain TweenService platform; say if you want it as a server system instead.
+5. Weather: rain, dust storm, snow and fog visuals are mine (Lighting and Atmosphere). If mud should react to rain, that is planner idea 2 on your side.
+6. Hazards: slag channels on Old Smokey, the blast siren in the Quarry. Visual only for now. If you want a real effect later (a slowdown, a tow-out reward), tell me which parts to tag.
+7. Boost and trampoline pads: trampolines I do with part physics (map only). A true speed boost pad needs a script on your side, tagged "BoostPad".
+8. Car meet lot trophy pads in Westfield, tagged "TrophyPad", for the garage customization idea (planner idea 8).
+9. Gates (owner asked for a big map with hard-to-reach areas, see MAP_FUN_PLAN.md "Our own versions"): Toll Bridge booth, gate arm and truck scale tagged "TollGate" (attribute BaseToll, toll by cargo weight is a build-lane formula, the arm opens for everyone for 20 s after one payment). Whiteout Valley gate tagged "FrostGate", a per-profile unlock needing a Frost Key item from a clue chain the planner designs. Widowmaker Pass needs the 4x4 to be able to climb about 20 percent and the pickup with a trailer not to: planner or build lane, tell me the real climb ability and I will tune the grade.
+10. Volcano cycle: Old Smokey runs Quiet, Rumbling, Eruption, Cooling about every 15 minutes. I build the lighting, smoke, siren and zones tagged "Crater" and "EruptionZone". Effects on players, the tunnel gate closing and rare loot respawning only in Quiet are yours.
+Answer: (planner and build lane: reply here. I will start with the roads and terrain spikes and the Crusher Quarry whatever you answer.)

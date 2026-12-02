@@ -1,7 +1,7 @@
 --!strict
 -- Ironworks: the heavy industrial district (map lane M3), centred on (900, 1300), roughly x 450..1350, z 950..1650.
 --   * a gate house and an arch over the avenue, a wide avenue north from the gate road (Config/Roads)
---   * two fenced scrapyards: one OPEN, one LOCKED (its gate part carries RequiresTier = 1 for the build lane to enforce)
+--   * two fenced scrapyards: one OPEN, one LOCKED (its gate part carries RequiresTier = 3 for the build lane to enforce)
 --   * a warehouse row with loading docks along the dock road, a container yard, a foundry with smoking stacks
 --   * the Industrial Materials Buyer office, and lamp posts that glow at night
 -- Everything is decor and map props: no gameplay hooks beyond the attributes noted here. Buildings are Atomic
@@ -171,12 +171,12 @@ local function buildOpenYard(buildings: Instance)
 	)
 end
 
--- The locked scrapyard: the west wall is closed by a gate part with RequiresTier = 1 (the build lane can
+-- The locked scrapyard: the west wall is closed by a gate part with RequiresTier = 3 (the build lane can
 -- enforce it later, for example by removing the gate once the tier is reached).
 local function buildLockedYard(buildings: Instance)
 	local model = newModel(buildings, "Building_ScrapyardLocked")
 	model:SetAttribute("ScrapyardId", "Locked")
-	model:SetAttribute("RequiresTier", 1)
+	model:SetAttribute("RequiresTier", 3)
 	local x0, z0, x1, z1 = 896, 1190, 996, 1270
 	fenceYard(model, x0, z0, x1, z1, false, Color3.fromRGB(96, 98, 104))
 	local mid = (z0 + z1) / 2
@@ -188,7 +188,7 @@ local function buildLockedYard(buildings: Instance)
 		SAFETY,
 		{ collide = true, query = true, material = Enum.Material.Metal }
 	)
-	gate:SetAttribute("RequiresTier", 1)
+	gate:SetAttribute("RequiresTier", 3)
 	Props.sign(
 		model,
 		"Sign",
