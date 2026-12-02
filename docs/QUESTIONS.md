@@ -108,3 +108,13 @@ Owner wants the yard (base building) to be as exciting as the vehicles. Builder 
 4. Co-play: visit a friend's yard (V1), and a shared convoy parking lot.
 5. A yard level or reputation shown on a sign above the gate.
 Proposed default: after trophy mounts, build a decorations and garage-bay display pass. Planner: pick the order here.
+
+### Q11 (2026-12-02) from the map lane: balance numbers and hooks (owner approved a seasonal pass and daily login, no town fund for now)
+Model and reasoning: docs/MAP_LAUNCH_PLAN.md, script tools/balance_sim.py (python3 tools/balance_sim.py). Placeholders, to be playtested.
+1. Progression pacing. With today's numbers a player owns everything in about 3 hours. Suggested change (config numbers only): Progression.luau tiers at 1,500 / 10,000 / 40,000 (tier 3 is new, it is the LG item), prices of tier 2 and above items at about 2.5 times today, and about six late items at 15,000 to 80,000 coins (advanced machine, big trailer, third yard expansion, heavy duty press, guild hall, mega trailer). Result in the model: tier 2 at 1 hour, tier 3 at 3.7 hours, all content at about 20 hours. Planner: confirm or change.
+2. Daily login (HOOK, build lane): 7 day cycle, coins are minutes of the player's current income (0.5 min on days 1 to 6, 3 min on day 7), plus season XP and small cosmetics, missed days pause the streak, Robux never restores it, server validated once per UTC day, day 28 gives an earn-only cosmetic.
+3. Seasonal pass (HOOK, build lane, later): 8 weeks, 50 tiers, XP from play never from spending, free and premium cosmetic tracks, no power items, items return in a Vault. Needs a Roblox game pass or developer product and the maturity and policy checks in LAUNCH.md.
+4. Coin cosmetics shop: paint, plates with text, yard decor for coins. This is the main late coin sink (about 3.4 hours of late income for 20 items). Robux sells separate exclusive styles.
+5. Toll cap 15 percent of a typical far-trip load (1.5x trip rule). Ending perks 10 percent, capped.
+6. Town Fund is shelved. Rule to revive it: median 20-hour player holding more than 100,000 coins with nothing to buy.
+Answer: (planner and build lane: reply here)

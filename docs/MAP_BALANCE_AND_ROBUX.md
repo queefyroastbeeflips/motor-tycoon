@@ -42,8 +42,8 @@ Income index is salvage value per minute of hauling relative to starter Westfiel
 | Crusher Quarry | 1 | Heavy pickup | 25 s | 2.0 | Heavy wrecks, engine blocks, Deep Cut |
 | Ironworks | 1 to 2 | Heavy pickup, flatbed | 35 s | 2.5 | Industrial, contracts, locked scrapyard (tier 3) |
 | Pine Ridge | 1 to 2 | 4x4 | 40 s | 2.5 | Barn finds, burnt, clue chains |
-| Old Smokey | 2 | 4x4, flatbed | 45 s plus toll | 4.0 | Slag-Cast, volcano cycle |
-| Dustbowl | 2 | 4x4 | 50 s plus pass | 4.0 | Classics, ghost town, Sun-Baked |
+| Old Smokey | 3 | 4x4, flatbed | 45 s plus toll | 4.5 | Slag-Cast, volcano cycle |
+| Dustbowl | 2 to 3 | 4x4 | 50 s plus pass | 4.5 | Classics, ghost town, Sun-Baked |
 | Bogwater | 2 to 3 | Mud crawler | 60 s | 5.0 | Overgrown rares, tow work |
 | Whiteout Valley | 3 | 4x4 plus key | 70 s plus chain | 6.0 | Frozen rares, hidden shop, the ending |
 
@@ -53,7 +53,7 @@ Check: Ironworks to Smokey is 1.6x, Smokey to Whiteout 1.5x. Under the 3x rule. 
 Rule of thumb for tuning: a full load from a region must be worth at least 1.5x the same time spent hauling the best closer region, after the toll or fuel-like costs. If a trip is not worth it, either the loot table is too weak, the travel is too long, or the toll is too high. The audit side of this is simple: MapDrive already times roads, so each region gets a "round trip seconds" number in MAP_STATUS, and the build lane's loot tables must be checked against it.
 
 ### 3.3 The toll
-- Formula direction: toll = base + a share of the cargo weight, tuned so a normal full load pays about 10 to 15 percent of what that load will sell for. Never more than 20 percent.
+- Formula direction: toll = base + a share of the cargo weight, tuned so a normal full load pays about 10 to 15 percent of what that load will sell for. Never more than 15 percent (the model in tools/balance_sim.py fails the 1.5x rule above that).
 - The story key (Gus Penny's weights) makes it permanent, the Ford and Jump make it free, so the toll is a choice and not a wall.
 - Splitting: one payment opens the gate for everyone for 20 seconds, so groups chip in or take turns. It is a social moment, not a tax.
 - Toll is coins only. It is a coin sink, not a Robux door.
@@ -92,11 +92,11 @@ All of these are optional. The Town Fund: players spend coins sponsoring visible
 
 Design: finishing the Ledger gives a reward that is prestige, a small social perk, and a repeatable activity. It does not give income power, and it does not close the game.
 - Both endings, free, forever: a Guild Hauler livery for any owned truck, the Guild plate frame (earned only, never sold), the title "Last Hauler", a yard trophy.
-- Restore the Guild: a crew banner, and a small, capped social perk: +5 percent shared salvage value in convoys with 2 or more players holding the Guild plate. It only matters in groups.
-- Let it go: a lantern prop and a small, capped discovery perk: +5 percent landmark discovery pay and one free extra beacon use per day.
+- Restore the Guild: a crew banner, and a small, capped social perk: +10 percent shared salvage value in convoys with 2 or more players holding the Guild plate. It only matters in groups.
+- Let it go: a lantern prop and a small, capped perk: 10 percent off tolls and one free extra beacon use per day (the old +5 percent landmark pay was worth about 22 coins, so it was dropped).
 - You can switch once per season at Marlowe. No regret, and it gives a reason to return.
 - Unlocks "Guild Jobs": repeatable, tier-scaled contracts with story flavor (Marlowe's old routes). This is the endgame loop and keeps the story alive after the ending.
-- Reward items are cosmetic or capped at 5 percent, within the planner's 2 to 5 percent prestige rule.
+- Reward items are cosmetic, and the real income effect of the perks measures under about 3 percent (docs/MAP_LAUNCH_PLAN.md 4.3), within the planner's prestige rule.
 
 ## 6. Robux: how it can earn without ruining anything
 
@@ -155,3 +155,12 @@ Time to first sale (goal under 3 minutes), time to first region 2 visit (guess: 
 2. Is 5 percent the right size for the ending perks, or should both be purely cosmetic?
 3. Do you want a seasonal pass at all, or only direct cosmetic sales and private servers?
 4. Should the Town Fund (coin sponsoring) exist, or is it too much like a tax?
+
+## 11. Update after the model pass (2026-12-02, supersedes sections 4, 5, 7 and 10 where they differ)
+
+The owner answered: seasonal pass yes, daily login maybe, Town Fund only if balanced, earliest release first. I ran a model (tools/balance_sim.py) and wrote docs/MAP_LAUNCH_PLAN.md. What changed here:
+- Smokey and Dustbowl income index 4.5 (4.0 failed the 1.5x trip rule), toll cap 15 percent.
+- Ending perks 10 percent, capped. Real income effect under about 3 percent.
+- Launch scope is the soft launch map (Westfield, Ironworks, Pine Ridge, Lake Rust, Speedway, landmarks, plates, NPC hubs). Quarry and Old Smokey are live ops, Dustbowl season 1, Bogwater and Whiteout Valley season 2.
+- Seasonal pass yes, daily login yes (mostly non-coin, streak pauses, about 5 percent of a casual week).
+- Town Fund not at launch. A coin cosmetics shop and late items are the sinks. Build the Town Fund only if telemetry shows hoarding (median 20-hour player over 100,000 coins with nothing to buy).

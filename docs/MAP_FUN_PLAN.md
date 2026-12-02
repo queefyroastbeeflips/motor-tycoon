@@ -160,7 +160,10 @@ Weather (rain, dust storm, snow, fog) rides on LightingService. The visuals are 
 
 Each region gets a spawn table of salvage objects and mutation weights, written as data in Config/Regions.luau next to the region entry, so the build lane can read it with one line. Draft tags: Westfield (appliances, metal), Ironworks (industrial, copper), Pine Ridge (barn finds, burnt, mud), Quarry (heavy, crushed, engine blocks), Lake (flood-soaked, copper), Smokey (scorched, cast metal), Dustbowl (sun-baked, classics), Frostbite (frozen, winter), Bogwater (mud-caked, overgrown).
 
-## Order of work (each is one big batch, each ends with an audit, a drive and screenshots)
+## Order of work (UPDATED 2026-12-02: see docs/MAP_LAUNCH_PLAN.md, flat things first, height and gated regions in live ops)
+
+Soft launch sessions: A landmarks, item Z data, NPC builder, plates. B Town Square, Speedway, flat Stunt Park. C Lake Rust. D atmosphere and mobile pass. Then Quarry (week 5 with the height spike) and Old Smokey (week 8). The list below is the full long-term order.
+
 
 1. SPIKE 1 height, SPIKE 2 terrain, SPIKE 3 budget check, SPIKE 4 Ground v2 (new map bounds, bigger audit). Small, but decides everything.
 2. M5 landmarks (9 as planned, now spread across the new regions) and item Z skeleton.
