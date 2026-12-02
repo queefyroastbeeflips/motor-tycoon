@@ -31,6 +31,7 @@ Ledger.KINDS = {
 	upgrade = "Shop",
 	plot = "Shop",
 	fee = "Gameplay",
+	repair = "Shop",
 } :: { [string]: string }
 
 Ledger.FUNNEL = { "spawn", "first_dismantle", "first_sell", "first_purchase", "first_contract" }

@@ -22,6 +22,8 @@ local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Mat
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local Damage = require(game:GetService("ReplicatedStorage").Shared.Config.Damage)
+local Ledger = require(script.Parent.Ledger)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
@@ -52,6 +54,10 @@ export type Vehicle = {
 	hitch: BallSocketConstraint?,
 	hitched: boolean,
 	cargo: { [string]: number },
+	health: number, -- R1: 0..100, mirrored to the model attribute Health, saved as discoveries hp_<id>
+	lastVel: Vector3?, -- R1: velocity at the previous damage sample (nil = take a fresh baseline)
+	lastSampleAt: number?,
+	lastHitAt: number?,
 	devOverride: { throttle: number, steer: number, untilTime: number }?,
 	connections: { RBXScriptConnection },
 }
@@ -103,6 +109,30 @@ local function makeWheel(name: string, cframe: CFrame, parent: Instance): Part
 	wheel.Material = Enum.Material.Rubber
 	wheel.CustomPhysicalProperties = PhysicalProperties.new(1, 2, 0.1, 1, 1)
 	return wheel
+end
+
+-- R1: health is saved per vehicle type in discoveries["hp_<id>"] (only while below 100), so a respawn at the
+-- garage does not repair the truck. discoveries is typed as booleans; health is a number, hence the cast.
+local function healthKey(vehicleId: string): string
+	return "hp_" .. vehicleId
+end
+
+local function savedHealth(player: Player, vehicleId: string): number
+	local data = DataService.get(player)
+	local value = if data then (data.discoveries :: any)[healthKey(vehicleId)] else nil
+	if typeof(value) == "number" and value == value then
+		return math.clamp(value, 0, 100)
+	end
+	return 100
+end
+
+local function storeHealth(player: Player, vehicleId: string, health: number)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	(data.discoveries :: any)[healthKey(vehicleId)] = if health >= 100 then nil else health
+	DataService.markDirty(player)
 end
 
 function VehicleService.get(player: Player): Vehicle?
@@ -333,9 +363,11 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 		hitch = nil,
 		hitched = false,
 		cargo = {},
+		health = savedHealth(player, id),
 		devOverride = nil,
 		connections = {},
 	}
+	model:SetAttribute("Health", vehicle.health)
 	vehicles[player] = vehicle
 	ObjectiveService.report(player, "get_pickup")
 
@@ -548,6 +580,69 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 	return true, nil
 end
 
+-- R1: remove health from a vehicle (server computed), mirror it to the model and save it. Returns the points lost.
+local function applyDamage(v: Vehicle, points: number): number
+	local lost = math.min(v.health, points)
+	if lost <= 0 then
+		return 0
+	end
+	v.health -= lost
+	v.model:SetAttribute("Health", v.health)
+	storeHealth(v.owner, v.vehicleId, v.health)
+	return lost
+end
+
+-- Studio-only test hook: pretend the truck's velocity changed by deltaV studs/second in one sample.
+-- Runs the same deadband and damage path as a real impact.
+function VehicleService.devCrash(player: Player, deltaV: number): number
+	local v = vehicles[player]
+	if not v then
+		return 0
+	end
+	local lost = applyDamage(v, Damage.hit(deltaV))
+	return lost
+end
+
+-- Repairs the player's truck at the garage. The server checks the distance, charges through the Ledger
+-- (kind "repair") and never trusts a client number. A free vehicle (the starter pickup) repairs for nothing.
+-- If the player cannot afford a full repair they get as many points as they can pay for.
+function VehicleService.repair(player: Player, garagePosition: Vector3): (boolean, string)
+	local v = vehicles[player]
+	if not v then
+		return false, "Get your truck first."
+	end
+	if (v.seat.Position - garagePosition).Magnitude > Damage.REPAIR_RANGE then
+		return false, "Bring your truck closer to the garage."
+	end
+	local missing = math.ceil(100 - v.health)
+	if missing <= 0 then
+		return false, "Your truck is in perfect shape."
+	end
+	local rate = Damage.ratePerPoint(Vehicles[v.vehicleId].price)
+	local points = missing
+	local cost = 0
+	if rate > 0 then
+		local data = DataService.get(player)
+		local money = if data then data.money else 0
+		points = math.min(missing, math.floor(money / rate))
+		if points <= 0 then
+			return false,
+				string.format("Repairs cost $%.1f per point. You cannot afford any.", rate)
+		end
+		cost = math.ceil(points * rate - 1e-6) -- the epsilon keeps 50 x 0.72 at 36, not 37
+		if cost > money or not Ledger.sink(player, "repair", cost) then
+			return false, "You cannot afford that repair."
+		end
+	end
+	v.health = math.min(100, v.health + points)
+	v.model:SetAttribute("Health", v.health)
+	storeHealth(player, v.vehicleId, v.health)
+	if cost == 0 then
+		return true, "Repaired for free."
+	end
+	return true, string.format("Repaired %d points for $%d.", points, cost)
+end
+
 -- Studio-only test hook: force throttle/steer for a few seconds (ignores real input).
 function VehicleService.devDrive(player: Player, throttle: number, steer: number, seconds: number)
 	local v = vehicles[player]
@@ -565,6 +660,7 @@ function VehicleService.teleport(player: Player, cf: CFrame): boolean
 	end
 	v.model:PivotTo(cf)
 	v.guard = nil -- the next Heartbeat re-baselines from the new spot
+	v.lastVel = nil -- and the move must not look like a crash
 	return true
 end
 
@@ -652,6 +748,26 @@ function VehicleService.start()
 			if typeof(towLoad) == "number" then
 				speedFactor *= 1 - TOW_SLOWDOWN * math.clamp(towLoad, 0, 1)
 			end
+			speedFactor *= Damage.speedFactor(v.health)
+			-- R1 impact damage: compare the truck's velocity with the sample before. Only a big sudden change
+			-- (inside the deadband nothing happens) costs health, and a crash is one hit per cooldown.
+			local nowSample = os.clock()
+			if nowSample - (v.lastSampleAt or 0) >= Damage.SAMPLE_SECONDS then
+				local vel = v.seat.AssemblyLinearVelocity
+				local prev = v.lastVel
+				v.lastVel = vel
+				v.lastSampleAt = nowSample
+				if prev and nowSample - (v.lastHitAt or 0) >= Damage.HIT_COOLDOWN then
+					local lost = applyDamage(v, Damage.hit((vel - prev).Magnitude))
+					if lost > 0 then
+						v.lastHitAt = nowSample
+						NotifyService.send(
+							v.owner,
+							string.format("Crash! Truck health %d", v.health)
+						)
+					end
+				end
+			end
 			local pos = v.seat.Position
 			-- Anti-teleport: if the vehicle covers ground faster than physics allows, put it back.
 			local nowT = os.clock()
@@ -694,6 +810,7 @@ function VehicleService.start()
 						end
 					end
 					g.t = nowT
+					v.lastVel = nil -- the rubber-band zeroed the velocity, not a crash
 					pos = v.seat.Position
 				else
 					g.t, g.pos, g.cf = nowT, pos, v.model:GetPivot()
