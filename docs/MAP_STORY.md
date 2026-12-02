@@ -79,7 +79,7 @@ Writing rule: one fact, one joke or one pang, under 120 characters. No two plate
 
 ## The ending: Marlowe's choice
 
-Whiteout Valley, ski lodge. Marlowe has the Ledger's last page and a decision. He took the Ledger so the Guild could not sell the county's wrecks to the quarry company. The choice is small and cosmetic, not a branch: restore the Guild (a permanent Guild plate on your truck and a crew banner in your yard) or let it go (a title and a lantern for your yard). Both give the same stats. The owner decides the vault reward at the Scrap Exchange.
+Whiteout Valley, ski lodge. Marlowe has the Ledger's last page and a decision. He took the Ledger so the Guild could not sell the county's wrecks to the quarry company. The choice is small and cosmetic, not a branch: restore the Guild (a permanent Guild plate on your truck and a crew banner in your yard) or let it go (a title and a lantern for your yard). Both are balanced the same way (see docs/MAP_BALANCE_AND_ROBUX.md section 5): a Guild livery, a Guild plate frame that is never sold, the title Last Hauler, a yard trophy, and one small capped perk each (+5 percent shared salvage in Guild convoys, or +5 percent landmark pay and a free beacon use per day). You can switch once per season. Finishing unlocks repeatable Guild Jobs. The owner decides the vault reward at the Scrap Exchange.
 
 ## Unique things this gives the game
 
@@ -104,3 +104,17 @@ Config/Story.luau returns { npcs = { [NpcId] = { name, region, lines = { greetin
 2. NPC model builder in World (one function, reused everywhere), tested with Dave, Gus Penny and Flash Finnegan.
 3. NPCs placed as each region is built (see MAP_FUN_PLAN order of work).
 4. Plates placed with the plate lore.
+
+## Added in the balance pass (2026-12-02): more people
+
+| NPC | Where | Job |
+|---|---|---|
+| Mayor Delphine Cho | Town Square, Westfield | Guild Board (3 daily jobs, bonus region of the day), Town Fund |
+| Nell the Newsie | Town Square | Reads the weekly headline (event, race, volcano season, plate hunt) |
+| Pip | Westfield starter field | Friendly rival kid, teaches the first dismantle, pops up in every region as a gag |
+| Dr. Hattie Bloom | Ironworks lab | Codex curator, hand-in rewards and titles |
+| Vesper Quill | Wanders | The Traveling Merchant, now with a name and a hint on the radio |
+| Moth | Near Old Smokey, night only | Sells night wreck hints |
+| Inspector Oddly | Scrap Exchange vault | Vault riddles |
+| The Rusty Rascals | AI trucks | Rival crew racing players to events |
+Same data rules as above: all lines go in Config/Story.luau, all optional.

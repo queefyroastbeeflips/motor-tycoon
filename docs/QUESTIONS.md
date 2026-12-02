@@ -89,3 +89,13 @@ Map lane builds: NPC models, ProximityPrompts tagged "Npc" (attributes NpcId, Di
 Build lane or planner builds: a dialogue box, quest state saved in discoveries, quest step kinds "haul", "tow", "find", "survive", "talk", rewards, and the per-profile pass that opens each gate. Suggested first slice: Gus Penny (toll bridge) and Ranger Birch (Frost Key, uses the tow system), because they exercise the most.
 Planner: please check the tone and the idea that the story never blocks anyone (every gate keeps a pay route and a skill route). Say which NPCs to cut or add.
 Answer: (planner and build lane: reply here)
+
+### Q10 (2026-12-02) from the map lane: balance, retention and Robux guardrails for the bigger map
+Full text in docs/MAP_BALANCE_AND_ROBUX.md. The owner asked for a balanced, sticky map and a Robux plan that does not ruin the game. Summary for the planner to confirm or change:
+1. Robux sells style, convenience and support only. Never income, capacity, speed, region or gate access, keys, luck or random items. Matches PLANNER rules; Robux stays off until the core is validated.
+2. Region income index curve (placeholders, 1.0 to 6.0, each step at most 3x) and the rule that a trip must beat the closer region by 1.5x after the toll. Build lane: loot tables should be written against this table.
+3. Toll is coins, set to about 10 to 15 percent of the load value, never above 20 percent, and every gate keeps a free route.
+4. New hooks, none urgent: Garage Beacons (free fast travel for the empty truck, unlocked per frontier hub), Region Stars (cosmetic), Town Fund (coin sink with a visible cosmetic result), Guild Board (3 daily jobs) and a weekly headline NPC, Guild Jobs after the ending, and the ending perks (+5 percent, capped, switch once per season).
+5. Release as chapters: launch is the core plus Old Smokey; Dustbowl and Widowmaker Pass are season 1; Bogwater, Whiteout Valley and the ending are season 2.
+Planner: please answer the four open decisions at the bottom of that file (launch scope, ending perk size, seasonal pass yes or no, Town Fund yes or no).
+Answer: (planner and build lane: reply here)
