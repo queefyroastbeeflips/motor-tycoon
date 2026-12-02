@@ -97,6 +97,51 @@ Roads.list = {
 		width = Roads.DIRT_WIDTH,
 		points = { p(-340, -84), p(-430, 300), p(-560, 720), p(-640, 1000), p(-720, 1150) },
 	},
+	-- Westfield town streets (M2). Straight roads with square corners; 12 wide streets, 10 wide yard roads.
+	-- HubStreet runs between the Contract and Convoy boards (z -55) and the shop row (z -30), joined to Main Street at x +-70.
+	{
+		id = "HubStreet",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 12,
+		straight = true,
+		points = { p(-70, -84), p(-70, -44), p(70, -44), p(70, -84) },
+	},
+	-- Between the dealer (x 0) and County Trailer Sales (x 25); ends before the storm-size mud (z 30).
+	{
+		id = "TownSpine",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 10,
+		straight = true,
+		points = { p(12, -44), p(12, 20) },
+	},
+	-- Past the Yard Office, Starter Garage, Sorting Station and pickup delivery, out to the fuel station.
+	{
+		id = "GarageRoad",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 9,
+		straight = true,
+		points = { p(-62, 12), p(125, 12) },
+	},
+	-- Yard ring: every player yard slot touches a road within 7 studs (pads end at z -96, -176, x -130, 144).
+	{
+		id = "YardRing",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 10,
+		straight = true,
+		points = { p(-142, -84), p(-142, -252), p(156, -252), p(156, -84) },
+	},
+	{
+		id = "YardMiddle",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 10,
+		straight = true,
+		points = { p(-142, -168), p(156, -168) },
+	},
 } :: { Road }
 
 -- Places the driving test must pass, in loop order (DevMapDrive).

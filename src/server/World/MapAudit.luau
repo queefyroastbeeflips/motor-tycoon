@@ -39,6 +39,7 @@ local MapAudit = {}
 local GROUND_TOLERANCE = 0.5 -- road tops are at 0.2, plates at 0
 local ROAD_MARGIN = 1 -- anchors that may not sit on a road must stay this far from its edge
 local MAX_TURN_DEGREES = 25
+local HUB_ROAD_REACH = 25 -- every hub must have a road edge within this many studs
 local STORM_MUD_SCALE = 1.5 -- weather grows mud patches up to this much (Config/Weather)
 
 local function flat(x: number, z: number): Vector3
@@ -101,7 +102,16 @@ function MapAudit.anchors(): { Anchor }
 			string.format("Yard slot %d", slot),
 			center,
 			false,
-			offsets({ { -h, -h }, { h, -h }, { -h, h }, { h, h } })
+			offsets({
+				{ -h, -h },
+				{ h, -h },
+				{ -h, h },
+				{ h, h },
+				{ 0, -h },
+				{ 0, h },
+				{ -h, 0 },
+				{ h, 0 },
+			})
 		)
 	end
 
@@ -122,7 +132,16 @@ function MapAudit.anchors(): { Anchor }
 			"Mud " .. patch.name,
 			flat(patch.x, patch.z),
 			false,
-			offsets({ { -hw, -hd }, { hw, -hd }, { -hw, hd }, { hw, hd } })
+			offsets({
+				{ -hw, -hd },
+				{ hw, -hd },
+				{ -hw, hd },
+				{ hw, hd },
+				{ 0, -hd },
+				{ 0, hd },
+				{ -hw, 0 },
+				{ hw, 0 },
+			})
 		)
 	end
 
@@ -281,6 +300,94 @@ local function maxTurnDegrees(line: { Vector3 }): number
 	return worst
 end
 
+local function rectOf(part: BasePart): (number, number, number, number)
+	-- Axis-aligned footprint; every map building is built unrotated.
+	local half = part.Size / 2
+	return part.Position.X - half.X,
+		part.Position.Z - half.Z,
+		part.Position.X + half.X,
+		part.Position.Z + half.Z
+end
+
+local function footprintPoints(x0: number, z0: number, x1: number, z1: number): { Vector3 }
+	local points = {}
+	local nx = math.max(1, math.ceil((x1 - x0) / 4))
+	local nz = math.max(1, math.ceil((z1 - z0) / 4))
+	for i = 0, nx do
+		for j = 0, nz do
+			if i == 0 or i == nx or j == 0 or j == nz then
+				table.insert(
+					points,
+					Vector3.new(x0 + (x1 - x0) * i / nx, 0, z0 + (z1 - z0) * j / nz)
+				)
+			end
+		end
+	end
+	return points
+end
+
+-- Every child of Map.Buildings: its solid parts (CanQuery true) may not sit on a road, on a player yard pad
+-- (maximum size) or over a hub.
+local function checkBuildings(map: Instance?, record: (string, Vector3, { string }) -> ())
+	local buildings = map and map:FindFirstChild("Buildings")
+	if not buildings then
+		return
+	end
+	local maxSize = Yard.cellsFor(Yard.MAX_EXPANSIONS) * Yard.CELL
+	for _, building in buildings:GetChildren() do
+		local reasons: { string } = {}
+		local seen: { [string]: boolean } = {}
+		local function add(text: string)
+			if not seen[text] then
+				seen[text] = true
+				table.insert(reasons, text)
+			end
+		end
+		local parts: { BasePart } = {}
+		if building:IsA("BasePart") then
+			table.insert(parts, building)
+		end
+		for _, descendant in building:GetDescendants() do
+			if descendant:IsA("BasePart") then
+				table.insert(parts, descendant)
+			end
+		end
+		local center = Vector3.zero
+		for _, part in parts do
+			if not part.CanQuery then
+				continue -- signs, windows and other thin decor
+			end
+			center = part.Position
+			local x0, z0, x1, z1 = rectOf(part)
+			for _, point in footprintPoints(x0, z0, x1, z1) do
+				local clearance, roadId = RoadsConfig.clearance(point)
+				if clearance < 0 then
+					add(string.format("%s sits on road %s", part.Name, tostring(roadId)))
+					break
+				end
+			end
+			for slot = 1, Yard.SLOT_COUNT do
+				local origin = Yard.slotOrigin(slot)
+				if
+					x0 < origin.X + maxSize
+					and x1 > origin.X
+					and z0 < origin.Z + maxSize
+					and z1 > origin.Z
+				then
+					add(string.format("%s overlaps the pad of yard slot %d", part.Name, slot))
+				end
+			end
+			for _, hub in HUBS do
+				local hx, hz = hub[2], hub[3]
+				if hx >= x0 - 1 and hx <= x1 + 1 and hz >= z0 - 1 and hz <= z1 + 1 then
+					add(string.format("%s covers hub %s", part.Name, tostring(hub[1])))
+				end
+			end
+		end
+		record("Building " .. building.Name, center, reasons)
+	end
+end
+
 function MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }
 	local map = Workspace:FindFirstChild("Map")
 	local results: { Result } = {}
@@ -303,7 +410,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	-- Road shape: gentle curves only (trailer safe).
 	for _, road in RoadsConfig.list do
 		local reasons: { string } = {}
-		local turn = maxTurnDegrees(RoadsConfig.polyline(road))
+		local turn = if road.straight then 0 else maxTurnDegrees(RoadsConfig.polyline(road))
 		if turn > MAX_TURN_DEGREES then
 			table.insert(
 				reasons,
@@ -312,6 +419,27 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 		end
 		record("Road shape " .. road.id, road.points[1], reasons)
 	end
+
+	-- Every hub must be reachable by road.
+	for _, hub in HUBS do
+		local reasons: { string } = {}
+		local position = flat(hub[2], hub[3])
+		local clearance, roadId = RoadsConfig.clearance(position)
+		if clearance > HUB_ROAD_REACH then
+			table.insert(
+				reasons,
+				string.format(
+					"nearest road %s is %.0f studs away (max %d)",
+					tostring(roadId),
+					clearance,
+					HUB_ROAD_REACH
+				)
+			)
+		end
+		record("Road access " .. tostring(hub[1]), position, reasons)
+	end
+
+	checkBuildings(map, record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()

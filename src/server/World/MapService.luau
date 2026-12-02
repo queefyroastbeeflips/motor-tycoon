@@ -4,7 +4,8 @@
 --   Ground   flat plates plus one colour overlay per region (World/Ground)
 --   Roads    loop highway, Main Street and two dirt shortcuts (World/Roads, data in Config/Roads)
 --   Edges    invisible fence around the 3000 x 3000 map and a kill floor far below
---   Buildings (empty for now; M2 to M4 fill it, MapAudit checks every anchor against it)
+--   Buildings shop facades and the fuel station (M2; M3 and M4 add more), checked by MapAudit
+--   Props     sidewalks, lamp posts, drums, gate signs
 -- Studio only: DevMapAudit (PASS/FAIL for every anchor) and DevMapDrive (bot drives the loop).
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,6 +18,7 @@ local Ground = require(script.Parent.Ground)
 local MapAudit = require(script.Parent.MapAudit)
 local MapDrive = require(script.Parent.MapDrive)
 local Roads = require(script.Parent.Roads)
+local Westfield = require(script.Parent.Westfield)
 
 local MapService = {}
 
@@ -127,7 +129,13 @@ function MapService.start()
 	buildings.Name = "Buildings"
 	buildings.Parent = map
 
-	Workspace:SetAttribute("MapVersion", "M1")
+	-- Westfield town decor (M2). A failure here must not take the ground and roads down with it.
+	local townOk, townErr = pcall(Westfield.build, map)
+	if not townOk then
+		warn("[MapService] Westfield failed: " .. tostring(townErr))
+	end
+
+	Workspace:SetAttribute("MapVersion", "M2")
 	print(string.format("[MapService] map built: %d road parts", roadParts))
 
 	if RunService:IsStudio() then

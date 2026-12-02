@@ -34,3 +34,25 @@ Known conflicts and notes:
 Studio lock: taken by the map lane at 04:01 UTC (the build lock was 4 hours old), released again unused because a live play session from the build lane was open with a half typed command in the command bar. I did not touch that session.
 
 Next: run DevMapAudit and DevMapDrive in Studio when it is free, fix whatever fails, take the overview screenshot, then M2 (Westfield town).
+
+## 2026-12-02 - M2 Westfield town (code written, NOT yet run in Studio)
+
+Studio was held by the build lane (VR playtest lock, computer-use session busy) the whole time, so M1 and M2 are both still untested at runtime. MapService starts Westfield inside its own pcall, so a bug in the town cannot take the ground and roads down.
+
+Built:
+- Config/Roads.luau: five town streets. HubStreet (z -44, 12 wide, joined to Main Street at x +-70), TownSpine (x 12, z -44..20, between the dealer and County Trailer Sales, stops before the storm-size mud at z 30), GarageRoad (z 12, x -62..125, passes the Yard Office, Starter Garage, Sorting Station, pickup delivery and the radio table, ends at the fuel station), YardRing (x -142 and 156, z -252, joined to Main Street) and YardMiddle (z -168). Every player yard slot has a street within 7 studs: row 1 pads touch Main Street and YardMiddle, row 2 pads touch YardMiddle and the south ring, columns 1 and 4 touch the side ring.
+- World/Props.luau: shared builders (part, cylinder, sign with real SurfaceGui text) and the street lamps: PointLights that only glow between 18:30 and 05:30 Lighting.ClockTime, switched only when day/night flips, capped by MapBudget.MAX_POINT_LIGHTS (40).
+- World/Westfield.luau: a brick facade with door, windows, roof and a real sign behind each of the five shop-row hubs (Miller's Hardware, Ironworks Equipment, Local Scrap Dealer, County Trailer Sales, Westfield Motors; buildings z -24..-10, stands untouched), sidewalks along HubStreet, 13 lamp posts, the Westfield Fuel station (pad, canopy on four pillars, two pumps, fascia sign at x 104..124), oil drums and a tire stack by the Starter Garage, and "WESTFIELD" gate signs at x +-300. Buildings are Atomic Models under Map.Buildings; small decor is under Map.Props with CanCollide and CanQuery off.
+- World/MapAudit.luau: new checks. "Road access <hub>" (a road edge within 25 studs of every hub), "Building <name>" (no solid part on a road, on a yard pad at maximum size, or over a hub), mud and yard footprints now also test the middle of each edge, and the road-shape turn limit skips straight town streets.
+- MapService: attribute MapVersion = "M2".
+
+VERIFIED (offline only): stylua, selene, rojo build. A Python port of the layout (same numbers): no shop building touches a stand, a hub or a yard pad; dealer and trailer buildings are 1 stud from the TownSpine; all five buildings and the fuel station are off every road (fuel station 1.5 studs from GarageRoad); hub clearances to the nearest road edge are 2.5 (radio table), 3.5 (sorting station), 5 (boards), 5.5 (pickup delivery), 7 to 7.5 (spawn, dealer, garage, yard office), so all are under 25; every yard pad is 2 to 3 studs from a street; storm-size mud is 5 studs from the TownSpine end, 18 from the others.
+- Expected part count: about 90 new decor parts and 18 new road parts, so roughly 470 in total against the 12,000 budget (the audit prints the real number).
+
+NOT verified (Studio): everything in M1 plus how any of this looks: sign text size and readability, lamp glow at night (set Lighting.ClockTime to 22 and look), sidewalk and curb feel, whether the pickup spawned at (45,22) and the fuel station overlap anything, DevMapAudit all PASS, day and night screenshots.
+
+Known overlaps with build-lane objects (not mine to move):
+- Salvage object 11 of the starter ring (WorldService: angle 283 degrees, radius 75, so about (17,-73)) is a 3 x 3 crate whose edge touches the north shoulder of Main Street by about 0.6 studs. Harmless; if it bothers you, nudge that radius in WorldService.
+- Once the build lane moves the event anchors to z -84 (Q5, approved by the planner), Pileup wrecks scatter up to 18 studs around (-110,-84), so some can land at z -102, over the pad of yard slot 1 if that yard is fully expanded. Rare; note for the Pileup spawner.
+
+Next: Studio run of DevMapAudit and DevMapDrive for M1 and M2, then M3 Ironworks (needs the same Studio time).
