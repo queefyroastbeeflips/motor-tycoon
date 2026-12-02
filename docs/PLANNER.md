@@ -29,6 +29,12 @@ brainstorm; where they disagree with this file, this file wins.
 - Shared rewards for events: yes. Participation bonus, see item 3 below.
 - Monetization stays undecided; nothing in the queue depends on it.
 
+## READINESS MODE (2026-12-02 14:00): owner wants it ready to release ASAP. Read docs/READY_TO_RELEASE.md first.
+Order now: (1) Gate 1 data tests on the TEST place plus lock retry plus kill switch LC, (2) Gate 2 onboarding and pacing (F finish, E4),
+(3) Gate 3 M1 mobile and controller pass, (4) fix every bug QA finds, (5) Gate 4 two player tests with a friend. New content items below
+(W2 leftovers, T1, H1, V1, S2, LG, OF, FR) are PAUSED unless a gate needs them. Map lane: finish MapAudit, MapDrive and performance
+numbers, then keep building behind the gates.
+
 ## NEXT UP (planner, 2026-12-01 18:00). Research in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
 DONE and verified by the builder: VR, T, C, A, G, W, N, B v1 and v2, J, F (estimate), M, M2, V parts 1-2, K part 1, R, L, S1 part 1,
 H, E2, E1, P, X. The Q3 first-sale celebration is still open unless the builder noted it.
