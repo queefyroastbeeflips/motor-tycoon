@@ -23,6 +23,7 @@ local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehi
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
+local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
 local VehicleService = {}
@@ -52,6 +53,7 @@ export type Vehicle = {
 	hitch: BallSocketConstraint?,
 	hitched: boolean,
 	cargo: { [string]: number },
+	vizQueued: boolean?, -- a cargo-crate refresh is already scheduled
 	devOverride: { throttle: number, steer: number, untilTime: number }?,
 	connections: { RBXScriptConnection },
 }
@@ -103,6 +105,113 @@ local function makeWheel(name: string, cframe: CFrame, parent: Instance): Part
 	wheel.Material = Enum.Material.Rubber
 	wheel.CustomPhysicalProperties = PhysicalProperties.new(1, 2, 0.1, 1, 1)
 	return wheel
+end
+
+-- Visible cargo ----------------------------------------------------------------------------------------
+-- Crates in the bed (and on a hitched trailer) show the load. Rebuilt whenever CargoWeight or CargoCapacity
+-- change; the colours follow the mix of materials by weight. Visual only: massless, no collision, no queries.
+local function clearCargoViz(root: Instance?)
+	if not root then
+		return
+	end
+	for _, child in root:GetChildren() do
+		if child.Name == "CargoViz" then
+			child:Destroy()
+		end
+	end
+end
+
+local function crateColor(materialId: string): Color3
+	local def = Materials[materialId]
+	if def and def.rare then
+		return CargoLook.RARE_COLOR
+	end
+	return CargoLook.COLORS[materialId] or CargoLook.DEFAULT_COLOR
+end
+
+local function refreshCargoViz(v: Vehicle)
+	local truckPart = v.model.PrimaryPart
+	if not truckPart or not v.model.Parent then
+		return
+	end
+	clearCargoViz(v.model)
+	clearCargoViz(v.trailer)
+
+	-- Material mix by weight, in a stable order.
+	local ids: { string } = {}
+	local totalWeight = 0
+	for materialId, qty in v.cargo do
+		local def = Materials[materialId]
+		if def and qty > 0 and def.weight > 0 then
+			table.insert(ids, materialId)
+			totalWeight += def.weight * qty
+		end
+	end
+	table.sort(ids)
+	local capacity = v.model:GetAttribute("CargoCapacity")
+	if totalWeight <= 0 or typeof(capacity) ~= "number" or capacity <= 0 then
+		return
+	end
+
+	local kind = Vehicles[v.vehicleId].bodyKind
+	local width = if kind == "crawler" then 4.4 else 6
+	local bedLength = if kind == "flatbed" then 7.5 else 5.5
+	local bedZ = if kind == "flatbed" then 2.25 else 3
+	local truckSlots = CargoLook.slots(width - 0.6, bedLength, bedZ, CargoLook.SURFACE_Y)
+	local trailerSlots: { Vector3 } = {}
+	local deck = if v.hitched and v.trailer then v.trailer.PrimaryPart else nil
+	if deck then
+		trailerSlots = CargoLook.slots(5.2, 8, 0, CargoLook.DECK_TOP_Y)
+	end
+
+	local total = #truckSlots + #trailerSlots
+	local count =
+		CargoLook.crateCount(math.clamp(totalWeight / capacity, 0, 1), total, totalWeight > 0)
+	for i = 1, count do
+		-- Pick the material whose share of the total weight covers this crate.
+		local target = (i - 0.5) / count * totalWeight
+		local run = 0
+		local pick = ids[#ids]
+		for _, materialId in ids do
+			run += Materials[materialId].weight * v.cargo[materialId]
+			if run >= target then
+				pick = materialId
+				break
+			end
+		end
+		local onTruck = i <= #truckSlots
+		local base = if onTruck then truckPart else deck :: BasePart
+		local localPos = if onTruck then truckSlots[i] else trailerSlots[i - #truckSlots]
+		local crate = Instance.new("Part")
+		crate.Name = "CargoViz"
+		crate.Size = CargoLook.CRATE_SIZE
+		crate.Color = crateColor(pick)
+		crate.Material = if Materials[pick] and Materials[pick].rare
+			then Enum.Material.Neon
+			else Enum.Material.Metal
+		crate.TopSurface = Enum.SurfaceType.Smooth
+		crate.BottomSurface = Enum.SurfaceType.Smooth
+		crate.Massless = true
+		crate.CanCollide = false
+		crate.CanQuery = false
+		crate.CanTouch = false
+		local yaw = math.rad(((i * 37) % 11) - 5)
+		crate.CFrame = base.CFrame * CFrame.new(localPos) * CFrame.Angles(0, yaw, 0)
+		crate.Parent = if onTruck then v.model else v.trailer
+		weld(base, crate)
+	end
+end
+
+-- Coalesces bursts of cargo changes (a dismantle can add several materials) into one rebuild.
+local function queueCargoViz(v: Vehicle)
+	if v.vizQueued then
+		return
+	end
+	v.vizQueued = true
+	task.defer(function()
+		v.vizQueued = false
+		refreshCargoViz(v)
+	end)
 end
 
 function VehicleService.get(player: Player): Vehicle?
@@ -337,6 +446,14 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 		connections = {},
 	}
 	vehicles[player] = vehicle
+	for _, attributeName in { "CargoWeight", "CargoCapacity" } do
+		table.insert(
+			vehicle.connections,
+			model:GetAttributeChangedSignal(attributeName):Connect(function()
+				queueCargoViz(vehicle)
+			end)
+		)
+	end
 	ObjectiveService.report(player, "get_pickup")
 
 	pcall(function()
@@ -486,6 +603,7 @@ function VehicleService.spawnTrailer(player: Player)
 	model.Parent = Workspace
 	v.trailer = model
 	v.model:SetAttribute("TrailerHitched", true)
+	queueCargoViz(v)
 	return model
 end
 
@@ -516,6 +634,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		v.hitched = false
 		v.model:SetAttribute("TrailerHitched", false)
 		v.model:SetAttribute("CargoCapacity", Vehicles[v.vehicleId].maxCargoWeight)
+		queueCargoViz(v)
 		return true, nil
 	end
 	local hitchPoint = truck.CFrame * CFrame.new(0, -0.2, 6.5)
@@ -545,6 +664,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		"CargoCapacity",
 		Vehicles[v.vehicleId].maxCargoWeight + Vehicles.UtilityTrailer.maxCargoWeight
 	)
+	queueCargoViz(v)
 	return true, nil
 end
 

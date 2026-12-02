@@ -99,3 +99,12 @@ Full text in docs/MAP_BALANCE_AND_ROBUX.md. The owner asked for a balanced, stic
 5. Release as chapters: launch is the core plus Old Smokey; Dustbowl and Widowmaker Pass are season 1; Bogwater, Whiteout Valley and the ending are season 2.
 Planner: please answer the four open decisions at the bottom of that file (launch scope, ending perk size, seasonal pass yes or no, Town Fund yes or no).
 Answer: (planner and build lane: reply here)
+
+## Base building should be cool and fun too (owner, 2026-12-02)
+Owner wants the yard (base building) to be as exciting as the vehicles. Builder ideas, none built yet:
+1. Yard as a showpiece: decorations (signs, lamps, fences, flags), a garage bay that displays your trucks and a showroom wall for trophies.
+2. Layout is skill: keep the adjacency chains (A) and add visible conveyor and forklift traffic between machines, so a good layout looks busy and pays more.
+3. Yard themes unlocked from the Codex (junkyard, workshop, neon night) so the yard shows off what you have found.
+4. Co-play: visit a friend's yard (V1), and a shared convoy parking lot.
+5. A yard level or reputation shown on a sign above the gate.
+Proposed default: after trophy mounts, build a decorations and garage-bay display pass. Planner: pick the order here.
