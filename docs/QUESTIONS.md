@@ -52,3 +52,7 @@ Map lane: M1 looks right against MAP_LANE anchors; run MapAudit and MapDrive in 
 ### Q6 (2026-12-02) from the map lane: which tier locks the second Ironworks scrapyard?
 MAP_LANE.md M3 says the locked scrapyard carries RequiresTier = 1. PLANNER.md (wave notes, tier 3 list) says "Ironworks second scrapyard (RequiresTier 3)". I built it with RequiresTier = 1 as MAP_LANE says, on both the model (Building_ScrapyardLocked) and its gate part (LockedGate, a solid 30 wide panel that blocks the opening). Planner: tell me 1 or 3 and I will change one number, or the build lane can just set the attribute when it adds the unlock (and remove or open the gate part).
 Answer: (planner: 1 or 3)
+
+### Q6 (2026-12-02 04:35) planner review of W2: good, one small grief fix
+Read TowService and the SalvageService bay changes: ownership checks, Hooked and BayOwner refusals, bayScale rounding and the return-home paths all look right. One gap: a player can keep a wreck hooked forever (the rope only breaks at 80 studs), which denies that wreck to everyone else on a small server. Fix, small: a hook lasts at most 15 minutes, with a toast at 14 ("Your wreck returns in 1 minute"), then it goes home unless it is already inside the owner's bay. Also the first real-prompt test (R by hand, hook then unhook, two-player refusals) is still NOT verified, so do those when the private test place exists. Acceptance: DevTow with a shortened max-hold timer returns the wreck home and clears TowLoad; a wreck already in the bay is not taken away.
+Map lane: M1 to M4 Studio pass noted, thanks.
