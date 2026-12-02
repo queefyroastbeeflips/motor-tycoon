@@ -171,6 +171,15 @@ Roads.list = {
 		straight = true, -- 31 points 12 degrees apart are already round; smoothing a closed ring kinks the join
 		points = speedwayOval(),
 	},
+	-- Lake Rust (Session C): a dirt road off LoggersTrail down to the shore, ending at Reed's shack and pier.
+	{
+		id = "LakeRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = { p(-560, 720), p(-362, 775) },
+	},
 	-- Yard ring: every player yard slot touches a road within 7 studs (pads end at z -96, -176, x -130, 144).
 	{
 		id = "YardRing",

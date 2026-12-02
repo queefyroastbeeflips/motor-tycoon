@@ -26,6 +26,7 @@ local LandmarkService = require(script.Parent.LandmarkService)
 local Npcs = require(script.Parent.Npcs)
 local TownSquare = require(script.Parent.TownSquare)
 local Speedway = require(script.Parent.Speedway)
+local LakeRust = require(script.Parent.LakeRust)
 
 local MapService = {}
 
@@ -162,6 +163,12 @@ function MapService.start()
 	local serviceOk, serviceErr = pcall(LandmarkService.start)
 	if not serviceOk then
 		warn("[MapService] LandmarkService failed: " .. tostring(serviceErr))
+	end
+
+	-- Lake Rust (Session C).
+	local lakeOk, lakeErr = pcall(LakeRust.build, map)
+	if not lakeOk then
+		warn("[MapService] LakeRust failed: " .. tostring(lakeErr))
 	end
 
 	-- Salvage Speedway (Session B).

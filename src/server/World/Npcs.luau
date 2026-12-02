@@ -74,6 +74,15 @@ Npcs.placements = {
 		skin = SKIN,
 		hat = Color3.fromRGB(236, 234, 226),
 	},
+	{
+		id = "CaptainReed",
+		position = Vector3.new(-338, 0.6, 780),
+		facing = Vector3.new(-1, 0, 0.2),
+		shirt = Color3.fromRGB(40, 70, 110),
+		pants = Color3.fromRGB(70, 60, 50),
+		skin = SKIN,
+		hat = Color3.fromRGB(30, 40, 70),
+	},
 } :: { Placement }
 
 local swaying: { { model: Model, base: CFrame, phase: number } } = {}
