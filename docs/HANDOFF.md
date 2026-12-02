@@ -448,3 +448,13 @@ VERIFIED (Studio playtest; the real client remotes were fired from the Client vi
 NOT verified: the real G prompt and the real board prompt by hand (the panels were opened by the remote sending state, and the garage prompt was never pressed; the board prompt is untested); a driven speed measurement for the engine, tires and bed effects (only the attributes the drive loop reads were checked, the formula is the same multiplications as before); the tier 1 gate on Turbo, Mud Tires, Heavy Bed, Winch Bumper and Neon Sign or Statue (the test account was tier 2); the decor panel on a small phone screen (fixed 540 x 470 and 520 x 440 panels, may be cramped); decor after a yard expansion (code path only); lamp lighting at night; yard visitors seeing the shelf (V1 does not exist yet); saved data across rejoin (writes use markDirty like other unlocks).
 Studio note: used the existing Place1 window with Rojo connected; the other lane's playtest had ended. Lock released.
 Next: D1 daily streak, T1 titles, then the remaining wave 3 items.
+
+## 2026-12-02 (build) D1: daily streak
+
+Built: DailyService (first join on a new UTC day pays $50/75/100/125/150/175/200 on a 7-day cycle through Ledger kind "daily"; a missed day restarts the streak at 1 and keeps the best). Day 3 unlocks the Daily Teal paint (added at the END of Paint.COLORS so saved paint_<n> keys stay valid), day 7 turns the licence plate gold (VehicleService.refreshPlate, plus at spawn). daily_day is written before paying, so a day cannot pay twice. DailyChip.client shows "Daily streak N (best M) - next +$X" at the left. Studio-only hook ServerStorage.DevDaily (BindableEvent: "next", "skip", "reset", "info").
+
+VERIFIED (Studio playtest, server command bar): join paid $50 once (money 5,050) and the chip showed streak 1 / next +$75; a same-day second claim paid nothing; next-day claims gave streak 2, 3 (tint=true), 4; a 2-day skip reset to 1 with best 4; streak 7 set plate=true. stylua, selene and rojo build clean.
+
+NOT verified: the gold plate colour on a spawned truck (no truck was out in the test); Daily Teal showing in the Paint panel; a real midnight rollover; phone layout of the chip; persistence across a real save (unpublished place, in-memory profile).
+
+Next: T1 titles and stats panel.

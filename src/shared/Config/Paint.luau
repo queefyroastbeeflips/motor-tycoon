@@ -27,6 +27,13 @@ Paint.COLORS =
 			color = Color3.fromRGB(240, 150, 180),
 			requiresDiscovery = "codex_BuriedCadillac",
 		},
+		-- Daily streak reward: day 3 of a streak sets discoveries["daily_tint"].
+		-- Keep new entries at the END: saved paint_<index> keys depend on the order.
+		{
+			name = "Daily Teal",
+			color = Color3.fromRGB(30, 170, 160),
+			requiresDiscovery = "daily_tint",
+		},
 	} :: { { name: string, color: Color3, requiresEntries: number?, requiresDiscovery: string? } }
 
 function Paint.key(index: number): string

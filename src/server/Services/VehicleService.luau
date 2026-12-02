@@ -272,6 +272,16 @@ function VehicleService.refreshTrophies(player: Player)
 	end
 end
 
+-- Gold plate (7-day daily streak reward) applied to a truck that is already out.
+function VehicleService.refreshPlate(player: Player)
+	local v = vehicles[player]
+	local data = DataService.get(player)
+	local plate = if v then v.model:FindFirstChild("Plate") else nil
+	if plate and plate:IsA("BasePart") and data and data.discoveries["daily_plate"] then
+		plate.Color = Color3.fromRGB(212, 175, 55)
+	end
+end
+
 -- Truck parts -------------------------------------------------------------------------------------------
 -- The fitted parts (Config/Parts, saved in data.unlocks) become model attributes that the drive loop reads, plus
 -- a look built by PartVisuals. Called on spawn and by PartsService after a purchase or a swap.
@@ -438,6 +448,10 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	plateText.Font = Enum.Font.GothamBold
 	plateText.Text = string.upper(string.sub(player.Name, 1, 10))
 	plateText.Parent = plateGui
+	local plateData = DataService.get(player)
+	if plateData and plateData.discoveries["daily_plate"] then
+		plate.Color = Color3.fromRGB(212, 175, 55) -- 7-day streak reward
+	end
 
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "DriverSeat"
@@ -817,6 +831,8 @@ function VehicleService.start()
 	DataService.onBeforeRelease(VehicleService.despawn)
 	-- Truck parts shop and remotes (lazy require: PartsService needs VehicleService loaded first).
 	require(script.Parent.PartsService).start()
+	-- Daily streak (cash, Daily Teal paint, gold plate); lazy so it can call back into VehicleService.refreshPlate.
+	require(script.Parent.DailyService).start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)

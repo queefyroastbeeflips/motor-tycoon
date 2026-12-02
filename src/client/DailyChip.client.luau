@@ -1,0 +1,49 @@
+--!strict
+-- Small streak chip, top-left under the HUD: "Daily streak 3 (best 5) - next +$125". Display only: the server
+-- sets the DailyStreak / DailyBest / DailyNext player attributes and pays the reward.
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DailyChip"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local label = Instance.new("TextLabel")
+label.AnchorPoint = Vector2.new(0, 0)
+label.Position = UDim2.fromOffset(12, 205) -- under the chat buttons, clear of the bottom button row
+label.Size = UDim2.fromOffset(230, 26)
+label.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+label.BackgroundTransparency = 0.25
+label.TextColor3 = Color3.fromRGB(255, 220, 120)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 14
+label.Visible = false
+label.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = label
+
+local function update()
+	local streak = player:GetAttribute("DailyStreak")
+	if typeof(streak) ~= "number" or streak <= 0 then
+		label.Visible = false
+		return
+	end
+	local best = player:GetAttribute("DailyBest")
+	local nextCash = player:GetAttribute("DailyNext")
+	label.Text = string.format(
+		"Daily streak %d (best %d) - next +$%d",
+		streak,
+		if typeof(best) == "number" then best else streak,
+		if typeof(nextCash) == "number" then nextCash else 0
+	)
+	label.Visible = true
+end
+
+for _, name in { "DailyStreak", "DailyBest", "DailyNext" } do
+	player:GetAttributeChangedSignal(name):Connect(update)
+end
+update()
