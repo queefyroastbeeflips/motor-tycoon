@@ -28,6 +28,26 @@ local Roads = {}
 
 Roads.HIGHWAY_WIDTH = 20 -- two lanes
 Roads.DIRT_WIDTH = 14
+
+-- Salvage Speedway oval (Session B): centre (560, -310), road centreline radii. Thirty points 12 degrees apart keep
+-- the sharpest turn at the ends under the 25 degree audit limit.
+Roads.SPEEDWAY_RX = 110
+Roads.SPEEDWAY_RZ = 60
+local function speedwayOval(): { Vector3 }
+	local points = {}
+	for step = 0, 30 do
+		local angle = math.rad(90 + step * 12)
+		table.insert(
+			points,
+			Vector3.new(
+				560 + Roads.SPEEDWAY_RX * math.cos(angle),
+				0,
+				-310 + Roads.SPEEDWAY_RZ * math.sin(angle)
+			)
+		)
+	end
+	return points
+end
 Roads.SAMPLE_STEP = 60
 Roads.ROAD_TOP = 0.2 -- road Parts are 0.4 thick, centered on y = 0
 Roads.THICKNESS = 0.4
@@ -124,6 +144,32 @@ Roads.list = {
 		width = 9,
 		straight = true,
 		points = { p(-62, 12), p(138, 12) },
+	},
+	-- Town Square approach (Session B): off the east end of GarageRoad, 38 studs north to the square's south edge.
+	{
+		id = "SquareRoad",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 9,
+		straight = true,
+		points = { p(138, 12), p(170, 12), p(170, 52) },
+	},
+	-- Speedway: a short road off the loop highway south of Westfield's east gate, and the oval itself.
+	{
+		id = "SpeedwayRoad",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 14,
+		straight = true,
+		points = { p(540, -72), p(560, -250) },
+	},
+	{
+		id = "SpeedwayOval",
+		kind = "Street",
+		surface = "Asphalt",
+		width = Roads.HIGHWAY_WIDTH,
+		straight = true, -- 31 points 12 degrees apart are already round; smoothing a closed ring kinks the join
+		points = speedwayOval(),
 	},
 	-- Yard ring: every player yard slot touches a road within 7 studs (pads end at z -96, -176, x -130, 144).
 	{

@@ -47,6 +47,33 @@ Npcs.placements = {
 		skin = DARK_SKIN,
 		hat = nil,
 	},
+	{
+		id = "MayorDelphineCho",
+		position = Vector3.new(170, 0, 114),
+		facing = Vector3.new(0, 0, -1),
+		shirt = Color3.fromRGB(120, 40, 80),
+		pants = Color3.fromRGB(50, 50, 60),
+		skin = DARK_SKIN,
+		hat = nil,
+	},
+	{
+		id = "NellTheNewsie",
+		position = Vector3.new(142, 0, 82),
+		facing = Vector3.new(1, 0, 0),
+		shirt = Color3.fromRGB(220, 200, 90),
+		pants = Color3.fromRGB(90, 70, 50),
+		skin = SKIN,
+		hat = Color3.fromRGB(60, 80, 120),
+	},
+	{
+		id = "FlashFinnegan",
+		position = Vector3.new(568, 0, -322),
+		facing = Vector3.new(0, 0, 1),
+		shirt = Color3.fromRGB(176, 52, 44),
+		pants = Color3.fromRGB(40, 40, 50),
+		skin = SKIN,
+		hat = Color3.fromRGB(236, 234, 226),
+	},
 } :: { Placement }
 
 local swaying: { { model: Model, base: CFrame, phase: number } } = {}
