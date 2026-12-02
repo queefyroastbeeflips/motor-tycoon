@@ -2,6 +2,8 @@
 
 Why this exists: the owner looked at M1 to M4 and said the map needs way more to it, with fun things in it like Lumber Tycoon 2. He is right. Right now it is a flat stage with three districts. This plan turns it into a place people want to drive around in even when they are not working.
 
+Story, NPCs and the way they unlock the gates are in docs/MAP_STORY.md.
+
 Status: PLAN. Nothing here is built yet. Order and numbers will change once the first two spikes (below) are measured in Studio. Everything marked HOOK needs a small build-lane change and goes into QUESTIONS.md as Q8.
 
 ## What makes Lumber Tycoon 2 fun (and how we translate it)
