@@ -24,6 +24,7 @@ local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terra
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
+local Trophies = require(game:GetService("ReplicatedStorage").Shared.Config.Trophies)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
 local VehicleService = {}
@@ -212,6 +213,61 @@ local function queueCargoViz(v: Vehicle)
 		v.vizQueued = false
 		refreshCargoViz(v)
 	end)
+end
+
+-- Trophy mounts -----------------------------------------------------------------------------------------
+-- Every Codex id in Config/Trophies the owner has discovered becomes a part on their truck. Rebuilt on spawn and
+-- whenever CodexService records a new discovery (VehicleService.refreshTrophies). Visual only.
+local function buildTrophies(player: Player, v: Vehicle)
+	local chassis = v.model.PrimaryPart
+	if not chassis or not v.model.Parent then
+		return
+	end
+	for _, child in v.model:GetChildren() do
+		if child.Name == "Trophy" then
+			child:Destroy()
+		end
+	end
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local halfWidth = (if Vehicles[v.vehicleId].bodyKind == "crawler" then 4.4 else 6) / 2
+	local found = 0
+	for _, mount in Trophies do
+		if data.discoveries[Codex.discoveryKey(mount.id)] == true then
+			found += 1
+			local sides = if mount.mirror then { -1, 1 } else { 0 }
+			for _, side in sides do
+				local x = if side == 0 then mount.pos.X else side * (halfWidth + mount.pos.X)
+				local part = Instance.new("Part")
+				part.Name = "Trophy"
+				part:SetAttribute("TrophyId", mount.id)
+				part.Size = mount.size
+				part.Color = mount.color
+				part.Material = mount.material
+				part.Transparency = mount.transparency or 0
+				part.Shape = mount.shape or Enum.PartType.Block
+				part.TopSurface = Enum.SurfaceType.Smooth
+				part.BottomSurface = Enum.SurfaceType.Smooth
+				part.Massless = true
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.CFrame = chassis.CFrame * CFrame.new(x, mount.pos.Y, mount.pos.Z)
+				part.Parent = v.model
+				weld(chassis, part)
+			end
+		end
+	end
+	v.model:SetAttribute("Trophies", found)
+end
+
+function VehicleService.refreshTrophies(player: Player)
+	local v = vehicles[player]
+	if v then
+		buildTrophies(player, v)
+	end
 end
 
 function VehicleService.get(player: Player): Vehicle?
@@ -454,6 +510,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 			end)
 		)
 	end
+	buildTrophies(player, vehicle)
 	ObjectiveService.report(player, "get_pickup")
 
 	pcall(function()

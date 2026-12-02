@@ -65,6 +65,10 @@ function CodexService.discover(player: Player, id: string): boolean
 		return false
 	end
 	data.discoveries[key] = true
+	-- A rare find may become a trophy on the truck right away (lazy require: VehicleService loads later).
+	task.defer(function()
+		require(script.Parent.VehicleService).refreshTrophies(player)
+	end)
 	Ledger.source(player, "codex", group.entryBonus)
 	NotifyService.send(
 		player,
