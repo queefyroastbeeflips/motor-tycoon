@@ -478,3 +478,13 @@ VERIFIED (Studio playtest, server hook): board exists; first read paid 2 hints, 
 NOT verified: the real H key prompt by hand, how the board face looks and reads from the Contract Board (not looked at), the font fit, and that nothing overlaps the board on the map. NOT built: the shopkeeper rumour line in the shop panel, and the "hidden Codex row".
 
 Next: V1 visit a friend's yard.
+
+## 2026-12-02 (build) V1: visit a friend's yard
+
+Built: VisitService adds two prompts to the Yard Office (found by name, WorldService untouched): V "Visit a yard" teleports to the NEXT other player's yard (cycling, server builds the list sorted by UserId, no client input) to a guest spot on the front side outside their pad (origin + size/2+10, size+12); T "Yard visits on/off" toggles unlocks["visits_off"] for the owner. Closed yards are skipped; 3 s cooldown; both go through RateLimit.connectPrompt. Host is told who is visiting. Ownership: read of PlotService shows place/pickup/job/decor actions all act on the CALLER's own plot (plots[player]), so guests cannot move or use a friend's machines. Studio hook ServerStorage.DevVisit ("visit", "toggle").
+
+VERIFIED (Studio, one player): both prompts exist on the Yard Office; "visit" with no other yard refuses with "No other yards online."; toggle closes (open=false) and reopens (open=true). stylua, selene, rojo build clean.
+
+NOT verified: the actual teleport and guest spot (needs 2 players; the spot may overlap a neighbour's pad or sit inside scenery), the closed-yard skip with a real second player, guests seeing the Showroom shelves, the real V/T key prompts by hand, and whether the three stacked prompts overlap on screen (UIOffsets 70/140/210).
+
+Next: S2 sound pass.
