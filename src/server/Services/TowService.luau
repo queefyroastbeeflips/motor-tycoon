@@ -1,0 +1,510 @@
+--!strict
+-- TowService (planner W2): hook a whole wreck behind a Tow Truck, drag it home, strip it in a Dismantle Bay.
+--   * Towable wrecks: CarWreck, PileupWreck, NightWreck (not Sinister, not event wrecks). Each gets an "R"
+--     prompt: "Hook wreck" (needs your Tow Truck, hook point within HOOK_RANGE) / "Unhook" (owner only).
+--   * Hooked: the wreck is unanchored, server-simulated, tied to the truck's TowHook with a RopeConstraint.
+--     The truck gets a TowLoad attribute that VehicleService turns into a slowdown (like cargo weight).
+--   * One hooked wreck per player. Another player cannot take it while it is hooked or sitting in your bay.
+--   * Unhooked in the field: returns to its original spot after returnSeconds (3 min). Owner leaving, the
+--     truck being despawned, falling out of the world or the rope stretching far returns it at once.
+--   * Dismantle Bay (tag "DismantleBay", placed in the yard through PlotService): a hooked wreck of the bay's
+--     owner that is backed into the zone is anchored on the pad. SalvageService then pays +25% (non-rare) loot
+--     and refuses everyone else. After the final step the wreck goes home and respawns as usual.
+-- Never sold, never duplicated: the model is the same one the field uses, only moved.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local DataService = require(script.Parent.DataService)
+local NotifyService = require(script.Parent.NotifyService)
+local VehicleService = require(script.Parent.VehicleService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+
+local TowService = {}
+
+local TOW_LOAD = { CarWreck = 0.6, PileupWreck = 0.8, NightWreck = 0.6 } -- 0..1, slows the truck
+local HOOK_RANGE = 20 -- studs from the TowHook to the wreck centre
+local ROPE_LENGTH = 5
+local MAX_WRECK_SPEED = 80
+local BAY_RANGE = 7 -- flat studs from the pad centre
+local KILL_Y = -100
+local MAX_ROPE_STRETCH = 80
+
+TowService.returnSeconds = 180 -- unhooked wreck goes home after this long (dev hook can shorten it)
+TowService.BAY_BONUS = 1.25
+
+type Tow = {
+	model: Model,
+	body: BasePart,
+	typeId: string,
+	home: CFrame,
+	state: string, -- "home" | "hooked" | "dropped" | "bay"
+	owner: Player?,
+	vehicleModel: Model?,
+	rope: RopeConstraint?,
+	awaySince: number,
+	bay: BasePart?,
+	bayOwner: Player?,
+	prompt: ProximityPrompt,
+}
+
+local tows: { [Model]: Tow } = {}
+local byPlayer: { [Player]: Tow } = {}
+
+local function setTowLoad(t: Tow, value: number)
+	if t.vehicleModel and t.vehicleModel.Parent then
+		t.vehicleModel:SetAttribute("TowLoad", value)
+	end
+end
+
+local function freeze(body: BasePart)
+	body.AssemblyLinearVelocity = Vector3.zero
+	body.AssemblyAngularVelocity = Vector3.zero
+end
+
+local function dropRope(t: Tow)
+	if t.rope then
+		t.rope:Destroy()
+		t.rope = nil
+	end
+	local old = t.body:FindFirstChild("TowRope")
+	if old then
+		old:Destroy()
+	end
+end
+
+local function refreshPrompt(t: Tow)
+	t.prompt.ActionText = if t.state == "hooked" then "Unhook" else "Hook wreck"
+	t.prompt.Enabled = t.model:GetAttribute("Depleted") ~= true
+end
+
+-- Puts the wreck back where it spawned (anchored, stage and mutation untouched).
+local function returnHome(t: Tow)
+	dropRope(t)
+	setTowLoad(t, 0)
+	if t.owner and byPlayer[t.owner] == t then
+		byPlayer[t.owner] = nil
+	end
+	t.body.Anchored = true
+	freeze(t.body)
+	t.body.CustomPhysicalProperties = nil
+	t.model:PivotTo(t.home)
+	t.state = "home"
+	t.owner = nil
+	t.vehicleModel = nil
+	t.bay = nil
+	t.bayOwner = nil
+	t.model:SetAttribute("Hooked", false)
+	t.model:SetAttribute("BayOwner", nil)
+	refreshPrompt(t)
+end
+
+-- Places the wreck behind the truck (rope length from the hook) and ties it on.
+local function attachBehind(t: Tow, chassis: BasePart)
+	dropRope(t)
+	t.body.Anchored = false
+	t.model:PivotTo(chassis.CFrame * CFrame.new(0, -1, 8.6 + ROPE_LENGTH + 6))
+	freeze(t.body)
+	t.body.CustomPhysicalProperties = PhysicalProperties.new(0.4, 0.35, 0, 1, 1)
+	local hook = chassis:FindFirstChild("TowHook") :: Attachment?
+	if not hook then
+		return
+	end
+	local a1 = Instance.new("Attachment")
+	a1.Name = "TowRope"
+	a1.CFrame = CFrame.new(0, 0, -6)
+	a1.Parent = t.body
+	local rope = Instance.new("RopeConstraint")
+	rope.Length = ROPE_LENGTH
+	rope.Visible = true
+	rope.Thickness = 0.4
+	rope.Color = BrickColor.new("Black")
+	rope.Attachment0 = hook
+	rope.Attachment1 = a1
+	rope.Parent = t.body
+	t.rope = rope
+	pcall(function()
+		t.body:SetNetworkOwner(nil) -- the server simulates the wreck, so no client can fling it
+	end)
+end
+
+-- Server rules for the Hook prompt. Returns true, or false + a player-facing reason.
+function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
+	if t.state == "hooked" then
+		return false, "That wreck is already hooked."
+	end
+	if t.state == "bay" and t.bayOwner ~= player then
+		return false, "That wreck is in someone else's bay."
+	end
+	if t.model:GetAttribute("Depleted") == true or t.model:GetAttribute("Sinister") == true then
+		return false, "You can't tow that."
+	end
+	if byPlayer[player] then
+		return false, "You are already towing a wreck."
+	end
+	local vehicle = VehicleService.get(player)
+	if not vehicle or vehicle.vehicleId ~= "TowTruck" then
+		return false, "You need your Tow Truck to hook a wreck."
+	end
+	local chassis = vehicle.model.PrimaryPart
+	local hook = if chassis then chassis:FindFirstChild("TowHook") :: Attachment? else nil
+	if not chassis or not hook then
+		return false, "Your truck has no hook."
+	end
+	if (t.body.Position - hook.WorldPosition).Magnitude > HOOK_RANGE then
+		return false, "Back the truck up closer to the wreck."
+	end
+	if t.state == "home" then
+		t.home = t.body.CFrame
+	end
+	t.state = "hooked"
+	t.owner = player
+	t.bay = nil
+	t.bayOwner = nil
+	t.vehicleModel = vehicle.model
+	byPlayer[player] = t
+	t.model:SetAttribute("Hooked", true)
+	t.model:SetAttribute("BayOwner", nil)
+	attachBehind(t, chassis)
+	setTowLoad(t, TOW_LOAD[t.typeId] or 0.6)
+	refreshPrompt(t)
+	return true, nil
+end
+
+function TowService.unhook(player: Player): boolean
+	local t = byPlayer[player]
+	if not t or t.state ~= "hooked" then
+		return false
+	end
+	dropRope(t)
+	setTowLoad(t, 0)
+	byPlayer[player] = nil
+	t.state = "dropped"
+	t.owner = nil
+	t.vehicleModel = nil
+	t.awaySince = os.clock()
+	t.model:SetAttribute("Hooked", false)
+	refreshPrompt(t)
+	return true
+end
+
+local function intoBay(t: Tow, bay: BasePart, player: Player)
+	dropRope(t)
+	setTowLoad(t, 0)
+	if byPlayer[player] == t then
+		byPlayer[player] = nil
+	end
+	t.state = "bay"
+	t.bay = bay
+	t.bayOwner = player
+	t.owner = nil
+	t.vehicleModel = nil
+	t.body.Anchored = true
+	t.body.CustomPhysicalProperties = nil
+	freeze(t.body)
+	t.model:PivotTo(CFrame.new(bay.Position + Vector3.new(0, bay.Size.Y / 2 + 1.55, 0)))
+	t.model:SetAttribute("Hooked", false)
+	t.model:SetAttribute("BayOwner", player.UserId)
+	refreshPrompt(t)
+	NotifyService.send(player, "Wreck in your Dismantle Bay. Strip it for +25% loot.")
+end
+
+local function setup(model: Instance)
+	if not model:IsA("Model") or tows[model] then
+		return
+	end
+	local typeId = model:GetAttribute("SalvageType")
+	if typeof(typeId) ~= "string" or not TOW_LOAD[typeId] then
+		return
+	end
+	local body = model.PrimaryPart
+	if not body then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "TowPrompt"
+	prompt.ActionText = "Hook wreck"
+	prompt.ObjectText = "Tow Truck"
+	prompt.KeyboardKeyCode = Enum.KeyCode.R
+	prompt.HoldDuration = 0.8
+	prompt.MaxActivationDistance = 22
+	prompt.RequiresLineOfSight = false
+	prompt.UIOffset = Vector2.new(0, 70)
+	prompt.Parent = body
+	local t: Tow = {
+		model = model,
+		body = body,
+		typeId = typeId,
+		home = body.CFrame,
+		state = "home",
+		owner = nil,
+		vehicleModel = nil,
+		rope = nil,
+		awaySince = 0,
+		bay = nil,
+		bayOwner = nil,
+		prompt = prompt,
+	}
+	tows[model] = t
+	model:SetAttribute("Towable", true)
+	RateLimit.connectPrompt(prompt, "TowService.prompt", function(player: Player)
+		if t.state == "hooked" then
+			if t.owner == player then
+				TowService.unhook(player)
+				NotifyService.send(player, "Wreck unhooked. It returns home in 3 minutes.")
+			else
+				NotifyService.send(player, "That wreck is being towed.")
+			end
+			return
+		end
+		local ok, reason = TowService.tryHook(player, t)
+		if ok then
+			NotifyService.send(player, "Wreck hooked. Drive it home to your Dismantle Bay.")
+		elseif reason then
+			NotifyService.send(player, reason)
+		end
+	end)
+	model:GetAttributeChangedSignal("Depleted"):Connect(function()
+		if model:GetAttribute("Depleted") == true and t.state ~= "home" then
+			returnHome(t) -- stripped away from its spot: it respawns at home after the usual time
+		end
+		refreshPrompt(t)
+	end)
+end
+
+local function returnPlayerWrecks(player: Player)
+	for _, t in tows do
+		if t.owner == player or t.bayOwner == player then
+			returnHome(t)
+		end
+	end
+end
+
+local function step()
+	for model, t in tows do
+		if not model.Parent then
+			if t.owner and byPlayer[t.owner] == t then
+				byPlayer[t.owner] = nil
+			end
+			tows[model] = nil
+			continue
+		end
+		local pos = t.body.Position
+		if t.state ~= "home" and pos.Y < KILL_Y then
+			returnHome(t)
+		elseif t.state == "hooked" then
+			local owner = t.owner
+			local vehicle = if owner then VehicleService.get(owner) else nil
+			if
+				not owner
+				or owner.Parent ~= Players
+				or not vehicle
+				or vehicle.model ~= t.vehicleModel
+			then
+				returnHome(t)
+				continue
+			end
+			local chassis = vehicle.model.PrimaryPart :: BasePart
+			if (pos - chassis.Position).Magnitude > MAX_ROPE_STRETCH then
+				returnHome(t)
+				continue
+			end
+			local v = t.body.AssemblyLinearVelocity
+			if v.Magnitude > MAX_WRECK_SPEED then
+				t.body.AssemblyLinearVelocity = v.Unit * MAX_WRECK_SPEED
+			end
+			for _, bay in CollectionService:GetTagged("DismantleBay") do
+				if bay:IsA("BasePart") and bay:GetAttribute("OwnerUserId") == owner.UserId then
+					local flat = Vector3.new(pos.X - bay.Position.X, 0, pos.Z - bay.Position.Z)
+					if flat.Magnitude <= BAY_RANGE then
+						intoBay(t, bay, owner)
+						break
+					end
+				end
+			end
+		elseif t.state == "dropped" then
+			if os.clock() - t.awaySince >= TowService.returnSeconds then
+				returnHome(t)
+			end
+		elseif t.state == "bay" then
+			local bay = t.bay
+			local who = t.bayOwner
+			if not bay or not bay.Parent or not who or who.Parent ~= Players then
+				returnHome(t)
+			end
+		end
+	end
+end
+
+function TowService.start()
+	for _, inst in CollectionService:GetTagged("Salvage") do
+		setup(inst)
+	end
+	CollectionService:GetInstanceAddedSignal("Salvage"):Connect(setup)
+	DataService.onBeforeRelease(function(player: Player)
+		returnPlayerWrecks(player)
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			step()
+		end
+	end)
+
+	if RunService:IsStudio() then
+		-- DevTow(player, action, arg): go [typeId] | hook | unhook | return seconds | tobay | placebay | info
+		local dev = Instance.new("BindableEvent")
+		dev.Name = "DevTow"
+		dev.Parent = ServerStorage
+		local last: Tow? = nil
+		dev.Event:Connect(function(player: Player, action: string, arg: any)
+			if action == "go" then
+				local want = if typeof(arg) == "string" then arg else "CarWreck"
+				for _, t in tows do
+					if
+						t.typeId == want
+						and t.state == "home"
+						and not t.model:GetAttribute("Depleted")
+					then
+						last = t
+						local p = t.body.Position
+						-- Truck faces away from the wreck so its rear hook points at it.
+						VehicleService.spawnPickup(
+							player,
+							CFrame.new(p.X, 0, p.Z + 20) * CFrame.Angles(0, math.pi, 0),
+							"TowTruck"
+						)
+						print("[DevTow] truck placed at", t.model:GetFullName(), p)
+						return
+					end
+				end
+				print("[DevTow] no free", want)
+			elseif action == "hook" then
+				if last then
+					print("[DevTow] hook", TowService.tryHook(player, last))
+				end
+			elseif action == "unhook" then
+				print("[DevTow] unhook", TowService.unhook(player))
+			elseif action == "return" then
+				TowService.returnSeconds = arg
+				print("[DevTow] returnSeconds", arg)
+			elseif action == "placebay" then
+				local data = DataService.get(player)
+				if data then
+					data.inventory["machine_DismantleBay"] = 1
+					print(
+						"[DevTow] placebay",
+						require(script.Parent.PlotService).place(player, "DismantleBay", 1, 1, 0)
+					)
+				end
+			elseif action == "tobay" then
+				local t = byPlayer[player]
+				for _, bay in CollectionService:GetTagged("DismantleBay") do
+					if t and bay:GetAttribute("OwnerUserId") == player.UserId then
+						-- Truck stops short of the pad, rear toward it; the wreck trails behind the truck.
+						local c = bay.Position + Vector3.new(0, 0, -30)
+						VehicleService.teleport(
+							player,
+							CFrame.new(c.X, 2.5, c.Z) * CFrame.Angles(0, math.pi, 0)
+						)
+						local vehicle = VehicleService.get(player)
+						if vehicle and vehicle.model.PrimaryPart then
+							attachBehind(t, vehicle.model.PrimaryPart)
+						end
+						print("[DevTow] truck at bay")
+					end
+				end
+			elseif action == "strip" then
+				-- Moves the truck and player beside the bay wreck, then strips it with the live SalvageService.
+				for _, t in tows do
+					if t.state == "bay" and t.bayOwner == player and t.bay then
+						local p = t.bay.Position
+						VehicleService.teleport(player, CFrame.new(p.X + 14, 2.6, p.Z))
+						local ch = player.Character
+						if ch then
+							ch:PivotTo(CFrame.new(p.X + 8, 4, p.Z))
+						end
+						task.wait(1.5)
+						local data = DataService.get(player)
+						local function invWeight(): number
+							local n = 0
+							for _, qty in (if data then data.inventory else {}) do
+								n += qty
+							end
+							return n
+						end
+						local veh = VehicleService.get(player)
+						local function cargoQty(): number
+							local n = 0
+							for _, qty in (if veh then veh.cargo else {}) do
+								n += qty
+							end
+							return n
+						end
+						local i0, c0 = invWeight(), cargoQty()
+						local SalvageService = require(script.Parent.SalvageService)
+						for i = 1, 6 do
+							local ok = SalvageService.dismantleStep(player, t.model)
+							print(
+								"[DevTow] strip step",
+								i,
+								ok,
+								"stage",
+								t.model:GetAttribute("Stage")
+							)
+							if t.model:GetAttribute("Depleted") then
+								break
+							end
+							task.wait(0.15)
+						end
+						print(
+							"[DevTow] items inventory",
+							i0,
+							"->",
+							invWeight(),
+							"truck",
+							c0,
+							"->",
+							cargoQty()
+						)
+						task.wait(1)
+						print(
+							"[DevTow] after strip state",
+							t.state,
+							"anchored",
+							t.body.Anchored,
+							t.body.Position
+						)
+					end
+				end
+			elseif action == "info" then
+				local t = last
+				if t then
+					local veh = VehicleService.get(player)
+					print(
+						"[DevTow] state",
+						t.state,
+						"anchored",
+						t.body.Anchored,
+						"pos",
+						t.body.Position,
+						"hooked attr",
+						t.model:GetAttribute("Hooked"),
+						"bayOwner",
+						t.model:GetAttribute("BayOwner"),
+						"towLoad",
+						veh and veh.model:GetAttribute("TowLoad"),
+						"truck",
+						veh and veh.model.PrimaryPart and veh.model.PrimaryPart.Position,
+						"wreck",
+						t.model:GetFullName()
+					)
+				end
+			end
+		end)
+	end
+end
+
+return TowService

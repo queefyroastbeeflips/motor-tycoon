@@ -184,8 +184,26 @@ function SalvageService.paySinister(player: Player, now: number?): number
 	return amount
 end
 
+-- Dismantle Bay bonus (W2): +25% on every non-rare quantity, rounded randomly so the average is exact.
+function SalvageService.bayScale(rewards: { [string]: number })
+	for id, qty in rewards do
+		local m = Materials[id]
+		if not (m and m.rare == true) then
+			rewards[id] = math.floor(qty * 1.25 + math.random())
+		end
+	end
+end
+
 function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	if not CollectionService:HasTag(object, "Salvage") or not object:IsA("Model") then
+		return false
+	end
+	-- A wreck on a tow rope cannot be stripped, and a wreck in someone's bay belongs to that player.
+	if object:GetAttribute("Hooked") == true then
+		return false
+	end
+	local bayOwner = object:GetAttribute("BayOwner")
+	if typeof(bayOwner) == "number" and bayOwner ~= player.UserId then
 		return false
 	end
 	local typeId = object:GetAttribute("SalvageType")
@@ -230,6 +248,9 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	if stage >= needed then
 		local mutationId = object:GetAttribute("Mutation")
 		local rewards = rollRewards(def, mutationId)
+		if typeof(bayOwner) == "number" then
+			SalvageService.bayScale(rewards)
+		end
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)

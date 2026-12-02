@@ -106,12 +106,14 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	end
 	local w, d = Yard.footprint(def.footprint, placed.rot)
 	local center = Yard.cellCenter(state.origin, placed.cx, placed.cz, w, d)
+	-- The Dismantle Bay is a low pad so a towed wreck sits at ground level on it.
+	local height = if placed.machineId == "DismantleBay" then 0.4 else MACHINE_HEIGHT
 
 	local part = Instance.new("Part")
 	part.Name = "Placed_" .. placed.machineId
 	part.Anchored = true
-	part.Size = Vector3.new(w * Yard.CELL - 0.4, MACHINE_HEIGHT, d * Yard.CELL - 0.4)
-	part.Position = center + Vector3.new(0, MACHINE_HEIGHT / 2 + 0.2, 0)
+	part.Size = Vector3.new(w * Yard.CELL - 0.4, height, d * Yard.CELL - 0.4)
+	part.Position = center + Vector3.new(0, height / 2 + 0.2, 0)
 	part.Color = Color3.fromRGB(200, 120, 40)
 	part.Material = Enum.Material.DiamondPlate
 	part:SetAttribute("MachineId", placed.machineId)
@@ -120,12 +122,16 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	part:SetAttribute("Cz", placed.cz)
 	part:SetAttribute("W", w)
 	part:SetAttribute("D", d)
-	addLabel(part, def.displayName, MACHINE_HEIGHT / 2 + 1.5)
+	if placed.machineId == "DismantleBay" then
+		game:GetService("CollectionService"):AddTag(part, "DismantleBay")
+		part.Color = Color3.fromRGB(230, 190, 40)
+	end
+	addLabel(part, def.displayName, height / 2 + 1.5)
 
 	local statusGui = Instance.new("BillboardGui")
 	statusGui.Name = "Status"
 	statusGui.Size = UDim2.fromOffset(150, 26)
-	statusGui.StudsOffset = Vector3.new(0, MACHINE_HEIGHT / 2 + 4, 0)
+	statusGui.StudsOffset = Vector3.new(0, height / 2 + 4, 0)
 	statusGui.MaxDistance = 70
 	statusGui.Parent = part
 	local statusLabel = Instance.new("TextLabel")
@@ -151,7 +157,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	fan.Size = Vector3.new(math.min(w, d) * Yard.CELL * 0.6, 0.3, 0.7)
 	fan.Color = Color3.fromRGB(60, 60, 66)
 	fan.Material = Enum.Material.Metal
-	fan.CFrame = CFrame.new(part.Position + Vector3.new(0, MACHINE_HEIGHT / 2 + 0.4, 0))
+	fan.CFrame = CFrame.new(part.Position + Vector3.new(0, height / 2 + 0.4, 0))
 	fan.Parent = model
 	local lamp = Instance.new("Part")
 	lamp.Name = "Lamp"
@@ -161,7 +167,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	lamp.Size = Vector3.new(1.6, 1.6, 1.6)
 	lamp.Color = Color3.fromRGB(70, 150, 70)
 	lamp.Material = Enum.Material.SmoothPlastic
-	lamp.Position = part.Position + Vector3.new(0, MACHINE_HEIGHT / 2 + 1.6, 0)
+	lamp.Position = part.Position + Vector3.new(0, height / 2 + 1.6, 0)
 	lamp.Parent = model
 	local lampLight = Instance.new("PointLight")
 	lampLight.Range = 14

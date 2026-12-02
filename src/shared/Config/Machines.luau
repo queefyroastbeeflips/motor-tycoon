@@ -19,6 +19,14 @@ export type MachineDef = {
 }
 
 local Machines: { [string]: MachineDef } = {
+	-- W2: no recipes. A towed wreck backed into its zone is anchored here and stripped at +25% loot.
+	DismantleBay = {
+		id = "DismantleBay",
+		displayName = "Dismantle Bay",
+		price = 1500,
+		footprint = Vector2.new(3, 3),
+		recipes = {},
+	},
 	SortingConveyor = {
 		id = "SortingConveyor",
 		displayName = "Sorting Conveyor",

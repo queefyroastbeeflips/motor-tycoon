@@ -39,6 +39,7 @@ local STEER_SPEED = 3 -- servo angular speed
 local DRIVE_SIGN = -1
 local STEER_SIGN = -1
 local MAX_CARGO_SLOWDOWN = 0.35 -- top speed lost when the hold is completely full
+local TOW_SLOWDOWN = 0.45 -- top speed lost at TowLoad 1 (the heaviest towed wreck)
 
 export type Vehicle = {
 	vehicleId: string,
@@ -647,6 +648,10 @@ function VehicleService.start()
 				load = math.clamp(weight / capacity, 0, 1)
 			end
 			local speedFactor = 1 - MAX_CARGO_SLOWDOWN * load
+			local towLoad = v.model:GetAttribute("TowLoad") -- a hooked wreck (TowService) drags the truck
+			if typeof(towLoad) == "number" then
+				speedFactor *= 1 - TOW_SLOWDOWN * math.clamp(towLoad, 0, 1)
+			end
 			local pos = v.seat.Position
 			-- Anti-teleport: if the vehicle covers ground faster than physics allows, put it back.
 			local nowT = os.clock()

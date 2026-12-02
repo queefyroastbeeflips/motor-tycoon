@@ -80,6 +80,13 @@ local Shops: { [string]: ShopDef } = {
 			{ itemId = "SortingConveyor", kind = "Machine", price = 400, stock = "Standard" },
 			{ itemId = "MetalPress", kind = "Machine", price = 900, stock = "Standard" },
 			{
+				itemId = "DismantleBay",
+				kind = "Machine",
+				price = 1500,
+				stock = "Restricted",
+				unlockTier = 1,
+			},
+			{
 				itemId = "Flatbed",
 				kind = "Vehicle",
 				price = 7000,
