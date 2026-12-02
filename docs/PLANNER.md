@@ -345,7 +345,7 @@ nothing to chase. Planner math from the current config (Car Wreck about 89 raw, 
 20 to 30 per minute by hand, tier 1 at about 60 minutes): the curve below keeps roughly 3x earned per tier while income
 per hour roughly doubles per tier through machines, vehicles and regions, giving about 3 to 4 hours to tier 3, 10 hours to
 tier 4, 25 hours to tier 5.
-Tiers (Config/Progression): tier 3 at 18000 earned, tier 4 at 50000, tier 5 at 130000. Messages name what unlocks.
+Tiers (Config/Progression): SUPERSEDED 2026-12-02 by QUESTIONS Q11: tiers at 1500 / 10000 / 40000, three tiers for launch, prices via one config pass (the old 18000/50000/130000 and tier 4 and 5 below are only a fallback). Messages name what unlocks.
 - Tier 3: Flatbed Truck (VR), Dismantle Bay (W2), Smelter machine (new), Ironworks second scrapyard (RequiresTier 3).
 - Tier 4: Semi cab and long trailer (new vehicle, capacity 3000, slow, needs wide roads), Refinery machine (new),
   Pine Ridge rare wreck table (map lane Z reads tier), Yard expansion 3 and 4 (+2 cells per side again, prices 2500, 5000).
