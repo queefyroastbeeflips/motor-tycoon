@@ -516,3 +516,9 @@ Next: retest LG in Studio when the lock is free, then H2-style older leftovers (
 Owner decision: the daily streak ends when a day is missed (no pause). DailyService already behaves that way; recorded in QUESTIONS as Q11.2 answer.
 E4 (pacing table): not built as a separate DevPacing hook. tools/balance_sim.py (map lane) already simulates pacing from the config prices and gives tier 2 at about 1 hour and tier 3 at about 3.7 hours with the 1,500 / 10,000 / 40,000 tiers now in Progression. Tell me if a DevPacing hook inside the game is still wanted.
 Studio is busy (map lane holds the lock, planner published the TEST place), so LG stays UNVERIFIED until the scheduled retest.
+
+## 2026-12-02 (build) LG retest result
+
+VERIFIED (Studio, Motor Tycoon TEST window, client PartsAction remote, near the garage): at tier 2 Monster Tires was refused (panel shows "Tier 3") and Apex Engine was bought and fitted; DevVehicles tier 3 set the Tier attribute to 3; then Monster Tires bought and fitted and the rear wheel colour read (150,40,30), the red tint. The earlier UNVERIFIED label on the tier-gated purchases and the new tires look is now cleared.
+STILL NOT verified: the tier-3 toast text and the Magnate title (the dev tier hook sets the unlock directly, so ProgressionService never ran; needs earning 40,000 for real or a DevGrant of totalEarned), the Apex Engine look, and driven speed with it.
+Note: the parts panel is clipped by the goal banner when open (top rows hidden behind "Goal 1/13"), a layout issue to fix in M1.
