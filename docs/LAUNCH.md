@@ -7,6 +7,8 @@ Nothing here publishes anything by itself. Publishing, credentials and spending 
 - BUILDER: finish H, E2, E1, P from PLANNER.md NEXT UP.
 - BUILDER: keep every HANDOFF section honest (VERIFIED vs NOT verified).
 
+## Phase 1 STATUS (2026-12-02 19:52 UTC): DONE by the planner at the owner's request. Experience "Motor Tycoon TEST" created from Studio (private, only owner and collaborators), Studio Access to API Services ON, Team Create ON (default), Data Sharing left at the default (on), Rojo reconnected. Never click Release publicly. Studio now edits this cloud place, so File > Publish updates the TEST place only. Real DataStore tests (QA session 2) can run now.
+
 ## Phase 1: private test experience (OWNER, about 30 minutes, needed for real DataStore and 2 player tests)
 1. Create a NEW experience (not the live one) named "Motor Tycoon TEST", private (only you and friends).
 2. In Studio, File > Publish to Roblox... > choose that test experience. Never publish the real game here yet.
