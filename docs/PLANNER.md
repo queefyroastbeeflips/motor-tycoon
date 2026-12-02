@@ -30,7 +30,7 @@ brainstorm; where they disagree with this file, this file wins.
 - Monetization stays undecided; nothing in the queue depends on it.
 
 ## NEXT UP (planner, 2026-12-01 18:00). Research in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
-DONE and verified by the builder: T, C, A, G, W, N, B v1 and v2, J, F (estimate), M, M2, V parts 1-2, K part 1, R, L, S1 part 1,
+DONE and verified by the builder: VR, T, C, A, G, W, N, B v1 and v2, J, F (estimate), M, M2, V parts 1-2, K part 1, R, L, S1 part 1,
 H, E2, E1, P, X. The Q3 first-sale celebration is still open unless the builder noted it.
 Planner calls on the builder's open questions (2026-12-01 18:00):
 - Barn-Fresh mutation: DROP it. Barn loot is already special; no change.
@@ -39,7 +39,7 @@ Planner calls on the builder's open questions (2026-12-01 18:00):
   it through the Ledger on next join, capped at one order, expires after 24 h. Do it when convenient.
 WAVE 3, in this order (each has a spec below with acceptance tests):
  1. W2 Whole-wreck towing and the Dismantle Bay (the Lumber Tycoon hauling feel: drag the big thing home)
- 2. VR Vehicle roster 2 (flatbed, tow truck, mud crawler) as goals; the tow truck is needed by W2
+ 2. VR Vehicle roster 2: DONE (2026-12-02; Mud Crawler gated tier 2 until LG, raise it to 3 then; Flatbed visibly carrying 8 crates not built, low priority)
  3. R1 Damage and repair (the missing money sink, gentle)
  4. D1 Daily streak (D1 and D7 retention)
  5. T1 Titles and stats panel (status you can see over a head)
