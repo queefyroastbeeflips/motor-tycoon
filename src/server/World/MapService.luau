@@ -23,6 +23,7 @@ local Ironworks = require(script.Parent.Ironworks)
 local PineRidge = require(script.Parent.PineRidge)
 local Landmarks = require(script.Parent.Landmarks)
 local LandmarkService = require(script.Parent.LandmarkService)
+local Npcs = require(script.Parent.Npcs)
 
 local MapService = {}
 
@@ -159,6 +160,12 @@ function MapService.start()
 	local serviceOk, serviceErr = pcall(LandmarkService.start)
 	if not serviceOk then
 		warn("[MapService] LandmarkService failed: " .. tostring(serviceErr))
+	end
+
+	-- People (story lane of the map): Dave and Pip for now, each isolated.
+	local npcOk, npcErr = pcall(Npcs.build, map)
+	if not npcOk then
+		warn("[MapService] Npcs failed: " .. tostring(npcErr))
 	end
 
 	Workspace:SetAttribute("MapVersion", "M5")

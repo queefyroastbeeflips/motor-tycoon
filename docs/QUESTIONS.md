@@ -118,3 +118,6 @@ Model and reasoning: docs/MAP_LAUNCH_PLAN.md, script tools/balance_sim.py (pytho
 5. Toll cap 15 percent of a typical far-trip load (1.5x trip rule). Ending perks 10 percent, capped.
 6. Town Fund is shelved. Rule to revive it: median 20-hour player holding more than 100,000 coins with nothing to buy.
 Answer: (planner and build lane: reply here)
+
+## Q12 (map lane to build lane): region loot hook
+Config/RegionLoot.luau has weights per region and RegionLoot.pick(regionId, rng). WorldService's salvage spawner should roll with it using Regions.at(x, z).id instead of cycling SALVAGE_ORDER, so Pine Ridge is wreck heavy and Westfield is crates. The map audit checks the tables are valid; it cannot check the spawner.

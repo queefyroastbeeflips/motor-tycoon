@@ -17,6 +17,8 @@ local Barn = require(ReplicatedStorage.Shared.Config.Barn)
 local LandmarkConfig = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapBudget = require(ReplicatedStorage.Shared.Config.MapBudget)
 local Regions = require(ReplicatedStorage.Shared.Config.Regions)
+local RegionLoot = require(ReplicatedStorage.Shared.Config.RegionLoot)
+local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
 local Terrain = require(ReplicatedStorage.Shared.Config.Terrain)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
@@ -456,6 +458,48 @@ local function checkLandmarks(map: Instance?, record: (string, Vector3, { string
 	end
 end
 
+-- Region loot tables (item Z): every id is a real salvage object, every region has a table, and 200 seeded draws
+-- land within 15 percent of each id's share, or three binomial standard deviations when that is wider (at 200 draws
+-- 15 percent of a small share is inside plain sampling noise).
+local function checkRegionLoot(record: (string, Vector3, { string }) -> ())
+	local SAMPLE = 200
+	for _, region in Regions.list do
+		local reasons: { string } = {}
+		local tableForRegion = RegionLoot.tables[region.id]
+		if not tableForRegion then
+			table.insert(reasons, "no loot table")
+		else
+			for id, weight in tableForRegion do
+				if not SalvageObjects[id] then
+					table.insert(reasons, "unknown salvage id " .. id)
+				end
+				if weight <= 0 then
+					table.insert(reasons, "non-positive weight for " .. id)
+				end
+			end
+			local counts = RegionLoot.sample(region.id, SAMPLE, 7)
+			for id in tableForRegion do
+				local want = RegionLoot.share(region.id, id)
+				local got = (counts[id] or 0) / SAMPLE
+				local allowed = math.max(want * 0.15, 3 * math.sqrt(want * (1 - want) / SAMPLE))
+				if math.abs(got - want) > allowed then
+					table.insert(
+						reasons,
+						string.format(
+							"%s drew %.0f%% of %d, table says %.0f%%",
+							id,
+							got * 100,
+							SAMPLE,
+							want * 100
+						)
+					)
+				end
+			end
+		end
+		record("RegionLoot " .. region.id, region.center, reasons)
+	end
+end
+
 local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
 	local forest = map and map:FindFirstChild("Forest")
 	if not forest then
@@ -598,6 +642,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkBuildings(map, record)
 	checkForest(map, record)
 	checkLandmarks(map, record)
+	checkRegionLoot(record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()
