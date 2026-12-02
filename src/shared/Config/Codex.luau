@@ -3,6 +3,8 @@
 -- bonus; completing a group pays a one-time milestone. Saved as discoveries["codex_<id>"] and
 -- discoveries["codex_milestone_<n>"] (no schema change). Numbers are test values.
 
+local Landmarks = require(script.Parent.Landmarks)
+
 local Codex = {}
 
 export type Group = {
@@ -77,6 +79,16 @@ Codex.GROUPS = {
 		milestone = 750,
 		milestoneKey = "codex_milestone_6",
 	},
+	-- Map lane item Z: the nine landmarks (Config/Landmarks). Discovered by walking close (World/LandmarkService).
+	{
+		key = "places",
+		title = "Places",
+		kind = "place",
+		ids = Landmarks.ids(),
+		entryBonus = 50,
+		milestone = 300,
+		milestoneKey = "codex_milestone_7",
+	},
 } :: { Group }
 
 -- Names for ids that are not a material, salvage type or mutation, and the spawn condition shown
@@ -85,6 +97,9 @@ Codex.EXTRA_NAMES = {
 	sinister = "Sinister Grade",
 	BuriedCadillac = "Buried Cadillac",
 } :: { [string]: string }
+for _, landmark in Landmarks.list do
+	Codex.EXTRA_NAMES[landmark.id] = landmark.displayName
+end
 Codex.CONDITIONS = {
 	NightWreck = "Night (20:00-05:00)",
 	StormWreck = "Rain or storm",

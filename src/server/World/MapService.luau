@@ -21,6 +21,8 @@ local Roads = require(script.Parent.Roads)
 local Westfield = require(script.Parent.Westfield)
 local Ironworks = require(script.Parent.Ironworks)
 local PineRidge = require(script.Parent.PineRidge)
+local Landmarks = require(script.Parent.Landmarks)
+local LandmarkService = require(script.Parent.LandmarkService)
 
 local MapService = {}
 
@@ -149,7 +151,17 @@ function MapService.start()
 		warn("[MapService] PineRidge failed: " .. tostring(forestErr))
 	end
 
-	Workspace:SetAttribute("MapVersion", "M4")
+	-- Nine landmarks (M5) and their discovery, also isolated.
+	local landmarksOk, landmarksErr = pcall(Landmarks.build, map)
+	if not landmarksOk then
+		warn("[MapService] Landmarks failed: " .. tostring(landmarksErr))
+	end
+	local serviceOk, serviceErr = pcall(LandmarkService.start)
+	if not serviceOk then
+		warn("[MapService] LandmarkService failed: " .. tostring(serviceErr))
+	end
+
+	Workspace:SetAttribute("MapVersion", "M5")
 	print(string.format("[MapService] map built: %d road parts", roadParts))
 
 	if RunService:IsStudio() then

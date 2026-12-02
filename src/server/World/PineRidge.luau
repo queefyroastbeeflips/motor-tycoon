@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Props = require(script.Parent.Props)
 
+local LandmarkConfig = require(ReplicatedStorage.Shared.Config.Landmarks)
 local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
 
@@ -425,6 +426,18 @@ local function buildForest(map: Instance, region: Regions.Region): number
 				if dx * dx + dz * dz < clearing.radius * clearing.radius then
 					inClearing = true
 					break
+				end
+			end
+			if not inClearing then
+				for _, landmark in LandmarkConfig.list do
+					if landmark.region == "PineRidge" then
+						local dx, dz = x - landmark.position.X, z - landmark.position.Z
+						local keepOut = landmark.footprint + 8
+						if dx * dx + dz * dz < keepOut * keepOut then
+							inClearing = true
+							break
+						end
+					end
 				end
 			end
 			if inClearing then

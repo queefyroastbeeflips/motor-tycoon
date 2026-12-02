@@ -14,6 +14,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Barn = require(ReplicatedStorage.Shared.Config.Barn)
+local LandmarkConfig = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapBudget = require(ReplicatedStorage.Shared.Config.MapBudget)
 local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
@@ -391,6 +392,70 @@ local function checkBuildings(map: Instance?, record: (string, Vector3, { string
 end
 
 -- Every tree trunk in Map.Forest stays clear of every road; the MerchantSpot tag exists and has ground below it.
+-- Every landmark (M5): its model exists and is tagged, it sits inside its region, a road is within ROAD_REACH, and
+-- its footprint holds no solid part of any other model under Map.Buildings.
+local function checkLandmarks(map: Instance?, record: (string, Vector3, { string }) -> ())
+	local buildings = map and map:FindFirstChild("Buildings")
+	local tagged: { [string]: Instance } = {}
+	for _, instance in CollectionService:GetTagged("Landmark") do
+		local id = instance:GetAttribute("LandmarkId")
+		if typeof(id) == "string" then
+			tagged[id] = instance
+		end
+	end
+	for _, landmark in LandmarkConfig.list do
+		local reasons: { string } = {}
+		local position = landmark.position
+		local model = tagged[landmark.id]
+		if not model then
+			table.insert(reasons, "model missing or not tagged Landmark")
+		end
+		local region = Regions.get(landmark.region)
+		if region then
+			if
+				math.abs(position.X - region.center.X) > region.width / 2
+				or math.abs(position.Z - region.center.Z) > region.depth / 2
+			then
+				table.insert(reasons, "outside region " .. landmark.region)
+			end
+		else
+			table.insert(reasons, "unknown region " .. landmark.region)
+		end
+		local clearance, roadId = RoadsConfig.clearance(flat(position.X, position.Z))
+		if clearance > LandmarkConfig.ROAD_REACH then
+			table.insert(
+				reasons,
+				string.format(
+					"nearest road %s is %.0f studs away (max %d)",
+					tostring(roadId),
+					clearance,
+					LandmarkConfig.ROAD_REACH
+				)
+			)
+		end
+		if model and buildings then
+			local params = OverlapParams.new()
+			params.FilterType = Enum.RaycastFilterType.Include
+			params.FilterDescendantsInstances = { buildings }
+			local box = Vector3.new(landmark.footprint * 2, 60, landmark.footprint * 2)
+			local seen: { [string]: boolean } = {}
+			for _, part in
+				Workspace:GetPartBoundsInBox(CFrame.new(position.X, 30, position.Z), box, params)
+			do
+				if part.CanQuery and not part:IsDescendantOf(model) then
+					local owner = part:FindFirstAncestorWhichIsA("Model")
+					local name = if owner then owner.Name else part.Name
+					if not seen[name] then
+						seen[name] = true
+						table.insert(reasons, "footprint overlaps " .. name)
+					end
+				end
+			end
+		end
+		record("Landmark " .. landmark.id, position, reasons)
+	end
+end
+
 local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
 	local forest = map and map:FindFirstChild("Forest")
 	if not forest then
@@ -532,6 +597,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 
 	checkBuildings(map, record)
 	checkForest(map, record)
+	checkLandmarks(map, record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()
