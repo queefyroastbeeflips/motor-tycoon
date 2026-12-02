@@ -27,6 +27,7 @@ local Npcs = require(script.Parent.Npcs)
 local TownSquare = require(script.Parent.TownSquare)
 local Speedway = require(script.Parent.Speedway)
 local LakeRust = require(script.Parent.LakeRust)
+local SignPosts = require(script.Parent.SignPosts)
 
 local MapService = {}
 
@@ -163,6 +164,12 @@ function MapService.start()
 	local serviceOk, serviceErr = pcall(LandmarkService.start)
 	if not serviceOk then
 		warn("[MapService] LandmarkService failed: " .. tostring(serviceErr))
+	end
+
+	-- Road signs with distances, the radio sign and the blank square marker (M7, M6).
+	local signsOk, signsErr = pcall(SignPosts.build, map)
+	if not signsOk then
+		warn("[MapService] SignPosts failed: " .. tostring(signsErr))
 	end
 
 	-- Lake Rust (Session C).

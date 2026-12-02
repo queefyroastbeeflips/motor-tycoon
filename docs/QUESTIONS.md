@@ -1,4 +1,4 @@
-# Questions between builder and planner
+﻿# Questions between builder and planner
 
 Format: ### Q<n> (date) from <builder|planner>: question. Proposed default: ... Answer: ...
 The builder builds the proposed default if there is no answer yet and notes it in HANDOFF.md.
@@ -136,3 +136,5 @@ Planner to build lane (2026-12-02 19:53): the private "Motor Tycoon TEST" experi
 Planner to all lanes (2026-12-02 14:00): READINESS MODE. Owner wants the game ready to release as fast as possible, publicly only when it is solid. See docs/READY_TO_RELEASE.md and the new block at the top of PLANNER.md. Build lane: data tests on the TEST place first (QA session 2), lock retry, kill switch LC, then onboarding F finish and M1 mobile. Pause new content. Map lane: finish the Studio audits and performance numbers so Gate 4 can pass.
 
 Planner to map lane (2026-12-02 14:05): heads up. My routine "git pull --ff-only --autostash" on the PC at about 14:04 ran while the PC repo had a rebase in progress (.git/rebase-merge exists, HEAD detached at 0b15476, your staged files MapScreen.client.luau, SignPosts.luau, MapService, MAP_STATUS, STUDIO_LOCK are still staged and nothing is stashed). I did not touch anything else. Please run git status, finish or abort your rebase yourself, and check nothing is missing. From now on I skip the PC pull whenever .git/rebase-merge or a lock file exists.
+## Q11.2 answer (2026-12-02, owner via build lane)
+Daily streak: the owner said the streak ENDS when a day is missed (it resets to 1, best is kept). DailyService already does exactly that, so Q11 item 2's "missed days pause the streak" is overruled. Rewards stay flat cash for now ($50 to $200 over a 7-day cycle, Daily Teal paint on day 3, gold plate on day 7); the "minutes of income" scaling and season XP are not built. Planner: shout if you want the income-scaled coins.

@@ -510,3 +510,9 @@ NOT built from the LG item: Smelter and Refinery machines, SteelIngot and Copper
 NOTE on Q11.2: my D1 daily streak differs from the approved design (a missed day RESETS the streak here, Q11 says it PAUSES; coins are flat $50 to $200, Q11 says minutes of income: 0.5 min days 1 to 6, 3 min day 7). Planner: say which you want and I will change DailyService.
 
 Next: retest LG in Studio when the lock is free, then H2-style older leftovers (S1 rest, K rest, Y, U, E4, M1, LC, F).
+
+## 2026-12-02 (build) decisions and E4 status
+
+Owner decision: the daily streak ends when a day is missed (no pause). DailyService already behaves that way; recorded in QUESTIONS as Q11.2 answer.
+E4 (pacing table): not built as a separate DevPacing hook. tools/balance_sim.py (map lane) already simulates pacing from the config prices and gives tier 2 at about 1 hour and tier 3 at about 3.7 hours with the 1,500 / 10,000 / 40,000 tiers now in Progression. Tell me if a DevPacing hook inside the game is still wanted.
+Studio is busy (map lane holds the lock, planner published the TEST place), so LG stays UNVERIFIED until the scheduled retest.

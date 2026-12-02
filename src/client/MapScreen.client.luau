@@ -1,0 +1,205 @@
+--!strict
+-- MapScreen (map lane M7): press M or tap the Map button for a top-down map. Regions, roads and named places from
+-- the shared config, a dot for you with your heading, and a "?" on the blank square. Landmarks stay hidden on
+-- purpose: finding them is the game. Built once on first open (about 700 small frames), updated every 0.2 s while open.
+-- Roads are drawn from Config/Roads exactly as the world builds them, so the map cannot disagree with the road.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local shared = ReplicatedStorage:WaitForChild("Shared")
+local config = shared:WaitForChild("Config")
+local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Square map in pixels: up to 560, but never taller than 80 percent of the screen so a phone in landscape fits it.
+local camera = workspace.CurrentCamera
+local viewportHeight = if camera then camera.ViewportSize.Y else 720
+local MAP_SIZE = math.clamp(math.floor(viewportHeight * 0.8) - 24, 240, 560)
+local PLACES = {
+	{ name = "Westfield", x = 0, z = -170 },
+	{ name = "Town Square", x = 170, z = 80 },
+	{ name = "Speedway", x = 560, z = -310 },
+	{ name = "Lake Rust", x = -260, z = 780 },
+	{ name = "Ironworks", x = 900, z = 1300 },
+	{ name = "Pine Ridge", x = -850, z = 1350 },
+}
+local BLANK_SQUARE = { x = 1250, z = -250 }
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MapScreen"
+gui.ResetOnSpawn = false
+gui.Enabled = true
+gui.Parent = playerGui
+
+local button = Instance.new("TextButton")
+button.Name = "MapButton"
+button.Position = UDim2.fromOffset(12, 372)
+button.Size = UDim2.fromOffset(110, 34)
+button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 18
+button.Text = "Map (M)"
+Instance.new("UICorner").Parent = button
+button.Parent = gui
+
+local panel = Instance.new("Frame")
+panel.Name = "MapPanel"
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.fromOffset(MAP_SIZE + 24, MAP_SIZE + 24)
+panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
+panel.BackgroundTransparency = 0.05
+panel.Visible = false
+Instance.new("UICorner").Parent = panel
+panel.Parent = gui
+
+local canvas = Instance.new("Frame")
+canvas.Name = "Canvas"
+canvas.Position = UDim2.fromOffset(12, 12)
+canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
+canvas.BackgroundColor3 = Color3.fromRGB(104, 122, 86)
+canvas.ClipsDescendants = true
+canvas.Parent = panel
+
+local MAP = Regions.MAP
+local width = MAP.maxX - MAP.minX
+local depth = MAP.maxZ - MAP.minZ
+local scale = MAP_SIZE / math.max(width, depth)
+
+-- World (x, z) to canvas pixels: +X to the right, +Z up the screen.
+local function toCanvas(x: number, z: number): Vector2
+	return Vector2.new((x - MAP.minX) * scale, (MAP.maxZ - z) * scale)
+end
+
+local built = false
+
+local function label(text: string, position: Vector2, size: number, color: Color3)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Position = UDim2.fromOffset(position.X, position.Y)
+	l.Size = UDim2.fromOffset(120, 18)
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = size
+	l.TextColor3 = color
+	l.TextStrokeTransparency = 0.5
+	l.Text = text
+	l.ZIndex = 5
+	l.Parent = canvas
+end
+
+local function line(a: Vector2, b: Vector2, thickness: number, color: Color3)
+	local delta = b - a
+	local length = delta.Magnitude
+	if length < 0.5 then
+		return
+	end
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2)
+	f.Size = UDim2.fromOffset(length + 1, thickness)
+	f.Rotation = math.deg(math.atan2(delta.Y, delta.X))
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.ZIndex = 2
+	f.Parent = canvas
+end
+
+local function build()
+	built = true
+	for _, region in Regions.list do
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		local centre = toCanvas(region.center.X, region.center.Z)
+		f.Position = UDim2.fromOffset(centre.X, centre.Y)
+		f.Size = UDim2.fromOffset(region.width * scale, region.depth * scale)
+		f.BackgroundColor3 = region.groundColor
+		f.BackgroundTransparency = 0.25
+		f.BorderSizePixel = 0
+		f.ZIndex = 1
+		f.Parent = canvas
+	end
+	for _, road in Roads.list do
+		local points = Roads.polyline(road)
+		local thickness = if road.kind == "Highway" then 3 else 2
+		local color = if road.surface == "Dirt"
+			then Color3.fromRGB(150, 118, 80)
+			else Color3.fromRGB(60, 62, 68)
+		for i = 1, #points - 1 do
+			line(
+				toCanvas(points[i].X, points[i].Z),
+				toCanvas(points[i + 1].X, points[i + 1].Z),
+				thickness,
+				color
+			)
+		end
+	end
+	for _, place in PLACES do
+		label(place.name, toCanvas(place.x, place.z), 13, Color3.fromRGB(255, 255, 255))
+	end
+	label("?", toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z), 26, Color3.fromRGB(255, 255, 255))
+end
+
+local dot = Instance.new("Frame")
+dot.Name = "YouDot"
+dot.AnchorPoint = Vector2.new(0.5, 0.5)
+dot.Size = UDim2.fromOffset(12, 12)
+dot.BackgroundColor3 = Color3.fromRGB(255, 80, 60)
+dot.ZIndex = 10
+dot.Parent = canvas
+Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.fromOffset(12, 2)
+title.Size = UDim2.fromOffset(300, 12)
+title.Font = Enum.Font.Gotham
+title.TextSize = 10
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextColor3 = Color3.fromRGB(200, 200, 200)
+title.Text = "Press M to close"
+title.Parent = panel
+
+local function updateDot()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local position = toCanvas(root.Position.X, root.Position.Z)
+		dot.Position = UDim2.fromOffset(
+			math.clamp(position.X, 0, MAP_SIZE),
+			math.clamp(position.Y, 0, MAP_SIZE)
+		)
+	end
+end
+
+local function toggle()
+	panel.Visible = not panel.Visible
+	if panel.Visible then
+		if not built then
+			build()
+		end
+		updateDot()
+	end
+end
+
+button.Activated:Connect(toggle)
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if not processed and input.KeyCode == Enum.KeyCode.M then
+		toggle()
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		if panel.Visible then
+			updateDot()
+		end
+	end
+end)
