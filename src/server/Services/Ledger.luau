@@ -34,6 +34,7 @@ Ledger.KINDS = {
 	parts = "Shop",
 	decor = "Shop",
 	daily = "TimedReward",
+	rumor = "TimedReward",
 } :: { [string]: string }
 
 Ledger.FUNNEL = { "spawn", "first_dismantle", "first_sell", "first_purchase", "first_contract" }

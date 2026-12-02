@@ -835,6 +835,8 @@ function VehicleService.start()
 	require(script.Parent.DailyService).start()
 	-- Over-head title tag and the Stats panel (TitleService); lazy for the same reason.
 	require(script.Parent.TitleService).start()
+	-- Weekly rumour board beside the Contract Board (BulletinService).
+	require(script.Parent.BulletinService).start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)

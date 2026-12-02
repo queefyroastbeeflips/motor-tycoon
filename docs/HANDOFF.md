@@ -468,3 +468,13 @@ VERIFIED (Studio playtest): tag shows "Scrapper - Tier 0" on spawn; after the gr
 NOT verified: another player seeing the tag (needs 2 players), the 60-stud fade distance, kg hauled (no saved stat for it, so omitted), the every-minute tag rebuild may flicker the tag briefly, play time is this session only (not saved), the Mastery toast covers the panel title while it shows, phone layout.
 
 Next: H1 bulletin board hints.
+
+## 2026-12-02 (build) H1: bulletin board hints
+
+Built: Config/Hints (9 cryptic one-line clues across Buried Cadillac, Radio static, Ghost Car, Barn and Sinister; no coordinates or solving numbers). BulletinService builds a wooden board 14 studs beside the Contract Board (found by name, WorldService untouched) whose face shows two clues for the current week (week = floor(os.time()/604800), two new lines each week, cycling through the list). Prompt key H pays "Rumor heard" $10 per new hint (discoveries hint_<id>, set before paying, Ledger kind "rumor"). Studio hook ServerStorage.DevHint ("week", "read").
+
+VERIFIED (Studio playtest, server hook): board exists; first read paid 2 hints, second read paid 0; "week" changed both lines (Sinister lines to Mud/Pink lines); the next read paid 2 again. stylua, selene, rojo build clean.
+
+NOT verified: the real H key prompt by hand, how the board face looks and reads from the Contract Board (not looked at), the font fit, and that nothing overlaps the board on the map. NOT built: the shopkeeper rumour line in the shop panel, and the "hidden Codex row".
+
+Next: V1 visit a friend's yard.
