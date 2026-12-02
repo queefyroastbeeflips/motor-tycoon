@@ -1,0 +1,140 @@
+--!strict
+-- AudioFx: client-side sound. Engine loop whose pitch and volume follow the truck's speed, a thud when the truck loses
+-- speed suddenly, a click on every GUI button, and a Sound on/off button (saved only for this session).
+-- The engine pitch is mirrored to the player attribute "EnginePitch" so a test can read it.
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+
+local Audio =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Audio"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local muted = false
+local playing = 0
+
+local group = Instance.new("SoundGroup")
+group.Name = "MotorTycoonSfx"
+group.Volume = 1
+group.Parent = SoundService
+
+local function oneShot(id: string, volume: number, speed: number)
+	if id == "" or muted or playing >= Audio.MAX_ONE_SHOTS then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = volume
+	sound.PlaybackSpeed = speed
+	sound.SoundGroup = group
+	sound.Parent = SoundService
+	playing += 1
+	local freed = false
+	local function free()
+		if not freed then
+			freed = true
+			playing -= 1
+		end
+	end
+	sound.Ended:Once(free)
+	sound:Play()
+	Debris:AddItem(sound, 3)
+	task.delay(3, free) -- Ended may never fire for a sound that failed to load
+end
+
+-- Engine ---------------------------------------------------------------------------------------------------
+local engine = Instance.new("Sound")
+engine.Name = "Engine"
+engine.SoundId = Audio.IDS.engine
+engine.Looped = true
+engine.Volume = 0
+engine.SoundGroup = group
+engine.Parent = SoundService
+
+local smoothedSpeed = 0
+local lastSpeed = 0
+local lastCrash = 0
+
+local function drivenSeat(): VehicleSeat?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	if seat and seat:IsA("VehicleSeat") then
+		return seat
+	end
+	return nil
+end
+
+RunService.Heartbeat:Connect(function(dt: number)
+	local seat = drivenSeat()
+	if not seat or muted or Audio.IDS.engine == "" then
+		if engine.IsPlaying then
+			engine:Stop()
+		end
+		engine.Volume = 0
+		smoothedSpeed = 0
+		lastSpeed = 0
+		return
+	end
+	if not engine.IsPlaying then
+		engine:Play()
+	end
+	local speed = seat.AssemblyLinearVelocity.Magnitude
+	local topSpeed = seat:GetAttribute("TopSpeed")
+	local top = if typeof(topSpeed) == "number" and topSpeed > 0 then topSpeed else 60
+	smoothedSpeed += (speed - smoothedSpeed) * math.min(dt * Audio.ENGINE.smoothing, 1)
+	local t = math.clamp(smoothedSpeed / top, 0, 1)
+	local e = Audio.ENGINE
+	engine.PlaybackSpeed = e.idlePitch + (e.topPitch - e.idlePitch) * t
+	engine.Volume = e.idleVolume + (e.topVolume - e.idleVolume) * t
+	player:SetAttribute("EnginePitch", engine.PlaybackSpeed)
+	-- A sudden big loss of speed is a crash.
+	if lastSpeed - speed > Audio.IMPACT_SPEED_DROP and os.clock() - lastCrash > 0.6 then
+		lastCrash = os.clock()
+		oneShot(Audio.IDS.impact, 0.7, 0.8 + math.random() * 0.2)
+	end
+	lastSpeed = speed
+end)
+
+-- UI clicks ------------------------------------------------------------------------------------------------
+local hooked: { [Instance]: boolean } = {}
+local function hook(button: Instance)
+	if hooked[button] or not button:IsA("GuiButton") then
+		return
+	end
+	hooked[button] = true
+	button.Activated:Connect(function()
+		oneShot(Audio.IDS.uiClick, 0.35, 1)
+	end)
+end
+for _, d in playerGui:GetDescendants() do
+	hook(d)
+end
+playerGui.DescendantAdded:Connect(hook)
+
+-- Mute button ------------------------------------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "AudioFx"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local button = Instance.new("TextButton")
+button.Position = UDim2.fromOffset(12, 282)
+button.Size = UDim2.fromOffset(110, 30)
+button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 16
+button.Text = "Sound: on"
+button.Parent = gui
+Instance.new("UICorner").Parent = button
+button.Activated:Connect(function()
+	muted = not muted
+	button.Text = if muted then "Sound: off" else "Sound: on"
+	group.Volume = if muted then 0 else 1
+	player:SetAttribute("SfxMuted", muted)
+end)

@@ -488,3 +488,13 @@ VERIFIED (Studio, one player): both prompts exist on the Yard Office; "visit" wi
 NOT verified: the actual teleport and guest spot (needs 2 players; the spot may overlap a neighbour's pad or sit inside scenery), the closed-yard skip with a real second player, guests seeing the Showroom shelves, the real V/T key prompts by hand, and whether the three stacked prompts overlap on screen (UIOffsets 70/140/210).
 
 Next: S2 sound pass.
+
+## 2026-12-02 (build) S2: sound pass (PARTIAL: engine, UI click, crash thud, mute)
+
+Built: Config/Audio.luau is the one table of sound ids (built-in rbxasset:// placeholders; swap in real ids, empty string = silent) plus engine pitch and volume numbers and the one-shot cap (6). AudioFx.client: looped engine on the seated truck, PlaybackSpeed 0.5 at rest to 1.6 at top speed and volume 0.12 to 0.35 (smoothed), a click on every GuiButton (hooks PlayerGui descendants, so new panels are covered), a thud when the truck loses more than 18 studs/s at once, all through one SoundGroup, and a "Sound: on/off" button under Stats (session only). Mirrors the pitch to the player attribute EnginePitch for tests.
+
+VERIFIED (Studio, client command bar, truck spawned and seated, speed pushed by hand): speed 0 gives pitch 0.50, speed ~25 gives 0.96, speed 55 gives 1.51 (volume 0.12 at rest); clicking the Sound button gave SfxMuted=true, engine stopped, group volume 0; one-shot cap and Ended handling by reading only. stylua, selene, rojo build clean.
+
+NOT verified: anything by EAR (Studio audio cannot be heard from here): the built-in placeholder ids may not exist or sound wrong (bass.mp3 as engine, button.wav, switch.wav, impact_water.mp3), so the owner should listen once; the crash thud trigger; click sounds; the truck's own TopSpeed attribute (pitch uses 60 studs/s when it is missing); the mute button position on a phone. NOT built: tire noise on dirt, machine hum and press thump, dismantle ratchet per step, region ambience.
+
+Next: LG late-game tiers 3 to 5.
