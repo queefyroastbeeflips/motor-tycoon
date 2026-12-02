@@ -38,6 +38,20 @@ local Shops: { [string]: ShopDef } = {
 				stock = "Restricted",
 				unlockTier = 1,
 			},
+			{
+				itemId = "TowTruck",
+				kind = "Vehicle",
+				price = 4500,
+				stock = "Restricted",
+				unlockTier = 1,
+			},
+			{
+				itemId = "MudCrawler",
+				kind = "Vehicle",
+				price = 9500,
+				stock = "Restricted",
+				unlockTier = 2,
+			},
 		},
 	},
 	CountyTrailerSales = {
@@ -65,6 +79,13 @@ local Shops: { [string]: ShopDef } = {
 		items = {
 			{ itemId = "SortingConveyor", kind = "Machine", price = 400, stock = "Standard" },
 			{ itemId = "MetalPress", kind = "Machine", price = 900, stock = "Standard" },
+			{
+				itemId = "Flatbed",
+				kind = "Vehicle",
+				price = 7000,
+				stock = "Restricted",
+				unlockTier = 2,
+			},
 			{
 				itemId = "Forklift",
 				kind = "Vehicle",

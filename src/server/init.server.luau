@@ -105,7 +105,11 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_trailer")
 			elseif itemId == "MetalPress" then
 				ObjectiveService.report(player, "buy_press")
-			elseif itemId == "HeavyPickup" or itemId == "Offroad4x4" then
+			elseif
+				itemId == "HeavyPickup"
+				or itemId == "Offroad4x4"
+				or itemId == "Flatbed"
+			then
 				ObjectiveService.report(player, "buy_big_truck")
 			elseif
 				itemId == "CuttingTorch"

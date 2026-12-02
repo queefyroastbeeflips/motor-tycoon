@@ -132,6 +132,9 @@ local VEHICLE_COLORS: { [string]: { chassis: Color3, cab: Color3 } } = {
 	StarterPickup = { chassis = Color3.fromRGB(170, 40, 40), cab = Color3.fromRGB(190, 55, 55) },
 	HeavyPickup = { chassis = Color3.fromRGB(50, 70, 110), cab = Color3.fromRGB(65, 90, 135) },
 	Offroad4x4 = { chassis = Color3.fromRGB(60, 100, 50), cab = Color3.fromRGB(80, 125, 65) },
+	TowTruck = { chassis = Color3.fromRGB(190, 120, 20), cab = Color3.fromRGB(230, 150, 30) },
+	Flatbed = { chassis = Color3.fromRGB(70, 70, 80), cab = Color3.fromRGB(95, 95, 110) },
+	MudCrawler = { chassis = Color3.fromRGB(90, 70, 40), cab = Color3.fromRGB(120, 95, 55) },
 }
 
 -- groundCFrame: where the pickup's ground contact point should be, facing the front (-Z).
@@ -151,26 +154,73 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	model:SetAttribute("OwnerUserId", player.UserId)
 	model:SetAttribute("VehicleType", id)
 
+	local def = Vehicles[id] or Vehicles.StarterPickup
+	local kind = def.bodyKind
+	local width = if kind == "crawler" then 4.4 else 6 -- the Mud Crawler is narrow
+
 	local base = groundCFrame * CFrame.new(0, WHEEL_RADIUS + 1, 0)
-	local chassis = newPart("Chassis", Vector3.new(6, 1, 12), colors.chassis, base, model)
+	local chassis = newPart("Chassis", Vector3.new(width, 1, 12), colors.chassis, base, model)
 	chassis.CustomPhysicalProperties = PhysicalProperties.new(2, 0.3, 0, 1, 1)
 	model.PrimaryPart = chassis
 
 	-- Visual body (massless so it does not change handling), welded to the chassis.
-	local cab =
-		newPart("Cab", Vector3.new(6, 3.5, 5), colors.cab, base * CFrame.new(0, 2.25, -3), model)
+	local cab = newPart(
+		"Cab",
+		Vector3.new(width, 3.5, 5),
+		colors.cab,
+		base * CFrame.new(0, 2.25, -3),
+		model
+	)
 	cab.Massless = true
 	cab.CanCollide = false
 	weld(chassis, cab)
+	local bedLength = if kind == "flatbed" then 7.5 else 5.5
 	local bed = newPart(
 		"Bed",
-		Vector3.new(6, 0.6, 5.5),
+		Vector3.new(width, 0.6, bedLength),
 		Color3.fromRGB(90, 90, 95),
-		base * CFrame.new(0, 0.8, 3),
+		base * CFrame.new(0, 0.8, if kind == "flatbed" then 2.25 else 3),
 		model
 	)
 	bed.Massless = true
 	weld(chassis, bed)
+	if kind == "tow" then
+		-- Rear boom with a hook point (W2 hooks wrecks here) and a beacon.
+		local boom = newPart(
+			"TowBoom",
+			Vector3.new(0.8, 0.8, 4),
+			Color3.fromRGB(40, 40, 40),
+			base * CFrame.new(0, 1.6, 6.5),
+			model
+		)
+		boom.Massless = true
+		boom.CanCollide = false
+		weld(chassis, boom)
+		attach(chassis, CFrame.new(0, 0.2, 8.6), "TowHook")
+		local beacon = newPart(
+			"Beacon",
+			Vector3.new(1, 0.6, 1),
+			Color3.fromRGB(255, 170, 0),
+			base * CFrame.new(0, 4.2, -3),
+			model
+		)
+		beacon.Material = Enum.Material.Neon
+		beacon.Massless = true
+		beacon.CanCollide = false
+		weld(chassis, beacon)
+	elseif kind == "flatbed" then
+		for _, side in { -1, 1 } do
+			local stake = newPart(
+				"Stake" .. side,
+				Vector3.new(0.3, 1.2, 7.5),
+				Color3.fromRGB(110, 110, 120),
+				base * CFrame.new(side * (width / 2 - 0.15), 1.6, 2.25),
+				model
+			)
+			stake.Massless = true
+			weld(chassis, stake)
+		end
+	end
 
 	-- License plate on the rear (+Z) showing the player's name.
 	local plate = newPart(
@@ -212,7 +262,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	local motors: { HingeConstraint } = {}
 	local servos: { HingeConstraint } = {}
 	local wheelY = -1.0
-	local halfTrack = 3.9
+	local halfTrack = width / 2 + 0.9
 	local halfBase = 4
 
 	-- Rear drive wheels.
@@ -654,7 +704,8 @@ function VehicleService.start()
 			if v.model:GetAttribute("InMud") ~= inMud then
 				v.model:SetAttribute("InMud", inMud)
 			end
-			local omega = DRIVE_SIGN * throttle * (MAX_SPEED * speedFactor / WHEEL_RADIUS)
+			local topSpeed = Vehicles[v.vehicleId].topSpeed
+			local omega = DRIVE_SIGN * throttle * (topSpeed * speedFactor / WHEEL_RADIUS)
 			for _, motor in v.motors do
 				motor.AngularVelocity = omega
 			end

@@ -32,6 +32,8 @@ local CodexService = require(script.Parent.CodexService)
 local WeatherService = require(script.Parent.WeatherService)
 local BundleService = require(script.Parent.BundleService)
 
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+
 local WorldService = {}
 
 local LOOKS: { [string]: { size: Vector3, color: Color3 } } = {
@@ -223,14 +225,21 @@ local function deliverVehicles(player: Player, groundCFrame: CFrame)
 	local unlocks = if data then data.unlocks else {}
 	-- Best owned truck wins: Off-Road 4x4, then Heavy-Duty, else the free starter.
 	local vehicleId: string? = nil
-	if unlocks["owned_Offroad4x4"] == true then
-		vehicleId = "Offroad4x4"
-	elseif unlocks["owned_HeavyPickup"] == true then
-		vehicleId = "HeavyPickup"
+	-- A truck the player picked with the garage "Swap truck" prompt wins (it must still be owned).
+	for id, def in Vehicles do
+		if def.driveable and unlocks["pick_" .. id] == true and unlocks["owned_" .. id] == true then
+			vehicleId = id
+		end
 	end
-	local label = if vehicleId == "Offroad4x4"
-		then "off-road 4x4"
-		elseif vehicleId == "HeavyPickup" then "heavy-duty pickup"
+	if vehicleId == nil then
+		if unlocks["owned_Offroad4x4"] == true then
+			vehicleId = "Offroad4x4"
+		elseif unlocks["owned_HeavyPickup"] == true then
+			vehicleId = "HeavyPickup"
+		end
+	end
+	local label = if vehicleId
+		then string.lower(Vehicles[vehicleId].displayName)
 		else "starter pickup"
 	VehicleService.spawnPickup(player, groundCFrame, vehicleId)
 	CargoService.attachPrompts(player)
@@ -240,6 +249,39 @@ local function deliverVehicles(player: Player, groundCFrame: CFrame)
 	else
 		NotifyService.send(player, string.format("Your %s is ready. Hop in!", label))
 	end
+end
+
+-- Cycles the garage pick through the drivable trucks the player owns (starter pickup included).
+-- Saved as exactly one unlocks["pick_<id>"] key. Returns the display name picked, or nil if only the starter.
+local DRIVE_ORDER =
+	{ "StarterPickup", "HeavyPickup", "Offroad4x4", "TowTruck", "Flatbed", "MudCrawler" }
+function WorldService.cycleTruck(player: Player): string?
+	local data = DataService.get(player)
+	if not data then
+		return nil
+	end
+	local owned: { string } = {}
+	for _, id in DRIVE_ORDER do
+		if id == "StarterPickup" or data.unlocks["owned_" .. id] == true then
+			table.insert(owned, id)
+		end
+	end
+	if #owned < 2 then
+		return nil
+	end
+	local current = 1
+	for i, id in owned do
+		if data.unlocks["pick_" .. id] == true then
+			current = i
+		end
+	end
+	local nextId = owned[current % #owned + 1]
+	for _, id in DRIVE_ORDER do
+		data.unlocks["pick_" .. id] = nil
+	end
+	data.unlocks["pick_" .. nextId] = true
+	DataService.markDirty(player)
+	return Vehicles[nextId].displayName
 end
 
 local function makeGarage(position: Vector3, parent: Instance)
@@ -263,6 +305,25 @@ local function makeGarage(position: Vector3, parent: Instance)
 	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
 		deliverVehicles(player, CFrame.new(position + Vector3.new(0, 0, 22)))
+	end)
+
+	-- Second prompt (F): cycle which owned truck the garage hands out next.
+	local swap = Instance.new("ProximityPrompt")
+	swap.Name = "SwapPrompt"
+	swap.ActionText = "Swap truck"
+	swap.ObjectText = "Starter Garage"
+	swap.KeyboardKeyCode = Enum.KeyCode.F
+	swap.HoldDuration = 0.3
+	swap.MaxActivationDistance = 12
+	swap.RequiresLineOfSight = false
+	swap.Parent = pad
+	RateLimit.connectPrompt(swap, "WorldService.prompt", function(player: Player)
+		local name = WorldService.cycleTruck(player)
+		if name then
+			NotifyService.send(player, "Next truck: " .. name .. ". Use the garage to get it.")
+		else
+			NotifyService.send(player, "You only own the starter pickup so far.")
+		end
 	end)
 end
 
@@ -436,9 +497,44 @@ function WorldService.start()
 		local devPickup = Instance.new("BindableEvent")
 		devPickup.Name = "DevSpawnPickup"
 		devPickup.Parent = ServerStorage
-		devPickup.Event:Connect(function(player: Player)
-			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22))
+		devPickup.Event:Connect(function(player: Player, vehicleId: string?)
+			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22), vehicleId)
 			CargoService.attachPrompts(player)
+		end)
+		-- DevVehicles(player, action, a, b): "tier" n (0..2), "money" n, "buy" shopId itemId, "cycle", "info".
+		local devVehicles = Instance.new("BindableEvent")
+		devVehicles.Name = "DevVehicles"
+		devVehicles.Parent = ServerStorage
+		devVehicles.Event:Connect(function(player: Player, action: string, a: any, b: any)
+			local data = DataService.get(player)
+			if not data then
+				print("[DevVehicles] no profile yet")
+				return
+			end
+			if action == "tier" then
+				data.unlocks["tier_1"] = if a >= 1 then true else nil
+				data.unlocks["tier_2"] = if a >= 2 then true else nil
+			elseif action == "money" then
+				data.money = a
+			elseif action == "buy" then
+				local r = require(script.Parent.ShopService).purchase(player, a, b)
+				print("[DevVehicles] buy", b, r.ok, r.reason, "money", data.money)
+			elseif action == "cycle" then
+				print("[DevVehicles] cycle ->", WorldService.cycleTruck(player))
+			elseif action == "info" then
+				local v = VehicleService.get(player)
+				local m = v and v.model
+				print(
+					"[DevVehicles] vehicle",
+					m and m:GetAttribute("VehicleType"),
+					"capacity",
+					m and m:GetAttribute("CargoCapacity"),
+					"hook",
+					m and m.PrimaryPart and m.PrimaryPart:FindFirstChild("TowHook") ~= nil,
+					"chassisW",
+					m and m.PrimaryPart and m.PrimaryPart.Size.X
+				)
+			end
 		end)
 		local devDismantle = Instance.new("BindableEvent")
 		devDismantle.Name = "DevDismantle"

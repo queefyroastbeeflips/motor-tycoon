@@ -1,5 +1,7 @@
 --!strict
 -- Vehicle capability progression (not a forced purchase order). Numbers are test values.
+-- topSpeed is studs/second with an empty hold. shop = where it is sold (see Config/Shops).
+-- Roster 2 (planner VR): Tow Truck hauls whole wrecks (W2), Flatbed carries bundle crates, Mud Crawler ignores mud.
 
 export type VehicleDef = {
 	id: string,
@@ -11,6 +13,9 @@ export type VehicleDef = {
 	canLiftPallets: boolean,
 	offRoad: number, -- 0..1 traction rating on dirt/mud
 	unlockTier: number,
+	topSpeed: number,
+	bodyKind: string, -- visual variant used by VehicleService: "pickup", "tow", "flatbed", "crawler"
+	driveable: boolean, -- false for trailers (cannot be picked at the garage)
 }
 
 local Vehicles: { [string]: VehicleDef } = {
@@ -24,6 +29,9 @@ local Vehicles: { [string]: VehicleDef } = {
 		canLiftPallets = false,
 		offRoad = 0.4,
 		unlockTier = 0,
+		topSpeed = 55,
+		bodyKind = "pickup",
+		driveable = true,
 	},
 	UtilityTrailer = {
 		id = "UtilityTrailer",
@@ -35,6 +43,9 @@ local Vehicles: { [string]: VehicleDef } = {
 		canLiftPallets = false,
 		offRoad = 0.4,
 		unlockTier = 0,
+		topSpeed = 55,
+		bodyKind = "pickup",
+		driveable = false,
 	},
 	HeavyPickup = {
 		id = "HeavyPickup",
@@ -46,6 +57,9 @@ local Vehicles: { [string]: VehicleDef } = {
 		canLiftPallets = false,
 		offRoad = 0.5,
 		unlockTier = 1,
+		topSpeed = 55,
+		bodyKind = "pickup",
+		driveable = true,
 	},
 	Offroad4x4 = {
 		id = "Offroad4x4",
@@ -57,28 +71,52 @@ local Vehicles: { [string]: VehicleDef } = {
 		canLiftPallets = false,
 		offRoad = 0.95,
 		unlockTier = 1,
-	},
-	Flatbed = {
-		id = "Flatbed",
-		displayName = "Flatbed Truck",
-		price = 6500,
-		cargoSlots = 14,
-		maxCargoWeight = 3500,
-		canTow = false,
-		canLiftPallets = false,
-		offRoad = 0.3,
-		unlockTier = 2,
+		topSpeed = 55,
+		bodyKind = "pickup",
+		driveable = true,
 	},
 	TowTruck = {
 		id = "TowTruck",
 		displayName = "Tow Truck",
-		price = 8500,
+		price = 4500,
 		cargoSlots = 2,
-		maxCargoWeight = 5000,
+		maxCargoWeight = 300,
 		canTow = true,
 		canLiftPallets = false,
 		offRoad = 0.4,
+		unlockTier = 1,
+		topSpeed = 55,
+		bodyKind = "tow",
+		driveable = true,
+	},
+	Flatbed = {
+		id = "Flatbed",
+		displayName = "Flatbed Truck",
+		price = 7000,
+		cargoSlots = 8,
+		maxCargoWeight = 1400,
+		canTow = false,
+		canLiftPallets = false,
+		offRoad = 0.3,
 		unlockTier = 2,
+		topSpeed = 42,
+		bodyKind = "flatbed",
+		driveable = true,
+	},
+	MudCrawler = {
+		id = "MudCrawler",
+		displayName = "Mud Crawler",
+		price = 9500,
+		cargoSlots = 4,
+		maxCargoWeight = 600,
+		canTow = false,
+		canLiftPallets = false,
+		offRoad = 0.95,
+		-- Planner asks for tier 3; tiers 3 to 5 arrive with item LG. Until then this gates at tier 2.
+		unlockTier = 2,
+		topSpeed = 38,
+		bodyKind = "crawler",
+		driveable = true,
 	},
 	Forklift = {
 		id = "Forklift",
@@ -90,6 +128,9 @@ local Vehicles: { [string]: VehicleDef } = {
 		canLiftPallets = true,
 		offRoad = 0.2,
 		unlockTier = 2,
+		topSpeed = 55,
+		bodyKind = "pickup",
+		driveable = false,
 	},
 }
 
