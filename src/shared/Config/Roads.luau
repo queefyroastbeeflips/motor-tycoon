@@ -123,7 +123,7 @@ Roads.list = {
 		surface = "Asphalt",
 		width = 9,
 		straight = true,
-		points = { p(-62, 12), p(125, 12) },
+		points = { p(-62, 12), p(138, 12) },
 	},
 	-- Yard ring: every player yard slot touches a road within 7 studs (pads end at z -96, -176, x -130, 144).
 	{
@@ -144,7 +144,9 @@ Roads.list = {
 	},
 	-- Ironworks district (M3). Wide straight streets so the flatbed and trailers fit. The gate feeder leaves the
 	-- loop highway at the gate checkpoint, the avenue runs north past both scrapyards to the dock road, and the
-	-- dock connector ties the dock road back into the highway so the district is not a dead end.
+	-- dock connector ties the dock road back into the highway so the district is not a dead end. The connector
+	-- bends in three gentle steps (about 25 to 38 degrees each) where it meets the dock road; a plain 90 degree corner
+	-- threw the test truck wide into the loading docks.
 	{
 		id = "GateFeeder",
 		kind = "Street",
@@ -177,7 +179,7 @@ Roads.list = {
 		surface = "Asphalt",
 		width = 14,
 		straight = true,
-		points = { p(560, 1420), p(1300, 1420) },
+		points = { p(640, 1420), p(1300, 1420) },
 	},
 	{
 		id = "DockConnector",
@@ -185,7 +187,7 @@ Roads.list = {
 		surface = "Asphalt",
 		width = 14,
 		straight = true,
-		points = { p(560, 1420), p(568, 1292) },
+		points = { p(568, 1292), p(564, 1370), p(578, 1404), p(606, 1420), p(640, 1420) },
 	},
 	-- Pine Ridge (M4): narrow dirt trails. RidgeTrail continues LoggersTrail past the Pine Ridge checkpoint
 	-- (-720,1150) into the forest: lumber camp, then the barn clearing at its end. OldGarageRoad leaves the

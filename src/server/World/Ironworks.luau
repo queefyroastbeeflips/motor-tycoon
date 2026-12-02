@@ -218,12 +218,13 @@ local function buildWarehouse(buildings: Instance, index: number, x: number)
 	local model = newModel(buildings, "Building_Warehouse" .. index)
 	local cx = x + 45
 	local color = WALL_COLORS[((index - 1) % #WALL_COLORS) + 1]
-	-- Body z 1436..1500; the loading dock platform sits in front of it (z 1428..1436, 1 stud off the road).
+	-- Body z 1440..1504; the loading dock platform sits in front of it (z 1432..1440, 5 studs off the road: a truck
+	-- that overshoots the turn onto the dock road clipped the first version, which was 1 stud off).
 	Props.part(
 		model,
 		"Body",
 		Vector3.new(90, 16, 64),
-		CFrame.new(cx, 8, 1468),
+		CFrame.new(cx, 8, 1472),
 		color,
 		{ collide = true, query = true, material = Enum.Material.Metal }
 	)
@@ -231,7 +232,7 @@ local function buildWarehouse(buildings: Instance, index: number, x: number)
 		model,
 		"Roof",
 		Vector3.new(92, 1, 66),
-		CFrame.new(cx, 16.5, 1468),
+		CFrame.new(cx, 16.5, 1472),
 		DARK,
 		{ collide = true, query = true, material = Enum.Material.Metal }
 	)
@@ -239,7 +240,7 @@ local function buildWarehouse(buildings: Instance, index: number, x: number)
 		model,
 		"Dock",
 		Vector3.new(90, 1.6, 8),
-		CFrame.new(cx, 0.8, 1432),
+		CFrame.new(cx, 0.8, 1436),
 		CONCRETE,
 		{ collide = true, query = true, material = Enum.Material.Concrete }
 	)
@@ -248,14 +249,14 @@ local function buildWarehouse(buildings: Instance, index: number, x: number)
 			model,
 			"RollerDoor",
 			Vector3.new(12, 10, 0.3),
-			CFrame.new(cx + offset, 6.6, 1435.8),
+			CFrame.new(cx + offset, 6.6, 1439.8),
 			Color3.fromRGB(70, 74, 80)
 		)
 		Props.part(
 			model,
 			"DockBumper",
 			Vector3.new(2, 1.2, 0.6),
-			CFrame.new(cx + offset, 0.9, 1427.7),
+			CFrame.new(cx + offset, 0.9, 1431.7),
 			Color3.fromRGB(20, 20, 20)
 		)
 	end
@@ -264,7 +265,7 @@ local function buildWarehouse(buildings: Instance, index: number, x: number)
 		"Sign",
 		"WAREHOUSE " .. index,
 		Vector3.new(18, 3, 0.4),
-		Vector3.new(cx, 14, 1435.7),
+		Vector3.new(cx, 14, 1439.7),
 		Vector3.new(0, 0, -1),
 		DARK,
 		WHITE
@@ -455,11 +456,12 @@ local function buildGate(buildings: Instance)
 		Color3.fromRGB(150, 190, 210),
 		{ material = Enum.Material.Glass }
 	)
-	-- Arch over the avenue at z 1066 (pillars 7 studs clear of the road edges).
-	for _, x in { 864, 896 } do
+	-- Arch over the avenue at z 1066. The pillars stand 16 studs clear of the road edges because trucks swing wide on
+	-- the 73 degree turn from the gate feeder (DevMapDrive hit the first version, 7 studs clear).
+	for _, x in { 856, 904 } do
 		Props.part(model, "ArchPillar", Vector3.new(2, 14, 2), CFrame.new(x, 7, 1066), DARK, SOLID)
 	end
-	Props.part(model, "ArchBeam", Vector3.new(36, 3, 2), CFrame.new(880, 15.5, 1066), DARK)
+	Props.part(model, "ArchBeam", Vector3.new(56, 3, 2), CFrame.new(880, 15.5, 1066), DARK)
 	Props.sign(
 		model,
 		"Sign",
@@ -503,7 +505,7 @@ function Ironworks.build(map: Instance)
 	buildGate(b)
 	buildOpenYard(b)
 	buildLockedYard(b)
-	for i, x in { 570, 670, 770, 900, 1000, 1100, 1200 } do
+	for i, x in { 670, 770, 900, 1000, 1100, 1200 } do
 		buildWarehouse(b, i, x)
 	end
 	buildContainerYard(b)

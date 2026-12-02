@@ -141,8 +141,9 @@ local function buildLamps(props: Instance)
 	end
 end
 
--- Westfield Fuel: pad, canopy on four pillars, two pumps, a fascia sign. Footprint x 104..124, z -2..6, which
--- stays 1.5 studs clear of GarageRoad (z 7.5..16.5) and away from every wreck and salvage spot.
+-- Westfield Fuel: pad, canopy on four pillars, two pumps, a fascia sign. Footprint x 118..138, z -2..6, which
+-- stays 1.5 studs clear of GarageRoad (z 7.5..16.5) and 11 studs east of the salvage ring object at (105, 0)
+-- (MapAudit failed the first try, x 104..124 covered it).
 local function buildFuelStation(buildings: Instance, props: Instance)
 	local model = Instance.new("Model")
 	model.Name = "Building_WestfieldFuel"
@@ -154,11 +155,11 @@ local function buildFuelStation(buildings: Instance, props: Instance)
 		props,
 		"FuelPad",
 		Vector3.new(22, 0.3, 10),
-		CFrame.new(114, 0.15, 2),
+		CFrame.new(128, 0.15, 2),
 		concrete,
 		{ material = Enum.Material.Concrete }
 	)
-	for _, px in { 105.5, 122.5 } do
+	for _, px in { 119.5, 136.5 } do
 		for _, pz in { -1, 5 } do
 			Props.part(
 				model,
@@ -174,11 +175,11 @@ local function buildFuelStation(buildings: Instance, props: Instance)
 		model,
 		"Canopy",
 		Vector3.new(20, 1, 8),
-		CFrame.new(114, 9.5, 2),
+		CFrame.new(128, 9.5, 2),
 		red,
 		{ collide = true, query = true }
 	)
-	for _, x in { 109, 119 } do
+	for _, x in { 123, 133 } do
 		Props.part(
 			model,
 			"Pump",
@@ -193,7 +194,7 @@ local function buildFuelStation(buildings: Instance, props: Instance)
 		"Sign",
 		"Westfield Fuel",
 		Vector3.new(16, 1.6, 0.3),
-		Vector3.new(114, 9.5, 6.2),
+		Vector3.new(128, 9.5, 6.2),
 		Vector3.new(0, 0, 1),
 		DARK,
 		WHITE

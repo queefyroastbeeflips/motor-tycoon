@@ -42,7 +42,7 @@ Studio was held by the build lane (VR playtest lock, computer-use session busy) 
 Built:
 - Config/Roads.luau: five town streets. HubStreet (z -44, 12 wide, joined to Main Street at x +-70), TownSpine (x 12, z -44..20, between the dealer and County Trailer Sales, stops before the storm-size mud at z 30), GarageRoad (z 12, x -62..125, passes the Yard Office, Starter Garage, Sorting Station, pickup delivery and the radio table, ends at the fuel station), YardRing (x -142 and 156, z -252, joined to Main Street) and YardMiddle (z -168). Every player yard slot has a street within 7 studs: row 1 pads touch Main Street and YardMiddle, row 2 pads touch YardMiddle and the south ring, columns 1 and 4 touch the side ring.
 - World/Props.luau: shared builders (part, cylinder, sign with real SurfaceGui text) and the street lamps: PointLights that only glow between 18:30 and 05:30 Lighting.ClockTime, switched only when day/night flips, capped by MapBudget.MAX_POINT_LIGHTS (40).
-- World/Westfield.luau: a brick facade with door, windows, roof and a real sign behind each of the five shop-row hubs (Miller's Hardware, Ironworks Equipment, Local Scrap Dealer, County Trailer Sales, Westfield Motors; buildings z -24..-10, stands untouched), sidewalks along HubStreet, 13 lamp posts, the Westfield Fuel station (pad, canopy on four pillars, two pumps, fascia sign at x 104..124), oil drums and a tire stack by the Starter Garage, and "WESTFIELD" gate signs at x +-300. Buildings are Atomic Models under Map.Buildings; small decor is under Map.Props with CanCollide and CanQuery off.
+- World/Westfield.luau: a brick facade with door, windows, roof and a real sign behind each of the five shop-row hubs (Miller's Hardware, Ironworks Equipment, Local Scrap Dealer, County Trailer Sales, Westfield Motors; buildings z -24..-10, stands untouched), sidewalks along HubStreet, 13 lamp posts, the Westfield Fuel station (pad, canopy on four pillars, two pumps, fascia sign at x 118..138; the first spot at x 104..124 sat on the salvage ring object at (105,0), found by the audit), oil drums and a tire stack by the Starter Garage, and "WESTFIELD" gate signs at x +-300. Buildings are Atomic Models under Map.Buildings; small decor is under Map.Props with CanCollide and CanQuery off.
 - World/MapAudit.luau: new checks. "Road access <hub>" (a road edge within 25 studs of every hub), "Building <name>" (no solid part on a road, on a yard pad at maximum size, or over a hub), mud and yard footprints now also test the middle of each edge, and the road-shape turn limit skips straight town streets.
 - MapService: attribute MapVersion = "M2".
 
@@ -61,7 +61,7 @@ Next: Studio run of DevMapAudit and DevMapDrive for M1 and M2, then M3 Ironworks
 
 Studio stayed busy (the lock file named the build lane, and the computer-use session reported another Claude session using the computer), so I did not touch it. MapService builds Ironworks in its own pcall after Westfield; MapVersion is now "M3".
 
-Built (see WORLD_LAYOUT.md "Concrete layout, M3" for coordinates): five new streets (GateFeeder, IronworksAvenue, FoundryRoad, DockRoad, DockConnector), World/Ironworks.luau with the gate house and arch, the OPEN scrapyard, the LOCKED scrapyard (part "LockedGate" and its model carry RequiresTier = 1), seven warehouses with loading docks, a container yard, a foundry with two smoking stacks, the Industrial Materials Buyer facade and twelve lamps.
+Built (see WORLD_LAYOUT.md "Concrete layout, M3" for coordinates): five new streets (GateFeeder, IronworksAvenue, FoundryRoad, DockRoad, DockConnector), World/Ironworks.luau with the gate house and arch, the OPEN scrapyard, the LOCKED scrapyard (part "LockedGate" and its model carry RequiresTier = 1), six warehouses with loading docks, a container yard, a foundry with two smoking stacks, the Industrial Materials Buyer facade and twelve lamps.
 
 VERIFIED (offline only): stylua, selene, rojo build. A Python port of the layout (m3.py, same road math as the Lua): every building and dock is off every road (docks 1.0 from DockRoad, yards 4.0 from FoundryRoad, warehouses 9.0, foundry 9.0, buyer 14.0, gate house 7.8); no two footprints overlap; all footprints are inside the Ironworks region (x 450..1350, z 950..1650).
 Expected part count: about 180 decor parts plus about 10 road parts, so roughly 660 in total against the 12,000 budget (the audit prints the real number). Lights in use: 27 of 40. Two ParticleEmitters (rate 4 each).
@@ -83,3 +83,29 @@ VERIFIED (offline only): stylua, selene, rojo build. Python port of the layout (
 NOT verified (Studio): that DevMapAudit says ALL PASS, real part counts, whether the forest looks like a forest or like a field of drums (two stacked cylinders is cheap but blocky), the trails driving cleanly (DevMapDrive only drives the loop and Main Street so far), the clue sign being readable and the merchant clearing really hidden, the barn trails not making the three hidden barn spots too easy to find (a design call for you: the trails dead-end at the barn clearings on purpose, the burnt-barn sign points at them), mobile frame rate with the forest.
 
 Next: Studio pass for M1 to M4 as soon as the lock frees, then M5 landmarks.
+
+## 2026-12-02 - Studio pass for M1 to M4 (partly done, Studio crashed)
+
+I finally had the Studio lock and ran real tests. The audit and most drives are real results. The last fix is not verified, because Studio's graphics died (see the end).
+
+VERIFIED in Studio:
+- DevMapAudit: ALL PASS, 131 pass, 0 fail, parts 2429, busiest chunk 44, road parts 385.
+- Loop drive (Main Street plus the whole loop): PASS in 110.3 s, 5,230 studs, target under 180 s. Ironworks gate reached at 28.2 s, Pine Ridge at 62.4 s.
+- Single-road drives: FoundryRoad 4.2 s, LoggersTrail then RidgeTrail 35.9 s (1,967 studs), OldGarageRoad 2.9 s, HiddenPath 4.3 s, BarnTrailEast 4.0 s, BarnTrailWest 2.5 s, GateFeeder then IronworksAvenue 9.2 s. All PASS.
+
+Real faults the Studio run found, all fixed in code:
+- The fuel station covered the salvage ring object at (105,0). Moved 14 studs east.
+- A live Cargo Spill event puts crates on Main Street at z -70 and blocks the road. The drive bot now ghosts Event_* debris and reports it. BUILD still has to move EventService SPILL_CENTER and PILEUP_CENTER to z -84 (Q5, approved).
+- The gate arch pillar at x 896 blocked the 73 degree corner from GateFeeder. Pillars moved to x 856 and 904, and the bot now brakes for sharp corners.
+- The truck got stuck on the dock road: it drifted north into the loading dock corners. Fixed three ways: dropped one warehouse (seven to six), moved the docks back to a 5 stud apron, and replaced the square junction with the three-bend DockConnector.
+
+NOT verified:
+- The dock fixes. The last drive (DockConnector then DockRoad) failed at (770,1432) before the fixes; the run after them never happened. Needs: audit ALL PASS, then DevMapDrive with "DockConnector,DockRoad".
+- Any screenshots: Westfield day and night, Ironworks, Pine Ridge. Nothing has been looked at by eye yet.
+- Cargo Spill on the gate road, streaming while driving, mobile frame rate.
+
+Studio failure: after a long session Studio threw "Unable to create DXGI swapchain: 887a0005" and the viewport froze, with the dialog coming back after every OK. It needs a restart (close and reopen the place, reconnect Rojo). I did not do that without telling you, since the place is unsaved.
+
+Open for you: Q6 (locked scrapyard tier 1 or 3), and whether the barn trails make the three hidden barn spots too easy to find.
+
+Next: restart Studio, verify the dock fixes, take screenshots, then M5 landmarks.
