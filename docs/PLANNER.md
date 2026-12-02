@@ -47,7 +47,8 @@ WAVE 3, in this order (each has a spec below with acceptance tests):
  7. V1 Visit a friend's yard (social, co-play signal)
  8. S2 Sound pass (engines, impacts, machines, UI)
  9. LG Late game tiers 3 to 5 (after W2 and VR; the economy has nothing to chase after tier 2 today)
-10. Then the older leftovers: S1 rest (Radio static done? check, Ghost Car), K rest, Y, U, E4, M1, LC, F finish.
+10. OF While you were away, FR Friends bonus (research 3)
+11. Then the older leftovers: S1 rest (Radio static done? check, Ghost Car), K rest, Y, U, E4, M1, LC, F finish.
 If the queue runs dry add items from docs/IDEAS.md and docs/RESEARCH.md yourself and log them in HANDOFF.
 
 ## Lanes (2026-12-01 17:10)
@@ -441,6 +442,24 @@ map lane lands. Use rbxasset://sounds built-ins where they fit; if the owner sup
 Config/Audio.luau (one table, easy to swap). Respect GuiService volume settings and add a mute toggle in settings.
 Acceptance: Studio test hears engine pitch rise with speed (log the PlaybackSpeed values), sounds do not stack beyond caps,
 mute works.
+
+### OF. While you were away (READY, small-medium, re-entry without offline cash)
+Research 3: re-entry design lifts sessions per day. On join, if machines had queued work when you left, finish it as if time passed
+(capped at 30 minutes of machine time per machine, only jobs already queued, outputs become bundle crates in the yard or
+inventory; NO cash and NO event rewards are paid offline). Toast "While you were away: 6 bundles finished". Contracts and the daily
+streak are unchanged. Server computes elapsed from the saved leave time with a hard cap and ignores clock jumps (use os.time delta
+clamped to 0..1800 s). Acceptance: leave with 3 queued jobs, rejoin after a simulated 10 minutes (dev time offset), outputs match 10
+minutes, rejoin after 5 hours gives only 30 minutes, no money changes, a second rejoin in a row gives nothing.
+
+### FR. Friends bonus (READY, small, co-play)
+Algorithm favors friend co-play. While a Roblox friend is in the same server, each of you gets +5 percent on Scrap Exchange sale
+value per friend present, cap +15 percent. Server checks Player:IsFriendsWith with a cached result refreshed when players join or
+leave (never per sale). Toast on first bonus. No Robux. Accounts that are friends with each other cannot stack past the cap.
+Acceptance: dev hook fakes friend pairs, sale values scale 1.05 and 1.10 and cap at 1.15, leaving removes it, Ledger kind unchanged
+(still sell) with the bonus included in the amount.
+
+### BT. Beta launch via Experience Betas (OWNER + planner, no code)
+See LAUNCH.md Phase 3: use Roblox Experience Betas for the soft launch so the game does not appear in Home Recommendations until the gates pass.
 
 ## Deferred or needs the owner
 - Physical bundles (DECIDED YES, see item B): Lumber Tycoon's heart is physical logs you drag and load. We

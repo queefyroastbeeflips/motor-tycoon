@@ -32,6 +32,7 @@ Nothing here publishes anything by itself. Publishing, credentials and spending 
 - [ ] Recheck DevForum Announcements for policy changes right before launch
 
 ## Phase 3: soft launch (2 weeks)
+Use Roblox Experience Betas (Creator Hub) so the game is playable by a select audience and does NOT appear in Home Recommendations until the gates below pass (found in research 3, 2026-12-02). Post each Saturday update in Creator Hub Events and Updates.
 Gates: zero unexplained wallet jumps, save_failed under 0.1 percent of sessions, onboarding funnel above 60 percent through
 first sale. Read D1 and D7 retention, first-play bounce. Ads only if retention is healthy: 5 to 7 USD a day for 7 to 10
 days, judge by D1 and D7 of the ad cohort.

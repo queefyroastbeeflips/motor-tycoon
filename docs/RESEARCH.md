@@ -142,3 +142,15 @@ So: a strong first ten minutes, no data loss, no runaway money. Integrity beats 
 One small data-driven rotation per week (under 2 hours), a content drop every 2 weeks, a bigger update every 4 to 6
 weeks, fixed update time, patch notes with an Economy section, cosmetic seasonal items only, one no-release week per
 6 to 8. Full 8 week calendar in docs/LAUNCH.md.
+
+## Research 3 (planner, 2026-12-02): discovery, onboarding, re-entry
+Sources: create.roblox.com onboarding and recommended-strategies pages (2026), about.roblox.com newsroom 2026/06 (Recommended For You moves from 7 to 28 day retention windows: day 1, days 2-7, days 8-28), devforum Weekly Recap Dec 8-12 2025 (Experience Betas, Off-Platform Featuring Program), pocketgamer.biz RDC 2026 (rankings adjusting for younger players preferring short games and older players deeper ones; testing rankings on new players a game brings), GameAnalytics 2025 Roblox Benchmark Report (core user sessions per day up 33 percent, driven by re-entry design, offline or idle progression and the algorithm favoring friend co-play; spend is top-heavy, 7-day spend feeds recommendations), gamesbeat on Roblox analytics, A/B testing and live-ops tools (live values without a server restart, player segments).
+Takeaways for Motor Tycoon:
+1. Experience Betas: test with a select audience without appearing in Home Recommendations. Use this for the soft launch instead of a public listing with ads (LAUNCH.md updated).
+2. Retention is judged over 28 days in three windows, so the game needs a reason to come back on day 2 to 7 and again on days 8 to 28: daily streak (built), weekly Saturday rotation (built), seasonal pass (later), Codex and secrets (built), goals tied to the map chapters.
+3. Re-entry and idle progression drive session cadence. Never pay cash while offline (anti-exploit), but machines can finish queued work while you are away. Item OF below.
+4. Friend co-play is favored by the algorithm. Item FR below: a small bonus for playing with friends, capped, no spending.
+5. First 90 seconds: one visible achievable goal in the world, not a quest log (the tutorial goals already do this; verify in QA steps 1 and 2).
+6. Events and Updates in the Creator Hub feed off-platform placements: post each Saturday update there (owner action, free).
+7. Roblox now ships live-value and A/B test tools. Before building our own LC (live config), check whether the platform tool covers it; if it does, use it and drop LC.
+Not worth chasing: celebrity brand worlds, steal-and-defend or brainrot trends (a different audience; do not copy).
