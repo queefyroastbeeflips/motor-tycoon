@@ -458,3 +458,13 @@ VERIFIED (Studio playtest, server command bar): join paid $50 once (money 5,050)
 NOT verified: the gold plate colour on a spawned truck (no truck was out in the test); Daily Teal showing in the Paint panel; a real midnight rollover; phone layout of the chip; persistence across a real save (unpublished place, in-memory profile).
 
 Next: T1 titles and stats panel.
+
+## 2026-12-02 (build) T1: titles and stats panel
+
+Built: Config/Titles (10 titles: Scrapper, Wrecker, Demolisher, Contractor, Tycoon, Collector, Curator, Grave Digger, Restorer, Regular; earned state is DERIVED from stats and discoveries, so nothing to desync; only the choice is saved, as unlocks title_sel_<id>). TitleService builds a server-side BillboardGui over the head (name, "Title - Tier N", MaxDistance 60) and hides the default name; TitleAction/TitleState remotes (rate limited); StatsUi.client has a Stats button (left, under the daily chip) and a panel with total earned, wrecks stripped, contracts, Codex entries, tier, best daily streak, session time, and the title list. Tags refresh each minute so new titles apply. Studio hook ServerStorage.DevTitle ("grant").
+
+VERIFIED (Studio playtest): tag shows "Scrapper - Tier 0" on spawn; after the grant hook the panel listed Wrecker as earned and the others locked with their hints; clicking Wrecker through the real client remote changed the tag to "Wrecker - Tier 0". stylua, selene and rojo build clean.
+
+NOT verified: another player seeing the tag (needs 2 players), the 60-stud fade distance, kg hauled (no saved stat for it, so omitted), the every-minute tag rebuild may flicker the tag briefly, play time is this session only (not saved), the Mastery toast covers the panel title while it shows, phone layout.
+
+Next: H1 bulletin board hints.

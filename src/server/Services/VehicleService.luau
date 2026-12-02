@@ -833,6 +833,8 @@ function VehicleService.start()
 	require(script.Parent.PartsService).start()
 	-- Daily streak (cash, Daily Teal paint, gold plate); lazy so it can call back into VehicleService.refreshPlate.
 	require(script.Parent.DailyService).start()
+	-- Over-head title tag and the Stats panel (TitleService); lazy for the same reason.
+	require(script.Parent.TitleService).start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)

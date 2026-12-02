@@ -29,6 +29,8 @@ Remotes.NAMES = {
 	"PartsAction", -- client -> server: "buy" | "fit" | "open", part id (truck parts at the Starter Garage)
 	"DecorAction", -- client -> server: "buy" item id | "place" slot 1..8, item id or "" to clear (yard decorations)
 	"DecorState", -- server -> client: { owned = { [id] = true }, placed = { [slot] = id }, open = boolean? }
+	"TitleAction", -- client -> server: "open" | "select", title id (over-head title and Stats panel)
+	"TitleState", -- server -> client: { titles = { { id, name, how, earned } }, selected, stats numbers, open = boolean? }
 	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, open = boolean? }
 }
 

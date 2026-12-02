@@ -23,6 +23,7 @@ RateLimit.LIMITS = {
 	RequestCodex = { rate = 10, burst = 10 },
 	SetPaint = { rate = 10, burst = 10 },
 	PartsAction = { rate = 4, burst = 6 },
+	TitleAction = { rate = 4, burst = 6 },
 	DecorAction = { rate = 4, burst = 6 },
 	DeliverContract = { rate = 0.5, burst = 1 },
 } :: { [string]: Limit }
