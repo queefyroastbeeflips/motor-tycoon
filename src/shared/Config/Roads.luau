@@ -187,6 +187,57 @@ Roads.list = {
 		straight = true,
 		points = { p(560, 1420), p(568, 1292) },
 	},
+	-- Pine Ridge (M4): narrow dirt trails. RidgeTrail continues LoggersTrail past the Pine Ridge checkpoint
+	-- (-720,1150) into the forest: lumber camp, then the barn clearing at its end. OldGarageRoad leaves the
+	-- forest highway for the abandoned garages. HiddenPath is a faint 6 wide track to the merchant clearing.
+	{
+		id = "RidgeTrail",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 9,
+		points = {
+			p(-720, 1150),
+			p(-808, 1252),
+			p(-896, 1372),
+			p(-958, 1500),
+			p(-1040, 1612),
+			p(-1118, 1716),
+		},
+	},
+	{
+		id = "OldGarageRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 9,
+		straight = true,
+		points = { p(-452, 1320), p(-470, 1500) },
+	},
+	{
+		id = "HiddenPath",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 6,
+		straight = true,
+		points = { p(-958, 1500), p(-1110, 1412), p(-1150, 1345) },
+	},
+	-- Trails to the hidden barn spots in Config/Barn: every spot is within 40 studs of a road (MapAudit
+	-- "Barn trail reach"). The south spot (49,-276) is already 9 studs from the yard ring.
+	{
+		id = "BarnTrailEast",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 9,
+		straight = true,
+		points = { p(214, -84), p(214, 160) },
+	},
+	{
+		id = "BarnTrailWest",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 9,
+		straight = true,
+		points = { p(-263, -84), p(-263, 76) },
+	},
 } :: { Road }
 
 -- Places the driving test must pass, in loop order (DevMapDrive).

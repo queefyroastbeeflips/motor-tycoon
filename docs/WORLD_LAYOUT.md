@@ -81,3 +81,17 @@ Buildings (all Atomic Models under Map.Buildings, attribute Region = "Ironworks"
 - Foundry x 1145..1285, z 1140..1250: glowing furnace openings on the west face, two smokestacks with a slow smoke emitter each.
 - Industrial Materials Buyer office x 813..853, z 1310..1340 (a facade for the buyer shop the build lane adds later; no hub exists yet).
 - Twelve lamp posts (avenue west side and dock road south side) share the 40 light budget with Westfield, 27 in use.
+
+## Concrete layout, M4 (Pine Ridge and the barn trails, code written, not yet seen in Studio)
+Narrow dirt roads (Config/Roads, kind Dirt; their tops sit 0.05 under the asphalt so a trail meeting a highway goes under it):
+- RidgeTrail (9 wide, spline): continues LoggersTrail from the Pine Ridge checkpoint (-720,1150) through the lumber camp (-896,1372) to the barn clearing at (-1118,1716). About 695 studs, sharpest turn 8 degrees.
+- OldGarageRoad (9, straight): off the forest highway at (-452,1320) north to (-470,1500), ends 26 studs short of the garages.
+- HiddenPath (6, straight): off RidgeTrail at (-958,1500) to the merchant clearing at (-1150,1345).
+- BarnTrailEast (9): Main Street (214,-84) north to (214,160). BarnTrailWest (9): Main Street (-263,-84) north to (-263,76). The south barn spot is already 9 studs from the yard ring.
+Places (Atomic Models, attribute Region = "PineRidge"):
+- Lumber camp: sawmill x -880..-856, z 1364..1388 (door and "PINE RIDGE LUMBER" sign face the trail), two log piles in the yard behind it.
+- Abandoned garages x -510..-430, z 1526..1546: three weathered garages with sagging roofs, one door gone, one hanging, a faded "GAR  GE" sign, a rusted truck, a gravel lot.
+- Burnt barn x -1165..-1139, z 1730..1752: three charred walls, a collapsed roof, scorched ground, and the clue sign on two posts at (-1100,1726): "NOT THIS BARN. THE RED ONE WAITS WHERE THE TRAIL RUNS OUT OF ROAD." (PineRidge.CLUE_TEXT, change the text there).
+- Merchant clearing at (-1160,1330): ring of eight rocks, a stump counter, crates, a lantern, and an invisible part named MerchantSpot (tag "MerchantSpot", attribute SpotId = "PineRidgeMerchant"). Empty for now.
+- "PINE RIDGE" entrance sign on two posts at (-352,1368), facing traffic that arrives from the east.
+- Forest: about 575 trees in Map.Forest, one Atomic Model per 125 x 125 studs. Each tree is three parts (trunk cylinder that collides, two stacked crown cylinders that do not). Trees stay 12 studs off every road (4 off HiddenPath) and out of every clearing. Seeded, so every server has the same forest.

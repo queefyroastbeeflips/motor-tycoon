@@ -14,6 +14,13 @@ local ASPHALT_COLOR = Color3.fromRGB(78, 80, 84)
 local DIRT_COLOR = Color3.fromRGB(121, 88, 56)
 local LINE_COLOR = Color3.fromRGB(235, 200, 70)
 
+-- Dirt tops sit this much below asphalt so a trail that meets a highway goes under it (no z-fighting).
+local DIRT_DROP = 0.05
+
+local function roadY(seg: RoadsConfig.Segment): number
+	return if seg.surface == "Dirt" then -DIRT_DROP else 0
+end
+
 local function styleRoadPart(part: BasePart, seg: RoadsConfig.Segment)
 	part.Anchored = true
 	part.TopSurface = Enum.SurfaceType.Smooth
@@ -32,7 +39,7 @@ local function addCap(folder: Folder, seg: RoadsConfig.Segment, at: Vector3, nam
 	cap.Shape = Enum.PartType.Cylinder
 	-- A cylinder's axis is its X axis; rotate it to stand upright.
 	cap.Size = Vector3.new(RoadsConfig.THICKNESS, seg.width, seg.width)
-	cap.CFrame = CFrame.new(at.X, 0, at.Z) * CFrame.Angles(0, 0, math.pi / 2)
+	cap.CFrame = CFrame.new(at.X, roadY(seg), at.Z) * CFrame.Angles(0, 0, math.pi / 2)
 	styleRoadPart(cap, seg)
 	cap.Parent = folder
 end
@@ -52,7 +59,7 @@ function Roads.build(parent: Instance): number
 		if length < 0.5 then
 			continue
 		end
-		local mid = (seg.a + seg.b) / 2
+		local mid = (seg.a + seg.b) / 2 + Vector3.new(0, roadY(seg), 0)
 		local look = CFrame.lookAt(mid, mid + delta)
 
 		local part = Instance.new("Part")

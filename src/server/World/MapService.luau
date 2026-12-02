@@ -20,6 +20,7 @@ local MapDrive = require(script.Parent.MapDrive)
 local Roads = require(script.Parent.Roads)
 local Westfield = require(script.Parent.Westfield)
 local Ironworks = require(script.Parent.Ironworks)
+local PineRidge = require(script.Parent.PineRidge)
 
 local MapService = {}
 
@@ -142,7 +143,13 @@ function MapService.start()
 		warn("[MapService] Ironworks failed: " .. tostring(industryErr))
 	end
 
-	Workspace:SetAttribute("MapVersion", "M3")
+	-- Pine Ridge forest region (M4), also isolated.
+	local forestOk, forestErr = pcall(PineRidge.build, map)
+	if not forestOk then
+		warn("[MapService] PineRidge failed: " .. tostring(forestErr))
+	end
+
+	Workspace:SetAttribute("MapVersion", "M4")
 	print(string.format("[MapService] map built: %d road parts", roadParts))
 
 	if RunService:IsStudio() then

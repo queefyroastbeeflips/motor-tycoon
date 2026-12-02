@@ -40,6 +40,8 @@ local GROUND_TOLERANCE = 0.5 -- road tops are at 0.2, plates at 0
 local ROAD_MARGIN = 1 -- anchors that may not sit on a road must stay this far from its edge
 local MAX_TURN_DEGREES = 25
 local HUB_ROAD_REACH = 25 -- every hub must have a road edge within this many studs
+local BARN_TRAIL_REACH = 40 -- every barn spot must have a road edge within this many studs (MAP_LANE M4)
+local FOREST_TRUNK_CLEAR = 3 -- no tree trunk closer than this to any road edge
 local STORM_MUD_SCALE = 1.5 -- weather grows mud patches up to this much (Config/Weather)
 
 local function flat(x: number, z: number): Vector3
@@ -388,6 +390,77 @@ local function checkBuildings(map: Instance?, record: (string, Vector3, { string
 	end
 end
 
+-- Every tree trunk in Map.Forest stays clear of every road; the MerchantSpot tag exists and has ground below it.
+local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
+	local forest = map and map:FindFirstChild("Forest")
+	if not forest then
+		return
+	end
+	local reasons: { string } = {}
+	local trunks = 0
+	local worst = math.huge
+	for _, descendant in forest:GetDescendants() do
+		if descendant.Name == "Trunk" and descendant:IsA("BasePart") then
+			trunks += 1
+			local clearance, roadId =
+				RoadsConfig.clearance(Vector3.new(descendant.Position.X, 0, descendant.Position.Z))
+			worst = math.min(worst, clearance)
+			if clearance < FOREST_TRUNK_CLEAR and #reasons < 5 then
+				table.insert(
+					reasons,
+					string.format(
+						"trunk at (%.0f, %.0f) is %.1f studs from road %s",
+						descendant.Position.X,
+						descendant.Position.Z,
+						clearance,
+						tostring(roadId)
+					)
+				)
+			end
+		end
+	end
+	if trunks == 0 then
+		table.insert(reasons, "no trees were built")
+	end
+	record(
+		string.format(
+			"Forest trunks %d (closest to a road %.1f)",
+			trunks,
+			if trunks > 0 then worst else 0
+		),
+		Vector3.zero,
+		reasons
+	)
+
+	local spots = CollectionService:GetTagged("MerchantSpot")
+	local spotReasons: { string } = {}
+	if #spots == 0 then
+		table.insert(spotReasons, "no part tagged MerchantSpot")
+	end
+	for _, spot in spots do
+		if spot:IsA("BasePart") then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Include
+			params.FilterDescendantsInstances = if map then { map } else {}
+			local hit = Workspace:Raycast(
+				spot.Position + Vector3.new(0, 20, 0),
+				Vector3.new(0, -60, 0),
+				params
+			)
+			if not hit or math.abs(hit.Position.Y) > 1 then
+				table.insert(spotReasons, "no ground under " .. spot:GetFullName())
+			end
+		end
+	end
+	record(
+		"Merchant spot",
+		if #spots > 0 and spots[1]:IsA("BasePart")
+			then (spots[1] :: BasePart).Position
+			else Vector3.zero,
+		spotReasons
+	)
+end
+
 function MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }
 	local map = Workspace:FindFirstChild("Map")
 	local results: { Result } = {}
@@ -439,7 +512,26 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 		record("Road access " .. tostring(hub[1]), position, reasons)
 	end
 
+	-- Every barn spot must have a trail close by.
+	for i, spot in Barn.SPOTS do
+		local reasons: { string } = {}
+		local clearance, roadId = RoadsConfig.clearance(flat(spot.X, spot.Z))
+		if clearance > BARN_TRAIL_REACH then
+			table.insert(
+				reasons,
+				string.format(
+					"nearest road %s is %.0f studs away (max %d)",
+					tostring(roadId),
+					clearance,
+					BARN_TRAIL_REACH
+				)
+			)
+		end
+		record(string.format("Barn trail reach %d", i), spot, reasons)
+	end
+
 	checkBuildings(map, record)
+	checkForest(map, record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()

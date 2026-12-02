@@ -17,7 +17,7 @@ MapBudget.STREAMING_MIN_RADIUS = 256
 MapBudget.STREAMING_TARGET_RADIUS = 1024
 
 -- One road segment is one Part; a long road is a few long Parts, not hundreds of small ones.
-MapBudget.MAX_ROAD_SEGMENT_PARTS = 400
+MapBudget.MAX_ROAD_SEGMENT_PARTS = 500 -- raised from 400 in M4: the loop alone is about 234, all roads about 385 after M4
 
 -- Driving test target (DevMapDrive): the whole loop in under three minutes at starter pickup speed.
 MapBudget.MAX_LOOP_SECONDS = 180

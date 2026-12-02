@@ -70,3 +70,16 @@ Fixed on the way: selene's Roblox std does not know Enum.Material.CorrugatedMeta
 NOT verified (Studio): the M3 acceptance. DevMapAudit all PASS, the Cargo Spill spawning on the road (DevStartEvent; note the spill site is on Main Street at (110,-84), and the build lane still has to move it from z -70, Q5), a truck driving GateFeeder to the avenue, the dock road and the connector, a screenshot, how the foundry glow and smoke look, and whether the scrapyard gap is wide enough for the flatbed.
 
 Next: M4 Pine Ridge in code, then the Studio pass for M1 to M4 together when the lock is free.
+
+## 2026-12-02 - M4 Pine Ridge (code written, NOT yet run in Studio)
+
+Studio is still not mine: the lock file says build (since 08:32 UTC) and the computer is in use by another session, so everything from M1 to M4 is still unrun. MapService builds Pine Ridge in its own pcall after Ironworks; MapVersion is "M4".
+
+Built (coordinates in WORLD_LAYOUT.md "Concrete layout, M4"): five dirt roads (RidgeTrail, OldGarageRoad, HiddenPath, BarnTrailEast, BarnTrailWest), World/PineRidge.luau with the lumber camp, abandoned garages, burnt barn and clue sign, hidden merchant clearing (tag "MerchantSpot"), the entrance sign and the forest. MapAudit gains "Barn trail reach" (every barn spot within 40 studs of a road), "Forest trunks" (no trunk within 3 of a road) and "Merchant spot" (tag exists, ground under it).
+Also: dirt road tops now sit 0.05 under asphalt (World/Roads), which fixes the flicker where GateCutoff, LoggersTrail and the new trails meet a highway. MapBudget MAX_ROAD_SEGMENT_PARTS raised from 400 to 500 (the loop is about 234, all roads about 385 after M4, and M5/M6 may add more). Part counts for everything else stay far under their budgets.
+
+VERIFIED (offline only): stylua, selene, rojo build. Python port of the layout (m4.py, same road math): RidgeTrail sharpest turn 8 degrees; lumber camp 4.0 studs from the trail; garages 21 to 28 from OldGarageRoad; burnt barn 21 from RidgeTrail; merchant clearing 15 from HiddenPath; clue sign 15 from RidgeTrail; barn spots 1 and 2 reach a trail in 16 studs (center) and 20 to 38 studs at their corners, and the barn corner samples stay clear of the trail ends (5.5 studs). Estimated forest: about 575 trees (about 1,725 parts), total map about 2,500 parts against 12,000.
+
+NOT verified (Studio): that DevMapAudit says ALL PASS, real part counts, whether the forest looks like a forest or like a field of drums (two stacked cylinders is cheap but blocky), the trails driving cleanly (DevMapDrive only drives the loop and Main Street so far), the clue sign being readable and the merchant clearing really hidden, the barn trails not making the three hidden barn spots too easy to find (a design call for you: the trails dead-end at the barn clearings on purpose, the burnt-barn sign points at them), mobile frame rate with the forest.
+
+Next: Studio pass for M1 to M4 as soon as the lock frees, then M5 landmarks.
