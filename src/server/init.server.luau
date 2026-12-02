@@ -18,6 +18,13 @@ local RateLimit = require(script.Util.RateLimit)
 local Validate = require(script.Util.Validate)
 
 Remotes.init()
+-- Map lane (docs/MAP_LANE.md): ground, roads, map edge. pcall so a map bug can never stop the game from starting.
+local mapOk, mapErr = pcall(function()
+	require(script.World.MapService).start()
+end)
+if not mapOk then
+	warn("[MotorTycoon] MapService failed: " .. tostring(mapErr))
+end
 DataService.start()
 require(Services.Ledger).start()
 MachineService.start()

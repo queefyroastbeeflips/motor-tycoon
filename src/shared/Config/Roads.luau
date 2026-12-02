@@ -1,0 +1,252 @@
+--!strict
+-- Roads: pure data and math for the road network (map lane, docs/MAP_LANE.md). No Instances are made here;
+-- World/Roads.luau builds the Parts and World/MapAudit.luau uses clearance() to prove nothing sits on a road.
+--
+-- A road is a list of control points on y = 0. Curved roads are smoothed with a centripetal Catmull-Rom
+-- spline and cut into straights about SAMPLE_STEP long (turns of about 20 degrees or less, trailer safe).
+-- Each straight is ONE flat Part. Straight roads (straight = true) use their points as they are.
+
+export type Road = {
+	id: string,
+	kind: string, -- "Highway" | "Dirt"
+	surface: string, -- Part attribute Surface: "Asphalt" | "Dirt" (future grip hook)
+	width: number,
+	straight: boolean?,
+	points: { Vector3 },
+}
+
+export type Segment = {
+	roadId: string,
+	kind: string,
+	surface: string,
+	width: number,
+	a: Vector3,
+	b: Vector3,
+}
+
+local Roads = {}
+
+Roads.HIGHWAY_WIDTH = 20 -- two lanes
+Roads.DIRT_WIDTH = 14
+Roads.SAMPLE_STEP = 60
+Roads.ROAD_TOP = 0.2 -- road Parts are 0.4 thick, centered on y = 0
+Roads.THICKNESS = 0.4
+
+local function p(x: number, z: number): Vector3
+	return Vector3.new(x, 0, z)
+end
+
+-- Main Street runs east-west at z = -84: north of the player yards (pads end at z -96), south of the hubs.
+-- It passes 14 studs from the Cargo Spill and Highway Pileup anchors at (+-110, -70).
+Roads.list = {
+	{
+		id = "MainStreet",
+		kind = "Highway",
+		surface = "Asphalt",
+		width = Roads.HIGHWAY_WIDTH,
+		straight = true,
+		points = { p(-320, -84), p(320, -84) },
+	},
+	-- The loop: Westfield east gate -> Ironworks -> forest highway -> Pine Ridge -> Westfield west gate.
+	{
+		id = "LoopHighway",
+		kind = "Highway",
+		surface = "Asphalt",
+		width = Roads.HIGHWAY_WIDTH,
+		points = {
+			p(320, -84),
+			p(480, -84),
+			p(620, -50),
+			p(740, 60),
+			p(820, 260),
+			p(850, 520),
+			p(830, 800),
+			p(780, 1020), -- Ironworks south gate
+			p(700, 1170),
+			p(570, 1290),
+			p(400, 1345),
+			p(200, 1360),
+			p(0, 1345),
+			p(-200, 1355),
+			p(-400, 1335), -- forest highway enters Pine Ridge
+			p(-580, 1270),
+			p(-720, 1150),
+			p(-800, 960),
+			p(-800, 720),
+			p(-740, 480),
+			p(-670, 260),
+			p(-590, 90),
+			p(-500, -30),
+			p(-420, -78),
+			p(-340, -84),
+			p(-320, -84),
+		},
+	},
+	-- Dirt shortcuts cut across the inside of the loop. Lower grip later (Surface = "Dirt").
+	{
+		id = "GateCutoff",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		points = { p(340, -84), p(400, 200), p(520, 560), p(650, 860), p(780, 1020) },
+	},
+	{
+		id = "LoggersTrail",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		points = { p(-340, -84), p(-430, 300), p(-560, 720), p(-640, 1000), p(-720, 1150) },
+	},
+} :: { Road }
+
+-- Places the driving test must pass, in loop order (DevMapDrive).
+Roads.CHECKPOINTS = {
+	{ name = "Ironworks gate", position = p(780, 1020), radius = 40 },
+	{ name = "Pine Ridge", position = p(-720, 1150), radius = 40 },
+}
+
+-- Centripetal Catmull-Rom (Barry-Goldman form) through p1..p2 with p0 and p3 as neighbours.
+local function splineSpan(
+	p0: Vector3,
+	p1: Vector3,
+	p2: Vector3,
+	p3: Vector3,
+	n: number
+): { Vector3 }
+	local function knot(t: number, a: Vector3, b: Vector3): number
+		return t + math.max(1e-6, (b - a).Magnitude) ^ 0.5
+	end
+	local t0 = 0
+	local t1 = knot(t0, p0, p1)
+	local t2 = knot(t1, p1, p2)
+	local t3 = knot(t2, p2, p3)
+	local out = {}
+	for i = 0, n - 1 do
+		local t = t1 + (t2 - t1) * i / n
+		local a1 = p0:Lerp(p1, (t - t0) / (t1 - t0))
+		local a2 = p1:Lerp(p2, (t - t1) / (t2 - t1))
+		local a3 = p2:Lerp(p3, (t - t2) / (t3 - t2))
+		local b1 = a1:Lerp(a2, (t - t0) / (t2 - t0))
+		local b2 = a2:Lerp(a3, (t - t1) / (t3 - t1))
+		table.insert(out, b1:Lerp(b2, (t - t1) / (t2 - t1)))
+	end
+	return out
+end
+
+local function smooth(points: { Vector3 }): { Vector3 }
+	local padded = { points[1] }
+	for _, point in points do
+		table.insert(padded, point)
+	end
+	table.insert(padded, points[#points])
+	local out: { Vector3 } = {}
+	for i = 2, #padded - 2 do
+		local n = math.max(2, math.floor((padded[i + 1] - padded[i]).Magnitude / 15))
+		for _, point in splineSpan(padded[i - 1], padded[i], padded[i + 1], padded[i + 2], n) do
+			table.insert(out, point)
+		end
+	end
+	table.insert(out, points[#points])
+	return out
+end
+
+local function resample(poly: { Vector3 }, step: number): { Vector3 }
+	local result = { poly[1] }
+	local acc = 0
+	local last = poly[1]
+	for i = 2, #poly do
+		local target = poly[i]
+		local d = (target - last).Magnitude
+		while acc + d >= step do
+			last = last + (target - last) * ((step - acc) / d)
+			table.insert(result, last)
+			d = (target - last).Magnitude
+			acc = 0
+		end
+		acc += d
+		last = target
+	end
+	if (result[#result] - poly[#poly]).Magnitude > 1 then
+		table.insert(result, poly[#poly])
+	end
+	return result
+end
+
+-- The ordered vertices of one road (a straight road returns its own control points).
+function Roads.polyline(road: Road): { Vector3 }
+	if road.straight then
+		return road.points
+	end
+	return resample(smooth(road.points), Roads.SAMPLE_STEP)
+end
+
+local cached: { Segment }? = nil
+
+-- Every straight of every road. Computed once.
+function Roads.segments(): { Segment }
+	if cached then
+		return cached
+	end
+	local out: { Segment } = {}
+	for _, road in Roads.list do
+		local line = Roads.polyline(road)
+		for i = 1, #line - 1 do
+			table.insert(out, {
+				roadId = road.id,
+				kind = road.kind,
+				surface = road.surface,
+				width = road.width,
+				a = line[i],
+				b = line[i + 1],
+			})
+		end
+	end
+	cached = out
+	return out
+end
+
+function Roads.get(id: string): Road?
+	for _, road in Roads.list do
+		if road.id == id then
+			return road
+		end
+	end
+	return nil
+end
+
+function Roads.length(road: Road): number
+	local line = Roads.polyline(road)
+	local total = 0
+	for i = 1, #line - 1 do
+		total += (line[i + 1] - line[i]).Magnitude
+	end
+	return total
+end
+
+local function flatDistanceToSegment(point: Vector3, a: Vector3, b: Vector3): number
+	local abx, abz = b.X - a.X, b.Z - a.Z
+	local lengthSq = abx * abx + abz * abz
+	local t = 0
+	if lengthSq > 0 then
+		t = math.clamp(((point.X - a.X) * abx + (point.Z - a.Z) * abz) / lengthSq, 0, 1)
+	end
+	local dx = point.X - (a.X + abx * t)
+	local dz = point.Z - (a.Z + abz * t)
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Studs from a point to the nearest road edge (flat, ignores y). Negative means the point is on a road.
+-- Returns the road id too.
+function Roads.clearance(point: Vector3): (number, string?)
+	local best = math.huge
+	local bestId: string? = nil
+	for _, seg in Roads.segments() do
+		local c = flatDistanceToSegment(point, seg.a, seg.b) - seg.width / 2
+		if c < best then
+			best, bestId = c, seg.roadId
+		end
+	end
+	return best, bestId
+end
+
+return Roads

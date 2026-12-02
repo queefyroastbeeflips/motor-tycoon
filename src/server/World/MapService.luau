@@ -1,0 +1,143 @@
+--!strict
+-- MapService: owner of the world itself (map lane, docs/MAP_LANE.md). Started from init.server.luau with one line.
+-- M1 builds, under Workspace.Map:
+--   Ground   flat plates plus one colour overlay per region (World/Ground)
+--   Roads    loop highway, Main Street and two dirt shortcuts (World/Roads, data in Config/Roads)
+--   Edges    invisible fence around the 3000 x 3000 map and a kill floor far below
+--   Buildings (empty for now; M2 to M4 fill it, MapAudit checks every anchor against it)
+-- Studio only: DevMapAudit (PASS/FAIL for every anchor) and DevMapDrive (bot drives the loop).
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Regions = require(ReplicatedStorage.Shared.Config.Regions)
+local Ground = require(script.Parent.Ground)
+local MapAudit = require(script.Parent.MapAudit)
+local MapDrive = require(script.Parent.MapDrive)
+local Roads = require(script.Parent.Roads)
+
+local MapService = {}
+
+local EDGE_THICKNESS = 40
+local EDGE_HEIGHT = 600
+local EDGE_BOTTOM = -100
+
+local mapFolder: Folder? = nil
+
+local function wall(parent: Instance, name: string, size: Vector3, position: Vector3)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = true
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Transparency = 1
+	part.Size = size
+	part.Position = position
+	part.Parent = parent
+end
+
+-- Invisible fence (cars and players cannot leave the map) plus a kill floor for anything that gets under it.
+local function buildEdges(parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "Edges"
+	folder.Parent = parent
+
+	local m = Regions.MAP
+	local width = m.maxX - m.minX
+	local depth = m.maxZ - m.minZ
+	local cx = (m.minX + m.maxX) / 2
+	local cz = (m.minZ + m.maxZ) / 2
+	local midY = EDGE_BOTTOM + EDGE_HEIGHT / 2
+	local t = EDGE_THICKNESS
+
+	wall(
+		folder,
+		"Edge_North",
+		Vector3.new(width + 2 * t, EDGE_HEIGHT, t),
+		Vector3.new(cx, midY, m.maxZ + t / 2)
+	)
+	wall(
+		folder,
+		"Edge_South",
+		Vector3.new(width + 2 * t, EDGE_HEIGHT, t),
+		Vector3.new(cx, midY, m.minZ - t / 2)
+	)
+	wall(
+		folder,
+		"Edge_East",
+		Vector3.new(t, EDGE_HEIGHT, depth),
+		Vector3.new(m.maxX + t / 2, midY, cz)
+	)
+	wall(
+		folder,
+		"Edge_West",
+		Vector3.new(t, EDGE_HEIGHT, depth),
+		Vector3.new(m.minX - t / 2, midY, cz)
+	)
+
+	local killFloor = Instance.new("Part")
+	killFloor.Name = "KillFloor"
+	killFloor.Anchored = true
+	killFloor.CanCollide = false
+	killFloor.CanQuery = false
+	killFloor.CanTouch = true
+	killFloor.CastShadow = false
+	killFloor.Transparency = 1
+	killFloor.Size = Vector3.new(width + 400, 2, depth + 400)
+	killFloor.Position = Vector3.new(cx, -150, cz)
+	killFloor.Parent = folder
+	CollectionService:AddTag(killFloor, "KillFloor")
+	killFloor.Touched:Connect(function(hit: BasePart)
+		local model = hit:FindFirstAncestorOfClass("Model")
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 then
+			humanoid.Health = 0
+		end
+	end)
+end
+
+function MapService.folder(): Folder?
+	return mapFolder
+end
+
+function MapService.start()
+	if mapFolder then
+		return
+	end
+	local map = Instance.new("Folder")
+	map.Name = "Map"
+	map.Parent = Workspace
+	mapFolder = map
+
+	-- The Studio template baseplate (512 x 512) is replaced by the map ground; it is not in the repo.
+	local baseplate = Workspace:FindFirstChild("Baseplate")
+	if baseplate and baseplate:IsA("BasePart") then
+		baseplate:Destroy()
+	end
+
+	Ground.build(map)
+	local roadParts = Roads.build(map)
+	buildEdges(map)
+
+	local buildings = Instance.new("Folder")
+	buildings.Name = "Buildings"
+	buildings.Parent = map
+
+	Workspace:SetAttribute("MapVersion", "M1")
+	print(string.format("[MapService] map built: %d road parts", roadParts))
+
+	if RunService:IsStudio() then
+		MapAudit.installHook()
+		MapDrive.installHook()
+		-- Acceptance test: failures and the summary print a few seconds after start.
+		task.delay(3, function()
+			MapAudit.run(false)
+		end)
+	end
+end
+
+return MapService

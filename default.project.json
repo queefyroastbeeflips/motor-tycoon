@@ -8,6 +8,14 @@
         "$path": "src/shared"
       }
     },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 256,
+        "StreamingTargetRadius": 1024
+      }
+    },
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "Server": {

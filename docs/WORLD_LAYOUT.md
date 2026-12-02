@@ -49,3 +49,20 @@ Status: PROPOSAL. Dimensions are starting targets to be adjusted after driving t
 2. Test loop with 2 players.
 3. Ironworks gate road + equipment shop.
 4. Pine Ridge only after the loop is fun.
+
+## Concrete layout, M1 (map lane, 2026-12-02)
+
+Status: BUILT IN CODE, not yet verified in Studio (see docs/MAP_STATUS.md). This replaces the scale targets above for the first build: the launch map is 3000 x 3000 studs (x -1500..1500, z -500..2500), flat ground at y = 0. +X is east, +Z is north.
+
+| Region | Centre (x, z) | Size (x by z) | Ground |
+|---|---|---|---|
+| Westfield | (0, -20) | 640 x 640 | light green grass |
+| Ironworks | (900, 1300) | 900 x 700 | gray concrete |
+| Pine Ridge | (-850, 1350) | 1000 x 1000 | dark green grass |
+
+Roads (data in src/shared/Config/Roads.luau, 20 wide for highways, 14 for dirt):
+- Main Street: one straight at z = -84 from x -320 to 320. North of the player yards (pads end at z -96), south of the hubs (z -55 to 22).
+- Loop highway: east gate (320,-84) to the Ironworks south gate (780,1020), across the forest highway at z about 1350 into Pine Ridge, down the west side and back to the west gate (-320,-84). About 4,620 studs, sharpest turn 19 degrees.
+- Dirt shortcuts: GateCutoff (Main Street east end to the Ironworks gate) and LoggersTrail (Main Street west end to Pine Ridge). Both cut across the inside of the loop.
+- Mud (Config/Terrain) stays north of the hubs at x -157..105 and z 30..317 even at storm size, far from every road.
+- Full loop with Main Street is about 5,260 studs, about 96 s at the 55 stud/s top speed.
