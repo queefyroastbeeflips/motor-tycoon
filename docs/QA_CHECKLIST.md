@@ -1,0 +1,80 @@
+# Motor Tycoon QA checklist (planner, 2026-12-02)
+
+Everything the build lane marked "NOT verified" in HANDOFF.md, turned into steps you can follow. Tick a box, write what
+you saw, and tell the planner chat (or put it in docs/QA_RESULTS.md). One failed box becomes a fix in the build queue.
+
+How to read it: [S] solo in Studio, [P] needs the private published test place (docs/LAUNCH.md Phase 1, never the live
+game), [2] needs two players, [M] phone or controller, [EYE] a look-and-feel check no script can do.
+Prompt keys: hold E is the main action, F, G, H, R, T, V are the extra prompts. If a prompt does nothing, say which and where
+you stood. "Nothing happens" near big shop blocks is a known risk (the +6 distance slack may be too tight).
+
+Rules while testing: never publish the real game, never press Ctrl+S in a fresh place, test money only in Studio.
+
+## Session 1: solo in Studio (about 40 minutes)  [S]
+Start fresh. Walk, do not use dev hooks unless a step says so.
+1. [ ] Tutorial goals 3 to 7 complete in order by playing normally. Note any goal that never completes. [S]
+2. [ ] Hold E on a Metal Crate, Appliance, Electrical Cabinet: strip steps run, loot goes to you, prompt returns after respawn.
+3. [ ] Drive the starter pickup empty, then fully loaded. Is the loaded truck clearly slower? Does the day/night look right? [EYE]
+4. [ ] Buy the Heavy Pickup at Westfield Motors by hand (needs tier 1). Prompt appears, price right, truck at the garage is green with CargoCapacity 800.
+5. [ ] Buy a Tow Truck, Flatbed, Mud Crawler (use DevGrant for money and tier). Garage F "Swap truck" cycles them. Each drives. Note speed feel and how each body looks. [EYE]
+6. [ ] Mud: drive across South Pond, West Bog and Far Wallow with the pickup and with the Mud Crawler. Pickup slows a lot, crawler barely. HUD mud indicator shows. Report the unidentified obstacle near (45, 49) if you hit it.
+7. [ ] Shop panel: prices read correctly after you buy and pick up machines (price scaling). List overflow scrolls when many items exist.
+8. [ ] Place a Sorting Conveyor and a Metal Press, feed them. Lamp and fan return to idle after the job ends. Two machines of the same type: do both show busy? (known quirk)
+9. [ ] Chain a Press next to a Smelter-type neighbour: arrow look and direction. Chain three in a row.
+10. [ ] Expand the yard with F. Machines, ghost bounds and the pad all still fit. Pad edge against the neighbouring slot, any overlap?
+11. [ ] Contract Board: panel opens by the real prompt, a contract fills, Deliver goes green when you can, delivery replaces the contract with a new one.
+12. [ ] Salvage a Car Wreck with the Cutting Torch and without. Fewer steps with the torch. Hand Cart carries 100.
+13. [ ] Codex: open it, check every group row and the new rare rows. Sell a rare item (Chrome Trim) by the generic path: does it pay its value?
+14. [ ] Garage G: change paint (all 9) and plate text. Plate with 11+ characters is cut to 10. Plate readable on the truck. Trailer is not painted (known).
+15. [ ] Weather: wait or force Rain and Storm. Rain particles visible enough? Toast text on change. [EYE]
+16. [ ] Night: wait for 20:00 game time (24 minute day). Night Wrecks spawn on their own. Dismantle one in the dark on foot, is the UI readable? Two wrecks do not overlap a daytime wreck.
+17. [ ] Mutations: find a Sun-Bleached, Chrome-Plated, Flood-Soaked (Rain), Frosted (Storm). Particles and skins look right. Loot is higher by the stated factor.
+18. [ ] Sinister: use the dev hook if natural spawns are too rare. First pays $1500, second $300, fourth in a day pays 0 with the daily-limit toast.
+19. [ ] Scrap Rush: force the Saturday slot. HUD RUSH timer shows, rush rare rate looks higher, Rush Orange refuses before claiming.
+20. [ ] Buried Cadillac and Metal Detector: buy it, find a signal, hold E to dig.
+21. [ ] Radio static (Tune prompt) and the Ghost Car: toast length fits, the car follows at night on foot, Spectral Chrome sells for 0 (known).
+22. [ ] Barn: E and F prompts by hand, barn is clear of yards and mud by eye, display survives the pickup.
+23. [ ] Bundles: crate appears from the press. Hold E to carry (speed drops, jump off), E to drop, load into the truck bed while carrying. Bump a loose crate with the truck: it settles and is not launched.
+24. [ ] Tow: R on a Car Wreck with a Tow Truck. Wreck follows, truck slows. R to unhook. Back into your Dismantle Bay: it strips with the +25 percent. Steer in by hand (drifts about 17 studs over 190). Then try hooking and driving 600+ studs: does the wreck stay attached? (streaming check)
+25. [ ] Repair: crash into a wall at full speed on a real client. Health drops, HUD bar turns yellow then red with the damaged text. G at the garage repairs. Starter pickup repair is free. Partial repair when money is short.
+26. [ ] Daily chip appears on join with the day. Daily Teal shows in the Paint panel after day 3. Gold plate after day 7 (use the dev offset hook).
+27. [ ] Titles and stats panel: open, select a title, tag appears over your head, tag does not flicker badly when it rebuilds each minute.
+28. [ ] Bulletin board H prompt: board face reads from the Contract Board, font fits, nothing overlaps the board on the map.
+29. [ ] Visit prompts (V and T): three stacked prompts do not overlap on screen (offsets 70/140/210).
+30. [ ] Showroom/Trophy wall and decor panel: mounts look right up close (only tail fins seen so far), Tow Truck beacon placement, lamps light at night.
+31. [ ] Run every prompt once and watch the Output window for rate-limit drops or errors. Any prompt that does nothing after the E2 wrapper? Write it down.
+
+## Session 2: private published test place, one player  [P]
+(First create the private "Motor Tycoon TEST" experience, enable Studio API services. See docs/LAUNCH.md Phase 1. Studio uses
+the _TEST store, so a published place opened in Studio with API access never touches live saves.)
+32. [ ] Leave and rejoin: money, owned vehicles and tools, paint, plate, codex, yard layout, placed machines (they should rebuild), trophy and decor, titles, daily streak, vehicle health (hp keys) all persist.
+33. [ ] Tutorial: tutorial.done persists, goals do not replay.
+34. [ ] Old save from before schema v4 loads (use a copy of an early save if you have one).
+35. [ ] A real leave and a real server shutdown: stop the server from the dashboard, rejoin, nothing lost (BindToClose).
+36. [ ] Deliberately rejoin fast (leave, rejoin inside 10 seconds). Expect the "Loading your save" wait if the lock retry exists; never an empty profile.
+37. [ ] Analytics: with API access, the economy and funnel events show in the Creator Dashboard after a few minutes. Funnel steps 1 to 5 fire in order.
+38. [ ] Chain job survives a rejoin (job saved with machineUid, finishes when you return).
+39. [ ] Natural rates, sampled: do 100 dismantles and count rare drops, Sinister, mutations. Compare to the targets in HANDOFF. Use real play, not dev rolls.
+40. [ ] Weather cycle over 30 minutes: odds near 70/25/5, cycle 6 to 10 minutes.
+41. [ ] Rush at the real Saturday slot (2 pm US Central, 20:00 UTC) if you can be there. Write down what time the event actually started.
+
+## Session 3: two players  [2]  (you plus a friend or a second client)
+42. [ ] Two players get different yard slots. Leaving releases the slot. Other players cannot enter your yard or use your machines.
+43. [ ] Convoy contract: both contribute, shares sum to the reward (700 and 350 style split), board text updates, the completion toast shows. A contributor who leaves before the end is skipped without errors.
+44. [ ] Crate by hand: the other player sees your crate welded in front of you, and cannot pick it up.
+45. [ ] Tow: second player cannot hook your wreck or strip a wreck in your bay. Leaving while towing returns the wreck home. Hooking the same wreck at the same time is refused for one of you.
+46. [ ] Contract scaling for two players, three players.
+47. [ ] Titles: your tag is visible to the other player and fades at the set distance.
+48. [ ] Visit a friend's yard (V): teleport lands outside the pad and not inside scenery, guests see the Showroom shelves, cannot touch machines, owner toggle refuses visits.
+49. [ ] Sinister, Night Wrecks and events are shared by both and the second player sees the same wreck state.
+50. [ ] Server hop: two different servers, same account, the lock holds. A save from one server cannot overwrite the other.
+
+## Session 4: phone and controller  [M]
+51. [ ] Every panel (shop, codex, stats, paint, decor, board, contracts) fits a small phone screen. Note any cut off buttons. The decor panel (540 x 470) is the likely trouble.
+52. [ ] Touch controls: the ghost placement for machines works with a finger. The three stacked prompts are reachable.
+53. [ ] Controller: open and close each panel, select, buy.
+54. [ ] Frame rate stays playable on a low-end device or the mobile emulator (target 30+ fps) in the busiest spot (yard with machines, Pine Ridge forest).
+
+## What to send back
+For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
+not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

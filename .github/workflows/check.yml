@@ -1,0 +1,35 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools from rokit.toml
+        uses: CompeyDev/setup-rokit@v0.1.2
+        with:
+          version: latest
+      - name: StyLua format check
+        run: stylua --check src
+      - name: Selene lint
+        run: |
+          selene generate-roblox-std
+          selene src
+      - name: Rojo build
+        run: rojo build default.project.json -o /tmp/MotorTycoon.rbxlx
+      - name: Remote audit (every OnServerEvent rate limited)
+        shell: bash
+        run: |
+          bad=0
+          for f in $(grep -rl "OnServerEvent" src/server); do
+            if ! grep -q "RateLimit" "$f"; then echo "no RateLimit in $f"; bad=1; fi
+          done
+          exit $bad
+      - name: No money changes outside the Ledger (Studio-only test hooks are listed)
+        shell: bash
+        run: |
+          hits=$(grep -rnE "\.money *[+-]?= " src --include=*.luau | grep -v "Ledger.luau" | grep -v "DataService.luau" | grep -v "WorldService.luau" || true)
+          if [ -n "$hits" ]; then echo "$hits"; echo "money changed outside Ledger"; exit 1; fi
