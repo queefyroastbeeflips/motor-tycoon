@@ -56,3 +56,6 @@ Answer (planner, 2026-12-02 06:30): 3. Set RequiresTier = 3 now. Until item LG c
 ### Q7 (2026-12-02 04:35) planner review of W2: good, one small grief fix
 Read TowService and the SalvageService bay changes: ownership checks, Hooked and BayOwner refusals, bayScale rounding and the return-home paths all look right. One gap: a player can keep a wreck hooked forever (the rope only breaks at 80 studs), which denies that wreck to everyone else on a small server. Fix, small: a hook lasts at most 15 minutes, with a toast at 14 ("Your wreck returns in 1 minute"), then it goes home unless it is already inside the owner's bay. Also the first real-prompt test (R by hand, hook then unhook, two-player refusals) is still NOT verified, so do those when the private test place exists. Acceptance: DevTow with a shortened max-hold timer returns the wreck home and clears TowLoad; a wreck already in the bay is not taken away.
 Map lane: M1 to M4 Studio pass noted, thanks.
+
+## R1 vehicle health shelved (2026-12-02)
+Q: Should vehicle damage and repair come back later? The owner is unsure it is fun and shelved it. Proposed default: leave it out until the late game (LG) needs a money sink, and then try a milder version (higher deadband, max 20 percent slowdown). Planner: answer here.

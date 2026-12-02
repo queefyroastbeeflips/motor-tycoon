@@ -33,7 +33,6 @@ local WeatherService = require(script.Parent.WeatherService)
 local BundleService = require(script.Parent.BundleService)
 
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
-local Damage = require(ReplicatedStorage.Shared.Config.Damage)
 
 local WorldService = {}
 
@@ -326,21 +325,6 @@ local function makeGarage(position: Vector3, parent: Instance)
 			NotifyService.send(player, "You only own the starter pickup so far.")
 		end
 	end)
-
-	-- Third prompt (G): repair the truck (R1). The server checks distance and charges through the Ledger.
-	local repair = Instance.new("ProximityPrompt")
-	repair.Name = "RepairPrompt"
-	repair.ActionText = "Repair truck"
-	repair.ObjectText = "Starter Garage"
-	repair.KeyboardKeyCode = Enum.KeyCode.G
-	repair.HoldDuration = 0.4
-	repair.MaxActivationDistance = 12
-	repair.RequiresLineOfSight = false
-	repair.Parent = pad
-	RateLimit.connectPrompt(repair, "WorldService.prompt", function(player: Player)
-		local _, message = VehicleService.repair(player, pad.Position)
-		NotifyService.send(player, message)
-	end)
 end
 
 local function makeYardOffice(position: Vector3, parent: Instance)
@@ -611,46 +595,6 @@ function WorldService.start()
 		devGarage.Parent = ServerStorage
 		devGarage.Event:Connect(function(player: Player)
 			deliverVehicles(player, CFrame.new(45, 0, 22))
-		end)
-		-- DevCrash:Fire(player, deltaV) runs the real damage path; DevRepair:Fire(player) fires the real repair
-		-- (garage position). Both print "[DevCrash] health=.. speedFactor=.." for the check.
-		local devCrash = Instance.new("BindableEvent")
-		devCrash.Name = "DevCrash"
-		devCrash.Parent = ServerStorage
-		devCrash.Event:Connect(function(player: Player, deltaV: number?)
-			local v = VehicleService.get(player)
-			local lost = VehicleService.devCrash(player, deltaV or 0)
-			local health = if v then v.health else -1
-			print(
-				string.format(
-					"[DevCrash] dv=%s lost=%.1f health=%.1f speedFactor=%.3f",
-					tostring(deltaV),
-					lost,
-					health,
-					Damage.speedFactor(health)
-				)
-			)
-		end)
-		local devRepair = Instance.new("BindableEvent")
-		devRepair.Name = "DevRepair"
-		devRepair.Parent = ServerStorage
-		devRepair.Event:Connect(function(player: Player)
-			local garage = Workspace:FindFirstChild("StarterGarage", true)
-			local ok, message = VehicleService.repair(
-				player,
-				if garage and garage:IsA("BasePart") then garage.Position else Vector3.new(45, 3, 0)
-			)
-			local v = VehicleService.get(player)
-			local data = DataService.get(player)
-			print(
-				string.format(
-					"[DevRepair] ok=%s msg=%s health=%.1f money=%s",
-					tostring(ok),
-					message,
-					if v then v.health else -1,
-					tostring(if data then data.money else nil)
-				)
-			)
 		end)
 		-- DevContracts:Fire(player, "list" | "reroll" | "expire", index?) for contract board tests.
 		local devContracts = Instance.new("BindableEvent")
