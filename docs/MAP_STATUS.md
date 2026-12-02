@@ -109,3 +109,27 @@ Studio failure: after a long session Studio threw "Unable to create DXGI swapcha
 Open for you: Q6 (locked scrapyard tier 1 or 3), and whether the barn trails make the three hidden barn spots too easy to find.
 
 Next: restart Studio, verify the dock fixes, take screenshots, then M5 landmarks.
+
+## 2026-12-02 - Studio pass finished (dock fix verified, screenshots taken)
+
+Studio came back after a restart, I took the lock again and finished the pass. All of this is from real runs.
+
+VERIFIED in Studio:
+- DevMapAudit ALL PASS: 131 pass, 0 fail, parts 2435, busiest chunk 44, road parts 391 (the three-bend connector added a few segments).
+- DockConnector then DockRoad: PASS in 16.2 s, 806 studs. This was the failing route.
+- Full loop: PASS in 109.3 s, 5,233 studs (Ironworks gate 28.2 s, Pine Ridge 62.4 s), target under 180 s.
+- Screenshots: Westfield by day, Westfield at night (ClockTime 22), Ironworks aerial, Pine Ridge aerial. Sent to the user.
+
+What the screenshots show (honest notes):
+- Westfield: the shop row, sidewalk and lamps read fine. At night the lamps give a warm pool of light and the shops are visible. Up close at street level the row is crowded: the gameplay stands, their billboard labels and the yard objects sit right in front of the facades, so the shop signs are hard to read. That is a layout call between MAP and BUILD (stands were left untouched on purpose), not a bug.
+- Ironworks: gate house and arch, two scrapyards, foundry with glowing windows and two smoke stacks, six warehouses all read clearly. The whole district is one big flat grey slab with nothing on it between buildings, so it feels empty. A good M5/M7 target (ground texture changes, puddles, painted lines).
+- Pine Ridge: looks like a forest, not drums. Trunks are evenly spaced, so it looks a bit planted. Trails, the burnt barn and the lumber camp are all visible.
+
+NOT verified:
+- Cargo Spill on the gate road and any other live events on the new roads.
+- Mobile frame rate (needs a phone or the emulator), and streaming while driving at speed.
+- The Pine Ridge clue sign and hidden merchant clearing by eye (only checked by audit).
+
+Studio lock: released at the end of this entry.
+
+Next: M5 landmarks and PLANNER item Z.
