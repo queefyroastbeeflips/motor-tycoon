@@ -19,6 +19,7 @@ local MapAudit = require(script.Parent.MapAudit)
 local MapDrive = require(script.Parent.MapDrive)
 local Roads = require(script.Parent.Roads)
 local Westfield = require(script.Parent.Westfield)
+local Ironworks = require(script.Parent.Ironworks)
 
 local MapService = {}
 
@@ -135,7 +136,13 @@ function MapService.start()
 		warn("[MapService] Westfield failed: " .. tostring(townErr))
 	end
 
-	Workspace:SetAttribute("MapVersion", "M2")
+	-- Ironworks district (M3), also isolated.
+	local industryOk, industryErr = pcall(Ironworks.build, map)
+	if not industryOk then
+		warn("[MapService] Ironworks failed: " .. tostring(industryErr))
+	end
+
+	Workspace:SetAttribute("MapVersion", "M3")
 	print(string.format("[MapService] map built: %d road parts", roadParts))
 
 	if RunService:IsStudio() then

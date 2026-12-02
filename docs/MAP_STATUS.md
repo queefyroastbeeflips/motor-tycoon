@@ -56,3 +56,17 @@ Known overlaps with build-lane objects (not mine to move):
 - Once the build lane moves the event anchors to z -84 (Q5, approved by the planner), Pileup wrecks scatter up to 18 studs around (-110,-84), so some can land at z -102, over the pad of yard slot 1 if that yard is fully expanded. Rare; note for the Pileup spawner.
 
 Next: Studio run of DevMapAudit and DevMapDrive for M1 and M2, then M3 Ironworks (needs the same Studio time).
+
+## 2026-12-02 - M3 Ironworks district (code written, NOT yet run in Studio)
+
+Studio stayed busy (the lock file named the build lane, and the computer-use session reported another Claude session using the computer), so I did not touch it. MapService builds Ironworks in its own pcall after Westfield; MapVersion is now "M3".
+
+Built (see WORLD_LAYOUT.md "Concrete layout, M3" for coordinates): five new streets (GateFeeder, IronworksAvenue, FoundryRoad, DockRoad, DockConnector), World/Ironworks.luau with the gate house and arch, the OPEN scrapyard, the LOCKED scrapyard (part "LockedGate" and its model carry RequiresTier = 1), seven warehouses with loading docks, a container yard, a foundry with two smoking stacks, the Industrial Materials Buyer facade and twelve lamps.
+
+VERIFIED (offline only): stylua, selene, rojo build. A Python port of the layout (m3.py, same road math as the Lua): every building and dock is off every road (docks 1.0 from DockRoad, yards 4.0 from FoundryRoad, warehouses 9.0, foundry 9.0, buyer 14.0, gate house 7.8); no two footprints overlap; all footprints are inside the Ironworks region (x 450..1350, z 950..1650).
+Expected part count: about 180 decor parts plus about 10 road parts, so roughly 660 in total against the 12,000 budget (the audit prints the real number). Lights in use: 27 of 40. Two ParticleEmitters (rate 4 each).
+Fixed on the way: selene's Roblox std does not know Enum.Material.CorrugatedMetal, so walls use Metal.
+
+NOT verified (Studio): the M3 acceptance. DevMapAudit all PASS, the Cargo Spill spawning on the road (DevStartEvent; note the spill site is on Main Street at (110,-84), and the build lane still has to move it from z -70, Q5), a truck driving GateFeeder to the avenue, the dock road and the connector, a screenshot, how the foundry glow and smoke look, and whether the scrapyard gap is wide enough for the flatbed.
+
+Next: M4 Pine Ridge in code, then the Studio pass for M1 to M4 together when the lock is free.

@@ -142,6 +142,51 @@ Roads.list = {
 		straight = true,
 		points = { p(-142, -168), p(156, -168) },
 	},
+	-- Ironworks district (M3). Wide straight streets so the flatbed and trailers fit. The gate feeder leaves the
+	-- loop highway at the gate checkpoint, the avenue runs north past both scrapyards to the dock road, and the
+	-- dock connector ties the dock road back into the highway so the district is not a dead end.
+	{
+		id = "GateFeeder",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 14,
+		straight = true,
+		points = { p(780, 1020), p(880, 1050) },
+	},
+	{
+		id = "IronworksAvenue",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 16,
+		straight = true,
+		points = { p(880, 1050), p(880, 1420) },
+	},
+	-- Runs between the two scrapyards (4 studs clear of each fence) out to the foundry.
+	{
+		id = "FoundryRoad",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 12,
+		straight = true,
+		points = { p(880, 1180), p(1130, 1180) },
+	},
+	-- The warehouse row faces this road; loading docks sit 1 stud off its north edge.
+	{
+		id = "DockRoad",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 14,
+		straight = true,
+		points = { p(560, 1420), p(1300, 1420) },
+	},
+	{
+		id = "DockConnector",
+		kind = "Street",
+		surface = "Asphalt",
+		width = 14,
+		straight = true,
+		points = { p(560, 1420), p(568, 1292) },
+	},
 } :: { Road }
 
 -- Places the driving test must pass, in loop order (DevMapDrive).

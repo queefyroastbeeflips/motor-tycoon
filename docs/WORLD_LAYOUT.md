@@ -66,3 +66,18 @@ Roads (data in src/shared/Config/Roads.luau, 20 wide for highways, 14 for dirt):
 - Dirt shortcuts: GateCutoff (Main Street east end to the Ironworks gate) and LoggersTrail (Main Street west end to Pine Ridge). Both cut across the inside of the loop.
 - Mud (Config/Terrain) stays north of the hubs at x -157..105 and z 30..317 even at storm size, far from every road.
 - Full loop with Main Street is about 5,260 studs, about 96 s at the 55 stud/s top speed.
+
+## Concrete layout, M3 (Ironworks, code written, not yet seen in Studio)
+All streets are straight, asphalt, built from Config/Roads:
+- GateFeeder (14 wide): leaves the loop highway at the gate checkpoint (780,1020) and runs to (880,1050).
+- IronworksAvenue (16): x 880, z 1050 to 1420. An arch with the "IRONWORKS DISTRICT" sign spans it at z 1066, the gate house stands beside the feeder at (809,1048).
+- FoundryRoad (12): z 1180, x 880 to 1130, between the two scrapyards (4 studs clear of each fence), ends at the foundry.
+- DockRoad (14): z 1420, x 560 to 1300, with the warehouse row on its north side. DockConnector (14) runs from its west end (560,1420) south to the loop highway at about (568,1292), so the district is a loop and not a dead end.
+Buildings (all Atomic Models under Map.Buildings, attribute Region = "Ironworks"):
+- Scrapyard OPEN x 896..996, z 1090..1170: fenced, 30 wide gate gap on the avenue side, crushed car stacks, two scrap heaps, crane, site shed.
+- Scrapyard LOCKED x 896..996, z 1190..1270: fully fenced, gate part "LockedGate" with attribute RequiresTier = 1 (also on the model). The planner's wave notes call the second scrapyard tier 3, see Q6.
+- Seven warehouses, 90 wide and 64 deep (z 1436..1500), three roller doors each, a raised loading dock (z 1428..1436, 1 stud off the dock road) with bumpers and a "WAREHOUSE n" sign. West block x 570..860, east block x 900..1290, gap at the avenue.
+- Container yard x 1054..1114, z 1337..1367 (18 containers, some stacked two high).
+- Foundry x 1145..1285, z 1140..1250: glowing furnace openings on the west face, two smokestacks with a slow smoke emitter each.
+- Industrial Materials Buyer office x 813..853, z 1310..1340 (a facade for the buyer shop the build lane adds later; no hub exists yet).
+- Twelve lamp posts (avenue west side and dock road south side) share the 40 light budget with Westfield, 27 in use.
