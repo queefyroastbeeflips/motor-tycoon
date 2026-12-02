@@ -17,7 +17,7 @@ gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
-frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(540, 470)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false

@@ -522,3 +522,7 @@ Studio is busy (map lane holds the lock, planner published the TEST place), so L
 VERIFIED (Studio, Motor Tycoon TEST window, client PartsAction remote, near the garage): at tier 2 Monster Tires was refused (panel shows "Tier 3") and Apex Engine was bought and fitted; DevVehicles tier 3 set the Tier attribute to 3; then Monster Tires bought and fitted and the rear wheel colour read (150,40,30), the red tint. The earlier UNVERIFIED label on the tier-gated purchases and the new tires look is now cleared.
 STILL NOT verified: the tier-3 toast text and the Magnate title (the dev tier hook sets the unlock directly, so ProgressionService never ran; needs earning 40,000 for real or a DevGrant of totalEarned), the Apex Engine look, and driven speed with it.
 Note: the parts panel is clipped by the goal banner when open (top rows hidden behind "Goal 1/13"), a layout issue to fix in M1.
+
+## 2026-12-02 (build) panel layout fix
+
+Parts, Decor and Stats panels now sit 40 px below centre so the goal banner no longer hides their titles. VERIFIED (Studio screenshot of the Parts panel: title and X visible; bottom rows run past the small Studio viewport, fine on a normal screen but still a phone-layout question for M1). Decor and Stats got the same one-line change and were NOT looked at. Also seen: the TEST place saved my earlier purchase (Monster Tires still Fitted, money 62,000), so the TEST place keeps real DataStore profiles; use DevVehicles money/tier or the reset hooks when testing economy.
