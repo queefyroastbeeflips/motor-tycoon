@@ -182,3 +182,11 @@ Measured in Studio on the published TEST place. Studio was restarted into Play b
 - Frame time: 8 s sample at the spawn area on the client, 60.0 fps (16.66 ms), 1,891 instances in Workspace on the client with streaming on. That is a desktop Studio number and is capped at 60, so it says nothing about phones.
 
 NOT verified: any phone or low-end device, draw calls, frame time away from spawn (Ironworks, Pine Ridge, speedway grandstand), the stuck point at (264, -71) by eye, SquareRoad end by eye, and everything still on the earlier not-verified list.
+
+## 2026-12-02 Gate 4 loop recheck (Studio, 15:51 local)
+
+Reran the full LoopHighway from a fresh Play: PASS, finished in 116.9 s, 5,356 studs (target under 180 s); Ironworks gate at 27.7 s, Pine Ridge at 62.5 s. Audit on that start was the same: pass 169, fail 0, parts 2,963.
+
+It again reported "drove through 9 parts of a live world event", same count as the first run. So the event debris lands on the road in the same place every time, and the first run's stall at (264, -71) was the truck catching on it before the test's ghosting kicked in. The map is fine; the road clearance for events is the build lane's (QUESTIONS.md Q13: EventService SPILL_CENTER / PILEUP_CENTER still point at the old highway z). The loop passing only because MapDrive ghosts event parts means a real truck would still be walled in. Not fixed by me: EventService is not a map file.
+
+NOT verified: still the phone / low-end pass, draw calls, frame time away from spawn.
