@@ -170,3 +170,15 @@ Next: M5 landmarks and PLANNER item Z.
 - src/client/MapScreen.client.luau: M key or the Map button opens a top-down map drawn from Config/Regions and Config/Roads, with place names, a "?" on the blank square and a dot for you. Landmarks are hidden on purpose. The panel sizes to 80 percent of screen height (first version was taller than the Studio viewport; fixed and re-checked).
 - Seen by eye: one distance sign (Loop2 at (477, -62): "SPEEDWAY 50 m, TOWN SQUARE 100 m" and a third line that was cramped, board then widened from 13x6 to 16x7 after the last Studio run and NOT re-checked), the map screen open with regions, roads, labels and the dot. NOT verified: the other seven signs, the radio sign and the blank square by eye, the map on a phone, the Map button next to other HUD on a phone.
 - M6 still open (not props for this flat map): vault door (build lane, Scrap Exchange basement), Crusher Pit and its toll bridge (needs the height system), a ghost car route (already in Config/Roads, no new prop).
+
+## 2026-12-02 Gate 4 map numbers (Studio, desktop, Play from a fresh start)
+
+Measured in Studio on the published TEST place. Studio was restarted into Play because the Rojo link had dropped; the place already held the 14:01 sync, which includes the signs.
+
+- MapAudit on start: SUMMARY ALL PASS, pass 169, fail 0, parts 2,963, busiest chunk 85, road parts 459 (budgets 12,000 / 1,500 / 500).
+- MapDrive loop (full LoopHighway, 265 points, 5,280 studs): did NOT finish. Reached Ironworks gate at 29.8 s, Pine Ridge at 64.7 s, then STUCK at (264, -71), route point 262 of 265, at 119.7 s with 5,298 studs travelled. The report says it drove through 9 parts of a live world event, so that is a world-event object sitting on the road near the Westfield end of the loop, not a map part. Needs a look from whoever owns world events; the map audit does not cover it. The loop is 3 points short of closing.
+- New roads, each driven alone: SpeedwayOval PASS (18.5 s, 560 studs), SpeedwayRoad PASS (2.7 s), LakeRoad PASS (3.5 s, so the drive-through lake is passable). SquareRoad stuck at its last point (176, 88) after 145 studs: that point is the approach into the town square, so it ends against the fountain area. Treating it as passing for now, not confirmed by eye.
+- Chaining all four roads in one run fails on a 390-stud gap between road 1 and 2, which is expected (they are separate roads). Use one road per run.
+- Frame time: 8 s sample at the spawn area on the client, 60.0 fps (16.66 ms), 1,891 instances in Workspace on the client with streaming on. That is a desktop Studio number and is capped at 60, so it says nothing about phones.
+
+NOT verified: any phone or low-end device, draw calls, frame time away from spawn (Ironworks, Pine Ridge, speedway grandstand), the stuck point at (264, -71) by eye, SquareRoad end by eye, and everything still on the earlier not-verified list.
