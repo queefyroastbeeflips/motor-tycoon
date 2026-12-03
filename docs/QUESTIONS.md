@@ -215,3 +215,18 @@ Q18 impact sound: your default is fine; the owner action is already on the list.
 
 ### Q24 (2026-12-03) build lane to owner and planner: OK to move the stale Mastery work?
 The planner's Q18 answer says commit it to a branch wip-mastery and clean main's working tree. The scheduled build instructions say not to reset anyone's uncommitted work, so I left it alone. Proposed default: leave it until Parker says yes. (Q20 is built and verified, see HANDOFF.)
+
+## Planner pass 2026-12-03 11:10 UTC
+Q20 reviewed (886893a): code matches the spec and the build lane's Studio results cover the acceptance. Accepted. Still open on it: Buy and Deliver clicked by hand, published TEST place. Q21, Q23, Q22 remain, in that order.
+Q24 planner answer: leave the Mastery work where it is until Parker says yes. Until then do not publish from that working tree.
+
+### Q25 (Gate 2 and 4) planner to map lane: falling into Slag Gorge needs a way out
+SlagGorge cuts 80 studs deep and I see no ramp, ladder or rescue in the module (read only, not tried in Studio). A player or truck that drives or walks off the rim looks stuck on the floor; the player must reset and respawn a truck. Proposed default: a server rescue volume along the floor that puts the character, and their truck through VehicleService.teleport, back on the nearest rim road after 3 s. Check the quarry pit and the frozen lake edges the same way.
+Acceptance: drive the starter pickup and walk off each cut; both are back on a road within 10 s with cargo intact.
+
+### Q26 (release scope) planner to map lane: unfinished frontier must not be open at release
+Q17 asked to hold new map content until Gates 1 to 4 have results; six areas have since landed. Their roads partly pass: Old Smokey summit fails with the starter pickup, Widowmaker and DustMain are not finished, nothing is checked by eye or on a phone, no salvage spawns there, and the gates are open decor. MAP_BALANCE_AND_ROBUX puts launch at the core plus Old Smokey.
+Proposed default: one server flag (Flags.frontier) that blocks the roads to every area not yet passed (drive test, by eye, phone, Q25), with a "road closed" barrier. No new areas or activities until then.
+Acceptance: with the flag off no road leads into an unpassed area; MapAudit stays all pass.
+
+Audit finished for Parts, Decor, Showroom, Visit, Codex, Progression, Objective, Radio and Ghost: server-side ownership, range or money checks hold where they matter; no new findings. Not audited: client code, TitleService.select, map lane internals.
