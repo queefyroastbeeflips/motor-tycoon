@@ -3,6 +3,7 @@
 
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local MasteryService = require(script.Parent.MasteryService)
 local Ledger = require(script.Parent.Ledger)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -35,6 +36,7 @@ function EconomyService.sellAll(player: Player, materialId: string): number
 	Ledger.source(player, "sell", earned)
 	Ledger.funnel(player, 3)
 	data.stats.totalEarned += earned
+	MasteryService.add(player, "kgHauled", qty * def.weight)
 	DataService.markDirty(player)
 	ObjectiveService.report(player, "sell")
 	ProgressionService.check(player)

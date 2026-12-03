@@ -1,0 +1,11 @@
+diff --git a/src/server/init.server.luau b/src/server/init.server.luau
+--- a/src/server/init.server.luau
++++ b/src/server/init.server.luau
+@@ -47,6 +47,7 @@ require(Services.GhostCarService).start()
+ require(Services.ShowroomService).start()
+ require(Services.RadioWreckService).start()
+ require(Services.ConvoyService).start()
++require(Services.TowService).start()
+ require(Services.BundleService).start()
+ 
+ -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before

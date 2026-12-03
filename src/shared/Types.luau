@@ -7,6 +7,7 @@ export type PendingJob = {
 	machineId: string?, -- which machine type ran the job (drives the yard status label)
 	machineUid: number?, -- which placed machine ran it (nil for public stations); drives per-machine status
 	finishAt: number, -- os.time() when the job completes
+	batches: number?, -- batches in this job (Processing mastery); missing on old saves
 }
 
 export type PlacedMachine = {
@@ -27,6 +28,9 @@ export type PlayerData = {
 		salvageDismantled: number,
 		totalEarned: number,
 		contractsDone: number?,
+		kgHauled: number?, -- Hauling mastery: weight sold
+		batchesDone: number?, -- Processing mastery: machine batches finished
+		landmarksFound: number?, -- Exploring mastery (map lane landmarks)
 		classicAt: number?, -- os.time() of the last finished classic restoration (24h cooldown)
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input

@@ -1083,4 +1083,120 @@ paintButton.Activated:Connect(function()
 	paintFrame.Visible = not paintFrame.Visible
 end)
 
+-- Mastery panel (planner U) -------------------------------------------------------------------------
+-- Reads the Mastery_* attributes the server publishes; the client only displays them.
+local MasteryConfig = require(Config:WaitForChild("Mastery"))
+local masteryButton = Instance.new("TextButton")
+masteryButton.Name = "MasteryButton"
+masteryButton.AnchorPoint = Vector2.new(0, 1)
+masteryButton.Position = UDim2.new(0, 370, 1, -10)
+masteryButton.Size = UDim2.fromOffset(130, 48)
+masteryButton.BackgroundColor3 = Color3.fromRGB(60, 110, 140)
+masteryButton.Text = "Mastery"
+masteryButton.TextColor3 = Color3.new(1, 1, 1)
+masteryButton.TextScaled = true
+masteryButton.Font = Enum.Font.GothamBold
+masteryButton.Parent = gui
+Instance.new("UICorner").Parent = masteryButton
+
+local masteryFrame = Instance.new("Frame")
+masteryFrame.Name = "MasteryPanel"
+masteryFrame.AnchorPoint = Vector2.new(0, 1)
+masteryFrame.Position = UDim2.new(0, 370, 1, -64)
+masteryFrame.Size = UDim2.fromOffset(340, 40 + #MasteryConfig.SKILLS * 52)
+masteryFrame.BackgroundColor3 = Color3.fromRGB(28, 32, 40)
+masteryFrame.Visible = false
+masteryFrame.Parent = gui
+Instance.new("UICorner").Parent = masteryFrame
+local masteryTitle = Instance.new("TextLabel")
+masteryTitle.Size = UDim2.new(1, -16, 0, 26)
+masteryTitle.Position = UDim2.fromOffset(8, 6)
+masteryTitle.BackgroundTransparency = 1
+masteryTitle.TextColor3 = Color3.new(1, 1, 1)
+masteryTitle.Font = Enum.Font.GothamBold
+masteryTitle.TextScaled = true
+masteryTitle.Parent = masteryFrame
+
+local masteryRows: { [string]: { text: TextLabel, bar: Frame } } = {}
+for i, skill in MasteryConfig.SKILLS do
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.new(1, -16, 0, 30)
+	text.Position = UDim2.fromOffset(8, 36 + (i - 1) * 52)
+	text.BackgroundTransparency = 1
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.TextXAlignment = Enum.TextXAlignment.Left
+	text.TextScaled = true
+	text.Font = Enum.Font.Gotham
+	text.Parent = masteryFrame
+	local back = Instance.new("Frame")
+	back.Size = UDim2.new(1, -16, 0, 8)
+	back.Position = UDim2.fromOffset(8, 70 + (i - 1) * 52)
+	back.BackgroundColor3 = Color3.fromRGB(60, 64, 72)
+	back.BorderSizePixel = 0
+	back.Parent = masteryFrame
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.fromScale(0, 1)
+	bar.BackgroundColor3 = Color3.fromRGB(90, 190, 120)
+	bar.BorderSizePixel = 0
+	bar.Parent = back
+	masteryRows[skill.id] = { text = text, bar = bar }
+end
+
+local function renderMastery()
+	masteryTitle.Text = string.format(
+		"Mastery  -  perk power %d%% (cap %d%%)",
+		player:GetAttribute("MasteryPower") or 0,
+		MasteryConfig.POWER_CAP
+	)
+	for _, skill in MasteryConfig.SKILLS do
+		local row = masteryRows[skill.id]
+		local level = player:GetAttribute("Mastery_" .. skill.id .. "_Level") or 0
+		local count = player:GetAttribute("Mastery_" .. skill.id .. "_Count") or 0
+		local nextAt = player:GetAttribute("Mastery_" .. skill.id .. "_Next") or -1
+		local pct = player:GetAttribute("Mastery_" .. skill.id .. "_Percent") or 0
+		local perk = if skill.id == "Hauling"
+			then string.format(skill.perkText, tostring(math.floor(pct + 0.5)))
+			else string.format(skill.perkText, pct .. "%")
+		local progress = if nextAt > 0
+			then string.format("%d / %d %s", count, nextAt, skill.unit)
+			else string.format("%d %s (max)", count, skill.unit)
+		row.text.Text = string.format("%s L%d  -  %s  -  %s", skill.title, level, perk, progress)
+		local prevAt = if level > 0 then skill.thresholds[level] else 0
+		row.bar.Size = UDim2.fromScale(
+			if nextAt > 0 then math.clamp((count - prevAt) / (nextAt - prevAt), 0, 1) else 1,
+			1
+		)
+	end
+end
+masteryButton.Activated:Connect(function()
+	masteryFrame.Visible = not masteryFrame.Visible
+	renderMastery()
+end)
+player.AttributeChanged:Connect(function(name: string)
+	if masteryFrame.Visible and (string.sub(name, 1, 7) == "Mastery") then
+		renderMastery()
+	end
+end)
+
+-- Salvage mastery: shorten this player's own dismantle prompts locally (the server allows 20 percent).
+local function applySalvageSpeed(prompt: Instance)
+	if not prompt:IsA("ProximityPrompt") or prompt.ActionText ~= "Dismantle" then
+		return
+	end
+	if prompt:GetAttribute("BaseHold") == nil then
+		prompt:SetAttribute("BaseHold", prompt.HoldDuration)
+	end
+	local speed = math.clamp(player:GetAttribute("SalvageSpeed") or 0, 0, 0.15)
+	prompt.HoldDuration = (prompt:GetAttribute("BaseHold") :: number) * (1 - speed)
+end
+for _, d in Workspace:GetDescendants() do
+	applySalvageSpeed(d)
+end
+Workspace.DescendantAdded:Connect(applySalvageSpeed)
+player:GetAttributeChangedSignal("SalvageSpeed"):Connect(function()
+	for _, d in Workspace:GetDescendants() do
+		applySalvageSpeed(d)
+	end
+end)
+
 print("[MotorTycoon] client started")

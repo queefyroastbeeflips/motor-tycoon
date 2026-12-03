@@ -8,6 +8,7 @@ local Chain = require(game.ReplicatedStorage.Shared.Config.Chain)
 local Players = game:GetService("Players")
 
 local DataService = require(script.Parent.DataService)
+local MasteryService = require(script.Parent.MasteryService)
 local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -90,7 +91,10 @@ function MachineService.startJob(
 		qty = recipe.outputQty * batches,
 		machineId = machineId,
 		machineUid = machineUid,
-		finishAt = os.time() + math.ceil(recipe.seconds * batches * (speed or 1)),
+		finishAt = os.time() + math.ceil(
+			recipe.seconds * batches * (speed or 1) * MasteryService.processMultiplier(player)
+		),
+		batches = batches,
 	})
 	ObjectiveService.report(player, "process")
 	return true, nil
@@ -199,6 +203,7 @@ function MachineService.start()
 								EconomyService.addMaterial(player, job.output, job.qty)
 							end
 							CodexService.discover(player, job.output)
+							MasteryService.add(player, "batchesDone", job.batches or 1)
 							NotifyService.send(player, "Processing finished!")
 							chainFrom(player, data, job)
 						end

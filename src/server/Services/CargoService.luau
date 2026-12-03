@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local DataService = require(script.Parent.DataService)
+local MasteryService = require(script.Parent.MasteryService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local VehicleService = require(script.Parent.VehicleService)
@@ -23,10 +24,8 @@ local HAND_CART_LIMIT = 100 -- carry limit with the Hand Cart tool (Miller's Har
 -- Weight a player can carry on foot: 60, or 100 with the Hand Cart (saved as unlocks.owned_HandCart).
 function CargoService.carryLimit(player: Player?): number
 	local data = if player then DataService.get(player) else nil
-	if data and data.unlocks["owned_HandCart"] then
-		return HAND_CART_LIMIT
-	end
-	return CARRY_LIMIT
+	local base = if data and data.unlocks["owned_HandCart"] then HAND_CART_LIMIT else CARRY_LIMIT
+	return base + MasteryService.carryBonus(player)
 end
 
 function CargoService.capacity(vehicle: VehicleService.Vehicle): number
