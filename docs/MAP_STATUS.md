@@ -211,3 +211,9 @@ Tried to start the NPC, sign and atmosphere screenshot pass. Rojo was no longer 
 Studio: a fresh Play with these changes synced live passed MapAudit (pass 169, fail 0, parts 2,963).
 
 NOT verified: the nearest scatter object to a road edge (the number), and that talking to an NPC still cycles its lines. I tried to read both in Studio but my command-bar click landed on the Windows taskbar and left the Start/power menu open over Studio, so I stopped. A Play session may still be running in Studio.
+
+## 2026-12-02 22:20 Q14 verified in Studio
+
+- Scatter: 20 salvage objects in WestfieldStarterField, nearest to a road edge 8.1 studs (a Metal Crate). Acceptance was at least 6.
+- NPC Talk: stood next to Mayor Delphine Cho, the Talk prompt showed, E gave one line, a second E two seconds later gave the next line. The rate-limited prompt still cycles the story lines. Rapid spam presses were not tried.
+- Remote audit (tools/audit_remotes.ps1): OK.
