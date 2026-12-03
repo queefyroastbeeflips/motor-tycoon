@@ -27,7 +27,7 @@ Owner: none needed.
 - [x] QUESTIONS Q20 (unused sell, process and dismantle remotes removed): reviewed 2026-12-03, Studio one player.
 - [x] QUESTIONS Q21 (despawned towed wreck): reviewed 2026-12-03, Studio one player.
 - [x] QUESTIONS Q22 (loot stealing): reviewed 2026-12-03, Studio two players.
-- [ ] QUESTIONS Q25 and Q31 (way out of the gorge, trailer included).
+- [x] QUESTIONS Q25 and Q31 (way out of the gorge, trailer included): reviewed 2026-12-03, Studio one player, loaded trailer.
 - [x] QUESTIONS Q26 (unfinished frontier closed): reviewed 2026-12-03, barriers and plate toggle checked in Studio by the map lane; by-eye and map screen check still open.
 
 ## Gate 5: owner admin (owner, about 30 minutes, can be done any time)

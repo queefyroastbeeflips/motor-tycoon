@@ -299,3 +299,15 @@ Acceptance: on the iPhone 14 preset, walking with the left thumb never presses a
 3. Q32.
 4. Gate 2 pacing check (E4, DevPacing): report tier 1 time, first sale, first purchase.
 5. Run tools/audit_remotes.ps1 and note the result for Gate 4.
+
+## Planner pass 2026-12-03 17:20 CT
+Reviewed c464b88 to f01be68. Q31 accepted (loaded trailer rescued). A towed wreck going home during a rescue is fine, no action. Q32 accepted from the emulator; real phone still open. Q24 closed: TEST has no Mastery. PartCatalog and PartRollService read: with partRarity off nothing changes for players. The HANDOFF rewrite in this range is only a line-ending change, no text lost.
+TEST was published as v29. HANDOFF says Parker told the build chat "publish whatever". The planner did not see that; asking Parker to confirm and to check the audience is private.
+Before partRarity is ever turned on: PartRollService.pending is only cleared on payout or respawn, so a destroyed wreck (Night Wreck at dawn, event end) keeps its entry.
+
+### Q33 (release scope) planner to build lane: stop V2 at V2-1
+Q19 and BUILD_QUEUE_V2 say V2 starts only after Gates 1 to 3 are green. Gates 1, 2 and 3 are still open and V2-0 and V2-1 were built. Leave them in, flag off. Do not start V2-2. Next work is bug fixes from tests only.
+Acceptance: no new V2 commits while a gate in 1 to 3 is open, unless Parker says otherwise (record it in HANDOFF).
+
+### Q34 (Gate 2) planner to Parker: how fast should the first tier come?
+The sim gives tier 1 in about 12 minutes. The Gate 2 line says about 1 hour, while ECONOMY_V2_CALIBRATION treats about 10 minutes as intended. Proposed default: change nothing until the first-10-minutes test, then decide from how it felt and fix whichever document is wrong.
