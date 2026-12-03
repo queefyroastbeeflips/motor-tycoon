@@ -632,3 +632,10 @@ NOT verified: placing, rotating, cancelling and closing panels with a controller
 Seen, not changed: on the phone the Yard button sits over the movement thumbstick. On a short desktop view the Yard panel covers the Stats button.
 
 Next: clean the TEST place, controller pass on a real pad, Q31 (trailer rescue).
+
+## 2026-12-03 15:36 CT build: closed old Studio windows, one-Studio rule
+
+Owner asked: close and save the old Studios, stop the pile-up, everyone on the same one.
+Closed 7 windows titled "Roblox Studio" or "Error" (normal close, no force kill). Saved the two old Place1 windows to C:\Users\Parker\Documents\MotorTycoon-studio-backups (Place1-A.rbxl, Place1-B.rbxl; outside the repo), then closed them.
+Left open: Motor Tycoon TEST only. All lanes: read the ONE STUDIO RULE in docs/STUDIO_LOCK.md and use tools/open_studio.ps1.
+Not done: TEST still holds the old Mastery scripts and has not been synced to main. Do not publish it. The launch branch of open_studio.ps1 was not run (only the already-running branch).
