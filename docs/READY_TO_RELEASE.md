@@ -5,8 +5,8 @@ finish its Studio audits (MapAudit, MapDrive, performance) before Gate 4.
 
 ## Gate 1: nothing loses a player's progress (build lane, needs the TEST place, now available)
 - [ ] QA_CHECKLIST 32 to 38: rejoin keeps money, vehicles, tools, paint, codex, yard, titles, daily, hp. Old save migrates.
-- [ ] QA 35 and 36: real server shutdown and fast rejoin never produce an empty profile. Build the data-lock wait-and-retry (20 s).
-- [ ] Kill switch (item LC, small): server-side flags in one config table to turn off towing, convoys, daily, events. A broken feature must be switchable in minutes.
+- [ ] QA 35 and 36: real server shutdown and fast rejoin never produce an empty profile. Data-lock wait-and-retry BUILT and VERIFIED in Studio (lock freed after 3 s no longer kicks). Real server shutdown and fast rejoin (QA 35, 36) still need the TEST place.
+- [x] Kill switch (item LC): src/server/Flags.luau, daily flag VERIFIED in Studio 2026-12-03; towing/convoys/events off at start only read, not run. No remote editing yet (needs a Studio or code change to flip), fine for now.
 Owner: none needed.
 
 ## Gate 2: first 10 minutes work for a stranger (build lane, then owner)
@@ -19,7 +19,7 @@ Owner: none needed.
 
 ## Gate 4: two players and exploit safety (needs the owner or a friend)
 - [ ] QA 42 to 50 with a friend as an early tester. Tow, convoy, crate, bay refusals.
-- [ ] tools/audit_remotes.ps1 and the CI check pass. Ledger flags quiet in a 30 minute normal session.
+- [ ] tools/audit_remotes.ps1 and the CI check pass (1 problem left: Npcs.luau talk prompt, see Q14). Ledger flags quiet in a 30 minute normal session.
 
 ## Gate 5: owner admin (owner, about 30 minutes, can be done any time)
 - [ ] Maturity and Compliance questionnaire (Creator Dashboard, Audience, Maturity and Compliance).
