@@ -2,6 +2,36 @@
 
 Owner asks: plan ALL the money making, keep it fun and entertaining, and add our own versions of a movement system, vehicle locking and a winch. We do NOT buy or copy marketplace products (ASSET_POLICY inspiration rule); everything below is designed and built by us, server-authoritative, all numbers in Config.
 
+## 0. MAIN LOOP v2: "cars are the trees" (owner 2026-12-03, planner proposal, needs owner yes)
+Lumber Tycoon works because the wood is PHYSICAL: you cut a tree, a log falls, you drag it, stack it on a truck, drive to the mill, watch it saw, and get paid. Today our loop is mostly numbers in an inventory. v2 makes the wreck the tree and the part a physical thing.
+
+| Lumber Tycoon | Motor Tycoon |
+|---|---|
+| Tree species (oak, rare woods) | Wreck classes: Compact, Sedan, SUV, Van, Pickup, Bus, Classic, Industrial. Hidden finds like the Buried Tailfin are the rare woods. Mutations (already built) are the rare tree variants. |
+| Axe, then better axes | Cutting Torch (built), then Saw, Impact Wrench, Magnet Crane. Better tools = faster strips, more yield, heavier lifts. |
+| Chop, log falls | Strip a wreck: each step drops a PHYSICAL part you can see: door, hood, engine block, wheels, bumper, scrap chunks. Rare parts glow. |
+| Drag logs, load the truck | Grab a part (hold E, one at a time on foot, heavier slows you), load it on a truck bed or trailer by hand or with the crane. A full, stacked bed is the image of the game. |
+| Sawmill | The Yard: Shredder for chunks, Press for sheets and bundles, and a CAR CRUSHER that squashes a whole towed wreck into a metal cube (very satisfying; the cube is physical and stackable). |
+| Sell wood, buy land, build | Sell by weight and grade at the Scrapyard, or KEEP parts to build: restore a car from collected parts, upgrade your trucks, build your yard with metal blocks. |
+| Whole tree on a big truck | Tow a whole wreck home (TowService, built): the big log. |
+
+Cars take part in four ways: (1) wrecks are the resource, (2) towing a whole wreck is the biggest haul, (3) restoration turns collected parts into a drivable car you sell for big money or keep, (4) your truck's bed and trailer ARE your carrying capacity.
+
+Why this is the right main loop: it already has the right bones (SalvageService, CargoService, TowService, Dismantle Bay, machines, mutations, rare drops). v2 changes how the middle feels, not what the game is.
+
+Risks (honest):
+- Physical parts cost performance and open exploits (dragging parts through walls, duplicating, flinging). Mitigation: cap parts in the world and per player (about 12), despawn after 5 minutes, the server owns each part's id and value, a carried part must stay within range of its carrier, sell by server-side tally in the crusher/sell zone, Ledger logs every sale.
+- It touches the core loop and saves, so it must not break Gate 1 (no lost progress). Build it behind a Flag (Flags.luau) so the old numeric loop stays as a fallback until v2 is tested.
+- Phone and controller: one-tap carry/drop, auto-load into a bed in range, 44 px buttons. Dragging with a mouse cannot be the only way.
+
+PROTOTYPE SLICE (smallest thing that proves the fun, ONE wreck class, after Gates 1 to 3 are green):
+1. Strip one Sedan wreck: each torch step drops one physical part (door, hood, engine, scrap) with a name label and weight.
+2. Carry one part at a time (slows you), drop it on a truck bed or trailer to load; show the load stacking.
+3. Drive to the yard; a Sell Pad tallies parts by grade and pays, with a coin-burst and a sound per part.
+4. A Car Crusher accepts a towed Sedan and outputs one metal cube worth by class.
+Acceptance: a stranger strips, hauls and sells a Sedan in under 4 minutes with no tutorial text beyond prompts; no part duplicates across 30 trials; the same pay as the numeric loop within 20 percent; 20 parts on the map hold 60 fps on a mid phone; flag off returns the old loop unchanged.
+Owner decision needed: yes or no on v2 as the main loop, and whether to prototype before or after the release gates (planner recommends AFTER, behind a flag, so nothing risks saved progress).
+
 ## 1. What already earns (built) and the gap
 | Loop | Where | Feel | Gap |
 |---|---|---|---|

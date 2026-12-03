@@ -526,3 +526,6 @@ Owner liked three marketplace products (movement, vehicle locking, winch) but th
 
 ## 2026-12-03 08:10 owner rethink: solo first winch, Lumber Tycoon style plot permissions
 Winch redesigned (docs/MONEY_AND_FUN.md WN): solo tension-and-anchor recovery, pay from world sites with respawn timers, no pair caps, co-op only a bonus. Vehicle lock replaced by PP plot permissions: Visitor walks anywhere but cannot interact, Whitelisted full access incl. vehicles, Blacklisted cannot enter. Queue for the build lane after Gates 1 to 3: PP, then WN, then MV1. Builder: PP needs a save-schema migration (lists of user ids, max 50 each) and Permissions.canUse checked at every prompt, door, pickup and seat.
+
+## 2026-12-03 08:25 owner: main loop should be Lumber Tycoon style with cars involved
+Proposal in docs/MONEY_AND_FUN.md section 0, MAIN LOOP v2 "cars are the trees": physical parts from stripped wrecks, carry and load on truck beds, Yard crusher/shredder/press, Car Crusher cube, sell by weight and grade or keep to restore and build. Waiting for the owner's yes. Prototype slice (one Sedan) after Gates 1 to 3, behind a Flag. Not queued for the build lane yet.
