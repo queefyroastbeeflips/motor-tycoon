@@ -496,3 +496,10 @@ See LAUNCH.md Phase 3: use Roblox Experience Betas for the soft launch so the ga
 ## ASSET POLICY (2026-12-02): all lanes
 Read docs/ASSET_POLICY.md. No Toolbox scripts, no require(id), no InsertService, no Toolbox plugins, no brand/copyright content.
 Any outside asset gets a register row first. Audio pass (CC0 only) is OK to plan but is not a release gate.
+
+## CM: Kenney Car Kit body pass (planner 2026-12-02 22:35, PAUSED until Gates 1-3 are green)
+Owner OK'd building off Kenney's CC0 Car Kit (45+ generic cars, trucks, vans, debris; kenney.nl/assets/car-kit). Not a gate: the code-built Parts vehicles work today.
+Plan: keep our physics chassis, wheels, hinges and DevVehicles hooks exactly as they are (VehicleService makeWheel, RearWheel/FrontWheel names, PartVisuals tint). Replace only the BODY look (bodyKind pickup, tow, flatbed, crawler) with an imported MeshPart welded to the chassis. Also usable for wreck bodies in SalvageObjects and Kenney's debris pieces for scrap.
+Steps: (1) owner or planner downloads the kit, license.txt saved to third_party/kenney_car_kit/; (2) one body imported in Studio (Asset Manager, mesh import, owner account, Studio lock held), moderation passes; (3) register row in ASSET_POLICY.md; (4) VehicleService builds that body for ONE bodyKind first.
+Checks that decide if it is worth it: paint recolor still works (Kenney models use one colour texture, so Paint.luau tinting may need a separate Color-able part or a SurfaceAppearance approach); triangle count under the M1 budget on phone (aim under 3k per body); hitbox and seat position unchanged; no brand-like details. If paint cannot work, keep our parts for player vehicles and use the Kit only for wrecks and decor.
+Acceptance: one pickup with a Kenney-based body drives, tows, is painted all 10 colours, and MapDrive still passes; frame time at spawn does not drop.
