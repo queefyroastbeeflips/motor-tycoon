@@ -24,6 +24,17 @@ button.Font = Enum.Font.GothamBold
 button.TextSize = 18
 button.Text = "Stats"
 button.Parent = gui
+-- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 100 else 240)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
 local buttonCorner = Instance.new("UICorner")
 buttonCorner.CornerRadius = UDim.new(0, 8)
 buttonCorner.Parent = button
@@ -34,6 +45,11 @@ frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(460, 420)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
+-- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
+-- Stats button never sits on top of the Yard panel.
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if frame.Visible then 1 else 0
+end)
 frame.Parent = gui
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 460, 420)

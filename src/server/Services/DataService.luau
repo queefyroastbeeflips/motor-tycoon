@@ -37,10 +37,14 @@ local sessions: { [Player]: Session } = {}
 -- Keys whose release save is still running. A rejoin to the SAME server passes the lock check (same JobId), so without this
 -- it could read the old record and then lose its lock when the release write lands.
 local releasing: { [string]: boolean } = {}
+-- Release saves that failed every retry (planner Q23). The profile stays here and is retried while the server lives, so
+-- a store outage at the moment a player leaves does not drop their progress.
+local unsaved: { [string]: Session } = {}
 
 local DataService = {}
 
 DataService.STORE_NAME = STORE_NAME
+DataService.UNSAVED_RETRY = 30 -- seconds between tries for a profile whose release save failed
 -- Waits between attempts (planner P: 1, 2, 4, 8 s, then give up and keep the profile in memory).
 DataService.BACKOFF = { 1, 2, 4, 8 }
 -- Studio tests can swap in a fake store with the same UpdateAsync(key, fn) shape.
@@ -99,6 +103,8 @@ end
 -- Exposed so Studio dev hooks can test the schema migration on a fake old save.
 DataService.migrate = migrate
 
+local saveProfile: (player: Player, session: Session, release: boolean) -> boolean
+
 local function loadProfile(player: Player): Session?
 	-- Unpublished place (GameId 0): DataStores are unavailable. Use a throwaway in-memory profile
 	-- so Studio testing works. This path never touches the DataStore, so it cannot overwrite saves.
@@ -117,6 +123,21 @@ local function loadProfile(player: Player): Session?
 	-- Our own release save for this key has not landed yet: report "busy" so loadWithRetry waits.
 	if releasing[key(player)] then
 		return nil
+	end
+
+	-- Rejoin to the server that still holds this player's unsaved profile: that copy is newer than the store.
+	local held = unsaved[key(player)]
+	if held then
+		local k = key(player)
+		unsaved[k] = nil
+		releasing[k] = true
+		local session: Session = { data = held.data, dirty = true, released = false }
+		local saved = saveProfile(player, session, false)
+		releasing[k] = nil
+		if saved or not session.released then
+			return session -- written, or the store is still down and we still hold the lock
+		end
+		-- Another server owns the profile now; its data wins, so load normally below.
 	end
 
 	local acquired: Types.PlayerData? = nil
@@ -153,13 +174,16 @@ local function loadProfile(player: Player): Session?
 	return { data = acquired, dirty = false, released = false }
 end
 
-local function saveProfile(player: Player, session: Session, release: boolean): boolean
+function saveProfile(player: Player, session: Session, release: boolean): boolean
 	if session.ephemeral then
 		return true
 	end
 	local lostLock = false
 	local ok = retry(function()
 		getStore():UpdateAsync(key(player), function(old: Record?)
+			if not release and session.released then
+				return nil -- late autosave after the player left: it must not overwrite the release or a rejoin
+			end
 			if old and old.lockJobId ~= game.JobId then
 				lostLock = true
 				return nil -- lost the lock; never write
@@ -180,6 +204,7 @@ local function saveProfile(player: Player, session: Session, release: boolean): 
 				.. "; not saving from this server"
 		)
 		session.released = true
+		(session :: any).lostLock = true
 		return false
 	end
 	if ok then
@@ -187,6 +212,35 @@ local function saveProfile(player: Player, session: Session, release: boolean): 
 	end
 	-- On failure the profile stays in memory and dirty, so the next autosave tries again.
 	return ok
+end
+
+-- Final save of a leaving player's profile. If every retry fails, keep it in `unsaved`.
+local function releaseSession(player: Player, session: Session)
+	local k = key(player)
+	session.released = true
+	releasing[k] = true
+	local ok = saveProfile(player, session, true) -- never throws: every store call is inside retry's pcall
+	releasing[k] = nil
+	-- saveProfile returns false both for an outage and for a lost lock; only an outage leaves it dirty and ours.
+	if not ok and not (session :: any).lostLock then
+		warn("[DataService] release save failed for " .. k .. "; keeping it and retrying")
+		unsaved[k] = session
+	end
+end
+
+-- Tries one held profile again. Does nothing while a load or another retry for the same key is running.
+local function retryUnsaved(k: string)
+	local session = unsaved[k]
+	if not session or releasing[k] then
+		return
+	end
+	releasing[k] = true
+	local fakePlayer = { UserId = tonumber(string.match(k, "%d+$")) } :: any
+	local ok = saveProfile(fakePlayer, session, true)
+	releasing[k] = nil
+	if ok or (session :: any).lostLock then
+		unsaved[k] = nil
+	end
 end
 
 -- Exposed for the Studio DevData hook only.
@@ -242,7 +296,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	if not player:IsDescendantOf(Players) then
-		saveProfile(player, session, true)
+		releaseSession(player, session)
 		return
 	end
 	sessions[player] = session
@@ -271,11 +325,7 @@ local function onPlayerRemoving(player: Player)
 		return
 	end
 	DataService.runBeforeRelease(player)
-	session.released = true
-	local k = key(player)
-	releasing[k] = true
-	saveProfile(player, session, true) -- never throws: every store call is inside retry's pcall
-	releasing[k] = nil
+	releaseSession(player, session)
 	sessions[player] = nil
 end
 
@@ -297,6 +347,15 @@ function DataService.start()
 		end
 	end)
 
+	task.spawn(function()
+		while true do
+			task.wait(DataService.UNSAVED_RETRY)
+			for k in unsaved do
+				task.spawn(retryUnsaved, k)
+			end
+		end
+	end)
+
 	game:BindToClose(function()
 		-- An unpublished place has nothing to save. A published place opened in Studio does save (to the _TEST store),
 		-- so pressing Stop goes through the same path as a real server shutdown.
@@ -306,9 +365,15 @@ function DataService.start()
 		for player in sessions do
 			task.spawn(onPlayerRemoving, player)
 		end
-		-- Wait until every save finished (sessions empties) or the time budget runs out.
+		-- Wait until every save finished or the time budget runs out, retrying held profiles as we go.
 		local started = os.clock()
-		while next(sessions) ~= nil and os.clock() - started < BIND_TO_CLOSE_BUDGET do
+		while
+			(next(sessions) ~= nil or next(releasing) ~= nil or next(unsaved) ~= nil)
+			and os.clock() - started < BIND_TO_CLOSE_BUDGET
+		do
+			for k in unsaved do
+				task.spawn(retryUnsaved, k)
+			end
 			task.wait(0.5)
 		end
 	end)
@@ -344,16 +409,27 @@ function DataService.start()
 			local writes, calls = 0, 0
 			local mem: { [string]: any } = {}
 			local throwing = action == "loadfail" or action == "savefail"
+			-- A real store keeps copies. Without this, a change to a live profile would look "saved".
+			local function copy(value: any): any
+				if type(value) ~= "table" then
+					return value
+				end
+				local out = {}
+				for k, v in value do
+					out[k] = copy(v)
+				end
+				return out
+			end
 			DataService.storeOverride = {
 				UpdateAsync = function(_self, k: string, fn: (any) -> any)
 					calls += 1
 					if throwing then
 						error("simulated DataStore outage")
 					end
-					local out = fn(mem[k])
+					local out = fn(copy(mem[k]))
 					if out ~= nil then
 						writes += 1
-						mem[k] = out
+						mem[k] = copy(out)
 					end
 					return out
 				end,
@@ -486,6 +562,81 @@ function DataService.start()
 							tostring(rec.lockJobId == game.JobId),
 							os.clock() - t0
 						)
+					)
+				end
+			elseif action == "releasefail" or action == "rejoinoutage" or action == "otherlock" then
+				-- Q23: the release save fails every retry, then one of three things happens.
+				local k = key(fakePlayer)
+				local first = loadProfile(fakePlayer)
+				if first then
+					first.data.money = 31337
+					throwing = true
+					releaseSession(fakePlayer, first)
+					local held = unsaved[k] ~= nil
+					if action == "releasefail" then
+						throwing = false
+						retryUnsaved(k)
+						print(
+							"[DevData] releasefail held",
+							held,
+							"money",
+							mem[k].data.money,
+							"lock freed",
+							mem[k].lockJobId == nil,
+							"queue empty",
+							unsaved[k] == nil
+						)
+					elseif action == "rejoinoutage" then
+						local again = loadProfile(fakePlayer) -- the store is still down
+						local during = again and again.data.money
+						throwing = false
+						if again then
+							saveProfile(fakePlayer, again, true)
+						end
+						print(
+							"[DevData] rejoinoutage held",
+							held,
+							"money on rejoin",
+							during,
+							"stored after recovery",
+							mem[k].data.money
+						)
+					else
+						mem[k] = {
+							data = Types.defaultPlayerData(),
+							lockJobId = "OTHER-SERVER",
+							lockTime = os.time(),
+						}
+						local theirs = mem[k].data.money
+						throwing = false
+						retryUnsaved(k)
+						print(
+							"[DevData] otherlock held",
+							held,
+							"untouched",
+							mem[k].data.money == theirs and mem[k].lockJobId == "OTHER-SERVER",
+							"queue empty",
+							unsaved[k] == nil
+						)
+					end
+					unsaved[k] = nil
+				end
+			elseif action == "lateautosave" then
+				local s = loadProfile(fakePlayer)
+				if s then
+					s.data.money = 100
+					releaseSession(fakePlayer, s)
+					local before = writes
+					s.data.money = 1
+					saveProfile(fakePlayer, s, false)
+					local rec = mem[key(fakePlayer)]
+					print(
+						"[DevData] lateautosave extra writes",
+						writes - before,
+						"money",
+						rec.data.money,
+						"lock freed",
+						rec.lockJobId == nil
 					)
 				end
 			elseif action == "locked" then
