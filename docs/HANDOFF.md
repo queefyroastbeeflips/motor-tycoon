@@ -648,3 +648,9 @@ TEST place: synced with Rojo. A search of 127 scripts found no Mastery name or m
 VERIFIED (Studio, TEST place, one player): selene, stylua, rojo build; remote audit OK (Gate 4 line); MapAudit 250/0; part catalog check 0 failures (sedan tier A EV 75.1, pity rare 0.0404); loaded trailer (900 of 1800) rescued from Slag Gorge stays hitched, 13.5 studs behind, cargo intact; iPhone 14 emulator: Yard, Codex, Paint, Map open under the goal banner and the thumbstick is clear; desktop Paint and Yard panels.
 NOT verified: a hooked tow wreck during a rescue (from reading TowService it goes home because the rope stretches past 80); Yard Office teleport needs no change (it moves only the player); controller; real phone; walking with a thumb on a real device.
 Not done: Gate 2 pacing check.
+
+## 2026-12-03 16:33 CT build: TEST published (v29), pacing from the sim, locks released
+
+Owner said "publish whatever". Published the TEST place only (Motor Tycoon TEST v29, code at 6592675). Audience settings not changed or checked. This supersedes the earlier "do not publish TEST" notes: the Mastery scripts are gone.
+Gate 2 pacing (tools/balance_sim.py, scenario C, a model and not a timed playthrough): tier 1 at about 0.2 h, tier 2 about 1.0 h, tier 3 about 3.7 h. The sim does not print first sale or first purchase times, and neither was timed by hand.
+Open: real-server rejoin checks (QA 35 to 37) can now run on v29; first-ten-minutes test by a person; controller and real phone. Next build item if features resume: V2-1 behind a flag.
