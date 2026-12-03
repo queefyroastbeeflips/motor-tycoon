@@ -11,7 +11,9 @@ Tool: tools/economy_v2_sim.py (python3, no dependencies). It models one trip = d
 7. **Crusher cubes are a bonus, not a replacement.** A shell cube is worth about 80 percent of the stripped parts at tier A (Sedan 60 vs 75) and much less than a barn find, so stripping first stays the main income and crushing is the extra for the leftover shell.
 
 ## Progression sim (strip-and-sell plus the other loops, player upgrades vehicle and zone as allowed)
-
+    Progression sim (upgrades vehicle and zone as allowed), other loops x1.35:
+      current thresholds 1500/10000/40000: tier 1 at    10 min, tier 2 at    57 min, tier 3 at   170 min
+      proposed 1500/8000/30000: tier 1 at    10 min, tier 2 at    46 min, tier 3 at   129 min
 Sensitivity (the biggest unknown is how much extra the other loops add):
 | Other loops multiplier | Tier 1 | Tier 2 | Tier 3 at 40,000 | Tier 3 at 55,000 |
 |---|---|---|---|---|
