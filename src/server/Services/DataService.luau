@@ -34,6 +34,9 @@ type Session = {
 }
 
 local sessions: { [Player]: Session } = {}
+-- Keys whose release save is still running. A rejoin to the SAME server passes the lock check (same JobId), so without this
+-- it could read the old record and then lose its lock when the release write lands.
+local releasing: { [string]: boolean } = {}
 
 local DataService = {}
 
@@ -109,6 +112,11 @@ local function loadProfile(player: Player): Session?
 			released = false,
 			ephemeral = true,
 		}
+	end
+
+	-- Our own release save for this key has not landed yet: report "busy" so loadWithRetry waits.
+	if releasing[key(player)] then
+		return nil
 	end
 
 	local acquired: Types.PlayerData? = nil
@@ -264,7 +272,10 @@ local function onPlayerRemoving(player: Player)
 	end
 	DataService.runBeforeRelease(player)
 	session.released = true
-	saveProfile(player, session, true)
+	local k = key(player)
+	releasing[k] = true
+	saveProfile(player, session, true) -- never throws: every store call is inside retry's pcall
+	releasing[k] = nil
 	sessions[player] = nil
 end
 
@@ -287,7 +298,9 @@ function DataService.start()
 	end)
 
 	game:BindToClose(function()
-		if RunService:IsStudio() then
+		-- An unpublished place has nothing to save. A published place opened in Studio does save (to the _TEST store),
+		-- so pressing Stop goes through the same path as a real server shutdown.
+		if game.GameId == 0 then
 			return
 		end
 		for player in sessions do
@@ -306,10 +319,27 @@ function DataService.start()
 		--   "savefail": every UpdateAsync throws -> save retries with backoff then gives up, profile kept.
 		--   "roundtrip": in-memory store: load (lock), save, release, load again.
 		--   "locked": a record locked by another JobId -> load returns nil and does not write.
+		--   "oldsave": a pre-v4 record (no tutorial, placed machines without uid) loads and migrates.
+		--   "rejoinrace": rejoin while our own release save is still running must wait and read the new data.
+		--   "dump": prints every live profile as JSON (also proves it is serialisable) and the real store name.
 		local dev = Instance.new("BindableEvent")
 		dev.Name = "DevData"
 		dev.Parent = game:GetService("ServerStorage")
 		dev.Event:Connect(function(action: string)
+			if action == "dump" then
+				local HttpService = game:GetService("HttpService")
+				for player, session in sessions do
+					print(
+						"[DevData] dump",
+						STORE_NAME,
+						player.Name,
+						"ephemeral",
+						session.ephemeral == true,
+						HttpService:JSONEncode(session.data)
+					)
+				end
+				return
+			end
 			local fakePlayer = { UserId = 999000111 } :: any
 			local writes, calls = 0, 0
 			local mem: { [string]: any } = {}
@@ -386,6 +416,78 @@ function DataService.start()
 						os.clock() - t0
 					)
 				)
+			elseif action == "oldsave" then
+				mem[key(fakePlayer)] = {
+					data = {
+						schemaVersion = 2,
+						money = 777,
+						inventory = { SteelScrap = 3 },
+						unlocks = { tier_1 = true },
+						discoveries = {},
+						stats = { salvageDismantled = 9, totalEarned = 1600 },
+						pendingJobs = {},
+						plot = {
+							placed = {
+								{ machineId = "SortingConveyor", cx = 0, cz = 0, rot = 0 },
+								{ machineId = "MetalPress", cx = 4, cz = 0, rot = 0 },
+							},
+						},
+					},
+					lockJobId = nil,
+					lockTime = 0,
+				}
+				local s = loadProfile(fakePlayer)
+				local d = s and s.data
+				if d then
+					print(
+						string.format(
+							"[DevData] oldsave version %d money %d uids %s,%s tutorial %s stats %d",
+							d.schemaVersion,
+							d.money,
+							tostring(d.plot.placed[1].uid),
+							tostring(d.plot.placed[2].uid),
+							tostring(d.tutorial ~= nil and d.tutorial.done ~= nil),
+							d.stats.salvageDismantled
+						)
+					)
+				else
+					print("[DevData] oldsave FAILED to load")
+				end
+			elseif action == "rejoinrace" then
+				local first = loadProfile(fakePlayer)
+				if first then
+					first.data.money = 999
+					local slow = DataService.storeOverride.UpdateAsync
+					local delayNext = true
+					DataService.storeOverride.UpdateAsync = function(
+						self,
+						k: string,
+						fn: (any) -> any
+					)
+						if delayNext then
+							delayNext = false
+							task.wait(3)
+						end
+						return slow(self, k, fn)
+					end
+					sessions[fakePlayer] = first
+					task.spawn(onPlayerRemoving, fakePlayer)
+					local oldWait = DataService.LOAD_WAIT
+					DataService.LOAD_WAIT = 1
+					local again = loadWithRetry(fakePlayer, function()
+						return true
+					end)
+					DataService.LOAD_WAIT = oldWait
+					local rec = mem[key(fakePlayer)]
+					print(
+						string.format(
+							"[DevData] rejoinrace reload money %s lock held %s took %.1fs",
+							tostring(again and again.data.money),
+							tostring(rec.lockJobId == game.JobId),
+							os.clock() - t0
+						)
+					)
+				end
 			elseif action == "locked" then
 				mem[key(fakePlayer)] = {
 					data = Types.defaultPlayerData(),
