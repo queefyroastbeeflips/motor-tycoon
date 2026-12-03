@@ -14,7 +14,7 @@ local MIN_TOUCH = 44
 function UiKit.fit(frame: GuiObject, maxW: number, maxH: number)
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-	frame.Size = UDim2.fromScale(0.92, 0.8)
+	frame.Size = UDim2.new(0.92, 0, 0.8, -24) -- the -24 keeps the bottom edge on short phone screens
 	local limit = frame:FindFirstChildOfClass("UISizeConstraint")
 		or Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(maxW, maxH)

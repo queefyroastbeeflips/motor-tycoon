@@ -4,6 +4,7 @@
 -- Clients only request "dismantle step on object"; server validates distance and stage.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 
 local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
@@ -28,6 +29,32 @@ local MAX_INTERACT_DISTANCE = 12
 local stageByObject: { [Instance]: number } = {}
 
 local SalvageService = {}
+
+-- Loot claim (planner Q22): the first stripper owns a wreck for CLAIM_SECONDS, refreshed by each of their steps, so
+-- nobody else can wait and take the paying last step. The stage count stays when a claim ends.
+SalvageService.CLAIM_SECONDS = 30
+local SHARED_TYPES = { MetalCrate = true, SpillCrate = true } -- crates stay first come, first served
+local claims: { [Instance]: { userId: number, at: number } } = {}
+
+function SalvageService.claimedByOther(player: Player, object: Instance): boolean
+	local claim = claims[object]
+	if not claim or claim.userId == player.UserId then
+		return false
+	end
+	if os.clock() - claim.at >= SalvageService.CLAIM_SECONDS then
+		claims[object] = nil
+		return false
+	end
+	return true
+end
+
+Players.PlayerRemoving:Connect(function(player: Player)
+	for object, claim in claims do
+		if claim.userId == player.UserId then
+			claims[object] = nil
+		end
+	end
+end)
 
 -- Studio-only: DevCodex sets this to force one rare material into the next final-step roll.
 SalvageService.devForceRare = nil :: string?
@@ -226,6 +253,11 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		return false
 	end
 
+	if SalvageService.claimedByOther(player, object) then
+		NotifyService.send(player, "Someone is working on this.")
+		return false
+	end
+
 	-- Cutting Torch owners need one step fewer (minimum 2) on wrecks and appliances. Checked here
 	-- on the server from saved ownership, so no client request can fake it.
 	local needed = def.stages
@@ -272,6 +304,10 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			SalvageService.paySinister(player)
 		end
 	end
+	-- Event wrecks and crates are shared; everything else is claimed by an accepted step.
+	if object:GetAttribute("EventId") == nil and not SHARED_TYPES[typeId :: string] then
+		claims[object] = { userId = player.UserId, at = os.clock() }
+	end
 	stageByObject[object] = stage
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
 	-- Feedback for the acting player only (sound, particles, toast); one remote per accepted step.
@@ -296,6 +332,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if toCargo and (typeId == "CarWreck" or typeId == "PileupWreck") then
 			ObjectiveService.report(player, "haul")
 		end
+		claims[object] = nil
 		object:SetAttribute("Depleted", true)
 		task.delay(def.respawnSeconds, function()
 			stageByObject[object] = nil

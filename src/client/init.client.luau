@@ -1,10 +1,13 @@
 --!strict
 -- Client entry point: toast notifications and the shop menu.
 -- All state-changing actions go to the server through remotes; the server validates everything.
--- Buttons are large (touch friendly). Input stays on ProximityPrompts, which already map to
--- keyboard (E), gamepad (X) and tap on mobile.
+-- Buttons are large (touch friendly). Input stays on ProximityPrompts: keyboard keys, matching gamepad buttons
+-- (set in server Util/RateLimit) and tap on mobile.
 
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -376,6 +379,8 @@ placeBar.Size = UDim2.fromOffset(320, 52)
 placeBar.BackgroundTransparency = 1
 placeBar.Visible = false
 placeBar.Parent = gui
+-- Placement input (planner Q28): where a tap put the ghost; nil means screen centre.
+local touchPoint: Vector2? = nil
 local placeHint = Instance.new("TextLabel")
 placeHint.Size = UDim2.new(1, 0, 0, 20)
 placeHint.Position = UDim2.fromOffset(0, -22)
@@ -389,7 +394,7 @@ placeHint.Parent = placeBar
 
 local function barButton(text: string, x: number, color: Color3): TextButton
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.fromOffset(150, 48)
+	b.Size = UDim2.fromOffset(100, 48)
 	b.Position = UDim2.fromOffset(x, 0)
 	b.BackgroundColor3 = color
 	b.Text = text
@@ -400,20 +405,83 @@ local function barButton(text: string, x: number, color: Color3): TextButton
 	return b
 end
 local rotateButton = barButton("Rotate", 0, Color3.fromRGB(70, 90, 160))
-local cancelButton = barButton("Cancel", 170, Color3.fromRGB(150, 50, 50))
+local cancelButton = barButton("Cancel", 220, Color3.fromRGB(150, 50, 50))
+local confirmButton = barButton("Place", 110, Color3.fromRGB(50, 140, 80))
 
 local function myPlot(): Model?
 	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
 	return if plot and plot:IsA("Model") then plot else nil
 end
 
+local function inputMode(): string
+	local last = UserInputService:GetLastInputType()
+	if last == Enum.UserInputType.Touch then
+		return "touch"
+	elseif string.sub(last.Name, 1, 7) == "Gamepad" then
+		return "gamepad"
+	end
+	return "mouse"
+end
+
 local function stopPlacing()
+	ContextActionService:UnbindAction("MotorPlacement")
+	ProximityPromptService.Enabled = true
 	placing = nil
 	placeBar.Visible = false
 	if ghost then
 		ghost:Destroy()
 		ghost = nil
 	end
+end
+
+local function rotatePlacing()
+	local p = placing
+	if not p then
+		return
+	end
+	local def = Machines[p.machineId]
+	p.rot = (p.rot + 1) % 4
+	p.w, p.d = Yard.footprint(def.footprint, p.rot)
+end
+
+local function confirmPlacing()
+	local p = placing
+	local plot = myPlot()
+	-- A red ghost stays put so the player can move it instead of losing placement mode.
+	if not p or not plot or not ghost or ghost:GetAttribute("Valid") ~= true then
+		return
+	end
+	Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot)
+	stopPlacing()
+end
+confirmButton.Activated:Connect(confirmPlacing)
+
+-- Called when placement starts. On a controller A, B and R1 belong to placement until it ends, and prompts are hidden so
+-- a nearby machine cannot take the same button (or a stray tap).
+local function beginPlacing()
+	touchPoint = nil
+	ProximityPromptService.Enabled = false
+	GuiService.SelectedObject = nil
+	ContextActionService:BindActionAtPriority(
+		"MotorPlacement",
+		function(_name: string, state: Enum.UserInputState, input: InputObject)
+			if state == Enum.UserInputState.Begin then
+				if input.KeyCode == Enum.KeyCode.ButtonA then
+					confirmPlacing()
+				elseif input.KeyCode == Enum.KeyCode.ButtonB then
+					stopPlacing()
+				elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
+					rotatePlacing()
+				end
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		3000,
+		Enum.KeyCode.ButtonA,
+		Enum.KeyCode.ButtonB,
+		Enum.KeyCode.ButtonR1
+	)
 end
 
 local function refreshYardList()
@@ -465,6 +533,7 @@ local function refreshYardList()
 			ghost.Parent = Workspace
 			yardPanel.Visible = false
 			placeBar.Visible = true
+			beginPlacing()
 		end)
 	end
 	if not any then
@@ -495,16 +564,6 @@ yardButton.Activated:Connect(function()
 	Remotes.get("RequestYard"):FireServer()
 	yardPanel.Visible = not yardPanel.Visible
 end)
-
-local function rotatePlacing()
-	local p = placing
-	if not p then
-		return
-	end
-	local def = Machines[p.machineId]
-	p.rot = (p.rot + 1) % 4
-	p.w, p.d = Yard.footprint(def.footprint, p.rot)
-end
 
 rotateButton.Activated:Connect(rotatePlacing)
 cancelButton.Activated:Connect(stopPlacing)
@@ -559,8 +618,22 @@ RunService.RenderStepped:Connect(function()
 	end
 	local camera = Workspace.CurrentCamera
 	local origin = plot:GetAttribute("Origin") :: Vector3
-	local mouse = UserInputService:GetMouseLocation()
-	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	local mode = inputMode()
+	local ray
+	if mode == "mouse" then
+		local mouse = UserInputService:GetMouseLocation()
+		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	elseif mode == "touch" and touchPoint then
+		ray = camera:ScreenPointToRay(touchPoint.X, touchPoint.Y)
+	else
+		local size = camera.ViewportSize
+		ray = camera:ViewportPointToRay(size.X / 2, size.Y / 2)
+	end
+	confirmButton.Visible = mode ~= "mouse"
+	placeHint.Text = if mode == "touch"
+		then "Tap the yard to move it, then press Place"
+		elseif mode == "gamepad" then "Aim with the camera  |  A place  |  R1 rotate  |  B cancel"
+		else "Click to place  |  R rotate  |  Esc cancel"
 	if math.abs(ray.Direction.Y) < 1e-4 then
 		return
 	end
@@ -578,9 +651,9 @@ RunService.RenderStepped:Connect(function()
 	local center = Yard.cellCenter(origin, p.cx, p.cz, p.w, p.d)
 	ghost.Size = Vector3.new(p.w * Yard.CELL - 0.4, 5, p.d * Yard.CELL - 0.4)
 	ghost.Position = center + Vector3.new(0, 2.7, 0)
-	ghost.Color = if placementValid(plot, p)
-		then Color3.fromRGB(80, 220, 120)
-		else Color3.fromRGB(230, 70, 70)
+	local valid = placementValid(plot, p)
+	ghost:SetAttribute("Valid", valid)
+	ghost.Color = if valid then Color3.fromRGB(80, 220, 120) else Color3.fromRGB(230, 70, 70)
 end)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
@@ -592,15 +665,24 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		rotatePlacing()
 	elseif input.KeyCode == Enum.KeyCode.Escape then
 		stopPlacing()
-	elseif
-		not processed
-		and (
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch
-		)
-	then
+	elseif not processed and input.UserInputType == Enum.UserInputType.MouseButton1 then
 		Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot)
 		stopPlacing()
+	end
+end)
+
+-- Touch: a tap moves the ghost; a drag is the camera and moves nothing. Only the Place button confirms.
+local touchStarts: { [InputObject]: Vector3 } = {}
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if input.UserInputType == Enum.UserInputType.Touch and not processed then
+		touchStarts[input] = input.Position
+	end
+end)
+UserInputService.InputEnded:Connect(function(input: InputObject)
+	local start = touchStarts[input]
+	touchStarts[input] = nil
+	if start and placing and (input.Position - start).Magnitude < 12 then
+		touchPoint = Vector2.new(input.Position.X, input.Position.Y)
 	end
 end)
 
@@ -641,10 +723,14 @@ contractClose.Activated:Connect(function()
 	contractFrame.Visible = false
 end)
 
-local contractList = Instance.new("Frame")
+local contractList = Instance.new("ScrollingFrame")
 contractList.Position = UDim2.fromOffset(8, 56)
 contractList.Size = UDim2.new(1, -16, 1, -64)
 contractList.BackgroundTransparency = 1
+contractList.BorderSizePixel = 0
+contractList.ScrollBarThickness = 6
+contractList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+contractList.CanvasSize = UDim2.new()
 contractList.Parent = contractFrame
 local contractLayout = Instance.new("UIListLayout")
 contractLayout.Padding = UDim.new(0, 8)
@@ -659,6 +745,8 @@ local function formatTime(seconds: number): string
 end
 
 local function renderContracts()
+	local selected = GuiService.SelectedObject
+	local keep = if selected and selected:IsDescendantOf(contractList) then selected.Name else nil
 	for _, child in contractList:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -713,7 +801,11 @@ local function renderContracts()
 		deliver.TextColor3 = Color3.new(1, 1, 1)
 		deliver.TextScaled = true
 		deliver.Text = "Deliver"
+		deliver.Name = "Deliver" .. index
 		deliver.Parent = frame
+		if keep == deliver.Name then
+			GuiService.SelectedObject = deliver
+		end
 		if canDeliver and left > 0 then
 			deliver.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
 			deliver.Activated:Connect(function()
@@ -1082,5 +1174,89 @@ end
 paintButton.Activated:Connect(function()
 	paintFrame.Visible = not paintFrame.Visible
 end)
+
+-- Phone and controller pass for the panels built in this file (planner Q29). In its own block to save registers.
+do
+	local UiKit = require(script.Parent:WaitForChild("UiKit"))
+	UiKit.fit(shopFrame, 380, 360)
+	UiKit.fit(contractFrame, 420, 330)
+	UiKit.fit(codexFrame, 380, 330)
+
+	local function firstButton(frame: GuiObject): GuiObject?
+		-- Prefer an action button over the red close button.
+		local close: GuiObject? = nil
+		for _, d in frame:GetDescendants() do
+			if d:IsA("TextButton") and d.Visible then
+				if d.Text == "X" then
+					close = d
+				else
+					return d
+				end
+			end
+		end
+		return close
+	end
+
+	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel }
+	local function closeOpen(_name: string, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin then
+			for _, panel in panels do
+				panel.Visible = false
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end
+	local function updateCloseBinding()
+		local open = false
+		for _, panel in panels do
+			open = open or panel.Visible
+		end
+		if open then
+			ContextActionService:BindActionAtPriority(
+				"MotorClosePanel",
+				closeOpen,
+				false,
+				2500,
+				Enum.KeyCode.ButtonB
+			)
+		else
+			ContextActionService:UnbindAction("MotorClosePanel")
+		end
+	end
+
+	for _, panel in panels do
+		UiKit.enforce(panel)
+		UiKit.focusOnOpen(panel, function()
+			return firstButton(panel)
+		end)
+		panel:GetPropertyChangedSignal("Visible"):Connect(updateCloseBinding)
+	end
+
+	-- The shop, contract and yard lists are rebuilt while open; keep a controller from losing its selection.
+	for _, panel in { shopFrame :: GuiObject, contractFrame :: GuiObject, yardPanel :: GuiObject } do
+		panel.DescendantAdded:Connect(function()
+			task.defer(function()
+				if
+					panel.Visible
+					and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+					and GuiService.SelectedObject == nil
+				then
+					GuiService.SelectedObject = firstButton(panel)
+				end
+			end)
+		end)
+	end
+
+	-- Narrow screens: the centred HUD line would cover the Codex, Paint and Map buttons, so lift it above that row.
+	local camera = Workspace.CurrentCamera
+	local function layoutBottom()
+		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
+		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 26) else UDim2.fromOffset(560, 30)
+		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
+		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
+	end
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
+	layoutBottom()
+end
 
 print("[MotorTycoon] client started")

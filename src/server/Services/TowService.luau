@@ -156,6 +156,10 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	if t.model:GetAttribute("EventId") ~= nil then
 		return false, "Event wrecks stay on the road. Strip it here."
 	end
+	local SalvageService = require(script.Parent.SalvageService)
+	if SalvageService.claimedByOther(player, t.model) then
+		return false, "Someone is working on this."
+	end
 	if byPlayer[player] then
 		return false, "You are already towing a wreck."
 	end
