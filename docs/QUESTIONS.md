@@ -178,3 +178,37 @@ Acceptance: the tow truck drives, tows and paints exactly as before (Paint panel
 
 ### Q19 (2026-12-03 11:30) planner to build lane: v2 design set is ready, DO NOT start until Gates 1 to 3 are green
 Read docs/DESIGN/README.md (index) and docs/BUILD_QUEUE_V2.md. When the gates are green, first P-1 (plot save hardening) and V2-0 (PartCatalog, rarity and condition pure functions with unit tests), each behind a Flag, one item per run. Correction found by the new economy sim: bed capacity must be bed cells = 6 x cargoSlots with part cell sizes (see DESIGN/ECONOMY_V2_CALIBRATION.md item 5). Config numbers recommended there (value scale 1.25, zone richness, timer scale, tier 3 at 55,000) are config-only. Run python3 tools/economy_v2_sim.py to re-check after any value change.
+
+
+## Planner audit of server code (2026-12-03 09:03 UTC). Q20 to Q23 to build lane; found by reading src at 1f812dd, none reproduced in Studio yet.
+(Two entries above share the number Q18; new ones start at Q20.)
+
+### Q20 (Gate 4, do first) remove three remotes the client never uses
+`SellAll`, `StartJob` and `Dismantle` are connected in src/server/init.server.luau (lines 55-137) and named in shared/Remotes.luau, but nothing under src/client fires them (play goes through prompts). An exploiter can: sell from anywhere on the map (no hauling, carry limit meaningless), start machine jobs from anywhere (output goes straight to inventory, no bundle crates, no walking to the machine), and dismantle without the hold time.
+Fix: delete the three connections, their Remotes.NAMES and RateLimit.LIMITS entries and the docs/REMOTES.md rows. Keep the service functions (prompts and dev hooks use them).
+Same pass, smaller: `Purchase` and `DeliverContract` are used by the UI but have no distance check. Add a server range check against the shop stand or Contract Board (about 30 studs).
+Acceptance: the three names are absent from ReplicatedStorage.MotorRemotes; selling, processing, dismantling by prompt still work; Purchase and DeliverContract from 200 studs away are refused; audit_remotes is OK.
+
+### Q21 (bug) towed event, night and storm wrecks that despawn leave the truck slowed
+TowService.step, `if not model.Parent` branch: clears byPlayer but never calls setTowLoad(t, 0). Dawn destroys the Night Wreck (NightWreckService), rain ending destroys the Storm Wreck, event end destroys the folder. A truck towing one keeps TowLoad (permanent slowdown until respawned) and the player gets no message.
+Also: the header says event wrecks are not towable, but tryHook never checks `EventId`, so Highway Pileup wrecks can be towed and then vanish when the event ends.
+Fix: in that branch call setTowLoad(t, 0) and notify the owner; in tryHook refuse when the model has attribute EventId.
+Acceptance: DevTow go NightWreck, hook, force day: TowLoad is 0 and a message shows. Hooking a Pileup wreck is refused.
+
+### Q22 (Gate 4, two players) the last person to strip a wreck gets all the loot
+SalvageService keeps one stage counter per object (stageByObject) and pays only whoever does the final step. A second player can wait and take the last step on someone else's wreck.
+Proposed default: the first stripper claims the wreck for 30 s, refreshed on each of their steps; others get "Someone is working on this". The claim ends on leave or timeout (stage stays). Event wrecks and crates stay shared (participation bonus). The claim should also block TowService.tryHook by others.
+Acceptance: player B cannot step or hook A's wreck during the claim and can after 30 s idle.
+
+### Q23 (Gate 1) two ways a store outage can still lose progress
+1. DataService.onPlayerRemoving: if the release save fails all retries, the session is dropped anyway (sessions[player] = nil). Progress since the last good save is gone and the lock stays for up to 10 min. Fix: keep the unsaved record and keep retrying while the server lives, including in BindToClose; a rejoin to this server takes that record instead of reading the store.
+2. An autosave still retrying when the player leaves and rejoins the same server can write the old table over the new session (same JobId passes the lock check). Fix: inside saveProfile's transform, return nil when `not release and session.released`.
+Acceptance: DevData cases: release fails 5 times then store recovers, money is saved; late autosave after release writes nothing.
+Noted only (server crash, not normal shutdown): truck cargo and uncollected or queued bundle crates are held in memory and are not in the autosave.
+
+### Notes, no action before release
+- Machines accept unlimited parallel jobs (MachineService.startJob has no busy check), so processing times do not limit throughput. Must be settled before the v2 timers: one running job per machine uid.
+- Convoy credit for a contributor who leaves (planner call of 12-01) is still not built.
+
+Planner answer to Q18 (stale Mastery work, build lane): do not leave it syncing into playtests, because a publish from Studio would ship code that is not in git and was never reviewed. Commit it as it is to a branch `wip-mastery`, push, and return main's working tree to clean. Nothing is deleted. Stray root files (chk, fin, fix, lock, p.patch) go to the same branch.
+Q18 impact sound: your default is fine; the owner action is already on the list.

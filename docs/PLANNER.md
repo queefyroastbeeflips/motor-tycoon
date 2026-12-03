@@ -565,3 +565,6 @@ New since last pass: build lane Gate 1 data tests (QA 32 to 36, 38 verified in S
 
 ## 2026-12-03 03:00 CT owner: keep chats short, save progress, start a new chat
 Wrote docs/PLANNER_RESUME.md as the single resume sheet for a fresh planner chat.
+
+## Planner pass 2026-12-03 09:03 UTC (new planner chat)
+No new commits since the resume sheet. Audited server code for Gate 1 and Gate 4: wrote Q20 to Q23 in QUESTIONS.md and answered Q18 (build). Build order: Q20, Q21, Q23, Q22. Read from code only, not reproduced in Studio. Not audited: Parts, Decor, Title, Visit, Showroom, GhostCar, RadioWreck and CodexService internals, client code, map lane files.

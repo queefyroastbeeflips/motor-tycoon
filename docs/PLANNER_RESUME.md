@@ -11,6 +11,9 @@ READINESS MODE: drive toward safe release. Owner chose "wait until tests pass", 
 - Owner decisions made: cars are the trees; goal is money+base+loot+vehicles; building only on own plot; all 7 zones open by tier; slow Lumber Tycoon build-up; solo-first winch; plot permissions Visitor/Whitelist/Blacklist; skid steer cut; races/deliveries side only; season pass + dailies + free Pass Starter (equal stats) + Season Vehicle at end (no pay-to-win). Tier 3 at 55,000 assumed.
 - Owner still must: create the game pass in Creator Hub and send id, pick prices; run published-server tests.
 
+## Open from the code audit
+Q20 to Q23 (QUESTIONS.md) wait on the build lane; verify each when its commit lands. Audit not yet done: Parts, Decor, Title, Visit, Showroom, GhostCar, RadioWreck, Codex, client.
+
 ## Routine each pass (also in the scheduled prompt)
 git pull --rebase; read newest HANDOFF.md, QUESTIONS.md, PLANNER.md; review new commits for exploits/balance; write Q entries; tick gates; commit docs only with message file ending Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> and Claude-Session line; push origin HEAD:main; guarded PC pull (skip if .git rebase-merge/rebase-apply/index.lock or unpushed commits) in C:\Users\Parker\Documents\MotorTycoon with git pull --ff-only --autostash origin main; re-arm send_later 120 min.
 
