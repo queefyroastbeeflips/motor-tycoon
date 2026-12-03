@@ -25,3 +25,14 @@ Owner approved direction: main loop "cars are the trees" with sources, rarity an
 No Toolbox scripts, every prompt through RateLimit.connectPrompt, every remote validated, amounts computed on the server, Ledger entries, QA checklist lines added, stylua and selene clean, a flag to switch it off, HANDOFF entry says VERIFIED or NOT verified honestly.
 ## Mesh needs (planner can make them)
 Part meshes (door, hood, engine block, wheel set, seats, glass, trim, frame) as simple 100 to 300 triangle shapes from tools/make_tow_truck_mesh.py style generators or plain Parts first. Ask the planner for any mesh; ids go in docs/CONTENT/VEHICLE_MESHES.md.
+
+## Cars and garage items (docs/DESIGN/CARS_AND_GARAGE.md), after V2-5
+| # | Item | Acceptance (short) |
+|---|---|---|
+| C-1 | Handling profile fields in Config/Vehicles, one test Hatchback | drives, drifts, never out-hauls a pickup, flag off hides it |
+| C-2 | Car body mesh on the chassis plus paint finish | recolours, falls back if mesh fails to load |
+| C-3 | Dealer and customisation panel (wheels, kit, plate through the text filter) | saves per car, 44 px buttons |
+| C-4 | Express contracts and time trials | server timers, checkpoints validated, pays by time, no client times trusted |
+| C-5 | Garage slots, paint booth, display pads | 3 slots, rejoin keeps cars and paint |
+| C-6 | More cars, RESTORE and barn find links | each class has a handling profile and a quality range |
+| P-1 | Plot save hardening: autosave, backups, BindToClose, migration | 400 pieces back exactly, old save loads, failed load never overwrites |
