@@ -4,7 +4,7 @@ for the build lane until Gates 1 to 4 are green, except bug fixes found by these
 finish its Studio audits (MapAudit, MapDrive, performance) before Gate 4.
 
 ## Gate 1: nothing loses a player's progress (build lane, needs the TEST place, now available)
-- [ ] QA_CHECKLIST 32 to 38: rejoin keeps money, vehicles, tools, paint, codex, yard, titles, daily, hp. Old save migrates.
+- [ ] (2026-12-03 planner: QA 32, 33, 34, 38 VERIFIED in Studio TEST place by build lane, one player; 35 Stop-save and 36 simulated also verified; still needs real published server and real client rejoin, QA 37 analytics) QA_CHECKLIST 32 to 38: rejoin keeps money, vehicles, tools, paint, codex, yard, titles, daily, hp. Old save migrates.
 - [ ] QA 35 and 36: real server shutdown and fast rejoin never produce an empty profile. Data-lock wait-and-retry BUILT and VERIFIED in Studio (lock freed after 3 s no longer kicks). Real server shutdown and fast rejoin (QA 35, 36) still need the TEST place.
 - [x] Kill switch (item LC): src/server/Flags.luau, daily flag VERIFIED in Studio 2026-12-03; towing/convoys/events off at start only read, not run. No remote editing yet (needs a Studio or code change to flip), fine for now.
 Owner: none needed.

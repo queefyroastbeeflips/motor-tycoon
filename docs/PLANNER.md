@@ -559,3 +559,6 @@ Built tools/economy_v2_sim.py (trip model by zone and vehicle plus progression s
 
 ## 2026-12-03 02:45 owner: goal is money, base, loot and vehicles; plot-only building; open all zones; long build-up; pass, dailies, special end vehicle, free beginner vehicle with pass
 Answered the open questions in docs/DESIGN/README.md and wrote docs/DESIGN/PASS_AND_DAILIES.md: fairness rules (no faster earning for payers, pass starter has equal stats, season vehicle returns as a free Restore project), 40-level two-track season, 7-day streak dailies with server day, tiers 0 to 6 with a 40 to 60 hour main ladder (tiers 4 to 6 are guesses), zone ladder, build items PS-1 to PS-4. Owner must create the game pass in Creator Hub. No src changes.
+
+## 2026-12-03 08:47 UTC planner pass
+New since last pass: build lane Gate 1 data tests (QA 32 to 36, 38 verified in Studio, impact sound id needs owner moderation check), map lane RegionExtras.luau (static scenery, no prompts, remotes or loops, fine). Gate 1 now only needs a real published TEST server rejoin test (owner) plus QA 37. Gates 2 to 5 unchanged and need people. No new Q needed. v2 design and pass design are waiting behind the gates (Q19).
