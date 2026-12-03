@@ -11,6 +11,7 @@ local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local PartRollService = require(script.Parent.PartRollService)
 local CodexService = require(script.Parent.CodexService)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
@@ -283,6 +284,10 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if typeof(bayOwner) == "number" then
 			SalvageService.bayScale(rewards)
 		end
+		local parts = PartRollService.roll(player, object, typeId :: string)
+		if parts then
+			PartRollService.scale(rewards, parts.factor)
+		end
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
@@ -290,6 +295,9 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			return false
 		end
 		toCargo = loadedIntoTruck
+		if parts then
+			PartRollService.commit(player, object, parts)
+		end
 		-- Codex: first time each material or salvage type is obtained.
 		for materialId in rewards do
 			CodexService.discover(player, materialId)
@@ -336,6 +344,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		object:SetAttribute("Depleted", true)
 		task.delay(def.respawnSeconds, function()
 			stageByObject[object] = nil
+			PartRollService.forget(object)
 			object:SetAttribute("Stage", 0)
 			object:SetAttribute("Depleted", false)
 			SalvageService.applyMutation(object :: Model)

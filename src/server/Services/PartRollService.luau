@@ -1,0 +1,143 @@
+--!strict
+-- PartRollService (BUILD_QUEUE_V2 V2-1): rolls rarity and condition for a stripped wreck, off unless Flags.partRarity.
+-- Pay stays as materials. A wreck whose parts roll better than average pays proportionally more of the non-rare
+-- materials, and a poor one less, so the long-run average matches the old pay.
+-- The roll is kept per wreck until it is paid out, so a refused last step (full hands) cannot be used to re-roll.
+-- NOT built yet: pity is per server visit (not saved), and no physical parts exist.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local PartCatalog = require(game.ReplicatedStorage.Shared.Config.PartCatalog)
+local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
+local Flags = require(script.Parent.Parent.Flags)
+local NotifyService = require(script.Parent.NotifyService)
+local WeatherService = require(script.Parent.WeatherService)
+
+local PartRollService = {}
+
+-- Salvage types that are cars, and the rarity table (source tier) each rolls on.
+local SOURCE_TIER: { [string]: string } = { CarWreck = "A", PileupWreck = "E", NightWreck = "E" }
+local CLASS = "Sedan"
+local MIN_FACTOR, MAX_FACTOR = 0.5, 2.5
+
+export type Roll = { defId: string, rarity: number, condition: number }
+export type Result = { rolls: { Roll }, factor: number, tier: string, pity: number }
+
+local rng = Random.new()
+local pity: { [Player]: number } = {}
+local pending: { [Instance]: Result } = {}
+
+Players.PlayerRemoving:Connect(function(player: Player)
+	pity[player] = nil
+end)
+
+-- Average value of one rolled part relative to its base value, for this tier (pity left out).
+local function expectedMult(tier: string): number
+	local rarity, condition = 0, 0
+	for i, chance in PartCatalog.ODDS[tier] do
+		rarity += chance / 100 * PartCatalog.RARITY_VALUE[i]
+	end
+	for i, chance in PartCatalog.CONDITION_ODDS do
+		condition += chance / 100 * PartCatalog.CONDITION_VALUE[i]
+	end
+	return rarity * condition
+end
+
+function PartRollService.roll(player: Player, object: Instance, typeId: string): Result?
+	local tier = SOURCE_TIER[typeId]
+	if not tier or not Flags.enabled("partRarity") then
+		return nil
+	end
+	local kept = pending[object]
+	if kept then
+		return kept
+	end
+	local count = pity[player] or 0
+	local rain = WeatherService.get() ~= "Clear"
+	local rolls: { Roll } = {}
+	local value, expected = 0, 0
+	for _, defId in PartCatalog.CLASSES[CLASS].parts do
+		local rarity = PartCatalog.rollRarity(tier, count, rng)
+		local condition = PartCatalog.rollCondition(rng, rain)
+		count = PartCatalog.nextPity(count, rarity)
+		table.insert(rolls, { defId = defId, rarity = rarity, condition = condition })
+		value += PartCatalog.value(defId, rarity, condition)
+		expected += PartCatalog.byId[defId].baseValue * expectedMult(tier)
+	end
+	local result = {
+		rolls = rolls,
+		factor = math.clamp(value / expected, MIN_FACTOR, MAX_FACTOR),
+		tier = tier,
+		pity = count,
+	}
+	pending[object] = result
+	return result
+end
+
+-- Scales the non-rare quantities, rounding randomly so the average is exact; never takes a material to zero.
+function PartRollService.scale(rewards: { [string]: number }, factor: number)
+	for id, quantity in rewards do
+		local material = Materials[id]
+		if not (material and material.rare == true) then
+			rewards[id] = math.max(1, math.floor(quantity * factor + rng:NextNumber()))
+		end
+	end
+end
+
+-- Called once the loot has really been given out.
+function PartRollService.commit(player: Player, object: Instance, result: Result)
+	pending[object] = nil
+	-- Counted from the committing player's own streak, in case someone else made the first (refused) attempt.
+	local count = pity[player] or 0
+	for _, roll in result.rolls do
+		count = PartCatalog.nextPity(count, roll.rarity)
+	end
+	pity[player] = count
+	local best: Roll? = nil
+	for _, roll in result.rolls do
+		if not RunService:IsStudio() then
+			pcall(function()
+				game:GetService("AnalyticsService")
+					:LogCustomEvent(player, "part_spawned_rarity_" .. roll.rarity, 1)
+			end)
+		end
+		if roll.rarity >= 3 and (not best or roll.rarity > best.rarity) then
+			best = roll
+		end
+	end
+	if RunService:IsStudio() then
+		local counts = { 0, 0, 0, 0, 0 }
+		for _, roll in result.rolls do
+			counts[roll.rarity] += 1
+		end
+		print(
+			string.format(
+				"[Parts] %s tier %s factor %.2f rarity %s pity %d",
+				player.Name,
+				result.tier,
+				result.factor,
+				table.concat(counts, "/"),
+				count
+			)
+		)
+	end
+	if best then
+		NotifyService.send(
+			player,
+			string.format(
+				"%s find: %s %s!",
+				PartCatalog.RARITY_NAMES[best.rarity],
+				PartCatalog.CONDITION_NAMES[best.condition],
+				PartCatalog.byId[best.defId].name
+			)
+		)
+	end
+end
+
+-- A wreck that respawns or is removed drops its unclaimed roll.
+function PartRollService.forget(object: Instance)
+	pending[object] = nil
+end
+
+return PartRollService

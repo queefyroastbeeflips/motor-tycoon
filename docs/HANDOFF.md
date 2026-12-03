@@ -654,3 +654,12 @@ Not done: Gate 2 pacing check.
 Owner said "publish whatever". Published the TEST place only (Motor Tycoon TEST v29, code at 6592675). Audience settings not changed or checked. This supersedes the earlier "do not publish TEST" notes: the Mastery scripts are gone.
 Gate 2 pacing (tools/balance_sim.py, scenario C, a model and not a timed playthrough): tier 1 at about 0.2 h, tier 2 about 1.0 h, tier 3 about 3.7 h. The sim does not print first sale or first purchase times, and neither was timed by hand.
 Open: real-server rejoin checks (QA 35 to 37) can now run on v29; first-ten-minutes test by a person; controller and real phone. Next build item if features resume: V2-1 behind a flag.
+
+## 2026-12-03 17:04 CT build: V2-1 rarity rolls on wreck salvage (flag partRarity, OFF)
+
+Built: new Services/PartRollService; SalvageService calls it on the last strip step for CarWreck (tier A), PileupWreck and NightWreck (tier E). Eight sedan parts roll rarity and condition; the non-rare materials are scaled by how good the roll was (0.5 to 2.5). The roll is kept per wreck until paid, so a refused step cannot re-roll. Rain raises Rusty. Rare or better shows a find toast. Live servers log part_spawned_rarity_N.
+
+VERIFIED (Studio Play, TEST place, one player): selene, stylua, rojo build, remote audit OK; flag off gave no [Parts] line; flag on, car wrecks printed factor, rarity counts and pity and still paid into the truck; pay factor average over 20000 simulated sedans per tier (command bar copy of the formula, pity included): tier A 1.01, tier E 0.99 (acceptance: within 20 percent); no Ledger flags.
+NOT verified: no Rare or better dropped in the live runs, so the find toast was never seen; tier E wrecks in Play; rain; a refused last step; the analytics event (live servers only).
+Not built: pity is per server visit and not saved; mutations do not shift part odds yet; no physical parts. Note: pity past 25 raises Rare odds, it does not guarantee one.
+Next: V2-2.
