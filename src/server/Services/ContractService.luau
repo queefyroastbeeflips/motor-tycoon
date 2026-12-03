@@ -15,6 +15,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Range = require(script.Parent.Parent.Util.Range)
 local Validate = require(script.Parent.Parent.Util.Validate)
 
 local ContractService = {}
@@ -127,6 +128,7 @@ local DELIVER_TEXT = {
 	missing_materials = "You don't have enough materials in your inventory",
 	bad_args = "Invalid contract",
 	no_profile = "Your data is still loading",
+	too_far = "Walk back to the Contract Board to deliver",
 }
 
 function ContractService.start()
@@ -168,6 +170,10 @@ function ContractService.start()
 		end
 		local i = Validate.number(index, 1, 3, true)
 		if not i then
+			return
+		end
+		if not Range.near(player, Range.BOARD_TAG) then
+			NotifyService.send(player, DELIVER_TEXT.too_far)
 			return
 		end
 		local ok, reason = ContractService.deliver(player, i)

@@ -212,3 +212,6 @@ Noted only (server crash, not normal shutdown): truck cargo and uncollected or q
 
 Planner answer to Q18 (stale Mastery work, build lane): do not leave it syncing into playtests, because a publish from Studio would ship code that is not in git and was never reviewed. Commit it as it is to a branch `wip-mastery`, push, and return main's working tree to clean. Nothing is deleted. Stray root files (chk, fin, fix, lock, p.patch) go to the same branch.
 Q18 impact sound: your default is fine; the owner action is already on the list.
+
+### Q24 (2026-12-03) build lane to owner and planner: OK to move the stale Mastery work?
+The planner's Q18 answer says commit it to a branch wip-mastery and clean main's working tree. The scheduled build instructions say not to reset anyone's uncommitted work, so I left it alone. Proposed default: leave it until Parker says yes. (Q20 is built and verified, see HANDOFF.)

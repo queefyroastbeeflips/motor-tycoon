@@ -20,6 +20,7 @@ local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Range = require(script.Parent.Parent.Util.Range)
 local EconomyService = require(script.Parent.EconomyService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
@@ -195,6 +196,8 @@ local function makeShop(shopId: string, label: string, position: Vector3, parent
 	stand.Color = Color3.fromRGB(70, 90, 160)
 	stand.Material = Enum.Material.Concrete
 	stand.Position = position + Vector3.new(0, 4, 0)
+	stand:SetAttribute("ShopId", shopId)
+	CollectionService:AddTag(stand, Range.SHOP_TAG)
 	stand.Parent = parent
 	addLabel(stand, label)
 
@@ -422,6 +425,7 @@ local function makeContractBoard(position: Vector3, parent: Instance)
 	board.Color = Color3.fromRGB(120, 85, 50)
 	board.Material = Enum.Material.Wood
 	board.Position = position + Vector3.new(0, 4, 0)
+	CollectionService:AddTag(board, Range.BOARD_TAG)
 	board.Parent = parent
 	addLabel(board, "Contract Board")
 

@@ -10,10 +10,7 @@ local FOLDER_NAME = "MotorRemotes"
 local Remotes = {}
 
 Remotes.NAMES = {
-	"Dismantle",
-	"SellAll",
-	"Purchase",
-	"StartJob",
+	"Purchase", -- client -> server: shop id, item id (only within 30 studs of that shop stand)
 	"Notify",
 	"OpenShop",
 	"PlaceMachine", -- client -> server: machineId, cx, cz, rot

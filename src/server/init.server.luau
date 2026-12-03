@@ -5,17 +5,14 @@ local Services = script.Services
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 
 local DataService = require(Services.DataService)
-local SalvageService = require(Services.SalvageService)
-local EconomyService = require(Services.EconomyService)
 local ShopService = require(Services.ShopService)
 local MachineService = require(Services.MachineService)
 local NotifyService = require(Services.NotifyService)
 local PlotService = require(Services.PlotService)
 local ObjectiveService = require(Services.ObjectiveService)
 local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
-local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local RateLimit = require(script.Util.RateLimit)
-local Validate = require(script.Util.Validate)
+local Range = require(script.Util.Range)
 
 Remotes.init()
 -- Map lane (docs/MAP_LANE.md): ground, roads, map edge. pcall so a map bug can never stop the game from starting.
@@ -52,26 +49,6 @@ require(Services.BundleService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before
 -- any service sees it.
-Remotes.get("Dismantle").OnServerEvent:Connect(function(player: Player, object: unknown)
-	if not RateLimit.allow(player, "Dismantle") then
-		return
-	end
-	local inst = Validate.instanceIn(object, workspace)
-	if inst then
-		SalvageService.dismantleStep(player, inst)
-	end
-end)
-
-Remotes.get("SellAll").OnServerEvent:Connect(function(player: Player, materialId: unknown)
-	if not RateLimit.allow(player, "SellAll") then
-		return
-	end
-	local id = Validate.key(materialId, Materials)
-	if id then
-		EconomyService.sellAll(player, id)
-	end
-end)
-
 local PURCHASE_TEXT = {
 	bad_args = "Invalid request",
 	unknown_shop = "Unknown shop",
@@ -80,6 +57,7 @@ local PURCHASE_TEXT = {
 	already_owned = "You already own that",
 	locked = "Not unlocked yet",
 	insufficient_funds = "Not enough money",
+	too_far = "Walk back to the shop to buy that",
 }
 
 Remotes.get("Purchase").OnServerEvent
@@ -95,6 +73,10 @@ Remotes.get("Purchase").OnServerEvent
 		then
 			return
 		end
+		if not Range.near(player, Range.SHOP_TAG, shopId) then
+			NotifyService.send(player, PURCHASE_TEXT.too_far)
+			return
+		end
 		local result = ShopService.purchase(player, shopId, itemId)
 		if result.ok then
 			NotifyService.send(player, "Purchased!")
@@ -106,11 +88,7 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_trailer")
 			elseif itemId == "MetalPress" then
 				ObjectiveService.report(player, "buy_press")
-			elseif
-				itemId == "HeavyPickup"
-				or itemId == "Offroad4x4"
-				or itemId == "Flatbed"
-			then
+			elseif itemId == "HeavyPickup" or itemId == "Offroad4x4" or itemId == "Flatbed" then
 				ObjectiveService.report(player, "buy_big_truck")
 			elseif
 				itemId == "CuttingTorch"
@@ -121,19 +99,6 @@ Remotes.get("Purchase").OnServerEvent
 			end
 		else
 			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")
-		end
-	end)
-
-Remotes.get("StartJob").OnServerEvent
-	:Connect(function(player: Player, machineId: unknown, recipe: unknown, batches: unknown)
-		if not RateLimit.allow(player, "StartJob") then
-			return
-		end
-		local id = Validate.key(machineId, Machines)
-		local r = Validate.number(recipe, 1, 16, true)
-		local n = Validate.number(batches, 1, 100, true)
-		if id and r and n then
-			MachineService.startJob(player, id, r, n)
 		end
 	end)
 

@@ -14,10 +14,7 @@ export type Limit = { rate: number, burst: number }
 
 RateLimit.LIMITS = {
 	-- client -> server remotes
-	Dismantle = { rate = 2, burst = 3 },
-	SellAll = { rate = 5, burst = 10 },
 	Purchase = { rate = 2, burst = 4 },
-	StartJob = { rate = 5, burst = 10 },
 	PlaceMachine = { rate = 5, burst = 10 },
 	RequestYard = { rate = 10, burst = 10 },
 	RequestCodex = { rate = 10, burst = 10 },

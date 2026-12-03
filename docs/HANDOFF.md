@@ -575,3 +575,24 @@ Noticed, not changed: autosave only refreshes the session lock when the profile 
 The working tree still holds the uncommitted Mastery work (MasteryService, Mastery config, client init, Cargo/Economy/Machine services, server init, Types) from another session; not committed, and these tests ran with it synced. Planner or owner: someone should finish or drop it. Stray files chk/fin/fix/lock/p.patch in the repo root are also not mine to delete.
 
 Next: Gate 1 leftovers need the published TEST place with a real client (owner). Then Gate 2 (QA 1 to 3, 11, 31 by someone new) and Gate 3 M1 part 2 (phone emulator screenshots, gamepad).
+
+## 2026-12-03 (build, ~03:30 CT) Q20: unused remotes removed, Purchase and DeliverContract need you to be there
+
+Built:
+- Removed the Dismantle, SellAll and StartJob remotes (handlers, Remotes.NAMES, RateLimit.LIMITS, docs/REMOTES.md rows). The service functions stay; prompts and dev hooks use them.
+- New server/Util/Range.luau (30 studs). WorldService tags shop stands (ShopStand + ShopId) and the Contract Board; Purchase is refused unless you are near THAT shop's stand, DeliverContract unless you are near the board. Refusals show a "Walk back to ..." toast.
+
+VERIFIED (Studio playtest, fresh unpublished Baseplate with Rojo, one player, remotes fired from the client command bar):
+- The three removed remotes are not in ReplicatedStorage.MotorRemotes (server check: nil nil nil).
+- HandCart purchase refused from about 230 studs, about 36 studs, and while standing at another shop; accepted at about 24 studs (money 5050 to 4980, carry limit 100). Sorting Conveyor bought at the Ironworks stand.
+- DeliverContract refused far away (money unchanged), paid at the board (+150 and the +100 objective).
+- By prompt (InputHoldBegin/End): crate dismantle, dealer Sell all (items 5 to 0), conveyor Process (20 MixedScrap, 2 batches finished).
+- stylua, selene, rojo build clean; tools/audit_remotes.ps1 OK.
+
+NOT verified: clicking the Buy and Deliver buttons by hand (the same remotes were fired by script), a second player, the published TEST place.
+
+Studio note (owner): Studio hit a graphics device-removed error (DXGI 0x887a0005/6) at about 03:08. The Motor Tycoon TEST window is blank and does not respond to Stop, so this test used a new Baseplate. Close the old Studio windows (several are still running) and reopen the TEST place. The Baseplate was left open, unsaved, playtest stopped.
+
+Not done, on purpose: the planner's Q18 answer (move the uncommitted Mastery work and stray root files to a wip-mastery branch). This run's instructions say not to touch other people's uncommitted work, so it is still in the working tree (see Q24). It was synced into this playtest. Only my hunk of init.server.luau is committed.
+
+Next: Q21 (towed wreck despawn leaves TowLoad), then Q23, then Q22.

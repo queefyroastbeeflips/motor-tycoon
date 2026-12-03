@@ -10,15 +10,12 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 
 | Remote | Limit (rate/s, burst) | Validation before the service sees it | Handler |
 |---|---|---|---|
-| Dismantle | 2, 3 | object must be an Instance inside Workspace; SalvageService then checks tag, range (12 studs), stage | init.server.luau |
-| SellAll | 5, 10 | materialId must be a key of Config/Materials (string, 1-64 chars) | init.server.luau |
-| Purchase | 2, 4 | shopId and itemId must be strings up to 64 chars; ShopService checks shop, stock, money | init.server.luau |
-| StartJob | 5, 10 | machineId a key of Config/Machines; recipe integer 1-16; batches integer 1-100 (finite, not NaN); MachineService re-checks | init.server.luau |
+| Purchase | 2, 4 | shopId and itemId must be strings up to 64 chars; player within 30 studs of that shop stand (Util/Range); ShopService checks shop, stock, money | init.server.luau |
 | PlaceMachine | 5, 10 | machineId a key of Config/Machines; cx, cz integers 0-64; rot integer 0-3; PlotService checks bounds, overlap, ownership | PlotService |
 | RequestYard | 10, 10 | no arguments | PlotService |
 | RequestCodex | 10, 10 | no arguments | CodexService |
 | SetPaint | 10, 10 (plus the older 0.5 s gap) | index checked in VehicleService.setPaint (integer, existing colour, unlock rules) | VehicleService |
-| DeliverContract | 0.5, 1 | index integer 1-3 | ContractService |
+| DeliverContract | 0.5, 1 | index integer 1-3; player within 30 studs of the Contract Board (Util/Range) | ContractService |
 
 Server to client only (no handler): Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
 
@@ -39,3 +36,7 @@ Buried Cadillac dig; radio tune; showroom shelves. Services keep their own owner
 - SellAll(NaN), SellAll({}), SellAll(100k string), StartJob(NaN, inf), PlaceMachine(inf, -inf, table),
   DeliverContract(NaN), Purchase(table, 5k string), Dismantle(ReplicatedStorage) were all dropped with no error.
 - The real hold-E dismantle prompt still works by hand through connectPrompt (two holds, "Stripped!" toast).
+
+Removed 2026-12-03 (planner Q20): the Dismantle, SellAll and StartJob remotes. No client used them and they let an exploiter sell,
+process or strip from anywhere. Selling, processing and dismantling go through ProximityPrompts only. Older test notes above that
+mention them are history.
