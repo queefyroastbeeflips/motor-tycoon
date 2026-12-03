@@ -520,3 +520,6 @@ Acceptance (paid part, only after soft launch): buying a pack on a test account 
 ## Planner pass 2026-12-03 ~06:50 UTC
 - New: 07ae87d map Stunt Park, rail line, wind farm, balloons. Reviewed: no remotes or prompts, cheap loop. Q17 written (trampoline and ice physics acceptance, hold new content).
 - Gates unchanged. No QA_RESULTS.md yet. Studio lock is free but the computer-use grant expired (2 h idle), so the tow truck import waits for the owner to re-approve or send an API key.
+
+## 2026-12-03 07:55 owner request: own movement, vehicle lock, winch, and a money plan
+Owner liked three marketplace products (movement, vehicle locking, winch) but the decision is build our own, no purchases and no copying. Full plan in docs/MONEY_AND_FUN.md: WN winch and rescue jobs, VL vehicle lock (default Locked), MV1 sprint and stamina, plus fun rules and money pacing. Queued for after Gates 1 to 3 are green. The planner could not open the marketplace pages.
