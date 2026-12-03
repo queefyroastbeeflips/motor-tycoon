@@ -276,3 +276,12 @@ planner-fixes has a second commit: re-reading found the HUD touching the new Map
 ### Q30 (release scope) planner to map and build: hold the plate hunt
 c3bce46 added a new activity (30 plates) after Q26 asked for no new areas or activities until the frontier passes. Reading Plates.luau: nothing can be picked up or abused, so no revert needed. Proposed default: build lane does NOT build the pickup hook yet; map lane adds no more plates, hides frontier and corner plates under the Q26 flag, and does Q25 and Q26 next.
 Acceptance: with Flags.frontier off, no plate is visible beyond the closed roads.
+
+## Planner pass 2026-12-03 15:20 CT
+Q24: origin/wip-mastery (035ceb6) holds the Mastery work and stray files, main has none of it. Read the stray files: no keys or passwords seen. Still needed from build: say in HANDOFF that the TEST place has no Mastery scripts.
+Q26 and Q30: accepted from the code and the map lane's Studio counts. Not checked: barriers by eye (a player may simply drive around one off road), map screen with the flag on and off.
+Q25: walk and truck rescue accepted. Cargo on the truck not yet checked. See Q31.
+
+### Q31 (Gate 4) planner to build and map: rescue leaves a hitched trailer in the gorge
+VehicleService.teleport pivots only v.model. The utility trailer is a separate model (v.trailer) joined by a ball socket, so a rescued pickup leaves it behind or gets yanked by it. Read from code, not reproduced. Proposed default (build lane, in teleport): when v.hitched, move the trailer with the truck keeping its relative CFrame. Check a hooked tow wreck in the same test.
+Acceptance: pickup with a loaded trailer driven into Slag Gorge comes back with trailer attached and cargo intact; same for the Yard Office teleport.
