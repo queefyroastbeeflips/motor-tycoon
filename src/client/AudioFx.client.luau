@@ -123,8 +123,8 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
-button.Position = UDim2.fromOffset(12, 282)
-button.Size = UDim2.fromOffset(110, 30)
+button.Position = UDim2.fromOffset(12, 292)
+button.Size = UDim2.fromOffset(110, 44)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold

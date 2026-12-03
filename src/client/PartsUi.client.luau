@@ -22,6 +22,17 @@ frame.Size = UDim2.fromOffset(520, 440)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
 frame.Parent = gui
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+UiKit.fit(frame, 520, 440)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(frame, function()
+	for _, d in frame:GetDescendants() do
+		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
+			return d
+		end
+	end
+	return nil
+end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame

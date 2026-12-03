@@ -1,0 +1,86 @@
+--!strict
+-- UiKit: small mobile, controller and accessibility helpers for the build lane's panels (M1).
+--   UiKit.fit(frame, maxW, maxH)   panel that never exceeds 92 percent of the screen, centred under the goal banner
+--   UiKit.enforce(gui)             every GuiButton under gui gets at least 44 x 44 px (new ones too)
+--   UiKit.focusOnOpen(frame, pick) when the frame becomes visible on a gamepad, select pick() (clears on close)
+--   UiKit.textScale()              GuiService.PreferredTextSize as a multiplier (1 normal)
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+
+local UiKit = {}
+
+local MIN_TOUCH = 44
+
+function UiKit.fit(frame: GuiObject, maxW: number, maxH: number)
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
+	frame.Size = UDim2.fromScale(0.92, 0.8)
+	local limit = frame:FindFirstChildOfClass("UISizeConstraint")
+		or Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(maxW, maxH)
+	limit.MinSize = Vector2.new(260, 220)
+	limit.Parent = frame
+end
+
+local function grow(button: GuiButton)
+	if button.Size.X.Scale == 0 and button.Size.X.Offset < MIN_TOUCH then
+		button.Size = UDim2.new(0, MIN_TOUCH, button.Size.Y.Scale, button.Size.Y.Offset)
+	end
+	if button.Size.Y.Scale == 0 and button.Size.Y.Offset < MIN_TOUCH then
+		button.Size = UDim2.new(button.Size.X.Scale, button.Size.X.Offset, 0, MIN_TOUCH)
+	end
+end
+
+local function growGrid(layout: UIGridLayout)
+	if layout.CellSize.Y.Scale == 0 and layout.CellSize.Y.Offset < MIN_TOUCH then
+		layout.CellSize = UDim2.new(layout.CellSize.X.Scale, layout.CellSize.X.Offset, 0, MIN_TOUCH)
+	end
+end
+
+local function fix(d: Instance)
+	if d:IsA("GuiButton") then
+		grow(d)
+	elseif d:IsA("UIGridLayout") then
+		growGrid(d)
+	end
+end
+
+function UiKit.enforce(gui: Instance)
+	for _, d in gui:GetDescendants() do
+		fix(d)
+	end
+	gui.DescendantAdded:Connect(fix)
+end
+
+function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not UserInputService.GamepadEnabled then
+			return
+		end
+		if frame.Visible then
+			task.defer(function()
+				GuiService.SelectedObject = pick()
+			end)
+		elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame) then
+			GuiService.SelectedObject = nil
+		end
+	end)
+end
+
+function UiKit.textScale(): number
+	local ok, size = pcall(function()
+		return GuiService.PreferredTextSize
+	end)
+	if not ok then
+		return 1
+	end
+	local name = tostring(size)
+	if name:find("Large") then
+		return 1.2
+	elseif name:find("Larger") or name:find("Largest") then
+		return 1.4
+	end
+	return 1
+end
+
+return UiKit

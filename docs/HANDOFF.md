@@ -526,3 +526,13 @@ Note: the parts panel is clipped by the goal banner when open (top rows hidden b
 ## 2026-12-02 (build) panel layout fix
 
 Parts, Decor and Stats panels now sit 40 px below centre so the goal banner no longer hides their titles. VERIFIED (Studio screenshot of the Parts panel: title and X visible; bottom rows run past the small Studio viewport, fine on a normal screen but still a phone-layout question for M1). Decor and Stats got the same one-line change and were NOT looked at. Also seen: the TEST place saved my earlier purchase (Monster Tires still Fitted, money 62,000), so the TEST place keeps real DataStore profiles; use DevVehicles money/tier or the reset hooks when testing economy.
+
+## 2026-12-02 (build) M1: mobile and accessibility pass (PARTIAL)
+
+Built: client/UiKit.luau (fit panels to 92 percent of the screen with a max size, 44 px minimum for every GuiButton and UIGridLayout cell, gamepad focus on open, text-size helper); applied to the Parts, Decor and Stats panels; Stats and Sound buttons are now 44 px high; UiEnforce.client.luau lifts the Paint panel swatches and the Map (M) button to 44 px without editing init.client.luau, and sizes the Paint panel for however many colours exist (it overflowed once Daily Teal made 10). Studio-only UiAudit.client.luau: set player attribute RunUiAudit and it prints every button under 44 px.
+
+VERIFIED (Studio, 1736x593 viewport): UiAudit baseline 52 buttons, 11 under 44 px (10 paint swatches at 72x36 and the Map button, all in the other lane's files); after the change 35 buttons visible in the audit, 0 small; Paint panel screenshot shows all 10 swatches inside the panel; Parts panel opens under the goal banner. SIDE FIND: the TEST place kept my D1 profile across a real day change and now shows "Daily streak 2 (best 2) - next +$100", so streak persistence and the next-day increment work for real.
+
+NOT verified: phone portrait and landscape and tablet emulator screenshots, gamepad navigation (focusOnOpen is written but untried), PreferredTextSize/ReducedMotion (only the helper exists, nothing reads it yet), the bottom 25 percent thumbstick area, the one-context-button and one-prompt-within-6-studs rules, the 500 draw call and 500k triangle budget, and the Decor and Stats panel look at the new size. The rest of the HUD built in init.client.luau (other lane) was only measured, not restyled.
+
+Next: S1 rest (secrets) or LC live config.

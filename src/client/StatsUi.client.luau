@@ -17,7 +17,7 @@ gui.Parent = playerGui
 local button = Instance.new("TextButton")
 button.AnchorPoint = Vector2.new(0, 0)
 button.Position = UDim2.fromOffset(12, 240)
-button.Size = UDim2.fromOffset(110, 34)
+button.Size = UDim2.fromOffset(110, 44)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold
@@ -35,6 +35,17 @@ frame.Size = UDim2.fromOffset(460, 420)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
 frame.Parent = gui
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+UiKit.fit(frame, 460, 420)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(frame, function()
+	for _, d in frame:GetDescendants() do
+		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
+			return d
+		end
+	end
+	return nil
+end)
 local frameCorner = Instance.new("UICorner")
 frameCorner.CornerRadius = UDim.new(0, 10)
 frameCorner.Parent = frame
