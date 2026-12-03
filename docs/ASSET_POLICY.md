@@ -72,6 +72,19 @@ the saving is small. The one place outside help is worth it is **sound**: the ga
 sound matters a lot for feel (engine, tow hook, cash register, sale). Plan: use CC0 audio from
 the sources above, owner reviews the list, then the builder wires the ids into `Config/Audio.luau`.
 
+## Owner update (2026-12-02 21:39): vetted outside assets are OK
+
+Parker said outside models and addons are fine if I can make sure they are safe. So the rule is
+"vetted, registered, and script-free", not "never". Vetting means: license read and saved, creator
+and upload page recorded, contents searched for scripts and `require`, tested in a throwaway place.
+I will not vet a script by reading it and calling it safe. If a model needs a script to work, we
+rebuild that part ourselves. Hidden backdoors are designed to survive a quick read, so geometry,
+meshes, textures and audio are the only categories that can pass.
+
+Audio caveat: Roblox runs copyright detection on every upload, and CC0 files sometimes get flagged
+anyway (DevForum reports). Flagged uploads can count against the upload limit. So upload a few at a
+time and keep a fallback: the game must work with any sound missing.
+
 ## Asset register
 
 | Asset | Where it lives | Source URL | License | Who added | Date |
