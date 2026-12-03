@@ -1226,6 +1226,12 @@ do
 
 	for _, panel in panels do
 		UiKit.enforce(panel)
+		-- A controller must land on a button, never on the list box behind it.
+		for _, d in panel:GetDescendants() do
+			if d:IsA("ScrollingFrame") then
+				d.Selectable = false
+			end
+		end
 		UiKit.focusOnOpen(panel, function()
 			return firstButton(panel)
 		end)
@@ -1239,7 +1245,10 @@ do
 				if
 					panel.Visible
 					and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
-					and GuiService.SelectedObject == nil
+					and not (
+						GuiService.SelectedObject
+						and GuiService.SelectedObject:IsDescendantOf(panel)
+					)
 				then
 					GuiService.SelectedObject = firstButton(panel)
 				end
@@ -1254,6 +1263,22 @@ do
 		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 26) else UDim2.fromOffset(560, 30)
 		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
 		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
+		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
+		local short = camera.ViewportSize.Y < 500
+		for panel, max in
+			{
+				[shopFrame :: GuiObject] = Vector2.new(380, 360),
+				[contractFrame :: GuiObject] = Vector2.new(420, 330),
+				[codexFrame :: GuiObject] = Vector2.new(380, 330),
+			}
+		do
+			UiKit.fit(panel, max.X, max.Y)
+			if short then
+				panel.AnchorPoint = Vector2.new(0.5, 1)
+				panel.Position = UDim2.new(0.5, 0, 1, -96)
+				panel.Size = UDim2.new(0.92, 0, 1, -104)
+			end
+		end
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
 	layoutBottom()

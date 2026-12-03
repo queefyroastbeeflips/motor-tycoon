@@ -45,6 +45,11 @@ frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(460, 420)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
+-- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
+-- Stats button never sits on top of the Yard panel.
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if frame.Visible then 1 else 0
+end)
 frame.Parent = gui
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 460, 420)
