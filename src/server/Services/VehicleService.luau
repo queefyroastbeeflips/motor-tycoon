@@ -781,6 +781,24 @@ function VehicleService.teleport(player: Player, cf: CFrame): boolean
 		return false
 	end
 	v.model:PivotTo(cf)
+	-- Q31: the trailer is its own model joined by a ball socket, so PivotTo would leave it behind. Snap it straight
+	-- behind the truck (as re-hitching does); its old relative pose can be twisted after a fall into the gorge.
+	local trailer = if v.hitched then v.trailer else nil
+	if trailer then
+		trailer:PivotTo(cf * CFrame.new(0, -0.2, 13.5))
+	end
+	local moved: { Model } = { v.model }
+	if trailer then
+		table.insert(moved, trailer)
+	end
+	for _, model in moved do
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.AssemblyLinearVelocity = Vector3.zero
+				part.AssemblyAngularVelocity = Vector3.zero
+			end
+		end
+	end
 	v.guard = nil -- the next Heartbeat re-baselines from the new spot
 	return true
 end

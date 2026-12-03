@@ -1139,7 +1139,7 @@ local paintFrame = Instance.new("Frame")
 paintFrame.Name = "PaintPanel"
 paintFrame.AnchorPoint = Vector2.new(0, 1)
 paintFrame.Position = UDim2.new(0, 250, 1, -64)
-paintFrame.Size = UDim2.fromOffset(258, 164)
+paintFrame.Size = UDim2.fromOffset(408, 138) -- ten colours: two rows of five
 paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 paintFrame.Visible = false
 paintFrame.Parent = gui
@@ -1156,8 +1156,8 @@ paintTitle.Parent = paintFrame
 for i, entry in PaintConfig.COLORS do
 	local swatch = Instance.new("TextButton")
 	swatch.Name = "Swatch" .. i
-	swatch.Size = UDim2.fromOffset(72, 36)
-	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 3) * 80, 36 + math.floor((i - 1) / 3) * 44)
+	swatch.Size = UDim2.fromOffset(72, 44)
+	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 5) * 80, 36 + math.floor((i - 1) / 5) * 50)
 	swatch.BackgroundColor3 = entry.color
 	swatch.Text = if entry.requiresEntries
 		then "Codex " .. entry.requiresEntries
@@ -1265,6 +1265,26 @@ do
 		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
 		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
 		local short = camera.ViewportSize.Y < 500
+		-- Q32: on a short touch screen the bottom-left corner belongs to the thumbstick, so the button row and the
+		-- Yard and Paint panels move under the goal banner (MapScreen moves its own button the same way).
+		local compact = UserInputService.TouchEnabled and short
+		for i, button in { yardButton, codexButton, paintButton } do
+			button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
+			button.Position = if compact
+				then UDim2.new(0.5, -212 + (i - 1) * 108, 0, 96)
+				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
+			button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
+		end
+		yardPanel.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+		-- On desktop it starts right of the Stats / Sound column so a short window cannot cover those buttons.
+		yardPanel.Position = if compact
+			then UDim2.new(0.5, 0, 0, 146)
+			else UDim2.new(0, 132, 1, -64)
+		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -154) else UDim2.fromOffset(300, 220)
+		paintFrame.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+		paintFrame.Position = if compact
+			then UDim2.new(0.5, 0, 0, 146)
+			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{
 				[shopFrame :: GuiObject] = Vector2.new(380, 360),
@@ -1277,6 +1297,14 @@ do
 				panel.AnchorPoint = Vector2.new(0.5, 1)
 				panel.Position = UDim2.new(0.5, 0, 1, -96)
 				panel.Size = UDim2.new(0.92, 0, 1, -104)
+			end
+			if compact then
+				panel.Position = UDim2.new(0.5, 0, 1, -8)
+				panel.Size = UDim2.new(0.92, 0, 1, -154)
+				local limit = panel:FindFirstChildOfClass("UISizeConstraint")
+				if limit then
+					limit.MinSize = Vector2.new(260, 150)
+				end
 			end
 		end
 	end

@@ -17,7 +17,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- Square map in pixels: up to 560, but never taller than 80 percent of the screen so a phone in landscape fits it.
-local camera = workspace.CurrentCamera
+local camera = game:GetService("Workspace").CurrentCamera
 local viewportHeight = if camera then camera.ViewportSize.Y else 720
 local MAP_SIZE = math.clamp(math.floor(viewportHeight * 0.8) - 24, 240, 560)
 local PLACES = {
@@ -87,6 +87,18 @@ button.Text = "Map (M)"
 Instance.new("UICorner").Parent = button
 button.Parent = gui
 
+-- Q32: on a short touch screen this joins the button row under the goal banner, away from the thumbstick.
+local function layoutButton()
+	local compact = game:GetService("UserInputService").TouchEnabled and camera.ViewportSize.Y < 500
+	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
+	button.Position = if compact then UDim2.new(0.5, 112, 0, 96) else UDim2.new(0, 370, 1, -10)
+	button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
+end
+game:GetService("Workspace").CurrentCamera
+	:GetPropertyChangedSignal("ViewportSize")
+	:Connect(layoutButton)
+layoutButton()
+
 local panel = Instance.new("Frame")
 panel.Name = "MapPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -95,6 +107,10 @@ panel.Size = UDim2.fromOffset(MAP_SIZE + 24, MAP_SIZE + 24)
 panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
 panel.BackgroundTransparency = 0.05
 panel.Visible = false
+-- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if panel.Visible then 1 else 0
+end)
 Instance.new("UICorner").Parent = panel
 panel.Parent = gui
 

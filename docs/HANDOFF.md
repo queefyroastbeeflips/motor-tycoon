@@ -639,3 +639,12 @@ Owner asked: close and save the old Studios, stop the pile-up, everyone on the s
 Closed 7 windows titled "Roblox Studio" or "Error" (normal close, no force kill). Saved the two old Place1 windows to C:\Users\Parker\Documents\MotorTycoon-studio-backups (Place1-A.rbxl, Place1-B.rbxl; outside the repo), then closed them.
 Left open: Motor Tycoon TEST only. All lanes: read the ONE STUDIO RULE in docs/STUDIO_LOCK.md and use tools/open_studio.ps1.
 Not done: TEST still holds the old Mastery scripts and has not been synced to main. Do not publish it. The launch branch of open_studio.ps1 was not run (only the already-running branch).
+
+## 2026-12-03 16:31 CT build: TEST cleaned and synced, Q31, Q32, paint panel, V2-0 part catalog
+
+Built: VehicleService.teleport moves a hitched trailer (Q31). Short touch screens: Yard, Codex, Paint, Map move under the goal banner, Yard and Paint panels open under that row (Q32). Desktop Yard panel moved right of Stats. Paint panel is now two rows of five (the fourth row was cut off). Open map draws over other buttons. New shared/Config/PartCatalog (V2-0, nothing uses it yet) and tools/part_catalog_check.luau.
+TEST place: synced with Rojo. A search of 127 scripts found no Mastery name or mention (Q24 done).
+
+VERIFIED (Studio, TEST place, one player): selene, stylua, rojo build; remote audit OK (Gate 4 line); MapAudit 250/0; part catalog check 0 failures (sedan tier A EV 75.1, pity rare 0.0404); loaded trailer (900 of 1800) rescued from Slag Gorge stays hitched, 13.5 studs behind, cargo intact; iPhone 14 emulator: Yard, Codex, Paint, Map open under the goal banner and the thumbstick is clear; desktop Paint and Yard panels.
+NOT verified: a hooked tow wreck during a rescue (from reading TowService it goes home because the rope stretches past 80); Yard Office teleport needs no change (it moves only the player); controller; real phone; walking with a thumb on a real device.
+Not done: Gate 2 pacing check.
