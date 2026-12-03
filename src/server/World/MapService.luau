@@ -30,6 +30,12 @@ local LakeRust = require(script.Parent.LakeRust)
 local StuntPark = require(script.Parent.StuntPark)
 local LiveWorld = require(script.Parent.LiveWorld)
 local RegionExtras = require(script.Parent.RegionExtras)
+local CrusherQuarry = require(script.Parent.CrusherQuarry)
+local SlagGorge = require(script.Parent.SlagGorge)
+local OldSmokey = require(script.Parent.OldSmokey)
+local Dustbowl = require(script.Parent.Dustbowl)
+local Bogwater = require(script.Parent.Bogwater)
+local WhiteoutValley = require(script.Parent.WhiteoutValley)
 local SignPosts = require(script.Parent.SignPosts)
 
 local MapService = {}
@@ -204,6 +210,42 @@ function MapService.start()
 		warn("[MapService] RegionExtras failed: " .. tostring(extrasErr))
 	end
 
+	-- Crusher Quarry (Session E).
+	local crusherQuarryOk, crusherQuarryErr = pcall(CrusherQuarry.build, map)
+	if not crusherQuarryOk then
+		warn("[MapService] CrusherQuarry failed: " .. tostring(crusherQuarryErr))
+	end
+
+	-- Slag Gorge and the Toll Bridge (Session E).
+	local slagGorgeOk, slagGorgeErr = pcall(SlagGorge.build, map)
+	if not slagGorgeOk then
+		warn("[MapService] SlagGorge failed: " .. tostring(slagGorgeErr))
+	end
+
+	-- Old Smokey (Session E).
+	local oldSmokeyOk, oldSmokeyErr = pcall(OldSmokey.build, map)
+	if not oldSmokeyOk then
+		warn("[MapService] OldSmokey failed: " .. tostring(oldSmokeyErr))
+	end
+
+	-- Dustbowl and Widowmaker Pass (Session E).
+	local dustbowlOk, dustbowlErr = pcall(Dustbowl.build, map)
+	if not dustbowlOk then
+		warn("[MapService] Dustbowl failed: " .. tostring(dustbowlErr))
+	end
+
+	-- Bogwater (Session E).
+	local bogwaterOk, bogwaterErr = pcall(Bogwater.build, map)
+	if not bogwaterOk then
+		warn("[MapService] Bogwater failed: " .. tostring(bogwaterErr))
+	end
+
+	-- Whiteout Valley (secret) (Session E).
+	local whiteoutValleyOk, whiteoutValleyErr = pcall(WhiteoutValley.build, map)
+	if not whiteoutValleyOk then
+		warn("[MapService] WhiteoutValley failed: " .. tostring(whiteoutValleyErr))
+	end
+
 	-- Town Square (Session B), before the people who stand in it.
 	local squareOk, squareErr = pcall(TownSquare.build, map)
 	if not squareOk then
@@ -216,7 +258,7 @@ function MapService.start()
 		warn("[MapService] Npcs failed: " .. tostring(npcErr))
 	end
 
-	Workspace:SetAttribute("MapVersion", "M5")
+	Workspace:SetAttribute("MapVersion", "M6")
 	print(string.format("[MapService] map built: %d road parts", roadParts))
 
 	if RunService:IsStudio() then

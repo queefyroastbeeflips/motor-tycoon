@@ -253,3 +253,19 @@ Added RegionExtras.luau: fire lookout tower (Pine Ridge, with a 22-step staircas
 Verified in Studio: MapAudit SUMMARY ALL PASS, pass 177, fail 0, parts 3,470, busiest chunk 85, road parts 463. No sites skipped. Lookout, crane and stacks seen by eye. Walked the character up the lookout stairs: reached y = 15 after 14 s, still climbing when the timer ended (no stall).
 
 NOT verified: reaching the lookout deck, sawmill and deer by eye, smoke visibility, crane jib swing by eye, phone view, frame time near the crane and stacks.
+
+## 2026-12-03 (Session E): the six frontier areas, road heights, Ground v2
+
+Built: Ground v2 (map now x -2400..2400, z -500..3400, with holes in the ground for the quarry pit and the gorge), road heights (fillet() and profile() helpers in Config/Roads.luau, sloped road Parts, new audit check "Road grade", limit 22 percent), and six areas, each in its own module with its own pcall in MapService (MapVersion M6):
+- Crusher Quarry (250, 700): a 48-deep pit, QuarryRoad winds down inside the walls (about 6 percent), crusher plant, conveyor, stockpiles, office, dump trucks, a bridge across the pit.
+- Slag Gorge (x 1500): 80-deep cut with a glowing slag river and steam vents; Rusty Mile Toll Bridge at z 400 (FlatsRoad + TollBridge), truss, gantry sign, toll booth, open boom gate (tag TollGate).
+- Old Smokey (2000, 600): stepped 40-tier volcano, 200 high; SmokeyRoad spirals up 1.6 laps (about 9 percent); crater lava, smoke, lava flows, steam vents, smelter at the foot.
+- Dustbowl (-2000, 400): SaltRoad, Widowmaker Pass (two hairpins, about 17 up and 19 down), ghost town of eight buildings plus chapel, water tower, turning windmill, dead trees, boulders, rolling tumbleweeds.
+- Bogwater (1100, 2500): BogRoad boardwalk up the west side of the Ironworks, boardwalk grid, ponds with lily pads, cypresses, stumps, stilt shack, fireflies. Ground overlay carries Surface = "Mud".
+- Whiteout Valley (0, 3000), secret (off the map screen): ColdRoad and FrostRoad, Frost Gate arch (tag FrostGate, open), pines, frozen lake (slippery), lodge, snowmen, snowfall.
+Also: MapBudget raised (parts 30,000, road parts 1,500), loot tables and fog looks for the new regions, map screen lists the new places (secret ones skipped), Kit.luau shared helpers.
+
+Verified in Studio: MapAudit SUMMARY ALL PASS, pass 250, fail 0, parts 5,176, busiest chunk 81, road parts 857. The first audit run caught a 41 degree turn on FrostRoad; I smoothed it and it passes.
+A first QuarryRoad drive got STUCK at the east rim (437, 535): the pit wall slab stood 4 studs above the road. I lowered the wall tops to y = 0 on both the quarry and the gorge (same mistake there) and the audit still passes, but I could NOT re-run the drive because Studio froze after a graphics error ("Unable to create DXGI swapchain") and needs a restart.
+
+NOT verified: every drive test of the new roads (QuarryRoad after the wall fix, FlatsRoad + TollBridge + SmokeyRoad, SaltRoad + WidowmakerPass + DustMain, BogRoad + boardwalks, ColdRoad + FrostRoad); that the starter pickup climbs Old Smokey and the pass; any of the new areas by eye; frame time near the volcano, the gorge and the snow valley; phone view. For the build lane: new Surface values on the region ground overlays (Mud, Sand, Snow, Rock) are a grip hook, tags TollGate and FrostGate are open hooks, salvage does not spawn in the new regions until WorldService reads RegionLoot for them.

@@ -27,8 +27,9 @@ local function styleRoadPart(part: BasePart, seg: RoadsConfig.Segment)
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.CanTouch = false
 	part.CastShadow = false
-	part.Material = if seg.surface == "Dirt" then Enum.Material.Ground else Enum.Material.Asphalt
-	part.Color = if seg.surface == "Dirt" then DIRT_COLOR else ASPHALT_COLOR
+	part.Material = seg.material
+		or (if seg.surface == "Dirt" then Enum.Material.Ground else Enum.Material.Asphalt)
+	part.Color = seg.color or (if seg.surface == "Dirt" then DIRT_COLOR else ASPHALT_COLOR)
 	part:SetAttribute("Surface", seg.surface)
 	part:SetAttribute("RoadId", seg.roadId)
 end
@@ -39,7 +40,7 @@ local function addCap(folder: Folder, seg: RoadsConfig.Segment, at: Vector3, nam
 	cap.Shape = Enum.PartType.Cylinder
 	-- A cylinder's axis is its X axis; rotate it to stand upright.
 	cap.Size = Vector3.new(RoadsConfig.THICKNESS, seg.width, seg.width)
-	cap.CFrame = CFrame.new(at.X, roadY(seg), at.Z) * CFrame.Angles(0, 0, math.pi / 2)
+	cap.CFrame = CFrame.new(at.X, at.Y + roadY(seg), at.Z) * CFrame.Angles(0, 0, math.pi / 2)
 	styleRoadPart(cap, seg)
 	cap.Parent = folder
 end

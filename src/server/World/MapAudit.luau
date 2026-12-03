@@ -602,6 +602,36 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 		record("Road shape " .. road.id, road.points[1], reasons)
 	end
 
+	-- Road grade: no segment steeper than RoadsConfig.GRADE_LIMIT (rise over flat run).
+	local steepest: { [string]: number } = {}
+	for _, seg in RoadsConfig.segments() do
+		local run = math.sqrt((seg.b.X - seg.a.X) ^ 2 + (seg.b.Z - seg.a.Z) ^ 2)
+		if run > 0.5 then
+			local grade = math.abs(seg.b.Y - seg.a.Y) / run
+			if grade > (steepest[seg.roadId] or 0) then
+				steepest[seg.roadId] = grade
+			end
+		end
+	end
+	for _, road in RoadsConfig.list do
+		local reasons: { string } = {}
+		local grade = steepest[road.id] or 0
+		if grade > RoadsConfig.GRADE_LIMIT then
+			table.insert(
+				reasons,
+				string.format(
+					"steepest grade %.0f%% (max %.0f%%)",
+					grade * 100,
+					RoadsConfig.GRADE_LIMIT * 100
+				)
+			)
+		end
+		if verbose and grade > 0.03 then
+			print(string.format("[MapAudit] grade %s: steepest %.1f%%", road.id, grade * 100))
+		end
+		record("Road grade " .. road.id, road.points[1], reasons)
+	end
+
 	-- Every hub must be reachable by road.
 	for _, hub in HUBS do
 		local reasons: { string } = {}

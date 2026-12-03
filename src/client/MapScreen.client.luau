@@ -30,6 +30,12 @@ local PLACES = {
 	{ name = "Fire Lookout", x = -1180, z = 1640 },
 	{ name = "Ridge Sawmill", x = -640, z = 1110 },
 	{ name = "Iron Crane", x = 1330, z = 1560 },
+	{ name = "Crusher Quarry", x = 250, z = 700 },
+	{ name = "Rusty Mile Bridge", x = 1500, z = 400 },
+	{ name = "Old Smokey", x = 2000, z = 600 },
+	{ name = "Widowmaker Pass", x = -1250, z = 320 },
+	{ name = "Dustbowl", x = -2150, z = 400 },
+	{ name = "Bogwater", x = 1100, z = 2500 },
 	{ name = "Lake Rust", x = -260, z = 780 },
 	{ name = "Ironworks", x = 900, z = 1300 },
 	{ name = "Pine Ridge", x = -850, z = 1350 },
@@ -120,6 +126,9 @@ end
 local function build()
 	built = true
 	for _, region in Regions.list do
+		if region.secret then
+			continue
+		end
 		local f = Instance.new("Frame")
 		f.AnchorPoint = Vector2.new(0.5, 0.5)
 		local centre = toCanvas(region.center.X, region.center.Z)
@@ -132,6 +141,9 @@ local function build()
 		f.Parent = canvas
 	end
 	for _, road in Roads.list do
+		if road.secret then
+			continue
+		end
 		local points = Roads.polyline(road)
 		local thickness = if road.kind == "Highway" then 3 else 2
 		local color = if road.surface == "Dirt"

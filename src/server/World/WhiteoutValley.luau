@@ -1,0 +1,260 @@
+--!strict
+-- WhiteoutValley (map lane, Session E): the secret snow valley. ColdRoad and FrostRoad are flagged secret, so no map
+-- screen shows them or the region. The Frost Gate arch stands at (0, 2640) where the valley begins. Inside: snow
+-- pines, a frozen lake that is slippery (PhysicalProperties, attribute IcePad), a lodge with a smoking chimney,
+-- snowmen and a steady snowfall. The gate is open; the build lane can hook a key onto the tag FrostGate.
+-- Docs: MAP_FUN_PLAN.md ("Whiteout Valley").
+
+local CollectionService = game:GetService("CollectionService")
+
+local Kit = require(script.Parent.Kit)
+local Props = require(script.Parent.Props)
+
+local WhiteoutValley = {}
+
+local DARK = Color3.fromRGB(44, 46, 52)
+local WHITE = Color3.fromRGB(240, 244, 248)
+local SNOW = Color3.fromRGB(232, 238, 244)
+local PINE = Color3.fromRGB(40, 78, 56)
+local ICE = Color3.fromRGB(176, 214, 240)
+
+local LAKE = { x = -220, z = 2950, w = 280, d = 200 }
+
+local function buildGate(map: Instance)
+	local gate = Kit.building(map, "Building_FrostGate", "FrostGate", "FrostGate")
+	for _, dx in { -17, 17 } do
+		Kit.solid(
+			gate,
+			"GatePillar",
+			Vector3.new(4, 18, 4),
+			Vector3.new(dx, 9, 2640),
+			Color3.fromRGB(110, 114, 122),
+			Enum.Material.Slate
+		)
+		Kit.decor(
+			gate,
+			"GateSnowCap",
+			Vector3.new(5, 1.2, 5),
+			Vector3.new(dx, 18.4, 2640),
+			WHITE,
+			Enum.Material.Snow
+		)
+	end
+	-- The beam is above the road, so it is decor (the road audit works on flat footprints).
+	Kit.decor(
+		gate,
+		"GateBeam",
+		Vector3.new(40, 3, 4),
+		Vector3.new(0, 19, 2640),
+		Color3.fromRGB(96, 100, 108),
+		Enum.Material.Slate
+	)
+	Props.sign(
+		gate,
+		"GateSign",
+		"FROST GATE\nWHITEOUT VALLEY",
+		Vector3.new(26, 4.6, 0.3),
+		Vector3.new(0, 19, 2637.8),
+		Vector3.new(0, 0, -1),
+		DARK,
+		Color3.fromRGB(150, 210, 255)
+	)
+	Props.lamp(gate, Vector3.new(-17, 12, 2636))
+	Props.lamp(gate, Vector3.new(17, 12, 2636))
+end
+
+local function pine(props: Folder, at: Vector3, random: Random)
+	local scale = random:NextNumber(0.8, 1.5)
+	Props.cylinder(
+		props,
+		"PineTrunk",
+		5 * scale,
+		1.6 * scale,
+		at,
+		Color3.fromRGB(80, 62, 48),
+		{ collide = true, query = false, shadow = false, material = Enum.Material.Wood }
+	)
+	for tier = 0, 2 do
+		local diameter = (11 - tier * 3) * scale
+		Props.cylinder(
+			props,
+			"PineTier",
+			5 * scale,
+			diameter,
+			at + Vector3.new(0, (4 + tier * 4) * scale, 0),
+			if tier == 2 then SNOW else PINE,
+			{
+				collide = false,
+				query = false,
+				shadow = false,
+				material = if tier == 2 then Enum.Material.Snow else Enum.Material.Grass,
+			}
+		)
+	end
+end
+
+local function drift(props: Folder, at: Vector3, random: Random)
+	local size = random:NextNumber(8, 18)
+	local mound = Kit.mass(
+		props,
+		"Drift",
+		Vector3.new(size, size * 0.3, size * 0.8),
+		at + Vector3.new(0, size * 0.05, 0),
+		SNOW,
+		Enum.Material.Snow
+	)
+	mound.Shape = Enum.PartType.Ball
+	mound.Size = Vector3.new(size, size * 0.3, size * 0.8)
+end
+
+local function buildLake(props: Folder)
+	local ice = Kit.mass(
+		props,
+		"FrozenLake",
+		Vector3.new(LAKE.w, 0.6, LAKE.d),
+		Vector3.new(LAKE.x, 0.3, LAKE.z),
+		ICE,
+		Enum.Material.Ice
+	)
+	ice.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.02, 0, 100, 1)
+	ice:SetAttribute("IcePad", true)
+	Props.sign(
+		props,
+		"LakeSign",
+		"THIN ICE\n(NOT REALLY)",
+		Vector3.new(12, 3.4, 0.3),
+		Vector3.new(LAKE.x, 5, LAKE.z - LAKE.d / 2 - 8),
+		Vector3.new(0, 0, -1),
+		Color3.fromRGB(150, 210, 255),
+		DARK
+	)
+end
+
+local function buildLodge(map: Instance)
+	local c = Vector3.new(200, 0, 3180)
+	if not Kit.free("frost lodge", c, 30) then
+		return
+	end
+	local lodge = Kit.building(map, "Building_FrostLodge", "FrostLodge", "FrostLodge")
+	Kit.solid(
+		lodge,
+		"Cabin",
+		Vector3.new(24, 12, 30),
+		c + Vector3.new(0, 6, 0),
+		Color3.fromRGB(120, 84, 56),
+		Enum.Material.Wood
+	)
+	Kit.solid(
+		lodge,
+		"Roof",
+		Vector3.new(28, 1.2, 34),
+		c + Vector3.new(0, 12.6, 0),
+		SNOW,
+		Enum.Material.Snow
+	)
+	Kit.solid(
+		lodge,
+		"Porch",
+		Vector3.new(8, 1, 30),
+		c + Vector3.new(-16, 0.5, 0),
+		Color3.fromRGB(96, 70, 48),
+		Enum.Material.WoodPlanks
+	)
+	local chimney = Props.cylinder(
+		lodge,
+		"Chimney",
+		10,
+		3,
+		c + Vector3.new(6, 12, 8),
+		Color3.fromRGB(110, 70, 52),
+		{ collide = true, query = true, material = Enum.Material.Brick }
+	)
+	Kit.smoke(chimney, 6, 2.4, Color3.fromRGB(210, 210, 214))
+	Props.sign(
+		lodge,
+		"LodgeSign",
+		"FROST LODGE",
+		Vector3.new(12, 2.6, 0.3),
+		c + Vector3.new(-12.2, 9.4, 0),
+		Vector3.new(-1, 0, 0),
+		Color3.fromRGB(70, 50, 36),
+		WHITE
+	)
+	Props.lamp(lodge, c + Vector3.new(-19, 6, -10))
+	Props.lamp(lodge, c + Vector3.new(-19, 6, 10))
+end
+
+local function snowman(props: Folder, at: Vector3)
+	for i, diameter in { 6, 4.4, 3 } do
+		local y = ({ 3, 7.4, 10.6 })[i]
+		local ball = Kit.decor(
+			props,
+			"Snowman",
+			Vector3.new(diameter, diameter, diameter),
+			at + Vector3.new(0, y, 0),
+			WHITE,
+			Enum.Material.Snow
+		)
+		ball.Shape = Enum.PartType.Ball
+	end
+	Kit.decor(
+		props,
+		"SnowmanNose",
+		Vector3.new(0.4, 0.4, 1.4),
+		at + Vector3.new(0, 10.6, -1.8),
+		Color3.fromRGB(230, 130, 40),
+		nil
+	)
+end
+
+function WhiteoutValley.build(map: Instance)
+	local props = Kit.folder(map, "WhiteoutValley")
+	buildGate(map)
+	buildLake(props)
+	buildLodge(map)
+	local avoid = {
+		{
+			LAKE.x - LAKE.w / 2 - 12,
+			LAKE.x + LAKE.w / 2 + 12,
+			LAKE.z - LAKE.d / 2 - 12,
+			LAKE.z + LAKE.d / 2 + 12,
+		},
+		{ 60, 260, 3100, 3260 },
+	}
+	Kit.scatter(70, 61, -680, 680, 2610, 3390, 22, avoid, function(at, random)
+		pine(props, at, random)
+	end)
+	Kit.scatter(24, 62, -680, 680, 2610, 3390, 14, avoid, function(at, random)
+		drift(props, at, random)
+	end)
+	for _, spot in
+		{
+			Vector3.new(95, 0, 3215),
+			Vector3.new(112, 0, 3226),
+			Vector3.new(80, 0, 3234),
+			Vector3.new(134, 0, 3238),
+		}
+	do
+		if Kit.free("snowman", spot, 16) then
+			snowman(props, spot)
+		end
+	end
+	for index, at in
+		{
+			Vector3.new(-400, 80, 2780),
+			Vector3.new(0, 80, 2820),
+			Vector3.new(400, 80, 2780),
+			Vector3.new(-300, 80, 3120),
+			Vector3.new(100, 80, 3180),
+			Vector3.new(450, 80, 3200),
+		}
+	do
+		local plate =
+			Kit.decor(props, "SnowSource" .. index, Vector3.new(180, 1, 180), at, WHITE, nil)
+		plate.Transparency = 1
+		Kit.snow(plate, 30)
+	end
+	CollectionService:AddTag(props, "WhiteoutValley")
+end
+
+return WhiteoutValley

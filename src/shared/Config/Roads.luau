@@ -12,6 +12,9 @@ export type Road = {
 	surface: string, -- Part attribute Surface: "Asphalt" | "Dirt" (future grip hook)
 	width: number,
 	straight: boolean?,
+	color: Color3?, -- road look overrides (boardwalks, snow)
+	material: Enum.Material?,
+	secret: boolean?, -- left off the map screen
 	points: { Vector3 },
 }
 
@@ -22,6 +25,8 @@ export type Segment = {
 	width: number,
 	a: Vector3,
 	b: Vector3,
+	color: Color3?,
+	material: Enum.Material?,
 }
 
 local Roads = {}
@@ -55,6 +60,107 @@ Roads.THICKNESS = 0.4
 local function p(x: number, z: number): Vector3
 	return Vector3.new(x, 0, z)
 end
+
+-- Heights (Session E). A control point may now carry a y. These build the frontier roads:
+--   fillet(corners, radius, stepDeg): rounds every corner of a flat polyline with an arc (hairpins, pit rings).
+--   profile(points, stops): sets y along a polyline; stops = { { fraction of flat length, y }, ... } ascending.
+Roads.GRADE_LIMIT = 0.22 -- steepest allowed road segment (rise over flat run); Widowmaker Pass is about 0.19
+
+local function flatLen(a: Vector3, b: Vector3): number
+	return math.sqrt((b.X - a.X) ^ 2 + (b.Z - a.Z) ^ 2)
+end
+
+local function flatUnit(from: Vector3, to: Vector3): Vector3
+	return Vector3.new(to.X - from.X, 0, to.Z - from.Z).Unit
+end
+
+local function fillet(corners: { Vector3 }, radius: number, stepDeg: number): { Vector3 }
+	local out: { Vector3 } = { corners[1] }
+	for i = 2, #corners - 1 do
+		local corner = corners[i]
+		local u1 = flatUnit(corner, corners[i - 1])
+		local u2 = flatUnit(corner, corners[i + 1])
+		local phi = math.acos(math.clamp(u1:Dot(u2), -1, 1))
+		if phi > math.rad(172) then
+			table.insert(out, corner)
+			continue
+		end
+		local room = math.min(flatLen(corner, corners[i - 1]), flatLen(corner, corners[i + 1]))
+			* 0.5
+		local t = math.min(radius / math.tan(phi / 2), room)
+		local r = t * math.tan(phi / 2)
+		local centre = corner + (u1 + u2).Unit * (r / math.sin(phi / 2))
+		local v0 = corner + u1 * t - centre
+		local v1 = corner + u2 * t - centre
+		local a0 = math.atan2(v0.Z, v0.X)
+		local delta = math.atan2(v1.Z, v1.X) - a0
+		while delta > math.pi do
+			delta -= 2 * math.pi
+		end
+		while delta < -math.pi do
+			delta += 2 * math.pi
+		end
+		local n = math.max(2, math.ceil(math.abs(delta) / math.rad(stepDeg)))
+		for k = 0, n do
+			local angle = a0 + delta * k / n
+			table.insert(
+				out,
+				Vector3.new(centre.X + r * math.cos(angle), 0, centre.Z + r * math.sin(angle))
+			)
+		end
+	end
+	table.insert(out, corners[#corners])
+	return out
+end
+
+local function profile(points: { Vector3 }, stops: { { number } }): { Vector3 }
+	local cumulative: { number } = { 0 }
+	for i = 2, #points do
+		cumulative[i] = cumulative[i - 1] + flatLen(points[i - 1], points[i])
+	end
+	local total = cumulative[#points]
+	local out: { Vector3 } = {}
+	for i, point in points do
+		local f = if total > 0 then cumulative[i] / total else 0
+		local y = stops[#stops][2]
+		for s = 2, #stops do
+			if f <= stops[s][1] then
+				local a, b = stops[s - 1], stops[s]
+				y = a[2] + (b[2] - a[2]) * (f - a[1]) / math.max(1e-6, b[1] - a[1])
+				break
+			end
+		end
+		table.insert(out, Vector3.new(point.X, y, point.Z))
+	end
+	return out
+end
+
+-- Old Smokey: a stepped cone, 40 tiers of 5 studs; the road spirals up it 1.6 laps (about 9 percent).
+Roads.VOLCANO = { x = 2000, z = 600, baseR = 300, height = 200, tier = 5 }
+local function smokeySpiral(): { Vector3 }
+	local v = Roads.VOLCANO
+	local points: { Vector3 } = {}
+	local startDeg, sweep = 210, 576
+	for step = 0, sweep / 12 do
+		local deg = startDeg + step * 12
+		local y = v.height * (step * 12) / sweep
+		local rho = v.baseR + 16 - y
+		local a = math.rad(deg)
+		table.insert(points, Vector3.new(v.x + rho * math.cos(a), y, v.z + rho * math.sin(a)))
+	end
+	return points
+end
+
+local function smokeyRoad(): { Vector3 }
+	local out: { Vector3 } = { p(1560, 400), p(1620, 410), p(1680, 425) }
+	for _, point in smokeySpiral() do
+		table.insert(out, point)
+	end
+	return out
+end
+
+local WOOD_COLOR = Color3.fromRGB(110, 80, 52)
+local SNOW_ROAD = Color3.fromRGB(205, 210, 218)
 
 -- Main Street runs east-west at z = -84: north of the player yards (pads end at z -96), south of the hubs.
 -- It passes 14 studs from the Cargo Spill and Highway Pileup anchors at (+-110, -70).
@@ -304,6 +410,172 @@ Roads.list = {
 		straight = true,
 		points = { p(-263, -84), p(-263, 76) },
 	},
+	-- Frontier roads (Session E). Heights come from fillet() and profile() above.
+	-- Crusher Quarry: off the loop at (850, 520), west to the rim, then down inside the pit walls (48 deep, about 6 percent).
+	{
+		id = "QuarryRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = profile(
+			fillet(
+				{ p(850, 520), p(470, 536), p(86, 536), p(86, 864), p(400, 864), p(400, 700) },
+				28,
+				15
+			),
+			{ { 0, 0 }, { 0.27, 0 }, { 0.74, -48 }, { 1, -48 } }
+		),
+	},
+	-- Slag Gorge: off the loop at (820, 260), east to the Rusty Mile Toll Bridge, then up Old Smokey.
+	{
+		id = "FlatsRoad",
+		kind = "Highway",
+		surface = "Asphalt",
+		width = Roads.HIGHWAY_WIDTH,
+		points = { p(820, 260), p(1020, 320), p(1240, 385), p(1440, 400) },
+	},
+	{
+		id = "TollBridge",
+		kind = "Highway",
+		surface = "Asphalt",
+		width = Roads.HIGHWAY_WIDTH,
+		straight = true,
+		points = { p(1440, 400), p(1560, 400) },
+	},
+	{
+		id = "SmokeyRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = smokeyRoad(),
+	},
+	-- The Dustbowl: SaltRoad west from the loop, Widowmaker Pass (about 17 percent, two hairpins) over the ridge,
+	-- then down into the ghost town.
+	{
+		id = "SaltRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		points = { p(-670, 260), p(-850, 256), p(-1000, 246), p(-1100, 240) },
+	},
+	{
+		id = "WidowmakerPass",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = profile(
+			fillet({
+				p(-1100, 240),
+				p(-1260, 240),
+				p(-1260, 292),
+				p(-1100, 292),
+				p(-1100, 344),
+				p(-1260, 344),
+				p(-1380, 330),
+				p(-1500, 300),
+				p(-1640, 330),
+				p(-1800, 360),
+				p(-2000, 400),
+			}, 22, 15),
+			{ { 0, 0 }, { 0.526, 120 }, { 1, 0 } }
+		),
+	},
+	{
+		id = "DustMain",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = { p(-2000, 400), p(-2320, 400) },
+	},
+	-- Bogwater: a boardwalk from the loop at (400, 1345) up the west side of the Ironworks, then planks across the bog.
+	{
+		id = "BogRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 10,
+		color = WOOD_COLOR,
+		material = Enum.Material.WoodPlanks,
+		points = {
+			p(400, 1345),
+			p(330, 1520),
+			p(310, 1720),
+			p(390, 1960),
+			p(580, 2180),
+			p(820, 2350),
+			p(1060, 2450),
+		},
+	},
+	{
+		id = "BogEast",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 8,
+		color = WOOD_COLOR,
+		material = Enum.Material.WoodPlanks,
+		straight = true,
+		points = { p(1060, 2450), p(1400, 2470) },
+	},
+	{
+		id = "BogNorth",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 8,
+		color = WOOD_COLOR,
+		material = Enum.Material.WoodPlanks,
+		straight = true,
+		points = { p(1180, 2460), p(1170, 2790) },
+	},
+	{
+		id = "BogPier",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = 8,
+		color = WOOD_COLOR,
+		material = Enum.Material.WoodPlanks,
+		straight = true,
+		points = { p(1400, 2470), p(1400, 2680) },
+	},
+	-- Whiteout Valley (secret: left off every map): the Cold Road north from the loop at (200, 1360) to the Frost
+	-- Gate at (0, 2640), then FrostRoad to the lodge.
+	{
+		id = "ColdRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		color = SNOW_ROAD,
+		material = Enum.Material.Snow,
+		secret = true,
+		points = {
+			p(200, 1360),
+			p(190, 1560),
+			p(150, 1800),
+			p(100, 2050),
+			p(50, 2300),
+			p(10, 2520),
+			p(0, 2640),
+		},
+	},
+	{
+		id = "FrostRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		color = SNOW_ROAD,
+		material = Enum.Material.Snow,
+		secret = true,
+		points = {
+			p(0, 2640),
+			p(5, 2760),
+			p(30, 2880),
+			p(70, 2990),
+			p(110, 3090),
+			p(120, 3180),
+		},
+	},
 } :: { Road }
 
 -- Places the driving test must pass, in loop order (DevMapDrive).
@@ -405,6 +677,8 @@ function Roads.segments(): { Segment }
 				width = road.width,
 				a = line[i],
 				b = line[i + 1],
+				color = road.color,
+				material = road.material,
 			})
 		end
 	end

@@ -14,11 +14,20 @@ export type Region = {
 	roadColor: Color3,
 	accent: Color3,
 	ambientSoundId: string, -- slot for M7; empty until real audio is chosen
+	surface: string?, -- Surface attribute for the region's ground overlay ("Mud", "Sand", "Snow", "Rock")
+	secret: boolean?, -- left off the map screen
 }
 
 local Regions = {}
 
-Regions.MAP = { minX = -1500, maxX = 1500, minZ = -500, maxZ = 2500 }
+-- Ground v2 (Session E): 4,800 x 3,900 studs, room for the six frontier areas.
+Regions.MAP = { minX = -2400, maxX = 2400, minZ = -500, maxZ = 3400 }
+
+-- Rectangles with no ground slab under them (pits and gorges). Whatever is built there sits at its own depth.
+Regions.HOLES = {
+	{ id = "CrusherPit", minX = 70, maxX = 430, minZ = 520, maxZ = 880 },
+	{ id = "SlagGorge", minX = 1470, maxX = 1530, minZ = -300, maxZ = 1100 },
+}
 
 -- Ground used outside every region.
 Regions.WILDERNESS = {
@@ -64,6 +73,72 @@ Regions.list = {
 		roadColor = Color3.fromRGB(72, 72, 74),
 		accent = Color3.fromRGB(120, 85, 50),
 		ambientSoundId = "",
+	},
+	{
+		id = "CrusherQuarry",
+		name = "Crusher Quarry",
+		center = Vector3.new(250, 0, 700),
+		width = 440,
+		depth = 440,
+		groundColor = Color3.fromRGB(140, 134, 124),
+		groundMaterial = Enum.Material.Slate,
+		roadColor = Color3.fromRGB(121, 88, 56),
+		accent = Color3.fromRGB(226, 178, 40),
+		ambientSoundId = "",
+		surface = "Rock",
+	},
+	{
+		id = "OldSmokey",
+		name = "Old Smokey",
+		center = Vector3.new(2000, 0, 600),
+		width = 800,
+		depth = 900,
+		groundColor = Color3.fromRGB(52, 48, 48),
+		groundMaterial = Enum.Material.Basalt,
+		roadColor = Color3.fromRGB(121, 88, 56),
+		accent = Color3.fromRGB(255, 110, 30),
+		ambientSoundId = "",
+		surface = "Rock",
+	},
+	{
+		id = "Dustbowl",
+		name = "The Dustbowl",
+		center = Vector3.new(-2000, 0, 400),
+		width = 800,
+		depth = 900,
+		groundColor = Color3.fromRGB(196, 168, 112),
+		groundMaterial = Enum.Material.Sand,
+		roadColor = Color3.fromRGB(150, 116, 74),
+		accent = Color3.fromRGB(190, 120, 60),
+		ambientSoundId = "",
+		surface = "Sand",
+	},
+	{
+		id = "Bogwater",
+		name = "Bogwater",
+		center = Vector3.new(1100, 0, 2500),
+		width = 700,
+		depth = 700,
+		groundColor = Color3.fromRGB(70, 74, 52),
+		groundMaterial = Enum.Material.Mud,
+		roadColor = Color3.fromRGB(96, 70, 44),
+		accent = Color3.fromRGB(150, 200, 90),
+		ambientSoundId = "",
+		surface = "Mud",
+	},
+	{
+		id = "WhiteoutValley",
+		name = "Whiteout Valley",
+		center = Vector3.new(0, 0, 3000),
+		width = 1400,
+		depth = 800,
+		groundColor = Color3.fromRGB(236, 240, 244),
+		groundMaterial = Enum.Material.Snow,
+		roadColor = Color3.fromRGB(200, 206, 214),
+		accent = Color3.fromRGB(120, 180, 230),
+		ambientSoundId = "",
+		surface = "Snow",
+		secret = true,
 	},
 } :: { Region }
 

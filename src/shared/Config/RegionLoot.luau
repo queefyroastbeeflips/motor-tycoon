@@ -11,6 +11,11 @@ RegionLoot.tables = {
 	Westfield = { Appliance = 40, MetalCrate = 45, ElectricalCabinet = 12, CarWreck = 3 },
 	Ironworks = { Appliance = 15, MetalCrate = 35, ElectricalCabinet = 35, CarWreck = 15 },
 	PineRidge = { Appliance = 10, MetalCrate = 20, ElectricalCabinet = 10, CarWreck = 60 },
+	CrusherQuarry = { Appliance = 5, MetalCrate = 40, ElectricalCabinet = 20, CarWreck = 35 },
+	OldSmokey = { Appliance = 5, MetalCrate = 30, ElectricalCabinet = 40, CarWreck = 25 },
+	Dustbowl = { Appliance = 10, MetalCrate = 20, ElectricalCabinet = 5, CarWreck = 65 },
+	Bogwater = { Appliance = 25, MetalCrate = 20, ElectricalCabinet = 10, CarWreck = 45 },
+	WhiteoutValley = { Appliance = 10, MetalCrate = 20, ElectricalCabinet = 30, CarWreck = 40 },
 } :: { [string]: { [string]: number } }
 
 -- Same order every call so a seeded Random gives the same rolls on every server.

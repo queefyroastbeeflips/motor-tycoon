@@ -5,7 +5,7 @@
 local MapBudget = {}
 
 -- First pass: whole map under 12,000 BaseParts, and no 128-stud chunk with more than 1,500.
-MapBudget.MAX_PARTS_TOTAL = 12000
+MapBudget.MAX_PARTS_TOTAL = 30000 -- raised from 12,000 for the six frontier areas (streaming keeps what loads small)
 MapBudget.MAX_PARTS_PER_CHUNK = 1500
 MapBudget.CHUNK_SIZE = 128
 
@@ -17,7 +17,7 @@ MapBudget.STREAMING_MIN_RADIUS = 256
 MapBudget.STREAMING_TARGET_RADIUS = 1024
 
 -- One road segment is one Part; a long road is a few long Parts, not hundreds of small ones.
-MapBudget.MAX_ROAD_SEGMENT_PARTS = 500 -- raised from 400 in M4: the loop alone is about 234, all roads about 385 after M4
+MapBudget.MAX_ROAD_SEGMENT_PARTS = 1500 -- raised from 500 for the frontier roads (the loop alone is about 234)
 
 -- Driving test target (DevMapDrive): the whole loop in under three minutes at starter pickup speed.
 MapBudget.MAX_LOOP_SECONDS = 180
