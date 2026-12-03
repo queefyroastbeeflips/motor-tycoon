@@ -94,6 +94,7 @@ borrow the idea, never the name or look.
 
 | Asset | Where it lives | Source URL | License | Who added | Date |
 |---|---|---|---|---|---|
+| Kenney City/Car/Nature/Survival kits, Quaternius Cars 2018 | off-repo zips, licenses in third_party/ | see third_party/PROVENANCE.md | CC0 | planner (downloaded) | 2026-12-02 |
 | Kenney Interface Sounds (100 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/interface-sounds | CC0 | owner (uploaded) | 2026-12-02 |
 | Kenney Impact Sounds (130 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/impact-sounds | CC0 | owner (uploaded) | 2026-12-02 |
 
