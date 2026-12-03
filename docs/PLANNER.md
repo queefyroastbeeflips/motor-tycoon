@@ -553,3 +553,6 @@ VEHICLE_ROSTER.md: new section on equipment economics and multiplayer safety. Mo
 
 ## 2026-12-03 11:05 owner: skid steer is useless (clicks do it); zones with different money making; processing timers
 docs/DESIGN/ZONES_AND_PROCESSING.md: seven-zone ladder (Westfield, Open Country, Ironworks, Pine Ridge, new Quarry, Docks, Highlands) with different activities, loot tiers and vehicles per zone, soft gates; equipment tied to processes; processing timers (Quick 2-3 min, Normal 4-6, Big 8-10 with +15 to 25 percent yield) stored as server finish times so they run while away; tending, chaining, ready alerts, anti-boredom checklist; click-first controls. Skid Steer removed from the roster. Map lane: Quarry and Docks are proposals, not built.
+
+## 2026-12-03 11:30 owner: "think out all details and do it"
+Built tools/economy_v2_sim.py (trip model by zone and vehicle plus progression sim) and docs/DESIGN/ECONOMY_V2_CALIBRATION.md. Findings: zone 2 paid no more than zone 1 (fixed with cluster and mix), Docks too rich (richness 0.8), bed capacity needs bed cells = 6 x cargoSlots, early timers must be shorter, tier 3 should move from 40,000 to 55,000 earned to land near 3.7 hours. Wrote docs/DESIGN/README.md (index, decisions, open questions) and Q19 for the build lane. No src edited: lanes own src and the gates come first.
