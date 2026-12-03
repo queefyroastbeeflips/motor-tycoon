@@ -115,6 +115,23 @@ local function promptPosition(prompt: ProximityPrompt): Vector3?
 	return nil
 end
 
+-- Controller buttons (planner Q27). Roblox shows one prompt per button, and every prompt defaults to ButtonX, so prompts
+-- stacked on one object hid each other. Each keyboard key gets its own button here. No object uses two keys that share
+-- a button (E F G on the garage and barn car, E G H on a machine, E F V T on the Yard Office, E R on a towable wreck).
+local PAD_FOR_KEY: { [Enum.KeyCode]: Enum.KeyCode } = {
+	[Enum.KeyCode.E] = Enum.KeyCode.ButtonX,
+	[Enum.KeyCode.F] = Enum.KeyCode.ButtonY,
+	[Enum.KeyCode.G] = Enum.KeyCode.ButtonB,
+	[Enum.KeyCode.H] = Enum.KeyCode.ButtonL1,
+	[Enum.KeyCode.V] = Enum.KeyCode.ButtonL1,
+	[Enum.KeyCode.T] = Enum.KeyCode.ButtonR1,
+	[Enum.KeyCode.R] = Enum.KeyCode.ButtonR1,
+}
+
+local function matchGamepad(prompt: ProximityPrompt)
+	prompt.GamepadKeyCode = PAD_FOR_KEY[prompt.KeyboardKeyCode] or Enum.KeyCode.ButtonX
+end
+
 -- Connects a state-changing prompt with a range check (activation distance + 6 studs of slack) and a
 -- rate limit of one trigger per hold time minus 20 percent (at least 0.25 s).
 function RateLimit.connectPrompt(
@@ -122,6 +139,10 @@ function RateLimit.connectPrompt(
 	key: string,
 	handler: (Player) -> ()
 ): RBXScriptConnection
+	matchGamepad(prompt)
+	prompt:GetPropertyChangedSignal("KeyboardKeyCode"):Connect(function()
+		matchGamepad(prompt)
+	end)
 	local minGap = math.max(0.25, prompt.HoldDuration * 0.8)
 	local limit = { rate = 1 / minGap, burst = 1 }
 	-- One bucket per prompt, so using two different prompts quickly is never counted as a flood.

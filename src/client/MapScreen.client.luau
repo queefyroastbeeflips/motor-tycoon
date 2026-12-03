@@ -50,8 +50,9 @@ gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
 button.Name = "MapButton"
-button.Position = UDim2.fromOffset(12, 372)
-button.Size = UDim2.fromOffset(110, 34)
+button.AnchorPoint = Vector2.new(0, 1)
+button.Position = UDim2.new(0, 370, 1, -10) -- fourth in the bottom row (Yard, Codex, Paint, Map)
+button.Size = UDim2.fromOffset(110, 48)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
 button.TextColor3 = Color3.fromRGB(255, 255, 255)
 button.Font = Enum.Font.GothamBold
