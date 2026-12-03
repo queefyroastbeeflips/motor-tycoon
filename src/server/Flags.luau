@@ -14,6 +14,7 @@ local state: { [string]: boolean } = {
 	convoys = true, -- ConvoyService: the convoy order board
 	daily = true, -- DailyService: the daily streak reward
 	events = true, -- EventService and ScrapRushService: timed world events and Scrap Rush
+	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 
 function Flags.enabled(name: string): boolean

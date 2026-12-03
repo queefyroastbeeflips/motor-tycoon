@@ -38,6 +38,8 @@ local Bogwater = require(script.Parent.Bogwater)
 local WhiteoutValley = require(script.Parent.WhiteoutValley)
 local SignPosts = require(script.Parent.SignPosts)
 local Plates = require(script.Parent.Plates)
+local Frontier = require(script.Parent.Frontier)
+local Rescue = require(script.Parent.Rescue)
 
 local MapService = {}
 
@@ -251,6 +253,18 @@ function MapService.start()
 	local platesOk, platesErr = pcall(Plates.build, map)
 	if not platesOk then
 		warn("[MapService] Plates failed: " .. tostring(platesErr))
+	end
+
+	-- Q26: closed-road barriers and hidden frontier plates behind Flags "frontier" (after the plates exist).
+	local frontierOk, frontierErr = pcall(Frontier.build, map)
+	if not frontierOk then
+		warn("[MapService] Frontier failed: " .. tostring(frontierErr))
+	end
+
+	-- Q25: the way out of Slag Gorge.
+	local rescueOk, rescueErr = pcall(Rescue.build, map)
+	if not rescueOk then
+		warn("[MapService] Rescue failed: " .. tostring(rescueErr))
 	end
 
 	-- Town Square (Session B), before the people who stand in it.

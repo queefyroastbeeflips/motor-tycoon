@@ -289,3 +289,13 @@ Spiral flattened to 2.4 laps (about 4 percent) and the rail parts now overlap at
 New src/server/World/Plates.luau places 30 yellow plates (tag "Plate", attributes PlateId P01..P30, PlateName, PlateHint, Region) across the six frontier areas, Pine Ridge, Ironworks and the four map corners. Each one is dropped onto whatever is under it by raycast (pit floor and volcano rim use fixed heights). Verified in Studio: all 30 exist, audit still ALL PASS (250/0, 5,354 parts). Not verified by eye: whether every plate is reachable on foot (the crane, smokestack, lookout and water tower ones sit on top of things). Ten more still to place in Westfield, Ironworks and Pine Ridge.
 
 BUILD lane hook: pickup, once-per-profile storage and the Codex page for plates are not built. The plate parts are CanTouch and CanQuery, not collidable.
+## 2026-12-03 (evening) - Q25, Q26, Q30 done (map lane)
+
+Did these three before adding anything new, as asked.
+
+- Q26 (frontier flag): new `World/Frontier.luau`. `Flags.frontier` is false by default. While it is false, five "ROAD CLOSED / OPENING SOON" barriers stand across QuarryRoad, FlatsRoad, SaltRoad, BogRoad and ColdRoad. Flip it on and they go away. I added the `frontier = false` line to `src/server/Flags.luau` (build lane's file, that one line only).
+- Q30 (plate hold): `Plates.setFrontierOpen`. With the flag off only the 5 core plates (P22-P26) stay visible/tagged. With it on all 30 come back. No new plates added.
+- Q25 (rescue): new `World/Rescue.luau`. Anyone below y -6 inside the Slag Gorge box for 3 s gets put back on the road (character or truck, through VehicleService.teleport). The quarry pit is not rescued on purpose, it is a drivable pit with a ramp. The frozen lake has no cut in the ground, so there is nothing to fall into.
+- Studio checks: walk test back on the road after 8 s (1609, 3, 402). Drive test truck back on the road after 10 s (1392, 4, 397). Flag toggle: closed 5 plates / 5 barriers, open 30 / 0, closed again 5 / 5. MapAudit SUMMARY ALL PASS, 250 pass, 0 fail, 5359 parts. I did not check that cargo stayed on the truck, that still needs a loaded run.
+- Heads up for drive tests: frontier roads need `DevFlag:Fire("frontier", true)` first or the bot hits a barrier.
+- Still open: MapScreen still lists the frontier places, Old Smokey summit and last stretch of Widowmaker still unfinished.

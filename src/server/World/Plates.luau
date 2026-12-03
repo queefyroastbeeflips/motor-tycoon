@@ -270,6 +270,34 @@ local SPOTS: { Spot } = {
 
 local PLATE_COLOR = Color3.fromRGB(255, 214, 64)
 
+local built: { { part: Part, region: string } } = {}
+
+-- Regions that are still frontier. Their plates are hidden while Flags "frontier" is off (Q30).
+local FRONTIER_REGIONS = {
+	["Crusher Quarry"] = true,
+	["Slag Gorge"] = true,
+	["Old Smokey"] = true,
+	["Dustbowl"] = true,
+	["Bogwater"] = true,
+	["Whiteout Valley"] = true,
+	["The Rim"] = true,
+}
+
+function Plates.setFrontierOpen(open: boolean)
+	for _, entry in built do
+		if FRONTIER_REGIONS[entry.region] then
+			entry.part.Transparency = if open then 0 else 1
+			entry.part.CanTouch = open
+			entry.part.CanQuery = open
+			if open then
+				CollectionService:AddTag(entry.part, "Plate")
+			else
+				CollectionService:RemoveTag(entry.part, "Plate")
+			end
+		end
+	end
+end
+
 function Plates.build(map: Instance)
 	local folder = Kit.folder(map, "Plates")
 	local params = RaycastParams.new()
@@ -297,6 +325,7 @@ function Plates.build(map: Instance)
 		plate:SetAttribute("PlateHint", spot.hint)
 		plate:SetAttribute("Region", spot.region)
 		CollectionService:AddTag(plate, "Plate")
+		table.insert(built, { part = plate, region = spot.region })
 	end
 end
 
