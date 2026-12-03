@@ -187,3 +187,20 @@ Studio rules stay: take the lock, run DevMapAudit and DevMapDrive for every new 
 - Hazards do no damage. Vehicle health is shelved (R1).
 - The map grows to x -2400..2400, z -500..3400 as the owner asked. The core stays free, the frontiers are gated, and every gate has a free route (the Ford, the Jump, the pass, the key) so nobody is locked out by money alone.
 - The toll is by cargo weight. Whiteout Valley is a hidden per-profile unlock.
+
+## Frontier fun pass (map lane, 2026-12-03)
+
+The frontier is big now, so the job is making every trip out there worth it. Rules of thumb I am building to: every area has one thing to see from far away, one thing to do, and one thing to find; a trip out should pay better than the loop but cost more risk; and nothing out there should be reachable only by luck.
+
+Per area, what is in and what is next:
+
+- Crusher Quarry (250,700): in = pit ramp, crusher plant, dump trucks, bridge. Next: a timed "Quarry Run" (haul down, back up before the shift whistle), loose-rock pockets of Heavy Metal at the pit floor, a hidden cave Plate under the crusher.
+- Slag Gorge / Rusty Mile Bridge (1500,400): in = glowing slag river, truss bridge, toll booth. Next: Ford and Jump (a ramp the loop never needs), toll gate that BUILD can price (tag TollGate), a Plate hanging under the bridge deck.
+- Old Smokey (2000,600): in = 200-high volcano, lava flows, vents, smelter. Next: make the spiral climbable by the starter pickup (flatter spiral or more torque), summit goodies (a Plate and a rare Smelter Core crate), vent timing puzzle on the way up.
+- Dustbowl (-2000,400): in = ghost town, windmill, tumbleweeds. Next: re-drive Widowmaker Pass, a "sheriff's safe" side quest, dust-devil event.
+- Bogwater (1100,2500): in = boardwalks, stilt shack, fireflies. Next: a night-only firefly trail to a hidden Plate, slow-mud patch you can cross faster with a heavy truck, a fishing-line gag at the pier.
+- Whiteout Valley (0,3000, secret): in = Frost Gate, lodge, frozen lake. Next: the clue chain (three Plates elsewhere each spell one word of the gate code), ice-drift pad, lodge reward crate.
+
+Cross-area hooks for other lanes (not mine to build): salvage spawns for the five new regions need WorldService to read RegionLoot; surface values Mud/Sand/Snow/Rock on region overlays should change grip; TollGate and FrostGate tags are open until BUILD adds rules.
+
+Order I will work in: finish the two failing drives (Old Smokey summit, last stretch of Widowmaker), then by-eye pass on all six areas, then the Plates and landmarks above, then the activities.
