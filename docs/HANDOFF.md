@@ -549,3 +549,29 @@ NOT verified: all three in Studio (the map lane held the Studio lock). To check:
 VERIFIED (Studio, TEST place): Flags: with daily=false DevDaily "next" left day 20790 / streak 2 unchanged while the day offset advanced, and with daily=true the claim ran again (day 20792, streak reset to 1 after the skip). DataService retry: DevData lockedretry printed "session true took 3.0s" after retry messages 2, 3 and 4 of 6 (a lock freed after 3 s no longer kicks the player). BUG FOUND AND FIXED while testing: the retry warning formatted player.Name, nil for the fake test player (now tostring). Celebrate: DevCelebrate step 3 showed the "First sale!" banner with falling confetti in the Studio client (screenshot). Q13: the Cargo Spill event (centre now z -84, on the highway) placed its 10 objects with the nearest Spilled Crate 8.0 studs clear of the carriageway edge, so WorldService.spawnSalvage's new off-road push works (rings of 6 studs, margin 8, only for the event, night, storm, ghost and radio spawners; the field's own scatter is untouched). EventService SPILL_CENTER and PILEUP_CENTER moved to z -84 as Q5 asked.
 NOT verified: the Highway Pileup itself (an event was already running so DevStartEvent returned false twice; it shares the same code path), the 200-roll DevSpawn corridor count, MapDrive three runs with Night and Storm wrecks, towing/convoy/event flags OFF at start (read only), the sound of the chime, the first-sale time from spawn (F's 3 minute target, NOT measured), banner overlap with the goal banner on a phone.
 Found, not mine: field scatter objects sit close to roads: Electrical Cabinet 0.8 studs, Old Appliance 2.8, Metal Crate 7.4 from a carriageway edge (none on the road). Map lane / world scatter owner may want a margin. tools/audit_remotes.ps1 still reports 1 problem in map-lane World/Npcs.luau:221 (raw ProximityPrompt).
+
+## 2026-12-03 (build, ~00:50 CT) Gate 1 data tests, Q16, Q15
+
+Built:
+- DataService: BindToClose now saves in Studio for a published place (it returned early in every Studio session, so Stop only kept what autosave had written). Unpublished places still skip.
+- DataService: a rejoin to the SAME server while the leave-save is still running now waits (loadWithRetry) instead of reading the old record and then losing its lock when the release landed.
+- DevData actions "dump" (live profiles as JSON), "oldsave", "rejoinrace".
+- Q16: player-facing car brand replaced by "Buried Tailfin" / "Tailfin Pink" (also STORE_PAGE.md). Ids and save keys unchanged.
+- Q15: the four uploaded sound ids pasted into Config/Audio.
+
+VERIFIED (Studio, Motor Tycoon TEST, _TEST store, one player):
+- QA 32: after Kick (real PlayerRemoving save) plus a new playtest: money, inventory, HeavyPickup, CuttingTorch, HandCart, parts, paint 3 (truck colour read back as Forest Green), codex entry, both yard machines rebuilt, running job. A second round: decor item in slot 2 rebuilt, title tag "Wrecker - Tier 3", daily keys kept.
+- QA 33: tutorial.done kept in the data (goals not watched replaying by hand).
+- QA 34 (synthetic v2 record, not a real old save): loads as v4, machine uids 1 and 2, tutorial table added.
+- QA 35 (Studio Stop only): money and a codex entry set about 2 s before Stop were there on the next join.
+- QA 36 (simulated, fake store): same-server rejoin during a 3 s save waited and read the new money 999, lock held.
+- QA 38: conveyor job survived leave and rejoin, finished, and chained into the Metal Press (20 batches).
+- Q15: toggle, uiClick, celebrate load (IsLoaded true). stylua, selene, rojo build clean at each commit (Q15 is a string-only edit, loaded in the playtest).
+
+PROBLEM (owner action): impact sound rbxassetid://101279453194662 fails with "Asset is not approved for the requester". Check its moderation status or give the experience permission to use it (Creator Hub, asset permissions). Until then the crash thud is silent. Left in place per AUDIO_IDS.md. Nothing was checked by ear.
+
+NOT verified: QA 35 and 36 on a real published server (dashboard shutdown, fast rejoin from the Roblox client); the _TEST store is Studio-only, so a live server uses PlayerData_v1. QA 37 analytics. Trailer persistence. Q16 new names not looked at in the panels. The title-select and decor buy were driven by firing the real remotes, not by clicking.
+Noticed, not changed: autosave only refreshes the session lock when the profile is dirty, so a fully idle player's lock goes stale after 10 minutes (low risk, one account cannot normally be in two servers). A server crash leaves a lock that blocks that player for up to 10 minutes.
+The working tree still holds the uncommitted Mastery work (MasteryService, Mastery config, client init, Cargo/Economy/Machine services, server init, Types) from another session; not committed, and these tests ran with it synced. Planner or owner: someone should finish or drop it. Stray files chk/fin/fix/lock/p.patch in the repo root are also not mine to delete.
+
+Next: Gate 1 leftovers need the published TEST place with a real client (owner). Then Gate 2 (QA 1 to 3, 11, 31 by someone new) and Gate 3 M1 part 2 (phone emulator screenshots, gamepad).

@@ -1,16 +1,17 @@
 --!strict
--- Every sound id in one table, easy to swap. Built-in rbxasset:// sounds are placeholders; put real Roblox audio ids
--- here ("rbxassetid://123") when the owner supplies them. An empty string means silent.
+-- Every sound id in one table, easy to swap. The engine is still a built-in placeholder; the rest are the owner's CC0
+-- uploads (docs/CONTENT/AUDIO_IDS.md).
+-- An empty string means silent.
 -- Pitch and volume numbers are test values.
 
 local Audio = {}
 
 Audio.IDS = {
 	engine = "rbxasset://sounds/bass.mp3", -- looped, pitch follows speed (placeholder tone)
-	uiClick = "rbxasset://sounds/button.wav",
-	toggle = "rbxasset://sounds/switch.wav",
-	celebrate = "rbxasset://sounds/victory.wav", -- first sale banner (placeholder)
-	impact = "rbxasset://sounds/impact_water.mp3", -- hard collision thud (placeholder)
+	uiClick = "rbxassetid://120095615441688",
+	toggle = "rbxassetid://101600514617108",
+	celebrate = "rbxassetid://139913402154578", -- first sale banner
+	impact = "rbxassetid://101279453194662", -- hard collision thud
 } :: { [string]: string }
 
 Audio.ENGINE = {

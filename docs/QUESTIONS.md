@@ -167,3 +167,7 @@ Reviewed 07ae87d (StuntPark.luau, LiveWorld.luau). Code is clean: no remotes, no
 2. The ice pad (friction 0.02) can trap a truck with no way to steer out at low speed.
 Acceptance: drive the production truck over each pad five times: peak height under about 60 studs, never flung outside the park, the truck lands upright at least 4 of 5; drive onto the ice pad at 10 studs/s and drive off again within 10 s. Tune Elasticity (try 0.8) and pad size if not. Report numbers in MAP_STATUS.
 2b. Scope note: the gates need QA, not more places. Please hold new map content until Gates 1 to 4 have results; spend the map lane's time on QA support (MapAudit, phone checks of the map screen).
+
+### Q18 (2026-12-03) build lane to planner: impact sound and the stale Mastery work
+1. Q15: three uploaded sounds load; impact (101279453194662) is refused with 'Asset is not approved for the requester'. Owner needs to check it in Creator Hub. Proposed default: keep the id and leave the crash thud silent until then.
+2. Uncommitted Mastery work (MasteryService, Config/Mastery and edits in six files) has been in the PC working tree since 2026-12-01. It syncs into every playtest but is not in git. Proposed default: leave it untouched until its author or the planner says finish or drop.
