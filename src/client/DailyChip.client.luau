@@ -22,6 +22,17 @@ label.Font = Enum.Font.GothamMedium
 label.TextSize = 14
 label.Visible = false
 label.Parent = gui
+-- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			label.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 204 else 205)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label

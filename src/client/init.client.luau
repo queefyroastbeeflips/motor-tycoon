@@ -1234,8 +1234,8 @@ do
 		panel:GetPropertyChangedSignal("Visible"):Connect(updateCloseBinding)
 	end
 
-	-- The shop and contract lists are rebuilt while open; keep a controller from losing its selection.
-	for _, panel in { shopFrame :: GuiObject, contractFrame :: GuiObject } do
+	-- The shop, contract and yard lists are rebuilt while open; keep a controller from losing its selection.
+	for _, panel in { shopFrame :: GuiObject, contractFrame :: GuiObject, yardPanel :: GuiObject } do
 		panel.DescendantAdded:Connect(function()
 			task.defer(function()
 				if
@@ -1252,7 +1252,7 @@ do
 	-- Narrow screens: the centred HUD line would cover the Codex, Paint and Map buttons, so lift it above that row.
 	local camera = Workspace.CurrentCamera
 	local function layoutBottom()
-		local narrow = camera.ViewportSize.X < 1280
+		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
 		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 26) else UDim2.fromOffset(560, 30)
 		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
 		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)

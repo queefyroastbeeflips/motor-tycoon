@@ -131,6 +131,17 @@ button.Font = Enum.Font.GothamBold
 button.TextSize = 16
 button.Text = "Sound: on"
 button.Parent = gui
+-- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 152 else 292)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
 Instance.new("UICorner").Parent = button
 button.Activated:Connect(function()
 	muted = not muted
