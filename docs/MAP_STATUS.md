@@ -199,3 +199,7 @@ Client frame time sampled for 6 s after a 6 s wait for streaming at each spot (c
 - Every spot sits on the 60 fps cap, so this proves there is headroom on desktop but gives no margin figure. It says nothing about phones.
 
 NOT verified: any phone or low-end device, draw calls, frame time while driving at speed through streaming boundaries, and the earlier eye checks (NPCs, other signs, the blank square, atmosphere looks).
+
+## 2026-12-02 21:30 by-eye pass: not done
+
+Tried to start the NPC, sign and atmosphere screenshot pass. Rojo was no longer serving, so I restarted it. The Play session then came up with no server output and the client stuck on WaitForChild("MotorRemotes"), and Studio stopped responding to Stop. I did not force-close it. Nothing was verified by eye; the not-verified list above is unchanged. If the server really did not start, look at the server side first (Rojo sync of the build lane's uncommitted files is the likely suspect), not the map.
