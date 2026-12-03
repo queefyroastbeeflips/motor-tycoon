@@ -7,7 +7,7 @@ finish its Studio audits (MapAudit, MapDrive, performance) before Gate 4.
 - [ ] (2026-12-03 planner: QA 32, 33, 34, 38 VERIFIED in Studio TEST place by build lane, one player; 35 Stop-save and 36 simulated also verified; still needs real published server and real client rejoin, QA 37 analytics) QA_CHECKLIST 32 to 38: rejoin keeps money, vehicles, tools, paint, codex, yard, titles, daily, hp. Old save migrates.
 - [ ] QA 35 and 36: real server shutdown and fast rejoin never produce an empty profile. Data-lock wait-and-retry BUILT and VERIFIED in Studio (lock freed after 3 s no longer kicks). Real server shutdown and fast rejoin (QA 35, 36) still need the TEST place.
 - [x] Kill switch (item LC): src/server/Flags.luau, daily flag VERIFIED in Studio 2026-12-03; towing/convoys/events off at start only read, not run. No remote editing yet (needs a Studio or code change to flip), fine for now.
-- [ ] QUESTIONS Q23 (planner audit): failed leave-save is retried, late autosave cannot overwrite.
+- [x] QUESTIONS Q23 (planner audit): failed leave-save is retried, late autosave cannot overwrite. Reviewed 2026-12-03, Studio against a fake store; a real DataStore rejoin is still QA 35 to 37.
 Owner: none needed.
 
 ## Gate 2: first 10 minutes work for a stranger (build lane, then owner)
@@ -18,7 +18,7 @@ Owner: none needed.
 ## Gate 3: phone and controller (build lane + owner)
 - [ ] QA 51 to 54, item M1 (44 px buttons, panel sizes, controller focus). Most Roblox players are on phones, a broken phone UI loses most of them.
 
-- [ ] QUESTIONS Q27 (controller prompts), Q28 (placement on touch and controller), Q29 (phone layout).
+- [ ] QUESTIONS Q27 (controller prompts), Q28 (placement on touch and controller), Q29 (phone layout), Q32 (button over the thumbstick). Merged 2026-12-03; touch placement and iPhone 14 panels seen in Studio, controller and real devices not tested.
 
 ## Gate 4: two players and exploit safety (needs the owner or a friend)
 - [ ] QA 42 to 50 with a friend as an early tester. Tow, convoy, crate, bay refusals.
@@ -26,7 +26,8 @@ Owner: none needed.
 
 - [x] QUESTIONS Q20 (unused sell, process and dismantle remotes removed): reviewed 2026-12-03, Studio one player.
 - [x] QUESTIONS Q21 (despawned towed wreck): reviewed 2026-12-03, Studio one player.
-- [ ] QUESTIONS Q22 (loot stealing), Q25 and Q31 (way out of the gorge, trailer included).
+- [x] QUESTIONS Q22 (loot stealing): reviewed 2026-12-03, Studio two players.
+- [ ] QUESTIONS Q25 and Q31 (way out of the gorge, trailer included).
 - [x] QUESTIONS Q26 (unfinished frontier closed): reviewed 2026-12-03, barriers and plate toggle checked in Studio by the map lane; by-eye and map screen check still open.
 
 ## Gate 5: owner admin (owner, about 30 minutes, can be done any time)

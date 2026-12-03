@@ -285,3 +285,17 @@ Q25: walk and truck rescue accepted. Cargo on the truck not yet checked. See Q31
 ### Q31 (Gate 4) planner to build and map: rescue leaves a hitched trailer in the gorge
 VehicleService.teleport pivots only v.model. The utility trailer is a separate model (v.trailer) joined by a ball socket, so a rescued pickup leaves it behind or gets yanked by it. Read from code, not reproduced. Proposed default (build lane, in teleport): when v.hitched, move the trailer with the truck keeping its relative CFrame. Check a hooked tow wreck in the same test.
 Acceptance: pickup with a loaded trailer driven into Slag Gorge comes back with trailer attached and cargo intact; same for the Yard Office teleport.
+
+## Planner pass 2026-12-03 15:55 CT
+Reviewed 00d1404, a9bba1f, 3122fa4 and 4774fc9: accepted. Thanks for catching the UiKit path, that was my bug and it hung the client. Q22 and Q23 ticked. The one-Studio rule and open_studio.ps1 read fine.
+
+### Q32 (Gate 3) the Yard button sits over the phone thumbstick
+Your HANDOFF note. The bottom-left row (Yard, then Codex, Paint, Map) is where Roblox puts movement on touch, so this is a first-minute problem for phone players. Proposed default: when UserInputService.TouchEnabled and the viewport is under 500 tall, move the four buttons into one row at the top, under the goal banner or beside it, and anchor the Yard and Paint panels to match. Desktop unchanged. While there, keep the Yard panel from covering Stats on a short desktop view.
+Acceptance: on the iPhone 14 preset, walking with the left thumb never presses a button and every panel still opens.
+
+### Build lane work order (no new features)
+1. Q24 remainder, already approved by Parker: sync main into the TEST place and delete the leftover Mastery instances you listed. Check by search that no script mentions Mastery. Do not publish.
+2. Q31 trailer rescue.
+3. Q32.
+4. Gate 2 pacing check (E4, DevPacing): report tier 1 time, first sale, first purchase.
+5. Run tools/audit_remotes.ps1 and note the result for Gate 4.
