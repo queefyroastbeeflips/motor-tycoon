@@ -260,3 +260,12 @@ Proposed fix: anchor the Map button with the other bottom buttons; run UiKit.enf
 Acceptance: QA 51 to 54 pass on an 844x390 phone preset and with a controller.
 
 Build order now: Q24, Q23, Q28, Q27, Q22, Q29.
+
+## Planner pass 2026-12-03 13:45 CT: Q22, Q23, Q27, Q28, Q29 written, on branch planner-fixes
+Parker asked the planner to build what it could. Code is on origin/planner-fixes (af5a1c9), not on main. It has NOT been compiled, run or tested; it was only proofread. A compile check and a mock save test were blocked by a permission check in the planner chat.
+Build lane:
+1. Do Q24 first (Mastery work also touches client/init, so move it before merging).
+2. `git merge origin/planner-fixes` into a test state, fix any compile errors (watch the local register limit in client/init), then playtest before pushing main.
+3. Test Q23: release save fails all retries then store recovers (money saved); rejoin to the same server during the outage keeps the money; another server holding the lock is not overwritten; a late autosave after release writes nothing. Re-run DevData loadfail, savefail, roundtrip, rejoinrace, lockedretry.
+4. Test Q22 with two players, Q27 and Q28 with the controller and phone emulators, Q29 at 844x390 and at desktop size (HUD moves up below 1280 wide).
+Differences from the specs: controller buttons are E=X, F=Y, G=B, H=L1, V=L1, T=R1, R=R1 (my earlier F and G on one button would have collided on the garage and barn car). On touch only a tap moves the ghost; dragging stays camera. Not done: the left column (Stats, Mute, daily chip) may still overlap the bottom row on short phones.
