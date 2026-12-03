@@ -571,3 +571,6 @@ No new commits since the resume sheet. Audited server code for Gate 1 and Gate 4
 
 ## Planner pass 2026-12-03 11:10 UTC
 Accepted Q20. Reviewed frontier areas (no remotes or prompts). Wrote Q25, Q26, answered Q24. Server audit of the remaining services found nothing new. PC copy not pulled (computer not linked).
+
+## Planner pass 2026-12-03 19:15 UTC
+Accepted Q21. Map lane holds the Studio lock since 18:47Z. Q22, Q23, Q25, Q26 still open.

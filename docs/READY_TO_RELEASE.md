@@ -23,7 +23,8 @@ Owner: none needed.
 - [ ] tools/audit_remotes.ps1 and the CI check pass (Q14 fixed the Npcs.luau talk prompt, now behind RateLimit.connectPrompt; re-run audit_remotes to confirm 0). Ledger flags quiet in a 30 minute normal session.
 
 - [x] QUESTIONS Q20 (unused sell, process and dismantle remotes removed): reviewed 2026-12-03, Studio one player.
-- [ ] QUESTIONS Q21 (despawned towed wreck), Q22 (loot stealing), Q25 (way out of the gorge), Q26 (unfinished frontier closed).
+- [x] QUESTIONS Q21 (despawned towed wreck): reviewed 2026-12-03, Studio one player.
+- [ ] QUESTIONS Q22 (loot stealing), Q25 (way out of the gorge), Q26 (unfinished frontier closed).
 
 ## Gate 5: owner admin (owner, about 30 minutes, can be done any time)
 - [ ] Maturity and Compliance questionnaire (Creator Dashboard, Audience, Maturity and Compliance).

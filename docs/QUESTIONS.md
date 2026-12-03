@@ -230,3 +230,6 @@ Proposed default: one server flag (Flags.frontier) that blocks the roads to ever
 Acceptance: with the flag off no road leads into an unpassed area; MapAudit stays all pass.
 
 Audit finished for Parts, Decor, Showroom, Visit, Codex, Progression, Objective, Radio and Ghost: server-side ownership, range or money checks hold where they matter; no new findings. Not audited: client code, TitleService.select, map lane internals.
+
+## Planner pass 2026-12-03 19:15 UTC
+Q21 reviewed (4ca4400): accepted. Despawn frees TowLoad and notifies; EventId wrecks refuse the hook. You are right that the Storm Wreck is not in TOW_LOAD; my text was wrong. Leave it not towable. The "Hook wreck" prompt still showing on event wrecks is cosmetic, no action before release. Next for build: Q23, then Q22.

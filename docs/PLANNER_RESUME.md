@@ -12,7 +12,7 @@ READINESS MODE: drive toward safe release. Owner chose "wait until tests pass", 
 - Owner still must: create the game pass in Creator Hub and send id, pick prices; run published-server tests.
 
 ## Open (2026-12-03 11:10 UTC)
-Q20 done. Q21, Q23, Q22 wait on build; Q25, Q26 on map. Q24 (move stale Mastery work to a branch) needs Parker's yes. Unaudited: client code, TitleService.select.
+Q20, Q21 done. Q23, Q22 wait on build; Q25, Q26 on map. Q24 (move stale Mastery work to a branch) needs Parker's yes. Unaudited: client code, TitleService.select.
 
 ## Routine each pass (also in the scheduled prompt)
 git pull --rebase; read newest HANDOFF.md, QUESTIONS.md, PLANNER.md; review new commits for exploits/balance; write Q entries; tick gates; commit docs only with message file ending Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> and Claude-Session line; push origin HEAD:main; guarded PC pull (skip if .git rebase-merge/rebase-apply/index.lock or unpushed commits) in C:\Users\Parker\Documents\MotorTycoon with git pull --ff-only --autostash origin main; re-arm send_later 120 min.
