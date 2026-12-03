@@ -43,3 +43,9 @@ Poly Pizza "Poly by Google" models (CC-BY 3.0); qubodup engine loop (CC-BY/GPL);
 Roblox audio copyright false-positive behaviour on CC0 files (not documented; keep provenance files); Selene/StyLua exact latest versions; salvage-game techniques from other Roblox games (none documented).
 
 ## Optional new build item T (after gates): Jest Lua tests for Ledger maths, sale pricing, scrap yields, RateLimit windows. Money bugs hide there. Needs rokit/wally setup; not a release gate.
+
+## Mesh upload findings (planner pilot, 2026-12-02 22:55)
+- Creator Hub's web uploader does NOT accept meshes or models (it takes decals, audio, video only; the page says import models in Studio). Meshes must go in through Studio (Asset Manager > Bulk Import, or the 3D Importer) or the Open Cloud Assets API (needs an API key; not used).
+- tools/make_tow_truck_mesh.py generates a 336-triangle tow truck body in four untextured parts (TT_Body = paint colour, TT_Deck = chassis colour, TT_Trim dark, TT_Glass). Sized to VehicleService's chassis (6 x 1 x 12, front -Z, wheels stay code-built). Output copied to the owner's PC at Downloads\MotorTycoonMeshes. Not yet imported.
+- Driving Studio through computer use is fragile: `open_application "Roblox Studio"` opened a second Studio start window and the click tool then treated the desktop shell as frontmost. Next try: owner brings the place window forward himself, or imports with Studio's own Bulk Import while watching.
+- Alternative that needs no upload at all: build the same body from Parts and WedgeParts in Luau (no moderation, no asset ids, instantly paintable). Good fallback for the tow truck, flatbed and crusher.
