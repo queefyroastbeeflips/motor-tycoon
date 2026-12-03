@@ -19,9 +19,9 @@ local WorldService = require(script.Parent.WorldService)
 local EventService = {}
 
 local FIRST_EVENT_DELAY = if RunService:IsStudio() then 45 else 120
-local SPILL_CENTER = Vector3.new(110, 0, -70) -- "Ironworks gate" east of town
+local SPILL_CENTER = Vector3.new(110, 0, -84) -- "Ironworks gate" east of town
 local SPILL_CRATES = 8
-local PILEUP_CENTER = Vector3.new(-110, 0, -70) -- "the highway" west of town
+local PILEUP_CENTER = Vector3.new(-110, 0, -84) -- "the highway" west of town
 local PILEUP_WRECKS = 3
 local ROTATION = { "CargoSpill", "HighwayPileup" }
 

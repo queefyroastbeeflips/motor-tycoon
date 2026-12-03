@@ -210,7 +210,7 @@ local function loadWithRetry(player: Player, present: () -> boolean): Session?
 		warn(
 			string.format(
 				"[DataService] save for %s is locked or unreachable, retry %d of %d",
-				player.Name,
+				tostring(player.Name),
 				attempt,
 				DataService.LOAD_ATTEMPTS
 			)

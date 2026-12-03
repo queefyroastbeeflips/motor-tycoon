@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Machines = require(ReplicatedStorage.Shared.Config.Machines)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
@@ -121,7 +122,32 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 	return model
 end
 
-WorldService.spawnSalvage = makeSalvage
+-- Q13: wrecks and crates from the event, night, storm, ghost and radio spawners must never land on a road (a stranger
+-- would be walled in). Keep SAFE_MARGIN studs of shoulder clear of every carriageway edge: if a roll is too close,
+-- step outward in rings until a spot is clear. The field's own scatter calls makeSalvage directly and is not moved.
+local SAFE_MARGIN = 8
+
+local function offRoad(position: Vector3): Vector3
+	if Roads.clearance(position) >= SAFE_MARGIN then
+		return position
+	end
+	for ring = 1, 14 do
+		local distance = ring * 6
+		for k = 0, 7 do
+			local angle = k * math.pi / 4
+			local candidate = position
+				+ Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+			if Roads.clearance(candidate) >= SAFE_MARGIN then
+				return candidate
+			end
+		end
+	end
+	return position
+end
+
+WorldService.spawnSalvage = function(typeId: string, position: Vector3, parent: Instance): Model
+	return makeSalvage(typeId, offRoad(position), parent)
+end
 
 local WRECK_SPOTS = { 20, 100, 160, 215 } -- degrees around the field, radius 105
 
