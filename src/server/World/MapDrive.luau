@@ -294,7 +294,7 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 			steer = math.clamp(angle / FULL_LOCK_ANGLE, -1, 1)
 			-- Slow down for sharp turns the way a person would: about 16 studs/s for a 70 degree corner, full
 			-- speed for the gentle curves of the highway.
-			local wanted = TOP_SPEED * math.clamp(1.2 - math.abs(angle) * 1.4, 0.3, 1)
+			local wanted = TOP_SPEED * math.clamp(1.2 - math.abs(angle) * 5, 0.3, 1)
 			if v.seat.AssemblyLinearVelocity.Magnitude > wanted then
 				throttle = 0
 			end

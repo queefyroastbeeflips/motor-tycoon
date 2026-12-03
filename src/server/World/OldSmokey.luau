@@ -140,7 +140,7 @@ local function buildRail(props: Folder)
 		Kit.solid(
 			props,
 			"SpiralRail",
-			Vector3.new(0.8, 2.8, dir.Magnitude),
+			Vector3.new(0.8, 2.8, dir.Magnitude + 8),
 			cf,
 			DARK,
 			Enum.Material.Metal

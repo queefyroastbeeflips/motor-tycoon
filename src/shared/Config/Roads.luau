@@ -140,7 +140,7 @@ Roads.VOLCANO = { x = 2000, z = 600, baseR = 300, height = 200, tier = 5 }
 local function smokeySpiral(): { Vector3 }
 	local v = Roads.VOLCANO
 	local points: { Vector3 } = {}
-	local startDeg, sweep = 250, 576
+	local startDeg, sweep = 250, 864
 	for step = 0, sweep / 12 do
 		local deg = startDeg + step * 12
 		local y = v.height * (step * 12) / sweep
@@ -467,23 +467,19 @@ Roads.list = {
 		width = Roads.DIRT_WIDTH * 1.6,
 		straight = true,
 		points = profile(
-			fillet(
-				{
-					p(-1100, 240),
-					p(-1290, 240),
-					p(-1290, 440),
-					p(-1100, 440),
-					p(-1100, 640),
-					p(-1290, 640),
-					p(-1420, 560),
-					p(-1520, 450),
-					p(-1640, 400),
-					p(-1800, 380),
-					p(-2000, 400),
-				},
-				70,
-				15
-			),
+			fillet({
+				p(-1100, 240),
+				p(-1290, 240),
+				p(-1290, 440),
+				p(-1100, 440),
+				p(-1100, 640),
+				p(-1290, 640),
+				p(-1420, 560),
+				p(-1520, 450),
+				p(-1640, 400),
+				p(-1800, 380),
+				p(-2000, 400),
+			}, 70, 15),
 			{ { 0, 0 }, { 0.72, 60 }, { 1, 0 } }
 		),
 	},
