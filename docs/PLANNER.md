@@ -511,3 +511,8 @@ Finishes (second field on an entry, e.g. finish = "metallic" | "matte" | "chrome
 Paid (Robux, later): metallic, matte, chrome and color-shift packs, 3 to 5 colors each, fixed known contents, NEVER random. Sold as a game pass or developer product that sets a profile unlock; server checks ownership through MarketplaceService, not the client. Also earnable ones remain earn-only (Collector Gold, Rush Orange, Daily Teal never sold). Rules from MAP_BALANCE_AND_ROBUX.md 6.1 apply: style only, no stats.
 Acceptance (free part): a metallic and a matte entry look different from plain in Studio on the pickup; saved choice survives rejoin; old saves with paint_1..10 unchanged.
 Acceptance (paid part, only after soft launch): buying a pack on a test account unlocks exactly those paints, refund/failed purchase unlocks nothing, restore on rejoin works, Ledger flags quiet.
+
+## Planner pass 2026-12-03 ~05:00 UTC
+- Reviewed new commits since the last pass: map lane Q14 and Q13 verified (NPC talk prompt rate-limited, scatter and event spawns off the road), Ford line reworded. No new src from the build lane. Gates 1 to 4 unchanged: they need the TEST place for QA 35/36, a stranger run, a phone check and a friend. Nothing for me to tick beyond the audit_remotes note.
+- Q16 still open: "Buried Cadillac" and "Cadillac Pink" are still player-facing in Trophies.luau:62, Hints.luau:10/13, Titles.luau:96, Paint.luau:26. Build lane, display strings only.
+- Mesh upload: Creator Hub cannot take meshes; Studio import or Open Cloud API key only. tools/upload_model.ps1 is ready (key from env var). Studio is held by the map lane, and another Claude session holds the computer, so the tow truck import waits.

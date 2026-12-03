@@ -19,7 +19,7 @@ Owner: none needed.
 
 ## Gate 4: two players and exploit safety (needs the owner or a friend)
 - [ ] QA 42 to 50 with a friend as an early tester. Tow, convoy, crate, bay refusals.
-- [ ] tools/audit_remotes.ps1 and the CI check pass (1 problem left: Npcs.luau talk prompt, see Q14). Ledger flags quiet in a 30 minute normal session.
+- [ ] tools/audit_remotes.ps1 and the CI check pass (Q14 fixed the Npcs.luau talk prompt, now behind RateLimit.connectPrompt; re-run audit_remotes to confirm 0). Ledger flags quiet in a 30 minute normal session.
 
 ## Gate 5: owner admin (owner, about 30 minutes, can be done any time)
 - [ ] Maturity and Compliance questionnaire (Creator Dashboard, Audience, Maturity and Compliance).
