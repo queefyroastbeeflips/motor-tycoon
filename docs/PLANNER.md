@@ -529,3 +529,6 @@ Winch redesigned (docs/MONEY_AND_FUN.md WN): solo tension-and-anchor recovery, p
 
 ## 2026-12-03 08:25 owner: main loop should be Lumber Tycoon style with cars involved
 Proposal in docs/MONEY_AND_FUN.md section 0, MAIN LOOP v2 "cars are the trees": physical parts from stripped wrecks, carry and load on truck beds, Yard crusher/shredder/press, Car Crusher cube, sell by weight and grade or keep to restore and build. Waiting for the owner's yes. Prototype slice (one Sedan) after Gates 1 to 3, behind a Flag. Not queued for the build lane yet.
+
+## 2026-12-03 08:40 owner: sources and rarity, then processing as choices (sell, build, restore, upgrade)
+Written in docs/MONEY_AND_FUN.md section 0b: source table with rarity tiers, condition grades, seven routes (SELL, REFINE, BUILD, RESTORE, UPGRADE, CONTRACTS, COLLECT), reuse list, order of work. Waiting on owner picks (main goal after hour 1: BUILD or RESTORE). Not queued for the build lane until Gates 1 to 3 are green and the owner confirms.

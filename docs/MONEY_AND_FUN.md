@@ -32,6 +32,43 @@ PROTOTYPE SLICE (smallest thing that proves the fun, ONE wreck class, after Gate
 Acceptance: a stranger strips, hauls and sells a Sedan in under 4 minutes with no tutorial text beyond prompts; no part duplicates across 30 trials; the same pay as the numeric loop within 20 percent; 20 parts on the map hold 60 fps on a mid phone; flag off returns the old loop unchanged.
 Owner decision needed: yes or no on v2 as the main loop, and whether to prototype before or after the release gates (planner recommends AFTER, behind a flag, so nothing risks saved progress).
 
+## 0b. Sources, rarity and what you do with it (owner 2026-12-03)
+Idea: like Lumber Tycoon, the world is full of different "trees", some rarer than others, and once you have the material YOU choose what it becomes: cash, base, car, or upgrade.
+
+### Sources (the trees)
+| Source | Rarity of what it gives | Notes |
+|---|---|---|
+| Roadside wrecks, scrap piles, appliances | Common | everywhere, safe, the starter loop |
+| Junkyard rows, depots | Common to Uncommon | clusters, fast stripping, good for beginners |
+| Industrial yards (trucks, buses, machinery) | Uncommon to Rare | heavy parts, needs tow or crane |
+| Night, storm, ghost, radio wrecks | Rare | event-timed (built), mutations lift yield |
+| Barn finds and locked garages | Rare to Epic | hidden, key or puzzle, whole classic cars |
+| Ravine, pond and ledge wrecks (winch) | Rare to Epic | need the winch (WN) |
+| Cargo spills and pileups | Uncommon to Rare | event, contested |
+| Unique finds (Buried Tailfin etc) | Legendary, one-of | codex entry, trophy |
+Rarity tiers: Common (grey), Uncommon (green), Rare (blue), Epic (purple), Legendary (gold). Rarity also applies to each wreck class and to each part inside it (same sedan can hide a Rare engine), so every strip has a small chance to be exciting. Condition grades on parts (Rusty, Worn, Good, Mint) set value and what a part can be used for.
+
+### What you do with it (the part Lumber Tycoon gets right: choices)
+| Route | What it is | Best for |
+|---|---|---|
+| SELL | Scrapyard buys by weight and grade, instant cash. The Car Crusher turns a whole wreck into a cube that sells at a premium. | Common stuff, early money |
+| REFINE | Sort, press, bundle, smelt into sheets, bundles and ingots (machines are built). Worth more raw and used as building material. | Metal in bulk |
+| BUILD | Use refined metal, glass, doors and panels as building pieces for your yard and base (walls, garage, ramps, signs). Rusty parts give a rusty look, mint parts a clean one. | Self expression, plot goal |
+| RESTORE | Assemble a drivable car from collected parts (body, engine, wheels, glass). Part quality sets the car's quality. Sell at the Showroom or keep it. | Rare and Epic parts, big payoffs |
+| UPGRADE | Parts are ingredients for truck mods and tools (winch cable, Apex engine, bigger bed, torch). | Power progression |
+| CONTRACTS | Deliver specific parts or grades for a premium (Contracts, Convoys built). | Direction, steady pay |
+| COLLECT | Display rare finds in the Showroom or yard, fill the Codex, earn trophies and titles. | Bragging, long goals |
+The decision that keeps it fun: the same part can go several ways and the UI shows them side by side ("Sell 40 / Refine 62 / Needed for: Restore Sedan, Upgrade Winch"). Common parts lean to sell and refine; rare parts lean to restore, build and collect. Selling now versus investing is the tension.
+
+### What is already built that we reuse
+Machines (Sorting Conveyor, Metal Press), Decor and plot grid, Showroom, Barn finds, Codex and Trophies, Contracts and Convoys, tool shop (Torch, Hand Cart), Mutations (rare variants), Regions and RegionLoot. New work is: rarity and condition on parts, the Car Crusher, building pieces (BUILD), restoration assembly (RESTORE), recipes (UPGRADE), and the side-by-side route panel.
+
+### Order after the gates
+1. Rarity and condition on parts, route panel (read-only first).
+2. Car Crusher and physical parts prototype (section 0).
+3. BUILD pieces, then RESTORE, then UPGRADE recipes.
+Owner questions: which route should be the main goal after hour 1, BUILD or RESTORE? Should building pieces be saved per player plot only? (planner assumes yes).
+
 ## 1. What already earns (built) and the gap
 | Loop | Where | Feel | Gap |
 |---|---|---|---|
