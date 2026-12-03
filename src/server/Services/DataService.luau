@@ -203,7 +203,7 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 				.. key(player)
 				.. "; not saving from this server"
 		)
-		session.released = true;
+		session.released = true
 		(session :: any).lostLock = true
 		return false
 	end

@@ -653,9 +653,7 @@ RunService.RenderStepped:Connect(function()
 	ghost.Position = center + Vector3.new(0, 2.7, 0)
 	local valid = placementValid(plot, p)
 	ghost:SetAttribute("Valid", valid)
-	ghost.Color = if valid
-		then Color3.fromRGB(80, 220, 120)
-		else Color3.fromRGB(230, 70, 70)
+	ghost.Color = if valid then Color3.fromRGB(80, 220, 120) else Color3.fromRGB(230, 70, 70)
 end)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
