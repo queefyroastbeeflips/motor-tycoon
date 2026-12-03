@@ -190,3 +190,12 @@ Reran the full LoopHighway from a fresh Play: PASS, finished in 116.9 s, 5,356 s
 It again reported "drove through 9 parts of a live world event", same count as the first run. So the event debris lands on the road in the same place every time, and the first run's stall at (264, -71) was the truck catching on it before the test's ghosting kicked in. The map is fine; the road clearance for events is the build lane's (QUESTIONS.md Q13: EventService SPILL_CENTER / PILEUP_CENTER still point at the old highway z). The loop passing only because MapDrive ghosts event parts means a real truck would still be walled in. Not fixed by me: EventService is not a map file.
 
 NOT verified: still the phone / low-end pass, draw calls, frame time away from spawn.
+
+## 2026-12-02 Gate 4 frame time away from spawn (Studio, 20:13 local)
+
+Client frame time sampled for 6 s after a 6 s wait for streaming at each spot (character teleported, desktop Studio, Play from a fresh start). Audit on start: pass 169, fail 0, parts 2,963.
+
+- Town Square 60.0 fps (16.67 ms), Ironworks 60.0, Pine Ridge 60.0, Speedway 60.0, Lake Rust 60.0, Westfield 60.0 (16.66 ms).
+- Every spot sits on the 60 fps cap, so this proves there is headroom on desktop but gives no margin figure. It says nothing about phones.
+
+NOT verified: any phone or low-end device, draw calls, frame time while driving at speed through streaming boundaries, and the earlier eye checks (NPCs, other signs, the blank square, atmosphere looks).
