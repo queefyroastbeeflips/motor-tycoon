@@ -550,3 +550,6 @@ Wrote docs/DESIGN/VEHICLE_ROSTER.md: fit test, six physics families by effort, a
 
 ## 2026-12-03 10:45 owner: heavy equipment must not be a big price for little use, and it must be safe in multiplayer
 VEHICLE_ROSTER.md: new section on equipment economics and multiplayer safety. Modest prices, real income jobs, a Rental Depot (about 10 percent of price for 15 minutes), timed shared obstacles (open for everyone for 20 minutes, then respawn), personal instanced buried finds, and an abuse table (PP locks, soft collisions, Clearable-only blades, rate limits, reward tracking). Acceptance tests included.
+
+## 2026-12-03 11:05 owner: skid steer is useless (clicks do it); zones with different money making; processing timers
+docs/DESIGN/ZONES_AND_PROCESSING.md: seven-zone ladder (Westfield, Open Country, Ironworks, Pine Ridge, new Quarry, Docks, Highlands) with different activities, loot tiers and vehicles per zone, soft gates; equipment tied to processes; processing timers (Quick 2-3 min, Normal 4-6, Big 8-10 with +15 to 25 percent yield) stored as server finish times so they run while away; tending, chaining, ready alerts, anti-boredom checklist; click-first controls. Skid Steer removed from the roster. Map lane: Quarry and Docks are proposals, not built.

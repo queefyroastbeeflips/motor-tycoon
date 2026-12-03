@@ -72,7 +72,6 @@ It must do at least one of: haul parts or cargo, tow or move wrecks, reach hard 
 | Vehicle | Cargo | Tow | Speed | Off | Tier | Notes |
 |---|---|---|---|---|---|---|
 | Forklift (built) | pallets | n/a | 55 | 0.2 | 2 | |
-| Skid Steer | 4 / 500 (bucket) | 1 | 28 | 0.6 | 2 | yard mover for parts, FE small, S1 |
 | Tractor | 3 / 400 | 4 | 28 | 0.8 | 2 | slow but pulls anything on dirt, F4, S1 |
 | Backhoe | 3 / 400 | 2 | 25 | 0.6 | 3 | digs for buried finds (metal detector payoff), FE, S2 |
 | Excavator | 4 / 600 | 0 | 12 | 0.7 | 4 | digs big finds, clears rockfall, tracked FE, S3 |
@@ -88,8 +87,8 @@ Utility (built, needs 1), Parts Rack (1), Enclosed (2), Flatbed Trailer (3), Car
 
 ## Release plan (counts)
 - Release (R): 12 vehicles = built 7 (Starter Pickup, Heavy Pickup, Offroad, Tow Truck, Flatbed, Mud Crawler, Forklift) + Hatchback, Sports Coupe, Muscle, Cargo Van, Rally Wagon.
-- Season 1 (S1): about 13 more to reach about 25: Compact Sedan, Family Wagon, Hot Hatch, Hot Rod, Lowrider, Grand Tourer, Supercar, Classic Cruiser, Trail Runner, Dune Buggy, Quad, UTV, Yard Cart, Crew Cab, Box Truck, Dump Truck, Rollback Wrecker, Skid Steer, Tractor (pick about 13 by playtest).
-- Season 2: Roadster, Drift Special, Woodie Wagon, Dually Flatbed, Roll-off, Heavy Wrecker, Crane Truck, Shuttle Bus, RV, Backhoe, Bulldozer, Classic Roadster.
+- Season 1 (S1): about 13 more to reach about 25 (owner removed the Skid Steer, clicking does its job): Compact Sedan, Family Wagon, Hot Hatch, Hot Rod, Lowrider, Grand Tourer, Supercar, Classic Cruiser, Trail Runner, Dune Buggy, Quad, UTV, Yard Cart, Crew Cab, Box Truck, Dump Truck, Rollback Wrecker, Tractor (pick about 13 by playtest).
+- Season 2: Roadster, Drift Special, Woodie Wagon, Dually Flatbed, Roll-off, Heavy Wrecker, Crane Truck, Shuttle Bus, RV, Backhoe, Bulldozer, Classic Roadster. (Zones and the equipment each zone needs: ZONES_AND_PROCESSING.md.)
 - Season 3 and later: Semi, Wheel Loader, Excavator, Monster Truck, Hypercar, Snow Crawler, bikes, Lowboy.
 All new vehicles ship as free updates found, restored or bought, never random paid.
 
@@ -107,13 +106,12 @@ Owner: nobody wants to pay a lot for a bulldozer that only digs buried finds. An
 - Real jobs for each (all server checked, pay from world sites with respawn timers, no pair caps):
   | Vehicle | Main use (income) | Bonus |
   |---|---|---|
-  | Skid Steer | moves parts and cubes around the yard, clears yard junk, loads trailers fast (saves minutes every run) | yard tidy |
-  | Tractor | pulls heavy trailers and stuck trucks on dirt | fields |
+    | Tractor | pulls heavy trailers and stuck trucks on dirt | fields |
   | Bulldozer | Site Clearing jobs (rockfall, fallen trees, barricades) that open wreck clusters and shortcuts, pushes a pile of shells to the Crusher | permanent personal progress |
   | Backhoe | digs junk piles for bulk scrap and buried finds | finds |
   | Excavator | digs big pits, loads Dump Trucks | big finds |
   | Wheel Loader | loads Dump Trucks and Cube stacks in one scoop, big yard throughput | speed |
-- Prices stay modest (test values): Skid Steer 1,800, Tractor 2,200, Bulldozer 6,500, Backhoe 8,000, Excavator 20,000, Wheel Loader 22,000. They sit a tier BELOW the matching income they unlock.
+- Prices stay modest (test values): Tractor 2,200, Bulldozer 6,500, Backhoe 8,000, Excavator 20,000, Wheel Loader 22,000. They sit a tier BELOW the matching income they unlock.
 
 ### 2. Rent instead of buy (so nobody is forced to commit)
 - Rental Depot (town and yard office): rent any equipment for 15 minutes at about 10 percent of its price (Bulldozer 650, Backhoe 800, Excavator 2,000). Timer shown, equipment returns itself when the time ends or you leave it for 2 minutes. Rentals never count as ownership and cannot be sold or given.
