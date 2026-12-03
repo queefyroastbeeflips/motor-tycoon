@@ -339,6 +339,9 @@ local function step()
 end
 
 function TowService.start()
+	if not require(script.Parent.Parent.Flags).enabled("towing") then
+		return -- kill switch (Flags.towing)
+	end
 	for _, inst in CollectionService:GetTagged("Salvage") do
 		setup(inst)
 	end

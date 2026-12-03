@@ -75,6 +75,9 @@ local function publish()
 end
 
 function ScrapRushService.start()
+	if not require(script.Parent.Parent.Flags).enabled("events") then
+		return -- kill switch (Flags.events)
+	end
 	if RunService:IsStudio() then
 		-- DevRush(seconds): start a rush now for that many seconds (0 or nil ends it).
 		local dev = Instance.new("BindableEvent")

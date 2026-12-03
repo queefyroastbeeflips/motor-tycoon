@@ -183,6 +183,9 @@ function Ledger.sink(player: Player, kind: string, amount: number): boolean
 end
 
 -- Onboarding funnel step (1..#FUNNEL), logged once per profile.
+-- Fires (player, step, name) the first time each onboarding step happens for a profile.
+Ledger.funnelReached = Instance.new("BindableEvent")
+
 function Ledger.funnel(player: Player, step: number)
 	local data = DataService.get(player)
 	local name = Ledger.FUNNEL[step]
@@ -195,6 +198,7 @@ function Ledger.funnel(player: Player, step: number)
 	end
 	data.discoveries[key] = true
 	DataService.markDirty(player)
+	Ledger.funnelReached:Fire(player, step, name) -- first time only; CelebrateService listens
 	if IS_STUDIO then
 		print(string.format("[Ledger] funnel step %d %s (%s)", step, name, player.Name))
 		return

@@ -167,6 +167,9 @@ local function buildBoard()
 end
 
 function ConvoyService.start()
+	if not require(script.Parent.Parent.Flags).enabled("convoys") then
+		return -- kill switch (Flags.convoys)
+	end
 	order = newOrder()
 	buildBoard()
 	refreshLabel()

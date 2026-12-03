@@ -1,0 +1,49 @@
+--!strict
+-- Kill switches (item LC, Gate 1). One table of server flags: set a feature to false, publish, and it is off for every new
+-- server within minutes. A feature that is off must do nothing at all (no prompts, no timers, no rewards).
+-- Checked when each service starts, and again at the entry points that run later (daily claim).
+-- Studio: ServerStorage.DevFlag:Fire(name, enabled) flips one at runtime for testing.
+-- No remote editing yet (planned: a DataStore or MemoryStore override read on server start).
+
+local RunService = game:GetService("RunService")
+
+local Flags = {}
+
+local state: { [string]: boolean } = {
+	towing = true, -- TowService: tow hitches, wreck hauling and the Dismantle Bay
+	convoys = true, -- ConvoyService: the convoy order board
+	daily = true, -- DailyService: the daily streak reward
+	events = true, -- EventService and ScrapRushService: timed world events and Scrap Rush
+}
+
+function Flags.enabled(name: string): boolean
+	local value = state[name]
+	return value ~= false -- an unknown flag name counts as on, so a typo never silently turns a feature off
+end
+
+function Flags.set(name: string, value: boolean)
+	state[name] = value
+end
+
+function Flags.names(): { string }
+	local list = {}
+	for name in state do
+		table.insert(list, name)
+	end
+	table.sort(list)
+	return list
+end
+
+if RunService:IsStudio() then
+	local hook = Instance.new("BindableEvent")
+	hook.Name = "DevFlag"
+	hook.Parent = game:GetService("ServerStorage")
+	hook.Event:Connect(function(name: unknown, value: unknown)
+		if typeof(name) == "string" and typeof(value) == "boolean" then
+			Flags.set(name, value)
+			print("[Flags]", name, "=", value)
+		end
+	end)
+end
+
+return Flags

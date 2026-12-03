@@ -839,6 +839,8 @@ function VehicleService.start()
 	require(script.Parent.BulletinService).start()
 	-- Visit a friend's yard prompts on the Yard Office (VisitService).
 	require(script.Parent.VisitService).start()
+	-- First-sale and other first-time celebrations (CelebrateService).
+	require(script.Parent.CelebrateService).start()
 
 	local lastPaint: { [Player]: number } = {}
 	Remotes.get("SetPaint").OnServerEvent:Connect(function(player: Player, index: unknown)

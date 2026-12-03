@@ -197,10 +197,40 @@ function DataService.markDirty(player: Player)
 	end
 end
 
-local function onPlayerAdded(player: Player)
+-- A fast rejoin or server hop meets the old server's session lock until it finishes saving (a few seconds). Wait and try
+-- again instead of kicking at once; only a lock or outage that lasts the whole wait ends in a kick.
+DataService.LOAD_ATTEMPTS = 6
+DataService.LOAD_WAIT = 5 -- seconds between attempts (6 attempts is about 25 s of waiting)
+
+local function loadWithRetry(player: Player, present: () -> boolean): Session?
 	local session = loadProfile(player)
+	local attempt = 1
+	while not session and attempt < DataService.LOAD_ATTEMPTS and present() do
+		attempt += 1
+		warn(
+			string.format(
+				"[DataService] save for %s is locked or unreachable, retry %d of %d",
+				player.Name,
+				attempt,
+				DataService.LOAD_ATTEMPTS
+			)
+		)
+		task.wait(DataService.LOAD_WAIT)
+		if present() then
+			session = loadProfile(player)
+		end
+	end
+	return session
+end
+
+local function onPlayerAdded(player: Player)
+	local session = loadWithRetry(player, function()
+		return player:IsDescendantOf(Players)
+	end)
 	if not session then
-		player:Kick("Could not load your save safely. Please rejoin in a moment.")
+		if player:IsDescendantOf(Players) then
+			player:Kick("Could not load your save safely. Please rejoin in a moment.")
+		end
 		return
 	end
 	if not player:IsDescendantOf(Players) then
@@ -333,6 +363,29 @@ function DataService.start()
 					local again = loadProfile(fakePlayer)
 					print("[DevData] reload money", again and again.data.money, "writes", writes)
 				end
+			elseif action == "lockedretry" then
+				-- The other server frees the profile after 3 s; a rejoin must wait and then load instead of being kicked.
+				mem[key(fakePlayer)] = {
+					data = Types.defaultPlayerData(),
+					lockJobId = "OTHER-SERVER",
+					lockTime = os.time(),
+				}
+				task.delay(3, function()
+					mem[key(fakePlayer)].lockJobId = nil
+				end)
+				local oldWait = DataService.LOAD_WAIT
+				DataService.LOAD_WAIT = 1
+				local s = loadWithRetry(fakePlayer :: any, function()
+					return true
+				end)
+				DataService.LOAD_WAIT = oldWait
+				print(
+					string.format(
+						"[DevData] lockedretry session %s took %.1fs",
+						tostring(s ~= nil),
+						os.clock() - t0
+					)
+				)
 			elseif action == "locked" then
 				mem[key(fakePlayer)] = {
 					data = Types.defaultPlayerData(),

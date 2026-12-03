@@ -46,6 +46,9 @@ end
 
 -- Returns true if a reward was paid.
 function DailyService.claim(player: Player): boolean
+	if not require(script.Parent.Parent.Flags).enabled("daily") then
+		return false -- kill switch (Flags.daily)
+	end
 	local data = DataService.get(player)
 	if not data then
 		return false

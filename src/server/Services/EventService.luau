@@ -148,6 +148,9 @@ function EventService.run(eventId: string, durationOverride: number?): boolean
 end
 
 function EventService.start()
+	if not require(script.Parent.Parent.Flags).enabled("events") then
+		return -- kill switch (Flags.events)
+	end
 	task.spawn(function()
 		task.wait(FIRST_EVENT_DELAY)
 		local nextIndex = 1

@@ -9,6 +9,7 @@ Audio.IDS = {
 	engine = "rbxasset://sounds/bass.mp3", -- looped, pitch follows speed (placeholder tone)
 	uiClick = "rbxasset://sounds/button.wav",
 	toggle = "rbxasset://sounds/switch.wav",
+	celebrate = "rbxasset://sounds/victory.wav", -- first sale banner (placeholder)
 	impact = "rbxasset://sounds/impact_water.mp3", -- hard collision thud (placeholder)
 } :: { [string]: string }
 
