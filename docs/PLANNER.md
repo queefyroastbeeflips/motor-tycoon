@@ -544,3 +544,6 @@ Changed docs/DESIGN/CARS_AND_GARAGE.md section 3: stat triangle (cargo, tow rati
 
 ## 2026-12-03 10:15 owner: sports and super cars should have decent storage and tow; goal is working toward cool cars
 CARS_AND_GARAGE.md updated: Hatchback 3 slots, Coupe 3 and tow 2, Supercar 4 and tow 3, new Grand Tourer (best car storage). Trucks keep the extremes (Flatbed 2000, Tow Truck pulls a bus). Added "the chase": roster families, about 12 cars at release and about 25 in season one, four ways in (buy, restore, find, earn), the upgrade ladder with caps (engine stages, turbo, tires, suspension, weight, cargo mods, hitch, brakes), the Garage Book codex. Test values.
+
+## 2026-12-03 10:30 owner: "all sorts of vehicles that would fit"
+Wrote docs/DESIGN/VEHICLE_ROSTER.md: fit test, six physics families by effort, about 55 vehicles and trailers across road cars, off-road, work trucks, heavy equipment, two-wheel and trailers, with test stats and a release plan (12 at release, about 25 in season 1, then seasons 2 and 3). Heavy equipment is tied to content: bulldozer clears rockfall and trees, backhoe and excavator dig buried finds. Nothing built.
