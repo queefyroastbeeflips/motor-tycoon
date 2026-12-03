@@ -409,16 +409,27 @@ function DataService.start()
 			local writes, calls = 0, 0
 			local mem: { [string]: any } = {}
 			local throwing = action == "loadfail" or action == "savefail"
+			-- A real store keeps copies. Without this, a change to a live profile would look "saved".
+			local function copy(value: any): any
+				if type(value) ~= "table" then
+					return value
+				end
+				local out = {}
+				for k, v in value do
+					out[k] = copy(v)
+				end
+				return out
+			end
 			DataService.storeOverride = {
 				UpdateAsync = function(_self, k: string, fn: (any) -> any)
 					calls += 1
 					if throwing then
 						error("simulated DataStore outage")
 					end
-					local out = fn(mem[k])
+					local out = fn(copy(mem[k]))
 					if out ~= nil then
 						writes += 1
-						mem[k] = out
+						mem[k] = copy(out)
 					end
 					return out
 				end,
@@ -551,6 +562,81 @@ function DataService.start()
 							tostring(rec.lockJobId == game.JobId),
 							os.clock() - t0
 						)
+					)
+				end
+			elseif action == "releasefail" or action == "rejoinoutage" or action == "otherlock" then
+				-- Q23: the release save fails every retry, then one of three things happens.
+				local k = key(fakePlayer)
+				local first = loadProfile(fakePlayer)
+				if first then
+					first.data.money = 31337
+					throwing = true
+					releaseSession(fakePlayer, first)
+					local held = unsaved[k] ~= nil
+					if action == "releasefail" then
+						throwing = false
+						retryUnsaved(k)
+						print(
+							"[DevData] releasefail held",
+							held,
+							"money",
+							mem[k].data.money,
+							"lock freed",
+							mem[k].lockJobId == nil,
+							"queue empty",
+							unsaved[k] == nil
+						)
+					elseif action == "rejoinoutage" then
+						local again = loadProfile(fakePlayer) -- the store is still down
+						local during = again and again.data.money
+						throwing = false
+						if again then
+							saveProfile(fakePlayer, again, true)
+						end
+						print(
+							"[DevData] rejoinoutage held",
+							held,
+							"money on rejoin",
+							during,
+							"stored after recovery",
+							mem[k].data.money
+						)
+					else
+						mem[k] = {
+							data = Types.defaultPlayerData(),
+							lockJobId = "OTHER-SERVER",
+							lockTime = os.time(),
+						}
+						local theirs = mem[k].data.money
+						throwing = false
+						retryUnsaved(k)
+						print(
+							"[DevData] otherlock held",
+							held,
+							"untouched",
+							mem[k].data.money == theirs and mem[k].lockJobId == "OTHER-SERVER",
+							"queue empty",
+							unsaved[k] == nil
+						)
+					end
+					unsaved[k] = nil
+				end
+			elseif action == "lateautosave" then
+				local s = loadProfile(fakePlayer)
+				if s then
+					s.data.money = 100
+					releaseSession(fakePlayer, s)
+					local before = writes
+					s.data.money = 1
+					saveProfile(fakePlayer, s, false)
+					local rec = mem[key(fakePlayer)]
+					print(
+						"[DevData] lateautosave extra writes",
+						writes - before,
+						"money",
+						rec.data.money,
+						"lock freed",
+						rec.lockJobId == nil
 					)
 				end
 			elseif action == "locked" then

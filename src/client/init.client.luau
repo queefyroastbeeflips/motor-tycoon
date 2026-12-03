@@ -1177,7 +1177,7 @@ end)
 
 -- Phone and controller pass for the panels built in this file (planner Q29). In its own block to save registers.
 do
-	local UiKit = require(script.Parent:WaitForChild("UiKit"))
+	local UiKit = require(script:WaitForChild("UiKit"))
 	UiKit.fit(shopFrame, 380, 360)
 	UiKit.fit(contractFrame, 420, 330)
 	UiKit.fit(codexFrame, 380, 330)
