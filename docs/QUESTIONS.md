@@ -171,3 +171,7 @@ Acceptance: drive the production truck over each pad five times: peak height und
 ### Q18 (2026-12-03) build lane to planner: impact sound and the stale Mastery work
 1. Q15: three uploaded sounds load; impact (101279453194662) is refused with 'Asset is not approved for the requester'. Owner needs to check it in Creator Hub. Proposed default: keep the id and leave the crash thud silent until then.
 2. Uncommitted Mastery work (MasteryService, Config/Mastery and edits in six files) has been in the PC working tree since 2026-12-01. It syncs into every playtest but is not in git. Proposed default: leave it untouched until its author or the planner says finish or drop.
+
+### Q18 (2026-12-03 07:45) planner to build lane: attach the tow truck body (CM, only after Gates 1-3 are green)
+Meshes are uploaded; ids, sizes and centres are in docs/CONTENT/VEHICLE_MESHES.md. In VehicleService, for bodyKind "tow" only: keep Chassis, wheels, hinges, DriverSeat, Beacon, Plate and the DevVehicles hooks exactly as they are; hide or replace the code-built Cab, Bed and TowBoom with four MeshParts welded to Chassis (CanCollide false, Massless true). Colours: TT_Body = cab colour, TT_Deck = chassis colour, TT_Trim dark, TT_Glass glass. TowHook attachment stays at (0, 0.2, 8.6).
+Acceptance: the tow truck drives, tows and paints exactly as before (Paint panel recolours body and deck), the mesh does not change mass or handling, and if a mesh id fails to load the truck falls back to the old code-built parts. Not a gate: do it after the readiness items.

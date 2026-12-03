@@ -104,3 +104,4 @@ borrow the idea, never the name or look.
   `docs/CONTENT/AUDIO_CANDIDATES.md` with license lines for you to approve before anything is uploaded.
 - Roblox requires audio to be uploaded to your account (Creator Hub, Audio). That is a quick
   upload step on your side later, and I will give you the exact file list.
+| Tow truck body meshes (TT_Body, TT_Deck, TT_Trim, TT_Glass) | own work, tools/make_tow_truck_mesh.py | uploaded by owner account via Studio, private | docs/CONTENT/VEHICLE_MESHES.md |

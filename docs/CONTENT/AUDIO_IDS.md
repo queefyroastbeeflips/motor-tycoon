@@ -24,3 +24,7 @@ A name shown as "########" (id 96182116445731) was censored by Roblox, do not us
 2. If a sound is silent: the asset may still be in moderation, or the experience lacks permission to use a Restricted audio asset.
    Fix is on the owner's side in Creator Hub (asset permissions for the experience). Tell the planner, do not work around it.
 3. The game must still run with any slot empty.
+
+
+## Studio check 2026-12-03 (build lane Q15 run, seen by planner)
+Output showed: toggle, uiClick and celebrate loaded; the engine placeholder loaded; impact rbxassetid://101279453194662 (impactMetal_heavy_000) FAILED: 'Asset is not approved for the requester' and Asset Manager shows a warning triangle on it. Replace the impact slot with a spare (try impactGeneric_light_003 87396909371715), play it in Studio, and keep only ids that load.
