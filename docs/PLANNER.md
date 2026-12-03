@@ -562,3 +562,6 @@ Answered the open questions in docs/DESIGN/README.md and wrote docs/DESIGN/PASS_
 
 ## 2026-12-03 08:47 UTC planner pass
 New since last pass: build lane Gate 1 data tests (QA 32 to 36, 38 verified in Studio, impact sound id needs owner moderation check), map lane RegionExtras.luau (static scenery, no prompts, remotes or loops, fine). Gate 1 now only needs a real published TEST server rejoin test (owner) plus QA 37. Gates 2 to 5 unchanged and need people. No new Q needed. v2 design and pass design are waiting behind the gates (Q19).
+
+## 2026-12-03 03:00 CT owner: keep chats short, save progress, start a new chat
+Wrote docs/PLANNER_RESUME.md as the single resume sheet for a fresh planner chat.
