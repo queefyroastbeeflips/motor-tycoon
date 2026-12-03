@@ -269,3 +269,10 @@ Build lane:
 3. Test Q23: release save fails all retries then store recovers (money saved); rejoin to the same server during the outage keeps the money; another server holding the lock is not overwritten; a late autosave after release writes nothing. Re-run DevData loadfail, savefail, roundtrip, rejoinrace, lockedretry.
 4. Test Q22 with two players, Q27 and Q28 with the controller and phone emulators, Q29 at 844x390 and at desktop size (HUD moves up below 1280 wide).
 Differences from the specs: controller buttons are E=X, F=Y, G=B, H=L1, V=L1, T=R1, R=R1 (my earlier F and G on one button would have collided on the garage and barn car). On touch only a tap moves the ghost; dragging stays camera. Not done: the left column (Stats, Mute, daily chip) may still overlap the bottom row on short phones.
+
+## Planner pass 2026-12-03 13:50 CT
+planner-fixes has a second commit: re-reading found the HUD touching the new Map button below 1530 px wide and the yard list losing controller focus; both changed, and Stats, Sound and the daily chip now move up on screens under 500 px tall. Still not compiled or tested. Merge the branch tip. Also check Q29 at 1366 and 1920 wide.
+
+### Q30 (release scope) planner to map and build: hold the plate hunt
+c3bce46 added a new activity (30 plates) after Q26 asked for no new areas or activities until the frontier passes. Reading Plates.luau: nothing can be picked up or abused, so no revert needed. Proposed default: build lane does NOT build the pickup hook yet; map lane adds no more plates, hides frontier and corner plates under the Q26 flag, and does Q25 and Q26 next.
+Acceptance: with Flags.frontier off, no plate is visible beyond the closed roads.

@@ -11,8 +11,8 @@ READINESS MODE: drive toward safe release. Owner chose "wait until tests pass", 
 - Owner decisions made: cars are the trees; goal is money+base+loot+vehicles; building only on own plot; all 7 zones open by tier; slow Lumber Tycoon build-up; solo-first winch; plot permissions Visitor/Whitelist/Blacklist; skid steer cut; races/deliveries side only; season pass + dailies + free Pass Starter (equal stats) + Season Vehicle at end (no pay-to-win). Tier 3 at 55,000 assumed.
 - Owner still must: create the game pass in Creator Hub and send id, pick prices; run published-server tests.
 
-## Open (2026-12-03 19:20 UTC)
-Q20, Q21 done. Build order: Q24 (owner said yes), Q23, Q28, Q27, Q22, Q29. Map: Q25, Q26. Client audited for controller and phone (Q27 to Q29).
+## Open (2026-12-03 13:50 CT)
+Q20, Q21 done. Build lane: Q24 first, then merge, compile and test origin/planner-fixes (Q22, Q23, Q27, Q28, Q29; untested). Map: Q25, Q26, Q30. A compile check and mock save test were blocked by a permission check in the planner chat.
 
 ## Routine each pass (also in the scheduled prompt)
 git pull --rebase; read newest HANDOFF.md, QUESTIONS.md, PLANNER.md; review new commits for exploits/balance; write Q entries; tick gates; commit docs only with message file ending Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> and Claude-Session line; push origin HEAD:main; guarded PC pull (skip if .git rebase-merge/rebase-apply/index.lock or unpushed commits) in C:\Users\Parker\Documents\MotorTycoon with git pull --ff-only --autostash origin main; re-arm send_later 120 min.
