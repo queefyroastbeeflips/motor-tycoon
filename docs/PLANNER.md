@@ -547,3 +547,6 @@ CARS_AND_GARAGE.md updated: Hatchback 3 slots, Coupe 3 and tow 2, Supercar 4 and
 
 ## 2026-12-03 10:30 owner: "all sorts of vehicles that would fit"
 Wrote docs/DESIGN/VEHICLE_ROSTER.md: fit test, six physics families by effort, about 55 vehicles and trailers across road cars, off-road, work trucks, heavy equipment, two-wheel and trailers, with test stats and a release plan (12 at release, about 25 in season 1, then seasons 2 and 3). Heavy equipment is tied to content: bulldozer clears rockfall and trees, backhoe and excavator dig buried finds. Nothing built.
+
+## 2026-12-03 10:45 owner: heavy equipment must not be a big price for little use, and it must be safe in multiplayer
+VEHICLE_ROSTER.md: new section on equipment economics and multiplayer safety. Modest prices, real income jobs, a Rental Depot (about 10 percent of price for 15 minutes), timed shared obstacles (open for everyone for 20 minutes, then respawn), personal instanced buried finds, and an abuse table (PP locks, soft collisions, Clearable-only blades, rate limits, reward tracking). Acceptance tests included.

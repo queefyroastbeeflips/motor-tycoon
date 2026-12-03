@@ -98,3 +98,49 @@ F4 cars: Quaternius CC0 flat-colour bodies (check the Aug 2026 licence note firs
 
 ## Fun hooks per family
 Cars: customise and collect. Off-road: reach new places. Work trucks: haul more or pull more. Heavy equipment: clears the map and digs finds, so it opens content, not just stats. Campers: a base on wheels. Bikes: fun and shortcuts.
+
+## Heavy equipment: cost, usefulness and multiplayer safety (owner 2026-12-03)
+Owner: nobody wants to pay a lot for a bulldozer that only digs buried finds. And it is multiplayer: players who do not own the equipment must not be able to abuse it (or the owner's work). Rules below replace any earlier idea that equipment is just an expensive unlock.
+
+### 1. Make it worth the price (usefulness)
+- Every heavy vehicle must pay for itself in the main loop, not only in side content. Target payback: the owner earns the price back in about 30 to 40 minutes of using it for its job. Buried finds are a bonus, never the reason to buy.
+- Real jobs for each (all server checked, pay from world sites with respawn timers, no pair caps):
+  | Vehicle | Main use (income) | Bonus |
+  |---|---|---|
+  | Skid Steer | moves parts and cubes around the yard, clears yard junk, loads trailers fast (saves minutes every run) | yard tidy |
+  | Tractor | pulls heavy trailers and stuck trucks on dirt | fields |
+  | Bulldozer | Site Clearing jobs (rockfall, fallen trees, barricades) that open wreck clusters and shortcuts, pushes a pile of shells to the Crusher | permanent personal progress |
+  | Backhoe | digs junk piles for bulk scrap and buried finds | finds |
+  | Excavator | digs big pits, loads Dump Trucks | big finds |
+  | Wheel Loader | loads Dump Trucks and Cube stacks in one scoop, big yard throughput | speed |
+- Prices stay modest (test values): Skid Steer 1,800, Tractor 2,200, Bulldozer 6,500, Backhoe 8,000, Excavator 20,000, Wheel Loader 22,000. They sit a tier BELOW the matching income they unlock.
+
+### 2. Rent instead of buy (so nobody is forced to commit)
+- Rental Depot (town and yard office): rent any equipment for 15 minutes at about 10 percent of its price (Bulldozer 650, Backhoe 800, Excavator 2,000). Timer shown, equipment returns itself when the time ends or you leave it for 2 minutes. Rentals never count as ownership and cannot be sold or given.
+- Buying gives: no time limit, a discount on upgrades, the Garage slot, and use in your own yard whenever you want. Renting lets anyone try the content for the price of a short job. Owner can also whitelist friends to use theirs (PP).
+
+### 3. Make world work fair for everybody (no free riders, no abuse)
+- World obstacles are not permanent for the whole server. Each Clearable site (rockfall, fallen tree, barricade) is a timed world site: when someone clears it, it is open for 20 minutes for everyone, then it respawns (as salvage already does). No one gets locked out by another player's choices, and no one profits forever from one purchase.
+- The clearer is paid and gets personal progress (Pathfinder title, Recovery Log entry, shortcut unlock saved on THEIR profile for the map screen). Others who use the open path get nothing extra and take nothing away.
+- Dig sites and buried finds are PERSONAL: each player has their own buried finds near the metal detector hit, instanced on the server (other players do not see or dig them). Digging uses a timer and a server-rolled result, rate limited, and a site refills after its respawn timer. Nobody steals your find.
+- Cleared clusters hold finite loot (shared), so many players can use the open path but cannot farm it forever.
+
+### 4. Abuse list (server enforced) for ALL driven vehicles and equipment
+| Abuse | Defense |
+|---|---|
+| Taking someone's vehicle or equipment | PP permissions: only owner and whitelist can drive or hook; rentals bound to the renter |
+| Bulldozing another player's plot, build or vehicle | blades and buckets only affect parts tagged Clearable; builds, vehicles and players are never damaged by them |
+| Pushing or flinging players with heavy equipment | players collide softly (no launch impulse above a cap), equipment speed limits in town and yards, no damage |
+| Blocking roads or the yard with parked equipment | auto-despawn when abandoned 2 minutes, cannot be driven onto another player's plot (blacklist rule, visitors cannot hook) |
+| Spamming dig and clear prompts | RateLimit.connectPrompt, server timers, finite sites |
+| Duplicating rewards by swapping drivers | reward goes to the player whose input completed the job, tracked on the server; shared jobs split by contribution |
+| Renting forever with relogs | rental timer is server side and saved with the profile; leaving does not refund |
+| Exploit by pulling vehicles through obstacles | server-validated obstacle states, winch and blade forces capped |
+| Grief by griefing a stuck visitor | no player-to-player damage; winch only on your own or whitelisted vehicles |
+
+### 5. Acceptance
+- A player who owns nothing can rent a Bulldozer, clear a rockfall and be paid, in under 10 minutes of play, and another player can walk the opened road without paying.
+- A second player cannot drive the owner's Bulldozer unless whitelisted; a rental cannot be driven by anyone else.
+- A bulldozer pushing a player or another player's build does nothing harmful in 20 trials.
+- 100 clears by two players never produce more than the documented pay, a site respawns on its timer, and Ledger stays quiet.
+- Buried finds are visible and diggable only by their owner.
