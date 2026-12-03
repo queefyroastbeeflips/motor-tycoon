@@ -37,3 +37,6 @@ Part meshes (door, hood, engine block, wheel set, seats, glass, trim, frame) as 
 | C-5 | Garage slots, paint booth, display pads | 3 slots, rejoin keeps cars and paint |
 | C-6 | More cars, RESTORE and barn find links | each class has a handling profile and a quality range |
 | P-1 | Plot save hardening: autosave, backups, BindToClose, migration | 400 pieces back exactly, old save loads, failed load never overwrites |
+
+## Pass and dailies (added 2026-12-03, after V2 core and Gates 1-3)
+PS-1 Dailies service; PS-2 Pass service; PS-3 Season config, Pass Starter, Season Vehicle; PS-4 Pass and daily UI. Details and acceptance in docs/DESIGN/PASS_AND_DAILIES.md. No pay-to-win, Flags.Pass and Flags.Dailies kill switches, server-day only, idempotent claims, no random paid items.

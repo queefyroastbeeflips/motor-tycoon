@@ -556,3 +556,6 @@ docs/DESIGN/ZONES_AND_PROCESSING.md: seven-zone ladder (Westfield, Open Country,
 
 ## 2026-12-03 11:30 owner: "think out all details and do it"
 Built tools/economy_v2_sim.py (trip model by zone and vehicle plus progression sim) and docs/DESIGN/ECONOMY_V2_CALIBRATION.md. Findings: zone 2 paid no more than zone 1 (fixed with cluster and mix), Docks too rich (richness 0.8), bed capacity needs bed cells = 6 x cargoSlots, early timers must be shorter, tier 3 should move from 40,000 to 55,000 earned to land near 3.7 hours. Wrote docs/DESIGN/README.md (index, decisions, open questions) and Q19 for the build lane. No src edited: lanes own src and the gates come first.
+
+## 2026-12-03 02:45 owner: goal is money, base, loot and vehicles; plot-only building; open all zones; long build-up; pass, dailies, special end vehicle, free beginner vehicle with pass
+Answered the open questions in docs/DESIGN/README.md and wrote docs/DESIGN/PASS_AND_DAILIES.md: fairness rules (no faster earning for payers, pass starter has equal stats, season vehicle returns as a free Restore project), 40-level two-track season, 7-day streak dailies with server day, tiers 0 to 6 with a 40 to 60 hour main ladder (tiers 4 to 6 are guesses), zone ladder, build items PS-1 to PS-4. Owner must create the game pass in Creator Hub. No src changes.

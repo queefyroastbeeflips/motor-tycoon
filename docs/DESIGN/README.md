@@ -11,6 +11,7 @@ Owner direction, in order of decisions: main loop "cars are the trees" (physical
 | DESIGN/CARS_AND_GARAGE.md | vehicle stat triangle, tow classes, trailers, the chase, garage, permanent saves |
 | DESIGN/VEHICLE_ROSTER.md | about 55 vehicles and trailers, release plan, equipment economics and multiplayer safety |
 | DESIGN/ZONES_AND_PROCESSING.md | 7 zones, activities per zone, machine timers, click-first controls |
+| DESIGN/PASS_AND_DAILIES.md | season pass, dailies, Pass Starter, Season Vehicle, long pacing tiers 0 to 6, zone ladder |
 | DESIGN/ECONOMY_V2_CALIBRATION.md | sim results and the recommended config numbers |
 | BUILD_QUEUE_V2.md | the ordered work items with acceptance tests (V2-0 to V2-16, C-1 to C-6, P-1) |
 
@@ -24,12 +25,12 @@ Owner direction, in order of decisions: main loop "cars are the trees" (physical
 - Winch is solo-first with pay from world sites, no pair caps.
 - Plot permissions: Visitor (walks anywhere, no interaction), Whitelisted (full access), Blacklisted (cannot enter).
 
+- Long goal is all of it: money, base, loot, vehicles. Building pieces only on your own plot. All seven zones open by tier. Slow Lumber Tycoon style build-up (about 40 to 60 hours main ladder, guess). Season pass, daily rewards, free Pass Starter with the pass, Season Vehicle at the end (see PASS_AND_DAILIES.md).
+
 ## Still open (owner)
-1. After hour 1: base building or car restoring as the long goal (planner assumes both, restore bigger prize).
-2. Building pieces only on your own plot (assumed yes).
-3. Which zone first after release: Quarry or Docks.
-4. First season focus: cars, work trucks or equipment.
-5. Tier 3 threshold 40,000 or 55,000 (sim suggests 55,000).
+1. Pass price and exact reward list (owner creates the game pass in Creator Hub).
+2. Tier 3 at 55,000 (planner recommendation; assumed yes unless told otherwise).
+3. Season length and whether the Season Vehicle returns later as a Restore project (planner recommends yes).
 
 ## Order for the build lane
 1. Gates 1 to 3 first (see READY_TO_RELEASE.md). 2. P-1 save hardening and V2-0. 3. Then follow BUILD_QUEUE_V2.md in order, one item per run, each behind a Flag, each ending with a VERIFIED or NOT verified HANDOFF entry.
