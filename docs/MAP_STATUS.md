@@ -203,3 +203,11 @@ NOT verified: any phone or low-end device, draw calls, frame time while driving 
 ## 2026-12-02 21:30 by-eye pass: not done
 
 Tried to start the NPC, sign and atmosphere screenshot pass. Rojo was no longer serving, so I restarted it. The Play session then came up with no server output and the client stuck on WaitForChild("MotorRemotes"), and Studio stopped responding to Stop. I did not force-close it. Nothing was verified by eye; the not-verified list above is unchanged. If the server really did not start, look at the server side first (Rojo sync of the build lane's uncommitted files is the likely suspect), not the map.
+
+## 2026-12-02 Q14 fixes (code done, Studio check incomplete)
+
+1. Npcs.luau: the Talk prompt now goes through RateLimit.connectPrompt(prompt, "Npcs.talk", ...). tools/audit_remotes.ps1 prints "Remote audit: OK"; stylua, selene and the Rojo build are clean.
+2. WorldService.luau: the field's own scatter (4 wreck spots and the ring of objects) now goes through offRoad(), the same shoulder check as the event spawners (8 studs, stricter than the 6 asked for).
+Studio: a fresh Play with these changes synced live passed MapAudit (pass 169, fail 0, parts 2,963).
+
+NOT verified: the nearest scatter object to a road edge (the number), and that talking to an NPC still cycles its lines. I tried to read both in Studio but my command-bar click landed on the Windows taskbar and left the Start/power menu open over Studio, so I stopped. A Play session may still be running in Studio.

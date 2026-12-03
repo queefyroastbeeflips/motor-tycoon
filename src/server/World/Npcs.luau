@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Story = require(ReplicatedStorage.Shared.Config.Story)
 local NotifyService = require(script.Parent.Parent.Services.NotifyService)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Props = require(script.Parent.Props)
 
 local Npcs = {}
@@ -218,7 +219,7 @@ function Npcs.buildOne(parent: Instance, placement: Placement): Model?
 	prompt.HoldDuration = 0
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = torso
-	prompt.Triggered:Connect(function(player: Player)
+	RateLimit.connectPrompt(prompt, "Npcs.talk", function(player: Player)
 		say(player, placement.id)
 	end)
 

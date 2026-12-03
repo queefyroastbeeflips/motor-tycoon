@@ -124,7 +124,7 @@ end
 
 -- Q13: wrecks and crates from the event, night, storm, ghost and radio spawners must never land on a road (a stranger
 -- would be walled in). Keep SAFE_MARGIN studs of shoulder clear of every carriageway edge: if a roll is too close,
--- step outward in rings until a spot is clear. The field's own scatter calls makeSalvage directly and is not moved.
+-- step outward in rings until a spot is clear. The field's own scatter (Q14) goes through offRoad too.
 local SAFE_MARGIN = 8
 
 local function offRoad(position: Vector3): Vector3
@@ -515,14 +515,14 @@ function WorldService.start()
 	for _, degrees in WRECK_SPOTS do
 		local angle = math.rad(degrees)
 		local pos = Vector3.new(math.cos(angle) * 105, 0, math.sin(angle) * 105)
-		makeSalvage("CarWreck", pos, field)
+		makeSalvage("CarWreck", offRoad(pos), field)
 	end
 
 	for i = 1, OBJECT_COUNT do
 		local angle = (i / OBJECT_COUNT) * math.pi * 2
 		local radius = 45 + (i % 3) * 15
 		local pos = Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-		makeSalvage(SALVAGE_ORDER[(i % #SALVAGE_ORDER) + 1], pos, field)
+		makeSalvage(SALVAGE_ORDER[(i % #SALVAGE_ORDER) + 1], offRoad(pos), field)
 	end
 
 	-- Studio-only dev hook. From the command bar (Server view):
