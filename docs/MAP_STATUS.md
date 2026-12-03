@@ -217,3 +217,16 @@ NOT verified: the nearest scatter object to a road edge (the number), and that t
 - Scatter: 20 salvage objects in WestfieldStarterField, nearest to a road edge 8.1 studs (a Metal Crate). Acceptance was at least 6.
 - NPC Talk: stood next to Mayor Delphine Cho, the Talk prompt showed, E gave one line, a second E two seconds later gave the next line. The rate-limited prompt still cycles the story lines. Rapid spam presses were not tried.
 - Remote audit (tools/audit_remotes.ps1): OK.
+
+## 2026-12-02 22:30 by-eye pass (Studio, desktop, camera set by script after a teleport)
+
+Seen and fine:
+- Pip (120,-8): blocky person, orange shirt, blue legs, standing by the road. His name tag was behind the notification banner so I did not see it.
+- Town Square: Town Hall sign reads WESTFIELD TOWN HALL, newsstand with striped awning looks right. Nell stands inside/behind the newsstand and was not in frame, so Nell is still not seen.
+- Flash Finnegan (568,-322): name tag, white hat, red shirt, next to the announcer booth, grandstand with the Speedway sign behind him.
+- Captain Reed (-338,780): on the pier in a blue cap with the shack sign beside him, fenced pier over the lake, teal fog.
+- Radio Rosa sign (0,1370): reads RADIO ROSA / 88.1 FM / STATIC AHEAD, fits the board, readable from the road side.
+- Blank square (1250,-250): reads NOTHING HERE. YET. from the west side (faces the loop); from the south it is edge-on, which is expected.
+- Atmosphere: Ironworks is a cool blue-grey industrial haze; Pine Ridge is a green-teal haze with trees and the dirt road; Lake Rust is a teal haze over the water. The three zones read as different places.
+
+Still NOT verified by eye: Mayor Delphine Cho's look (only her Talk prompt), Nell, the eight distance signs on the loop (only Radio Rosa and the blank square were viewed), sway animation, the Westfield atmosphere look, the sunken bell, and everything on a phone.
