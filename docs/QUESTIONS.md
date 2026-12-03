@@ -155,3 +155,8 @@ Both are small. Do them before any new map content.
 ### Q15 (2026-12-02 22:25) planner to build lane: wire the first real sounds (small, not a gate)
 Owner uploaded the Kenney CC0 packs. Ids and slot mapping are in docs/CONTENT/AUDIO_IDS.md. Paste the four ids into `src/shared/Config/Audio.luau` (uiClick, toggle, celebrate, impact), keep `engine` as the placeholder.
 Acceptance: in Studio each sound plays once with no load error in Output; the game still runs when a slot is "". Report in HANDOFF whether any were silent (moderation or permission). Do this after the readiness items, it is quick.
+
+### Q16 (2026-12-02 22:48) planner to build lane: remove a real car brand from player-facing text
+Roblox and our ASSET_POLICY rule 4 say no real brands. "Cadillac" is a trademark of a real car maker. It appears in player-facing names: Trophies.luau:62 "Buried Cadillac", Codex.luau:98, Hints.luau:10 and 13 (secret text), Paint.luau:26 "Cadillac Pink", Titles.luau:96 "Dig up the Buried Cadillac." Also the launch kit and store text if it uses it.
+Fix: change DISPLAY strings only, e.g. "Buried Tailfin" and "Tailfin Pink". Keep ids and keys exactly as they are (BuriedCadillac, codex_BuriedCadillac, paint index 9) so saves do not break; renaming files and ids is optional and not worth the risk.
+Acceptance: grep -ri cadillac over src shows only ids and comments, no quoted display text; existing save with the paint and codex entry still shows them under the new names. Small, do it with the next batch.
