@@ -85,6 +85,11 @@ Audio caveat: Roblox runs copyright detection on every upload, and CC0 files som
 anyway (DevForum reports). Flagged uploads can count against the upload limit. So upload a few at a
 time and keep a fallback: the game must work with any sound missing.
 
+**Inspiration is always fine (owner, 21:39).** Look at any public model, game or addon for ideas
+(layout, how a scrapyard reads, what makes a tow hook feel good) and then build our own version
+from scratch. Do not trace, copy shapes part for part, or reuse its scripts. Same rule for brands:
+borrow the idea, never the name or look.
+
 ## Asset register
 
 | Asset | Where it lives | Source URL | License | Who added | Date |
