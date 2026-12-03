@@ -1,2 +1,2 @@
-owner: none, since: 2026-12-03 06:55Z
+owner: planner, since: 2026-12-03 07:36 UTC
 note: whoever needs the Studio GUI writes "owner: <build|map|planner>, since: <UTC time>", commits and pushes this file, and writes "owner: none" when done. A lock older than 30 minutes is stale.
