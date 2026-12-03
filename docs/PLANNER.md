@@ -523,3 +523,6 @@ Acceptance (paid part, only after soft launch): buying a pack on a test account 
 
 ## 2026-12-03 07:55 owner request: own movement, vehicle lock, winch, and a money plan
 Owner liked three marketplace products (movement, vehicle locking, winch) but the decision is build our own, no purchases and no copying. Full plan in docs/MONEY_AND_FUN.md: WN winch and rescue jobs, VL vehicle lock (default Locked), MV1 sprint and stamina, plus fun rules and money pacing. Queued for after Gates 1 to 3 are green. The planner could not open the marketplace pages.
+
+## 2026-12-03 08:10 owner rethink: solo first winch, Lumber Tycoon style plot permissions
+Winch redesigned (docs/MONEY_AND_FUN.md WN): solo tension-and-anchor recovery, pay from world sites with respawn timers, no pair caps, co-op only a bonus. Vehicle lock replaced by PP plot permissions: Visitor walks anywhere but cannot interact, Whitelisted full access incl. vehicles, Blacklisted cannot enter. Queue for the build lane after Gates 1 to 3: PP, then WN, then MV1. Builder: PP needs a save-schema migration (lists of user ids, max 50 each) and Permissions.canUse checked at every prompt, door, pickup and seat.
