@@ -29,10 +29,11 @@ Part meshes (door, hood, engine block, wheel set, seats, glass, trim, frame) as 
 ## Cars and garage items (docs/DESIGN/CARS_AND_GARAGE.md), after V2-5
 | # | Item | Acceptance (short) |
 |---|---|---|
-| C-1 | Handling profile fields in Config/Vehicles, one test Hatchback | drives, drifts, never out-hauls a pickup, flag off hides it |
+| C-1 | towRating, tow classes and handling fields in Config/Vehicles, TowService and hitch checks, one test Hatchback | an under-rated vehicle is refused, at-rating is slower, cargo and speed trade off as in the table |
 | C-2 | Car body mesh on the chassis plus paint finish | recolours, falls back if mesh fails to load |
 | C-3 | Dealer and customisation panel (wheels, kit, plate through the text filter) | saves per car, 44 px buttons |
-| C-4 | Express contracts and time trials | server timers, checkpoints validated, pays by time, no client times trusted |
+| C-4 | Trailers: Enclosed, Flatbed Trailer, Car Hauler, Parts Rack | hitch rules, Car Hauler carries a class 3 wreck without drag, tow class enforced on the server |
+| SIDE | Express contracts, time trials, Stunt Park scoring (optional, after everything else) | not needed for release |
 | C-5 | Garage slots, paint booth, display pads | 3 slots, rejoin keeps cars and paint |
 | C-6 | More cars, RESTORE and barn find links | each class has a handling profile and a quality range |
 | P-1 | Plot save hardening: autosave, backups, BindToClose, migration | 400 pieces back exactly, old save loads, failed load never overwrites |

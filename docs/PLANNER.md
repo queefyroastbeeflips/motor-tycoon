@@ -538,3 +538,6 @@ Wrote the detailed design set: docs/DESIGN/PARTS_AND_RARITY.md (data model, rari
 
 ## 2026-12-03 09:40 owner: cool cars (not only utility), base and building must save permanently
 Wrote docs/DESIGN/CARS_AND_GARAGE.md: WORK and CAR families, handling profiles on the existing chassis, mesh bodies and finishes, customisation, express contracts, time trials, Stunt Park scoring, Dealer, garage slots, and permanent building saves (autosave, backups, BindToClose, safe migration). Items C-1 to C-6 and P-1 added to docs/BUILD_QUEUE_V2.md. P-1 (save hardening) is worth doing early because it protects Gate 1 for building too. Owner also asked about Amazon Ergo (open-weights coding model, released 2026-12-01): not needed for the project; see chat.
+
+## 2026-12-03 10:00 owner: races and deliveries are too much, make vehicle roles matter in the main loop
+Changed docs/DESIGN/CARS_AND_GARAGE.md section 3: stat triangle (cargo, tow rating, speed and handling), tow classes for loads, role table for every vehicle including new Muscle, Rally Wagon, Hatchback, Coupe, Van, Supercar, and new trailers (Enclosed, Flatbed Trailer, Car Hauler, Parts Rack). Races, time trials and express deliveries moved to an optional SIDE item after release. BUILD_QUEUE_V2 C-1 and C-4 updated. New config fields needed: towRating, handling; existing prices and speeds untouched.
