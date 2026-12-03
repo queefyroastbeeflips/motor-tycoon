@@ -116,6 +116,38 @@ local function buildCone(props: Folder)
 	)
 end
 
+-- A solid guard rail along the outer edge of the spiral so a runaway truck stays on the mountain.
+local function buildRail(props: Folder)
+	local v = Roads.VOLCANO
+	local center = Vector3.new(v.x, 0, v.z)
+	local road
+	for _, r in Roads.list do
+		if r.id == "SmokeyRoad" then
+			road = r
+		end
+	end
+	if not road then
+		return
+	end
+	local offset = road.width / 2 + 0.8
+	for i = 3, #road.points - 1 do
+		local a, b = road.points[i], road.points[i + 1]
+		local mid = (a + b) / 2
+		local radial = Vector3.new(mid.X - center.X, 0, mid.Z - center.Z).Unit
+		local at = mid + radial * offset + Vector3.new(0, 1.4, 0)
+		local dir = b - a
+		local cf = CFrame.lookAt(at, at + dir)
+		Kit.solid(
+			props,
+			"SpiralRail",
+			Vector3.new(0.8, 2.8, dir.Magnitude),
+			cf,
+			DARK,
+			Enum.Material.Metal
+		)
+	end
+end
+
 local function buildSmelter(map: Instance)
 	local site = Vector3.new(2000, 0, 205)
 	if not Kit.free("smelter", site, 40) then
@@ -178,6 +210,7 @@ end
 function OldSmokey.build(map: Instance)
 	local props = Kit.folder(map, "OldSmokey")
 	buildCone(props)
+	buildRail(props)
 	buildSmelter(map)
 end
 

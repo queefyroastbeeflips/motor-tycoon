@@ -222,7 +222,7 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 		travelled += flatDistance(pos, lastPos)
 		lastPos = pos
 
-		if pos.Y < -20 then
+		if pos.Y < math.min(-20, route[index].Y - 20) then
 			outcome = string.format("FELL at (%.0f, %.0f, %.0f)", pos.X, pos.Y, pos.Z)
 			break
 		end

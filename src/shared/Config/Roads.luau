@@ -140,11 +140,11 @@ Roads.VOLCANO = { x = 2000, z = 600, baseR = 300, height = 200, tier = 5 }
 local function smokeySpiral(): { Vector3 }
 	local v = Roads.VOLCANO
 	local points: { Vector3 } = {}
-	local startDeg, sweep = 210, 576
+	local startDeg, sweep = 250, 576
 	for step = 0, sweep / 12 do
 		local deg = startDeg + step * 12
 		local y = v.height * (step * 12) / sweep
-		local rho = v.baseR + 16 - y
+		local rho = v.baseR + 28 - y
 		local a = math.rad(deg)
 		table.insert(points, Vector3.new(v.x + rho * math.cos(a), y, v.z + rho * math.sin(a)))
 	end
@@ -152,7 +152,7 @@ local function smokeySpiral(): { Vector3 }
 end
 
 local function smokeyRoad(): { Vector3 }
-	local out: { Vector3 } = { p(1560, 400), p(1620, 410), p(1680, 425) }
+	local out: { Vector3 } = { p(1560, 400), p(1640, 388) }
 	for _, point in smokeySpiral() do
 		table.insert(out, point)
 	end
@@ -416,12 +416,12 @@ Roads.list = {
 		id = "QuarryRoad",
 		kind = "Dirt",
 		surface = "Dirt",
-		width = Roads.DIRT_WIDTH,
+		width = Roads.DIRT_WIDTH * 1.6,
 		straight = true,
 		points = profile(
 			fillet(
-				{ p(850, 520), p(470, 536), p(86, 536), p(86, 864), p(400, 864), p(400, 700) },
-				28,
+				{ p(850, 520), p(470, 548), p(140, 548), p(140, 852), p(360, 852), p(360, 700) },
+				60,
 				15
 			),
 			{ { 0, 0 }, { 0.27, 0 }, { 0.74, -48 }, { 1, -48 } }
@@ -447,7 +447,7 @@ Roads.list = {
 		id = "SmokeyRoad",
 		kind = "Dirt",
 		surface = "Dirt",
-		width = Roads.DIRT_WIDTH,
+		width = Roads.DIRT_WIDTH * 1.9,
 		straight = true,
 		points = smokeyRoad(),
 	},
@@ -464,23 +464,27 @@ Roads.list = {
 		id = "WidowmakerPass",
 		kind = "Dirt",
 		surface = "Dirt",
-		width = Roads.DIRT_WIDTH,
+		width = Roads.DIRT_WIDTH * 1.6,
 		straight = true,
 		points = profile(
-			fillet({
-				p(-1100, 240),
-				p(-1260, 240),
-				p(-1260, 292),
-				p(-1100, 292),
-				p(-1100, 344),
-				p(-1260, 344),
-				p(-1380, 330),
-				p(-1500, 300),
-				p(-1640, 330),
-				p(-1800, 360),
-				p(-2000, 400),
-			}, 22, 15),
-			{ { 0, 0 }, { 0.526, 120 }, { 1, 0 } }
+			fillet(
+				{
+					p(-1100, 240),
+					p(-1290, 240),
+					p(-1290, 440),
+					p(-1100, 440),
+					p(-1100, 640),
+					p(-1290, 640),
+					p(-1420, 560),
+					p(-1520, 450),
+					p(-1640, 400),
+					p(-1800, 380),
+					p(-2000, 400),
+				},
+				70,
+				15
+			),
+			{ { 0, 0 }, { 0.72, 60 }, { 1, 0 } }
 		),
 	},
 	{

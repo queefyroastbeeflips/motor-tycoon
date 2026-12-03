@@ -2,7 +2,7 @@
 -- CrusherQuarry (map lane, Session E): the first place you drive DOWN into. A 360 x 360 pit, 48 studs deep, cut out of
 -- the ground (Regions.HOLES "CrusherPit"). QuarryRoad enters over the east rim at y = 0 and winds down the inside of
 -- the walls to the floor at about 6 percent. On the floor: a crusher plant with a conveyor and gravel stockpiles, an
--- office, dump trucks and a few lamps. A footbridge-width deck crosses the pit at x = 140.
+-- office, dump trucks and a few lamps. A footbridge-width deck crosses the pit at x = 250.
 -- Docs: MAP_FUN_PLAN.md ("Crusher Quarry"). Loot table: RegionLoot.CrusherQuarry.
 
 local Kit = require(script.Parent.Kit)
@@ -283,7 +283,7 @@ end
 
 local function buildOffice(map: Instance)
 	local office = Kit.building(map, "Building_QuarryOffice", "QuarryOffice", "QuarryOffice")
-	local c = Vector3.new(150, FLOOR_TOP, 812)
+	local c = Vector3.new(230, FLOOR_TOP, 812)
 	Kit.solid(
 		office,
 		"Hut",
@@ -317,7 +317,7 @@ local function buildBridge(props: Folder)
 		props,
 		"QuarryBridge",
 		Vector3.new(12, 1, 388),
-		Vector3.new(140, -0.5, 700),
+		Vector3.new(250, -0.5, 700),
 		Color3.fromRGB(120, 124, 130),
 		Enum.Material.Metal
 	)
@@ -326,7 +326,7 @@ local function buildBridge(props: Folder)
 			props,
 			"BridgeRail",
 			Vector3.new(0.4, 2, 388),
-			Vector3.new(140 + dx, 1, 700),
+			Vector3.new(250 + dx, 1, 700),
 			STEEL,
 			Enum.Material.Metal
 		)
@@ -337,7 +337,7 @@ local function buildBridge(props: Folder)
 			"BridgePier",
 			DEPTH - 1,
 			4,
-			Vector3.new(140, FLOOR_TOP, z),
+			Vector3.new(250, FLOOR_TOP, z),
 			Color3.fromRGB(110, 106, 100),
 			{ collide = false, query = false, shadow = false, material = Enum.Material.Concrete }
 		)

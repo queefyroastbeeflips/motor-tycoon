@@ -269,3 +269,13 @@ Verified in Studio: MapAudit SUMMARY ALL PASS, pass 250, fail 0, parts 5,176, bu
 A first QuarryRoad drive got STUCK at the east rim (437, 535): the pit wall slab stood 4 studs above the road. I lowered the wall tops to y = 0 on both the quarry and the gorge (same mistake there) and the audit still passes, but I could NOT re-run the drive because Studio froze after a graphics error ("Unable to create DXGI swapchain") and needs a restart.
 
 NOT verified: every drive test of the new roads (QuarryRoad after the wall fix, FlatsRoad + TollBridge + SmokeyRoad, SaltRoad + WidowmakerPass + DustMain, BogRoad + boardwalks, ColdRoad + FrostRoad); that the starter pickup climbs Old Smokey and the pass; any of the new areas by eye; frame time near the volcano, the gorge and the snow valley; phone view. For the build lane: new Surface values on the region ground overlays (Mud, Sand, Snow, Rock) are a grip hook, tags TollGate and FrostGate are open hooks, salvage does not spawn in the new regions until WorldService reads RegionLoot for them.
+
+## 2026-12-03 (late) - drive tests of the six frontier areas (map lane)
+
+Drove every new road with the Studio bot (DevMapDrive) after fixing what it found. Audit stays ALL PASS (250/0).
+
+- PASS: QuarryRoad (25.5 s), FlatsRoad+TollBridge (14.8 s), BogRoad+BogEast (41 s), ColdRoad+FrostRoad (36 s, secret).
+- Fixed on the way: QuarryRoad was too narrow and too close to the pit walls (car drifted off the ramp) so it is now 1.6x wide with wider corners; the quarry bridge moved to x=250 because its piers stood on the road; the office moved to x=230. MapDrive's "FELL" check is now relative to the road height (pit roads legitimately go below -20).
+- Old Smokey: the road entered the spiral at a 70 degree kink and ran into the cone. It now enters tangent (spiral starts at 250 degrees, ring 28 studs off the cone, road 1.9x wide) and has a solid outer guard rail. STILL FAILS: the starter pickup stalls around 20 studs up the spiral (about 6 percent), so the summit is not reachable by the pickup yet. Needs either a flatter spiral or a look at pickup climbing power (BUILD lane: VehicleService MOTOR_TORQUE).
+- Widowmaker Pass: was 16-19 percent and the pickup stalled at the first corner. Now 60 studs high (about 5 percent up, 12 percent down), hairpin legs 200 apart, corner radius 70, road 1.6x wide. Bot got 2,020 of 2,720 studs and stopped 35 studs before the foot of the pass; DustMain on its own was not finished either (bot was pointed at the wrong chain). The Dustbowl is the only way in by road, so this must be re-driven.
+- NOT checked by eye: any of the six areas, frame time near the volcano and snow valley, phone view.
