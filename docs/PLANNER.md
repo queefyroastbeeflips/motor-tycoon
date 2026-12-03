@@ -574,3 +574,6 @@ Accepted Q20. Reviewed frontier areas (no remotes or prompts). Wrote Q25, Q26, a
 
 ## Planner pass 2026-12-03 19:15 UTC
 Accepted Q21. Map lane holds the Studio lock since 18:47Z. Q22, Q23, Q25, Q26 still open.
+
+## Planner pass 2026-12-03 19:20 UTC
+Owner approved Q24. Audited client for controller and phone: Q27 to Q29. TitleService.select checked, fine.

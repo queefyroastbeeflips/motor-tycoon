@@ -18,6 +18,8 @@ Owner: none needed.
 ## Gate 3: phone and controller (build lane + owner)
 - [ ] QA 51 to 54, item M1 (44 px buttons, panel sizes, controller focus). Most Roblox players are on phones, a broken phone UI loses most of them.
 
+- [ ] QUESTIONS Q27 (controller prompts), Q28 (placement on touch and controller), Q29 (phone layout).
+
 ## Gate 4: two players and exploit safety (needs the owner or a friend)
 - [ ] QA 42 to 50 with a friend as an early tester. Tow, convoy, crate, bay refusals.
 - [ ] tools/audit_remotes.ps1 and the CI check pass (Q14 fixed the Npcs.luau talk prompt, now behind RateLimit.connectPrompt; re-run audit_remotes to confirm 0). Ledger flags quiet in a 30 minute normal session.

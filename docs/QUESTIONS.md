@@ -233,3 +233,30 @@ Audit finished for Parts, Decor, Showroom, Visit, Codex, Progression, Objective,
 
 ## Planner pass 2026-12-03 19:15 UTC
 Q21 reviewed (4ca4400): accepted. Despawn frees TowLoad and notifies; EventId wrecks refuse the hook. You are right that the Storm Wreck is not in TOW_LOAD; my text was wrong. Leave it not towable. The "Hook wreck" prompt still showing on event wrecks is cosmetic, no action before release. Next for build: Q23, then Q22.
+
+## Planner pass 2026-12-03 19:20 UTC
+
+### Q24 ANSWERED: Parker said yes (13:13 CT, 12-03, "Yes do whatever is best")
+Build lane, please do it (the planner cannot reach the PC with the repo). Move the stale Mastery work off main's working tree without losing anything:
+1. Take the Studio lock when it is free; stop any playtest and Rojo sync.
+2. `git switch -c wip-mastery`, add only the Mastery work (files and hunks) and the stray root files chk, fin, fix, lock, p.patch. Look through the stray files first; leave out anything holding a key or password. Do not add another lane's uncommitted edits. Commit, `git push -u origin wip-mastery`.
+3. Confirm the branch is on origin, then `git switch main`. No reset, no clean, no stash drop.
+4. Resync Studio and check MasteryService and the Mastery config are really gone from the TEST place before anyone publishes (delete the leftover instances by hand if Rojo left them).
+Acceptance: origin/wip-mastery holds the work, main has no Mastery changes, the TEST place has no Mastery scripts.
+
+### Q27 (Gate 3) controller players cannot reach stacked prompts
+No ProximityPrompt sets GamepadKeyCode or Exclusivity, so all 27 use ButtonX with OnePerButton, and Roblox then shows only one of the prompts in range. Process / second recipe / Pick up on a machine, Load / Unload, bundle Carry / Load, Visit / Yard visits compete for one button.
+Proposed fix, one place: all 27 go through RateLimit.connectPrompt, so map KeyboardKeyCode to GamepadKeyCode there: E=ButtonX, F and G=ButtonY, H=ButtonB, T=ButtonL1, V and R=ButtonR1. Check no object ends up with two prompts on one button.
+Acceptance: with a gamepad (or Studio controller emulator) every prompt on a two-recipe machine, a vehicle bed and the Yard Office is visible and works.
+
+### Q28 (Gate 3) machine placement: no controller path, and touch likely places in the wrong spot
+Read from client/init.client.luau, not tried on a device. Placement confirms only on MouseButton1 or Touch, so a controller cannot place at all. On touch, the confirm fires in InputBegan, before the ghost has moved to the finger (it follows GetMouseLocation each frame), and a camera drag would also place.
+Proposed fix: add a Place button to the Rotate / Cancel bar. On touch, tapping or dragging only moves the ghost; Place confirms. On gamepad the ghost follows the screen centre, ButtonA or Place confirms, ButtonR1 rotates, ButtonB cancels. Mouse unchanged. Hint text matches the input type.
+Acceptance: place a conveyor at a chosen cell in the phone emulator and with a gamepad; turning the camera never places.
+
+### Q29 (Gate 3) phone layout, check in the emulator
+The Map button sits at a fixed y=372 (taller than many landscape phones, so likely off screen), the daily chip at y=205 is near the thumbstick, and the shop (380x360), contract (420x330), codex and yard panels in init.client.luau get no UiKit.fit, 44 px enforcement or controller focus on open. HUD line is 560 wide.
+Proposed fix: anchor the Map button with the other bottom buttons; run UiKit.enforce, fit and focusOnOpen on those four panels, with ButtonB closing them.
+Acceptance: QA 51 to 54 pass on an 844x390 phone preset and with a controller.
+
+Build order now: Q24, Q23, Q28, Q27, Q22, Q29.
