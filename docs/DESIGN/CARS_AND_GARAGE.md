@@ -38,12 +38,13 @@ Loads have a tow class: Utility Trailer 1, Compact wreck 1, Sedan wreck 2, Class
 | Flatbed (built) | 10 / 2000 | 2 | 42 | 0.4 | max storage, slow |
 | Mud Crawler (built) | 5 / 900 | 4 | 38 | 1.0 | mud and ravines |
 | Cargo Van (new, tier 2) | 6 / 1100 | 2 | 50 | 0.4 | big enclosed storage, parts never fall off |
-| Hatchback (new, tier 1) | 2 / 250 | 1 | 78 | 0.4 | fast short runs, light trailer |
-| Sports Coupe (new, tier 2) | 1 / 120 | 0 | 95 | 0.2 | fastest, almost no storage, cannot tow |
-| Muscle (new, tier 2) | 2 / 300 | 3 | 82 | 0.3 | fast AND strong puller, poor on dirt, thirsty on weight |
-| Rally Wagon (new, tier 2) | 3 / 450 | 3 | 70 | 0.8 | fast on dirt, pulls trailers off-road |
-| Supercar (new, tier 3) | 1 / 100 | 0 | 110 | 0.2 | prestige and speed, nearly no work use |
-Cool cars therefore matter for work: a Muscle or Rally Wagon pulling a trailer is the fast hauler, a Coupe is for quick short parts runs and for fun, a Flatbed or Van is for volume, a Tow Truck for big wrecks. The best vehicle depends on the job and the wreck, which is the point.
+| Hatchback (new, tier 1) | 3 / 350 | 1 | 78 | 0.4 | fast, handy, light trailer |
+| Sports Coupe (new, tier 2) | 3 / 400 | 2 | 95 | 0.2 | fast with a usable trunk, pulls light loads |
+| Muscle (new, tier 2) | 3 / 450 | 3 | 82 | 0.3 | fast AND strong puller, poor on dirt |
+| Rally Wagon (new, tier 2) | 4 / 550 | 3 | 70 | 0.8 | fast on dirt, pulls trailers off-road |
+| Grand Tourer (new, tier 3) | 5 / 700 | 2 | 90 | 0.3 | comfortable long-haul car, best car storage |
+| Supercar (new, tier 3) | 4 / 500 | 3 | 110 | 0.25 | the dream car: fastest, real storage, can pull, costly to buy and to build |
+Cool cars are real work vehicles (owner 2026-12-03: sports and super cars have decent storage and can tow). They stay behind the trucks in the extremes only: a Flatbed still holds 2,000 and a Tow Truck still pulls a bus, while the cars win on speed, handling and dirt. The best vehicle depends on the job and the wreck, which is the point.
 
 ### Trailers (they matter more now)
 | Trailer | Cargo | Needs tow | Notes |
@@ -61,6 +62,27 @@ Hitch rules: one trailer at a time, jackknife and sway only when overloaded (nev
 - Ravine or ledge wreck: Offroad or Mud Crawler with the winch.
 - Bulk metal to the yard: Flatbed or Van.
 This is also why a player owns several vehicles: the garage slots matter, and money has a purpose in every tier.
+
+### The chase: work towards nice cars (owner 2026-12-03)
+The long-term goal for many players is a big, cool garage. It must feel like progress, not a shop menu.
+- Selection: a wide roster in families (Economy, Hot Hatch, Coupe, Muscle, Rally, Offroad, Lowrider, Hot Rod, Grand Tourer, Supercar, Classics, Legendary one-offs). Target about 12 cars at release, about 25 within the first season, more added later as free updates (finds and events), never as a paywall.
+- Four ways in, so every playstyle gets there: BUY at the Dealer (tier-gated, big prices), RESTORE (Frames and parts from wrecks, quality 1 to 5 stars), FIND (barn finds and locked garages, Classic and Legendary cars with a Rare+ floor), EARN (event and milestone cars, titles).
+- Upgrade ladder (per car, saved, built from coins plus parts, see ROUTES doc recipes):
+  | Upgrade | Effect | Needs |
+  |---|---|---|
+  | Engine Stage 1, 2, 3 | +8, +16, +25 percent speed and acceleration | Stage 2 a Rare Engine, Stage 3 an Epic Engine |
+  | Turbo | extra acceleration, short boost | a Rare Electrical plus Copper Bundles (barn finds can drop a Legendary Turbo) |
+  | Tires (road, dirt, drift) | grip and off-road change | Rubber and Wheel Set parts |
+  | Suspension (low, stock, lifted) | handling or dirt | Frame and steel |
+  | Weight reduction | +speed, -cargo | Aluminum bundles later |
+  | Cargo mods (roof rack, trunk box) | cargo up to +40 percent of base | Steel Bundles, Doors |
+  | Hitch upgrade | +1 tow rating (cars cap at 4, trucks at 5) | Heavy hitch recipe |
+  | Brakes | stopping and heavy towing control | Steel and Rotors parts |
+  Caps keep a car from becoming a truck: cargo mods max +40 percent, tow +1, and the extreme classes (Flatbed, Tow Truck) keep their lead.
+- Looks: paint, finish, wheels, kit, spoiler, underglow, plate text, decals (customisation panel C-3). Cosmetic finish packs may be paid later; performance is never sold.
+- Garage Book (codex page): a silhouette for every car, unlocked when you own one, with a star for each quality tier you reached. Titles for full families.
+- Display: garage pads and the Showroom (built) show your best cars and finds; visitors see them (PP rules).
+- Why this works with the economy: cars give rare parts a purpose (engines, electrical, frames), restore and upgrade are big sinks, and it is a goal from hour 1 to hour 50.
 
 ### Side activities (optional, LATER, not part of the core plan)
 Time trials, express deliveries, Stunt Park scoring and car meets stay as side content after the main loop works. They are cheap extras that give fast cars a place to play but nothing in the economy depends on them. Do not build them before the haul, tow and trailer system and the six checks in the queue.

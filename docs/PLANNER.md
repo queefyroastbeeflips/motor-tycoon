@@ -541,3 +541,6 @@ Wrote docs/DESIGN/CARS_AND_GARAGE.md: WORK and CAR families, handling profiles o
 
 ## 2026-12-03 10:00 owner: races and deliveries are too much, make vehicle roles matter in the main loop
 Changed docs/DESIGN/CARS_AND_GARAGE.md section 3: stat triangle (cargo, tow rating, speed and handling), tow classes for loads, role table for every vehicle including new Muscle, Rally Wagon, Hatchback, Coupe, Van, Supercar, and new trailers (Enclosed, Flatbed Trailer, Car Hauler, Parts Rack). Races, time trials and express deliveries moved to an optional SIDE item after release. BUILD_QUEUE_V2 C-1 and C-4 updated. New config fields needed: towRating, handling; existing prices and speeds untouched.
+
+## 2026-12-03 10:15 owner: sports and super cars should have decent storage and tow; goal is working toward cool cars
+CARS_AND_GARAGE.md updated: Hatchback 3 slots, Coupe 3 and tow 2, Supercar 4 and tow 3, new Grand Tourer (best car storage). Trucks keep the extremes (Flatbed 2000, Tow Truck pulls a bus). Added "the chase": roster families, about 12 cars at release and about 25 in season one, four ways in (buy, restore, find, earn), the upgrade ladder with caps (engine stages, turbo, tires, suspension, weight, cargo mods, hitch, brakes), the Garage Book codex. Test values.
