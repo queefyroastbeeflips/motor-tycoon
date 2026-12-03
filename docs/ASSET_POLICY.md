@@ -1,0 +1,86 @@
+# Asset and addon policy (planner, 2026-12-02)
+
+Owner question: is it OK to use free, not-copyright-free addons, models, sounds and plugins?
+Short answer: yes for a few narrow kinds of thing, no for the rest. All three lanes follow this.
+
+## Where we stand today
+
+Audited the repo on 2026-12-02: **zero third-party assets and zero Toolbox scripts**. No
+`InsertService`, no `LoadAsset`, no `require(<number>)`, no `HttpService`, no pasted asset ids
+(`Config/Audio.luau` only has a comment). Everything in the game is built from parts we made or
+code we wrote. Keep it that way unless an item below says otherwise.
+
+## What Roblox says (researched)
+
+- Creator Store (Toolbox) assets are free to use in your own experience, including a monetized one.
+  Roblox staff on the DevForum have confirmed free models and meshes can be used commercially.
+  But the person who uploaded one may not own it. If it turns out to be stolen or copyrighted,
+  **we** are the ones responsible for using it, not the uploader.
+- Roblox's own rule: you may not use IP from another game, film, book, video, music or artwork
+  without permission. Free-to-take does not mean safe to ship.
+- Roblox says outright that it does not catch every malicious script in free models. Backdoors that
+  `require()` a hidden asset id, or show a fake "model corruption error" telling you to paste code,
+  are a known, current problem. Its own advice: sandbox or read every script, test right after
+  inserting, and treat popularity as no guarantee.
+- Roblox-made assets are fine to use on Roblox. They are not licensed for use outside it.
+- Open-source tools (Rojo is MPL 2.0, Rokit MIT, Wally is the package manager, Roblox's own
+  libraries are MIT or Apache 2) are a different thing: they are code with a real license file.
+
+Sources: create.roblox.com/docs/production/creator-store,
+create.roblox.com/docs/scripting/security/third-party-vulnerabilities,
+devforum.roblox.com/t/reminder-about-ip/116517,
+devforum.roblox.com/t/malicious-scripts-inside-cafe-models/3887121,
+github.com/rojo-rbx/rojo. (DevForum posts are community answers, not legal advice. I am not a lawyer.)
+
+## The rules
+
+**Never (any lane, any reason):**
+1. No Toolbox model, plugin or free script that contains Script, LocalScript or ModuleScript.
+   Our server code is the only code that runs. A backdoor in our game means stolen saves and
+   Robux, and it would end the project.
+2. No `require(<asset id>)`, `InsertService:LoadAsset`, or `HttpService` calls to outside sites.
+3. No Studio plugins from the Toolbox on the machine that runs this project (they run with full
+   access to the place). Rojo, installed through Rokit, is the exception.
+4. No audio, textures, logos, car designs or names copied from a real brand, game, movie or song
+   (real car makes and models, Hot Wheels style liveries, trademarked slogans, famous songs).
+5. No asset whose uploader or license we cannot see.
+
+**Allowed, with a note in the table below:**
+- Roblox-made assets (default sky, built-in sounds, Roblox-authored meshes and sounds).
+- Assets the owner made or bought a clear license for himself.
+- Audio from sources with a written license that allows commercial use in games
+  (CC0 or royalty-free with proof saved): freesound.org filtered to CC0, Kenney.nl (CC0),
+  OpenGameArt filtered to CC0. Save the page URL and license line in the table.
+- Pure geometry (Mesh or Part only, no scripts), made by us or CC0, after the checks below.
+- Open-source Luau libraries through Wally or vendored, only if the license is MIT, Apache 2 or
+  similar, the license file is copied into `third_party/<name>/LICENSE`, and the planner has OK'd it.
+
+**Checks before anything goes in:**
+1. Write a row in the register below before the asset is in a commit.
+2. For a model: insert it into a throwaway place, not the project. Run a search for Script,
+   LocalScript, ModuleScript, `require`, `getfenv`, `loadstring`, `HttpService`, `MarketplaceService`.
+   Any hit means reject it, do not "clean" it.
+3. Reupload meshes and textures under the owner's account, so the game never depends on someone
+   else's asset that they can delete or swap later.
+4. Run the game once in Studio right after adding it and watch the Output window for strange prints.
+
+## Honest take on whether we need any of it
+
+Not for launch. The map is already built from our own parts (2,963 parts, 60 fps on desktop), and
+the look is a deliberate low-poly style. Free models would add risk and a mismatched look, and
+the saving is small. The one place outside help is worth it is **sound**: the game is silent, and
+sound matters a lot for feel (engine, tow hook, cash register, sale). Plan: use CC0 audio from
+the sources above, owner reviews the list, then the builder wires the ids into `Config/Audio.luau`.
+
+## Asset register
+
+| Asset | Where it lives | Source URL | License | Who added | Date |
+|---|---|---|---|---|---|
+| (none yet) | | | | | |
+
+## Owner decisions needed (low priority, not a gate)
+
+- OK to pull CC0 sounds for the audio pass? Default yes, I would collect candidates into
+  `docs/CONTENT/AUDIO_CANDIDATES.md` with license lines for you to approve before anything is uploaded.
+- Roblox requires audio to be uploaded to your account (Creator Hub, Audio). That is a quick
+  upload step on your side later, and I will give you the exact file list.

@@ -492,3 +492,7 @@ See LAUNCH.md Phase 3: use Roblox Experience Betas for the soft launch so the ga
 - Money per minute should not exceed about 3x the pace of the previous tier at any tier.
 - Anything that pays a bonus must be capped per hour or per event.
 - New content must not remove the need to haul: heavy loot stays heavy.
+
+## ASSET POLICY (2026-12-02): all lanes
+Read docs/ASSET_POLICY.md. No Toolbox scripts, no require(id), no InsertService, no Toolbox plugins, no brand/copyright content.
+Any outside asset gets a register row first. Audio pass (CC0 only) is OK to plan but is not a release gate.
