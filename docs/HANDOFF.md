@@ -596,3 +596,25 @@ Studio note (owner): Studio hit a graphics device-removed error (DXGI 0x887a0005
 Not done, on purpose: the planner's Q18 answer (move the uncommitted Mastery work and stray root files to a wip-mastery branch). This run's instructions say not to touch other people's uncommitted work, so it is still in the working tree (see Q24). It was synced into this playtest. Only my hunk of init.server.luau is committed.
 
 Next: Q21 (towed wreck despawn leaves TowLoad), then Q23, then Q22.
+
+## 2026-12-03 (build, ~12:20 CT) Q21: despawned towed wrecks free the truck, event wrecks refuse the hook
+
+Built (TowService only):
+- A wreck that despawns while hooked now sets TowLoad back to 0 and tells the owner "Your wreck is gone. The truck is free again." (also told if it was in your bay).
+- tryHook refuses any wreck with an EventId ("Event wrecks stay on the road. Strip it here.").
+- Found while testing and fixed: anchored trim parts (Night Wreck neon) stayed behind when towed. They are now welded to the wreck body (massless, no collision) when first hooked.
+
+VERIFIED (Studio playtest, unpublished Place1 with Rojo, one player, DevTow hooks from the server command bar):
+- Night Wreck hooked: TowLoad 0.6. ClockTime set to 12: wreck gone, TowLoad 0, message seen on the client.
+- After that despawn the same player could hook a field Car Wreck (TowLoad 0.6).
+- Highway Pileup wreck hook refused with the new message; wreck stayed home and anchored.
+- Truck moved 30 studs by PivotTo: wreck followed 15.8 studs, both trim parts stayed 3.14 studs from the body. Unhook plus 2 s return: wreck exactly home and anchored, trim still in place.
+- stylua, selene clean on TowService; rojo build clean.
+
+NOT verified: driving by hand with the trim welded, the real R prompt, towing a mutated wreck with stripes, the bay despawn message, two players, published TEST place. Event wrecks still show the "Hook wreck" prompt and refuse on use.
+
+Seen, not changed: Storm Wreck is not in TOW_LOAD, so it cannot be towed at all (the planner's Q21 text assumes it can).
+
+Studio note (owner): several old RobloxStudioBeta processes are still running, and one blank white Studio window was on top; I minimized it, did not close it. The playtest synced the uncommitted Mastery work (Q24: left as is; do not publish from this working tree).
+
+Next: Q23 (save retry on leave, late autosave), then Q22 (loot claim). Q25 and Q26 are map lane.

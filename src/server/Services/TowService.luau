@@ -107,6 +107,18 @@ local function attachBehind(t: Tow, chassis: BasePart)
 	t.body.Anchored = false
 	t.model:PivotTo(chassis.CFrame * CFrame.new(0, -1, 8.6 + ROPE_LENGTH + 6))
 	freeze(t.body)
+	-- Trim parts (night neon, mutation stripes) are anchored decor: weld them on or they stay behind.
+	for _, d in t.model:GetDescendants() do
+		if d:IsA("BasePart") and d ~= t.body and d.Anchored then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = t.body
+			weld.Part1 = d
+			weld.Parent = d
+			d.CanCollide = false
+			d.Massless = true
+			d.Anchored = false
+		end
+	end
 	t.body.CustomPhysicalProperties = PhysicalProperties.new(0.4, 0.35, 0, 1, 1)
 	local hook = chassis:FindFirstChild("TowHook") :: Attachment?
 	if not hook then
@@ -140,6 +152,9 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	end
 	if t.model:GetAttribute("Depleted") == true or t.model:GetAttribute("Sinister") == true then
 		return false, "You can't tow that."
+	end
+	if t.model:GetAttribute("EventId") ~= nil then
+		return false, "Event wrecks stay on the road. Strip it here."
 	end
 	if byPlayer[player] then
 		return false, "You are already towing a wreck."
@@ -285,8 +300,14 @@ end
 local function step()
 	for model, t in tows do
 		if not model.Parent then
+			-- Despawned under us (dawn takes the Night Wreck): free the truck and say so.
+			setTowLoad(t, 0)
 			if t.owner and byPlayer[t.owner] == t then
 				byPlayer[t.owner] = nil
+			end
+			local who = t.owner or t.bayOwner
+			if who and who.Parent == Players then
+				NotifyService.send(who, "Your wreck is gone. The truck is free again.")
 			end
 			tows[model] = nil
 			continue
