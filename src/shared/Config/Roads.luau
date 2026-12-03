@@ -447,4 +447,11 @@ function Roads.clearance(point: Vector3): (number, string?)
 	return best, bestId
 end
 
+-- For spawners: true when a point is on a road or within `margin` studs of its edge (default 14, the Q13
+-- corridor). Salvage and crates should reject any position where this is true.
+function Roads.inCorridor(point: Vector3, margin: number?): boolean
+	local c = Roads.clearance(point)
+	return c < (margin or 14)
+end
+
 return Roads
