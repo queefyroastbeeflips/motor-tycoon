@@ -171,6 +171,15 @@ Roads.list = {
 		straight = true, -- 31 points 12 degrees apart are already round; smoothing a closed ring kinks the join
 		points = speedwayOval(),
 	},
+	-- Stunt Park (Session E): a dirt road off the loop highway at (740, 60) south-east to the park's arch.
+	{
+		id = "StuntRoad",
+		kind = "Dirt",
+		surface = "Dirt",
+		width = Roads.DIRT_WIDTH,
+		straight = true,
+		points = { p(740, 60), p(800, -110), p(860, -232) },
+	},
 	-- Lake Rust (Session C): a dirt road off LoggersTrail down to the shore, ending at Reed's shack and pier.
 	{
 		id = "LakeRoad",

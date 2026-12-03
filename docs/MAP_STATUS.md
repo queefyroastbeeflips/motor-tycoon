@@ -234,3 +234,14 @@ Still NOT verified by eye: Mayor Delphine Cho's look (only her Talk prompt), Nel
 ## 2026-12-02 real-brand scan (Q16 follow-up)
 
 Scanned every quoted string in src for about 80 real car, fuel, food, toy and tech brands. Map-lane files had one hit: an NPC line in Config/Story.luau said "the Ford" meaning a river crossing; it now says "across the river crossing". Every other hit is the build lane's Cadillac text (Q16: BuriedCadillacService message, Codex, Hints, Paint, Titles, Trophies) or the word "target" in code. Signs, shop names, NPC names, landmarks and speedway text are clean. This is a keyword scan, not a legal check.
+
+## 2026-12-02 (Session E): Stunt Park, rail line, wind farm, balloons
+
+Added (map lane, own files only):
+- Stunt Park at (860, -340): three jump lanes, quarter pipe, five trampoline pads, ice pad, entrance arch, ticket booth, flags. New dirt road StuntRoad joins the loop at (740, 60).
+- LiveWorld.luau: Salvage Junction rail line (z = 560) with station, road crossing with flashing lamps, a freight train that shuttles end to end (non-colliding), a six-turbine wind farm with turning rotors, three drifting hot-air balloons. One shared 10 Hz loop, only runs things with a player near.
+- Map screen lists Stunt Park, Salvage Junction, Wind Farm.
+
+Verified in Studio (Play, Team Create test place): MapAudit SUMMARY ALL PASS, pass 173, fail 0, parts 3,300, busiest chunk 85, road parts 463 of 500. StuntRoad drive PASS in 5.5 s. By eye: Stunt Park arch, lanes, pipe, trampolines, ice pad; train, station, rails and turbines all render and the train moves.
+
+NOT verified: that trucks clear the jump gaps, trampoline bounce, ice slide, quarter pipe drivability, crossing lamps flashing by eye, balloons by eye, anything on phone, frame time with the train and turbines near. Road parts are close to the 500 budget, so new roads need the budget raised first.

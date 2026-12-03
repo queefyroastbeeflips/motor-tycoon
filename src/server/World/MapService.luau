@@ -27,6 +27,8 @@ local Npcs = require(script.Parent.Npcs)
 local TownSquare = require(script.Parent.TownSquare)
 local Speedway = require(script.Parent.Speedway)
 local LakeRust = require(script.Parent.LakeRust)
+local StuntPark = require(script.Parent.StuntPark)
+local LiveWorld = require(script.Parent.LiveWorld)
 local SignPosts = require(script.Parent.SignPosts)
 
 local MapService = {}
@@ -182,6 +184,18 @@ function MapService.start()
 	local speedwayOk, speedwayErr = pcall(Speedway.build, map)
 	if not speedwayOk then
 		warn("[MapService] Speedway failed: " .. tostring(speedwayErr))
+	end
+
+	-- Stunt Park (Session E).
+	local stuntOk, stuntErr = pcall(StuntPark.build, map)
+	if not stuntOk then
+		warn("[MapService] StuntPark failed: " .. tostring(stuntErr))
+	end
+
+	-- Rail line, wind farm and balloons (Session E).
+	local liveOk, liveErr = pcall(LiveWorld.build, map)
+	if not liveOk then
+		warn("[MapService] LiveWorld failed: " .. tostring(liveErr))
 	end
 
 	-- Town Square (Session B), before the people who stand in it.
