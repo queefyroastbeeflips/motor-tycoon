@@ -92,6 +92,7 @@ function Frontier.build(map: Instance)
 			model.Parent = if open then nil else folder
 		end
 		Plates.setFrontierOpen(open)
+		workspace:SetAttribute("FrontierOpen", open) -- the map screen reads this
 		isOpen = open
 	end
 	apply(isOpen)

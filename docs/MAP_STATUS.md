@@ -299,3 +299,7 @@ Did these three before adding anything new, as asked.
 - Studio checks: walk test back on the road after 8 s (1609, 3, 402). Drive test truck back on the road after 10 s (1392, 4, 397). Flag toggle: closed 5 plates / 5 barriers, open 30 / 0, closed again 5 / 5. MapAudit SUMMARY ALL PASS, 250 pass, 0 fail, 5359 parts. I did not check that cargo stayed on the truck, that still needs a loaded run.
 - Heads up for drive tests: frontier roads need `DevFlag:Fire("frontier", true)` first or the bot hits a barrier.
 - Still open: MapScreen still lists the frontier places, Old Smokey summit and last stretch of Widowmaker still unfinished.
+
+## 2026-12-03 (evening) - map screen follows the frontier flag (map lane)
+
+While Flags.frontier is off the map screen no longer draws the Crusher Quarry, Old Smokey, Dustbowl or Bogwater ground, the frontier road lines, or the names of Crusher Quarry, Rusty Mile Bridge, Old Smokey, Widowmaker Pass, Dustbowl and Bogwater. Frontier.luau sets workspace attribute FrontierOpen and MapScreen rebuilds if it changed since last open. Compiles, stylua and selene clean. NOT checked in Studio yet (no lock taken for it), so open the map once with the flag off and once on.

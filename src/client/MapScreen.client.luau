@@ -42,6 +42,32 @@ local PLACES = {
 }
 local BLANK_SQUARE = { x = 1250, z = -250 }
 
+-- Q26: while the server flag "frontier" is off (workspace attribute FrontierOpen, set by World/Frontier), the areas
+-- behind the closed roads stay off the map: no ground patch, no road line, no name.
+local FRONTIER_ROADS = {
+	QuarryRoad = true,
+	FlatsRoad = true,
+	TollBridge = true,
+	SmokeyRoad = true,
+	SaltRoad = true,
+	WidowmakerPass = true,
+	DustMain = true,
+	BogRoad = true,
+	BogEast = true,
+	BogNorth = true,
+	BogPier = true,
+}
+local FRONTIER_REGIONS =
+	{ CrusherQuarry = true, OldSmokey = true, Dustbowl = true, Bogwater = true }
+local FRONTIER_PLACES = {
+	["Crusher Quarry"] = true,
+	["Rusty Mile Bridge"] = true,
+	["Old Smokey"] = true,
+	["Widowmaker Pass"] = true,
+	Dustbowl = true,
+	Bogwater = true,
+}
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "MapScreen"
 gui.ResetOnSpawn = false
@@ -123,10 +149,19 @@ local function line(a: Vector2, b: Vector2, thickness: number, color: Color3)
 	f.Parent = canvas
 end
 
+local builtOpen = false
+
 local function build()
 	built = true
+	local open = workspace:GetAttribute("FrontierOpen") == true
+	builtOpen = open
+	for _, child in canvas:GetChildren() do
+		if child.Name ~= "YouDot" then
+			child:Destroy()
+		end
+	end
 	for _, region in Regions.list do
-		if region.secret then
+		if region.secret or (not open and FRONTIER_REGIONS[region.id]) then
 			continue
 		end
 		local f = Instance.new("Frame")
@@ -141,7 +176,7 @@ local function build()
 		f.Parent = canvas
 	end
 	for _, road in Roads.list do
-		if road.secret then
+		if road.secret or (not open and FRONTIER_ROADS[road.id]) then
 			continue
 		end
 		local points = Roads.polyline(road)
@@ -159,7 +194,9 @@ local function build()
 		end
 	end
 	for _, place in PLACES do
-		label(place.name, toCanvas(place.x, place.z), 13, Color3.fromRGB(255, 255, 255))
+		if open or not FRONTIER_PLACES[place.name] then
+			label(place.name, toCanvas(place.x, place.z), 13, Color3.fromRGB(255, 255, 255))
+		end
 	end
 	label("?", toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z), 26, Color3.fromRGB(255, 255, 255))
 end
@@ -199,7 +236,7 @@ end
 local function toggle()
 	panel.Visible = not panel.Visible
 	if panel.Visible then
-		if not built then
+		if not built or builtOpen ~= (workspace:GetAttribute("FrontierOpen") == true) then
 			build()
 		end
 		updateDot()
