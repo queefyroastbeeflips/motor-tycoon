@@ -12,7 +12,7 @@ Explore the wasteland, drag wrecks home behind your tow truck, and build a scrap
 
 Strip car wrecks, appliances and cabinets for steel, copper and rare finds. Hook a whole wreck to your Tow Truck and haul it back to your Dismantle Bay. Press scrap into bundles, chain your machines side by side for bonus output, and sell to the Scrap Exchange or fill contracts for big payouts.
 
-Find the secrets: a storm wreck that only appears in the rain, a Sinister wreck you will not forget, a buried Cadillac, and a barn that is not on any map. Fill your Salvage Codex. Paint and plate your trucks. Team up on convoy orders with friends.
+Find the secrets: a storm wreck that only appears in the rain, a Sinister wreck you will not forget, a buried tailfin classic, and a barn that is not on any map. Fill your Salvage Codex. Paint and plate your trucks. Team up on convoy orders with friends.
 
 New updates every Saturday at 2 PM US Central. Scrap Rush weekend event.
 

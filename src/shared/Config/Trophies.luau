@@ -59,7 +59,7 @@ local Trophies: { Mount } = {
 	},
 	{
 		id = "BuriedCadillac",
-		name = "Buried Cadillac",
+		name = "Buried Tailfin",
 		part = "tail fins at the back of the bed",
 		size = Vector3.new(0.3, 2.2, 1.4),
 		pos = Vector3.new(-0.4, 2.2, 5.5),

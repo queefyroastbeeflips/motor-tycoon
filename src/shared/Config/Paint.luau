@@ -21,9 +21,9 @@ Paint.COLORS =
 			color = Color3.fromRGB(255, 120, 20),
 			requiresDiscovery = "rush_orange",
 		},
-		-- Secret reward: dig up the Buried Cadillac.
+		-- Secret reward: dig up the Buried Tailfin.
 		{
-			name = "Cadillac Pink",
+			name = "Tailfin Pink",
 			color = Color3.fromRGB(240, 150, 180),
 			requiresDiscovery = "codex_BuriedCadillac",
 		},

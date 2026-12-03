@@ -95,7 +95,7 @@ Codex.GROUPS = {
 -- for conditional finds.
 Codex.EXTRA_NAMES = {
 	sinister = "Sinister Grade",
-	BuriedCadillac = "Buried Cadillac",
+	BuriedCadillac = "Buried Tailfin",
 } :: { [string]: string }
 for _, landmark in Landmarks.list do
 	Codex.EXTRA_NAMES[landmark.id] = landmark.displayName

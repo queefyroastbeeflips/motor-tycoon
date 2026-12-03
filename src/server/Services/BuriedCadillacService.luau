@@ -60,7 +60,10 @@ local function finishDig(player: Player)
 		return
 	end
 	if CodexService.discover(player, "BuriedCadillac") then
-		NotifyService.send(player, "You dug up a buried Cadillac! Cadillac Pink paint unlocked.")
+		NotifyService.send(
+			player,
+			"You dug up a buried tailfin classic! Tailfin Pink paint unlocked."
+		)
 	else
 		data.inventory.MixedScrap = (data.inventory.MixedScrap or 0) + REPEAT_SCRAP
 		DataService.markDirty(player)

@@ -93,7 +93,7 @@ Titles.LIST = {
 	{
 		id = "gravedigger",
 		name = "Grave Digger",
-		how = "Dig up the Buried Cadillac.",
+		how = "Dig up the Buried Tailfin.",
 		earned = function(s: Source): boolean
 			return s.discoveries["codex_BuriedCadillac"] == true
 		end,

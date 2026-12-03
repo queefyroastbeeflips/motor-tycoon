@@ -7,10 +7,10 @@ export type Hint = { id: string, secret: string, text: string }
 local Hints = {}
 
 Hints.LIST = {
-	{ id = "mud", secret = "Buried Cadillac", text = "Mud remembers what the rain hides." },
+	{ id = "mud", secret = "Buried Tailfin", text = "Mud remembers what the rain hides." },
 	{
 		id = "pink",
-		secret = "Buried Cadillac",
+		secret = "Buried Tailfin",
 		text = "Something pink sleeps where diggers never look twice.",
 	},
 	{ id = "static", secret = "Radio static", text = "Static is only a song nobody tuned." },
