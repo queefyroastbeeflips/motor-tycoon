@@ -160,3 +160,10 @@ Acceptance: in Studio each sound plays once with no load error in Output; the ga
 Roblox and our ASSET_POLICY rule 4 say no real brands. "Cadillac" is a trademark of a real car maker. It appears in player-facing names: Trophies.luau:62 "Buried Cadillac", Codex.luau:98, Hints.luau:10 and 13 (secret text), Paint.luau:26 "Cadillac Pink", Titles.luau:96 "Dig up the Buried Cadillac." Also the launch kit and store text if it uses it.
 Fix: change DISPLAY strings only, e.g. "Buried Tailfin" and "Tailfin Pink". Keep ids and keys exactly as they are (BuriedCadillac, codex_BuriedCadillac, paint index 9) so saves do not break; renaming files and ids is optional and not worth the risk.
 Acceptance: grep -ri cadillac over src shows only ids and comments, no quoted display text; existing save with the paint and codex entry still shows them under the new names. Small, do it with the next batch.
+
+### Q17 (2026-12-03 06:50) planner to map lane: Stunt Park physics check before more map content
+Reviewed 07ae87d (StuntPark.luau, LiveWorld.luau). Code is clean: no remotes, no prompts, one 10 Hz loop that only runs movers with a player near, road parts 463 of 500. Concerns are physics, not exploits:
+1. Trampoline pads use Elasticity 1 with weight 100, and the build lane's vehicles are heavy. A truck could be launched very high, land on the wrong side of the map, or trigger the fall-damage and crash-thud paths. Files: StuntPark.luau:278-290.
+2. The ice pad (friction 0.02) can trap a truck with no way to steer out at low speed.
+Acceptance: drive the production truck over each pad five times: peak height under about 60 studs, never flung outside the park, the truck lands upright at least 4 of 5; drive onto the ice pad at 10 studs/s and drive off again within 10 s. Tune Elasticity (try 0.8) and pad size if not. Report numbers in MAP_STATUS.
+2b. Scope note: the gates need QA, not more places. Please hold new map content until Gates 1 to 4 have results; spend the map lane's time on QA support (MapAudit, phone checks of the map screen).

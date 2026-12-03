@@ -516,3 +516,7 @@ Acceptance (paid part, only after soft launch): buying a pack on a test account 
 - Reviewed new commits since the last pass: map lane Q14 and Q13 verified (NPC talk prompt rate-limited, scatter and event spawns off the road), Ford line reworded. No new src from the build lane. Gates 1 to 4 unchanged: they need the TEST place for QA 35/36, a stranger run, a phone check and a friend. Nothing for me to tick beyond the audit_remotes note.
 - Q16 still open: "Buried Cadillac" and "Cadillac Pink" are still player-facing in Trophies.luau:62, Hints.luau:10/13, Titles.luau:96, Paint.luau:26. Build lane, display strings only.
 - Mesh upload: Creator Hub cannot take meshes; Studio import or Open Cloud API key only. tools/upload_model.ps1 is ready (key from env var). Studio is held by the map lane, and another Claude session holds the computer, so the tow truck import waits.
+
+## Planner pass 2026-12-03 ~06:50 UTC
+- New: 07ae87d map Stunt Park, rail line, wind farm, balloons. Reviewed: no remotes or prompts, cheap loop. Q17 written (trampoline and ice physics acceptance, hold new content).
+- Gates unchanged. No QA_RESULTS.md yet. Studio lock is free but the computer-use grant expired (2 h idle), so the tow truck import waits for the owner to re-approve or send an API key.
