@@ -245,3 +245,11 @@ Added (map lane, own files only):
 Verified in Studio (Play, Team Create test place): MapAudit SUMMARY ALL PASS, pass 173, fail 0, parts 3,300, busiest chunk 85, road parts 463 of 500. StuntRoad drive PASS in 5.5 s. By eye: Stunt Park arch, lanes, pipe, trampolines, ice pad; train, station, rails and turbines all render and the train moves.
 
 NOT verified: that trucks clear the jump gaps, trampoline bounce, ice slide, quarter pipe drivability, crossing lamps flashing by eye, balloons by eye, anything on phone, frame time with the train and turbines near. Road parts are close to the 500 budget, so new roads need the budget raised first.
+
+## 2026-12-03 (Session E): Pine Ridge and Ironworks extras
+
+Added RegionExtras.luau: fire lookout tower (Pine Ridge, with a 22-step staircase to the deck), Ridge Sawmill with log piles and a smoking chimney, six wandering deer, an Ironworks tower crane with a swinging jib, and three smokestacks that puff. Each step has its own pcall and skips itself if a road is in the way. Map screen lists Fire Lookout, Ridge Sawmill, Iron Crane.
+
+Verified in Studio: MapAudit SUMMARY ALL PASS, pass 177, fail 0, parts 3,470, busiest chunk 85, road parts 463. No sites skipped. Lookout, crane and stacks seen by eye. Walked the character up the lookout stairs: reached y = 15 after 14 s, still climbing when the timer ended (no stall).
+
+NOT verified: reaching the lookout deck, sawmill and deer by eye, smoke visibility, crane jib swing by eye, phone view, frame time near the crane and stacks.

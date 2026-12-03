@@ -73,6 +73,10 @@ local function solid(
 	)
 end
 
+function LiveWorld.addMover(mover: Mover)
+	table.insert(movers, mover)
+end
+
 local function startLoop()
 	if loopStarted then
 		return
