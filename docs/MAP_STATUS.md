@@ -230,3 +230,7 @@ Seen and fine:
 - Atmosphere: Ironworks is a cool blue-grey industrial haze; Pine Ridge is a green-teal haze with trees and the dirt road; Lake Rust is a teal haze over the water. The three zones read as different places.
 
 Still NOT verified by eye: Mayor Delphine Cho's look (only her Talk prompt), Nell, the eight distance signs on the loop (only Radio Rosa and the blank square were viewed), sway animation, the Westfield atmosphere look, the sunken bell, and everything on a phone.
+
+## 2026-12-02 real-brand scan (Q16 follow-up)
+
+Scanned every quoted string in src for about 80 real car, fuel, food, toy and tech brands. Map-lane files had one hit: an NPC line in Config/Story.luau said "the Ford" meaning a river crossing; it now says "across the river crossing". Every other hit is the build lane's Cadillac text (Q16: BuriedCadillacService message, Codex, Hints, Paint, Titles, Trophies) or the word "target" in code. Signs, shop names, NPC names, landmarks and speedway text are clean. This is a keyword scan, not a legal check.

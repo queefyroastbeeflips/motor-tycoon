@@ -79,7 +79,7 @@ Story.npcs = {
 		lines = {
 			"That pickup will not make the pass. I'm not being mean. I've seen the pass.",
 			"Twelve engine blocks from the Quarry and I'll build you a rig. Not for money. For principle.",
-			"No rig? Take the long way and the Ford. It's slow and it smells but it's honest.",
+			"No rig? Take the long way, across the river crossing. It's slow and it smells but it's honest.",
 			"My phone's cracked, my coffee's cold, and your suspension is perfect. Go.",
 		},
 	},
