@@ -532,3 +532,6 @@ Proposal in docs/MONEY_AND_FUN.md section 0, MAIN LOOP v2 "cars are the trees": 
 
 ## 2026-12-03 08:40 owner: sources and rarity, then processing as choices (sell, build, restore, upgrade)
 Written in docs/MONEY_AND_FUN.md section 0b: source table with rarity tiers, condition grades, seven routes (SELL, REFINE, BUILD, RESTORE, UPGRADE, CONTRACTS, COLLECT), reuse list, order of work. Waiting on owner picks (main goal after hour 1: BUILD or RESTORE). Not queued for the build lane until Gates 1 to 3 are green and the owner confirms.
+
+## 2026-12-03 09:10 owner: "keep building on it and planning all the details"
+Wrote the detailed design set: docs/DESIGN/PARTS_AND_RARITY.md (data model, rarity odds, condition, 8 wreck classes), ROUTES_AND_RECIPES.md (sell, refine, crusher, build pieces, restore formula, upgrade recipes), PHYSICAL_PARTS_TECH.md (entity model, caps, exploits, save schema), PROGRESSION_AND_PACING.md (minute by minute, tier unlocks, sinks, checks) and docs/BUILD_QUEUE_V2.md (V2-0 to V2-16 with acceptance). Build lane: do NOT start until Gates 1 to 3 are green; then V2-0 first. EV check run: tier A sedan 75 coins, B 91, C 116, D 208, E 125.
