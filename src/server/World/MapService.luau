@@ -37,6 +37,7 @@ local Dustbowl = require(script.Parent.Dustbowl)
 local Bogwater = require(script.Parent.Bogwater)
 local WhiteoutValley = require(script.Parent.WhiteoutValley)
 local SignPosts = require(script.Parent.SignPosts)
+local Plates = require(script.Parent.Plates)
 
 local MapService = {}
 
@@ -244,6 +245,12 @@ function MapService.start()
 	local whiteoutValleyOk, whiteoutValleyErr = pcall(WhiteoutValley.build, map)
 	if not whiteoutValleyOk then
 		warn("[MapService] WhiteoutValley failed: " .. tostring(whiteoutValleyErr))
+	end
+
+	-- The plate hunt: hidden collectibles, placed last so they sit on top of everything else.
+	local platesOk, platesErr = pcall(Plates.build, map)
+	if not platesOk then
+		warn("[MapService] Plates failed: " .. tostring(platesErr))
 	end
 
 	-- Town Square (Session B), before the people who stand in it.

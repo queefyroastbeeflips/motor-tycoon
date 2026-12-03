@@ -283,3 +283,9 @@ Drove every new road with the Studio bot (DevMapDrive) after fixing what it foun
 ## 2026-12-03 (afternoon) - Old Smokey retry (map lane)
 
 Spiral flattened to 2.4 laps (about 4 percent) and the rail parts now overlap at the joints. The starter pickup still stalls on the east side of the ring (route point 41 to 44 of 229, near x 2200, z 365), so it was not the grade. The bot understeers outward on long dirt arcs and pins itself against the outer rail; MapDrive now slows more for gentle arcs (gain 5 instead of 1.4). Full loop re-driven after that change: PASS in 128.7 s, so the bot change did not hurt the main loop. Old Smokey summit is still NOT reached by the bot, and a human drive has not been tried. Widowmaker Pass last stretch still needs a re-drive.
+
+## 2026-12-03 (afternoon) - the plate hunt, first thirty (map lane)
+
+New src/server/World/Plates.luau places 30 yellow plates (tag "Plate", attributes PlateId P01..P30, PlateName, PlateHint, Region) across the six frontier areas, Pine Ridge, Ironworks and the four map corners. Each one is dropped onto whatever is under it by raycast (pit floor and volcano rim use fixed heights). Verified in Studio: all 30 exist, audit still ALL PASS (250/0, 5,354 parts). Not verified by eye: whether every plate is reachable on foot (the crane, smokestack, lookout and water tower ones sit on top of things). Ten more still to place in Westfield, Ironworks and Pine Ridge.
+
+BUILD lane hook: pickup, once-per-profile storage and the Codex page for plates are not built. The plate parts are CanTouch and CanQuery, not collidable.
