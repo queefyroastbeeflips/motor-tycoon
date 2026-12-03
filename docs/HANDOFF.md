@@ -618,3 +618,17 @@ Seen, not changed: Storm Wreck is not in TOW_LOAD, so it cannot be towed at all 
 Studio note (owner): several old RobloxStudioBeta processes are still running, and one blank white Studio window was on top; I minimized it, did not close it. The playtest synced the uncommitted Mastery work (Q24: left as is; do not publish from this working tree).
 
 Next: Q23 (save retry on leave, late autosave), then Q22 (loot claim). Q25 and Q26 are map lane.
+
+## 2026-12-03 15:22 CT build: merged planner-fixes (Q22, Q23, Q27, Q28, Q29), pushed 3122fa4
+
+Q24: Mastery work is on wip-mastery (035ceb6); main has none of it. BUT the "Motor Tycoon TEST" place is NOT clean: its Studio edit copy still has ReplicatedStorage.Shared.Config.Mastery, ServerScriptService.Server.Services.MasteryService, and Mastery references in Client, Server, EconomyService, MachineService, CargoService. Looked only, changed nothing. Do not publish it until main is synced in and those are removed. The live published version was not checked.
+
+Built on top of planner-fixes: client UiKit path (client hung at start without it); DevData Q23 cases and a copying fake store; on screens under 500 tall the shop, contract and codex panels end above the bottom buttons; Stats panel draws above them while open; controller selection stays on a button in these panels.
+
+VERIFIED in Studio (unpublished Place1): selene, stylua, rojo build, remote audit; MapAudit 250/0. Q23 all cases against a fake store (not a real DataStore). Q22 with two players: claim, 30 s expiry, tow refusal, shared crate, release on leave. Q27: 70 prompts, no shared controller buttons (runtime audit). Q28: touch placement on iPhone 14, camera drag does not place; mouse placement. Q29: iPhone 14 Yard, Codex, Paint, Stats; no HUD overlap at 1366 and 1920-preset (1728 viewport) widths.
+
+NOT verified: placing, rotating, cancelling and closing panels with a controller (Studio's controller emulator only registered some presses); controller prompts by eye; selection after a list rebuild was checked only with the gamepad-input condition temporarily forced true; shop and contract panels on a phone; event wreck sharing; real devices.
+
+Seen, not changed: on the phone the Yard button sits over the movement thumbstick. On a short desktop view the Yard panel covers the Stats button.
+
+Next: clean the TEST place, controller pass on a real pad, Q31 (trailer rescue).
