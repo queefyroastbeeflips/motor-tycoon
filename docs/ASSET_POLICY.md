@@ -94,7 +94,8 @@ borrow the idea, never the name or look.
 
 | Asset | Where it lives | Source URL | License | Who added | Date |
 |---|---|---|---|---|---|
-| (none yet) | | | | | |
+| Kenney Interface Sounds (100 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/interface-sounds | CC0 | owner (uploaded) | 2026-12-02 |
+| Kenney Impact Sounds (130 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/impact-sounds | CC0 | owner (uploaded) | 2026-12-02 |
 
 ## Owner decisions needed (low priority, not a gate)
 

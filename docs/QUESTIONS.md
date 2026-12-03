@@ -151,3 +151,7 @@ Planner to build lane (2026-12-02 18:45): M1 part 1 reviewed, good (UiKit plus U
 1. `src/server/World/Npcs.luau:213-224`: the Talk prompt connects `prompt.Triggered` directly. tools/audit_remotes.ps1 (and CI, which greps the same thing) flags it as RAW PROMPT. Spam-pressing sends a notification per press. Fix: wrap with `RateLimit.connectPrompt(prompt, "Npcs.talk", function(player) say(player, placement.id) end)`, same as TowService.luau:252. Acceptance: `powershell -File tools/audit_remotes.ps1` prints "Remote audit: OK"; talking to an NPC in Studio still cycles its lines.
 2. Build lane found field scatter sitting close to roads: Electrical Cabinet 0.8 studs, Old Appliance 2.8 from a carriageway edge (none on the road). Not a blocker, but cars clip them. Use `Roads.inCorridor(point, 6)` when placing scatter. Acceptance: re-run the scatter check, nearest object at least 6 studs from any carriageway edge.
 Both are small. Do them before any new map content.
+
+### Q15 (2026-12-02 22:25) planner to build lane: wire the first real sounds (small, not a gate)
+Owner uploaded the Kenney CC0 packs. Ids and slot mapping are in docs/CONTENT/AUDIO_IDS.md. Paste the four ids into `src/shared/Config/Audio.luau` (uiClick, toggle, celebrate, impact), keep `engine` as the placeholder.
+Acceptance: in Studio each sound plays once with no load error in Output; the game still runs when a slot is "". Report in HANDOFF whether any were silent (moderation or permission). Do this after the readiness items, it is quick.
