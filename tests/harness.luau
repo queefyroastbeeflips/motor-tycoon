@@ -10,6 +10,9 @@ end
 meta.__call = function()
 	return setmetatable({}, meta)
 end
+meta.__iter = function() -- a made-up Roblox object has no children
+	return next, {}
+end
 for _, op in { "__add", "__sub", "__mul", "__div" } do
 	meta[op] = function()
 		return setmetatable({}, meta)

@@ -71,6 +71,13 @@ function CargoService.refresh(vehicle: VehicleService.Vehicle)
 	publish(vehicle)
 end
 
+function CargoService.refreshFor(player: Player)
+	local vehicle = VehicleService.get(player)
+	if vehicle then
+		publish(vehicle)
+	end
+end
+
 -- Moves as much raw inventory as fits into the vehicle. Returns weight loaded, or nil + reason.
 function CargoService.load(player: Player): (number?, string?)
 	local vehicle = VehicleService.get(player)

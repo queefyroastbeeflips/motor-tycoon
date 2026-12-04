@@ -275,6 +275,9 @@ task.spawn(function()
 				truck:GetAttribute("CargoWeight") or 0,
 				truck:GetAttribute("CargoCapacity") or 0
 			)
+			if player:GetAttribute("TruckInReach") == true then
+				text ..= " in reach" -- selling and jobs can use the load from here
+			end
 			if truck:GetAttribute("InMud") == true then
 				text ..= "  |  MUD"
 			end

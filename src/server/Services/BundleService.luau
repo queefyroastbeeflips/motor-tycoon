@@ -1,8 +1,8 @@
 --!strict
 -- BundleService: pressed bundles from placed machines drop as physical crates in the owner's yard.
 -- Pick one up by hand (E, goes to your inventory if you can carry it) or load it into your truck (F).
--- Cap 6 uncollected per player, extra output queues. Unclaimed crates return to the inventory after
--- 10 minutes, when the owner leaves, or if they fall out of the world, so nothing is ever lost.
+-- Cap 6 uncollected per player, extra output queues. Unclaimed crates go back to the owner after 10 minutes, when they
+-- leave, or if they fall out of the world: into the hands up to the carry limit, the rest onto the truck's saved load.
 -- Crates are server-owned (network owner nil) and only the owner can use them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,10 +27,24 @@ BundleService.timeoutOverride = nil :: number?
 
 local function returnToInventory(player: Player, materialId: string, qty: number)
 	local data = DataService.get(player)
-	if data and qty > 0 then
-		data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
-		DataService.markDirty(player)
+	if not data or qty <= 0 then
+		return
 	end
+	local def = Materials[materialId]
+	local fit = qty -- an unknown or weightless item just goes back to the hands
+	if def and def.weight > 0 then
+		local room = CargoService.carryLimit(player) - CargoService.carriedWeight(data)
+		fit = math.clamp(math.floor(room / def.weight), 0, qty)
+	end
+	if fit > 0 then
+		data.inventory[materialId] = (data.inventory[materialId] or 0) + fit
+	end
+	if qty > fit then
+		data.truckCargo[materialId] = (data.truckCargo[materialId] or 0) + qty - fit
+		CargoService.refreshFor(player)
+		NotifyService.send(player, "Bundles you could not carry are on your truck.")
+	end
+	DataService.markDirty(player)
 end
 
 local function removeCrate(player: Player, crate: Crate)

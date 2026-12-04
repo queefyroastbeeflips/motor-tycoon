@@ -467,6 +467,7 @@ local function setupStats(player: Player)
 				items.Value = total
 				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
 				player:SetAttribute("CarryLimit", CargoService.carryLimit(player))
+				player:SetAttribute("TruckInReach", TruckStock.nearby(player) ~= nil)
 				-- Shop UI state: current tier and which one-off items are owned.
 				local tier = require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(
 					data.unlocks

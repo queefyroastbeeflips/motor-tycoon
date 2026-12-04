@@ -792,3 +792,11 @@ were added to the baseline. Before pushing, run `python3 tools/run_tests.py` or 
 - Rare shelf (Showroom) still takes from hands only. Bundle crates still return to the inventory without a limit.
 
 Offline: all checks pass, new `test_truck_haul`. The despawn and respawn path has NO automated test: QA 60 to 63.
+
+## 2026-12-04 ~10:15 CT planner: hauling loose ends. NOT tested in Studio
+
+- Bundles handed back (timeout, leave, fall) fill hands to the carry limit; the rest goes onto the truck's saved load.
+- The Showroom shelf also takes rare finds from a parked truck.
+- HUD shows "in reach" after the truck load when the truck counts (attribute `TruckInReach`).
+- New offline checks: truck load through despawn, respawn and swap; bundle hand-back; startup require loops.
+- Q36 retune withdrawn, see QUESTIONS.

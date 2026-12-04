@@ -350,3 +350,10 @@ Review of V2-3 to V2-5 (code read, not played): no duplication or double-pay pat
 now covers the stored-part lists and the v4 to v5 save upgrade. `PartWorldService` itself has no automated test.
 
 Q35 DECIDED by Parker 2026-12-04 ("fix it"): fixed, see HANDOFF.
+
+## Planner correction 2026-12-04 ~10:15 CT: Q36 retune WITHDRAWN
+
+My 08:30 answer was wrong. `docs/DESIGN/ROUTES_AND_RECIPES.md` section 2 says refine is MEANT to beat selling a Common
+part by about 25 to 40 percent, paid for with machine time, and `tools/route_check.luau` checks that range. Do not
+change the yields and ignore the 0.9 rule. Keep as designed. Condition not affecting yield follows from the same text.
+When V2-7 is built, check coins per minute against section 8 using the Shredder's real batch time; that is the lever.

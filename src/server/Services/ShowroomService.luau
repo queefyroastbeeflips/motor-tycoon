@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local TruckStock = require(script.Parent.TruckStock)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
@@ -62,12 +63,16 @@ function ShowroomService.display(player: Player, n: number): boolean
 	if ShowroomService.onShelf(data.discoveries, n) then
 		return false
 	end
-	local id = bestRare(data.inventory)
+	local held: { [string]: number } = {} -- hands and parked truck
+	for materialId in Materials do
+		held[materialId] = TruckStock.count(player, data, materialId)
+	end
+	local id = bestRare(held)
 	if not id then
 		NotifyService.send(player, "You have no rare finds to display.")
 		return false
 	end
-	data.inventory[id] -= 1
+	TruckStock.take(player, data, id, 1)
 	data.discoveries[shelfKey(n, id)] = true
 	DataService.markDirty(player)
 	NotifyService.send(player, Materials[id].displayName .. " is now on display.")

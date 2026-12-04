@@ -27,6 +27,37 @@ def tool(name):
     return find(name) or sys.exit(f"{name} not found. Run: bash tools/setup_tools.sh")
 
 
+def require_cycles(root):
+    """Files that require each other at the top level make Roblox error at startup. Requires inside functions are fine."""
+    modules = {f.stem: f for f in root.glob("src/**/*.luau") if not f.name.endswith((".server.luau", ".client.luau"))}
+    graph = {}
+    for name, f in modules.items():
+        # A top-level statement starts in column one; StyLua indents everything inside a function.
+        text = re.sub(r"--[^\n]*", "", f.read_text(encoding="utf-8"))
+        deps = set()
+        for statement in re.findall(r"^(?:local [^\n=]+= *)?require\b((?:[^\n]*)(?:\n[\t )][^\n]*)*)", text, re.M):
+            words = re.findall(r"[A-Za-z_]\w*", statement)
+            deps |= {w for w in words if w in modules and w != name}
+        graph[name] = deps
+    cycles, done = set(), set()
+
+    def walk(node, path):
+        if node in path:
+            loop = path[path.index(node):]
+            start = loop.index(min(loop))
+            cycles.add(" -> ".join(loop[start:] + loop[:start] + [loop[start]]))
+            return
+        if node in done:
+            return
+        for dep in sorted(graph[node]):
+            walk(dep, path + [node])
+        done.add(node)
+
+    for node in sorted(graph):
+        walk(node, [])
+    return sorted(cycles)
+
+
 def type_check(update, required):
     """Returns the number of failures. Line numbers are dropped so unrelated edits do not trip it."""
     lsp, rojo = find("luau-lsp"), find("rojo")
@@ -81,7 +112,11 @@ def main():
         modules.append(f'SOURCES["{f.stem}"] = function(require, game, script)\n{body}\nend\n')
     prelude = "local SOURCES = {}\n" + "".join(modules) + (ROOT / "tests/harness.luau").read_text()
 
-    failed = broken + type_check("--update-baseline" in sys.argv, "--require-types" in sys.argv)
+    loops = require_cycles(ROOT)
+    for loop in loops:
+        print("REQUIRE CYCLE", loop)
+    print(f"require cycles: {len(loops)}")
+    failed = broken + len(loops) + type_check("--update-baseline" in sys.argv, "--require-types" in sys.argv)
     for test in sorted(ROOT.glob("tests/test_*.luau")):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / test.name

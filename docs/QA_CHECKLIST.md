@@ -87,6 +87,9 @@ the _TEST store, so a published place opened in Studio with API access never tou
 62. [ ] With empty hands and a loaded truck parked close: a machine runs, a contract delivers, the convoy takes it.
 63. [ ] Leave with a loaded truck, rejoin, get the truck: same load, nothing in your hands. Same after the garage respawn.
 
+64. [ ] HUD: walk to and from a loaded truck; "in reach" appears and disappears, and fits on a phone screen.
+65. [ ] Leave 6+ bundle crates unclaimed with a small carry limit: hands stop at the limit, the rest is on the truck.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.
