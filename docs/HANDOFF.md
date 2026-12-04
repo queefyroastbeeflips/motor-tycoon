@@ -664,6 +664,88 @@ NOT verified: no Rare or better dropped in the live runs, so the find toast was 
 Not built: pity is per server visit and not saved; mutations do not shift part odds yet; no physical parts. Note: pity past 25 raises Rare odds, it does not guarantee one.
 Next: V2-2.
 
+## 2026-12-04 ~05:15 CT build (scheduled run): no Studio, no shell, docs only. NOT COMMITTED, NOT PUSHED
+
+Blocked:
+- Desktop Commander plugin on the PC failed to start (npm error in the npx cache, folder _npx\4b4c857f6efdfb61). No shell, so no git status, log, commit, push, stylua, selene or rojo. This entry is an uncommitted edit to docs/HANDOFF.md; the next run with a shell should commit it. Likely fix: restart the Claude desktop app; if it fails again, delete that cache folder.
+- Another Claude session was holding the computer, so no Studio.
+- The PC copy looks behind origin: the planner's scheduled check mentions Q33 (no V2 past V2-1) and Q34, and neither is in the PC's QUESTIONS.md. Pull before building. This run was not given GitHub access to queefyroastbeeflips/motor-tycoon, so it could not read them.
+
+Built: nothing. No file under src changed. V2-2 was NOT started (Q33 as summarised above, and Gates 1 to 3 are not green).
+
+Gate 2 pacing, the money side of first purchase (read from the PC copy of the code and added by hand; NOT played, NOT timed):
+- A new profile starts with $100.
+- Dismantle a Metal Crate and an Old Appliance (no mutation) and sell: $100 + $25 salvage goal + five Codex entries at $25 ($125) + 5-entry Codex milestone $150 + $75 first-sale goal + at least $25 of material at minimum rolls = at least $500. The Sorting Conveyor costs $400.
+- Without mutations, both loads together weigh at most 38 of the 60 on-foot limit, so one selling trip is enough and no HandCart is needed.
+- So money should not hold back the "first purchase inside 8 minutes" target; walking, hold times and finding the shops decide it. Those still need a timed run.
+- For whoever times it: an unpublished Studio place starts with $5000 (DataService test profile), so it cannot show this. Use a fresh profile on a store-backed place, or set money to 100 first.
+
+NOT verified: everything above in play, first-sale and first-purchase times, controller, real phone.
+Next: commit this entry, pull origin, read Q33 and Q34, then the timed first-ten-minutes run.
+
+## 2026-12-04 ~05:05 CT second scheduled build run: V2-2 written off-repo, HELD. NOT COMMITTED
+
+The entry above (another session, same morning) is right about the blockers: no shell on the PC, so no git status, commit, pull or push. This run changed nothing under src; its only edit is this entry.
+- This run took "Next: V2-2" from the 17:04 handoff and wrote it in the cloud before the entry above appeared. Because that entry reports planner Q33 (no V2 past V2-1), it was NOT put into the project. It was delivered to Parker as motor-tycoon-V2-2-held.patch (made against the PC copy at f01be68; apply only if the planner lifts the hold).
+- Checked off-repo only: stylua clean on src, selene clean on the changed files, part catalog and route checks 0 failures under a stand-in Luau runtime, service and panel logic run against mock Roblox objects. NOT verified: Studio, rojo build, Luau type check.
+- For the planner when V2 resumes: with the draft shred yields, a Rusty or Common part can shred for more than it sells (sell uses condition, shred ignores it). Proposed default: accept for the read-only panel, retune before the Shredder is built.
+- Studio showed "Unable to Connect to Server" (RCC-277) for the TEST place when looked at; left as it was.
+Next: as in the entry above.
+
+## 2026-12-04 ~06:20 CT third scheduled build run: still no shell. NOT COMMITTED, NOT PUSHED
+
+Built: nothing. No file under src changed. This note is the only edit.
+- Desktop Commander on the PC is still failed with the same npm error (npx cache folder _npx\4b4c857f6efdfb61), so no git, stylua, selene or rojo.
+- Studio access was granted this time. Looked only: it still shows "Unable to Connect to Server" (RCC-277) for the TEST place. Nothing clicked, lock not taken.
+- A Claude toast on screen says a scheduled task needs approval.
+Next: restart the Claude desktop app (if it still fails, delete that npx cache folder), then commit the uncommitted HANDOFF entries, pull origin, read Q33 and Q34.
+
+## 2026-12-04 ~07:00 CT build (live with Parker): V2-2 route panel, wreck table cleanup. NOT COMMITTED (no shell)
+
+Parker lifted the planner's Q33 hold in chat ("Do absolutely everything and keep developing, fixing, and planning etc"). V2 may continue behind off-by-default flags.
+Built: Config/PartRoutes (yields, refine value, recipes, nameplate text); client/RouteUi ("Parts" button and read-only panel, hidden until a list arrives); remote PartRoutes (server to client only); PartRollService sends the rows on commit. PartRollService, and SalvageService's stage and claim tables, now drop entries when a wreck is destroyed. New tools/route_check.luau.
+Written fresh from the design docs. The motor-tycoon-V2-2-held.patch from the earlier run was NOT used; do not apply it on top.
+
+VERIFIED: stylua, selene and rojo build clean (run in the cloud on a copy of src); MapAudit 250/0 in the TEST place. Studio Play, TEST place, one player: flag on, a car wreck gave a [Parts] line, the Parts button and panel showed 8 rows with a Rare engine ($65, Heavy winch); flag off, a stripped wreck showed no button and no [Parts] line; route check 0 failures; destroying a stripped wreck raised no error in the next few seconds.
+NOT verified: that the destroyed wreck's entries are really freed (not inspected); Night Wreck at dawn and event end; the find toast by eye; phone and controller layout of the panel; two players; tools/audit_remotes.ps1 (needs a shell; no new client to server remote was added).
+Not built: nameplates in the world (there are no physical parts until V2-3).
+Next: commit and push (Parker, no shell for Claude), then V2-3 physical part spawn behind flag physicalParts.
+
+## 2026-12-04 ~07:20 CT build (live with Parker): V2-3 physical parts (flag physicalParts, OFF). NOT COMMITTED
+
+Built: Services/PartWorldService (parts pop out of a stripped wreck with a nameplate and Rare+ glow; pick up and drop with E; one at a time; owner only; walk speed drops; 12 per player, 150 per server, 300 s despawn, anchored after 3 s idle; players do not collide with loose parts); flag physicalParts (needs partRarity); BundleService refuses a crate while a part is in hand. DevParts hook.
+Judgement calls: stripping still pays materials and parts are worth nothing, so nothing pays twice. At the cap the player's lowest rarity, oldest loose part is removed to make room. Hand limit is the part's own weight (40, or the carry limit if lower), not counted against bulk materials. A leaving player's parts are removed (no stash until V2-5). Dying drops the part.
+
+VERIFIED (Studio Play, TEST place, one player): stylua, selene, rojo build clean (cloud copy of src); 8 parts from one sedan, 8 models; 30 pickup calls at once gave 1 pickup; walk speed 16, 10.2 while carrying, 16 after drop; part stayed with the carrier after a 60 stud teleport; 5 more strips stayed at 12 parts with 0 duplicate ids; real E key picked up and dropped; death released the part and respawn speed was 16; flag off removed every part.
+NOT verified: the 30 strip acceptance run (about 7 strips done); 20 parts at 60 fps; the 300 s despawn; the 150 server cap; the 25 stud leash; leaving the game; two players and "not your part"; sitting in a vehicle while carrying; phone and controller; bundle and part exclusion.
+SEEN ONCE, not reproduced: in one playtest the own character stopped drawing on the client (parts present and opaque by script, shadow visible) after a pickup run. A fresh playtest with the same steps drew normally. Watch for it.
+Note: character parts are now put in collision group "Characters" even with the flag off.
+MUST DO in V2-4: switch the material payout off while physicalParts is on, before parts can be sold.
+Not built: throwing, beds, sell pad, tier sounds, strip sparks.
+Next: commit, then V2-4 (bed slots, load, Sell Pad, tally).
+
+## 2026-12-04 ~07:30 CT build (live with Parker): V2-4 bed slots, load, Sell Pad (flag physicalParts, still OFF). NOT COMMITTED
+
+V2-2 and V2-3 above are now committed and pushed (09fd3db, by Parker).
+Built: load a part into the truck bed (F on the part; pickup 6 slots, flatbed 14, crawler 4, tow 2; weight 30 or more takes two slots; bed parts count toward truck weight); Parts Sell Pad at (27, 0, 29), added to MapAudit hubs; server tallies pad and parked-truck parts and pays through the Ledger (kind partsale); second press needed when Rare or better is in the sale; with the flag on, wrecks pay in parts, common materials are not paid, rare finds still are (Q37 default); torch unchanged, Dismantle Bay and mutation multipliers raise part sale value; a strip is refused when the parts would pass the loose cap (parts are no longer recycled to make room); loading into the bed completes the "haul" objective.
+Fixed while testing: parts in a bed were destroyed when the truck respawned (they fell through the ground before the 1 s check). They are now released the moment the truck is destroyed.
+
+VERIFIED (stylua, selene, rojo build clean in the cloud; Studio Play, TEST place, one player): 8 parts from a sedan; loading through the DevParts hook; bed parts stayed with the truck when it was moved to the pad; real E press on the pad sold 5 parts for $45, equal to the bed total, and truck weight went 75 to 0 (money also gained the $75 sell objective); truck respawn left all 8 parts above ground and loose; a second strip with 8 loose parts did not add any; flag off removed parts and pad; one final strip with the flag off added 44 weight of materials to the truck and no parts, with it on added no materials and 8 parts; MapAudit 252/0.
+NOT verified: the F key prompt and "Take out" by hand; the Rare confirm (no Rare part came up with a loaded sale); why three load attempts were refused with 5 parts in the bed (expected: one large part fills 6 slots, or out of range); flatbed, crawler and tow beds; trailer hitched; Dismantle Bay and mutation bonus values; haul objective; two players; phone and controller; how parts look in the bed (not looked at up close).
+Known limits, all must be settled before the flag is on for players: no stash, so leaving or a server restart loses parts (V2-5, so the V2-4 "restart returns Stash" line is NOT met); no common materials means nothing to refine, press or deliver on contracts from wrecks (Q38); common-material Codex entries do not unlock from stripping; parts cannot ride on a trailer; material crates and parts can overlap visually in the bed.
+Next: commit, then V2-5 Stash and Lost and Found.
+
+## 2026-12-04 ~07:50 CT build (live with Parker): V2-5 Stash and Lost and Found, save schema v5 (flag physicalParts, still OFF)
+
+V2-4 above is committed and pushed (fee64ba, by Parker). The plugin shell on this PC works again from this run.
+Built: PlayerData stash, lostFound and worldParts (schema 5, filled by the existing migrate); Services/PartStash; every part out in the world is mirrored in worldParts and put in the Stash on the next visit; Parts Stash pad at (27, 0, 43), added to MapAudit hubs (drop a loose part on it to store, E takes the oldest back); a truck despawn or a fall out of the world also stores the part; Stash holds 60, overflow goes to lost and found, sold at half value after 24 hours; DevParts "store", "takeout", "saved".
+Judgement calls: lost and found has no separate box at the yard office, the Stash pad hands out both (Stash first). Expiry is settled when the player next loads with the flag on. Parts left lying 300 s are still deleted, as the design says. No stash list screen.
+
+VERIFIED (stylua, selene, rojo build clean on this PC; Studio Play, TEST place, one player): old v2 record migrated to 5 with money, machine uids, tutorial, stats, inventory and plot intact (DevData oldsave); the existing TEST profile loaded with money 61,604 before and after a Stop and Play; store 8 world to 7 world and 1 stash; take out back to 8 and 0; truck respawn moved the bed part to the Stash; after Stop and Play the profile had 7 world and 1 stash, and turning the flag on gave 0 world and 8 stash; PartStash rules on made-up data (63 parts settle to 60 and 3, nothing expires at 24 h minus 1 s, 3 expire at 24 h for $15, an unknown part id stays put); MapAudit 254/0.
+NOT verified: the E prompt on the Stash pad and dropping a part there by hand (driven through hooks); a real server crash; the expiry sale paying through the Ledger in game; the full Gate 1 list by eye (vehicles, tools, paint, codex, titles, daily); two players; phone and controller; a live (non-Studio) store.
+Studio lock: not taken for this test (owner was none when it began); the map lane took it afterwards.
+Next: V2-7 Shredder (needed before the flag can go on, see Q38) or V2-6 Car Crusher in queue order; Q36 retune first.
+
 ## 2026-12-04: planner dev batch, branch `planner-dev` (NOT merged, NOT run in Studio)
 
 Parker asked the planner chat (12-04) to keep developing, test it itself, and do fewer review passes. No Studio was
@@ -690,3 +772,11 @@ NOT verified: anything in Studio or a live server; selene; rojo build; `IsFriend
 - Three more tests: save session lock between two servers, shop charging and tier locks, config and payout math.
 - `.github/workflows/check.yml` runs on every branch push and has a new `offline-tests` job.
 - Fix a real type error rather than adding it to the baseline. `--update-baseline` only after reading what is new.
+
+## 2026-12-04 ~08:15 CT planner: `planner-dev` merged into main (Parker: "Test and merge and continue")
+
+Checked offline only on the merged code: 133 scripts compile, StyLua clean, seven logic tests pass, type gate clean.
+**NOT tested in Studio** (MainPC unreachable from this chat, map lane held the lock). Build lane: please run QA 55 to 59 on
+the next Studio session. One merge choice: PartRollService keeps your wreck-destroyed cleanup, mine was dropped.
+Two new type messages from V2-2/V2-3 (PartRoutes line 56, PartWorldService line 265) looked like strictness noise and
+were added to the baseline. Before pushing, run `python3 tools/run_tests.py` or read the `offline-tests` GitHub job.

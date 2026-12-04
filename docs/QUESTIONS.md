@@ -311,3 +311,23 @@ Acceptance: no new V2 commits while a gate in 1 to 3 is open, unless Parker says
 
 ### Q34 (Gate 2) planner to Parker: how fast should the first tier come?
 The sim gives tier 1 in about 12 minutes. The Gate 2 line says about 1 hour, while ECONOMY_V2_CALIBRATION treats about 10 minutes as intended. Proposed default: change nothing until the first-10-minutes test, then decide from how it felt and fix whichever document is wrong.
+
+## Build 2026-12-04 07:00 CT
+
+Q33 answer (Parker, in chat, 2026-12-04): hold lifted. "Do absolutely everything and keep developing, fixing, and planning etc". Gates 1 to 3 are still open and still need people.
+
+### Q35 (bug or design?) despawned truck cargo goes into hands past the carry limit
+Cargo left on a truck returns to the inventory when the vehicle despawns, with no limit. Seen on the TEST profile: Carry 1211/100, and 1339/100 after one more session with 128 on the truck. A player could fill a truck, rejoin and sell without driving it. Proposed default: keep the goods (never delete) but save truck cargo separately and give it back on the next truck spawn. Not changed yet; it touches saving.
+
+### Q36 (V2-2 tuning) shred yields ignore condition and rarity
+As designed, rarity and condition are lost when shredding, so a Rusty or Common part refines for more than it sells (Common Rusty or Worn especially). Yields in Config/PartRoutes are test values at 1.2 to 1.5 times base value after pressing. Proposed default: keep for the read-only panel and retune before the Shredder (V2-7).
+
+### Q37 (V2-4 payout) what does a wreck pay once parts can be sold?
+Today a wreck pays materials and, with physicalParts on, also drops parts worth nothing. Proposed default for V2-4: with physicalParts on, common materials are no longer paid (the parts are the pay); rare material finds are still paid; flag off is unchanged. Torch, Dismantle Bay and mutation bonuses then need to apply to part value or count.
+
+## Build 2026-12-04 07:30 CT
+
+Q37: built as the proposed default (Parker: "continue"). Say so if you want it otherwise.
+
+### Q38 (before physicalParts goes live) where do materials come from?
+With parts as the pay, wrecks give no common materials, so the conveyor, press, bundles and contracts only get them from other salvage objects until the Shredder (V2-7) exists. Proposed default: keep the flag off for players until V2-5 and V2-7 are both in.

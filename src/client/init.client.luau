@@ -1062,7 +1062,9 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 			)
 		end
 		table.sort(parts)
-		text = "Stripped! " .. table.concat(parts, ", ")
+		-- No materials means the pay is lying on the ground as parts.
+		text = "Stripped! "
+			.. (if #parts == 0 then "Collect your parts." else table.concat(parts, ", "))
 		stepLabel.Size = UDim2.fromOffset(520, 40)
 	else
 		stepLabel.Size = UDim2.fromOffset(240, 40)

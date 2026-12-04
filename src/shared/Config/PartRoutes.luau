@@ -1,0 +1,136 @@
+--!strict
+-- PartRoutes (BUILD_QUEUE_V2 V2-2): what each wreck part could be used for, as data plus pure functions.
+-- Design: docs/DESIGN/ROUTES_AND_RECIPES.md sections 1, 2, 5, 6 and 8. All numbers are TEST VALUES.
+-- Read only: nothing here pays, takes or stores anything. The server builds the rows the route panel shows.
+
+local PartCatalog = require(script.Parent.PartCatalog)
+local Materials = require(script.Parent.Materials)
+
+export type Row = {
+	name: string,
+	rarity: number,
+	condition: number,
+	sell: number,
+	refine: number,
+	yields: string,
+	neededFor: { string },
+}
+
+local PartRoutes = {}
+
+-- What shredding one part gives. Rarity and condition are lost, so they do not change the yield.
+PartRoutes.YIELDS = {
+	compact_hood = { SteelSheet = 1, MixedScrap = 1 },
+	compact_door = { SteelSheet = 1 },
+	compact_engine = { SteelSheet = 3, MixedScrap = 1 },
+	compact_wheels = { SteelSheet = 1, MixedScrap = 2 },
+	compact_glass = { MixedScrap = 3 },
+	compact_scrap = { MixedScrap = 2 },
+	sedan_hood = { SteelSheet = 1, MixedScrap = 2 },
+	sedan_door = { SteelSheet = 1, MixedScrap = 1 },
+	sedan_engine = { SteelSheet = 2, CopperWire = 1, MixedScrap = 1 },
+	sedan_wheels = { SteelSheet = 2 },
+	sedan_glass = { MixedScrap = 3 },
+	sedan_seats = { MixedScrap = 5 },
+	sedan_trunk = { SteelSheet = 1, MixedScrap = 1 },
+	suv_hood = { SteelSheet = 2 },
+	suv_door = { SteelSheet = 1, MixedScrap = 1 },
+	suv_engine = { SteelSheet = 4, CopperWire = 1, MixedScrap = 1 },
+	suv_wheels = { SteelSheet = 3 },
+	suv_glass = { MixedScrap = 5 },
+	suv_seats = { CopperWire = 1, MixedScrap = 1 },
+	suv_roof = { SteelSheet = 1, MixedScrap = 2 },
+} :: { [string]: { [string]: number } }
+
+local MATERIAL_ORDER = { "SteelSheet", "CopperWire", "MixedScrap" }
+
+-- Coins one unit is worth after the press (a bundle is four units).
+local function pressedValue(materialId: string): number
+	local material = Materials[materialId]
+	local bundle = material.processedInto and Materials[material.processedInto]
+	return if bundle then bundle.rawValue / 4 else material.rawValue
+end
+
+function PartRoutes.refineValue(defId: string): number
+	local total = 0
+	for materialId, quantity in PartRoutes.YIELDS[defId] or {} do
+		total += pressedValue(materialId) * quantity
+	end
+	return math.floor(total + 0.5)
+end
+
+function PartRoutes.yieldText(defId: string): string
+	local yields = PartRoutes.YIELDS[defId] or {}
+	local pieces = {}
+	for _, materialId in MATERIAL_ORDER do
+		local quantity = yields[materialId]
+		if quantity then
+			table.insert(pieces, quantity .. " " .. Materials[materialId].displayName)
+		end
+	end
+	return table.concat(pieces, ", ")
+end
+
+-- Recipes this exact part qualifies for. Restore needs at least Worn; named upgrades have their own floors.
+function PartRoutes.neededFor(defId: string, rarity: number, condition: number): { string }
+	local entry = PartCatalog.byId[defId]
+	local out: { string } = {}
+	if not entry or entry.category == "Scrap" then
+		return out
+	end
+	local class = if string.sub(defId, 1, 4) == "suv_"
+		then "SUV"
+		elseif string.sub(defId, 1, 6) == "sedan_" then "Sedan"
+		else "Compact"
+	if condition >= 2 then
+		table.insert(out, "Restore " .. class)
+	end
+	if string.find(defId, "_door", 1, true) then
+		table.insert(out, "Build door")
+		table.insert(out, "Bigger bed")
+	elseif string.find(defId, "_hood", 1, true) then
+		table.insert(out, "Build garage door")
+	elseif entry.category == "Glass" then
+		table.insert(out, "Build window")
+	elseif entry.category == "Engine" then
+		if condition >= 3 then
+			table.insert(out, "Steel cable")
+		end
+		if rarity >= 3 then
+			table.insert(out, "Heavy winch")
+		end
+		if rarity >= 4 then
+			table.insert(out, "Magnet crane")
+		end
+	end
+	return out
+end
+
+function PartRoutes.row(defId: string, rarity: number, condition: number): Row?
+	local entry = PartCatalog.byId[defId]
+	if not entry then
+		return nil
+	end
+	return {
+		name = entry.name,
+		rarity = rarity,
+		condition = condition,
+		sell = PartCatalog.value(defId, rarity, condition),
+		refine = PartRoutes.refineValue(defId),
+		yields = PartRoutes.yieldText(defId),
+		neededFor = PartRoutes.neededFor(defId, rarity, condition),
+	}
+end
+
+-- "Mint Sedan Engine, Rare, $108"
+function PartRoutes.nameplate(row: Row): string
+	return string.format(
+		"%s %s, %s, $%d",
+		PartCatalog.CONDITION_NAMES[row.condition] or "?",
+		row.name,
+		PartCatalog.RARITY_NAMES[row.rarity] or "?",
+		row.sell
+	)
+end
+
+return PartRoutes

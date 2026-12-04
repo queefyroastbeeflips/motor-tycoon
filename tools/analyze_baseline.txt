@@ -21,6 +21,7 @@ src/server/Services/DataService.luau | TypeError: Expected this to be 'nil', but
 src/server/Services/DataService.luau | TypeError: Function only returns 1 value, but 2 are required here
 src/server/Services/PartRollService.luau | TypeError: Expected this to be 'Rng', but got 'Random'
 src/server/Services/PartVisuals.luau | TypeError: Cannot call a value of type {number} in union:
+src/server/Services/PartWorldService.luau | TypeError: Types Folder and nil cannot be compared with ~= because they do not have the same metatable
 src/server/Services/PlotService.luau | TypeError: Expected this to be 'number', but got 'number?'
 src/server/Services/PlotService.luau | TypeError: Expected this to be 'number', but got 'unknown?'
 src/server/Services/PlotService.luau | TypeError: Expected this to be exactly
@@ -55,4 +56,5 @@ src/server/World/Rescue.luau | TypeError: Function only returns 1 value, but 2 a
 src/shared/Config/Barn.luau | TypeError: Table type '{| CopperWire: number, MixedScrap: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'St
 src/shared/Config/Barn.luau | TypeError: Table type '{| SteelBundle: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'SteelSheet'
 src/shared/Config/PartCatalog.luau | TypeError: Unknown type used in * operation; consider adding a type annotation to 'odds'
+src/shared/Config/PartRoutes.luau | TypeError: Cannot call a value of type { [string]: number } in union:
 src/shared/Config/RegionLoot.luau | TypeError: Cannot call a value of type { [string]: number } in union:

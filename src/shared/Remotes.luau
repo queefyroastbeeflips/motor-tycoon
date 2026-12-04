@@ -30,6 +30,7 @@ Remotes.NAMES = {
 	"TitleAction", -- client -> server: "open" | "select", title id (over-head title and Stats panel)
 	"TitleState", -- server -> client: { titles = { { id, name, how, earned } }, selected, stats numbers, open = boolean? }
 	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, open = boolean? }
+	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

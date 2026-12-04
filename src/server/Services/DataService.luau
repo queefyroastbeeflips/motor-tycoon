@@ -547,13 +547,18 @@ function DataService.start()
 				if d then
 					print(
 						string.format(
-							"[DevData] oldsave version %d money %d uids %s,%s tutorial %s stats %d",
+							"[DevData] oldsave version %d money %d uids %s,%s tutorial %s stats %d inv %s plot %d parts %d/%d/%d",
 							d.schemaVersion,
 							d.money,
 							tostring(d.plot.placed[1].uid),
 							tostring(d.plot.placed[2].uid),
 							tostring(d.tutorial ~= nil and d.tutorial.done ~= nil),
-							d.stats.salvageDismantled
+							d.stats.salvageDismantled,
+							tostring(d.inventory.SteelScrap),
+							#d.plot.placed,
+							#d.stash,
+							#d.lostFound,
+							#d.worldParts
 						)
 					)
 				else

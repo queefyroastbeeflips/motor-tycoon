@@ -12,6 +12,7 @@ local Ledger = require(script.Parent.Ledger)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local PartRollService = require(script.Parent.PartRollService)
+local PartWorldService = require(script.Parent.PartWorldService)
 local CodexService = require(script.Parent.CodexService)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
@@ -28,6 +29,7 @@ local Sinister = require(game.ReplicatedStorage.Shared.Config.Sinister)
 local MAX_INTERACT_DISTANCE = 12
 
 local stageByObject: { [Instance]: number } = {}
+local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local SalvageService = {}
 
@@ -288,15 +290,39 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if parts then
 			PartRollService.scale(rewards, parts.factor)
 		end
+		-- With physical parts on, the parts are the pay: common materials are not paid, rare finds still are.
+		local asParts = parts ~= nil and PartWorldService.active()
+		if parts and asParts then
+			if not PartWorldService.hasRoom(player, #parts.rolls) then
+				NotifyService.send(player, "Sell or load your loose parts first.")
+				return false
+			end
+			for id in rewards do
+				local material = Materials[id]
+				if not (material and material.rare == true) then
+					rewards[id] = nil
+				end
+			end
+		end
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
-		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
-		if not placed then
-			return false
+		if not asParts or next(rewards) ~= nil then
+			local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
+			if not placed then
+				return false
+			end
+			toCargo = loadedIntoTruck
 		end
-		toCargo = loadedIntoTruck
 		if parts then
 			PartRollService.commit(player, object, parts)
+			if asParts then
+				local mutation = if typeof(mutationId) == "string"
+					then Mutations.byId(mutationId)
+					else nil
+				local bonus = (if mutation then mutation.multiplier else 1)
+					* (if typeof(bayOwner) == "number" then 1.25 else 1)
+				PartWorldService.spawnFor(player, parts.rolls, object:GetPivot().Position, bonus)
+			end
 		end
 		-- Codex: first time each material or salvage type is obtained.
 		for materialId in rewards do
@@ -317,6 +343,14 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		claims[object] = { userId = player.UserId, at = os.clock() }
 	end
 	stageByObject[object] = stage
+	-- A wreck removed before it respawns (Night Wreck at dawn, event end) must not stay in these tables.
+	if not watched[object] then
+		watched[object] = true
+		object.Destroying:Connect(function()
+			stageByObject[object] = nil
+			claims[object] = nil
+		end)
+	end
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
 	-- Feedback for the acting player only (sound, particles, toast); one remote per accepted step.
 	Remotes.get("DismantleStep"):FireClient(player, {
