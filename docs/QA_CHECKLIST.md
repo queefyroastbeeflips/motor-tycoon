@@ -122,6 +122,15 @@ the _TEST store, so a published place opened in Studio with API access never tou
 82. [ ] Tier 2, 6,000 coins, one engine made Rare (DevParts "rare"): build the Apex Engine, it is fitted, the engine
     is gone. Without the engine or the money nothing is taken. The panel fits a phone.
 
+83. [ ] Flag building on, 20 Steel Sheet, 2 bundles and 8 scrap with you. A Build button shows beside Yard. Place a
+    wall, corner, floor, roof and fence; the materials go down each time. A red ghost cannot be placed, and neither can
+    anything through a machine. A machine cannot be put through a wall.
+84. [ ] Remove mode: the piece under the pointer turns red; taking it down returns its materials. With hands full and
+    no truck near, it stays. Rejoin: your pieces are back. Flag off: pieces and the button are gone, and come back when
+    it is on again.
+85. [ ] On a phone: Build, tap to aim, Place, Turn, Level, Remove, Done all work and nothing covers them. A yard with
+    400 pieces (DevBuild "fill") appears within 3 seconds of joining on a mid phone.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

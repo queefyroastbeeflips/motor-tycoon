@@ -29,6 +29,7 @@ Remotes.NAMES = {
 	"Celebrate", -- server -> client: { title, subtitle } joyful-moment banner with confetti
 	"TitleAction", -- client -> server: "open" | "select", title id (over-head title and Stats panel)
 	"TitleState", -- server -> client: { titles = { { id, name, how, earned } }, selected, stats numbers, open = boolean? }
+	"BuildAction", -- client -> server: "place" piece id, x, z, level, turn | "remove" piece code (flag building)
 	"PlotAccess", -- client -> server: "set" userId role | "clear" (who can visit your yard, flag plotAccess)
 	"PlotAccessState", -- server -> client: { rows = { { userId, name, role } }, open }
 	"Sprint", -- client -> server: true while the sprint button is down (flag sprint)

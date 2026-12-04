@@ -24,6 +24,9 @@ local Validate = require(script.Parent.Parent.Util.Validate)
 
 local PlotService = {}
 
+-- Set by BuildService: true when a machine on these cells would cut into a building piece.
+PlotService.blocksMachine = nil :: ((Player, any) -> boolean)?
+
 type PlotState = {
 	slot: number,
 	model: Model,
@@ -280,6 +283,12 @@ function PlotService.place(
 				return false, "overlap"
 			end
 		end
+	end
+
+	local flat = machineId == "DismantleBay" or machineId == "Crusher"
+	local rect = { cx = cx, cz = cz, w = w, d = d, flat = flat }
+	if PlotService.blocksMachine and PlotService.blocksMachine(player, rect) then
+		return false, "overlap"
 	end
 
 	local count = data.inventory["machine_" .. machineId] - 1

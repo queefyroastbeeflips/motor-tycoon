@@ -1,0 +1,472 @@
+-- Build mode (V2-9): the Build button shows while the server says building is on. Pick a piece, aim, place it, or
+-- switch to Remove and pick one up. The server checks every request; the ghost here only previews it.
+--   Mouse: click places, R turns, V changes level, X remove mode, B leaves.
+--   Touch: tap to aim, then press Place. Gamepad: A place, B leave, R1 turn, L1 level, Y next piece.
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Build = require(Config:WaitForChild("Build"))
+local Materials = require(Config:WaitForChild("Materials"))
+local Yard = require(Config:WaitForChild("Yard"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BuildUi"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 2
+gui.Parent = playerGui
+UiKit.enforce(gui)
+
+local function button(parent: Instance, value: string, color: Color3): TextButton
+	local made = Instance.new("TextButton")
+	made.BackgroundColor3 = color
+	made.TextColor3 = Color3.new(1, 1, 1)
+	made.TextScaled = true
+	made.Font = Enum.Font.GothamBold
+	made.Text = value
+	made.Parent = parent
+	Instance.new("UICorner").Parent = made
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 20
+	limit.Parent = made
+	return made
+end
+
+local GREY = Color3.fromRGB(70, 74, 86)
+local GREEN = Color3.fromRGB(50, 140, 80)
+
+local open = button(gui, "Build", Color3.fromRGB(150, 105, 50))
+open.AnchorPoint = Vector2.new(0, 1)
+open.Position = UDim2.new(0, 126, 1, -10)
+open.Size = UDim2.fromOffset(96, 48)
+open.Visible = false
+
+local bar = Instance.new("Frame")
+bar.AnchorPoint = Vector2.new(0.5, 1)
+bar.Position = UDim2.new(0.5, 0, 1, -8)
+bar.Size = UDim2.new(0.96, 0, 0, 130)
+bar.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+bar.BackgroundTransparency = 0.2
+bar.Visible = false
+bar.Parent = gui
+Instance.new("UICorner").Parent = bar
+local barLimit = Instance.new("UISizeConstraint")
+barLimit.MaxSize = Vector2.new(560, 130)
+barLimit.Parent = bar
+
+local hint = Instance.new("TextLabel")
+hint.Size = UDim2.new(1, -12, 0, 22)
+hint.Position = UDim2.fromOffset(6, 3)
+hint.BackgroundTransparency = 1
+hint.TextColor3 = Color3.new(1, 1, 1)
+hint.TextScaled = true
+hint.Font = Enum.Font.Gotham
+hint.Parent = bar
+
+local function row(y: number): Frame
+	local made = Instance.new("Frame")
+	made.Size = UDim2.new(1, -8, 0, 48)
+	made.Position = UDim2.fromOffset(4, y)
+	made.BackgroundTransparency = 1
+	made.Parent = bar
+	return made
+end
+local pieceRow, actionRow = row(27), row(79)
+
+-- Buttons share a row equally.
+local function slot(made: TextButton, index: number, count: number)
+	made.Size = UDim2.new(1 / count, -4, 1, 0)
+	made.Position = UDim2.new((index - 1) / count, 2, 0, 0)
+end
+
+local selected = 1
+local removing = false
+local level = 0
+local turn = 0
+local building = false
+local touchPoint: Vector2? = nil
+local target: { x: number, z: number }? = nil
+local doomed: Model? = nil
+local ghosts: { Part } = {}
+
+local mark = Instance.new("Highlight")
+mark.FillColor = Color3.fromRGB(230, 70, 70)
+mark.Enabled = false
+mark.Parent = gui
+
+local pieceButtons: { TextButton } = {}
+local removeButton = button(pieceRow, "Remove", GREY)
+slot(removeButton, #Build.LIST + 1, #Build.LIST + 1)
+
+local turnButton = button(actionRow, "Turn", Color3.fromRGB(70, 90, 160))
+local levelButton = button(actionRow, "Level 1", Color3.fromRGB(70, 90, 160))
+local placeButton = button(actionRow, "Place", GREEN)
+local doneButton = button(actionRow, "Done", Color3.fromRGB(150, 50, 50))
+for index, made in { turnButton, levelButton, placeButton, doneButton } do
+	slot(made, index, 4)
+end
+
+local function costText(cost: { [string]: number }): string
+	local out = {}
+	for materialId, qty in cost do
+		table.insert(out, qty .. " " .. Materials[materialId].displayName)
+	end
+	table.sort(out)
+	return table.concat(out, " + ")
+end
+
+local function inputMode(): string
+	local last = UserInputService:GetLastInputType()
+	if last == Enum.UserInputType.Touch then
+		return "touch"
+	elseif string.sub(last.Name, 1, 7) == "Gamepad" then
+		return "gamepad"
+	end
+	return "mouse"
+end
+
+local function refresh()
+	for index, made in pieceButtons do
+		made.BackgroundColor3 = if not removing and index == selected then GREEN else GREY
+	end
+	removeButton.BackgroundColor3 = if removing then Color3.fromRGB(150, 50, 50) else GREY
+	levelButton.Text = "Level " .. (level + 1)
+	placeButton.Text = if removing then "Take down" else "Place"
+	local def = Build.LIST[selected]
+	hint.Text = if removing
+		then "Pick a piece to take down. You get the materials back."
+		else def.name .. ": " .. costText(def.cost)
+end
+
+local function choose(index: number)
+	selected, removing = index, false
+	refresh()
+end
+
+for index, def in Build.LIST do
+	local made = button(pieceRow, def.name, GREY)
+	slot(made, index, #Build.LIST + 1)
+	made.Activated:Connect(function()
+		choose(index)
+	end)
+	pieceButtons[index] = made
+end
+
+local function myPlot(): Model?
+	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
+	return if plot and plot:IsA("Model") then plot else nil
+end
+
+local function clearGhosts()
+	for _, part in ghosts do
+		part:Destroy()
+	end
+	table.clear(ghosts)
+	mark.Enabled = false
+	mark.Adornee = nil
+	doomed = nil
+	target = nil
+end
+
+-- The HUD buttons under the bar would be tapped by mistake; the toast and goal text stay.
+local function showHud(shown: boolean)
+	local hud = playerGui:FindFirstChild("MotorTycoonUI")
+	if not hud then
+		return
+	end
+	for _, name in { "YardButton", "YardPanel", "CarryHud" } do
+		local found = hud:FindFirstChild(name)
+		if found and found:IsA("GuiObject") then
+			if name == "YardPanel" then
+				found.Visible = false
+			else
+				found.Visible = shown
+			end
+		end
+	end
+end
+
+local function stop()
+	if not building then
+		return
+	end
+	building = false
+	ContextActionService:UnbindAction("MotorBuild")
+	ProximityPromptService.Enabled = true
+	bar.Visible = false
+	clearGhosts()
+	showHud(true)
+end
+
+-- The saved number of the aimed piece, or the request to place one.
+local function act()
+	if not building then
+		return
+	end
+	if removing then
+		if doomed then
+			Remotes.get("BuildAction"):FireServer("remove", doomed:GetAttribute("Code"))
+		end
+		return
+	end
+	local at = target
+	if at then
+		local id = Build.LIST[selected].id
+		Remotes.get("BuildAction"):FireServer("place", id, at.x, at.z, level, turn)
+	end
+end
+
+local function rotate()
+	turn = (turn + 1) % 4
+end
+
+local function nextLevel()
+	level = (level + 1) % (Build.MAX_LEVEL + 1)
+	refresh()
+end
+
+local function start()
+	if building or not myPlot() or player:GetAttribute("PlacingMachine") == true then
+		return
+	end
+	building = true
+	touchPoint = nil
+	ProximityPromptService.Enabled = false
+	GuiService.SelectedObject = nil
+	bar.Visible = true
+	showHud(false)
+	refresh()
+	ContextActionService:BindActionAtPriority(
+		"MotorBuild",
+		function(_name: string, state: Enum.UserInputState, input: InputObject)
+			if state == Enum.UserInputState.Begin then
+				if input.KeyCode == Enum.KeyCode.ButtonA then
+					act()
+				elseif input.KeyCode == Enum.KeyCode.ButtonB then
+					stop()
+				elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
+					rotate()
+				elseif input.KeyCode == Enum.KeyCode.ButtonL1 then
+					nextLevel()
+				elseif input.KeyCode == Enum.KeyCode.ButtonY then
+					-- walks along the pieces, then Remove, then back to the first
+					if removing then
+						choose(1)
+					elseif selected == #Build.LIST then
+						removing = true
+						refresh()
+					else
+						choose(selected + 1)
+					end
+				end
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		3000,
+		Enum.KeyCode.ButtonA,
+		Enum.KeyCode.ButtonB,
+		Enum.KeyCode.ButtonR1,
+		Enum.KeyCode.ButtonL1,
+		Enum.KeyCode.ButtonY
+	)
+end
+
+open.Activated:Connect(start)
+doneButton.Activated:Connect(stop)
+turnButton.Activated:Connect(rotate)
+levelButton.Activated:Connect(nextLevel)
+placeButton.Activated:Connect(act)
+removeButton.Activated:Connect(function()
+	removing = not removing
+	refresh()
+end)
+
+local function taken(plot: Model): { [string]: boolean }
+	local out = {}
+	local folder = plot:FindFirstChild("Pieces")
+	if folder then
+		for _, model in folder:GetChildren() do
+			local piece = Build.decode(model:GetAttribute("Code"))
+			if piece then
+				for _, key in Build.slots(piece) do
+					out[key] = true
+				end
+			end
+		end
+	end
+	return out
+end
+
+local function valid(plot: Model, piece: Build.Piece): boolean
+	local used = taken(plot)
+	for _, key in Build.slots(piece) do
+		if used[key] then
+			return false
+		end
+	end
+	for _, inst in plot:GetDescendants() do
+		local machineId = inst:GetAttribute("MachineId")
+		if machineId then
+			local rect = {
+				cx = inst:GetAttribute("Cx"),
+				cz = inst:GetAttribute("Cz"),
+				w = inst:GetAttribute("W"),
+				d = inst:GetAttribute("D"),
+				flat = machineId == "DismantleBay" or machineId == "Crusher",
+			}
+			if Build.hitsMachine(piece, rect) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function aimRay(camera: Camera): Ray
+	local mode = inputMode()
+	if mode == "mouse" then
+		local mouse = UserInputService:GetMouseLocation()
+		return camera:ViewportPointToRay(mouse.X, mouse.Y)
+	elseif mode == "touch" and touchPoint then
+		return camera:ScreenPointToRay(touchPoint.X, touchPoint.Y)
+	end
+	local size = camera.ViewportSize
+	return camera:ViewportPointToRay(size.X / 2, size.Y / 2)
+end
+
+local function aimRemove(plot: Model, ray: Ray)
+	local folder = plot:FindFirstChild("Pieces")
+	local found: Model? = nil
+	if folder then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { folder }
+		local hit = Workspace:Raycast(ray.Origin, ray.Direction * 500, params)
+		local model = hit and hit.Instance.Parent
+		if model and model:IsA("Model") then
+			found = model
+		end
+	end
+	doomed = found
+	mark.Adornee = found
+	mark.Enabled = found ~= nil
+end
+
+local function aimPlace(plot: Model, ray: Ray)
+	local origin = plot:GetAttribute("Origin") :: Vector3
+	local def = Build.LIST[selected]
+	-- Aim at the plane the piece stands on (its top for a roof), so upper levels land where you point.
+	local height = Build.BASE + level * Build.LEVEL_HEIGHT
+	if def.kind == "roof" then
+		height += Build.LEVEL_HEIGHT
+	end
+	if math.abs(ray.Direction.Y) < 1e-4 then
+		return
+	end
+	local t = (origin.Y + height - ray.Origin.Y) / ray.Direction.Y
+	if t < 0 then
+		return
+	end
+	local hit = ray.Origin + ray.Direction * t
+	local cellsAttr = plot:GetAttribute("Cells")
+	local cells = if typeof(cellsAttr) == "number" then cellsAttr else Yard.CELLS
+	local x = math.clamp(math.floor((hit.X - origin.X) / Yard.CELL), 0, cells - 1)
+	local z = math.clamp(math.floor((hit.Z - origin.Z) / Yard.CELL), 0, cells - 1)
+	target = { x = x, z = z }
+	local piece: Build.Piece = { id = def.id, x = x, z = z, y = level, r = turn }
+	local color = if valid(plot, piece)
+		then Color3.fromRGB(80, 220, 120)
+		else Color3.fromRGB(230, 70, 70)
+	local boxes = Build.boxes(piece)
+	while #ghosts > #boxes do
+		(table.remove(ghosts) :: Part):Destroy()
+	end
+	for index, box in boxes do
+		local part = ghosts[index]
+		if not part then
+			part = Instance.new("Part")
+			part.Name = "BuildGhost"
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.Transparency = 0.45
+			part.Material = Enum.Material.Neon
+			part.Parent = Workspace
+			ghosts[index] = part
+		end
+		part.Color = color
+		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3])
+		part.Position = origin + Vector3.new(box.at[1], box.at[2], box.at[3])
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	open.Visible = not building and player:GetAttribute("BuildOn") == true
+	if not building then
+		return
+	end
+	local plot = myPlot()
+	local camera = Workspace.CurrentCamera
+	if not plot or not camera or player:GetAttribute("BuildOn") ~= true then
+		stop()
+		return
+	end
+	local mode = inputMode()
+	placeButton.Visible = mode ~= "mouse"
+	if removing then
+		for _, part in ghosts do
+			part:Destroy()
+		end
+		table.clear(ghosts)
+		target = nil
+		aimRemove(plot, aimRay(camera))
+	else
+		mark.Enabled = false
+		doomed = nil
+		aimPlace(plot, aimRay(camera))
+	end
+end)
+
+local touchStarts: { [InputObject]: Vector3 } = {}
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if not building then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.Touch and not processed then
+		touchStarts[input] = input.Position
+	elseif processed then
+		return
+	elseif input.KeyCode == Enum.KeyCode.R then
+		rotate()
+	elseif input.KeyCode == Enum.KeyCode.V then
+		nextLevel()
+	elseif input.KeyCode == Enum.KeyCode.X then
+		removing = not removing
+		refresh()
+	elseif input.KeyCode == Enum.KeyCode.B then
+		stop()
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		act()
+	end
+end)
+-- A tap moves the aim; a drag is the camera and moves nothing. Only the Place button confirms.
+UserInputService.InputEnded:Connect(function(input: InputObject)
+	local start_ = touchStarts[input]
+	touchStarts[input] = nil
+	if start_ and building and (input.Position - start_).Magnitude < 12 then
+		touchPoint = Vector2.new(input.Position.X, input.Position.Y)
+	end
+end)

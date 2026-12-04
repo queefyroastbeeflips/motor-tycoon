@@ -343,6 +343,7 @@ local placing: { machineId: string, rot: number, w: number, d: number, cx: numbe
 local ghost: Part? = nil
 
 local yardButton = Instance.new("TextButton")
+yardButton.Name = "YardButton"
 yardButton.AnchorPoint = Vector2.new(0, 1)
 yardButton.Position = UDim2.new(0, 10, 1, -10)
 yardButton.Size = UDim2.fromOffset(110, 48)
@@ -357,6 +358,7 @@ ybCorner.CornerRadius = UDim.new(0, 8)
 ybCorner.Parent = yardButton
 
 local yardPanel = Instance.new("Frame")
+yardPanel.Name = "YardPanel"
 yardPanel.AnchorPoint = Vector2.new(0, 1)
 yardPanel.Position = UDim2.new(0, 10, 1, -64)
 yardPanel.Size = UDim2.fromOffset(300, 220)
@@ -433,6 +435,7 @@ end
 local function stopPlacing()
 	ContextActionService:UnbindAction("MotorPlacement")
 	ProximityPromptService.Enabled = true
+	player:SetAttribute("PlacingMachine", false)
 	placing = nil
 	placeBar.Visible = false
 	if ghost then
@@ -467,6 +470,7 @@ confirmButton.Activated:Connect(confirmPlacing)
 -- a nearby machine cannot take the same button (or a stray tap).
 local function beginPlacing()
 	touchPoint = nil
+	player:SetAttribute("PlacingMachine", true)
 	ProximityPromptService.Enabled = false
 	GuiService.SelectedObject = nil
 	ContextActionService:BindActionAtPriority(

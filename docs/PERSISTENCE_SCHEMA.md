@@ -44,3 +44,9 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 ## v6 (2026-12-04, V2-8)
 
 `permissions = { allow = {userId}, deny = {userId} }`, at most 50 each. Older saves get two empty lists.
+
+## v7 (2026-12-04, V2-9)
+
+`plot.pieces = { number }`, at most 400. One building piece per number: piece code, cell x, cell z, level and turn packed
+together (`Config/Build.encode` / `decode`). A number the game does not know is kept and not built. Older saves get an
+empty list. 400 pieces are about 3 KB as JSON.

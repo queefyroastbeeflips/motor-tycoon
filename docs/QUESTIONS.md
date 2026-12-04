@@ -392,3 +392,11 @@ Q41 DECIDED by Parker 2026-12-04: keep trusted players to truck driving for now.
 Built: Apex Engine from 1 Rare+ engine plus $6,000 (the shop price stays $12,000), and Bigger Bed per truck from 6 Steel
 Bundles plus 2 doors (+25 percent weight; the number of part slots in the bed is unchanged). Not built: winch recipes
 (wait for V2-12), Torch Mk2 (no electrical part exists), magnet crane. Proposed default: keep these test numbers.
+
+### Q43 (V2-9 building) judgement calls in the first slice
+Built wall, corner, floor, roof and fence only. A fence costs 4 Mixed Scrap (the design says "1 Mixed Scrap bundle" and
+there is no such item). Three levels of 8 studs make the 24 stud limit. Pieces may float (no support rule). There is no
+Workshop station yet: you build from a button anywhere on or near your own yard, with materials from your hands and
+nearby truck. Only the owner builds (follows Q41). Each piece is saved as one packed number so 400 stay under 5 KB.
+Proposed default: keep, and add the Workshop together with the door, window and other car-part pieces.
+

@@ -15,6 +15,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | RequestYard | 10, 10 | no arguments | PlotService |
 | RequestCodex | 10, 10 | no arguments | CodexService |
 | SetPaint | 10, 10 (plus the older 0.5 s gap) | index checked in VehicleService.setPaint (integer, existing colour, unlock rules) | VehicleService |
+| BuildAction | 5, 10 | flag building on; "place" or "remove"; piece id, cell, level and turn checked against Config/Build; own yard only, owner within 24 studs of it; cap, overlap, machines, materials checked | BuildService |
 | PlotAccess | 4, 6 | "set" or "clear"; user id and role types checked; only players here or already listed; own lists only | PermissionService |
 | Sprint | 5, 10 (releasing is never limited) | only `true` counts as held; stamina and speed are server side | SprintService |
 | DeliverContract | 0.5, 1 | index integer 1-3; player within 30 studs of the Contract Board (Util/Range) | ContractService |
