@@ -888,3 +888,7 @@ services kept). V2-13 sprint is NOT tested in Studio. QA 55 to 72 are still owed
 
 Next: QA 55 to 75 in one Studio session, then V2-8 plot permissions.
 
+
+## 2026-12-04 ~11:05 CT planner: CLAIM V2-8 plot permissions
+
+The planner is building V2-8 now. Build lane: please do not start it; after QA 55 to 75, take the next item instead.
