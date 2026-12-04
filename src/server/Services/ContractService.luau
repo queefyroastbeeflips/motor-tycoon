@@ -10,6 +10,7 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
+local TruckStock = require(script.Parent.TruckStock)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -104,11 +105,9 @@ function ContractService.deliver(player: Player, index: unknown): (boolean, stri
 		pushState(player, false)
 		return false, "expired"
 	end
-	if (data.inventory[contract.material] or 0) < contract.qty then
+	if not TruckStock.take(player, data, contract.material, contract.qty) then
 		return false, "missing_materials"
 	end
-	local left = (data.inventory[contract.material] or 0) - contract.qty
-	data.inventory[contract.material] = if left > 0 then left else nil
 	Ledger.source(player, "contract", contract.reward)
 	Ledger.funnel(player, 5)
 	data.stats.totalEarned += contract.reward
@@ -125,7 +124,7 @@ end
 
 local DELIVER_TEXT = {
 	expired = "That contract expired",
-	missing_materials = "You don't have enough materials in your inventory",
+	missing_materials = "Not enough in your hands and your parked truck",
 	bad_args = "Invalid contract",
 	no_profile = "Your data is still loading",
 	too_far = "Walk back to the Contract Board to deliver",

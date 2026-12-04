@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Contracts = require(game.ReplicatedStorage.Shared.Config.Contracts)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local TruckStock = require(script.Parent.TruckStock)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
@@ -115,17 +116,19 @@ function ConvoyService.contribute(player: Player): number
 	if not o or not data then
 		return 0
 	end
-	local have = data.inventory[o.material] or 0
+	local have = TruckStock.count(player, data, o.material)
 	local need = o.qty - o.delivered
 	local take = math.min(have, need)
 	if take <= 0 then
 		NotifyService.send(
 			player,
-			"The convoy needs " .. Materials[o.material].displayName .. " from your inventory"
+			"The convoy needs "
+				.. Materials[o.material].displayName
+				.. " in your hands or parked truck"
 		)
 		return 0
 	end
-	data.inventory[o.material] = if have - take > 0 then have - take else nil
+	TruckStock.take(player, data, o.material, take)
 	DataService.markDirty(player)
 	o.delivered += take
 	o.byUser[player.UserId] = (o.byUser[player.UserId] or 0) + take * Materials[o.material].weight

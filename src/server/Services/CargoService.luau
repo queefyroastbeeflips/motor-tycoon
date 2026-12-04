@@ -12,6 +12,7 @@ local DataService = require(script.Parent.DataService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local VehicleService = require(script.Parent.VehicleService)
+local TruckStock = require(script.Parent.TruckStock)
 
 local CargoService = {}
 
@@ -128,10 +129,13 @@ function CargoService.addToVehicle(
 	end
 	vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + qty
 	publish(vehicle)
+	DataService.markDirty(player)
 	return true, nil
 end
 
--- Moves everything in the vehicle back to the inventory. Returns weight unloaded, or nil + reason.
+TruckStock.onChanged = publish
+
+-- Moves what fits under the carry limit from the vehicle to the hands. Returns weight unloaded, or nil + reason.
 function CargoService.unload(player: Player): (number?, string?)
 	local vehicle = VehicleService.get(player)
 	local data = DataService.get(player)
@@ -141,14 +145,31 @@ function CargoService.unload(player: Player): (number?, string?)
 	if not inRange(player, vehicle) then
 		return nil, "Too far from your pickup."
 	end
-	local unloaded = 0
-	for materialId, qty in vehicle.cargo do
-		data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
-		unloaded += (Materials[materialId] and Materials[materialId].weight or 0) * qty
+	local ids = {}
+	for materialId in vehicle.cargo do
+		table.insert(ids, materialId)
 	end
-	vehicle.cargo = {}
-	if unloaded == 0 then
+	if #ids == 0 then
 		return nil, "The truck is empty."
+	end
+	table.sort(ids)
+	local room = CargoService.carryLimit(player) - CargoService.carriedWeight(data)
+	local unloaded, moved = 0, 0
+	for _, materialId in ids do
+		local def = Materials[materialId]
+		local weight = def and def.weight or 0
+		local have = vehicle.cargo[materialId]
+		local fit = if weight > 0 then math.clamp(math.floor(room / weight), 0, have) else have
+		if fit > 0 then
+			data.inventory[materialId] = (data.inventory[materialId] or 0) + fit
+			vehicle.cargo[materialId] = if have > fit then have - fit else nil
+			room -= fit * weight
+			unloaded += fit * weight
+			moved += fit
+		end
+	end
+	if moved == 0 then
+		return nil, "Your hands are full. Sell or use it with your truck parked close."
 	end
 	DataService.markDirty(player)
 	publish(vehicle)
@@ -218,11 +239,6 @@ local function respond(player: Player, label: string, amount: number?, reason: s
 end
 
 -- Adds Load (E) and Unload (F) prompts to the pickup bed. Call after VehicleService.spawnPickup.
-DataService.onSnapshot(function(player: Player)
-	local vehicle = VehicleService.get(player)
-	return if vehicle then vehicle.cargo else {}
-end)
-
 function CargoService.attachPrompts(player: Player)
 	local vehicle = VehicleService.get(player)
 	if not vehicle then
@@ -259,6 +275,9 @@ function CargoService.attachPrompts(player: Player)
 	makePrompt("Load", Enum.KeyCode.E, CargoService.load)
 	makePrompt("Unload", Enum.KeyCode.F, CargoService.unload)
 	publish(vehicle)
+	if next(vehicle.cargo) then
+		NotifyService.send(player, "Your load from last time is in the truck.")
+	end
 end
 
 return CargoService

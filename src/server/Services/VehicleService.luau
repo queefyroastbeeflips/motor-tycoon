@@ -14,7 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local DataService = require(script.Parent.DataService)
-local EconomyService = require(script.Parent.EconomyService)
+local TruckStock = require(script.Parent.TruckStock)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
@@ -317,11 +317,7 @@ function VehicleService.despawn(player: Player)
 	for _, c in v.connections do
 		c:Disconnect()
 	end
-	-- Never lose cargo: hand it back to the owner's inventory when the vehicle goes away.
-	for materialId, qty in v.cargo do
-		EconomyService.addMaterial(player, materialId, qty)
-	end
-	v.cargo = {}
+	-- Cargo is not touched: v.cargo is the profile's truckCargo table, so the next truck has it.
 	if v.trailer then
 		v.trailer:Destroy()
 	end
@@ -536,7 +532,8 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 		trailer = nil,
 		hitch = nil,
 		hitched = false,
-		cargo = {},
+		-- The saved table itself, so every load and unload is already in the profile.
+		cargo = (DataService.get(player) or { truckCargo = {} }).truckCargo,
 		devOverride = nil,
 		connections = {},
 	}
@@ -845,8 +842,10 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 	return true
 end
 
+TruckStock.vehicleOf = VehicleService.get
+
 function VehicleService.start()
-	-- Runs before the profile is saved, so cargo handed back to the inventory is not lost on leave.
+	-- Takes the truck away before the profile is saved; its cargo is already part of the profile.
 	DataService.onBeforeRelease(VehicleService.despawn)
 	-- Truck parts shop and remotes (lazy require: PartsService needs VehicleService loaded first).
 	require(script.Parent.PartsService).start()
@@ -914,7 +913,7 @@ function VehicleService.start()
 				local speed = flat / (nowT - g.t)
 				if speed > MAX_SPEED * SPEED_TOLERANCE then
 					g.strikes += 1
-					-- Repeated violations: stop looping, reset the vehicle (cargo goes back to the inventory).
+					-- Repeated violations: stop looping, reset the vehicle (cargo stays saved).
 					g.recent = g.recent or {}
 					table.insert(g.recent, nowT)
 					while g.recent[1] and nowT - g.recent[1] > STRIKE_WINDOW do

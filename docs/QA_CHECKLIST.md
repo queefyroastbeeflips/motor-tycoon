@@ -79,9 +79,14 @@ the _TEST store, so a published place opened in Studio with API access never tou
 
 55. [ ] Start a job on a placed machine, press it again: "Still working" and no material is taken. It works again after it finishes.
 56. [ ] A three-machine chain still runs through on one batch of scrap.
-57. [ ] Load the pickup, wait 70 s, stop the server without leaving cleanly (or check the _TEST store): the cargo is in the saved inventory once, not twice.
+57. [ ] Load the pickup, wait 70 s, stop the server without leaving cleanly: after rejoin the load is on the next truck, once.
 58. [ ] [2] Both add to a convoy, one leaves, rejoins: gets "Convoy share from last visit" once.
 59. [ ] [2] With `friendsBonus` on, two friends sell for 5% more. With it off, prices are unchanged.
+60. [ ] Fill the truck, then "Unload": only your carry limit comes off, the rest stays and the crates still show.
+61. [ ] Park by the dealer, "Sell all": hands and truck are both paid. Park far away: only hands are paid.
+62. [ ] With empty hands and a loaded truck parked close: a machine runs, a contract delivers, the convoy takes it.
+63. [ ] Leave with a loaded truck, rejoin, get the truck: same load, nothing in your hands. Same after the garage respawn.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

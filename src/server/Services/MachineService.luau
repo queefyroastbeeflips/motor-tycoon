@@ -8,6 +8,7 @@ local Chain = require(game.ReplicatedStorage.Shared.Config.Chain)
 local Players = game:GetService("Players")
 
 local DataService = require(script.Parent.DataService)
+local TruckStock = require(script.Parent.TruckStock)
 local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -104,15 +105,12 @@ function MachineService.startJob(
 		return false, "machine_busy"
 	end
 	local need = recipe.inputQty * batches
-	if (data.inventory[recipe.input] or 0) < need then
+	if TruckStock.count(player, data, recipe.input) < need then
 		return false, "insufficient_input"
 	end
 
 	-- Take input now (atomic with respect to other server code: no yields before this point).
-	data.inventory[recipe.input] -= need
-	if data.inventory[recipe.input] <= 0 then
-		data.inventory[recipe.input] = nil
-	end
+	TruckStock.take(player, data, recipe.input, need)
 	DataService.markDirty(player)
 
 	-- The job lives in the player's saved data, so leaving or crashing cannot lose it. It completes
@@ -143,8 +141,10 @@ function MachineService.runStation(
 		return
 	end
 	local inputName = Materials[recipe.input].displayName
-	local batches =
-		math.min(MAX_BATCHES, math.floor((data.inventory[recipe.input] or 0) / recipe.inputQty))
+	local batches = math.min(
+		MAX_BATCHES,
+		math.floor(TruckStock.count(player, data, recipe.input) / recipe.inputQty)
+	)
 	if batches < 1 then
 		NotifyService.send(player, string.format("Need %d %s", recipe.inputQty, inputName))
 		return

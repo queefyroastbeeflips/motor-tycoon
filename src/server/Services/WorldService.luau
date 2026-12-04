@@ -27,6 +27,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
 local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
+local TruckStock = require(script.Parent.TruckStock)
 local PlotService = require(script.Parent.PlotService)
 local ContractService = require(script.Parent.ContractService)
 local BarnService = require(script.Parent.BarnService)
@@ -177,8 +178,8 @@ local function makeDealer(position: Vector3, parent: Instance)
 		end
 		-- Snapshot keys first: sellAll mutates the inventory table.
 		local ids = {}
-		for materialId in data.inventory do
-			if Materials[materialId] then
+		for materialId in Materials do
+			if TruckStock.count(player, data, materialId) > 0 then
 				table.insert(ids, materialId)
 			end
 		end
@@ -474,7 +475,10 @@ local function setupStats(player: Player)
 				player:SetAttribute("TotalEarned", data.stats.totalEarned)
 				-- Inventory counts for UI (contract board shows "you have N").
 				for materialId in Materials do
-					player:SetAttribute("Inv_" .. materialId, data.inventory[materialId] or 0)
+					player:SetAttribute(
+						"Inv_" .. materialId,
+						TruckStock.count(player, data, materialId)
+					)
 				end
 				-- Machines owned (unplaced + placed) drive the scaled shop price on the client.
 				for machineId in Machines do

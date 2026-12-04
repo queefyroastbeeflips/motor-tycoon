@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Barn = require(ReplicatedStorage.Shared.Config.Barn)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
+local TruckStock = require(script.Parent.TruckStock)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
@@ -95,17 +96,16 @@ function BarnService.restore(player: Player)
 	end
 	local stage = done + 1
 	for materialId, qty in Barn.STAGES[stage] do
-		if (data.inventory[materialId] or 0) < qty then
+		if TruckStock.count(player, data, materialId) < qty then
 			NotifyService.send(
 				player,
-				string.format("Stage %d needs %s in your inventory.", stage, describeStage(stage))
+				string.format("Stage %d needs %s.", stage, describeStage(stage))
 			)
 			return
 		end
 	end
 	for materialId, qty in Barn.STAGES[stage] do
-		local left = (data.inventory[materialId] or 0) - qty
-		data.inventory[materialId] = if left > 0 then left else nil
+		TruckStock.take(player, data, materialId, qty)
 	end
 	data.discoveries["classic_stage_" .. stage] = true
 	DataService.markDirty(player)

@@ -7,6 +7,7 @@ local Ledger = require(script.Parent.Ledger)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local FriendsService = require(script.Parent.FriendsService)
+local TruckStock = require(script.Parent.TruckStock)
 
 local EconomyService = {}
 
@@ -20,19 +21,18 @@ function EconomyService.addMaterial(player: Player, materialId: string, amount: 
 	return true
 end
 
--- Sells everything of one material at its raw value. Returns coins earned.
+-- Sells everything of one material, hands and parked truck, at its raw value. Returns coins earned.
 function EconomyService.sellAll(player: Player, materialId: string): number
 	local data = DataService.get(player)
 	local def = Materials[materialId]
-	if not data or not def then
+	if not data or not def or def.rawValue <= 0 then -- the dealer does not take (or destroy) worthless trophies
 		return 0
 	end
-	local qty = data.inventory[materialId] or 0
-	if qty <= 0 then
+	local qty = TruckStock.count(player, data, materialId)
+	if qty <= 0 or not TruckStock.take(player, data, materialId, qty) then
 		return 0
 	end
 	local earned = math.floor(qty * def.rawValue * FriendsService.multiplier(player) + 1e-6)
-	data.inventory[materialId] = nil
 	Ledger.source(player, "sell", earned)
 	Ledger.funnel(player, 3)
 	data.stats.totalEarned += earned

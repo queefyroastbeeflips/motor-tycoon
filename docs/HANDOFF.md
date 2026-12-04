@@ -780,3 +780,15 @@ Checked offline only on the merged code: 133 scripts compile, StyLua clean, seve
 the next Studio session. One merge choice: PartRollService keeps your wreck-destroyed cleanup, mine was dropped.
 Two new type messages from V2-2/V2-3 (PartRoutes line 56, PartWorldService line 265) looked like strictness noise and
 were added to the baseline. Before pushing, run `python3 tools/run_tests.py` or read the `offline-tests` GitHub job.
+
+## 2026-12-04 ~09:00 CT planner: hauling fix (Q35, Parker said "fix it"). NOT tested in Studio
+
+- Unload only takes what fits under the carry limit (60, or 100 with the Hand Cart).
+- New `Services/TruckStock`: your truck within 30 studs counts at the dealer, machines, contracts, convoy and barn.
+  Hands are used first. Contract panel "you have N" includes it.
+- Truck cargo is now the saved `data.truckCargo` table. Despawn, vehicle reset and rejoin keep it on the truck; the next
+  truck from the garage has it. The garage spawn is about 70 studs from the dealer, so it still has to be driven over.
+- The dealer no longer destroys worthless trophies (Spectral Chrome) on "Sell all".
+- Rare shelf (Showroom) still takes from hands only. Bundle crates still return to the inventory without a limit.
+
+Offline: all checks pass, new `test_truck_haul`. The despawn and respawn path has NO automated test: QA 60 to 63.

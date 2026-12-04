@@ -40,6 +40,7 @@ export type PlayerData = {
 		convoyPendingUntil: number?, -- os.time() when that share expires
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
+	truckCargo: { [string]: number }, -- what is in the pickup; survives despawns and rejoins
 	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard
 	tutorial: { done: { [string]: boolean } }, -- completed onboarding objectives (ids from Config/Objectives)
 	stash: { PartEntry }, -- stored physical parts (v5)
@@ -70,6 +71,7 @@ function Types.defaultPlayerData(): PlayerData
 		discoveries = {},
 		stats = { salvageDismantled = 0, totalEarned = 0 },
 		pendingJobs = {},
+		truckCargo = {},
 		plot = { placed = {} },
 		tutorial = { done = {} },
 		stash = {},

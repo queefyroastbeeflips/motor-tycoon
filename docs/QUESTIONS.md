@@ -348,3 +348,5 @@ Q37: accepted as built. Q38: accepted, flag stays off for players until V2-7 is 
 
 Review of V2-3 to V2-5 (code read, not played): no duplication or double-pay path found. `tests/test_part_stash.luau`
 now covers the stored-part lists and the v4 to v5 save upgrade. `PartWorldService` itself has no automated test.
+
+Q35 DECIDED by Parker 2026-12-04 ("fix it"): fixed, see HANDOFF.
