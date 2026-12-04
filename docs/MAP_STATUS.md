@@ -313,3 +313,10 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - MapAudit SUMMARY ALL PASS, pass 254, fail 0, parts 5359, busiest chunk 82, road parts 921.
 - Not checked: the jump lanes themselves, the quarter pipe, anything by eye, a player driving by hand (the tests drive with the dev bot, not player network ownership).
 - Also added docs/ROBLOX_RESEARCH.md (truck grip, streaming, Studio MCP).
+
+## 2026-12-04 - barrier wings, map screen check (map lane)
+
+- Each closed-road barrier now has a 60-stud low fence wing on both sides (invisible on the secret Cold Road). A truck can still go round the end of a wing across open ground, so this slows people down, it does not seal the area. Nothing is built in those areas that works with the flag off (plates hidden, no pickup hook).
+- Studio, flag closed: QuarryRoad drive FAIL, STUCK at (814, 522) after 33 studs (barrier holds). MapAudit SUMMARY ALL PASS, pass 254, parts 5369.
+- Map screen checked in Studio both ways. Flag closed: only the core places show (Fire Lookout, Pine Ridge, Ridge Sawmill, Wind Farm, Lake Rust, Salvage Junction, Iron Crane, Ironworks, Town Square, Westfield, Stunt Park, the question mark). Flag open: Bogwater, Dustbowl, Old Smokey, Rusty Mile Bridge, Widowmaker Pass and Crusher Quarry come back and the map redraws on its own.
+- Seen: in a small client window the place names overlap near Westfield, Town Square, Speedway and Stunt Park. Not fixed yet, worth a look on a real phone.

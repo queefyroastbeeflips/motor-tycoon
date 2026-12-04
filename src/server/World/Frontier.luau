@@ -25,6 +25,8 @@ local GATES: { Gate } = {
 	{ road = "ColdRoad", label = nil, along = 40 },
 }
 
+local WING = 60 -- studs of fence each side of the board
+
 local ORANGE = Color3.fromRGB(226, 112, 36)
 local WHITE = Color3.fromRGB(246, 244, 238)
 
@@ -71,6 +73,21 @@ local function buildBarrier(parent: Instance, gate: Gate): Model?
 		addText(board, "ROAD CLOSED\n" .. gate.label .. "\nOPENING SOON")
 	else
 		board.Transparency = 1 -- the secret road: an invisible wall
+	end
+	-- Low fence wings either side, so the closed road is not just a gate on open ground.
+	for _, side in { -1, 1 } do
+		local offset = side * (width / 2 + WING / 2)
+		local wing = Kit.mass(
+			model,
+			"Wing",
+			Vector3.new(WING, 3.5, 1.2),
+			cf * CFrame.new(offset, -2.25, 0),
+			ORANGE,
+			Enum.Material.Metal
+		)
+		if not gate.label then
+			wing.Transparency = 1
+		end
 	end
 	model.Parent = parent
 	return model
