@@ -12,6 +12,7 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "PlotAccessUi"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (QA 78)
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")

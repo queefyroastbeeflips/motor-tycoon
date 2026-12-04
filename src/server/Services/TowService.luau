@@ -304,7 +304,12 @@ local function setup(model: Instance)
 		end
 		local ok, reason = TowService.tryHook(player, t)
 		if ok then
-			NotifyService.send(player, "Wreck hooked. Drive it home to your Dismantle Bay.")
+			NotifyService.send(
+				player,
+				if isShell(t)
+					then "Shell hooked. Back it onto your Car Crusher."
+					else "Wreck hooked. Drive it home to your Dismantle Bay."
+			)
 		elseif reason then
 			NotifyService.send(player, reason)
 		end

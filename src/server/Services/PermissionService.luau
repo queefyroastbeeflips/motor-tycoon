@@ -199,7 +199,7 @@ local function addPrompt(office: BasePart)
 	prompt.ActionText = "Who can visit"
 	prompt.ObjectText = "Yard Office"
 	prompt.KeyboardKeyCode = Enum.KeyCode.G
-	prompt.UIOffset = Vector2.new(260, 0) -- a second column: four prompts are already stacked here
+	prompt.UIOffset = Vector2.new(0, -70) -- under the stack: a side column runs off phone screens (QA 78)
 	prompt.HoldDuration = 0.4
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
