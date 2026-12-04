@@ -48,6 +48,11 @@ function VisitService.visit(visitor: Player): (boolean, string)
 	if not character then
 		return false, "Not ready yet."
 	end
+	-- Moving a seated character moves the whole truck with it, load and tow included.
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.SeatPart then
+		return false, "Get out of your seat first."
+	end
 	local list = candidates(visitor)
 	if #list == 0 then
 		return false, "No other yards online."

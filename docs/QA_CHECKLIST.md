@@ -95,6 +95,9 @@ the _TEST store, so a published place opened in Studio with API access never tou
 67. [ ] Put a Rare or better part beside it: the first press only warns, a second press within 6 seconds shreds.
 68. [ ] Start a batch, leave, rejoin after it should be done: the materials arrive once.
 
+69. [ ] Sit in your truck beside the Yard Office and use "Go to my yard" and "Visit a yard": both say to get out of your
+    seat, and nothing moves. On foot both work.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

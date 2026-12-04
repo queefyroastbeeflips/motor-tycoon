@@ -836,3 +836,18 @@ far) and a contract. That covers the logic behind QA 56 and 62, not the live fee
 
 QA 55 to 65: the planner could not run these (no Studio access from this chat). Build lane, please run them with
 66 to 68 the next time you hold the Studio lock.
+
+## 2026-12-04 ~11:20 CT planner: exploit read-through, yard teleports, part tests. NOT tested in Studio
+
+Read every client remote and the money paths behind them (parts, decor, titles, placement, paint, daily), plus
+PartWorldService. No double-pay or duplication found.
+
+Fixed: "Go to my yard" and "Visit a yard" now refuse while the player is in a seat. Moving a seated character moves
+the truck with it, which would carry a load or a towed wreck without driving. The truck behaviour is how Roblox welds
+work and was not reproduced in Studio.
+
+Added `tests/test_seated_teleport.luau` and `tests/test_part_world.luau` (hold, use and sell once, owner only, 12 part
+cap, Rare confirm, leaving keeps parts, flag off keeps the save).
+
+Build lane, when you hold the Studio lock: sit in the truck by the Yard Office, hold the yard prompt, expect "Get out
+of your seat first."; then get out and check it works.

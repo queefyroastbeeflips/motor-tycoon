@@ -574,6 +574,12 @@ function PlotService.teleportToYard(player: Player)
 		NotifyService.send(player, "Your yard is not ready yet.")
 		return
 	end
+	-- Moving a seated character moves the whole truck with it, load and tow included.
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.SeatPart then
+		NotifyService.send(player, "Get out of your seat first.")
+		return
+	end
 	local size = state.cells * Yard.CELL
 	character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2, 5, size + 4)))
 end
