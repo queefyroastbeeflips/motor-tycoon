@@ -723,3 +723,14 @@ Note: character parts are now put in collision group "Characters" even with the 
 MUST DO in V2-4: switch the material payout off while physicalParts is on, before parts can be sold.
 Not built: throwing, beds, sell pad, tier sounds, strip sparks.
 Next: commit, then V2-4 (bed slots, load, Sell Pad, tally).
+
+## 2026-12-04 ~07:30 CT build (live with Parker): V2-4 bed slots, load, Sell Pad (flag physicalParts, still OFF). NOT COMMITTED
+
+V2-2 and V2-3 above are now committed and pushed (09fd3db, by Parker).
+Built: load a part into the truck bed (F on the part; pickup 6 slots, flatbed 14, crawler 4, tow 2; weight 30 or more takes two slots; bed parts count toward truck weight); Parts Sell Pad at (27, 0, 29), added to MapAudit hubs; server tallies pad and parked-truck parts and pays through the Ledger (kind partsale); second press needed when Rare or better is in the sale; with the flag on, wrecks pay in parts, common materials are not paid, rare finds still are (Q37 default); torch unchanged, Dismantle Bay and mutation multipliers raise part sale value; a strip is refused when the parts would pass the loose cap (parts are no longer recycled to make room); loading into the bed completes the "haul" objective.
+Fixed while testing: parts in a bed were destroyed when the truck respawned (they fell through the ground before the 1 s check). They are now released the moment the truck is destroyed.
+
+VERIFIED (stylua, selene, rojo build clean in the cloud; Studio Play, TEST place, one player): 8 parts from a sedan; loading through the DevParts hook; bed parts stayed with the truck when it was moved to the pad; real E press on the pad sold 5 parts for $45, equal to the bed total, and truck weight went 75 to 0 (money also gained the $75 sell objective); truck respawn left all 8 parts above ground and loose; a second strip with 8 loose parts did not add any; flag off removed parts and pad; one final strip with the flag off added 44 weight of materials to the truck and no parts, with it on added no materials and 8 parts; MapAudit 252/0.
+NOT verified: the F key prompt and "Take out" by hand; the Rare confirm (no Rare part came up with a loaded sale); why three load attempts were refused with 5 parts in the bed (expected: one large part fills 6 slots, or out of range); flatbed, crawler and tow beds; trailer hitched; Dismantle Bay and mutation bonus values; haul objective; two players; phone and controller; how parts look in the bed (not looked at up close).
+Known limits, all must be settled before the flag is on for players: no stash, so leaving or a server restart loses parts (V2-5, so the V2-4 "restart returns Stash" line is NOT met); no common materials means nothing to refine, press or deliver on contracts from wrecks (Q38); common-material Codex entries do not unlock from stripping; parts cannot ride on a trailer; material crates and parts can overlap visually in the bed.
+Next: commit, then V2-5 Stash and Lost and Found.

@@ -37,8 +37,10 @@ function CargoService.capacity(vehicle: VehicleService.Vehicle): number
 	return cap
 end
 
+-- Materials in the hold plus loose parts riding in the bed (PartWorldService keeps the PartWeight attribute).
 function CargoService.weight(vehicle: VehicleService.Vehicle): number
-	local total = 0
+	local parts = vehicle.model:GetAttribute("PartWeight")
+	local total = if typeof(parts) == "number" then parts else 0
 	for materialId, qty in vehicle.cargo do
 		local def = Materials[materialId]
 		if def then
@@ -61,6 +63,11 @@ end
 local function publish(vehicle: VehicleService.Vehicle)
 	vehicle.model:SetAttribute("CargoWeight", CargoService.weight(vehicle))
 	vehicle.model:SetAttribute("CargoCapacity", CargoService.capacity(vehicle))
+end
+
+-- Republishes the weight attributes after something outside this service changed the load.
+function CargoService.refresh(vehicle: VehicleService.Vehicle)
+	publish(vehicle)
 end
 
 -- Moves as much raw inventory as fits into the vehicle. Returns weight loaded, or nil + reason.

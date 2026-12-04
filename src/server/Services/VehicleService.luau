@@ -717,7 +717,8 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 	local trailer = v.trailer
 	local deck = trailer.PrimaryPart :: BasePart
 	if v.hitched then
-		local total = 0
+		local parts = v.model:GetAttribute("PartWeight")
+		local total = if typeof(parts) == "number" then parts else 0
 		for materialId, qty in v.cargo do
 			total += (Materials[materialId] and Materials[materialId].weight or 0) * qty
 		end

@@ -290,16 +290,39 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if parts then
 			PartRollService.scale(rewards, parts.factor)
 		end
+		-- With physical parts on, the parts are the pay: common materials are not paid, rare finds still are.
+		local asParts = parts ~= nil and PartWorldService.active()
+		if parts and asParts then
+			if not PartWorldService.hasRoom(player, #parts.rolls) then
+				NotifyService.send(player, "Sell or load your loose parts first.")
+				return false
+			end
+			for id in rewards do
+				local material = Materials[id]
+				if not (material and material.rare == true) then
+					rewards[id] = nil
+				end
+			end
+		end
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
-		local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
-		if not placed then
-			return false
+		if not asParts or next(rewards) ~= nil then
+			local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
+			if not placed then
+				return false
+			end
+			toCargo = loadedIntoTruck
 		end
-		toCargo = loadedIntoTruck
 		if parts then
 			PartRollService.commit(player, object, parts)
-			PartWorldService.spawnFor(player, parts.rolls, object:GetPivot().Position)
+			if asParts then
+				local mutation = if typeof(mutationId) == "string"
+					then Mutations.byId(mutationId)
+					else nil
+				local bonus = (if mutation then mutation.multiplier else 1)
+					* (if typeof(bayOwner) == "number" then 1.25 else 1)
+				PartWorldService.spawnFor(player, parts.rolls, object:GetPivot().Position, bonus)
+			end
 		end
 		-- Codex: first time each material or salvage type is obtained.
 		for materialId in rewards do

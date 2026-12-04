@@ -324,3 +324,10 @@ As designed, rarity and condition are lost when shredding, so a Rusty or Common 
 
 ### Q37 (V2-4 payout) what does a wreck pay once parts can be sold?
 Today a wreck pays materials and, with physicalParts on, also drops parts worth nothing. Proposed default for V2-4: with physicalParts on, common materials are no longer paid (the parts are the pay); rare material finds are still paid; flag off is unchanged. Torch, Dismantle Bay and mutation bonuses then need to apply to part value or count.
+
+## Build 2026-12-04 07:30 CT
+
+Q37: built as the proposed default (Parker: "continue"). Say so if you want it otherwise.
+
+### Q38 (before physicalParts goes live) where do materials come from?
+With parts as the pay, wrecks give no common materials, so the conveyor, press, bundles and contracts only get them from other salvage objects until the Shredder (V2-7) exists. Proposed default: keep the flag off for players until V2-5 and V2-7 are both in.

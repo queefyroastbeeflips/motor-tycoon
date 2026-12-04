@@ -73,6 +73,7 @@ local HUBS: { { any } } = {
 	{ "Convoy Board", 14, -55 },
 	{ "Sorting Station", -12, 20 },
 	{ "Pickup delivery", 45, 22 },
+	{ "Parts Sell Pad", 27, 29 },
 	{ "Radio table", -37, 5 },
 }
 
