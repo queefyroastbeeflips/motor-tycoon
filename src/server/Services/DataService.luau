@@ -96,6 +96,9 @@ local function migrate(data: any): Types.PlayerData
 			placed.uid = Types.nextUid(data.plot.placed)
 		end
 	end
+	-- v6: yard permission lists.
+	data.permissions.allow = data.permissions.allow or {}
+	data.permissions.deny = data.permissions.deny or {}
 	data.schemaVersion = Types.SCHEMA_VERSION
 	return data
 end

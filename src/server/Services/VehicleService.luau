@@ -3,7 +3,7 @@
 --   * Rear wheels: HingeConstraint motors. Front wheels: servo-steered knuckles.
 --   * Driven from VehicleSeat input on the server each Heartbeat. Roblox gives the seated driver
 --     network ownership of the assembly, so driving feels responsive for them.
---   * Owner-only seat (trusted friends / employees come later with property permissions).
+--   * Owner-only seat, plus players the owner has trusted (flag plotAccess, Config/Permissions).
 --
 -- STATUS: first draft. Tuning numbers (speed, torque, friction) are guesses to be adjusted by
 -- driving it in Studio. Direction signs are constants below in case a wheel spins backwards.
@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
 local TruckStock = require(script.Parent.TruckStock)
 local NotifyService = require(script.Parent.NotifyService)
@@ -22,6 +23,7 @@ local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Mat
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local Permissions = require(game:GetService("ReplicatedStorage").Shared.Config.Permissions)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
 local Trophies = require(game:GetService("ReplicatedStorage").Shared.Config.Trophies)
@@ -567,13 +569,22 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 				return
 			end
 			local sitter = Players:GetPlayerFromCharacter(humanoid.Parent)
-			if sitter == player then
-				-- Only the owner-driver gets network ownership while seated; it is released on exit.
+			local data = DataService.get(player)
+			-- V2-8: the owner may trust other players to drive.
+			local allowed = sitter == player
+				or (
+					sitter ~= nil
+					and data ~= nil
+					and Flags.enabled("plotAccess")
+					and Permissions.canUse(data.permissions, player.UserId, sitter.UserId)
+				)
+			if allowed and sitter then
+				-- Only an allowed driver gets network ownership while seated; it is released on exit.
 				pcall(function()
-					seat:SetNetworkOwner(player)
+					seat:SetNetworkOwner(sitter)
 				end)
 			end
-			if sitter ~= player then
+			if not allowed then
 				seat.Disabled = true
 				task.defer(function()
 					humanoid.Sit = false

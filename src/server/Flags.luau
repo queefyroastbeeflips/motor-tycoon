@@ -17,6 +17,7 @@ local state: { [string]: boolean } = {
 	partRarity = false, -- V2-1: wrecks roll part rarity and condition, which scales their material pay
 	friendsBonus = false, -- FriendsService: +5% sales per friend in the server, up to +15%
 	physicalParts = false, -- V2-3: stripped parts appear as objects to carry (needs partRarity)
+	plotAccess = false, -- V2-8: trusted and blocked lists for yards (PermissionService)
 	sprint = false, -- V2-13: sprint with stamina (SprintService)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }

@@ -380,3 +380,8 @@ The ROUTES doc also says towed whole wrecks crush for full value, which contradi
 Cube weights are guesses at a third of the wreck (Sedan 36). SUV and heavier cubes are too heavy to carry by hand, which
 does not matter until those wrecks exist (V2-14). Proposed default: keep.
 
+
+### Q41 (V2-8) how much can a trusted player do?
+The design says full access: "they can use and take everything on your plot". Only truck driving is built. Machines,
+parts and the Dismantle Bay move materials between profiles, which is where duplication bugs and scams live.
+Proposed default: ship the lists, blocking and truck driving first; add the rest only if players ask for it.

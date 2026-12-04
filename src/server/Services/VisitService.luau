@@ -9,6 +9,8 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
+local Permissions = require(game.ReplicatedStorage.Shared.Config.Permissions)
+local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
@@ -20,9 +22,16 @@ local lastIndex: { [Player]: number } = {}
 local lastVisit: { [Player]: number } = {}
 local COOLDOWN = 3
 
-local function open(player: Player): boolean
+local function open(player: Player, visitor: Player?): boolean
 	local data = DataService.get(player)
-	return data ~= nil and not data.unlocks["visits_off"]
+	if not data or data.unlocks["visits_off"] then
+		return false
+	end
+	return not (
+		visitor
+		and Flags.enabled("plotAccess")
+		and Permissions.role(data.permissions, player.UserId, visitor.UserId) == "blocked"
+	)
 end
 
 -- Other players with a built yard, in a stable order.
@@ -63,7 +72,7 @@ function VisitService.visit(visitor: Player): (boolean, string)
 		local index = ((startAt + step - 1) % #list) + 1
 		local host = list[index]
 		local state = PlotService.get(host)
-		if state and open(host) then
+		if state and open(host, visitor) then
 			lastIndex[visitor] = index
 			lastVisit[visitor] = now
 			local size = state.cells * 4

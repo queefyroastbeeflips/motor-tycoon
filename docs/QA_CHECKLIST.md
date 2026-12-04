@@ -107,6 +107,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
 74. [ ] Park a wreck with parts still on it over the Crusher and press E: "Strip it first."
 75. [ ] Strip a wreck and leave the shell: after the normal respawn time it is a whole wreck again, at its own spot.
 
+76. [ ] Two players, flag plotAccess on: Block the other player; they are put out of your yard within a second, in a
+    truck too, and cannot get back in or "Visit" it. Undo; they can walk in again.
+77. [ ] Trust them: they can drive your truck. Remove trust while they sit: they are put out. A visitor cannot sit.
+78. [ ] Rejoin: both lists are still there. The panel and its prompt fit on a phone.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

@@ -892,3 +892,17 @@ Next: QA 55 to 75 in one Studio session, then V2-8 plot permissions.
 ## 2026-12-04 ~11:05 CT planner: CLAIM V2-8 plot permissions
 
 The planner is building V2-8 now. Build lane: please do not start it; after QA 55 to 75, take the next item instead.
+
+## 2026-12-04 ~11:30 CT planner: V2-8 plot permissions, flag `plotAccess` OFF. NOT tested in Studio
+
+"Who can visit" prompt at the Yard Office (key G, second column) lists players here and anyone already listed:
+Trust, Block, or clear both lists (50 per list, never both). Blocked players are put out of the yard (a truck goes out
+the front) and Visit skips that yard. Trusted players may drive your truck. Save schema is now v6 (`permissions`,
+old saves get empty lists). New: `Config/Permissions`, `Services/PermissionService`, `client/PlotAccessUi`, remotes
+`PlotAccess` and `PlotAccessState`.
+
+NOT built, so V2-8 is only partly done: trusted players using machines, the Dismantle Bay, items or the tow hook
+(Q41); adding someone who is not in the server; search by name.
+
+Needs two players in Studio (QA 76 to 78). Turn on with `game.ServerStorage.DevFlag:Fire("plotAccess", true)`.
+Schema v6 matters for Gate 1: run the rejoin checks again.

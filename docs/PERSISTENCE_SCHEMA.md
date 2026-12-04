@@ -40,3 +40,7 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 - Jobs only complete while the player is in a server; offline time counts via finishAt but delivery waits for rejoin.
 - Locked-out players get kicked rather than queued.
 - No backup/versioned snapshots yet.
+
+## v6 (2026-12-04, V2-8)
+
+`permissions = { allow = {userId}, deny = {userId} }`, at most 50 each. Older saves get two empty lists.
