@@ -15,6 +15,7 @@ local state: { [string]: boolean } = {
 	daily = true, -- DailyService: the daily streak reward
 	events = true, -- EventService and ScrapRushService: timed world events and Scrap Rush
 	partRarity = false, -- V2-1: wrecks roll part rarity and condition, which scales their material pay
+	physicalParts = false, -- V2-3: stripped parts appear as objects to carry (needs partRarity)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

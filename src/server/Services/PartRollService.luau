@@ -9,6 +9,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local PartCatalog = require(game.ReplicatedStorage.Shared.Config.PartCatalog)
+local PartRoutes = require(game.ReplicatedStorage.Shared.Config.PartRoutes)
+local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local Flags = require(script.Parent.Parent.Flags)
 local NotifyService = require(script.Parent.NotifyService)
@@ -27,6 +29,7 @@ export type Result = { rolls: { Roll }, factor: number, tier: string, pity: numb
 local rng = Random.new()
 local pity: { [Player]: number } = {}
 local pending: { [Instance]: Result } = {}
+local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 Players.PlayerRemoving:Connect(function(player: Player)
 	pity[player] = nil
@@ -72,6 +75,13 @@ function PartRollService.roll(player: Player, object: Instance, typeId: string):
 		pity = count,
 	}
 	pending[object] = result
+	-- A wreck destroyed before payout (Night Wreck at dawn, event end) must not keep its roll.
+	if not watched[object] then
+		watched[object] = true
+		object.Destroying:Connect(function()
+			pending[object] = nil
+		end)
+	end
 	return result
 end
 
@@ -94,6 +104,12 @@ function PartRollService.commit(player: Player, object: Instance, result: Result
 		count = PartCatalog.nextPity(count, roll.rarity)
 	end
 	pity[player] = count
+	-- V2-2: the read-only route panel. Every number is worked out here; the client only displays it.
+	local rows = {}
+	for _, roll in result.rolls do
+		table.insert(rows, PartRoutes.row(roll.defId, roll.rarity, roll.condition))
+	end
+	Remotes.get("PartRoutes"):FireClient(player, { rows = rows })
 	local best: Roll? = nil
 	for _, roll in result.rolls do
 		if not RunService:IsStudio() then

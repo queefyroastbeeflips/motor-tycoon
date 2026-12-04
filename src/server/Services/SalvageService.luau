@@ -12,6 +12,7 @@ local Ledger = require(script.Parent.Ledger)
 local CargoService = require(script.Parent.CargoService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local PartRollService = require(script.Parent.PartRollService)
+local PartWorldService = require(script.Parent.PartWorldService)
 local CodexService = require(script.Parent.CodexService)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
@@ -28,6 +29,7 @@ local Sinister = require(game.ReplicatedStorage.Shared.Config.Sinister)
 local MAX_INTERACT_DISTANCE = 12
 
 local stageByObject: { [Instance]: number } = {}
+local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local SalvageService = {}
 
@@ -297,6 +299,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		toCargo = loadedIntoTruck
 		if parts then
 			PartRollService.commit(player, object, parts)
+			PartWorldService.spawnFor(player, parts.rolls, object:GetPivot().Position)
 		end
 		-- Codex: first time each material or salvage type is obtained.
 		for materialId in rewards do
@@ -317,6 +320,14 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		claims[object] = { userId = player.UserId, at = os.clock() }
 	end
 	stageByObject[object] = stage
+	-- A wreck removed before it respawns (Night Wreck at dawn, event end) must not stay in these tables.
+	if not watched[object] then
+		watched[object] = true
+		object.Destroying:Connect(function()
+			stageByObject[object] = nil
+			claims[object] = nil
+		end)
+	end
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
 	-- Feedback for the acting player only (sound, particles, toast); one remote per accepted step.
 	Remotes.get("DismantleStep"):FireClient(player, {

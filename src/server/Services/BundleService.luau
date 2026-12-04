@@ -140,6 +140,11 @@ function BundleService.carry(player: Player, part: Instance): boolean
 		NotifyService.send(player, "You are already carrying a bundle. Drop it first (E).")
 		return false
 	end
+	-- V2-3: a hand-held wreck part uses the same hands (set by PartWorldService).
+	if player:GetAttribute("CarryingPart") ~= nil then
+		NotifyService.send(player, "Your hands are full.")
+		return false
+	end
 	if not nearEnough(player, crate) then
 		return false
 	end
