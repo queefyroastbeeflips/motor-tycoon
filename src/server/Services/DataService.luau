@@ -184,7 +184,7 @@ function DataService.onSnapshot(provider: (Player) -> { [string]: number })
 end
 
 local function withHeld(player: Player, data: Types.PlayerData): Types.PlayerData
-	local copy: Types.PlayerData? = nil
+	local copy: any = nil
 	for _, provider in heldProviders do
 		local ok, held = pcall(provider, player)
 		if not ok then
@@ -193,14 +193,11 @@ local function withHeld(player: Player, data: Types.PlayerData): Types.PlayerDat
 		end
 		for materialId, qty in held :: { [string]: number } do
 			if qty > 0 then
-				local target = copy
-				if not target then
-					target = table.clone(data)
-					target.inventory = table.clone(data.inventory)
-					copy = target
+				if not copy then
+					copy = table.clone(data :: any)
+					copy.inventory = table.clone(data.inventory)
 				end
-				local inventory = (target :: Types.PlayerData).inventory
-				inventory[materialId] = (inventory[materialId] or 0) + qty
+				copy.inventory[materialId] = (copy.inventory[materialId] or 0) + qty
 			end
 		end
 	end

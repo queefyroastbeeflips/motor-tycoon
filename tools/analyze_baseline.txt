@@ -1,0 +1,58 @@
+src/client/init.client.luau | TypeError: Expected this to be 'number', but got 'number | unknown'
+src/client/init.client.luau | TypeError: Expected this to be 'number', but got 'unknown?'
+src/client/init.client.luau | TypeError: Value of type 'Part?' could be nil
+src/server/Services/BarnService.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/Services/BarnService.luau | TypeError: Expected this to be 'number', but got 'unknown'
+src/server/Services/BarnService.luau | TypeError: Expected this to be 'string', but got 'string | unknown'
+src/server/Services/BarnService.luau | TypeError: Expected this to be 'string', but got 'unknown'
+src/server/Services/BulletinService.luau | TypeError: Key 'GetPivot' not found in external type 'Instance'
+src/server/Services/BundleService.luau | TypeError: Cannot call a value of type { [string]: number } in union:
+src/server/Services/BundleService.luau | TypeError: Cannot call a value of type {Crate} in union:
+src/server/Services/BundleService.luau | TypeError: Expected this to be 'Crate', but got 'unknown'
+src/server/Services/BundleService.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/Services/BundleService.luau | TypeError: Expected this to be exactly 'Crate', but got '{| createdAt: number, material: string, part: Part |}'
+src/server/Services/BundleService.luau | TypeError: Type 'unknown' does not have key 'material'
+src/server/Services/CargoService.luau | TypeError: Unknown type 'VehicleService.Vehicle'
+src/server/Services/ContractService.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/Services/ConvoyService.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/Services/DataService.luau | TypeError: Expected this to be 'PlayerData', but got 'PlayerData?'
+src/server/Services/DataService.luau | TypeError: Expected this to be 'nil', but got 'Record'
+src/server/Services/DataService.luau | TypeError: Expected this to be 'nil', but got '{| data: PlayerData, lockJobId: any, lockTime: number |}'
+src/server/Services/DataService.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/Services/PartRollService.luau | TypeError: Expected this to be 'Rng', but got 'Random'
+src/server/Services/PartVisuals.luau | TypeError: Cannot call a value of type {number} in union:
+src/server/Services/PlotService.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/Services/PlotService.luau | TypeError: Expected this to be 'number', but got 'unknown?'
+src/server/Services/PlotService.luau | TypeError: Expected this to be exactly
+src/server/Services/TowService.luau | TypeError: Cannot call a value of type { [string]: number } in union:
+src/server/Services/TowService.luau | TypeError: Expected this to be 'PhysicalProperties', but got 'nil'
+src/server/Services/VehicleService.luau | TypeError: Cannot add property 'guard' to table 'Vehicle'
+src/server/Services/VehicleService.luau | TypeError: Cannot add property 'violations' to table 'Vehicle'
+src/server/Services/VehicleService.luau | TypeError: Cannot call a value of type {number} in union:
+src/server/Services/VehicleService.luau | TypeError: Expected this to be 'BasePart', but got 'BasePart?'
+src/server/Services/VehicleService.luau | TypeError: Expected this to be 'nil', but got 'Model'
+src/server/Services/VehicleService.luau | TypeError: Key 'guard' not found in table 'Vehicle'
+src/server/Services/VehicleService.luau | TypeError: Key 'violations' not found in table 'Vehicle'
+src/server/Services/VehicleService.luau | TypeError: Value of type 'BasePart?' could be nil
+src/server/Services/VisitService.luau | TypeError: Expected this to be 'boolean', but got 'boolean?'
+src/server/Services/WorldService.luau | TypeError: Cannot call a value of the union type:
+src/server/Services/WorldService.luau | TypeError: Cannot call a value of type {|  |} in union:
+src/server/Services/WorldService.luau | TypeError: Expected this to be 'boolean', but got 'boolean?'
+src/server/World/CrusherQuarry.luau | TypeError: Cannot cast 'Vector3' into 'Color3' because the types are unrelated
+src/server/World/CrusherQuarry.luau | TypeError: Cannot cast 'Vector3' into 'number' because the types are unrelated
+src/server/World/CrusherQuarry.luau | TypeError: Expected this to be 'Vector3', but got 'Color3'
+src/server/World/CrusherQuarry.luau | TypeError: Expected this to be 'Vector3', but got 'number'
+src/server/World/Ground.luau | TypeError: Cannot cast '{{ id: string, maxX: number, maxZ: number, minX: number, minZ: number }}' into '{Rect}' because the types are unrelated
+src/server/World/LandmarkService.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/World/Landmarks.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/World/MapAudit.luau | TypeError: Cannot call a value of type {Vector3} in union:
+src/server/World/MapService.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/World/Npcs.luau | TypeError: Unknown global '_'; consider assigning to it first
+src/server/World/PineRidge.luau | TypeError: Expected type table, got 'nil' instead
+src/server/World/Plates.luau | TypeError: Expected this to be 'number', but got 'number?'
+src/server/World/RegionExtras.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/World/Rescue.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/shared/Config/Barn.luau | TypeError: Table type '{| CopperWire: number, MixedScrap: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'St
+src/shared/Config/Barn.luau | TypeError: Table type '{| SteelBundle: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'SteelSheet'
+src/shared/Config/PartCatalog.luau | TypeError: Unknown type used in * operation; consider adding a type annotation to 'odds'
+src/shared/Config/RegionLoot.luau | TypeError: Cannot call a value of type { [string]: number } in union:

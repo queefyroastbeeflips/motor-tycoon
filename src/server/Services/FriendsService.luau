@@ -20,7 +20,7 @@ function FriendsService.multiplier(player: Player): number
 		return 1
 	end
 	local count = 0
-	for _ in friends[player] or {} do
+	for _ in pairs(friends[player] or {}) do
 		count += 1
 	end
 	return 1 + math.min(FriendsService.CAP, count * FriendsService.PER_FRIEND)

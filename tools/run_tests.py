@@ -1,20 +1,63 @@
 #!/usr/bin/env python3
-"""Offline checks, no Studio needed: compile every script, then run tests/*.luau against the real modules.
+"""Offline checks, no Studio needed:
+  1. every script compiles
+  2. no NEW type-check messages compared with tools/analyze_baseline.txt (catches bad require paths, typos)
+  3. tests/*.luau run against the real modules
 
-Needs the Luau command line tools (github.com/luau-lang/luau releases). Set LUAU_DIR or put them on PATH.
-These use fake Roblox services, so they prove logic only, never that something works in a real server.
+Setup: bash tools/setup_tools.sh, then python3 tools/run_tests.py. Tools are looked up in .tools, LUAU_DIR, then PATH.
+--require-types fails if the type checker is missing (CI). --update-baseline accepts the current messages.
+Tests use fake Roblox services, so they prove logic only, never that something works in a real server.
 """
 import glob, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+BASELINE = ROOT / "tools/analyze_baseline.txt"
+
+
+def find(name):
+    for d in (str(ROOT / ".tools"), os.environ.get("LUAU_DIR")):
+        if d and shutil.which(name, path=d):
+            return shutil.which(name, path=d)
+    return shutil.which(name)
+
+
 def tool(name):
-    d = os.environ.get("LUAU_DIR")
-    found = shutil.which(name, path=d) if d else shutil.which(name)
-    if not found:
-        sys.exit(f"{name} not found. Set LUAU_DIR to the folder holding the Luau tools.")
-    return found
+    return find(name) or sys.exit(f"{name} not found. Run: bash tools/setup_tools.sh")
+
+
+def type_check(update, required):
+    """Returns the number of failures. Line numbers are dropped so unrelated edits do not trip it."""
+    lsp, rojo = find("luau-lsp"), find("rojo")
+    types = ROOT / ".tools/globalTypes.d.luau"
+    if not (lsp and rojo and types.exists()):
+        print("types: SKIPPED (run bash tools/setup_tools.sh)")
+        return 1 if required or update else 0
+    with tempfile.TemporaryDirectory() as tmp:
+        sourcemap = os.path.join(tmp, "sourcemap.json")
+        subprocess.run([rojo, "sourcemap", "default.project.json", "-o", sourcemap], cwd=ROOT, check=True,
+                       capture_output=True)
+        r = subprocess.run([lsp, "analyze", f"--sourcemap={sourcemap}", f"--definitions={types}", "src"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=600)
+    found = set()
+    for line in (r.stdout + r.stderr).splitlines():
+        m = re.match(r"(?:.*?/)?(src/[^ ]+) \[[^\]]*\]\(\d+,\d+\): (.*)", line)
+        # The cycle notice names whichever modules were visited first, so it is not stable.
+        if m and "Cyclic dependencies" not in m.group(2):
+            found.add(m.group(1) + " | " + m.group(2).strip()[:160])
+    if not found and r.returncode:
+        print("types: the checker failed to run\n" + (r.stdout + r.stderr)[-2000:])
+        return 1
+    if update:
+        BASELINE.write_text("\n".join(sorted(found)) + "\n", encoding="utf-8")
+        print(f"types: baseline written, {len(found)} known messages")
+        return 0
+    new = sorted(found - set(BASELINE.read_text(encoding="utf-8").splitlines()))
+    for n in new:
+        print("NEW TYPE MESSAGE", n)
+    print(f"types: {len(new)} new")
+    return len(new)
 
 
 def main():
@@ -38,7 +81,7 @@ def main():
         modules.append(f'SOURCES["{f.stem}"] = function(require, game, script)\n{body}\nend\n')
     prelude = "local SOURCES = {}\n" + "".join(modules) + (ROOT / "tests/harness.luau").read_text()
 
-    failed = broken
+    failed = broken + type_check("--update-baseline" in sys.argv, "--require-types" in sys.argv)
     for test in sorted(ROOT.glob("tests/test_*.luau")):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / test.name

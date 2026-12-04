@@ -1,7 +1,6 @@
 name: check
 on:
   push:
-    branches: [main]
   pull_request:
 jobs:
   lint-and-build:
@@ -33,3 +32,11 @@ jobs:
         run: |
           hits=$(grep -rnE "\.money *[+-]?= " src --include=*.luau | grep -v "Ledger.luau" | grep -v "DataService.luau" | grep -v "WorldService.luau" || true)
           if [ -n "$hits" ]; then echo "$hits"; echo "money changed outside Ledger"; exit 1; fi
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get tools
+        run: bash tools/setup_tools.sh
+      - name: Compile, type check, logic tests
+        run: python3 tools/run_tests.py --require-types

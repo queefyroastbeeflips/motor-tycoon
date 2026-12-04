@@ -682,3 +682,11 @@ Changes:
 VERIFIED offline: all scripts compile, StyLua clean, four logic tests pass against the real modules with fake Roblox
 services, and each test fails when its feature is deliberately broken.
 NOT verified: anything in Studio or a live server; selene; rojo build; `IsFriendsWith`; two real players.
+
+## 2026-12-04 (later): automatic checks on every push (branch `planner-dev`)
+
+- `python3 tools/run_tests.py` (after `bash tools/setup_tools.sh`) now also fails on any NEW type-check message. The 58
+  existing ones are listed in `tools/analyze_baseline.txt`. Tried against the old `script.Parent` UiKit bug: caught.
+- Three more tests: save session lock between two servers, shop charging and tier locks, config and payout math.
+- `.github/workflows/check.yml` runs on every branch push and has a new `offline-tests` job.
+- Fix a real type error rather than adding it to the baseline. `--update-baseline` only after reading what is new.

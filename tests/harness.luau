@@ -60,7 +60,7 @@ local function signal()
 end
 
 -- Returns a fresh "server": real modules, except the names given in `fakes`.
-local function newServer(fakes, services)
+local function newServer(fakes, services, jobId)
 	local cache = {}
 	local function load(name)
 		if fakes[name] ~= nil then
@@ -82,13 +82,18 @@ local function newServer(fakes, services)
 						then
 							return path()
 						end
+						if key == "WaitForChild" then
+							return function(parent, child)
+								return (parent :: any)[child]
+							end
+						end
 						return key
 					end,
 				})
 			end
 			script = path()
 			local game = {
-				JobId = "job-test",
+				JobId = jobId or "job-test",
 				GameId = 1,
 				PlaceId = 1,
 				ReplicatedStorage = path(),
