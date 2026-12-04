@@ -1,4 +1,4 @@
-owner: map, since: 2026-12-04 13:46Z
+owner: none, since: 2026-12-04 14:30Z
 note: whoever needs the Studio GUI writes "owner: <build|map|planner>, since: <UTC time>", commits and pushes this file, and writes "owner: none" when done. A lock older than 30 minutes is stale.
 
 ONE STUDIO RULE (owner, 2026-12-03). Applies to every lane.

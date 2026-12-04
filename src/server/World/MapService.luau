@@ -40,6 +40,7 @@ local SignPosts = require(script.Parent.SignPosts)
 local Plates = require(script.Parent.Plates)
 local Frontier = require(script.Parent.Frontier)
 local Rescue = require(script.Parent.Rescue)
+local StuntTest = require(script.Parent.StuntTest)
 
 local MapService = {}
 
@@ -265,6 +266,11 @@ function MapService.start()
 	local rescueOk, rescueErr = pcall(Rescue.build, map)
 	if not rescueOk then
 		warn("[MapService] Rescue failed: " .. tostring(rescueErr))
+	end
+
+	local stuntTestOk, stuntTestErr = pcall(StuntTest.build)
+	if not stuntTestOk then
+		warn("[MapService] StuntTest failed: " .. tostring(stuntTestErr))
 	end
 
 	-- Town Square (Session B), before the people who stand in it.

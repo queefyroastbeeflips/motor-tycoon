@@ -303,3 +303,13 @@ Did these three before adding anything new, as asked.
 ## 2026-12-03 (evening) - map screen follows the frontier flag (map lane)
 
 While Flags.frontier is off the map screen no longer draws the Crusher Quarry, Old Smokey, Dustbowl or Bogwater ground, the frontier road lines, or the names of Crusher Quarry, Rusty Mile Bridge, Old Smokey, Widowmaker Pass, Dustbowl and Bogwater. Frontier.luau sets workspace attribute FrontierOpen and MapScreen rebuilds if it changed since last open. Compiles, stylua and selene clean. NOT checked in Studio yet (no lock taken for it), so open the map once with the flag off and once on.
+
+## 2026-12-04 - Q17 Stunt Park truck check (map lane)
+
+New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in World/StuntTest.luau. It has to live in a game script: a command-bar require gets its own copy of VehicleService whose loop never runs, so a truck spawned from the command bar does not drive.
+
+- Trampoline pads, production starter pickup, five runs straight at the pad column from 45 studs out: all five finished upright, peak about 5 studs above the ground (limit about 60), top speed 52 to 62 studs/s, nothing flung (minimum tilt on the pads 0.72 to 0.98). An earlier set that took the 90-degree corner after the arch at speed flipped 2 in 5, but that was the corner, not the pads. Pads were flattened anyway (0.6 to 0.3 high, 12 to 16 wide, spaced 20 apart, elasticity 1 to 0.8). I did not re-run the old pads straight on, so I cannot say the old ones were bad.
+- Ice pad: with friction 0.02 and the slab 0.5 high, a truck entering at 10 studs/s stopped at the edge (z -373) and sat spinning for 10 s, so the trap was real. Now friction 0.1 and the slab flush with the ground: truck enters at 10 studs/s and is off the far side in 3.4 s (limit 10 s).
+- MapAudit SUMMARY ALL PASS, pass 254, fail 0, parts 5359, busiest chunk 82, road parts 921.
+- Not checked: the jump lanes themselves, the quarter pipe, anything by eye, a player driving by hand (the tests drive with the dev bot, not player network ownership).
+- Also added docs/ROBLOX_RESEARCH.md (truck grip, streaming, Studio MCP).

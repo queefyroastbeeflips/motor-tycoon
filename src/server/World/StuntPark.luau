@@ -275,31 +275,33 @@ function StuntPark.build(map: Instance)
 		Enum.Material.Metal
 	)
 
-	-- Trampoline pads: elasticity 1 with a heavy elasticity weight so they win the contact average.
+	-- Trampoline pads: elasticity 0.8 with a heavy elasticity weight so they win the contact average. Flat (0.3 high) and
+	-- wide (16) so a truck rolls onto them instead of tripping on the edge. Q17: five straight runs, all upright.
 	for i = 1, 5 do
 		local pad = Props.cylinder(
 			model,
 			"TrampolinePad",
-			0.6,
-			12,
-			Vector3.new(c.X + 100, 0, -270 - (i - 1) * 17),
+			0.3,
+			16,
+			Vector3.new(c.X + 100, 0, -270 - (i - 1) * 20),
 			TEAL,
 			{ collide = true, query = true, material = Enum.Material.SmoothPlastic }
 		)
-		pad.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.3, 1, 1, 100)
+		pad.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.4, 0.8, 1, 100)
 		pad:SetAttribute("Trampoline", true)
 	end
 
-	-- Ice drift pad: friction near zero, friction weight high. Slides everything, so it is free fun.
+	-- Ice drift pad: low friction (0.1), friction weight high, top flush with the ground (top at 0.05). At 0.02 and 0.5
+	-- high a truck entering at 10 studs/s stopped at the edge and sat there spinning (Q17 truck run).
 	local ice = solid(
 		model,
 		"IcePad",
 		Vector3.new(64, 0.5, 64),
-		Vector3.new(c.X + 20, 0.25, -400),
+		Vector3.new(c.X + 20, -0.2, -400),
 		ICE,
 		Enum.Material.Ice
 	)
-	ice.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.02, 0, 100, 1)
+	ice.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.1, 0, 100, 1)
 	ice:SetAttribute("IcePad", true)
 	Props.sign(
 		props,
