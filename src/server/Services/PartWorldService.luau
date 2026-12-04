@@ -7,8 +7,9 @@
 -- yielding, so one record can never be picked up, dropped or removed twice.
 -- V2-4: a part can be loaded into the truck bed (slots) and sold at the Parts Sell Pad; the server adds up the
 -- price. With the flag on, wrecks pay in parts instead of common materials (SalvageService).
--- DO NOT switch the flag on for players before V2-5: there is no stash yet, so a leaving player's parts are lost.
--- NOT built yet: throwing, trailer slots, stash and saving.
+-- V2-5: every part out in the world is mirrored in the profile (PartStash). A part that leaves the world any way
+-- other than a sale or the 300 s despawn goes to the Stash; drop one on the Stash pad to store it by hand.
+-- NOT built yet: throwing, trailer slots, a stash list screen.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -19,6 +20,7 @@ local CargoLook = require(game.ReplicatedStorage.Shared.Config.CargoLook)
 local PartCatalog = require(game.ReplicatedStorage.Shared.Config.PartCatalog)
 local PartRoutes = require(game.ReplicatedStorage.Shared.Config.PartRoutes)
 local Vehicles = require(game.ReplicatedStorage.Shared.Config.Vehicles)
+local Types = require(game.ReplicatedStorage.Shared.Types)
 local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local BundleService = require(script.Parent.BundleService)
@@ -28,6 +30,7 @@ local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local PartRollService = require(script.Parent.PartRollService)
+local PartStash = require(script.Parent.PartStash)
 local ProgressionService = require(script.Parent.ProgressionService)
 local VehicleService = require(script.Parent.VehicleService)
 
@@ -51,6 +54,8 @@ local PAD_HALF = 7
 local PAD_TRUCK_RANGE = 16
 local PAD_PLAYER_RANGE = 22 -- the prompt is on a corner post, so this reaches past the pad
 local CONFIRM_SECONDS = 6
+local STASH_CENTER = Vector3.new(27, 0, 43) -- just past the Sell Pad; also listed in World/MapAudit
+local STASH_HALF = 4
 local RARE = 3 -- a sale holding this rarity or better needs a second press
 
 local CATEGORY_SIZE: { [string]: Vector3 } = {
@@ -88,6 +93,7 @@ type Record = {
 	state: "loose" | "carried" | "bed",
 	truck: Model?,
 	slots: { number },
+	saved: Types.PartEntry, -- the same table that sits in data.worldParts
 	expiresAt: number,
 	stillFor: number,
 }
@@ -98,6 +104,8 @@ local nextUid = 0
 local folder: Folder
 local pad: Model? = nil
 local confirming: { [Player]: { key: string, at: number } } = {}
+local stashBox: Model? = nil
+local settled: { [Player]: boolean } = {}
 
 local function rootOf(player: Player): BasePart?
 	local character = player.Character
@@ -153,34 +161,7 @@ local function leaveBed(record: Record)
 	end
 end
 
--- The truck is going away (despawn, respawn): the part is loose again where it is. It has to be solid again
--- at once, or it falls through the ground and is cleaned up as lost.
-local function release(record: Record)
-	leaveBed(record)
-	record.expiresAt = os.clock() + DESPAWN_SECONDS
-	record.stillFor = 0
-	record.part.CanCollide = true
-	record.part.Massless = false
-	record.part.AssemblyLinearVelocity = Vector3.zero
-end
-
-local watchedTrucks: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
-
-local function watchTruck(truck: Model)
-	if watchedTrucks[truck] then
-		return
-	end
-	watchedTrucks[truck] = true
-	truck.Destroying:Connect(function()
-		for _, record in records do
-			if record.state == "bed" and record.truck == truck then
-				release(record)
-			end
-		end
-	end)
-end
-
-local function remove(record: Record)
+local function remove(record: Record, keepSaved: boolean?)
 	if records[record.uid] ~= record then
 		return
 	end
@@ -194,6 +175,48 @@ local function remove(record: Record)
 		setMovement(record.owner, nil)
 	end
 	record.part:Destroy()
+	if not keepSaved then
+		local data = DataService.get(record.owner)
+		if data then
+			PartStash.untrack(data, record.saved)
+		end
+	end
+end
+
+-- Takes a part out of the world and into the Stash (or lost and found). Without a profile to write to, the part
+-- stays listed in the world mirror and is put away on the next visit.
+local function stow(record: Record)
+	if records[record.uid] ~= record then
+		return
+	end
+	local data = DataService.get(record.owner)
+	remove(record, true)
+	if data and PartStash.untrack(data, record.saved) then
+		local where = PartStash.add(data, record.saved, os.time())
+		DataService.markDirty(record.owner)
+		NotifyService.send(
+			record.owner,
+			if where == "stash"
+				then string.format("Part stored (%d/%d).", #data.stash, PartStash.CAP)
+				else "Stash full: part sent to lost and found for 24 hours."
+		)
+	end
+end
+
+local watchedTrucks: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function watchTruck(truck: Model)
+	if watchedTrucks[truck] then
+		return
+	end
+	watchedTrucks[truck] = true
+	truck.Destroying:Connect(function()
+		for _, record in records do
+			if record.state == "bed" and record.truck == truck then
+				stow(record)
+			end
+		end
+	end)
 end
 
 -- Parts lying around or in hand, for one player or (nil) the whole server. Bed parts do not count.
@@ -205,6 +228,36 @@ local function looseCount(player: Player?): number
 		end
 	end
 	return n
+end
+
+-- Once per visit: parts left in the world mirror last time go to the Stash, and stale lost and found is sold.
+-- Must run before this visit's first part is listed.
+local function ensureSettled(player: Player)
+	local data = DataService.get(player)
+	if not data or settled[player] then
+		return
+	end
+	settled[player] = true
+	local now = os.time()
+	local stored, lost = PartStash.settle(data, now)
+	local count, money = PartStash.expire(data, now)
+	if money > 0 then
+		Ledger.source(player, "partsale", money)
+		data.stats.totalEarned += money
+		ProgressionService.check(player)
+	end
+	if stored + lost + count > 0 then
+		DataService.markDirty(player)
+	end
+	if stored + lost > 0 then
+		NotifyService.send(
+			player,
+			string.format("%d parts from last time are at the Parts Stash.", stored + lost)
+		)
+	end
+	if count > 0 then
+		NotifyService.send(player, string.format("%d unclaimed parts sold for $%d.", count, money))
+	end
 end
 
 -- True when stripping should pay in parts.
@@ -491,9 +544,19 @@ function PartWorldService.sell(player: Player): number
 	return total
 end
 
-local function buildPad(): Model
+-- A flat marked square with a post, a sign and one prompt.
+local function buildStation(
+	stationName: string,
+	title: string,
+	action: string,
+	center: Vector3,
+	half: number,
+	floorColor: Color3,
+	limitKey: string,
+	handler: (Player) -> ()
+): Model
 	local model = Instance.new("Model")
-	model.Name = "SellPad"
+	model.Name = stationName
 	local function block(name: string, size: Vector3, position: Vector3, color: Color3): Part
 		local part = Instance.new("Part")
 		part.Name = name
@@ -508,16 +571,16 @@ local function buildPad(): Model
 	end
 	local floor = block(
 		"Floor",
-		Vector3.new(PAD_HALF * 2, 0.2, PAD_HALF * 2),
-		PAD_CENTER + Vector3.new(0, 0.25, 0),
-		Color3.fromRGB(90, 200, 120)
+		Vector3.new(half * 2, 0.2, half * 2),
+		center + Vector3.new(0, 0.25, 0),
+		floorColor
 	)
 	floor.Material = Enum.Material.Neon
 	floor.Transparency = 0.5
 	local post = block(
 		"Post",
 		Vector3.new(0.8, 4, 0.8),
-		PAD_CENTER + Vector3.new(PAD_HALF, 2, -PAD_HALF),
+		center + Vector3.new(half, 2, -half),
 		Color3.fromRGB(60, 60, 66)
 	)
 	local sign = Instance.new("BillboardGui")
@@ -532,34 +595,29 @@ local function buildPad(): Model
 	text.TextStrokeTransparency = 0.3
 	text.TextScaled = true
 	text.Font = Enum.Font.GothamBold
-	text.Text = "Parts Sell Pad"
+	text.Text = title
 	text.Parent = sign
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Sell parts"
-	prompt.ObjectText = "Sell Pad"
+	prompt.ActionText = action
+	prompt.ObjectText = title
 	prompt.HoldDuration = 0.4
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = post
-	RateLimit.connectPrompt(prompt, "PartWorld.sell", function(who: Player)
-		PartWorldService.sell(who)
-	end)
+	RateLimit.connectPrompt(prompt, limitKey, handler)
 	model.Parent = Workspace
 	return model
 end
 
-local function build(
-	owner: Player,
-	roll: PartRollService.Roll,
-	position: Vector3,
-	bonus: number
-): Record?
-	local def = PartCatalog.byId[roll.defId]
-	local row = PartRoutes.row(roll.defId, roll.rarity, roll.condition)
+-- Makes the model for an entry. The caller has already listed the entry in data.worldParts.
+local function build(owner: Player, entry: Types.PartEntry, position: Vector3): Record?
+	local def = PartCatalog.byId[entry.d]
+	local row = PartRoutes.row(entry.d, entry.r, entry.c)
 	if not def or not row then
 		return nil
 	end
-	row.sell = math.floor(row.sell * bonus + 0.5)
+	row.sell = entry.v
+	local roll = { defId = entry.d, rarity = entry.r, condition = entry.c }
 	nextUid += 1
 	local uid = nextUid
 	local part = Instance.new("Part")
@@ -631,6 +689,7 @@ local function build(
 		part = part,
 		prompt = prompt,
 		loadPrompt = loadPrompt,
+		saved = entry,
 		sell = row.sell,
 		state = "loose",
 		truck = nil,
@@ -667,30 +726,113 @@ function PartWorldService.spawnFor(
 	center: Vector3,
 	bonus: number
 ): number
-	if not PartWorldService.active() then
+	ensureSettled(player)
+	local data = DataService.get(player)
+	if not data or not PartWorldService.active() then
 		return 0
 	end
 	local spawned = 0
 	for i, roll in rolls do
+		local row = PartRoutes.row(roll.defId, roll.rarity, roll.condition)
+		if not row then
+			continue
+		end
+		local entry: Types.PartEntry = {
+			d = roll.defId,
+			r = roll.rarity,
+			c = roll.condition,
+			v = math.floor(row.sell * bonus + 0.5),
+		}
+		PartStash.track(data, entry)
 		local angle = i / #rolls * math.pi * 2
 		local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		local record = build(player, roll, center + out * 4 + Vector3.new(0, 3, 0), bonus)
+		local record = build(player, entry, center + out * 4 + Vector3.new(0, 3, 0))
 		if record then
 			record.part.AssemblyLinearVelocity = out * 4 + Vector3.new(0, 12, 0)
 			spawned += 1
 		end
 	end
+	DataService.markDirty(player)
 	return spawned
+end
+
+local function onStashPad(position: Vector3): boolean
+	local d = position - STASH_CENTER
+	return math.abs(d.X) <= STASH_HALF and math.abs(d.Z) <= STASH_HALF and math.abs(d.Y) <= 8
+end
+
+-- Brings the oldest stored part back into the world beside the Stash pad.
+function PartWorldService.takeOut(player: Player): boolean
+	if not PartWorldService.active() then
+		return false
+	end
+	ensureSettled(player)
+	local data = DataService.get(player)
+	local root = rootOf(player)
+	if not data or not root or flatDistance(root.Position, STASH_CENTER) > PAD_PLAYER_RANGE then
+		return false
+	end
+	if not PartWorldService.hasRoom(player, 1) then
+		NotifyService.send(player, "Sell or load your loose parts first.")
+		return false
+	end
+	local entry = PartStash.take(data)
+	if not entry then
+		NotifyService.send(player, "Your Stash is empty.")
+		return false
+	end
+	PartStash.track(data, entry)
+	DataService.markDirty(player)
+	-- Off the pad, or it would be stored again at once.
+	build(player, entry, STASH_CENTER + Vector3.new(STASH_HALF + 3, 3, 0))
+	NotifyService.send(
+		player,
+		string.format("%d left in the Stash, %d in lost and found.", #data.stash, #data.lostFound)
+	)
+	return true
 end
 
 local function tick()
 	local on = Flags.enabled("physicalParts")
 	local now = os.clock()
 	if on and not pad then
-		pad = buildPad()
+		pad = buildStation(
+			"SellPad",
+			"Parts Sell Pad",
+			"Sell parts",
+			PAD_CENTER,
+			PAD_HALF,
+			Color3.fromRGB(90, 200, 120),
+			"PartWorld.sell",
+			function(who: Player)
+				PartWorldService.sell(who)
+			end
+		)
+		stashBox = buildStation(
+			"PartStash",
+			"Parts Stash (drop to store)",
+			"Take a part",
+			STASH_CENTER,
+			STASH_HALF,
+			Color3.fromRGB(100, 160, 240),
+			"PartWorld.stash",
+			function(who: Player)
+				PartWorldService.takeOut(who)
+			end
+		)
 	elseif not on and pad then
 		pad:Destroy()
 		pad = nil
+		if stashBox then
+			stashBox:Destroy()
+			stashBox = nil
+		end
+		table.clear(settled) -- anything left listed is put away when the feature comes back
+	end
+	if on then
+		for _, player in Players:GetPlayers() do
+			ensureSettled(player)
+		end
 	end
 	for _, record in records do
 		local part = record.part
@@ -698,12 +840,21 @@ local function tick()
 		if record.state == "bed" then
 			local truck = record.truck
 			if not truck or not truck.Parent or not part:FindFirstChild("BedWeld") then
-				release(record)
+				stow(record)
+				continue
 			end
 		end
 		local expired = record.state == "loose" and now >= record.expiresAt
-		if not on or expired or not part.Parent or part.Position.Y < -50 then
+		if not on then
+			remove(record, true)
+		elseif expired and not onStashPad(part.Position) then
 			remove(record)
+		elseif
+			(record.state == "loose" and onStashPad(part.Position))
+			or not part.Parent
+			or part.Position.Y < -50
+		then
+			stow(record) -- dropped on the Stash pad, or fallen out of the world
 		elseif record.state == "carried" then
 			local root = rootOf(record.owner)
 			local humanoid = record.owner.Character
@@ -769,9 +920,10 @@ function PartWorldService.start()
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		confirming[player] = nil
+		settled[player] = nil
 		for _, record in records do
 			if record.owner == player then
-				remove(record)
+				remove(record, true) -- still listed in data.worldParts, so it is back next visit
 			end
 		end
 	end)
@@ -784,7 +936,8 @@ function PartWorldService.start()
 
 	if RunService:IsStudio() then
 		-- DevParts(player, action): "info", "pickup" (nearest own loose part), "drop", "spam" (30 pickups at
-		-- once), "load" (the held part, else the nearest), "sell".
+		-- once), "load" (the held part, else the nearest), "sell", "store" (nearest onto the Stash pad), "takeout",
+		-- "saved" (list sizes in the profile).
 		local hook = Instance.new("BindableEvent")
 		hook.Name = "DevParts"
 		hook.Parent = game:GetService("ServerStorage")
@@ -815,6 +968,24 @@ function PartWorldService.start()
 				local target = carrying[player] or nearest
 				if target then
 					print("[DevParts] load", PartWorldService.load(player, target.uid))
+				end
+			elseif action == "takeout" then
+				print("[DevParts] takeout", PartWorldService.takeOut(player))
+			elseif action == "store" and nearest then
+				nearest.part.Anchored = false
+				nearest.part.CFrame = CFrame.new(STASH_CENTER + Vector3.new(0, 2, 0))
+				print("[DevParts] moved onto the stash pad")
+			elseif action == "saved" then
+				local data = DataService.get(player)
+				if data then
+					print(
+						"[DevParts] saved world",
+						#data.worldParts,
+						"stash",
+						#data.stash,
+						"lost",
+						#data.lostFound
+					)
 				end
 			elseif action == "sell" then
 				local data = DataService.get(player)

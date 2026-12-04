@@ -17,6 +17,14 @@ export type PlacedMachine = {
 	rot: number, -- quarter turns 0..3
 }
 
+export type PartEntry = {
+	d: string, -- PartCatalog def id
+	r: number, -- rarity 1..5
+	c: number, -- condition 1..4
+	v: number, -- sale value, bonuses included, fixed when the part was made
+	t: number?, -- os.time() it entered lost and found
+}
+
 export type PlayerData = {
 	schemaVersion: number,
 	money: number,
@@ -32,10 +40,13 @@ export type PlayerData = {
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard
 	tutorial: { done: { [string]: boolean } }, -- completed onboarding objectives (ids from Config/Objectives)
+	stash: { PartEntry }, -- stored physical parts (v5)
+	lostFound: { PartEntry }, -- overflow, sold at half price after 24 hours (v5)
+	worldParts: { PartEntry }, -- parts currently out in the world; put away on the next visit (v5)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 4 -- v2 adds plot, v3 adds tutorial, v4 adds PlacedMachine.uid (migrate() fills both)
+Types.SCHEMA_VERSION = 5 -- v2 plot, v3 tutorial, v4 PlacedMachine.uid, v5 stash, lostFound, worldParts
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -59,6 +70,9 @@ function Types.defaultPlayerData(): PlayerData
 		pendingJobs = {},
 		plot = { placed = {} },
 		tutorial = { done = {} },
+		stash = {},
+		lostFound = {},
+		worldParts = {},
 	}
 end
 

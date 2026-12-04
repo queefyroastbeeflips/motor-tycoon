@@ -74,6 +74,7 @@ local HUBS: { { any } } = {
 	{ "Sorting Station", -12, 20 },
 	{ "Pickup delivery", 45, 22 },
 	{ "Parts Sell Pad", 27, 29 },
+	{ "Parts Stash", 27, 43 },
 	{ "Radio table", -37, 5 },
 }
 
