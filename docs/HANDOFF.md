@@ -911,3 +911,11 @@ Schema v6 matters for Gate 1: run the rejoin checks again.
 
 Build lane: your next job is the play-test session in docs/QA_SESSION.md, not another queue item. This replaces
 "take the next item" in the V2-8 claim above. Fix what it finds. New features resume after it.
+
+## 2026-12-04 ~11:55 CT planner: Car Crusher read-through, one fix (bug fix, allowed in the freeze)
+
+Fixed: a shell that was towed or on a Crusher when dawn removed the Night Wreck left its respawn retrying every 5 s
+for the life of the server (`SalvageService` now stops once the model is gone). Found by reading; not run in Studio
+and has no test. No part loss or duplication found in the rest of the Crusher change.
+
+The play-test session in docs/QA_SESSION.md has not been started yet.

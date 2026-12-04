@@ -395,7 +395,8 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		object:SetAttribute("Depleted", true)
 		local function respawn()
 			-- A shell away from its spot (on a rope or a crusher) must not turn back into a whole wreck there.
-			if object:GetAttribute("Away") == true then
+			-- A wreck that was removed meanwhile (dawn takes the Night Wreck) stays Away for ever: stop waiting on it.
+			if object.Parent and object:GetAttribute("Away") == true then
 				task.delay(5, respawn)
 				return
 			end
