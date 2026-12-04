@@ -23,6 +23,7 @@ local Vehicles = require(game.ReplicatedStorage.Shared.Config.Vehicles)
 local Types = require(game.ReplicatedStorage.Shared.Types)
 local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Stride = require(script.Parent.Parent.Util.Stride)
 local BundleService = require(script.Parent.BundleService)
 local CargoService = require(script.Parent.CargoService)
 local DataService = require(script.Parent.DataService)
@@ -118,6 +119,7 @@ local function setMovement(player: Player, weight: number?)
 		return
 	end
 	if weight then
+		Stride.stop(humanoid) -- a sprinting speed must not be saved as the normal one
 		humanoid:SetAttribute("PartBaseSpeed", humanoid.WalkSpeed)
 		humanoid.WalkSpeed *= 1 - math.min(MAX_SLOW, weight * SLOW_PER_WEIGHT)
 	else

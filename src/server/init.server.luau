@@ -49,6 +49,7 @@ require(Services.TowService).start()
 require(Services.BundleService).start()
 require(Services.PartWorldService).start()
 require(Services.ShredService).start()
+require(Services.SprintService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before
 -- any service sees it.

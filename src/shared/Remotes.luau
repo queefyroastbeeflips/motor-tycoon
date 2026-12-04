@@ -29,6 +29,7 @@ Remotes.NAMES = {
 	"Celebrate", -- server -> client: { title, subtitle } joyful-moment banner with confetti
 	"TitleAction", -- client -> server: "open" | "select", title id (over-head title and Stats panel)
 	"TitleState", -- server -> client: { titles = { { id, name, how, earned } }, selected, stats numbers, open = boolean? }
+	"Sprint", -- client -> server: true while the sprint button is down (flag sprint)
 	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, open = boolean? }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }

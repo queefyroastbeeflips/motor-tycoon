@@ -367,3 +367,8 @@ the 20 types), and one Shredder takes at most about 4 parts a minute, so about 5
 pressing time. Stripping speed has not been measured, so this is not yet compared with sell, tow or contracts.
 Proposed default: keep as built and tune the batch times after a timed play session.
 
+
+### Q40 (V2-13 sprint) Shift is also Roblox's shift lock key
+Sprint uses Left Shift, the usual choice, but with shift lock enabled in a player's settings the same press toggles it.
+Proposed default: turn off StarterPlayer.EnableMouseLockOption so Shift only sprints. Not changed yet; check how it
+feels in Studio first. The RUN button position above the jump button also needs a look on a real phone.

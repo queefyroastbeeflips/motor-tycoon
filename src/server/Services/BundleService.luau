@@ -12,6 +12,7 @@ local Bundles = require(ReplicatedStorage.Shared.Config.Bundles)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Stride = require(script.Parent.Parent.Util.Stride)
 local NotifyService = require(script.Parent.NotifyService)
 local CargoService = require(script.Parent.CargoService)
 
@@ -84,6 +85,7 @@ local function setCarryMovement(player: Player, weight: number?)
 		return
 	end
 	if weight then
+		Stride.stop(humanoid) -- a sprinting speed must not be saved as the normal one
 		if humanoid:GetAttribute("BaseWalkSpeed") == nil then
 			humanoid:SetAttribute("BaseWalkSpeed", humanoid.WalkSpeed)
 			humanoid:SetAttribute("BaseJumpHeight", humanoid.JumpHeight)

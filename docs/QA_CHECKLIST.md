@@ -98,6 +98,10 @@ the _TEST store, so a published place opened in Studio with API access never tou
 69. [ ] Sit in your truck beside the Yard Office and use "Go to my yard" and "Visit a yard": both say to get out of your
     seat, and nothing moves. On foot both work.
 
+70. [ ] Flag sprint on: hold Shift and move, you run faster and the bar drains; empty means walking until it refills a bit.
+71. [ ] While running, pick up a crate, then a part, then drop each: speed always returns to the normal walk, never faster.
+72. [ ] Phone: RUN toggles, does not cover the jump button or anything else, and is gone with the flag off.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

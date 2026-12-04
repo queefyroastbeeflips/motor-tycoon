@@ -851,3 +851,13 @@ cap, Rare confirm, leaving keeps parts, flag off keeps the save).
 
 Build lane, when you hold the Studio lock: sit in the truck by the Yard Office, hold the yard prompt, expect "Get out
 of your seat first."; then get out and check it works.
+
+## 2026-12-04 ~11:40 CT planner: V2-13 sprint and stamina, flag `sprint` OFF. NOT tested in Studio
+
+Hold Left Shift, click the left stick, or tap RUN on touch. 1.4x walk speed, about 5 s from full, refills in about 8 s.
+Server keeps stamina and sets the speed (`Services/SprintService`, rules in `Config/Movement`, remote `Sprint`). No
+sprint in a seat or while carrying a crate or part. `Util/Stride` makes the carry code drop a sprint before it saves
+the walk speed. QA 70 to 72. Turn on in Studio with `game.ServerStorage.DevFlag:Fire("sprint", true)`.
+
+Not built: the "speed above cap plus 15 percent" monitor from MV1 (needs care, teleports and vehicles would trip it).
+No camera shake was added, so there is nothing for a reduced motion setting to turn off. See QUESTIONS Q40.
