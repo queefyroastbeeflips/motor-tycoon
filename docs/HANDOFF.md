@@ -919,3 +919,52 @@ for the life of the server (`SalvageService` now stops once the model is gone). 
 and has no test. No part loss or duplication found in the rest of the Crusher change.
 
 The play-test session in docs/QA_SESSION.md has not been started yet.
+
+## 2026-12-04 ~13:05 CT build: play-test session QA 55 to 78 run
+
+Studio TEST place, solo plus a 3-client local test, iPhone 14 emulator. Not published. "Hook" = a Dev hook or a server
+command did that part instead of a person.
+
+| QA | Result | How / what was not covered |
+|---|---|---|
+| 55 | PASS | real E, "Still working" |
+| 56 | PASS | conveyor to press. Only two machines have recipes, so no three-machine chain |
+| 57 | PASS | hooks. Studio Stop may count as a clean leave, so "unclean" is not proven |
+| 58 | NOT RUN | a test player cannot rejoin. Solo only: contributed, restarted, +$81 on next join, not paid again; toast not seen |
+| 59 | NOT RUN | needs two real Roblox friends |
+| 60, 61 | PASS | real F and E |
+| 62 | PASS | empty hands: press (E), contract (Deliver button) and convoy (E) all took from the truck. Truck moved by command |
+| 63 | PASS | truck by DevSpawnPickup, garage prompt not used |
+| 64, 65 | PASS | 64 also on the phone emulator |
+| 66 | PASS | parts placed by hooks, real E. Shop listing not checked |
+| 67 | NOT RUN | no Rare part dropped in 40+ rolls |
+| 68 | PASS | batch started by DevShred |
+| 69 | PASS | on-foot "Visit" not tried |
+| 70, 71 | PASS | real Shift+W |
+| 72 | PASS | emulator: RUN toggles, clear of jump, gone with flag off |
+| 73 | PASS | Crusher already placed (not bought), strip by hook, real hook (R) and crush (E), tow motion by command. See-through look and ram animation not judged by eye |
+| 74 | PASS | real E "Strip it first", wreck placed by command |
+| 75 | PASS | shell and crushed wreck both whole again at their own spots |
+| 76 | PASS | real Block button; moves by command; visit by hook; truck put out the front; unblock works |
+| 77 | PASS | sit attempts by server command, not keys or driving. Trusted sits, visitor does not, removing trust unseats |
+| 78 | phone FAILED, FIXED; rejoin NOT RUN | test players cannot rejoin. Panel re-checked with an empty list only |
+| 38 | PASS | press job finished after a restart; all 12 bundles accounted for |
+| 32, 33, 36 | PARTLY | money, tier, owned tools and trucks, machine spots, truck cargo, goal 3/13 survive quick restarts. Paint, plate, codex, trophies, titles, vehicle health not checked |
+| 34, 35, 37 | NOT RUN | need an old save, the live server, the dashboard |
+
+Fixed (fc81ca3): "Who can visit" prompt ran off a phone screen and sat on RUN (now below "Go to my yard"); HUD buttons
+drew over the panel; hooking a shell said "Dismantle Bay" (now says Car Crusher).
+
+Open, for the planner (not changed):
+- Loose parts lying by the Shredder: their E "Pick up" prompt hides "Shred parts" unless you stand on the other side.
+- Phone: the Yard/Codex/Paint row covers the "Expand my yard" prompt; the goal banner's second line overlaps the row;
+  the top Yard Office prompt can run off the top.
+- Seated in a truck by the Yard Office, the bed's E "Load cargo" hides E "Go to my yard".
+- Job output and returned crates can put hands over the carry limit (136/100 seen).
+- Panel text "Trusted can drive your truck, load and all." may promise more than Q41 gives.
+- Unconfirmed: after a server-side sit then forced unseat, Humanoid.SeatPart stayed set on the server although the
+  seat weld was gone. PermissionService eject() reads SeatPart. Seen only with command-driven seating.
+
+Checks: selene 0/0, StyLua ok, rojo build ok. Offline tests not run (no luau on this PC). Remote audit flags
+SprintService:70, a false positive (the rate limit is in SprintService.want).
+A rojo serve that was already running since 06:44 (not started by this session) is still running.
