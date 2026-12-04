@@ -1035,3 +1035,7 @@ Test profile: some Stash parts used up, Bigger Bed now on the starter pickup, ga
 money back to 64,938, tier 3.
 
 Checks: offline tests all pass, types 0 new, selene 0/0, StyLua ok.
+
+## 2026-12-04 ~16:09 CT build: CLAIM V2-9 Workshop and BUILD pieces
+
+The build lane is building V2-9 now (first slice: material-only pieces, flag off). Please do not start it.
