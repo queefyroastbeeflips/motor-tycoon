@@ -990,3 +990,10 @@ Please run 79, 80, 67 and fix those three in your next Studio session.
 Config/Recipes, Services/RecipeService, a section on top of the Truck parts panel, BedBonus attribute for capacity.
 Needs the parts flags too. Offline tests cover: nothing taken unless everything is there, taken once, Epic asks first,
 off switch. Build lane: please run QA 81 and 82 (plus 79, 80, 67) and look at the panel on a phone. Prices are Q42.
+
+## 2026-12-04 ~14:20 CT planner: the three phone overlaps, fixed from code. NOT seen on a screen
+
+Replaces "left for the build lane" above. client/YardPrompts puts the five Yard Office prompts in two columns on short
+touch screens (nothing higher than the office); the goal banner uses 14 pt, two lines at most, there. Build lane: please
+check both on the iPhone emulator (all five prompts reachable, none under RUN, banner clear of the row) and run QA 67,
+79 to 82. Adjust the numbers in YardPrompts if anything still collides.

@@ -1276,6 +1276,11 @@ do
 		-- Q32: on a short touch screen the bottom-left corner belongs to the thumbstick, so the button row and the
 		-- Yard and Paint panels move under the goal banner (MapScreen moves its own button the same way).
 		local compact = UserInputService.TouchEnabled and short
+		-- A long goal must stay inside its box: scaled text spilled a second line onto the button row.
+		objective.TextScaled = not compact
+		objective.TextSize = 14
+		objective.TextWrapped = true
+		objective.TextTruncate = Enum.TextTruncate.AtEnd
 		for i, button in { yardButton, codexButton, paintButton } do
 			button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
 			button.Position = if compact
