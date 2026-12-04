@@ -88,6 +88,14 @@ local Shops: { [string]: ShopDef } = {
 				needsParts = true,
 			},
 			{
+				itemId = "Crusher",
+				kind = "Machine",
+				price = 1500,
+				stock = "Restricted",
+				unlockTier = 1,
+				needsParts = true,
+			},
+			{
 				itemId = "DismantleBay",
 				kind = "Machine",
 				price = 1500,

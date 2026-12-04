@@ -10,6 +10,8 @@
 --   * Dismantle Bay (tag "DismantleBay", placed in the yard through PlotService): a hooked wreck of the bay's
 --     owner that is backed into the zone is anchored on the pad. SalvageService then pays +25% (non-rare) loot
 --     and refuses everyone else. After the final step the wreck goes home and respawns as usual.
+--   * V2-6: with physical parts on, a stripped wreck stays as a shell (attribute Shell) that can be hooked and
+--     backed onto the owner's Car Crusher (tag "CarCrusher"); CrushService does the rest.
 -- Never sold, never duplicated: the model is the same one the field uses, only moved.
 
 local CollectionService = game:GetService("CollectionService")
@@ -19,6 +21,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
+local PartWorldService = require(script.Parent.PartWorldService)
 local VehicleService = require(script.Parent.VehicleService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
@@ -48,6 +51,7 @@ type Tow = {
 	bay: BasePart?,
 	bayOwner: Player?,
 	prompt: ProximityPrompt,
+	locked: boolean?, -- being crushed
 }
 
 local tows: { [Model]: Tow } = {}
@@ -78,6 +82,12 @@ end
 local function refreshPrompt(t: Tow)
 	t.prompt.ActionText = if t.state == "hooked" then "Unhook" else "Hook wreck"
 	t.prompt.Enabled = t.model:GetAttribute("Depleted") ~= true
+		or t.model:GetAttribute("Shell") == true
+	t.model:SetAttribute("Away", t.state ~= "home") -- SalvageService waits with the respawn
+end
+
+local function isShell(t: Tow): boolean
+	return t.model:GetAttribute("Depleted") == true and t.model:GetAttribute("Shell") == true
 end
 
 -- Puts the wreck back where it spawned (anchored, stage and mutation untouched).
@@ -150,7 +160,14 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	if t.state == "bay" and t.bayOwner ~= player then
 		return false, "That wreck is in someone else's bay."
 	end
-	if t.model:GetAttribute("Depleted") == true or t.model:GetAttribute("Sinister") == true then
+	if t.locked then
+		return false, "It is being crushed."
+	end
+	local depleted = t.model:GetAttribute("Depleted") == true
+	if
+		(depleted and not (isShell(t) and PartWorldService.active()))
+		or t.model:GetAttribute("Sinister") == true
+	then
 		return false, "You can't tow that."
 	end
 	if t.model:GetAttribute("EventId") ~= nil then
@@ -209,7 +226,8 @@ function TowService.unhook(player: Player): boolean
 	return true
 end
 
-local function intoBay(t: Tow, bay: BasePart, player: Player)
+-- Parks the towed wreck on a yard pad: a Dismantle Bay (whole wreck) or a Car Crusher (stripped shell).
+local function intoBay(t: Tow, bay: BasePart, player: Player, crusher: boolean?)
 	dropRope(t)
 	setTowLoad(t, 0)
 	if byPlayer[player] == t then
@@ -225,9 +243,15 @@ local function intoBay(t: Tow, bay: BasePart, player: Player)
 	freeze(t.body)
 	t.model:PivotTo(CFrame.new(bay.Position + Vector3.new(0, bay.Size.Y / 2 + 1.55, 0)))
 	t.model:SetAttribute("Hooked", false)
+	t.awaySince = os.clock()
 	t.model:SetAttribute("BayOwner", player.UserId)
 	refreshPrompt(t)
-	NotifyService.send(player, "Wreck in your Dismantle Bay. Strip it for +25% loot.")
+	NotifyService.send(
+		player,
+		if crusher
+			then "Shell on your Car Crusher. Press Crush."
+			else "Wreck in your Dismantle Bay. Strip it for +25% loot."
+	)
 end
 
 local function setup(model: Instance)
@@ -287,8 +311,15 @@ local function setup(model: Instance)
 	end)
 	model:GetAttributeChangedSignal("Depleted"):Connect(function()
 		if model:GetAttribute("Depleted") == true and t.state ~= "home" then
-			returnHome(t) -- stripped away from its spot: it respawns at home after the usual time
+			if model:GetAttribute("Shell") == true then
+				t.awaySince = os.clock() -- the shell stays where it was stripped, ready to hook again
+			else
+				returnHome(t) -- stripped away from its spot: it respawns at home after the usual time
+			end
 		end
+		refreshPrompt(t)
+	end)
+	model:GetAttributeChangedSignal("Shell"):Connect(function()
 		refreshPrompt(t)
 	end)
 end
@@ -340,11 +371,14 @@ local function step()
 			if v.Magnitude > MAX_WRECK_SPEED then
 				t.body.AssemblyLinearVelocity = v.Unit * MAX_WRECK_SPEED
 			end
-			for _, bay in CollectionService:GetTagged("DismantleBay") do
+			local shell = isShell(t)
+			for _, bay in
+				CollectionService:GetTagged(if shell then "CarCrusher" else "DismantleBay")
+			do
 				if bay:IsA("BasePart") and bay:GetAttribute("OwnerUserId") == owner.UserId then
 					local flat = Vector3.new(pos.X - bay.Position.X, 0, pos.Z - bay.Position.Z)
 					if flat.Magnitude <= BAY_RANGE then
-						intoBay(t, bay, owner)
+						intoBay(t, bay, owner, shell)
 						break
 					end
 				end
@@ -356,10 +390,53 @@ local function step()
 		elseif t.state == "bay" then
 			local bay = t.bay
 			local who = t.bayOwner
-			if not bay or not bay.Parent or not who or who.Parent ~= Players then
+			local forgotten = isShell(t)
+				and not t.locked
+				and os.clock() - t.awaySince >= TowService.returnSeconds
+			if not bay or not bay.Parent or not who or who.Parent ~= Players or forgotten then
 				returnHome(t)
 			end
 		end
+	end
+end
+
+-- The owner's stripped shell standing on this pad, if there is one.
+function TowService.shellOn(pad: BasePart, player: Player): Model?
+	for model, t in tows do
+		if t.state == "bay" and t.bay == pad and t.bayOwner == player and isShell(t) then
+			return model
+		end
+	end
+	return nil
+end
+
+-- True when a wreck that still has parts on it is standing or being towed over this pad.
+function TowService.unstrippedOver(pad: BasePart): boolean
+	for _, t in tows do
+		local offset = t.body.Position - pad.Position
+		if
+			t.model:GetAttribute("Depleted") ~= true
+			and Vector3.new(offset.X, 0, offset.Z).Magnitude <= BAY_RANGE
+		then
+			return true
+		end
+	end
+	return false
+end
+
+function TowService.lock(model: Model, locked: boolean)
+	local t = tows[model]
+	if t then
+		t.locked = locked
+	end
+end
+
+-- The crusher used the shell up: nothing is left of it until the wreck respawns at home.
+function TowService.consumeShell(model: Model)
+	local t = tows[model]
+	if t then
+		model:SetAttribute("Shell", nil)
+		returnHome(t)
 	end
 end
 
@@ -429,7 +506,8 @@ function TowService.start()
 				end
 			elseif action == "tobay" then
 				local t = byPlayer[player]
-				for _, bay in CollectionService:GetTagged("DismantleBay") do
+				local tag = if typeof(arg) == "string" then arg else "DismantleBay"
+				for _, bay in CollectionService:GetTagged(tag) do
 					if t and bay:GetAttribute("OwnerUserId") == player.UserId then
 						-- Truck stops short of the pad, rear toward it; the wreck trails behind the truck.
 						local c = bay.Position + Vector3.new(0, 0, -30)

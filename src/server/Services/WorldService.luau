@@ -112,12 +112,17 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 		local depleted = model:GetAttribute("Depleted") == true
 		local stage = model:GetAttribute("Stage")
 		local stageNum = if typeof(stage) == "number" then stage else 0
-		body.Transparency = if depleted then 1 else 0.5 * (stageNum / def.stages)
-		body.CanCollide = not depleted
+		-- A stripped wreck is hidden, unless it left a shell for the Car Crusher (V2-6).
+		local shell = model:GetAttribute("Shell") == true
+		body.Transparency = if depleted
+			then (if shell then 0.35 else 1)
+			else 0.5 * (stageNum / def.stages)
+		body.CanCollide = not depleted or shell
 		prompt.Enabled = not depleted
 	end
 	model:GetAttributeChangedSignal("Stage"):Connect(refresh)
 	model:GetAttributeChangedSignal("Depleted"):Connect(refresh)
+	model:GetAttributeChangedSignal("Shell"):Connect(refresh)
 
 	model.Parent = parent
 	CollectionService:AddTag(model, "Salvage")

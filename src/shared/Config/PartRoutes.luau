@@ -40,6 +40,15 @@ PartRoutes.YIELDS = {
 	suv_glass = { MixedScrap = 5 },
 	suv_seats = { CopperWire = 1, MixedScrap = 1 },
 	suv_roof = { SteelSheet = 1, MixedScrap = 2 },
+	-- Cubes refine as steel: the raw sheets are worth the cube's price, pressing them adds 30%.
+	cube_compact = { SteelSheet = 8 },
+	cube_sedan = { SteelSheet = 12 },
+	cube_suv = { SteelSheet = 18 },
+	cube_van = { SteelSheet = 22 },
+	cube_pickup = { SteelSheet = 24 },
+	cube_bus = { SteelSheet = 52 },
+	cube_classic = { SteelSheet = 36 },
+	cube_industrial = { SteelSheet = 30 },
 } :: { [string]: { [string]: number } }
 
 local MATERIAL_ORDER = { "SteelSheet", "CopperWire", "MixedScrap" }
@@ -104,6 +113,9 @@ function PartRoutes.neededFor(defId: string, rarity: number, condition: number):
 	if not entry or entry.category == "Scrap" then
 		return out
 	end
+	if entry.category == "Cube" then
+		return { "Build ramp" }
+	end
 	local class = if string.sub(defId, 1, 4) == "suv_"
 		then "SUV"
 		elseif string.sub(defId, 1, 6) == "sedan_" then "Sedan"
@@ -150,6 +162,9 @@ end
 
 -- "Mint Sedan Engine, Rare, $108"
 function PartRoutes.nameplate(row: Row): string
+	if string.find(row.name, " Cube", 1, true) then
+		return string.format("%s, $%d", row.name, row.sell) -- rarity and condition mean nothing on a cube
+	end
 	return string.format(
 		"%s %s, %s, $%d",
 		PartCatalog.CONDITION_NAMES[row.condition] or "?",

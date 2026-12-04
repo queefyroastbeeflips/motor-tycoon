@@ -27,6 +27,14 @@ local Machines: { [string]: MachineDef } = {
 		footprint = Vector2.new(3, 3),
 		recipes = {},
 	},
+	-- V2-6: no recipes. A stripped shell towed onto it is crushed into a cube (CrushService). A low pad like the bay.
+	Crusher = {
+		id = "Crusher",
+		displayName = "Car Crusher",
+		price = 1500,
+		footprint = Vector2.new(3, 3),
+		recipes = {},
+	},
 	-- V2-7: no recipes. It takes physical parts, not materials (ShredService, Config/PartRoutes.shredBatch).
 	Shredder = {
 		id = "Shredder",

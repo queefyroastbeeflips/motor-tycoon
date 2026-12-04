@@ -66,6 +66,7 @@ local CATEGORY_SIZE: { [string]: Vector3 } = {
 	Glass = Vector3.new(2.6, 0.2, 1.8),
 	Interior = Vector3.new(2, 1.6, 1.6),
 	Scrap = Vector3.new(1.6, 1, 1.6),
+	Cube = Vector3.new(2.8, 2.8, 2.8),
 }
 local CONDITION_COLOR = {
 	Color3.fromRGB(130, 82, 55),

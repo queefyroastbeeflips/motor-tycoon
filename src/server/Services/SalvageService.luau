@@ -16,6 +16,7 @@ local PartWorldService = require(script.Parent.PartWorldService)
 local CodexService = require(script.Parent.CodexService)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local EventParticipation = require(script.Parent.EventParticipation)
+local Flags = require(script.Parent.Parent.Flags)
 
 local Mutations = require(game.ReplicatedStorage.Shared.Config.Mutations)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
@@ -36,6 +37,10 @@ local SalvageService = {}
 -- Loot claim (planner Q22): the first stripper owns a wreck for CLAIM_SECONDS, refreshed by each of their steps, so
 -- nobody else can wait and take the paying last step. The stage count stays when a claim ends.
 SalvageService.CLAIM_SECONDS = 30
+-- V2-6: how long a stripped shell stays reserved for whoever stripped it (time to fetch the Tow Truck).
+SalvageService.SHELL_CLAIM_SECONDS = 120
+-- Wreck types that leave a shell the Car Crusher takes. Event wrecks cannot be towed, so they leave none.
+local SHELL_TYPES = { CarWreck = true, PileupWreck = true, NightWreck = true }
 local SHARED_TYPES = { MetalCrate = true, SpillCrate = true } -- crates stay first come, first served
 local claims: { [Instance]: { userId: number, at: number } } = {}
 
@@ -375,14 +380,34 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			ObjectiveService.report(player, "haul")
 		end
 		claims[object] = nil
+		if
+			SHELL_TYPES[typeId :: string]
+			and PartWorldService.active()
+			and Flags.enabled("towing")
+			and eventId == nil
+			and object:GetAttribute("Sinister") ~= true
+		then
+			-- The claim runs out CLAIM_SECONDS after `at`, so date it forward to last SHELL_CLAIM_SECONDS.
+			local extra = SalvageService.SHELL_CLAIM_SECONDS - SalvageService.CLAIM_SECONDS
+			claims[object] = { userId = player.UserId, at = os.clock() + extra }
+			object:SetAttribute("Shell", true) -- before Depleted: listeners read both
+		end
 		object:SetAttribute("Depleted", true)
-		task.delay(def.respawnSeconds, function()
+		local function respawn()
+			-- A shell away from its spot (on a rope or a crusher) must not turn back into a whole wreck there.
+			if object:GetAttribute("Away") == true then
+				task.delay(5, respawn)
+				return
+			end
 			stageByObject[object] = nil
+			claims[object] = nil
 			PartRollService.forget(object)
+			object:SetAttribute("Shell", nil)
 			object:SetAttribute("Stage", 0)
 			object:SetAttribute("Depleted", false)
 			SalvageService.applyMutation(object :: Model)
-		end)
+		end
+		task.delay(def.respawnSeconds, respawn)
 	end
 	return true
 end

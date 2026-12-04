@@ -73,6 +73,19 @@ local list: { PartDef } = {
 	def("suv_roof", "SUV Roof", "Body", 20, 8),
 }
 
+-- V2-6: what the Car Crusher makes from a stripped shell. Values are ROUTES doc section 3; weights are about a third
+-- of the wreck. A cube is an ordinary part (carry, load, store, sell, shred), always Common and Good, so it is worth
+-- exactly its listed value. Only Sedan wrecks exist today.
+PartCatalog.CUBE_CONDITION = 3
+table.insert(list, def("cube_compact", "Compact Cube", "Cube", 22, 40))
+table.insert(list, def("cube_sedan", "Sedan Cube", "Cube", 36, 60))
+table.insert(list, def("cube_suv", "SUV Cube", "Cube", 56, 90))
+table.insert(list, def("cube_van", "Van Cube", "Cube", 65, 110))
+table.insert(list, def("cube_pickup", "Pickup Cube", "Cube", 70, 120))
+table.insert(list, def("cube_bus", "Bus Cube", "Cube", 150, 260))
+table.insert(list, def("cube_classic", "Classic Cube", "Cube", 40, 180))
+table.insert(list, def("cube_industrial", "Industrial Cube", "Cube", 90, 150))
+
 PartCatalog.byId = {} :: { [string]: PartDef }
 for _, entry in list do
 	PartCatalog.byId[entry.id] = entry
