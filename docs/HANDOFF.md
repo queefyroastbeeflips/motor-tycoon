@@ -1039,3 +1039,38 @@ Checks: offline tests all pass, types 0 new, selene 0/0, StyLua ok.
 ## 2026-12-04 ~16:09 CT build: CLAIM V2-9 Workshop and BUILD pieces
 
 The build lane is building V2-9 now (first slice: material-only pieces, flag off). Please do not start it.
+
+## 2026-12-04 ~16:30 CT build: V2-9 first slice, building pieces (flag building, OFF)
+
+Built:
+- Five pieces: wall, corner, floor, roof, fence. Wall/corner/floor cost 2 Steel Sheet, roof 1 Steel Bundle, fence
+  4 Mixed Scrap. Materials come from your hands and nearby truck; taking a piece down gives all of them back, and the
+  piece stays if there is no room for them.
+- Owner only, own yard only, 400 cap, three levels (24 studs), nothing through a machine and no machine through a piece.
+- Build button, bar with piece choice, turn, level, remove mode. Mouse, touch and gamepad controls.
+- Saved as plot.pieces, one number per piece (save schema v7). Config/Build, BuildService, BuildUi, test_build.
+
+VERIFIED offline: all tests pass (new test_build), types 0 new, selene 0/0, StyLua ok, rojo build.
+VERIFIED in Studio:
+- Server: place all five kinds, same spot refused, floor under a machine refused, machine into a wall refused.
+- Desktop: button, green and red ghost, click to place, full hands keeps the piece on removal, removal refunds.
+- Flag off hides pieces and refuses requests; on again shows them.
+- 400 pieces (800 parts): 2,401 bytes saved, built on the server in 0.013 s, still there after stop and Play.
+- iPhone 14 emulator: Build button clear of the other buttons, bar clear of thumbstick and jump, tap to aim, Place,
+  Take down and Done work.
+
+NOT verified:
+- The 3 second load target on a real mid phone (only server build time was measured).
+- Gamepad. Turn and Level buttons, upper levels, corner and roof from the on-screen bar (server calls and tests only).
+- Two players, other phone sizes, a restart of a real published server.
+
+Seen: on phones the Codex, Paint and Map buttons stay up during build mode, so a piece behind them cannot be tapped
+(turn the camera). The build ghost for machines does not know about pieces; the server refuses with a message.
+
+Not built (rest of V2-9): Workshop station, door, garage door, window, ramp, lamp, sign, display shelf, paint, rust tint.
+Judgement calls are in QUESTIONS Q43. QA 83 to 85 are new.
+
+To try it: Studio Play, command bar (server): game.ServerStorage.DevFlag:Fire("building", true)
+
+Test profile: yard left with no pieces, a few Steel Sheets in hand, two spare unplaced Sorting Conveyors from the
+machine overlap test.

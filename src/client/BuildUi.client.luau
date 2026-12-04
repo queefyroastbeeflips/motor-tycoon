@@ -49,8 +49,6 @@ local GREEN = Color3.fromRGB(50, 140, 80)
 
 local open = button(gui, "Build", Color3.fromRGB(150, 105, 50))
 open.AnchorPoint = Vector2.new(0, 1)
-open.Position = UDim2.new(0, 126, 1, -10)
-open.Size = UDim2.fromOffset(96, 48)
 open.Visible = false
 
 local bar = Instance.new("Frame")
@@ -63,8 +61,24 @@ bar.Visible = false
 bar.Parent = gui
 Instance.new("UICorner").Parent = bar
 local barLimit = Instance.new("UISizeConstraint")
-barLimit.MaxSize = Vector2.new(560, 130)
 barLimit.Parent = bar
+
+-- Same rule as the other HUD buttons: on a short touch screen they sit under the goal banner (Build after Map; the
+-- left end of that row is the Stats button) and the bottom corners
+-- belong to the thumbstick and jump button, so the bar stays narrow.
+local function layout()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local compact = UserInputService.TouchEnabled and camera.ViewportSize.Y < 500
+	open.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
+	open.Position = if compact then UDim2.new(0.5, 220, 0, 96) else UDim2.new(0, 10, 1, -64) -- above Yard: the bottom row is full
+	open.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 44)
+	barLimit.MaxSize = Vector2.new(if compact then 460 else 560, 130)
+end
+Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+layout()
 
 local hint = Instance.new("TextLabel")
 hint.Size = UDim2.new(1, -12, 0, 22)
@@ -414,7 +428,10 @@ local function aimPlace(plot: Model, ray: Ray)
 end
 
 RunService.RenderStepped:Connect(function()
-	open.Visible = not building and player:GetAttribute("BuildOn") == true
+	local hud = playerGui:FindFirstChild("MotorTycoonUI")
+	local panel = hud and hud:FindFirstChild("YardPanel")
+	local covered = panel ~= nil and panel:IsA("GuiObject") and panel.Visible -- the list opens over this spot
+	open.Visible = not building and not covered and player:GetAttribute("BuildOn") == true
 	if not building then
 		return
 	end
