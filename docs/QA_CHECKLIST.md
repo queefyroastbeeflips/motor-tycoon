@@ -90,6 +90,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
 64. [ ] HUD: walk to and from a loaded truck; "in reach" appears and disappears, and fits on a phone screen.
 65. [ ] Leave 6+ bundle crates unclaimed with a small carry limit: hands stop at the limit, the rest is on the truck.
 
+66. [ ] With both parts flags on, buy a Shredder, place it, drop two Common parts beside it, hold E: they vanish, a timer
+    shows, and the materials arrive when it ends. With the flags off the shop does not list it and it has no E prompt.
+67. [ ] Put a Rare or better part beside it: the first press only warns, a second press within 6 seconds shreds.
+68. [ ] Start a batch, leave, rejoin after it should be done: the materials arrive once.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

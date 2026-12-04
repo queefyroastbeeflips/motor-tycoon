@@ -9,6 +9,7 @@ export type ShopItem = {
 	price: number,
 	stock: "Standard" | "Restricted" | "Rare",
 	unlockTier: number?,
+	needsParts: boolean?, -- only sold while physical parts are on
 }
 
 export type ShopDef = {
@@ -79,6 +80,13 @@ local Shops: { [string]: ShopDef } = {
 		items = {
 			{ itemId = "SortingConveyor", kind = "Machine", price = 400, stock = "Standard" },
 			{ itemId = "MetalPress", kind = "Machine", price = 900, stock = "Standard" },
+			{
+				itemId = "Shredder",
+				kind = "Machine",
+				price = 600,
+				stock = "Standard",
+				needsParts = true,
+			},
 			{
 				itemId = "DismantleBay",
 				kind = "Machine",

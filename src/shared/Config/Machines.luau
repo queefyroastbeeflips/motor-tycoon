@@ -27,6 +27,14 @@ local Machines: { [string]: MachineDef } = {
 		footprint = Vector2.new(3, 3),
 		recipes = {},
 	},
+	-- V2-7: no recipes. It takes physical parts, not materials (ShredService, Config/PartRoutes.shredBatch).
+	Shredder = {
+		id = "Shredder",
+		displayName = "Shredder",
+		price = 600,
+		footprint = Vector2.new(3, 3),
+		recipes = {},
+	},
 	SortingConveyor = {
 		id = "SortingConveyor",
 		displayName = "Sorting Conveyor",

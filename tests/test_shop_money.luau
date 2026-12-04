@@ -18,6 +18,7 @@ local load = newServer({
 	},
 }, nil)
 local Shop, Shops, Pricing = load("ShopService"), load("Shops"), load("Pricing")
+local Flags = load("Flags")
 local function fresh(money, tierAll)
 	data = { money = money, inventory = {}, unlocks = {}, plot = { placed = {} } }
 	if tierAll then
@@ -26,6 +27,15 @@ local function fresh(money, tierAll)
 		end
 	end
 end
+-- Parts-only items are refused (and cost nothing) until both parts flags are on.
+fresh(10 ^ 7, true)
+check(
+	not Shop.purchase({}, "IronworksEquipment", "Shredder").ok and data.money == 10 ^ 7,
+	"shredder hidden while parts are off"
+)
+Flags.set("partRarity", true)
+Flags.set("physicalParts", true)
+
 local count = 0
 for shopId, shop in Shops do
 	for _, item in shop.items do

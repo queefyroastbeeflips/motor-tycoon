@@ -118,6 +118,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	part.Material = Enum.Material.DiamondPlate
 	part:SetAttribute("MachineId", placed.machineId)
 	part:SetAttribute("OwnerUserId", player.UserId)
+	part:SetAttribute("MachineUid", placed.uid)
 	part:SetAttribute("Cx", placed.cx)
 	part:SetAttribute("Cz", placed.cz)
 	part:SetAttribute("W", w)
@@ -125,6 +126,9 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	if placed.machineId == "DismantleBay" then
 		game:GetService("CollectionService"):AddTag(part, "DismantleBay")
 		part.Color = Color3.fromRGB(230, 190, 40)
+	elseif placed.machineId == "Shredder" then
+		game:GetService("CollectionService"):AddTag(part, "Shredder") -- ShredService adds its prompt
+		part.Color = Color3.fromRGB(120, 130, 145)
 	end
 	addLabel(part, def.displayName, height / 2 + 1.5)
 
@@ -213,7 +217,9 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	pickup.HoldDuration = 1.2
 	pickup.MaxActivationDistance = 10
 	pickup.RequiresLineOfSight = false
-	pickup.UIOffset = Vector2.new(0, #def.recipes * 70)
+	-- The Shredder's own prompt takes the first row even though it has no recipes.
+	local rows = if placed.machineId == "Shredder" then 1 else #def.recipes
+	pickup.UIOffset = Vector2.new(0, rows * 70)
 	pickup.Parent = part
 	RateLimit.connectPrompt(pickup, "PlotService.pickup", function(who: Player)
 		if who ~= player then

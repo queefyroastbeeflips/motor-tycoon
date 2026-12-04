@@ -43,6 +43,32 @@ PartRoutes.YIELDS = {
 } :: { [string]: { [string]: number } }
 
 local MATERIAL_ORDER = { "SteelSheet", "CopperWire", "MixedScrap" }
+PartRoutes.MATERIAL_ORDER = MATERIAL_ORDER
+
+-- Shredder batch sizes (ZONES doc section 3 times: 1, 3 and 6 minutes, +15% yield on a big batch).
+PartRoutes.QUICK_PARTS, PartRoutes.QUICK_SECONDS = 4, 60
+PartRoutes.NORMAL_PARTS, PartRoutes.NORMAL_SECONDS = 12, 180
+PartRoutes.BIG_SECONDS, PartRoutes.BIG_BONUS_PERCENT = 360, 15
+
+-- What a batch of parts gives and how long it takes. Parts with no yields are the caller's to leave out.
+function PartRoutes.shredBatch(defIds: { string }): ({ [string]: number }, number)
+	local total: { [string]: number } = {}
+	for _, defId in defIds do
+		for materialId, quantity in PartRoutes.YIELDS[defId] or {} do
+			total[materialId] = (total[materialId] or 0) + quantity
+		end
+	end
+	local seconds = PartRoutes.QUICK_SECONDS
+	if #defIds > PartRoutes.NORMAL_PARTS then
+		seconds = PartRoutes.BIG_SECONDS
+		for materialId, quantity in total do
+			total[materialId] = quantity + quantity * PartRoutes.BIG_BONUS_PERCENT // 100
+		end
+	elseif #defIds > PartRoutes.QUICK_PARTS then
+		seconds = PartRoutes.NORMAL_SECONDS
+	end
+	return total, seconds
+end
 
 -- Coins one unit is worth after the press (a bundle is four units).
 local function pressedValue(materialId: string): number

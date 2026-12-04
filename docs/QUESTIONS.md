@@ -357,3 +357,13 @@ My 08:30 answer was wrong. `docs/DESIGN/ROUTES_AND_RECIPES.md` section 2 says re
 part by about 25 to 40 percent, paid for with machine time, and `tools/route_check.luau` checks that range. Do not
 change the yields and ignore the 0.9 rule. Keep as designed. Condition not affecting yield follows from the same text.
 When V2-7 is built, check coins per minute against section 8 using the Shredder's real batch time; that is the lever.
+
+### Q39 (V2-7 Shredder) batch size, and how fast it earns
+The ZONES doc lets the player choose Quick, Normal or Big. Built instead: the size follows the number of parts fed in
+(1 to 4: 1 min; 5 to 12: 3 min; 13 or more: 6 min, +15% yield), so there is no menu. Also built: a shredder batch does
+not chain into a neighbouring press, and it does not count for the "run Mixed Scrap" goal.
+Section 8 check, from the config numbers only: a part is worth about 12.8 coins refined and pressed (plain average of
+the 20 types), and one Shredder takes at most about 4 parts a minute, so about 51 coins a minute before sorting and
+pressing time. Stripping speed has not been measured, so this is not yet compared with sell, tow or contracts.
+Proposed default: keep as built and tune the batch times after a timed play session.
+

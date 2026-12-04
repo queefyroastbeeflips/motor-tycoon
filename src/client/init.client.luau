@@ -142,6 +142,9 @@ local function renderShop(shopId: string)
 		end
 	end
 	for _, item in shop.items do
+		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
+			continue
+		end
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 52)
 		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)

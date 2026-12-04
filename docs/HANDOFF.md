@@ -800,3 +800,27 @@ Offline: all checks pass, new `test_truck_haul`. The despawn and respawn path ha
 - HUD shows "in reach" after the truck load when the truck counts (attribute `TruckInReach`).
 - New offline checks: truck load through despawn, respawn and swap; bundle hand-back; startup require loops.
 - Q36 retune withdrawn, see QUESTIONS.
+
+## 2026-12-04 ~10:30 CT build lane: V2-7 Shredder. Flags still off for players
+
+Built: `Machines.Shredder` ($600, 3x3, no recipes); `Services/ShredService` (E on your own placed Shredder takes your
+parts beside it plus the bed of your truck parked next to it); `PartRoutes.shredBatch` (1 to 4 parts 1 min, 5 to 12
+3 min, 13 or more 6 min with +15% yield); `MachineService.startBatch` (one job per material, counts as one running job,
+does not chain into a neighbour); `PartWorldService.near` and `consume`; sold at Ironworks Equipment only while both
+parts flags are on (`ShopItem.needsParts`, replicated `PartsActive`). A Rare or better part needs a second press.
+
+VERIFIED offline: StyLua, selene, rojo build, `tools/run_tests.py` (136 compile, 0 cycles, 0 new type messages, 13
+tests, new `test_shred` and `test_shred_warning`).
+VERIFIED in Studio Play (TEST, one player): placed with DevChain; prompt and shifted pick-up prompt; 2 Sedan Doors and
+1 Sedan Glass gave exactly 2 Steel Sheet and 5 Mixed Scrap after the 1 minute batch; "Working Ns" label; a busy
+Shredder left a new part alone; a real held E press shredded one part and showed the message; a part in the truck bed
+was taken (and truck part weight went 12 to 0), and not while the truck was far away; flag off removed the prompt; the
+shop listed the Shredder while parts were on.
+After that run the prompt distance went from 10 to 12 studs (checked by build only).
+NOT verified: the Rare warning in a live game (offline test only); shop hidden on the client with flags off; buying it
+with the Buy button; 5+ and 13+ part batches in a live game; leaving and rejoining with a batch running; two players;
+phone and controller.
+Still owed from the planner: QA 55 to 65.
+
+Next: QA 55 to 68, then V2-6 Car Crusher.
+

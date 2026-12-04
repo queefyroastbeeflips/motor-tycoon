@@ -544,6 +544,58 @@ function PartWorldService.sell(player: Player): number
 	return total
 end
 
+-- This player's parts within `partReach` studs of `center` (in hand or lying there), plus the bed of their truck
+-- if its chassis is within `truckReach`. For machines that take parts.
+function PartWorldService.near(
+	player: Player,
+	center: Vector3,
+	partReach: number,
+	truckReach: number
+): { { uid: number, defId: string, rarity: number } }
+	local vehicle = VehicleService.get(player)
+	local chassis = vehicle and vehicle.model.PrimaryPart
+	local truckHere = chassis ~= nil and flatDistance(chassis.Position, center) <= truckReach
+	local out = {}
+	for uid, record in records do
+		if record.owner == player then
+			local here
+			if record.state == "bed" then
+				here = truckHere and vehicle ~= nil and record.truck == vehicle.model
+			else
+				local position = record.part.Position
+				here = flatDistance(position, center) <= partReach
+					and math.abs(position.Y - center.Y) <= 12
+			end
+			if here then
+				table.insert(out, { uid = uid, defId = record.defId, rarity = record.rarity })
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.uid < b.uid
+	end)
+	return out
+end
+
+-- Uses up the listed parts for good. All of them or none, with no yield.
+function PartWorldService.consume(player: Player, uids: { number }): boolean
+	local list: { Record } = {}
+	local seen: { [number]: boolean } = {}
+	for _, uid in uids do
+		local record = records[uid]
+		if not record or record.owner ~= player or seen[uid] then
+			return false
+		end
+		seen[uid] = true
+		table.insert(list, record)
+	end
+	for _, record in list do
+		remove(record)
+	end
+	DataService.markDirty(player)
+	return true
+end
+
 -- A flat marked square with a post, a sign and one prompt.
 local function buildStation(
 	stationName: string,

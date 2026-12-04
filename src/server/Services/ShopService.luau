@@ -4,6 +4,7 @@
 
 local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
 local Pricing = require(game.ReplicatedStorage.Shared.Config.Pricing)
+local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 
@@ -26,7 +27,8 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 			break
 		end
 	end
-	if not item then
+	local partsOn = Flags.enabled("partRarity") and Flags.enabled("physicalParts")
+	if not item or (item.needsParts and not partsOn) then
 		return { ok = false, reason = "not_sold_here" }
 	end
 

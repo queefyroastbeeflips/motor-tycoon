@@ -14,7 +14,7 @@ local load = newServer({
 }, nil)
 local M = load("MachineService")
 local Machines = load("Machines")
-local id, def = next(Machines)
+local id, def = "MetalPress", Machines.MetalPress
 local recipe = def.recipes[1]
 
 local function fresh(placed, spare)

@@ -126,6 +126,48 @@ function MachineService.startJob(
 	return true, nil
 end
 
+-- A batch that does not come from a recipe (the Shredder). `take` removes the input and runs only after every check,
+-- with no yield before the jobs are stored. One job per output material; only the first is tied to the machine,
+-- so the batch counts as one running job.
+function MachineService.startBatch(
+	player: Player,
+	machineId: string,
+	machineUid: number,
+	outputs: { { id: string, qty: number } },
+	seconds: number,
+	take: () -> boolean
+): (boolean, string?)
+	local data = DataService.get(player)
+	if not data then
+		return false, "no_profile"
+	end
+	if not MachineService.owns(data, machineId) then
+		return false, "machine_not_owned"
+	end
+	local now = os.time()
+	if MachineService.isBusy(data, machineId, machineUid, now) then
+		return false, "machine_busy"
+	end
+	if #outputs == 0 or not take() then
+		return false, "insufficient_input"
+	end
+	for index, output in outputs do
+		table.insert(data.pendingJobs, {
+			output = output.id,
+			qty = output.qty,
+			machineId = if index == 1 then machineId else nil,
+			machineUid = if index == 1 then machineUid else nil,
+			finishAt = now + seconds,
+		})
+	end
+	DataService.markDirty(player)
+	return true, nil
+end
+
+function MachineService.reasonText(reason: string?): string
+	return JOB_TEXT[reason or ""] or "Could not start"
+end
+
 -- Station interaction: runs as many full batches as the player's inventory allows (max 20).
 -- Used by the public starter stations and by machines placed in a yard.
 function MachineService.runStation(
@@ -169,7 +211,7 @@ end
 -- neighbouring placed machine B whose recipe takes that output, 20% faster. Adjacency is checked
 -- against the current yard, so moving B away stops the chain.
 local function chainFrom(player: Player, data: any, job: any)
-	if not job.machineUid then
+	if not job.machineUid or job.machineId == "Shredder" then
 		return
 	end
 	local source = nil
