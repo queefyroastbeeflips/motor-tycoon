@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
+local RecipeService = require(script.Parent.RecipeService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local VehicleService = require(script.Parent.VehicleService)
 
@@ -38,6 +39,7 @@ end
 function PartsService.state(player: Player): {
 	owned: { [string]: boolean },
 	fitted: { [string]: string },
+	recipes: { RecipeService.Row },
 	open: boolean?,
 }?
 	local data = DataService.get(player)
@@ -54,7 +56,7 @@ function PartsService.state(player: Player): {
 	for slot, part in Parts.fitted(data.unlocks) do
 		fitted[slot] = part.id
 	end
-	return { owned = owned, fitted = fitted }
+	return { owned = owned, fitted = fitted, recipes = RecipeService.rows(player) }
 end
 
 function PartsService.push(player: Player, open: boolean?)
@@ -126,6 +128,12 @@ function PartsService.start()
 				if not fitted then
 					message = message .. " " .. fitMessage
 				end
+			end
+		elseif kind == "build" then
+			local truckPart
+			ok, message, truckPart = RecipeService.build(player, id)
+			if ok and truckPart then
+				PartsService.fit(player, truckPart)
 			end
 		elseif kind == "fit" then
 			ok, message = PartsService.fit(player, id)

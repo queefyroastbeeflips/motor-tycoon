@@ -20,6 +20,7 @@ Command bar, **Server** view, after pressing Play:
 | Bundle crates | `S.DevBundle:Fire(p, "deliver", "SteelBundle", 6)`, `S.DevBundle:Fire(p, "timeout", 5)` |
 | Parts on | `S.DevFlag:Fire("partRarity", true)`, `S.DevFlag:Fire("physicalParts", true)` |
 | Sprint, permissions, friends | `S.DevFlag:Fire("sprint", true)`, `"plotAccess"`, `"friendsBonus"` |
+| Recipes (QA 81, 82) | `S.DevFlag:Fire("recipes", true)`, `S.DevRecipe:Fire(p, "BigBed")` |
 
 Flags reset every Play, so switch them on again. These commands skip the real prompts: where a step is about a
 prompt or button, press it for real.

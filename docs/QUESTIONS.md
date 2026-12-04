@@ -387,3 +387,8 @@ parts and the Dismantle Bay move materials between profiles, which is where dupl
 Proposed default: ship the lists, blocking and truck driving first; add the rest only if players ask for it.
 
 Q41 DECIDED by Parker 2026-12-04: keep trusted players to truck driving for now. No machines or parts.
+
+### Q42 (V2-11 recipes) prices, and which recipes exist
+Built: Apex Engine from 1 Rare+ engine plus $6,000 (the shop price stays $12,000), and Bigger Bed per truck from 6 Steel
+Bundles plus 2 doors (+25 percent weight; the number of part slots in the bed is unchanged). Not built: winch recipes
+(wait for V2-12), Torch Mk2 (no electrical part exists), magnet crane. Proposed default: keep these test numbers.

@@ -19,6 +19,7 @@ local state: { [string]: boolean } = {
 	physicalParts = false, -- V2-3: stripped parts appear as objects to carry (needs partRarity)
 	plotAccess = false, -- V2-8: trusted and blocked lists for yards (PermissionService)
 	sprint = false, -- V2-13: sprint with stamina (SprintService)
+	recipes = false, -- V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

@@ -28,6 +28,7 @@ local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
 local Trophies = require(game:GetService("ReplicatedStorage").Shared.Config.Trophies)
 local Parts = require(game:GetService("ReplicatedStorage").Shared.Config.Parts)
+local Recipes = require(game:GetService("ReplicatedStorage").Shared.Config.Recipes)
 local PartVisuals = require(script.Parent.PartVisuals)
 local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 
@@ -292,12 +293,24 @@ local function partAttr(model: Model, name: string, default: number): number
 	return if typeof(value) == "number" then value else default
 end
 
+local function bedCapacity(v): number
+	return Vehicles[v.vehicleId].maxCargoWeight + partAttr(v.model, "BedBonus", 0)
+end
+
 function VehicleService.refreshParts(player: Player)
 	local v = vehicles[player]
 	local data = DataService.get(player)
 	if not v or not data or not v.model.Parent then
 		return
 	end
+	local bonus = if Flags.enabled("recipes")
+		then Recipes.bedBonus(data.unlocks, v.vehicleId, Vehicles[v.vehicleId].maxCargoWeight)
+		else 0
+	v.model:SetAttribute("BedBonus", bonus)
+	local trailerRoom = if v.trailer and v.hitched
+		then Vehicles.UtilityTrailer.maxCargoWeight
+		else 0
+	v.model:SetAttribute("CargoCapacity", bedCapacity(v) + trailerRoom)
 	local fitted = Parts.fitted(data.unlocks)
 	local effects = Parts.effects(fitted)
 	v.model:SetAttribute("PartSpeed", effects.speedMult)
@@ -730,7 +743,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		for materialId, qty in v.cargo do
 			total += (Materials[materialId] and Materials[materialId].weight or 0) * qty
 		end
-		if total > Vehicles[v.vehicleId].maxCargoWeight then
+		if total > Vehicles[v.vehicleId].maxCargoWeight + partAttr(v.model, "BedBonus", 0) then
 			return false, "Unload some cargo first: it will not fit in the pickup alone."
 		end
 		if v.hitch then
@@ -739,7 +752,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 		end
 		v.hitched = false
 		v.model:SetAttribute("TrailerHitched", false)
-		v.model:SetAttribute("CargoCapacity", Vehicles[v.vehicleId].maxCargoWeight)
+		v.model:SetAttribute("CargoCapacity", bedCapacity(v))
 		queueCargoViz(v)
 		return true, nil
 	end
@@ -766,10 +779,7 @@ function VehicleService.toggleHitch(player: Player): (boolean, string?)
 	v.hitch = ball
 	v.hitched = true
 	v.model:SetAttribute("TrailerHitched", true)
-	v.model:SetAttribute(
-		"CargoCapacity",
-		Vehicles[v.vehicleId].maxCargoWeight + Vehicles.UtilityTrailer.maxCargoWeight
-	)
+	v.model:SetAttribute("CargoCapacity", bedCapacity(v) + Vehicles.UtilityTrailer.maxCargoWeight)
 	queueCargoViz(v)
 	return true, nil
 end

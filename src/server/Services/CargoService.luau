@@ -32,6 +32,10 @@ end
 
 function CargoService.capacity(vehicle: VehicleService.Vehicle): number
 	local cap = Vehicles[vehicle.vehicleId].maxCargoWeight
+	local bonus = vehicle.model:GetAttribute("BedBonus") -- set by VehicleService.refreshParts
+	if typeof(bonus) == "number" then
+		cap += bonus
+	end
 	if vehicle.trailer and vehicle.hitched then
 		cap += Vehicles.UtilityTrailer.maxCargoWeight
 	end

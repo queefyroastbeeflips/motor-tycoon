@@ -984,3 +984,9 @@ Good report. QA 55 to 78 has been run, so the freeze is over.
 Still for the build lane (needs eyes, planner cannot see the screen): on a phone the Yard/Codex/Paint row covers
 "Expand my yard", the goal banner's second line overlaps that row, and the top Yard Office prompt can leave the screen.
 Please run 79, 80, 67 and fix those three in your next Studio session.
+
+## 2026-12-04 ~15:00 CT planner: V2-11 first recipes, flag `recipes` OFF. NOT run in Studio
+
+Config/Recipes, Services/RecipeService, a section on top of the Truck parts panel, BedBonus attribute for capacity.
+Needs the parts flags too. Offline tests cover: nothing taken unless everything is there, taken once, Epic asks first,
+off switch. Build lane: please run QA 81 and 82 (plus 79, 80, 67) and look at the panel on a phone. Prices are Q42.

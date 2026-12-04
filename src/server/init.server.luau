@@ -51,6 +51,7 @@ require(Services.PartWorldService).start()
 require(Services.ShredService).start()
 require(Services.SprintService).start()
 require(Services.PermissionService).start()
+require(Services.RecipeService).start()
 require(Services.CrushService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before

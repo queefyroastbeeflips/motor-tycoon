@@ -116,6 +116,12 @@ the _TEST store, so a published place opened in Studio with API access never tou
 80. [ ] Run a conveyor job big enough to pass your carry limit: hands stop at the limit, the rest shows on the truck, a
     chained press still starts.
 
+81. [ ] Flags partRarity, physicalParts, recipes on. At the Starter Garage press "Truck parts": two upgrades from parts
+    show on top. With 6 Steel Bundles and your truck parked there with 2 doors, build Bigger Bed: doors and bundles go
+    once, the truck's capacity rises by a quarter, and it is still there after you swap trucks and rejoin.
+82. [ ] Tier 2, 6,000 coins, one engine made Rare (DevParts "rare"): build the Apex Engine, it is fitted, the engine
+    is gone. Without the engine or the money nothing is taken. The panel fits a phone.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

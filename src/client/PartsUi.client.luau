@@ -73,8 +73,13 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
 
-type State = { owned: { [string]: boolean }, fitted: { [string]: string } }
-local state: State = { owned = {}, fitted = {} }
+type RecipeRow = { id: string, name: string, text: string, done: boolean }
+type State = {
+	owned: { [string]: boolean },
+	fitted: { [string]: string },
+	recipes: { RecipeRow },
+}
+local state: State = { owned = {}, fitted = {}, recipes = {} }
 
 local function label(
 	parent: Instance,
@@ -106,6 +111,52 @@ local function render()
 	local tierValue = player:GetAttribute("Tier")
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
 	local order = 0
+	-- Upgrades built from wreck parts (flag recipes; the server sends no rows while it is off). Shown first.
+	for i, recipe in state.recipes do
+		local row = Instance.new("Frame")
+		row.LayoutOrder = i
+		row.Size = UDim2.new(1, -8, 0, 50)
+		row.BackgroundColor3 = Color3.fromRGB(62, 52, 40)
+		row.Parent = list
+		local rowCorner = Instance.new("UICorner")
+		rowCorner.CornerRadius = UDim.new(0, 6)
+		rowCorner.Parent = row
+		label(
+			row,
+			recipe.name,
+			UDim2.new(1, -130, 0.5, 0),
+			UDim2.fromOffset(8, 2),
+			Color3.new(1, 1, 1),
+			true
+		)
+		label(
+			row,
+			recipe.text,
+			UDim2.new(1, -130, 0.4, 0),
+			UDim2.new(0, 8, 0.56, 0),
+			Color3.fromRGB(215, 200, 170)
+		)
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.fromOffset(110, 44)
+		button.Position = UDim2.new(1, -118, 0, 3)
+		button.TextColor3 = Color3.new(1, 1, 1)
+		button.TextScaled = true
+		button.Font = Enum.Font.GothamBold
+		button.Text = if recipe.done then "Built" else "Build"
+		button.BackgroundColor3 = if recipe.done
+			then Color3.fromRGB(85, 85, 90)
+			else Color3.fromRGB(170, 110, 40)
+		button.AutoButtonColor = not recipe.done
+		button.Parent = row
+		local buttonCorner = Instance.new("UICorner")
+		buttonCorner.CornerRadius = UDim.new(0, 6)
+		buttonCorner.Parent = button
+		if not recipe.done then
+			button.Activated:Connect(function()
+				Remotes.get("PartsAction"):FireServer("build", recipe.id)
+			end)
+		end
+	end
 	for _, slot in Parts.SLOTS do
 		order += 1
 		local header = Instance.new("Frame")
@@ -190,11 +241,12 @@ Remotes.get("PartsState").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then
 		return
 	end
-	local data = payload :: { owned: unknown, fitted: unknown, open: unknown }
+	local data = payload :: { owned: unknown, fitted: unknown, recipes: unknown, open: unknown }
 	if typeof(data.owned) == "table" and typeof(data.fitted) == "table" then
 		state = {
 			owned = data.owned :: { [string]: boolean },
 			fitted = data.fitted :: { [string]: string },
+			recipes = if typeof(data.recipes) == "table" then data.recipes :: { RecipeRow } else {},
 		}
 	end
 	if data.open == true then
