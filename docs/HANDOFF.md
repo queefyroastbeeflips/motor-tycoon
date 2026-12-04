@@ -824,3 +824,15 @@ Still owed from the planner: QA 55 to 65.
 
 Next: QA 55 to 68, then V2-6 Car Crusher.
 
+
+## 2026-12-04 ~11:00 CT planner: V2-7 read-through, QA 55 to 65 handed to build
+
+Read the V2-7 Shredder code for part loss and duplication (ShredService, startBatch, PartWorldService near/consume,
+shop gate, one-job rule). Found no problem in the code. This is a reading, not a play test.
+
+Added `tests/test_chain_and_truck_jobs.luau` (offline, no Studio): a Conveyor still chains into a Press under the
+one-job rule, a busy Press is skipped with nothing lost, and a parked truck can feed a machine, the convoy (not when
+far) and a contract. That covers the logic behind QA 56 and 62, not the live feel.
+
+QA 55 to 65: the planner could not run these (no Studio access from this chat). Build lane, please run them with
+66 to 68 the next time you hold the Studio lock.
