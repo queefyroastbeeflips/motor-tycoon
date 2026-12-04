@@ -372,3 +372,11 @@ Proposed default: keep as built and tune the batch times after a timed play sess
 Sprint uses Left Shift, the usual choice, but with shift lock enabled in a player's settings the same press toggles it.
 Proposed default: turn off StarterPlayer.EnableMouseLockOption so Shift only sprints. Not changed yet; check how it
 feels in Studio first. The RUN button position above the jump button also needs a look on a real phone.
+
+### Q41 (V2-6 crusher) shells and cube weights
+Judgement calls: a stripped wreck is kept as a shell only with parts and towing on; whoever stripped it has 120 s to
+hook it; a shell left on a pad or dropped goes home after 180 s; towing needs the Tow Truck as before (no pushing).
+The ROUTES doc also says towed whole wrecks crush for full value, which contradicts "Strip it first"; strip first won.
+Cube weights are guesses at a third of the wreck (Sedan 36). SUV and heavier cubes are too heavy to carry by hand, which
+does not matter until those wrecks exist (V2-14). Proposed default: keep.
+

@@ -861,3 +861,30 @@ the walk speed. QA 70 to 72. Turn on in Studio with `game.ServerStorage.DevFlag:
 
 Not built: the "speed above cap plus 15 percent" monitor from MV1 (needs care, teleports and vehicles would trip it).
 No camera shake was added, so there is nothing for a reduced motion setting to turn off. See QUESTIONS Q40.
+
+## 2026-12-04 ~12:00 CT build lane: V2-6 Car Crusher. Flags still off for players
+
+Built: `Machines.Crusher` ($1500, tier 1, sold only while the parts flags are on; a low 3x3 pad, world tag `CarCrusher`
+because `Crusher` is the map's crusher plant); `Services/CrushService` (E, 6 s press, then one cube part); a stripped
+Car, Pileup or Night wreck now stays as a see-through shell (attribute `Shell`) while parts and towing are on, reserved
+120 s for the stripper, and TowService can hook it and park it on the owner's Crusher; a whole wreck is refused ("Strip
+it first."); respawn waits while the shell is away from its spot; 8 cube parts in PartCatalog (sell, haul, stash, shred).
+With the flags off, stripped wrecks vanish as before. Event and Sinister wrecks leave no shell.
+
+VERIFIED offline on the code merged with the planner's V2-13: 141 compile, 0 cycles, 0 new type messages, 18 tests
+(new `test_crush`), StyLua, selene, rojo build.
+VERIFIED in Studio Play (TEST, one player, dev hooks): placement and prompt; empty pad refused; strip leaves a visible,
+solid, hookable shell and 8 parts; hooked and captured by the Crusher; a second press while crushing refused; one
+"Sedan Cube, $60" popped out; the shell was gone and the wreck back home; a stripped wreck respawned normally; the cube
+was picked up, carried and sold at the Sell Pad for exactly $60.
+HOW IT WAS DRIVEN: the pad was moved under the towed shell by script, because the DevTow teleport leaves the wreck
+short of the pad and the anti-teleport check stops moving the truck. Backing a real truck onto the pad is NOT verified.
+ODD, NOT EXPLAINED: command bar reads of the used wreck showed it still see-through for a few seconds after the crush,
+although a temporary print inside the refresh showed it hidden at once; it read hidden later. Check by eye (QA 73).
+NOT verified: a held E press on the Crusher, the ram animation by eye, buying it, shredding a cube, the 120 s claim and
+180 s return of a forgotten shell, Dismantle Bay then re-hook, two players, phone and controller.
+The planner changed nothing in these files' behaviour that conflicts; one merge conflict in init.server (both new
+services kept). V2-13 sprint is NOT tested in Studio. QA 55 to 72 are still owed.
+
+Next: QA 55 to 75 in one Studio session, then V2-8 plot permissions.
+

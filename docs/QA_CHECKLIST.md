@@ -102,6 +102,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
 71. [ ] While running, pick up a crate, then a part, then drop each: speed always returns to the normal walk, never faster.
 72. [ ] Phone: RUN toggles, does not cover the jump button or anything else, and is gone with the flag off.
 
+73. [ ] With parts on, buy a Car Crusher, strip a wreck: a see-through shell stays. Hook it with the Tow Truck and back
+    onto your pad, hold E: a press comes down, the shell disappears at once and a cube appears.
+74. [ ] Park a wreck with parts still on it over the Crusher and press E: "Strip it first."
+75. [ ] Strip a wreck and leave the shell: after the normal respawn time it is a whole wreck again, at its own spot.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.
