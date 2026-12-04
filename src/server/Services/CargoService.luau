@@ -191,6 +191,7 @@ function CargoService.placeRewards(
 			vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + qty
 		end
 		publish(vehicle)
+		DataService.markDirty(player) -- so the next autosave records the new cargo
 		NotifyService.send(player, "Loaded into your pickup.")
 		return true, true
 	end
@@ -210,6 +211,11 @@ local function respond(player: Player, label: string, amount: number?, reason: s
 end
 
 -- Adds Load (E) and Unload (F) prompts to the pickup bed. Call after VehicleService.spawnPickup.
+DataService.onSnapshot(function(player: Player)
+	local vehicle = VehicleService.get(player)
+	return if vehicle then vehicle.cargo else {}
+end)
+
 function CargoService.attachPrompts(player: Player)
 	local vehicle = VehicleService.get(player)
 	if not vehicle then

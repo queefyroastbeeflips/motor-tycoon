@@ -24,6 +24,7 @@ local JOB_TEXT: { [string]: string } = {
 	no_profile = "Your data is still loading",
 	machine_not_owned = "You need to buy this machine first (Ironworks Equipment)",
 	insufficient_input = "Not enough material",
+	machine_busy = "Still working. Wait for this batch to finish.",
 }
 
 -- A machine counts as owned if it is in the inventory (unplaced) or placed in the yard.
@@ -40,6 +41,34 @@ function MachineService.owns(data: any, machineId: string): boolean
 end
 
 local MAX_BATCHES = 20
+
+-- One running job per machine. A placed machine cannot take a second job, and across the yard and the public stations
+-- a player can never run more jobs of a type than they own machines of it (so pick up and re-place gains nothing).
+function MachineService.isBusy(
+	data: any,
+	machineId: string,
+	machineUid: number?,
+	now: number
+): boolean
+	local owned = data.inventory["machine_" .. machineId] or 0
+	for _, placed in data.plot.placed do
+		if placed.machineId == machineId then
+			owned += 1
+		end
+	end
+	local running = 0
+	for _, job in data.pendingJobs do
+		if job.finishAt > now then
+			if machineUid and job.machineUid == machineUid then
+				return true
+			end
+			if job.machineId == machineId then
+				running += 1
+			end
+		end
+	end
+	return running >= owned
+end
 
 function MachineService.startJob(
 	player: Player,
@@ -70,6 +99,9 @@ function MachineService.startJob(
 	end
 	if not MachineService.owns(data, machineId) then
 		return false, "machine_not_owned"
+	end
+	if MachineService.isBusy(data, machineId, machineUid, os.time()) then
+		return false, "machine_busy"
 	end
 	local need = recipe.inputQty * batches
 	if (data.inventory[recipe.input] or 0) < need then

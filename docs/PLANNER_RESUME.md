@@ -14,6 +14,8 @@ READINESS MODE: drive toward safe release. Owner chose "wait until tests pass", 
 ## Open (2026-12-03 17:20 CT)
 Q20 to Q26, Q30, Q31 done; Mastery gone from TEST; TEST published v29 (build says Parker allowed it). Q33: no V2 past V2-1 until Gates 1 to 3 are green. Q34: pacing target. Owner: check TEST audience is private, rejoin test on v29, first-10-minutes test, controller and real phone.
 
+- 12-04: Parker asked for development over review: fewer checks, more automated work. Branch `planner-dev` waits for the
+  build chat: run `tools/run_tests.py`, selene and rojo build, then QA 55-59 in the TEST place, then merge. See HANDOFF.
 ## Routine each pass (also in the scheduled prompt)
 git pull --rebase; read newest HANDOFF.md, QUESTIONS.md, PLANNER.md; review new commits for exploits/balance; write Q entries; tick gates; commit docs only with message file ending Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com> and Claude-Session line; push origin HEAD:main; guarded PC pull (skip if .git rebase-merge/rebase-apply/index.lock or unpushed commits) in C:\Users\Parker\Documents\MotorTycoon with git pull --ff-only --autostash origin main; re-arm send_later 120 min.
 

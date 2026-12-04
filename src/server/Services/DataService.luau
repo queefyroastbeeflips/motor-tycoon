@@ -174,6 +174,39 @@ local function loadProfile(player: Player): Session?
 	return { data = acquired, dirty = false, released = false }
 end
 
+-- Materials held outside the inventory (truck cargo, bundle crates) live only in memory. Providers report them so an
+-- autosave can include them: after a server crash they come back as inventory, the same as on a normal leave. The live
+-- profile is never changed, and release saves skip this because the before-release hooks already moved everything back.
+local heldProviders: { (Player) -> { [string]: number } } = {}
+
+function DataService.onSnapshot(provider: (Player) -> { [string]: number })
+	table.insert(heldProviders, provider)
+end
+
+local function withHeld(player: Player, data: Types.PlayerData): Types.PlayerData
+	local copy: Types.PlayerData? = nil
+	for _, provider in heldProviders do
+		local ok, held = pcall(provider, player)
+		if not ok then
+			warn("[DataService] snapshot provider failed:", held)
+			continue
+		end
+		for materialId, qty in held :: { [string]: number } do
+			if qty > 0 then
+				local target = copy
+				if not target then
+					target = table.clone(data)
+					target.inventory = table.clone(data.inventory)
+					copy = target
+				end
+				local inventory = (target :: Types.PlayerData).inventory
+				inventory[materialId] = (inventory[materialId] or 0) + qty
+			end
+		end
+	end
+	return copy or data
+end
+
 function saveProfile(player: Player, session: Session, release: boolean): boolean
 	if session.ephemeral then
 		return true
@@ -189,7 +222,7 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 				return nil -- lost the lock; never write
 			end
 			return {
-				data = session.data,
+				data = if release then session.data else withHeld(player, session.data),
 				lockJobId = if release then nil else game.JobId,
 				lockTime = os.time(),
 			}

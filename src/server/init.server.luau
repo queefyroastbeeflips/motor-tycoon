@@ -44,6 +44,7 @@ require(Services.GhostCarService).start()
 require(Services.ShowroomService).start()
 require(Services.RadioWreckService).start()
 require(Services.ConvoyService).start()
+require(Services.FriendsService).start()
 require(Services.TowService).start()
 require(Services.BundleService).start()
 

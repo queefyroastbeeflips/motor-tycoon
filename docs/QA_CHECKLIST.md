@@ -75,6 +75,13 @@ the _TEST store, so a published place opened in Studio with API access never tou
 53. [ ] Controller: open and close each panel, select, buy.
 54. [ ] Frame rate stays playable on a low-end device or the mobile emulator (target 30+ fps) in the busiest spot (yard with machines, Pine Ridge forest).
 
+## planner-dev batch (run in the TEST place before merging)
+
+55. [ ] Start a job on a placed machine, press it again: "Still working" and no material is taken. It works again after it finishes.
+56. [ ] A three-machine chain still runs through on one batch of scrap.
+57. [ ] Load the pickup, wait 70 s, stop the server without leaving cleanly (or check the _TEST store): the cargo is in the saved inventory once, not twice.
+58. [ ] [2] Both add to a convoy, one leaves, rejoins: gets "Convoy share from last visit" once.
+59. [ ] [2] With `friendsBonus` on, two friends sell for 5% more. With it off, prices are unchanged.
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

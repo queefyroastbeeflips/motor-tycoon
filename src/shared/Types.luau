@@ -28,6 +28,8 @@ export type PlayerData = {
 		totalEarned: number,
 		contractsDone: number?,
 		classicAt: number?, -- os.time() of the last finished classic restoration (24h cooldown)
+		convoyPending: number?, -- convoy share owed from a visit the player left early
+		convoyPendingUntil: number?, -- os.time() when that share expires
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	plot: { placed: { PlacedMachine } }, -- machines placed in the personal yard

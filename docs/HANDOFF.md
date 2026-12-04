@@ -663,3 +663,22 @@ VERIFIED (Studio Play, TEST place, one player): selene, stylua, rojo build, remo
 NOT verified: no Rare or better dropped in the live runs, so the find toast was never seen; tier E wrecks in Play; rain; a refused last step; the analytics event (live servers only).
 Not built: pity is per server visit and not saved; mutations do not shift part odds yet; no physical parts. Note: pity past 25 raises Rare odds, it does not guarantee one.
 Next: V2-2.
+
+## 2026-12-04: planner dev batch, branch `planner-dev` (NOT merged, NOT run in Studio)
+
+Parker asked the planner chat (12-04) to keep developing, test it itself, and do fewer review passes. No Studio was
+reachable, so this sits on a branch for the build chat. Nothing was published.
+
+Changes:
+- One running job per machine (`MachineService.isBusy`). Running jobs of a type can never exceed machines owned of it.
+  A chain into a busy machine is skipped and the output stays with the player.
+- Convoy: a contributor who leaves is settled at the partial rate and paid on next join (24 h, capped at one order).
+  Kept in `data.stats.convoyPending`, not discoveries, because discoveries only holds true/false.
+- Autosave now records truck cargo and yard bundles as inventory, so a server crash does not eat them.
+- Friends sell bonus (item FR): +5% per friend in the server, cap +15%. `Flags.friendsBonus` is OFF.
+- A destroyed wreck drops its unpaid part roll.
+- `tools/run_tests.py` and `tests/`: offline compile and logic tests (`LUAU_DIR=<luau tools> python tools/run_tests.py`).
+
+VERIFIED offline: all scripts compile, StyLua clean, four logic tests pass against the real modules with fake Roblox
+services, and each test fails when its feature is deliberately broken.
+NOT verified: anything in Studio or a live server; selene; rojo build; `IsFriendsWith`; two real players.

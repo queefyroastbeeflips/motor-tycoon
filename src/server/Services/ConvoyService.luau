@@ -4,7 +4,8 @@
 -- player's inventory as is still needed and credits its weight to the player's UserId. When the order is
 -- full, the reward splits by delivered weight (Contracts.convoySplit) to contributors who are online.
 -- If it expires unfinished, contributors get CONVOY_PARTIAL of the delivered share. A new order follows.
--- Offline contributors are not paid (contributions are in memory only); noted in HANDOFF.
+-- A contributor who leaves is settled at once at the partial rate and paid on their next join (kept in their save for
+-- 24 h, capped at one order). Their weight stays in the order so nobody else's share changes.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -27,7 +28,10 @@ type Order = {
 	reward: number,
 	expiresAt: number,
 	byUser: { [number]: number }, -- userId -> delivered weight
+	departed: number, -- delivered weight of players already settled when they left
 }
+
+local PENDING_SECONDS = 24 * 3600
 
 local BOARD_POS = Vector3.new(14, 0, -55)
 local order: Order? = nil
@@ -45,6 +49,7 @@ local function newOrder(): Order
 		reward = math.ceil(qty * m.rawValue * Contracts.CONVOY_MULT),
 		expiresAt = os.time() + Contracts.CONVOY_SECONDS,
 		byUser = {},
+		departed = 0,
 	}
 end
 
@@ -69,7 +74,11 @@ end
 
 -- Pays `total` split by weight to online contributors. Returns userId -> amount actually paid.
 local function payOut(o: Order, total: number, reason: string): { [number]: number }
-	local shares = Contracts.convoySplit(o.byUser, total)
+	local weights = table.clone(o.byUser)
+	if o.departed > 0 then
+		weights[0] = o.departed -- nobody has userId 0: this share was already settled
+	end
+	local shares = Contracts.convoySplit(weights, total)
 	local paid: { [number]: number } = {}
 	for userId, amount in shares do
 		local player = Players:GetPlayerByUserId(userId)
@@ -132,6 +141,62 @@ function ConvoyService.contribute(player: Player): number
 	return take
 end
 
+-- Runs before the leaving player's profile is saved.
+local function settleLeaver(player: Player)
+	local o = order
+	local data = DataService.get(player)
+	local weight = o and o.byUser[player.UserId]
+	if not o or not data or not weight then
+		return
+	end
+	local orderWeight = o.qty * Materials[o.material].weight
+	local amount = math.floor(o.reward * (weight / orderWeight) * Contracts.CONVOY_PARTIAL)
+	o.byUser[player.UserId] = nil
+	o.departed += weight
+	if amount <= 0 then
+		return
+	end
+	local stats = data.stats :: any
+	local held = if (stats.convoyPendingUntil or 0) > os.time() then stats.convoyPending or 0 else 0
+	stats.convoyPending = math.min(held + amount, math.max(held, o.reward))
+	stats.convoyPendingUntil = os.time() + PENDING_SECONDS
+	DataService.markDirty(player)
+end
+
+local function payPending(player: Player)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local stats = data.stats :: any
+	local amount = stats.convoyPending
+	if not amount then
+		return
+	end
+	local expired = (stats.convoyPendingUntil or 0) <= os.time()
+	if not expired then
+		if not Ledger.source(player, "contract", amount) then
+			return -- keep it for the next join
+		end
+		data.stats.totalEarned += amount
+		NotifyService.send(player, string.format("Convoy share from last visit: +$%d", amount))
+	end
+	stats.convoyPending = nil
+	stats.convoyPendingUntil = nil
+	DataService.markDirty(player)
+end
+
+local function onJoin(player: Player)
+	task.spawn(function()
+		while player.Parent and not DataService.get(player) do
+			task.wait(0.5)
+		end
+		if player.Parent then
+			payPending(player)
+		end
+	end)
+end
+
 local function buildBoard()
 	local board = Instance.new("Part")
 	board.Name = "ConvoyBoard"
@@ -173,6 +238,11 @@ function ConvoyService.start()
 	order = newOrder()
 	buildBoard()
 	refreshLabel()
+	DataService.onBeforeRelease(settleLeaver)
+	Players.PlayerAdded:Connect(onJoin)
+	for _, player in Players:GetPlayers() do
+		onJoin(player)
+	end
 	task.spawn(function()
 		while true do
 			task.wait(1)

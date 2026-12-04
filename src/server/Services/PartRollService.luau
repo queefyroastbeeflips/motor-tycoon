@@ -72,6 +72,9 @@ function PartRollService.roll(player: Player, object: Instance, typeId: string):
 		pity = count,
 	}
 	pending[object] = result
+	object.Destroying:Once(function() -- Night Wrecks at dawn and event wrecks never respawn
+		pending[object] = nil
+	end)
 	return result
 end
 

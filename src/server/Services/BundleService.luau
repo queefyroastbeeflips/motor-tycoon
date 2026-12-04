@@ -322,6 +322,13 @@ end
 function BundleService.start()
 	-- Runs before the profile is saved, so crates returned here are never lost on leave.
 	DataService.onBeforeRelease(returnAll)
+	DataService.onSnapshot(function(player: Player)
+		local held: { [string]: number } = table.clone(queued[player] or {})
+		for _, crate in active[player] or {} do
+			held[crate.material] = (held[crate.material] or 0) + 1
+		end
+		return held
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(1)

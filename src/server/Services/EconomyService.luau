@@ -6,6 +6,7 @@ local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local FriendsService = require(script.Parent.FriendsService)
 
 local EconomyService = {}
 
@@ -30,7 +31,7 @@ function EconomyService.sellAll(player: Player, materialId: string): number
 	if qty <= 0 then
 		return 0
 	end
-	local earned = qty * def.rawValue
+	local earned = math.floor(qty * def.rawValue * FriendsService.multiplier(player) + 1e-6)
 	data.inventory[materialId] = nil
 	Ledger.source(player, "sell", earned)
 	Ledger.funnel(player, 3)
