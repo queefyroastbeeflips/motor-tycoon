@@ -331,3 +331,20 @@ Q37: built as the proposed default (Parker: "continue"). Say so if you want it o
 
 ### Q38 (before physicalParts goes live) where do materials come from?
 With parts as the pay, wrecks give no common materials, so the conveyor, press, bundles and contracts only get them from other salvage objects until the Shredder (V2-7) exists. Proposed default: keep the flag off for players until V2-5 and V2-7 are both in.
+
+## Planner answers 2026-12-04 ~08:30 CT
+
+Q35: valid, but wider than logged. `CargoService.unload` already moves everything into the inventory with no carry
+limit, so fixing only the despawn path changes nothing. A real fix means Unload takes only what you can carry AND the
+dealer sells from a truck parked beside it. That changes the haul loop, so it is Parker's call. Do not patch half of it.
+
+Q36: retune before V2-7. Measured with the current numbers, refine beats sell for all 20 parts at Common Rusty, Worn and
+Good, 4 of 20 at Common Mint, and all 20 at Uncommon Rusty. Rule: set each part's pressed refine value to about 0.9 of
+its base value. Then Common Rusty and Worn go to the shredder and everything else sells. Add that rule to
+`tests/test_game_data.luau` when the yields change. Materials come in whole units, so some parts may need base values
+nudged to fit.
+
+Q37: accepted as built. Q38: accepted, flag stays off for players until V2-7 is in.
+
+Review of V2-3 to V2-5 (code read, not played): no duplication or double-pay path found. `tests/test_part_stash.luau`
+now covers the stored-part lists and the v4 to v5 save upgrade. `PartWorldService` itself has no automated test.
