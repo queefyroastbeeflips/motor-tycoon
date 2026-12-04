@@ -74,7 +74,7 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
 
-local clear = button(frame, "Clear both lists", UDim2.new(0, 180, 0, 44), UDim2.new(0, 10, 1, -50))
+local clear = button(frame, "Clear both lists", UDim2.fromOffset(180, 44), UDim2.new(0, 10, 1, -50))
 clear.Activated:Connect(function()
 	Remotes.get("PlotAccess"):FireServer("clear")
 end)
