@@ -178,11 +178,22 @@ function RecipeService.start()
 	end)
 	if RunService:IsStudio() then
 		-- DevRecipe(player, recipeId): the same checks as the garage panel's Build button.
+		-- DevRecipe(player, recipeId, "forget"): drops the part that recipe made, so QA 82 can run again.
 		local hook = Instance.new("BindableEvent")
 		hook.Name = "DevRecipe"
 		hook.Parent = game:GetService("ServerStorage")
-		hook.Event:Connect(function(player: Player, id: unknown)
-			print("[DevRecipe]", RecipeService.build(player, id))
+		hook.Event:Connect(function(player: Player, id: unknown, action: unknown)
+			if action ~= "forget" then
+				print("[DevRecipe]", RecipeService.build(player, id))
+				return
+			end
+			local recipe = if typeof(id) == "string" then Recipes.byId(id) else nil
+			local data = DataService.get(player)
+			if recipe and recipe.truckPart and data then
+				data.unlocks[Parts.ownedKey(recipe.truckPart)] = nil
+				DataService.markDirty(player)
+				print("[DevRecipe] forgot", recipe.truckPart)
+			end
 		end)
 	end
 end

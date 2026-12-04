@@ -240,6 +240,7 @@ end)
 
 -- HUD: carry / truck weight -----------------------------------------------------------------
 local hud = Instance.new("TextLabel")
+hud.Name = "CarryHud" -- YardPrompts hides it on phones while the office prompts are up
 hud.AnchorPoint = Vector2.new(0.5, 1)
 hud.Position = UDim2.new(0.5, 0, 1, -8)
 hud.Size = UDim2.fromOffset(560, 30)

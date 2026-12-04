@@ -13,6 +13,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "PartsUi"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 5 -- over the HUD: on phones the Yard / Codex / Paint row covered the title
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")

@@ -135,6 +135,8 @@ local function refresh()
 			added.HoldDuration = 0.6
 			added.MaxActivationDistance = 12 -- measured from the middle of a 12 stud machine
 			added.RequiresLineOfSight = false
+			-- Above the "Pick up" / "Load into pickup" pair of a part in front, which hid this one (QA 79).
+			added.UIOffset = Vector2.new(0, 80)
 			added.Parent = machine
 			RateLimit.connectPrompt(added, "ShredService.prompt", function(who: Player)
 				if who.UserId ~= machine:GetAttribute("OwnerUserId") then

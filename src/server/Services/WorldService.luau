@@ -262,7 +262,8 @@ local function deliverVehicles(player: Player, groundCFrame: CFrame)
 	local vehicleId: string? = nil
 	-- A truck the player picked with the garage "Swap truck" prompt wins (it must still be owned).
 	for id, def in Vehicles do
-		if def.driveable and unlocks["pick_" .. id] == true and unlocks["owned_" .. id] == true then
+		local have = id == "StarterPickup" or unlocks["owned_" .. id] == true -- the free one has no key
+		if def.driveable and unlocks["pick_" .. id] == true and have then
 			vehicleId = id
 		end
 	end
@@ -348,6 +349,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	swap.ActionText = "Swap truck"
 	swap.ObjectText = "Starter Garage"
 	swap.KeyboardKeyCode = Enum.KeyCode.F
+	swap.UIOffset = Vector2.new(0, -70) -- all three share the pad: without offsets they are drawn on one spot
 	swap.HoldDuration = 0.3
 	swap.MaxActivationDistance = 12
 	swap.RequiresLineOfSight = false
@@ -367,6 +369,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	parts.ActionText = "Truck parts"
 	parts.ObjectText = "Starter Garage"
 	parts.KeyboardKeyCode = Enum.KeyCode.G
+	parts.UIOffset = Vector2.new(0, 70)
 	parts.HoldDuration = 0.2
 	parts.MaxActivationDistance = 12
 	parts.RequiresLineOfSight = false
