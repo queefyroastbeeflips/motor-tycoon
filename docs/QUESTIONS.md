@@ -385,3 +385,5 @@ does not matter until those wrecks exist (V2-14). Proposed default: keep.
 The design says full access: "they can use and take everything on your plot". Only truck driving is built. Machines,
 parts and the Dismantle Bay move materials between profiles, which is where duplication bugs and scams live.
 Proposed default: ship the lists, blocking and truck driving first; add the rest only if players ask for it.
+
+Q41 DECIDED by Parker 2026-12-04: keep trusted players to truck driving for now. No machines or parts.

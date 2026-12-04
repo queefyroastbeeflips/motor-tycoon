@@ -5,8 +5,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Movement = require(ReplicatedStorage:WaitForChild("Shared").Config.Movement)
-local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Movement = require(Shared:WaitForChild("Config"):WaitForChild("Movement"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local player = Players.LocalPlayer
 local remote = Remotes.get("Sprint")

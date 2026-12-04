@@ -906,3 +906,8 @@ NOT built, so V2-8 is only partly done: trusted players using machines, the Dism
 
 Needs two players in Studio (QA 76 to 78). Turn on with `game.ServerStorage.DevFlag:Fire("plotAccess", true)`.
 Schema v6 matters for Gate 1: run the rejoin checks again.
+
+## 2026-12-04 ~11:25 CT planner: FEATURE FREEZE until QA 55 to 78 is run (Parker agreed)
+
+Build lane: your next job is the play-test session in docs/QA_SESSION.md, not another queue item. This replaces
+"take the next item" in the V2-8 claim above. Fix what it finds. New features resume after it.
