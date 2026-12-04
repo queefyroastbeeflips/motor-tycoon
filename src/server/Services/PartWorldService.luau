@@ -1007,7 +1007,11 @@ function PartWorldService.start()
 					end
 				end
 			end
-			if action == "pickup" and nearest then
+			if action == "rare" and nearest then
+				-- QA 67: rolls this rare almost never happen on demand.
+				nearest.rarity = 3
+				print("[DevParts] nearest part is now Rare")
+			elseif action == "pickup" and nearest then
 				print("[DevParts] pickup", PartWorldService.pickUp(player, nearest.uid))
 			elseif action == "drop" then
 				print("[DevParts] drop", PartWorldService.drop(player))

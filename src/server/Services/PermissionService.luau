@@ -135,7 +135,11 @@ local function eject(owner: Player, guest: Player, origin: Vector3, size: number
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	local vehicle = VehicleService.get(guest)
-	local driving = seat ~= nil and vehicle ~= nil and seat == vehicle.seat
+	-- The weld is what ties them to the truck. SeatPart alone was seen to linger after a forced unseat (QA 77).
+	local driving = seat ~= nil
+		and vehicle ~= nil
+		and seat == vehicle.seat
+		and seat:FindFirstChild("SeatWeld") ~= nil
 	local x, z = Permissions.pushOut(position.X, position.Z, origin.X, origin.Z, size, MARGIN)
 	if not x or not z then
 		return

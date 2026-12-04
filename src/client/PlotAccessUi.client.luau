@@ -53,7 +53,7 @@ end
 text(frame, "Who can visit", UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
 text(
 	frame,
-	"Trusted can drive your truck, load and all. Blocked can't enter your yard.",
+	"Trusted: may drive your truck, nothing else. Blocked: can't enter your yard.",
 	UDim2.new(1, -24, 0, 30),
 	UDim2.fromOffset(12, 40)
 )

@@ -136,7 +136,12 @@ Service.step()
 check(sitter.Sit == false, "trust removed: out of the seat")
 
 -- A blocked driver leaves with the truck, out the front.
-local ownSeat = { FindFirstChild = function() end }
+local welded = true
+local ownSeat = {
+	FindFirstChild = function(_, name)
+		return if welded and name == "SeatWeld" then { Destroy = function() end } else nil
+	end,
+}
 local drivenTo
 local truck = {
 	seat = ownSeat,
@@ -169,6 +174,11 @@ moved = {}
 Service.step()
 check(drivenTo and not moved[guest], "the truck is moved, not just the driver")
 check(drivenTo.X == 0 and drivenTo.Z == 48 + 8 - 20, "straight out the front")
+-- A SeatPart left behind after a forced unseat (no weld): move the person, not the truck.
+drivenTo, moved, welded = nil, {}, false
+Service.step()
+check(not drivenTo and moved[guest], "no weld means not driving")
+welded = true
 vehicles.get = plainGet
 character(guest, 2, 20)
 

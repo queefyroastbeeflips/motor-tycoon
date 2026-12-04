@@ -130,7 +130,8 @@ local function refresh()
 			added.Name = "ShredPrompt"
 			added.ActionText = "Shred parts"
 			added.ObjectText = "Shredder"
-			added.KeyboardKeyCode = Enum.KeyCode.E
+			-- Not E: a loose part lying beside it would show "Pick up" and hide this one.
+			added.KeyboardKeyCode = Enum.KeyCode.R
 			added.HoldDuration = 0.6
 			added.MaxActivationDistance = 12 -- measured from the middle of a 12 stud machine
 			added.RequiresLineOfSight = false

@@ -37,3 +37,25 @@ check(
 	(data.inventory.SteelBundle or 0) + (data.truckCargo.SteelBundle or 0) == 20,
 	"not handed back twice"
 )
+
+-- Machine output: hands stop at the carry limit, only this delivery moves, nothing is lost.
+data.inventory, data.truckCargo = { SteelSheet = 200 }, {}
+local weight, limit = Materials.SteelSheet.weight, Cargo.carryLimit(player)
+Service.stowExcess(player, "SteelSheet", 5)
+check(
+	data.inventory.SteelSheet == 195 and data.truckCargo.SteelSheet == 5,
+	"moves no more than delivered"
+)
+data.inventory, data.truckCargo = { SteelSheet = limit // weight + 3 }, {}
+Service.stowExcess(player, "SteelSheet", 40)
+check(data.inventory.SteelSheet * weight <= limit, "hands within the limit")
+check(
+	data.inventory.SteelSheet + data.truckCargo.SteelSheet == limit // weight + 3,
+	"all accounted for"
+)
+data.inventory, data.truckCargo = { SteelSheet = 1 }, {}
+Service.stowExcess(player, "SteelSheet", 1)
+check(
+	data.inventory.SteelSheet == 1 and next(data.truckCargo) == nil,
+	"under the limit stays in the hands"
+)

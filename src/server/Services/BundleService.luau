@@ -48,6 +48,27 @@ local function returnToInventory(player: Player, materialId: string, qty: number
 	DataService.markDirty(player)
 end
 
+-- Finished goods go to the hands only up to the carry limit; the rest of this delivery goes to the truck. Call it
+-- after anything that wants the goods straight away (the machine chain) has taken its share.
+function BundleService.stowExcess(player: Player, materialId: string, delivered: number)
+	local data = DataService.get(player)
+	local def = Materials[materialId]
+	if not data or not def or def.weight <= 0 then
+		return
+	end
+	local over = CargoService.carriedWeight(data) - CargoService.carryLimit(player)
+	local have = data.inventory[materialId] or 0
+	local qty = math.min(math.ceil(over / def.weight), delivered, have)
+	if qty <= 0 then
+		return
+	end
+	data.inventory[materialId] = if have > qty then have - qty else nil
+	data.truckCargo[materialId] = (data.truckCargo[materialId] or 0) + qty
+	CargoService.refreshFor(player)
+	NotifyService.send(player, "What you could not carry is on your truck.")
+	DataService.markDirty(player)
+end
+
 local function removeCrate(player: Player, crate: Crate)
 	local list = active[player]
 	if list then

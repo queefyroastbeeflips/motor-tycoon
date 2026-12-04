@@ -40,6 +40,7 @@ local load = newServer({
 		end,
 	},
 	BundleService = {
+		stowExcess = function() end,
 		deliver = function(_, id, qty)
 			crates[id] = (crates[id] or 0) + qty
 		end,

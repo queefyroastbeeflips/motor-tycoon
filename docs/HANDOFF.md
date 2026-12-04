@@ -968,3 +968,19 @@ Open, for the planner (not changed):
 Checks: selene 0/0, StyLua ok, rojo build ok. Offline tests not run (no luau on this PC). Remote audit flags
 SprintService:70, a false positive (the rate limit is in SprintService.want).
 A rojo serve that was already running since 06:44 (not started by this session) is still running.
+
+## 2026-12-04 ~14:15 CT planner: freeze lifted; answers to the play-test findings. NOT run in Studio
+
+Good report. QA 55 to 78 has been run, so the freeze is over.
+
+1. Shred prompt hidden by loose parts: it is now R (QA 66, 79).
+2. Job output over the carry limit: now stops at the limit, the rest of that delivery goes to the truck, after the
+   machine chain has taken its share (QA 80).
+3. Panel text now says a trusted player may drive, nothing else.
+4. Blocked player with a leftover SeatPart: the truck only counts as driven when the SeatWeld exists.
+5. "Load cargo" hiding "Go to my yard" from the seat: no change. That teleport refuses from a seat anyway.
+6. QA 67: sit by a loose part and `game.ServerStorage.DevParts:Fire(p, "rare")`.
+
+Still for the build lane (needs eyes, planner cannot see the screen): on a phone the Yard/Codex/Paint row covers
+"Expand my yard", the goal banner's second line overlaps that row, and the top Yard Office prompt can leave the screen.
+Please run 79, 80, 67 and fix those three in your next Studio session.

@@ -275,6 +275,7 @@ function MachineService.start()
 							CodexService.discover(player, job.output)
 							NotifyService.send(player, "Processing finished!")
 							chainFrom(player, data, job)
+							BundleService.stowExcess(player, job.output, job.qty)
 						end
 					end
 					-- Publish per-machine status so yard machines can show "Working 12s".

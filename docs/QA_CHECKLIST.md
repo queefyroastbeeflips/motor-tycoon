@@ -90,7 +90,7 @@ the _TEST store, so a published place opened in Studio with API access never tou
 64. [ ] HUD: walk to and from a loaded truck; "in reach" appears and disappears, and fits on a phone screen.
 65. [ ] Leave 6+ bundle crates unclaimed with a small carry limit: hands stop at the limit, the rest is on the truck.
 
-66. [ ] With both parts flags on, buy a Shredder, place it, drop two Common parts beside it, hold E: they vanish, a timer
+66. [ ] With both parts flags on, buy a Shredder, place it, drop two Common parts beside it, hold R: they vanish, a timer
     shows, and the materials arrive when it ends. With the flags off the shop does not list it and it has no E prompt.
 67. [ ] Put a Rare or better part beside it: the first press only warns, a second press within 6 seconds shreds.
 68. [ ] Start a batch, leave, rejoin after it should be done: the materials arrive once.
@@ -111,6 +111,10 @@ the _TEST store, so a published place opened in Studio with API access never tou
     truck too, and cannot get back in or "Visit" it. Undo; they can walk in again.
 77. [ ] Trust them: they can drive your truck. Remove trust while they sit: they are put out. A visitor cannot sit.
 78. [ ] Rejoin: both lists are still there. The panel and its prompt fit on a phone.
+
+79. [ ] Loose parts lying by the Shredder: "Pick up" (E) and "Shred parts" (R) both show from any side.
+80. [ ] Run a conveyor job big enough to pass your carry limit: hands stop at the limit, the rest shows on the truck, a
+    chained press still starts.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
