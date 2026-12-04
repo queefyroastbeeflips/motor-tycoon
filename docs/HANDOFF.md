@@ -997,3 +997,41 @@ Replaces "left for the build lane" above. client/YardPrompts puts the five Yard 
 touch screens (nothing higher than the office); the goal banner uses 14 pt, two lines at most, there. Build lane: please
 check both on the iPhone emulator (all five prompts reachable, none under RUN, banner clear of the row) and run QA 67,
 79 to 82. Adjust the numbers in YardPrompts if anything still collides.
+
+## 2026-12-04 ~14:55 CT build: QA 67, 79 to 82 run in Studio, phone check done, failures fixed
+
+Studio solo play on the TEST place. Hooks set up the state (flags, money, tier, parts out of the Stash, doors into the
+bed, teleports). Prompt presses and panel buttons named below were real key presses or clicks.
+
+| QA | Result |
+|----|--------|
+| 67 | Passed. Part made Rare by hook; real R: first press warned, second shredded. |
+| 79 | Failed, fixed. From the south the "Shred parts" card sat behind "Load into pickup". Prompt now drawn 80 px up. Rechecked from south, east and west; north not rechecked. |
+| 80 | Passed. Real E, 20 conveyor batches. Studio crashed ("Device removed") before I could read it; after rejoin hands were 100/100, the 20 sheets left over were on the truck and the chained press job was running. Hands started full. |
+| 81 | Passed after two fixes. Real G, Build, swap (F) and E: 6 bundles and 2 doors taken once, capacity 600 to 750, kept after swap and rejoin. |
+| 82 | Passed. No engine: refused. 5,999 coins: "Not enough money", nothing taken. 6,000: Apex built and fitted, engine and money gone. Panel fits the phone (after the fix below). |
+
+Fixed:
+- Starter Garage: the three prompts were drawn on one spot, so "Truck parts" and "Swap truck" could not be seen.
+- "Swap truck" could not go back to the starter pickup once a bigger truck was owned (the pick was ignored).
+- Phone, Yard Office: "Expand my yard" was under RUN, the Carry line and "Explored" chip covered other prompts.
+- Phone, garage and office: offsets only worked with the building mid-screen. YardPrompts now pins these prompts to
+  fixed screen places every frame while shown, and hides the Carry line and chip meanwhile.
+- Phone: the Yard/Codex/Paint row covered the Truck parts title (PartsUi DisplayOrder 5).
+- Studio hook `DevRecipe:Fire(p, "ApexBuild", "forget")` so QA 82 can be run again.
+
+iPhone 14 emulator, final state: all five office prompts visible and clear of RUN, jump and the button row; the three
+garage prompts the same; goal banner clear of the row, also with a long two-line goal. Real taps opened "Who can visit"
+and "Truck parts" (on the first layouts, not retapped after the last 30 px shift). "Expand" was not tapped.
+
+Not checked: other phone sizes, tablet, gamepad; the Shred and part prompts on a phone.
+
+Seen, not changed:
+- Overflow from machines can load a truck past its capacity (786/750 seen).
+- The garage card still says "Get starter pickup" when another truck is picked.
+- Desktop: the goal banner can cover part of the top Yard Office prompts.
+
+Test profile: some Stash parts used up, Bigger Bed now on the starter pickup, garage pick left on the starter pickup,
+money back to 64,938, tier 3.
+
+Checks: offline tests all pass, types 0 new, selene 0/0, StyLua ok.
