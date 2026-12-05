@@ -2,6 +2,7 @@
 -- WorldArt: turns the gray boxes a new player sees first (salvage, shop stands, the pickup) into readable objects
 -- and gives their floating names one style. Cosmetic and client-only; see PartDress.
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local PartDress = require(script.Parent:WaitForChild("PartDress"))
@@ -734,6 +735,11 @@ while true do
 	local convoy = Workspace:FindFirstChild("ConvoyBoard")
 	if convoy then
 		dressConvoy(convoy)
+		-- A server-wide order means nothing before the first truck: one less sign over the first goal.
+		local gui = convoy:FindFirstChildOfClass("BillboardGui")
+		if gui then
+			gui.Enabled = Players.LocalPlayer:GetAttribute("NewDriver") ~= true
+		end
 	end
 	local field = Workspace:FindFirstChild("WestfieldStarterField")
 	if field then

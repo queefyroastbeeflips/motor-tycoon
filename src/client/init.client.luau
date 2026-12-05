@@ -23,6 +23,7 @@ local Tools = require(Config:WaitForChild("Tools"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Build = require(Config:WaitForChild("Build"))
 local Pricing = require(Config:WaitForChild("Pricing"))
+local Objectives = require(Config:WaitForChild("Objectives"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -266,7 +267,13 @@ task.spawn(function()
 	while true do
 		local carry = player:GetAttribute("CarryWeight") or 0
 		local limit = player:GetAttribute("CarryLimit") or 0
+		local stats = player:FindFirstChild("leaderstats")
+		local money = stats and stats:FindFirstChild("Money")
 		local text = string.format("Carry %d/%d", carry, limit)
+		-- The player list is hidden on phones, so money is shown here too.
+		if money and money:IsA("IntValue") then
+			text = "$" .. money.Value .. "  |  " .. text
+		end
 		-- Any of the player's vehicles (StarterPickup_, HeavyPickup_, Offroad4x4_ ...) has CargoCapacity.
 		local truck: Instance? = nil
 		local suffix = "_" .. player.Name
@@ -330,6 +337,39 @@ local objectiveCorner = Instance.new("UICorner")
 objectiveCorner.CornerRadius = UDim.new(0, 8)
 objectiveCorner.Parent = objective
 
+-- Counted goals show how far along they are, so "save $400" is not a guess.
+local goalText = ""
+local goalId = ""
+local function goalProgress(): string
+	if goalId == "buy_machine" then
+		local stats = player:FindFirstChild("leaderstats")
+		local money = stats and stats:FindFirstChild("Money")
+		for _, item in Shops.IronworksEquipment.items do
+			if item.itemId == "SortingConveyor" and money and money:IsA("IntValue") then
+				if money.Value >= item.price then
+					return "  [you can afford it!]"
+				end
+				return string.format("  [$%d / $%d]", money.Value, item.price)
+			end
+		end
+	elseif goalId == "process" then
+		local scrap = player:GetAttribute("Inv_MixedScrap")
+		return string.format("  [scrap %d / 10]", if typeof(scrap) == "number" then scrap else 0)
+	elseif goalId == "reach_tier1" then
+		local earned = player:GetAttribute("TotalEarned")
+		return string.format("  [$%d / $1500]", if typeof(earned) == "number" then earned else 0)
+	end
+	return ""
+end
+task.spawn(function()
+	while true do
+		if objective.Visible then
+			objective.Text = goalText .. goalProgress()
+		end
+		task.wait(0.5)
+	end
+end)
+
 Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) ~= "table" then
 		return
@@ -342,10 +382,14 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 			goal = (goal:gsub("Hold E on", "Hold the button on"))
 			goal = (goal:gsub("click the ground", "tap the ground"))
 		end
-		objective.Text = string.format("Goal %d/%d: %s", s.index, s.total, goal)
+		goalText = string.format("Goal %d/%d: %s", s.index, s.total, goal)
+		goalId = if Objectives[s.index] then Objectives[s.index].id else ""
+		objective.Text = goalText .. goalProgress()
 		objective.Visible = true
+		player:SetAttribute("GoalIndex", s.index) -- read by Starter (welcome card); local only
 	else
 		objective.Visible = false
+		player:SetAttribute("GoalIndex", nil)
 	end
 end)
 
@@ -577,6 +621,26 @@ Remotes.get("YardState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) == "table" and typeof((state :: any).unplaced) == "table" then
 		unplaced = (state :: any).unplaced
 		refreshYardList()
+	end
+end)
+
+-- Goal "place your machine": the Yard button breathes until the panel is open.
+local yardPulse = Instance.new("UIStroke")
+yardPulse.Name = "GoalPulse"
+yardPulse.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+yardPulse.Color = Color3.fromRGB(255, 205, 60)
+yardPulse.Thickness = 4
+yardPulse.Enabled = false
+yardPulse.Parent = yardButton
+RunService.RenderStepped:Connect(function()
+	local index = player:GetAttribute("GoalIndex")
+	local def = if typeof(index) == "number" then Objectives[index] else nil
+	yardPulse.Enabled = def ~= nil
+		and def.id == "place_machine"
+		and not yardPanel.Visible
+		and not placing
+	if yardPulse.Enabled then
+		yardPulse.Transparency = 0.5 - 0.5 * math.sin(os.clock() * 5)
 	end
 end)
 
@@ -1086,7 +1150,15 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(p.object) == "Instance" and p.object:IsA("Model") then
 		popAt(p.object:GetPivot().Position + Vector3.new(0, 2, 0), final)
 	end
-	local text = string.format("Step %d/%d", p.stage, p.total)
+	-- One hold is one step: say so on the prompt itself, or a first hold looks like it did nothing.
+	local body = typeof(p.object) == "Instance" and p.object:FindFirstChild("Body")
+	local prompt = body and body:FindFirstChildOfClass("ProximityPrompt")
+	if prompt then
+		prompt.ActionText = if final
+			then "Dismantle"
+			else string.format("Again! %d of %d done", p.stage, p.total)
+	end
+	local text = string.format("Step %d/%d - hold again!", p.stage, p.total)
 	if final then
 		local parts = {}
 		for materialId, qty in p.loot do
@@ -1108,7 +1180,7 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 	local mine = stepToken
 	stepLabel.Text = text
 	stepLabel.Visible = true
-	task.delay(if final then 3 else 1.2, function()
+	task.delay(if final then 3 else 2.5, function()
 		if stepToken == mine then
 			stepLabel.Visible = false
 		end

@@ -1390,3 +1390,16 @@ VERIFIED in Studio: respawn after death lands on the new pad; money, goal 3/13 a
 NOT verified: anything on the published server itself (rejoin save, shutdown save), phone, gamepad, two players on
 the new spawn, a first-time player.
 Next: owner joins v95 from the Roblox app, plays, leaves, rejoins; phone; friend (docs/TESTER_GUIDE.md).
+
+## 2026-12-05 ~15:05 CT (build): beginning-of-game pass (owner: keep developing, especially the start)
+Built: Starter.client (welcome card, +$ pops, Explored chip hidden until first truck); arrow over the current goal
+(Guide.client); money in the bottom line; goal progress (money for the conveyor, scrap 0/10, Tier 1 sales); a crate
+hold now says 'Again! 1 of 2 done' on the prompt and 'Step 1/2 - hold again!'; Yard button pulses for the place
+goal; convoy tag hidden until the first truck; goal 1 and 4 wording.
+VERIFIED in Studio, fresh profile: welcome card, two holds, +25 goal, walk and sell, 'First sale!', progress text,
+buy at Ironworks by hand (test money), Yard > Place > click, goal 5 shows scrap 0/10. Yard pulse seen by setting the
+goal number locally. selene and stylua clean.
+NOT verified: welcome card and new text on a phone or gamepad, 'you can afford it!' wording on screen, goals 5 to 7
+after these changes, two players. NOT PUBLISHED: v95 does not include this pass; needs the owner's yes.
+Seen: pressing Place while outside the yard puts the green box at the yard's edge, easy to miss. 'Sell all' also
+sells the scrap goal 5 needs.

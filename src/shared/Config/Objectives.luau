@@ -9,7 +9,7 @@ export type Objective = {
 }
 
 local Objectives: { Objective } = {
-	{ id = "salvage", text = "Hold E on a crate to dismantle it", reward = 25 },
+	{ id = "salvage", text = "Hold E on a crate twice to dismantle it", reward = 25 },
 	{ id = "sell", text = "Sell your materials at the Local Scrap Dealer", reward = 75 },
 	{
 		id = "buy_machine",
@@ -18,7 +18,7 @@ local Objectives: { Objective } = {
 	},
 	{
 		id = "place_machine",
-		text = "Go to your yard, press Yard, tap Place, click the ground",
+		text = "At your yard: press Yard, then Place, then click the ground",
 		reward = 50,
 	},
 	{ id = "process", text = "Run 10 Mixed Scrap through your machine", reward = 50 },

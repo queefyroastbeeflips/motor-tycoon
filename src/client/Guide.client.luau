@@ -69,6 +69,46 @@ task.spawn(function()
 	end
 end)
 
+-- A bobbing arrow over the goal itself, so the exact crate or stand is obvious up close.
+local spot = Instance.new("Part")
+spot.Name = "GuideSpot"
+spot.Anchored = true
+spot.CanCollide = false
+spot.CanQuery = false
+spot.CanTouch = false
+spot.Transparency = 1
+spot.Size = Vector3.new(1, 1, 1)
+spot.Parent = workspace
+
+local beacon = Instance.new("BillboardGui")
+beacon.Size = UDim2.fromOffset(60, 60)
+beacon.AlwaysOnTop = true
+beacon.MaxDistance = 90
+beacon.Enabled = false
+beacon.Parent = spot
+
+local pointer = Instance.new("TextLabel")
+pointer.BackgroundTransparency = 1
+pointer.Size = UDim2.fromScale(1, 1)
+pointer.Font = Enum.Font.GothamBlack
+pointer.TextSize = 52
+pointer.TextColor3 = Color3.fromRGB(255, 205, 60)
+pointer.TextStrokeTransparency = 0
+pointer.Text = "\u{25BC}"
+pointer.Parent = beacon
+
+RunService.RenderStepped:Connect(function()
+	local goal = player:GetAttribute("GuideTarget")
+	local goalName = player:GetAttribute("GuideName")
+	local shown = typeof(goal) == "Vector3" and goalName ~= "Your yard"
+	beacon.Enabled = shown
+	if shown then
+		-- Stands are taller than crates; both carry a name tag the arrow has to clear.
+		local lift = if goalName == "Crate" or goalName == "Car wreck" then 8 else 9
+		spot.Position = (goal :: Vector3) + Vector3.new(0, lift + math.sin(os.clock() * 4) * 0.6, 0)
+	end
+end)
+
 RunService.RenderStepped:Connect(function()
 	local target = player:GetAttribute("GuideTarget")
 	local name = player:GetAttribute("GuideName")
