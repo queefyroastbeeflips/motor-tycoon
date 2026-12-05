@@ -1,6 +1,6 @@
 --!strict
 -- WinchService (BUILD_QUEUE_V2 V2-12). Two uses of one winch:
---   truck: clip your own truck to a post and reel it out of the mud (a real RopeConstraint with its winch motor).
+--   truck: clip your own truck to a post and reel it out of the mud (a real RopeConstraint the server shortens).
 --   job:   Recovery Dispatch. Stand at a post and drag the stuck truck in for pay. The stuck truck is anchored and
 --          moved by the server, so it can never be flung and its position cannot be faked.
 -- The client only sends "hook", "reel" (true or false) and "release". Tension, snapping and pay are decided here.
@@ -45,6 +45,7 @@ type Session = {
 	rope: RopeConstraint?,
 	ropeAttachments: { Attachment },
 	startY: number,
+	stoodAt: Vector3, -- where the player was when they hooked on
 }
 
 local sessions: { [Player]: Session } = {}
@@ -209,15 +210,22 @@ local function snap(player: Player, session: Session)
 	WinchService.release(player, string.format("SNAP! Your %s broke. Miller's sells more.", name))
 end
 
--- Nearest anchor the truck can reach.
-local function nearestAnchor(position: Vector3): (BasePart?, number)
+-- The anchor to clip a truck to: in reach, near, and preferably ahead or behind, so a first pull is not a side pull.
+local function nearestAnchor(truck: CFrame): (BasePart?, number)
 	local best: BasePart? = nil
-	local bestDistance = Winch.MAX_LENGTH
+	local bestScore = math.huge
+	local bestDistance = 0
 	for _, anchor in CollectionService:GetTagged(ANCHOR_TAG) do
 		if anchor:IsA("BasePart") and anchor:IsDescendantOf(Workspace) then
-			local distance = (anchor.Position - position).Magnitude
-			if distance <= bestDistance and distance > Winch.DONE_LENGTH + 1 then
-				best, bestDistance = anchor, distance
+			local offset = anchor.Position - truck.Position
+			local distance = offset.Magnitude
+			if distance <= Winch.MAX_LENGTH + 1 and distance > Winch.DONE_LENGTH + 1 then
+				local direction = Vector3.new(offset.X, 0, offset.Z).Unit
+				local factor = Winch.angleFactor(truck.LookVector:Dot(direction))
+				local score = distance * (if factor > 1 then 1.8 else 1)
+				if score < bestScore then
+					best, bestScore, bestDistance = anchor, score, distance
+				end
 			end
 		end
 	end
@@ -252,7 +260,7 @@ local function target(player: Player): (string?, Job?, BasePart?, number)
 		and truckInMud(chassis.Position)
 		and (root.Position - chassis.Position).Magnitude <= Winch.TRUCK_RANGE
 	then
-		local anchor, distance = nearestAnchor(chassis.Position)
+		local anchor, distance = nearestAnchor(chassis.CFrame)
 		if anchor then
 			return "truck", nil, anchor, distance
 		end
@@ -290,6 +298,7 @@ function WinchService.hook(player: Player)
 		rope = nil,
 		ropeAttachments = {},
 		startY = 0,
+		stoodAt = (rootOf(player) :: BasePart).Position,
 	}
 	if job then
 		job.user = player
@@ -321,17 +330,13 @@ function WinchService.hook(player: Player)
 		rope.Visible = true
 		rope.Thickness = 0.25
 		rope.Color = BrickColor.new("Black")
-		rope.WinchTarget = Winch.DONE_LENGTH
-		rope.WinchSpeed = Winch.REEL_SPEED
-		rope.WinchForce = chassis.AssemblyMass * Workspace.Gravity * 1.5
-		rope.WinchResponsiveness = 10
+		-- No built-in winch motor: it pulled at a quarter of its set speed in Studio. stepTruck shortens Length.
 		rope.Parent = chassis
 		session.rope = rope
 		session.ropeAttachments = { front, far }
 		session.truck = vehicle.model
 		session.startY = chassis.Position.Y
 		session.length = length0
-		vehicle.model:SetAttribute("Winching", true)
 	end
 	sessions[player] = session
 	send(player, session)
@@ -344,15 +349,12 @@ function WinchService.reel(player: Player, on: boolean)
 	end
 	session.reeling = on
 	if session.rope then
-		-- Resting holds the truck where it is; reeling pulls from the current distance.
-		if on then
-			local a0, a1 = session.ropeAttachments[1], session.ropeAttachments[2]
-			session.rope.Length =
-				math.min(session.rope.Length, (a0.WorldPosition - a1.WorldPosition).Magnitude + 0.5)
-		else
-			session.rope.Length = session.rope.CurrentDistance + 0.5
+		-- Resting holds the truck where it is (parked motors brake); reeling lets the wheels roll.
+		session.rope.Length =
+			math.min(Winch.MAX_LENGTH, session.rope.CurrentDistance + (if on then 0 else 0.5))
+		if session.truck then
+			session.truck:SetAttribute("Winching", if on then true else nil)
 		end
-		session.rope.WinchEnabled = on
 	end
 	send(player, session)
 end
@@ -393,7 +395,7 @@ local function stepJob(player: Player, session: Session, job: Job, dt: number)
 	session.length = flat(job.post.Position, wreck:GetPivot().Position)
 end
 
-local function stepTruck(player: Player, session: Session): boolean
+local function stepTruck(player: Player, session: Session, dt: number): boolean
 	local vehicle = VehicleService.get(player)
 	local rope = session.rope
 	local root = rootOf(player)
@@ -402,7 +404,11 @@ local function stepTruck(player: Player, session: Session): boolean
 		return false
 	end
 	local chassis = vehicle.model.PrimaryPart :: BasePart
-	if (root.Position - chassis.Position).Magnitude > Winch.TRUCK_RANGE then
+	-- The truck drives away from whoever stands beside it, so staying where you hooked on is fine too.
+	if
+		(root.Position - chassis.Position).Magnitude > Winch.TRUCK_RANGE
+		and (root.Position - session.stoodAt).Magnitude > Winch.TRUCK_RANGE
+	then
 		WinchService.release(player, "You walked away from the winch.")
 		return false
 	end
@@ -414,6 +420,14 @@ local function stepTruck(player: Player, session: Session): boolean
 	then
 		WinchService.release(player, "The cable slipped off.")
 		return false
+	end
+	if session.reeling then
+		-- Shorten at winch speed, but never far past where the truck is: a snagged truck is not yanked.
+		rope.Length = math.max(
+			Winch.DONE_LENGTH,
+			rope.CurrentDistance - 1.5,
+			rope.Length - Winch.REEL_SPEED * dt
+		)
 	end
 	session.length = rope.CurrentDistance
 	return true
@@ -436,7 +450,7 @@ function WinchService.step(player: Player, dt: number)
 		ratio = job.site.load / cable.rating
 		stepJob(player, session, job, dt)
 	else
-		if not stepTruck(player, session) then
+		if not stepTruck(player, session, dt) then
 			return
 		end
 		local vehicle = VehicleService.get(player)
@@ -458,7 +472,7 @@ function WinchService.step(player: Player, dt: number)
 		snap(player, session)
 		return
 	end
-	if session.length <= Winch.DONE_LENGTH + 0.25 then
+	if session.length <= Winch.DONE_LENGTH + 0.75 then
 		if job then
 			finishJob(player, session, job)
 		else

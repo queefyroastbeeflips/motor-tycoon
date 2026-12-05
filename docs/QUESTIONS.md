@@ -445,3 +445,14 @@ Not built: keeping or driving the finished car (needs car bodies, CARS_AND_GARAG
 Road wrecks only: 4% per strip, the 25th dry strip always gives one, at most 3 held. Opening needs tier 3. One garage
 per player every 12 hours. 40% Classic, otherwise a Pickup, everything Rare or better. All test values.
 Decided: keep until the V2-16 balance pass.
+
+### Q49 (V2-12 winch) judgement calls
+Built: three cables at Miller's (Winch Rope $60 / load 800, Steel Cable $600 / 1600, Heavy Winch $2500 / 3000), posts
+round the three mud patches, and three recovery calls (pay $80 / $180 / $320, back after 4 / 6 / 10 minutes). A snap
+removes the cable, also when winching your own truck. The winch only takes your truck while it stands in mud.
+Recovery pay does not count toward tiers. Calls are per server and reset on a new one, so a server hop skips the wait.
+No radio board in town: each stranded truck shows its name, pay and load.
+Not built from the design: ravine or pond wrecks, blocked-road jobs that open shortcuts, tree or boulder anchors,
+co-op bonus, Recovery Log, titles.
+Questions: (a) should winching your own truck ever snap the rope, or only recovery jobs? (b) save the call cooldowns?
+Proposed default: keep both as built until a timed play session.

@@ -1220,3 +1220,25 @@ Test profile: 12 Gold Bolts, one Matte Olive.
 ## 2026-12-05 build (scheduled run): claim V2-12
 
 Claiming V2-12 (WN winch and Recovery Dispatch), flag winch (OFF). Please do not start it in another session.
+
+## 2026-12-05 ~09:15 CT build (scheduled run): V2-12 winch and Recovery Dispatch, first slice (flag winch, OFF)
+
+Built: Config/Winch, Services/WinchService, client/WinchUi, three cables at Miller's, posts round the mud patches,
+three paying recovery calls, remotes WinchAction/WinchState, tests/test_winch. Z hook or let go, C reel or rest
+(D-pad up and down). Studio hook (server): game.ServerStorage.DevWinch:Fire(player, "cable" id | "mud" | "job" siteId | "info").
+
+VERIFIED in Studio (TEST place, one player, real clicks and keys):
+- Mud escape on foot beside the truck: reel 5 s, rest 3 s, reel 5 s, "Winched out". Truck height stayed 2.4.
+- Holding reel too long snaps the rope. South Pond call paid $80. West Bog with a rope warned and snapped.
+- Miller's shows the cables; the snapped rope could be bought again for $60. Flag off removes folder and anchors.
+Fixed during the playtest: the pull let go when the truck drove away from the player; a side post was picked over one
+straight ahead; Roblox's own RopeConstraint winch pulled at about a quarter speed, so the server shortens the rope.
+
+VERIFIED offline: StyLua, selene 0/0, rojo build. Compile, types and unit tests run in the GitHub check (no Luau on
+this PC): see the check for the last commit of this run.
+NOT verified: winching while seated, with a trailer or side-on; Steel Cable and Heavy Winch jobs; a call coming back;
+walking away from a post; two players; phone layout and gamepad; rain growing the mud; rejoin keeping a cable.
+Known: tools/audit_remotes.ps1 still reports SprintService and WinchService. Both are limited, but inside the function
+the handler calls, which the script cannot see. Gate 4 asks for 0, so the script or the handlers need a small change.
+Not built: see QUESTIONS Q49. Test profile: has one Winch Rope, money 68,611.
+Next in the queue: V2-16 (telemetry and balance pass), not claimed. The auction house (ROLLS design step 4) is also open.

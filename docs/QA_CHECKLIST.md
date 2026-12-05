@@ -164,6 +164,12 @@ the _TEST store, so a published place opened in Studio with API access never tou
 98. [ ] Flag rolls on: the Rolls screen has Parts and Paint tabs. Roll a paint: 3 Bolts go and it names the colour.
     In the Paint menu the rolled colour applies to the truck; an unrolled Crate colour is refused. Rejoin: still owned.
     Flag off: no Crate swatches in the Paint menu.
+99. [ ] Flag winch on: buy a Winch Rope at Miller's. Park in mud, stand by the truck, press WINCH (Z), then REEL (C).
+    Rest before the bar fills. The truck comes out in under 30 s and is not lifted or flung. Try it seated, with the
+    trailer, and from a side-on angle.
+100. [ ] Flag winch on: at the orange post by each stranded truck, hook and reel it in. It pays once, then returns
+    minutes later. A load too heavy for your cable snaps it in about 2 s and Miller's sells it again. Walking away
+    from the post lets go and pays nothing. Flag off: posts, trucks, buttons and cables in the shop are gone.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
