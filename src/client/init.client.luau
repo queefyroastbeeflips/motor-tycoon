@@ -733,6 +733,24 @@ RunService.RenderStepped:Connect(function()
 		then "Tap the yard to move it, then press Place"
 		elseif mode == "gamepad" then "Aim with the camera  |  A place  |  R1 rotate  |  B cancel"
 		else "Click to place  |  R rotate  |  Esc cancel"
+	-- Standing outside the yard, the box sits clamped on its edge and is easy to miss: say where to go.
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local outside = false
+	if root and root:IsA("BasePart") then
+		local cells = plot:GetAttribute("Cells")
+		local span = (if typeof(cells) == "number" then cells else Yard.CELLS) * Yard.CELL
+		local at = root.Position - origin
+		outside = at.X < -8 or at.Z < -8 or at.X > span + 8 or at.Z > span + 8
+	end
+	if outside then
+		placeHint.Text = "Walk onto your yard first - the green box goes there"
+	end
+	placeHint.TextColor3 = if outside then Color3.fromRGB(255, 210, 70) else Color3.new(1, 1, 1)
+	placeHint.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+	placeHint.BackgroundTransparency = if outside then 0.15 else 1
+	placeHint.Size = UDim2.new(1, 120, 0, 26)
+	placeHint.Position = UDim2.fromOffset(-60, -30)
 	if math.abs(ray.Direction.Y) < 1e-4 then
 		return
 	end

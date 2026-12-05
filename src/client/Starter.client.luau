@@ -57,10 +57,19 @@ local function welcome()
 	local scale = Instance.new("UIScale")
 	scale.Parent = card
 
-	-- Short phones: shrink the whole card so it never runs off the screen.
+	-- Short phones: shrink the card so it never runs off the screen. The screen size reads as 1 x 1 for a moment at
+	-- start, so follow it rather than reading it once.
 	local camera = workspace.CurrentCamera
 	if camera then
-		scale.Scale = math.min(1, (camera.ViewportSize.Y - 90) / 264)
+		local function fit()
+			local height = camera.ViewportSize.Y
+			scale.Scale = if height > 100 then math.clamp((height - 90) / 264, 0.6, 1) else 1
+		end
+		fit()
+		local watching = camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+		card.Destroying:Connect(function()
+			watching:Disconnect()
+		end)
 	end
 
 	local title = text(card, "WELCOME TO MOTOR TYCOON", 12, 30, 22)
@@ -177,5 +186,34 @@ task.spawn(function()
 			explore.Enabled = player:GetAttribute("NewDriver") ~= true
 		end
 		task.wait(1)
+	end
+end)
+
+-- On a phone the button block sits over the middle of the view, right where the first prompts appear. Until the first
+-- truck, keep only what the opening needs (Stats, Sound and Yard).
+local LATER = {
+	{ "MotorTycoonUI", "CodexButton" },
+	{ "MotorTycoonUI", "PaintButton" },
+	{ "MapScreen", "MapButton" },
+}
+task.spawn(function()
+	while true do
+		local camera = workspace.CurrentCamera
+		local compact = UserInputService.TouchEnabled
+			and camera ~= nil
+			and camera.ViewportSize.Y < 500
+		local hide = compact and player:GetAttribute("NewDriver") == true
+		for _, entry in LATER do
+			local screen = playerGui:FindFirstChild(entry[1])
+			local button = screen and screen:FindFirstChild(entry[2])
+			if button and button:IsA("GuiButton") then
+				button.Visible = not hide
+			end
+		end
+		local daily = playerGui:FindFirstChild("DailyChip")
+		if daily and daily:IsA("ScreenGui") then
+			daily.Enabled = not hide
+		end
+		task.wait(0.5)
 	end
 end)

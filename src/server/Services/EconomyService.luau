@@ -22,13 +22,14 @@ function EconomyService.addMaterial(player: Player, materialId: string, amount: 
 end
 
 -- Sells everything of one material, hands and parked truck, at its raw value. Returns coins earned.
-function EconomyService.sellAll(player: Player, materialId: string): number
+-- keep: units to hold back (the dealer keeps the scrap a new player's first machine run needs).
+function EconomyService.sellAll(player: Player, materialId: string, keep: number?): number
 	local data = DataService.get(player)
 	local def = Materials[materialId]
 	if not data or not def or def.rawValue <= 0 then -- the dealer does not take (or destroy) worthless trophies
 		return 0
 	end
-	local qty = TruckStock.count(player, data, materialId)
+	local qty = TruckStock.count(player, data, materialId) - (keep or 0)
 	if qty <= 0 or not TruckStock.take(player, data, materialId, qty) then
 		return 0
 	end

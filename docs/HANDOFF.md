@@ -1403,3 +1403,16 @@ NOT verified: welcome card and new text on a phone or gamepad, 'you can afford i
 after these changes, two players. NOT PUBLISHED: v95 does not include this pass; needs the owner's yes.
 Seen: pressing Place while outside the yard puts the green box at the yard's edge, easy to miss. 'Sell all' also
 sells the scrap goal 5 needs.
+
+## 2026-12-05 ~15:50 CT (build): rough spots from the beginning pass
+Built: dealer 'Sell all' keeps 10 Mixed Scrap while the goal is to run scrap through your machine; placing from
+outside the yard says 'Walk onto your yard first'; machine prompts reach from the ends (the conveyor is 24 studs
+long, they stopped at 10); welcome card was invisible on phones (screen size read as 1x1 at start), now follows the
+screen; phones hide Codex, Paint, Map and the daily chip until the first truck (they covered the first prompt);
+celebration banner moved below the goal line.
+VERIFIED in Studio (fresh profile; test money, grants, teleports and DevChain place used): outside-yard hint;
+'Kept 10 Mixed Scrap' on selling 16; process prompt from the conveyor end and one batch run; iPhone 14 emulator:
+welcome card, first dismantle hold with 'Again! 1 of 2 done', uncluttered buttons. selene, stylua clean.
+NOT verified: real phone, gamepad, two players, the buttons coming back after the pickup on a phone, goals 6 and 7
+since these changes, banner's new position by eye. NOT PUBLISHED (v95 has none of this or the earlier pass).
+Seen: a world-event headline can cover the goal line during the first minute.

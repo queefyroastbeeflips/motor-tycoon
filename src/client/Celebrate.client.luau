@@ -111,12 +111,12 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	chime()
 	local reduced = reducedMotion()
 	if reduced then
-		banner.Position = UDim2.new(0.5, 0, 0, 90)
+		banner.Position = UDim2.new(0.5, 0, 0, 170)
 	else
 		TweenService:Create(
 			banner,
 			TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0.5, 0, 0, 90) }
+			{ Position = UDim2.new(0.5, 0, 0, 170) }
 		):Play()
 		confetti()
 	end

@@ -195,6 +195,8 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 
 	-- One prompt per recipe (E / G), offset so they do not overlap, plus a held pick-up (H).
 	local keys = { Enum.KeyCode.E, Enum.KeyCode.G }
+	-- The prompts sit at the middle, and a conveyor is 24 studs long: reach from either end, not only the sides.
+	local reach = math.max(10, math.max(part.Size.X, part.Size.Z) / 2 + 6)
 	for index, recipe in def.recipes do
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "Recipe" .. index
@@ -206,7 +208,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 		)
 		prompt.KeyboardKeyCode = keys[index] or Enum.KeyCode.E
 		prompt.HoldDuration = 0.4
-		prompt.MaxActivationDistance = 10
+		prompt.MaxActivationDistance = reach
 		prompt.RequiresLineOfSight = false
 		prompt.UIOffset = Vector2.new(0, (index - 1) * 70)
 		prompt.Parent = part
@@ -225,7 +227,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	pickup.ObjectText = def.displayName
 	pickup.KeyboardKeyCode = Enum.KeyCode.H
 	pickup.HoldDuration = 1.2
-	pickup.MaxActivationDistance = 10
+	pickup.MaxActivationDistance = reach
 	pickup.RequiresLineOfSight = false
 	-- The Shredder and Crusher have their own prompt on the first row even though they have no recipes.
 	local own = placed.machineId == "Shredder" or placed.machineId == "Crusher"

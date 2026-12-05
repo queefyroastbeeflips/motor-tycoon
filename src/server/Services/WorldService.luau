@@ -196,8 +196,20 @@ local function makeDealer(position: Vector3, parent: Instance)
 				table.insert(ids, materialId)
 			end
 		end
+		-- While the goal is "run scrap through your machine", Sell all must not sell the scrap that goal needs.
+		local done = data.tutorial.done
+		local reserve = if done.place_machine and not done.process then 10 else 0
 		for _, materialId in ids do
-			EconomyService.sellAll(player, materialId)
+			local keep = if materialId == "MixedScrap"
+				then math.min(reserve, TruckStock.count(player, data, materialId))
+				else 0
+			EconomyService.sellAll(player, materialId, keep)
+			if keep > 0 then
+				NotifyService.send(
+					player,
+					string.format("Kept %d Mixed Scrap for your machine", keep)
+				)
+			end
 		end
 	end)
 end
