@@ -33,5 +33,5 @@ That is Parker's call; no build run publishes without a yes. A published server 
 
 ## Already known
 - Placeholder block art.
-- The truck engine sound does not load (the audio asset is not approved for this game).
+- Sound is basic; the new crash thud has not been heard in play yet.
 - Auction house, building and other unfinished features are switched off.

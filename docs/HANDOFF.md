@@ -1340,3 +1340,20 @@ NOT verified: shop stand awnings and the dealer up close (map buildings hid them
 towed, bay or crushed wreck, flatbed and crawler trim, night, frame rate on a real phone.
 Seen on Parker's test profile, not changed: HUD reads 'Truck 786/600' on the starter pickup (cargo from a bigger
 truck); worth checking.
+
+## 2026-12-05 ~14:00 CT build: goals 1 to 13 played through; Studio crashed at the end
+
+Built: crash thud uses spare id 87396909371715 (the old impact id never loaded; Q15); 'Hook wreck' prompt hidden
+unless you drive the Tow Truck (client TowPrompts); goal marker for the Tier 1 goal (unit test); detail on machines
+placed in yards (WorldArt).
+VERIFIED in Studio, fresh profile: all 13 goals tick off and the banner clears. Purchases and the contract used the
+real remote or button; positions were teleports and money/materials were granted, the car wreck was moved to the
+truck, and machine placing/processing/garage used dev hooks, so no timings. GitHub check green.
+NOT verified: yard machine dressing (Studio crashed first), the new thud id loading or playing, the tow prompt
+hiding by eye, the Tier 1 marker on screen.
+Crash: 13:56 CT Studio lost the graphics device (DXGI 0x887a0005/6, white viewport, 'unrecoverable error'). Not
+reopened. Cause unknown; nothing was lost (all code is in git, the TEST window was not saved or published).
+CORRECTIONS to earlier sections today: the 'not approved' sound was the collision thud, not the engine; the
+'Truck 786/600' seen on the test profile came from the dev command DevSpawnPickup, which skips the garage's fit
+check, so it is not a player bug.
+Idea, not built: buying a Tow Truck or Mud Crawler does not count for the 'Buy a bigger truck' goal.
