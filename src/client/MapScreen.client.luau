@@ -87,11 +87,11 @@ button.Text = if game:GetService("UserInputService").KeyboardEnabled then "Map (
 Instance.new("UICorner").Parent = button
 button.Parent = gui
 
--- Q32: on a short touch screen this joins the button row under the goal banner, away from the thumbstick.
+-- Q32: on a short touch screen this joins the button block beside Stats and Sound, away from the thumbstick.
 local function layoutButton()
 	local compact = game:GetService("UserInputService").TouchEnabled and camera.ViewportSize.Y < 500
 	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	button.Position = if compact then UDim2.new(0.5, 112, 0, 96) else UDim2.new(0, 370, 1, -10)
+	button.Position = if compact then UDim2.fromOffset(228, 152) else UDim2.new(0, 370, 1, -10)
 	button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
 end
 game:GetService("Workspace").CurrentCamera

@@ -1311,7 +1311,8 @@ do
 		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
 		local short = camera.ViewportSize.Y < 500
 		-- Q32: on a short touch screen the bottom-left corner belongs to the thumbstick, so the button row and the
-		-- Yard and Paint panels move under the goal banner (MapScreen moves its own button the same way).
+		-- Yard, Codex, Paint and Map form a small block beside Stats and Sound, so the middle of the view stays clear
+		-- (MapScreen takes the fourth place), and the Yard and Paint panels open to the right of it.
 		local compact = UserInputService.TouchEnabled and short
 		-- A long goal must stay inside its box: scaled text spilled a second line onto the button row.
 		objective.TextScaled = not compact
@@ -1321,19 +1322,19 @@ do
 		for i, button in { yardButton, codexButton, paintButton } do
 			button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
 			button.Position = if compact
-				then UDim2.new(0.5, -212 + (i - 1) * 108, 0, 96)
+				then UDim2.fromOffset(if i == 2 then 228 else 120, if i == 3 then 152 else 100)
 				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
 			button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
 		end
-		yardPanel.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+		yardPanel.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 		-- On desktop it starts right of the Stats / Sound column so a short window cannot cover those buttons.
 		yardPanel.Position = if compact
-			then UDim2.new(0.5, 0, 0, 146)
+			then UDim2.fromOffset(336, 100)
 			else UDim2.new(0, 132, 1, -64)
-		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -154) else UDim2.fromOffset(300, 220)
-		paintFrame.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -108) else UDim2.fromOffset(300, 220)
+		paintFrame.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 		paintFrame.Position = if compact
-			then UDim2.new(0.5, 0, 0, 146)
+			then UDim2.fromOffset(336, 100)
 			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{

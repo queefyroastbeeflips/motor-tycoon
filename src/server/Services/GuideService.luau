@@ -102,6 +102,7 @@ local function update(player: Player)
 	end
 	player:SetAttribute("GuideName", if position and place then Guide.NAMES[place] else nil)
 	player:SetAttribute("GuideTarget", position)
+	player:SetAttribute("NewDriver", if data then data.tutorial.done.get_pickup ~= true else nil)
 end
 
 function GuideService.start()

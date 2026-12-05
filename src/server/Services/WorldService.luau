@@ -359,7 +359,10 @@ local function makeGarage(position: Vector3, parent: Instance)
 	prompt.Parent = pad
 	RateLimit.connectPrompt(prompt, "WorldService.prompt", function(player: Player)
 		-- Spawn in front of the garage, facing away from it (front of the truck is -Z).
-		deliverVehicles(player, CFrame.new(position + Vector3.new(0, 0, 22)))
+		deliverVehicles(
+			player,
+			CFrame.new(position + Vector3.new(0, 0, 24)) * CFrame.Angles(0, math.pi, 0)
+		)
 	end)
 
 	-- Second prompt (F): cycle which owned truck the garage hands out next.
@@ -675,7 +678,7 @@ function WorldService.start()
 		devGarage.Name = "DevGarage"
 		devGarage.Parent = ServerStorage
 		devGarage.Event:Connect(function(player: Player)
-			deliverVehicles(player, CFrame.new(45, 0, 22))
+			deliverVehicles(player, CFrame.new(45, 0, 24) * CFrame.Angles(0, math.pi, 0))
 		end)
 		-- DevContracts:Fire(player, "list" | "reroll" | "expire", index?) for contract board tests.
 		local devContracts = Instance.new("BindableEvent")

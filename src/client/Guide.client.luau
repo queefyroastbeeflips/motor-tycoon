@@ -51,6 +51,24 @@ task.spawn(function()
 	end
 end)
 
+-- Until the first truck is collected, the garage shows only "Get your truck" (on this screen only).
+task.spawn(function()
+	while true do
+		local field = workspace:FindFirstChild("WestfieldStarterField")
+		local garage = field and field:FindFirstChild("StarterGarage")
+		if garage then
+			local show = player:GetAttribute("NewDriver") ~= true
+			for _, name in { "SwapPrompt", "PartsPrompt" } do
+				local prompt = garage:FindFirstChild(name)
+				if prompt and prompt:IsA("ProximityPrompt") then
+					prompt.Enabled = show
+				end
+			end
+		end
+		task.wait(1)
+	end
+end)
+
 RunService.RenderStepped:Connect(function()
 	local target = player:GetAttribute("GuideTarget")
 	local name = player:GetAttribute("GuideName")
@@ -89,8 +107,8 @@ RunService.RenderStepped:Connect(function()
 	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(150, 50)
 	marker.TextSize = if short then 13 else 15
 	if short then
-		-- Phones: the banner and the button row fill the upper half, the carry line the bottom.
-		y = math.clamp(y, size.Y * 0.57, size.Y * 0.58)
+		-- Phones: the banner is at the top, the carry line and thumbstick at the bottom.
+		y = math.clamp(y, size.Y * 0.42, size.Y * 0.66)
 	else
 		y = math.clamp(y, MARGIN_TOP, math.max(MARGIN_TOP, size.Y - MARGIN_BOTTOM))
 	end
