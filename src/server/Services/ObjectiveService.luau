@@ -105,6 +105,13 @@ function ObjectiveService.backfill(player: Player)
 		mark("buy_machine")
 		mark("buy_press")
 	end
+	-- Progress that was already made reports nothing a second time.
+	if data.unlocks.tier_1 then
+		mark("reach_tier1")
+	end
+	if (data.stats.contractsDone or 0) > 0 then
+		mark("first_contract")
+	end
 	if changed then
 		DataService.markDirty(player)
 	end
