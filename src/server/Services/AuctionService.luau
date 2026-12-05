@@ -376,7 +376,8 @@ function AuctionService.state(player: Player, message: string?, open: boolean?):
 			table.insert(buy, made)
 		end
 	end
-	for kind, source in { item = data.items, part = data.stash } do
+	for _, kind in { "item", "part" } do
+		local source: any = if kind == "item" then data.items else data.stash
 		for _, entry in source do
 			if AuctionService.isPaid(kind, entry) and not mayTradePaid then
 				continue
