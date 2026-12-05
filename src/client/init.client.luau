@@ -1151,8 +1151,11 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 		popAt(p.object:GetPivot().Position + Vector3.new(0, 2, 0), final)
 	end
 	-- One hold is one step: say so on the prompt itself, or a first hold looks like it did nothing.
-	local body = typeof(p.object) == "Instance" and p.object:FindFirstChild("Body")
-	local prompt = body and body:FindFirstChildOfClass("ProximityPrompt")
+	local object: any = p.object
+	local body: Instance? = if typeof(object) == "Instance"
+		then object:FindFirstChild("Body")
+		else nil
+	local prompt = if body then body:FindFirstChildOfClass("ProximityPrompt") else nil
 	if prompt then
 		prompt.ActionText = if final
 			then "Dismantle"
