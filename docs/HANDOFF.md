@@ -1470,3 +1470,12 @@ NOT verified: full/amber meter colours, the weather/rush/detector line, mud note
 by eye (test profile had no goal left), contract panel, controller, real phone.
 Then made the goal line fully solid; seen on a fresh profile with the new toast style (VERIFIED by eye).
 PUBLISHED: v114 (looks pass; CI green; FreshProfile cleared; emulator off).
+
+## 2026-12-05 ~17:28 CT (build): matching menus, load notice
+Built: Codex, Contract Board, Yard and Paint panels share the shop's dark and gold look; contract rows show item,
+pay and 'You have / time left', and the button says 'Need N' when short; while a save is still loading the bottom
+bar says so instead of showing $0 (seen this happen during a network hiccup on the PC).
+VERIFIED in Studio (saved test profile, teleports, test material grant): all four panels; a steel sheet contract
+delivered by clicking Deliver (paid, row replaced); red meter when over the carry limit. selene, stylua clean.
+NOT verified: the loading notice itself (the save loaded normally after the fix), amber meter, phone layout of the
+new contract rows, controller, real phone.

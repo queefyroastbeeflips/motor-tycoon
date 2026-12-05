@@ -35,6 +35,16 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.Parent = playerGui
 
+-- Every panel: dark ink with a thin gold edge, as on the welcome card.
+local function panelLook(panel: Frame)
+	panel.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(255, 205, 60)
+	edge.Transparency = 0.45
+	edge.Thickness = 1.5
+	edge.Parent = panel
+end
+
 -- Toast ---------------------------------------------------------------------------------------
 local toast = Instance.new("TextLabel")
 toast.AnchorPoint = Vector2.new(0.5, 0)
@@ -89,6 +99,7 @@ shopFrame.Size = UDim2.fromOffset(380, 360)
 shopFrame.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
 shopFrame.Visible = false
 shopFrame.Parent = gui
+panelLook(shopFrame)
 local shopCorner = Instance.new("UICorner")
 shopCorner.CornerRadius = UDim.new(0, 10)
 shopCorner.Parent = shopFrame
@@ -278,6 +289,7 @@ hud.Parent = gui
 local refreshHud = require(script:WaitForChild("HudBar")).build(hud)
 
 task.spawn(function()
+	local joined = os.clock()
 	while true do
 		local carry = player:GetAttribute("CarryWeight") or 0
 		local limit = player:GetAttribute("CarryLimit") or 0
@@ -325,8 +337,19 @@ task.spawn(function()
 		if typeof(ping) == "string" and ping ~= "" then
 			table.insert(notes, "Detector: " .. ping)
 		end
+		-- The server sets the limit once the save is in. Until then "$0" would look like lost money.
+		local loading = player:GetAttribute("CarryLimit") == nil
+		if loading then
+			table.insert(
+				notes,
+				1,
+				if os.clock() - joined < 10
+					then "Loading your save..."
+					else "Still trying to load your save..."
+			)
+		end
 		refreshHud({
-			money = if money and money:IsA("IntValue") then money.Value else nil,
+			money = if not loading and money and money:IsA("IntValue") then money.Value else nil,
 			carry = { used = carry :: number, limit = limit :: number },
 			truck = load,
 			extra = table.concat(notes, "  |  "),
@@ -464,6 +487,7 @@ yardPanel.Size = UDim2.fromOffset(300, 220)
 yardPanel.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 yardPanel.Visible = false
 yardPanel.Parent = gui
+panelLook(yardPanel)
 local ypCorner = Instance.new("UICorner")
 ypCorner.CornerRadius = UDim.new(0, 10)
 ypCorner.Parent = yardPanel
@@ -606,7 +630,7 @@ local function refreshYardList()
 		local def = Machines[machineId]
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 48)
-		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
+		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
 		row.Parent = yardList
 		local name = Instance.new("TextLabel")
 		name.Size = UDim2.new(1, -110, 1, 0)
@@ -615,7 +639,10 @@ local function refreshYardList()
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextColor3 = Color3.new(1, 1, 1)
 		name.TextScaled = true
-		name.Font = Enum.Font.Gotham
+		name.Font = Enum.Font.GothamBold
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 17
+		limit.Parent = name
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
 		local place = Instance.new("TextButton")
@@ -855,6 +882,7 @@ contractFrame.Size = UDim2.fromOffset(420, 330)
 contractFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 contractFrame.Visible = false
 contractFrame.Parent = gui
+panelLook(contractFrame)
 local contractCorner = Instance.new("UICorner")
 contractCorner.CornerRadius = UDim.new(0, 10)
 contractCorner.Parent = contractFrame
@@ -864,9 +892,9 @@ contractTitle.Size = UDim2.new(1, -60, 0, 44)
 contractTitle.Position = UDim2.fromOffset(12, 4)
 contractTitle.BackgroundTransparency = 1
 contractTitle.TextXAlignment = Enum.TextXAlignment.Left
-contractTitle.TextColor3 = Color3.new(1, 1, 1)
+contractTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
 contractTitle.TextScaled = true
-contractTitle.Font = Enum.Font.GothamBold
+contractTitle.Font = Enum.Font.GothamBlack
 contractTitle.Text = "Contract Board"
 contractTitle.Parent = contractFrame
 
@@ -920,46 +948,46 @@ local function renderContracts()
 		local left = math.max(0, row.secondsLeft - elapsed)
 
 		local frame = Instance.new("Frame")
-		frame.Size = UDim2.new(1, 0, 0, 78)
-		frame.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
+		frame.Size = UDim2.new(1, -6, 0, 78)
+		frame.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
 		frame.Parent = contractList
 		local frameCorner = Instance.new("UICorner")
 		frameCorner.CornerRadius = UDim.new(0, 8)
 		frameCorner.Parent = frame
 
-		local text = Instance.new("TextLabel")
-		text.Size = UDim2.new(1, -130, 0.6, 0)
-		text.Position = UDim2.fromOffset(10, 4)
-		text.BackgroundTransparency = 1
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.TextColor3 = Color3.new(1, 1, 1)
-		text.TextScaled = true
-		text.Font = Enum.Font.GothamMedium
-		text.Text = string.format(
-			"%d x %s  -  $%d",
-			row.qty,
-			if def then def.displayName else row.materialId,
-			row.reward
-		)
-		text.Parent = frame
-
-		local sub = Instance.new("TextLabel")
-		sub.Size = UDim2.new(1, -130, 0.3, 0)
-		sub.Position = UDim2.new(0, 10, 0.64, 0)
-		sub.BackgroundTransparency = 1
-		sub.TextXAlignment = Enum.TextXAlignment.Left
+		-- What is wanted, what it pays, then how far along you are.
+		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
+			local label = Instance.new("TextLabel")
+			label.Position = UDim2.fromOffset(10, y)
+			label.Size = UDim2.new(1, -138, 0, height)
+			label.BackgroundTransparency = 1
+			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextScaled = true
+			label.Font = font
+			label.Parent = frame
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = size
+			limit.Parent = label
+			return label
+		end
+		line(8, 22, 17, Enum.Font.GothamBold).Text =
+			string.format("%d x %s", row.qty, if def then def.displayName else row.materialId)
+		local pay = line(32, 20, 17, Enum.Font.GothamBlack)
+		pay.TextColor3 = Color3.fromRGB(255, 205, 60)
+		pay.Text = "$" .. row.reward
+		local sub = line(55, 16, 13, Enum.Font.Gotham)
 		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
-		sub.TextScaled = true
-		sub.Font = Enum.Font.Gotham
-		sub.Text = string.format("Time left %s  |  you have %d", formatTime(left), haveNumber)
-		sub.Parent = frame
-
+		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
 		local deliver = Instance.new("TextButton")
 		deliver.Size = UDim2.fromOffset(110, 56)
 		deliver.Position = UDim2.new(1, -118, 0, 11)
 		deliver.TextColor3 = Color3.new(1, 1, 1)
 		deliver.TextScaled = true
-		deliver.Text = "Deliver"
+		deliver.Text = if canDeliver
+			then "Deliver"
+			else string.format("Need %d", row.qty - haveNumber)
+		deliver.Font = Enum.Font.GothamBold
 		deliver.Name = "Deliver" .. index
 		deliver.Parent = frame
 		if keep == deliver.Name then
@@ -1030,6 +1058,7 @@ codexFrame.Size = UDim2.fromOffset(380, 330)
 codexFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 codexFrame.Visible = false
 codexFrame.Parent = gui
+panelLook(codexFrame)
 Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
@@ -1083,7 +1112,7 @@ local function renderCodex()
 		header.Size = UDim2.new(1, -8, 0, 26)
 		header.BackgroundTransparency = 1
 		header.TextXAlignment = Enum.TextXAlignment.Left
-		header.TextColor3 = Color3.fromRGB(235, 220, 255)
+		header.TextColor3 = Color3.fromRGB(255, 205, 60)
 		header.Font = Enum.Font.GothamBold
 		header.TextScaled = true
 		header.Text = string.format(
@@ -1119,6 +1148,9 @@ local function renderCodex()
 			tile.Text = if found then codexName(id) else "???"
 			tile.Parent = grid
 			Instance.new("UICorner").Parent = tile
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = 15
+			limit.Parent = tile
 		end
 	end
 end
@@ -1315,12 +1347,13 @@ paintFrame.Size = UDim2.fromOffset(408, 138) -- ten colours: two rows of five
 paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 paintFrame.Visible = false
 paintFrame.Parent = gui
+panelLook(paintFrame)
 Instance.new("UICorner").Parent = paintFrame
 local paintTitle = Instance.new("TextLabel")
 paintTitle.Size = UDim2.new(1, -16, 0, 24)
 paintTitle.Position = UDim2.fromOffset(8, 6)
 paintTitle.BackgroundTransparency = 1
-paintTitle.TextColor3 = Color3.new(1, 1, 1)
+paintTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
 paintTitle.Font = Enum.Font.GothamBold
 paintTitle.TextScaled = true
 paintTitle.Text = "Truck paint (applies live)"
