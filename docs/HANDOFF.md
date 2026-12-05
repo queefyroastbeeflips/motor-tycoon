@@ -1216,3 +1216,7 @@ VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
 NOT verified: the colour seen on a spawned truck, hidden swatches with the flag off, paint still owned after a rejoin.
 Do not switch the Paint Crate on before the auction house: duplicates are useless until they can be traded.
 Test profile: 12 Gold Bolts, one Matte Olive.
+
+## 2026-12-05 build (scheduled run): claim V2-12
+
+Claiming V2-12 (WN winch and Recovery Dispatch), flag winch (OFF). Please do not start it in another session.
