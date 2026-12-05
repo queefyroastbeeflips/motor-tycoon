@@ -34,6 +34,8 @@ Remotes.NAMES = {
 	"PlotAccessState", -- server -> client: { rows = { { userId, name, role } }, open }
 	"Sprint", -- client -> server: true while the sprint button is down (flag sprint)
 	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, recipes = rows, open = boolean? }
+	"RollAction", -- client -> server: "open" | "roll", crate id (flag rolls)
+	"RollState", -- server -> client: { bolts, allowed, crates = { { id, name, price, lines } }, message?, open? }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 

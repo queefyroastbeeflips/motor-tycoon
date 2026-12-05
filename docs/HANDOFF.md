@@ -1191,3 +1191,15 @@ inventory, auction house, season pass.
 Known gap: a rolled part's id (PartEntry.i) is not yet kept once the part is carried into the world. Fix with the
 inventory work, before the auction house.
 Studio hook: game.ServerStorage.DevRolls:Fire(player, "give" | "odds" | "roll", amount or "Parts").
+
+## 2026-12-04 ~21:45 CT build: roll screen (flag rolls, still OFF)
+
+Built: client/RollUi (button, odds, Bolts, Roll, result), remotes RollAction and RollState, rate limit. Fixed: crusher
+cubes are no longer in the Parts Crate.
+VERIFIED in Studio: button only with the flag on; panel shows all odds; two real rolls charged 5 Bolts each and gave a
+Rare SUV Roof and a cube (the bug, now fixed); full Stash refused with no charge; button greys under 5 Bolts. iPhone 14
+emulator: button clear of other buttons, all 8 odds lines visible.
+VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
+NOT verified: a PolicyService-restricted account (offline test only), the day 7 Bolts, gamepad, a smaller phone than
+iPhone 14, phone result message after a roll.
+Test profile: 5 Gold Bolts left, two parts were taken out of the Stash.

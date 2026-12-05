@@ -1,0 +1,226 @@
+-- Roll screen (flag rolls). Shows every outcome and its percentage before the Roll button. Display only: the server
+-- decides what may be rolled, charges Bolts and picks the result. State arrives in RollState.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local WHITE = Color3.new(1, 1, 1)
+local GOLD = Color3.fromRGB(255, 210, 90)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "RollUi"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local function round(parent: Instance, radius: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = parent
+end
+
+local function makeButton(
+	parent: Instance,
+	label: string,
+	color: Color3,
+	size: UDim2,
+	pos: UDim2
+): TextButton
+	local button = Instance.new("TextButton")
+	button.Size = size
+	button.Position = pos
+	button.BackgroundColor3 = color
+	button.TextColor3 = WHITE
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 18
+	button.Text = label
+	button.Parent = parent
+	round(button, 8)
+	return button
+end
+
+local function makeText(
+	parent: Instance,
+	size: UDim2,
+	pos: UDim2,
+	textSize: number,
+	color: Color3
+): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = size
+	label.Position = pos
+	label.TextColor3 = color
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextWrapped = true
+	label.Font = Enum.Font.GothamMedium
+	label.TextSize = textSize
+	label.Parent = parent
+	return label
+end
+
+-- Beside the Stats button. On short phone screens the bottom button row sits there, so it goes to the right edge.
+local openButton = makeButton(
+	gui,
+	"Rolls",
+	Color3.fromRGB(150, 110, 40),
+	UDim2.fromOffset(100, 44),
+	UDim2.fromOffset(130, 240)
+)
+openButton.Visible = false
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			local short = camera.ViewportSize.Y < 500
+			openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
+			openButton.Position = if short
+				then UDim2.new(1, -14, 0, 100)
+				else UDim2.fromOffset(130, 240)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
+
+local frame = Instance.new("Frame")
+frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.Visible = false
+frame.Parent = gui
+round(frame, 10)
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if frame.Visible then 1 else 0
+end)
+
+local title = makeText(frame, UDim2.new(1, -70, 0, 36), UDim2.fromOffset(14, 6), 22, WHITE)
+local close = makeButton(
+	frame,
+	"X",
+	Color3.fromRGB(140, 55, 55),
+	UDim2.fromOffset(44, 44),
+	UDim2.new(1, -52, 0, 6)
+)
+close.Name = "Close"
+local bolts = makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 48), 18, GOLD)
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -28, 1, -184)
+list.Position = UDim2.fromOffset(14, 78)
+list.BackgroundColor3 = Color3.fromRGB(40, 43, 52)
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 8
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.CanvasSize = UDim2.new()
+list.Parent = frame
+round(list, 8)
+
+local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16, WHITE)
+odds.AutomaticSize = Enum.AutomaticSize.Y
+odds.TextYAlignment = Enum.TextYAlignment.Top
+
+local result = makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, GOLD)
+local rollButton = makeButton(
+	frame,
+	"Roll",
+	Color3.fromRGB(50, 140, 80),
+	UDim2.new(1, -28, 0, 48),
+	UDim2.new(0, 14, 1, -56)
+)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(frame, function()
+	return rollButton
+end)
+
+-- All the odds must be readable before rolling, so a short screen (phone) gets a taller panel and tighter rows.
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			local short = camera.ViewportSize.Y < 500
+			UiKit.fit(frame, 460, if short then 400 else 440)
+			if short then
+				frame.Size = UDim2.new(0.92, 0, 1, -66) -- everything under the top bar
+				frame.Position = UDim2.new(0.5, 0, 0.5, 29)
+			end
+			title.Size = UDim2.new(if short then 0.5 else 1, if short then 0 else -70, 0, 36)
+			bolts.Position = if short then UDim2.new(0.5, 0, 0, 12) else UDim2.fromOffset(14, 48)
+			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
+			list.Position = UDim2.fromOffset(14, if short then 52 else 78)
+			list.Size = UDim2.new(1, -28, 1, if short then -142 else -184)
+			odds.TextSize = if short then 14 else 16
+			result.Position = UDim2.new(0, 14, 1, if short then -88 else -102)
+			result.Size = UDim2.new(1, -28, 0, if short then 34 else 44)
+			result.TextSize = if short then 14 else 16
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
+
+local crateId: string? = nil
+local waiting = false
+
+openButton.Activated:Connect(function()
+	if frame.Visible then
+		frame.Visible = false
+	else
+		result.Text = ""
+		Remotes.get("RollAction"):FireServer("open")
+	end
+end)
+close.Activated:Connect(function()
+	frame.Visible = false
+end)
+rollButton.Activated:Connect(function()
+	if waiting or not crateId then
+		return
+	end
+	waiting = true
+	result.Text = "Rolling..."
+	Remotes.get("RollAction"):FireServer("roll", crateId)
+	-- A dropped request must not leave the button stuck.
+	task.delay(5, function()
+		waiting = false
+	end)
+end)
+
+Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
+	if typeof(state) ~= "table" or typeof(state.crates) ~= "table" then
+		return
+	end
+	local crate = state.crates[1]
+	if not crate then
+		return
+	end
+	waiting = false
+	crateId = crate.id
+	title.Text = crate.name
+	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
+	odds.Text = table.concat(crate.lines, "\n")
+	result.Text = state.message or ""
+	local canRoll = state.allowed == true and state.bolts >= crate.price
+	rollButton.Text = if state.allowed ~= true
+		then "Not available for your account"
+		else string.format("Roll (%d Bolts)", crate.price)
+	rollButton.AutoButtonColor = canRoll
+	rollButton.BackgroundColor3 = if canRoll
+		then Color3.fromRGB(50, 140, 80)
+		else Color3.fromRGB(85, 85, 90)
+	if state.open == true then
+		frame.Visible = true
+	end
+end)
+
+local function showButton()
+	openButton.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
+	if not openButton.Visible then
+		frame.Visible = false
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(showButton)
+showButton()

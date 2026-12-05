@@ -28,12 +28,12 @@ https://create.roblox.com/docs/production/monetization/paid-random-items):
 
 | Crate | Gives | Needs first | State |
 |---|---|---|---|
-| Parts | one car part, rarity and condition | nothing new | server built, no screen yet |
+| Parts | one car part, rarity and condition | nothing new | server and screen built |
 | Paint | roll-only paints and wraps | item inventory, bigger paint panel | to build |
 | Vehicle | looks variants and sidegrade vehicles | vehicle models | to design |
 | Boost | timed time-saving boosts | boost timers | to design |
 
-Parts crate: 5 Bolts. Rare, Epic or Legendary guaranteed: the 20th roll without an Epic or better gives Epic or
+Parts crate: 5 Bolts. Crusher cubes are not in it. Rare, Epic or Legendary guaranteed: the 20th roll without an Epic or better gives Epic or
 Legendary. Odds are in Config/Rolls.
 
 ## 4. Auction house (build after rolls)
@@ -48,7 +48,7 @@ Legendary. Odds are in Config/Rolls.
 
 ## 5. Build order
 1. Bolts and the Parts crate on the server (done, flag rolls, off).
-2. Roll screen with the odds, then the Studio check.
+2. Roll screen with the odds, then the Studio check (done).
 3. Item inventory with ids, then the Paint crate.
 4. Auction house on one server, then across servers.
 5. ProcessReceipt for Bolt packs and the Foreman pass (needs product ids from the owner).

@@ -60,10 +60,13 @@ function Rolls.nextPity(crate: Crate, pity: number, rarity: number): number
 end
 
 -- The parts a crate can hold, each equally likely, sorted so the order never depends on table iteration.
+-- Crusher cubes are left out: they are always Common and Good.
 function Rolls.parts(): { string }
 	local ids = {}
-	for id in PartCatalog.byId do
-		table.insert(ids, id)
+	for id, part in PartCatalog.byId do
+		if part.category ~= "Cube" then
+			table.insert(ids, id)
+		end
 	end
 	table.sort(ids)
 	return ids
@@ -91,10 +94,9 @@ function Rolls.describe(crate: Crate, pity: number): { string }
 	table.insert(
 		lines,
 		string.format(
-			"Guarantee: after %d rolls in a row below %s, the next is %s or better. Yours is in %d.",
-			crate.pityAt - 1,
+			"Guaranteed %s or better every %d rolls. Next in %d or fewer.",
 			PartCatalog.RARITY_NAMES[crate.pityFloor],
-			PartCatalog.RARITY_NAMES[crate.pityFloor],
+			crate.pityAt,
 			math.max(crate.pityAt - pity, 1)
 		)
 	)

@@ -1,7 +1,7 @@
 --!strict
 -- RollService: opens crates for Gold Bolts (docs/DESIGN/ROLLS_AUCTION_PREMIUM.md). Flag rolls. These are paid random
 -- items, so a player PolicyService restricts (or one it cannot be asked about) never rolls.
--- No screen yet. Studio hook: ServerStorage.DevRolls:Fire(player, "give" | "odds" | "roll", crateIdOrAmount).
+-- The screen is client/RollUi. Studio hook: ServerStorage.DevRolls:Fire(player, "give" | "odds" | "roll", crateIdOrAmount).
 
 local HttpService = game:GetService("HttpService")
 local PolicyService = game:GetService("PolicyService")
@@ -10,11 +10,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local PartCatalog = require(ReplicatedStorage.Shared.Config.PartCatalog)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Rolls = require(ReplicatedStorage.Shared.Config.Rolls)
 local Flags = require(script.Parent.Parent.Flags)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Bolts = require(script.Parent.Bolts)
 local DataService = require(script.Parent.DataService)
-local NotifyService = require(script.Parent.NotifyService)
 local PartStash = require(script.Parent.PartStash)
 
 local RollService = {}
@@ -82,19 +83,82 @@ function RollService.roll(player: Player, crateId: unknown): (any?, string?)
 		table.remove(log, 1)
 	end
 	DataService.markDirty(player)
-	NotifyService.send(
-		player,
-		string.format(
-			"%s: %s %s, in your Parts Stash.",
-			crate.name,
-			PartCatalog.RARITY_NAMES[rarity],
-			PartCatalog.byId[defId].name
-		)
-	)
 	return entry, nil
 end
 
+-- What the screen shows. Yields the first time (PolicyService).
+function RollService.state(player: Player, message: string?, open: boolean?): any?
+	if not Flags.enabled("rolls") then
+		return nil
+	end
+	local allow = RollService.allowedFor(player)
+	local data = DataService.get(player)
+	if not data then
+		return nil
+	end
+	player:SetAttribute("GoldBolts", data.bolts)
+	local crates = {}
+	for id, crate in Rolls.CRATES do
+		table.insert(crates, {
+			id = id,
+			name = crate.name,
+			price = crate.price,
+			lines = Rolls.describe(crate, data.rolls.pity[id] or 0),
+		})
+	end
+	return {
+		bolts = data.bolts,
+		allowed = allow,
+		crates = crates,
+		message = message,
+		open = open,
+	}
+end
+
+-- One request from the screen.
+function RollService.action(player: Player, action: unknown, crateId: unknown): any?
+	if not Flags.enabled("rolls") then
+		return nil
+	end
+	if action == "open" then
+		return RollService.state(player, nil, true)
+	elseif action == "roll" then
+		local entry, reason = RollService.roll(player, crateId)
+		local message = reason
+		if entry then
+			message = string.format(
+				"You got a %s %s (%s). It is in your Parts Stash.",
+				PartCatalog.RARITY_NAMES[entry.r],
+				PartCatalog.byId[entry.d].name,
+				PartCatalog.CONDITION_NAMES[entry.c]
+			)
+		end
+		return RollService.state(player, message, nil)
+	end
+	return nil
+end
+
 function RollService.start()
+	Remotes.get("RollAction").OnServerEvent
+		:Connect(function(player: Player, action: unknown, crateId: unknown)
+			if not RateLimit.allow(player, "RollAction") then
+				return
+			end
+			local state = RollService.action(player, action, crateId)
+			if state and player.Parent then
+				Remotes.get("RollState"):FireClient(player, state)
+			end
+		end)
+	-- The client shows its button only while the flag is on.
+	task.spawn(function()
+		while true do
+			ReplicatedStorage:SetAttribute(
+				"RollsActive",
+				if Flags.enabled("rolls") then true else nil
+			)
+			task.wait(1)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		allowed[player] = nil
 	end)

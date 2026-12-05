@@ -13,6 +13,8 @@ Random = {
 }
 local guid = 0
 local load = newServer({
+	RateLimit = {},
+	Remotes = {},
 	Flags = {
 		enabled = function()
 			return on
@@ -72,6 +74,9 @@ for _, pity in { 0, crate.pityAt - 1 } do
 			"rolled equals shown " .. rarity
 		)
 	end
+end
+for _, id in Rolls.parts() do
+	check(string.sub(id, 1, 5) ~= "cube_", "no crusher cubes in a crate")
 end
 check(Rolls.odds(crate, crate.pityAt - 1)[3] == 0, "pity roll is Epic or better")
 check(#Rolls.describe(crate, 0) == 8, "five rarities, parts, condition, guarantee")

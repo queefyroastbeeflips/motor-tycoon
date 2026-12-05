@@ -158,6 +158,9 @@ the _TEST store, so a published place opened in Studio with API access never tou
 95. [ ] Flag sprint on: Shift sprints and does not turn on shift lock. Flag off: shift lock works again.
 96. [ ] Studio, flag rolls on. Command bar (server): DevRolls:Fire(player,"give",50), then "odds","Parts" (percentages
     shown), then "roll","Parts": 5 Bolts go and one part is in the Parts Stash. With the flag off nothing happens.
+97. [ ] Flag rolls on: a Rolls button appears. It opens the Parts Crate with every percentage readable before the Roll
+    button, on desktop and on a phone. Roll: 5 Bolts go and the result names the part. With too few Bolts or a full
+    Stash it says why and charges nothing. Flag off: the button goes away.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
