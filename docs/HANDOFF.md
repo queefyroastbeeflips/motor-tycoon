@@ -1446,3 +1446,4 @@ pickup by holding E; wreck stripped beside the truck loads it and completes goal
 NOT verified: trailer and press money counters, the new 'Too heavy' wording, the 22-stud machine marker distance
 (all added after the playthrough; startup smoke test only). Real phone, controller, two players, live rejoin.
 Note: driving the truck was not tested in this pass (the wreck was moved to the truck by script).
+PUBLISHED: v108 (this pass; CI green; FreshProfile cleared before publishing).
