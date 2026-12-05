@@ -1433,3 +1433,5 @@ so prompts and panels stay clear of it.
 VERIFIED in Studio: '?' opens and closes on desktop and does not overlap on the iPhone 14 emulator; on the
 emulator the Dismantle prompt is no longer clipped and the Yard panel opens. selene, stylua clean.
 NOT verified: real phone, controller, two players, rejoin on a published server.
+PUBLISHED: v105 (includes the '?' button, phone button block and its type fix); CI green. Desktop Studio check of the
+'?' card passed just before publishing.
