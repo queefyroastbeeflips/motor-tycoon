@@ -1479,3 +1479,4 @@ VERIFIED in Studio (saved test profile, teleports, test material grant): all fou
 delivered by clicking Deliver (paid, row replaced); red meter when over the carry limit. selene, stylua clean.
 NOT verified: the loading notice itself (the save loaded normally after the fix), amber meter, phone layout of the
 new contract rows, controller, real phone.
+PUBLISHED: v115 (matching menus; CI green; FreshProfile nil).
