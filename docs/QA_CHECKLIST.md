@@ -149,6 +149,13 @@ the _TEST store, so a published place opened in Studio with API access never tou
 92. [ ] Do the five steps (about 10 seconds each); walking away pauses the step. The car turns blue; sell it and the
     money matches the price shown. Start another and press T before finishing: every part is in the Parts Stash.
     Leave and rejoin mid-job: the job and its step are still there.
+93. [ ] Flags partRarity, physicalParts and barnKeys on, tier 3. Strip road wrecks until a key message shows (the 25th
+    strip is certain). The locked garage in the hidden barn opens with R, parts appear, one key is used. Try again: it
+    says how many hours to wait. Below tier 3 or without a key it refuses and takes nothing.
+94. [ ] Get your truck with a trailer owned: the gauge shows truck plus trailer at once (for example /1800). Without
+    a trailer, load more than a small truck holds, swap to it and press E: it refuses, names a bigger truck, and no
+    truck appears.
+95. [ ] Flag sprint on: Shift sprints and does not turn on shift lock. Flag off: shift lock works again.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is

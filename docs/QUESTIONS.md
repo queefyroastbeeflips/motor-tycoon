@@ -431,3 +431,17 @@ doc's example. Any car frame is a Van, Pickup or Classic frame; Sedans, Compacts
 they need one of those. Classic can be restored; Bus and Industrial cannot. The bench takes the most valuable matching
 parts and always shows stars and price before taking them. One job per player. Proposed default: keep.
 Not built: keeping or driving the finished car (needs car bodies, CARS_AND_GARAGE), and the second job slot.
+
+## Build 2026-12-04 ~21:00 CT: Parker said "you decide the choices"
+- Q40 DONE, not as proposed: shift lock is off for a player only while the sprint flag is on, and comes back when it
+  is off. Seen in Studio both ways (DevEnableMouseLock true, false, true).
+- Q46 DONE: the garage refuses a truck too small for the saved cargo and names a bigger one. Offline tests only. Correction:
+  the "786 of 300" sighting was mostly a gauge bug (the trailer was left out right after spawning, now fixed). With the
+  trailer owned a Tow Truck really holds 1,500, so that load did fit.
+- Q34: leave the pace alone until the first-10-minutes test.
+- Q39, Q42, Q43, Q44, Q45, Q47: keep as built. Parker can overrule any of them.
+
+### Q48 (V2-15 garage keys) judgement calls
+Road wrecks only: 4% per strip, the 25th dry strip always gives one, at most 3 held. Opening needs tier 3. One garage
+per player every 12 hours. 40% Classic, otherwise a Pickup, everything Rare or better. All test values.
+Decided: keep until the V2-16 balance pass.

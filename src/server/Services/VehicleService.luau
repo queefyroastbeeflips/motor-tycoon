@@ -721,6 +721,8 @@ function VehicleService.spawnTrailer(player: Player)
 	model.Parent = Workspace
 	v.trailer = model
 	v.model:SetAttribute("TrailerHitched", true)
+	-- The gauge would otherwise show the bed alone until the first load or unload.
+	v.model:SetAttribute("CargoCapacity", bedCapacity(v) + Vehicles.UtilityTrailer.maxCargoWeight)
 	queueCargoViz(v)
 	return model
 end

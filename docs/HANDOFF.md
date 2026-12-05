@@ -1153,3 +1153,27 @@ NOT verified: anything in Studio. The owner was using Studio, so it was left alo
 and that placing the Dismantle Bay, Car Crusher and a normal machine still looks the same.
 
 Judgement calls: QUESTIONS Q47. Not built: keep or drive the finished car, second job slot.
+
+## 2026-12-04 ~21:00 CT build: V2-15 garage keys (flag barnKeys, OFF), truck swap check, shift lock
+
+I did not claim V2-15 here before building it. Sorry. Parker asked me to decide the open questions.
+
+Built:
+- V2-15: stripped road wrecks sometimes give a garage key; a key opens a locked garage in the hidden barn that holds
+  a whole Pickup or Classic as parts, Rare or better. Config/BarnKeys, BarnKeyService, save schema v10, test_barn_keys.
+  Studio hook (server): game.ServerStorage.DevKeys:Fire(player, "give" | "reset" | "go" | "info").
+- Truck swap refuses a load that will not fit (Config/TruckFit, test_truck_fit).
+- Shift lock is off only while sprint is on.
+- Fix: the truck gauge now includes the trailer as soon as the truck spawns.
+
+VERIFIED in Studio: the locked garage prompt shows and a real R opened it with a key and spawned a Classic's parts.
+Restoration Bench (V2-10, was unverified): placed, took the 6 parts, real R did a step, job survived stop and Play,
+real R sold the 3 star Classic for exactly the shown $3403. Shift lock true/false/true with the sprint flag. Truck
+gauge 786/1800 right after spawning.
+VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
+NOT verified in Studio: key drops from real strips, a Pickup garage, the swap refusal (the test profile owns the
+trailer, so nothing can overflow), bench walk-away pause, T cancel, missing-parts message, buying the bench in the shop.
+
+QUESTIONS: decisions on Q34 to Q47 and new Q48. QA 93 to 95.
+Test profile: yard now also has a Restoration Bench; money 68,591; garage window was used (DevKeys reset clears it).
+Next in the queue: V2-12 and V2-16, neither claimed yet.
