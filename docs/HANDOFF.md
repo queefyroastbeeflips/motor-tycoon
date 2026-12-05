@@ -1457,3 +1457,4 @@ VERIFIED in Studio: that old profile skipped past the stuck goals after the fix;
 test_goal_backfill. selene, stylua clean.
 NOT verified: the 'All starter goals done' message in play; delivering a contract in this pass; goals 8, 9, 11, 13
 bought through the shop panel; real phone, controller, driving, two players, live rejoin.
+PUBLISHED: v110 (this pass; CI green; FreshProfile cleared before publishing).
