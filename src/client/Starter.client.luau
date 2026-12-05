@@ -217,3 +217,46 @@ task.spawn(function()
 		task.wait(0.5)
 	end
 end)
+
+-- The first time someone sits behind a wheel: how to drive and how to get out.
+local function driveHint()
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
+	local label = Instance.new("TextLabel")
+	label.Name = "DriveHint"
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Position = UDim2.new(0.5, 0, 0, 100)
+	label.Size = UDim2.fromOffset(440, 34)
+	label.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+	label.BackgroundTransparency = 0.15
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 15
+	label.TextColor3 = GOLD
+	label.Text = if touch
+		then "Thumbstick drives and steers. Jump button gets you out."
+		elseif pad then "Triggers drive, left stick steers. A gets you out."
+		else "W / S drive    A / D steer    Space gets you out"
+	label.Parent = gui
+	Instance.new("UICorner").Parent = label
+	task.delay(9, function()
+		label:Destroy()
+	end)
+end
+
+local hinted = false
+local function watchSeat(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 15)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	humanoid.Seated:Connect(function(active: boolean, seat: BasePart?)
+		if active and not hinted and seat and seat:IsA("VehicleSeat") then
+			hinted = true
+			driveHint()
+		end
+	end)
+end
+player.CharacterAdded:Connect(watchSeat)
+if player.Character then
+	task.spawn(watchSeat, player.Character)
+end

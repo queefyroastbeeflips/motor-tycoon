@@ -1416,3 +1416,11 @@ welcome card, first dismantle hold with 'Again! 1 of 2 done', uncluttered button
 NOT verified: real phone, gamepad, two players, the buttons coming back after the pickup on a phone, goals 6 and 7
 since these changes, banner's new position by eye. NOT PUBLISHED (v95 has none of this or the earlier pass).
 Seen: a world-event headline can cover the goal line during the first minute.
+
+## 2026-12-05 ~16:06 CT (build): driving hint, quieter first minutes
+Built: a one-time 'W / S drive  A / D steer  Space gets you out' line the first time someone sits at a wheel; world
+event headlines are not sent to players who have no truck yet.
+VERIFIED in Studio (fresh profile, teleports, seated by script): free pickup from the garage by holding E; Explored
+chip returns after the pickup; drive hint shows, W drives, Space gets out. selene, stylua clean.
+NOT verified: event headline suppression (no event watched), phone and gamepad wording of the hint, goal 7 since
+today's changes. NOT PUBLISHED (v95 has none of today's three opening passes).

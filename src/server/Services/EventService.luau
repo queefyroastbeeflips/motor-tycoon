@@ -29,7 +29,10 @@ local active: string? = nil
 
 local function broadcast(text: string)
 	for _, player in Players:GetPlayers() do
-		NotifyService.send(player, text)
+		-- Someone without a truck yet cannot get there, and the headline would cover their goal line.
+		if player:GetAttribute("NewDriver") ~= true then
+			NotifyService.send(player, text)
+		end
 	end
 end
 
