@@ -105,3 +105,9 @@ borrow the idea, never the name or look.
 - Roblox requires audio to be uploaded to your account (Creator Hub, Audio). That is a quick
   upload step on your side later, and I will give you the exact file list.
 | Tow truck body meshes (TT_Body, TT_Deck, TT_Trim, TT_Glass) | own work, tools/make_tow_truck_mesh.py | uploaded by owner account via Studio, private | docs/CONTENT/VEHICLE_MESHES.md |
+
+## Owner update (2026-12-05): downloaded resources and their scripts
+
+Parker asked for BuiltByBit downloads to be used as help, including changing and using their scripts. This replaces
+"never reuse outside scripts" for those downloads only, under the checks in [VENDOR.md](VENDOR.md): license allows it,
+files read in full, risky calls removed, originals never run in our places.

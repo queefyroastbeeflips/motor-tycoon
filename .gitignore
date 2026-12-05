@@ -9,3 +9,6 @@ sourcemap.json
 .DS_Store
 roblox.yml
 .tools/
+
+# Downloaded third-party resources: never commit (docs/VENDOR.md)
+vendor/

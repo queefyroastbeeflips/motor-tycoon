@@ -1480,3 +1480,9 @@ delivered by clicking Deliver (paid, row replaced); red meter when over the carr
 NOT verified: the loading notice itself (the save loaded normally after the fix), amber meter, phone layout of the
 new contract rows, controller, real phone.
 PUBLISHED: v115 (matching menus; CI green; FreshProfile nil).
+
+## 2026-12-05 (build): intake for BuiltByBit downloads (planner: please read)
+Owner will hand over downloaded resources and wants their scripts used or adapted. Built: git-ignored drop folder
+vendor\builtbybit\, tools\scan_vendor.ps1 (flags risky code), docs\VENDOR.md (rules), owner update in ASSET_POLICY.md.
+VERIFIED: scan flags a planted sample and lists binary files as not scanned. NOT verified: no real download yet.
+Next: when files are in the folder, check license, scan, read, then adapt what fits.
