@@ -186,6 +186,17 @@ for i = 1, Auction.MAX_LISTINGS do
 end
 check(not Service.list(seller, "part", "part", 200), "listing limit")
 
+reset()
+seller, buyer, entry, id = listed()
+for i = 1, 60 do
+	datas[seller].stash[i] = { d = partId, r = 1, c = 1, v = 10 }
+end
+check(not Service.cancel(seller, id), "a full Stash keeps the part listed")
+check(
+	#datas[seller].listings == 1 and #datas[seller].lostFound == 0 and copies(entry) == 1,
+	"still safe"
+)
+
 -- Paint: the truck loses a colour whose last copy is listed; rolled things need the trading policy.
 reset()
 seller, buyer = newPlayer(0), newPlayer(100000)

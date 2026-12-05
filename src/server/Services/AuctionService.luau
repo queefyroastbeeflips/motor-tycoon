@@ -203,6 +203,10 @@ function AuctionService.cancel(player: Player, listingId: unknown): (boolean, st
 	if not listing or not index then
 		return false, "That listing is gone."
 	end
+	-- A full Stash would send the part to lost and found, which expires. It stays safely listed instead.
+	if listing.kind == "part" and #data.stash >= PartStash.CAP then
+		return false, "Your Parts Stash is full. Make room first."
+	end
 	table.remove(data.listings, index)
 	giveBack(data, listing.kind, listing.e)
 	DataService.markDirty(player)

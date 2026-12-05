@@ -20,6 +20,8 @@ local BLUE = Color3.fromRGB(60, 110, 170)
 local gui = Instance.new("ScreenGui")
 gui.Name = "AuctionUi"
 gui.ResetOnSpawn = false
+-- Without this the panel (ZIndex 5, above the HUD) is drawn over its own rows and buttons.
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local function round(parent: Instance)
