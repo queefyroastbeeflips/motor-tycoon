@@ -410,3 +410,16 @@ do not exist yet; sign waits for text filtering. Proposed default: keep.
 Also changed: a full truck no longer takes more than its capacity from machines or bundles; what does not fit stays in
 the hands, above the carry limit if need be, because nothing may be deleted.
 
+
+### Q45 (V2-14 wreck classes) judgement calls
+Only the four road wrecks change class; event, night and radio wrecks stay Sedans. Chances per respawn: Sedan 38,
+Compact 25, SUV 12, Pickup 10, Van 9, Bus 3, Industrial 3. Classic has its parts but never spawns on the road; it
+waits for barn finds (V2-15). Strip steps and part values are the PARTS doc's; the doc's total column is a few coins
+higher than its own part prices for most classes, and the part prices were used. Heaviest part is 40 (the most a
+player can lift), so the SUV engine went from 42 to 40. A Bus can be stripped and carried like any other (the doc
+says tow or crane only; there is no crane yet). Proposed default: keep.
+
+### Q46 Switching to a smaller truck keeps all the cargo
+Seen in Studio: a Tow Truck showed 786 of 300 after the cargo had been loaded on a bigger truck. Nothing is lost, but
+the small truck carries more than it should. Options: refuse the swap until unloaded, or leave it. Proposed default:
+refuse the swap with a message.

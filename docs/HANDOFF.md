@@ -1102,3 +1102,31 @@ next visit or inside it already.
 ## 2026-12-04 build: claim V2-14
 
 The build lane is building V2-14 now (wreck classes beyond Sedan, behind a flag). Please do not start it.
+
+## 2026-12-04 ~18:45 CT build: V2-14 wreck classes (flag wreckClasses, OFF) and checks left from V2-9
+
+Built:
+- Compact, SUV, Van, Pickup, Bus, Classic and Industrial have parts, values, shred yields and cubes.
+- The four road wrecks come back as one of seven classes (not Classic), each with its own size, name, strip steps and
+  tow weight. Classic never gives less than Rare and waits for barn finds (V2-15).
+- Needs partRarity and physicalParts as well. Config/WreckClasses, WreckClassService, test_wreck_classes.
+- Studio hook (server): game.ServerStorage.DevWreck:Fire(player, "Bus") changes the nearest untouched road wreck.
+
+VERIFIED offline: all tests pass (new test_wreck_classes; test_crush covers a bus cube), types 0 new, selene 0/0,
+StyLua ok, rojo build.
+VERIFIED in Studio: wrecks took different classes and sat on the ground; a forced Bus showed its name, kept its
+mutation label, stripped into 10 bus parts with the right weights and left a shell; the shell hooked to a Tow Truck
+and rested still on the ground behind it; flag off put untouched wrecks back to Sedans; a bus door built a yard door.
+NOT verified: driving while towing a long wreck; Dismantle Bay and Car Crusher with a non-Sedan in Studio; seeing each
+of the other classes stripped by hand; two players; balance in real play.
+
+V2-9 items from the last entry, now VERIFIED in Studio: walking over a ramp; closed door blocks, open door lets you
+through, closed again blocks; "Get your truck" prompt text; second build page on the iPhone 14 emulator.
+Still not verified: driving up the ramp, the truck overflow fix in Studio, gamepad, two players.
+
+Judgement calls: QUESTIONS Q45. New question: Q46 (switching to a smaller truck keeps all the cargo). QA 89 and 90.
+To try it: Studio Play, command bar (server):
+for _, f in {"partRarity","physicalParts","wreckClasses"} do game.ServerStorage.DevFlag:Fire(f, true) end
+
+Test profile: yard left with no building pieces; some bus parts were left loose near a wreck and go to the Stash;
+the Tow Truck is the last truck used.

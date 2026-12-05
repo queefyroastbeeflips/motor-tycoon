@@ -138,6 +138,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
     in the Parts Stash. Rejoin first once: it is still in the piece. Another player cannot open your door.
 88. [ ] With your truck out and full, finish a big machine job: the truck stays at its capacity and the rest stays in
     your hands. The garage prompt says "Get your truck". In build mode only the build bar and goal banner remain.
+89. [ ] Flags partRarity, physicalParts and wreckClasses on. The four road wrecks change into different sizes with
+    their own names (Compact, SUV, Van, Pickup, Bus, Industrial, or plain Car Wreck), sitting on the ground. Strip one
+    of each you see: it takes 3 to 7 steps and the parts are named for that class.
+90. [ ] Tow a stripped Van or Bus shell home and crush it: the cube is a Van or Bus cube. The wreck neither jumps nor
+    sinks while hooked, in the Dismantle Bay or on the Crusher. Turn wreckClasses off: untouched wrecks are Sedans again.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
