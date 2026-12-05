@@ -1,6 +1,7 @@
 -- The Car Crusher: cube values, and a shell becomes exactly one cube only if it is still there when the press ends.
 local on, room, shell, unstripped = true, true, nil, false
 local made, consumed, said = {}, 0, nil
+local shellClass = nil
 local timers = {}
 task.delay = function(_, f)
 	table.insert(timers, f)
@@ -41,6 +42,11 @@ local load = newServer({
 		consumeShell = function()
 			consumed += 1
 			shell = nil
+		end,
+	},
+	WreckClassService = {
+		classOf = function()
+			return shellClass
 		end,
 	},
 }, { Players = Players })
@@ -123,3 +129,10 @@ check(press(), "starts")
 player.Parent = nil
 finishAll()
 check(consumed == 1 and #made == 1, "no cube for someone who left")
+
+-- V2-14: the cube matches the wreck's class.
+player.Parent = Players
+shell, shellClass = {}, "Bus"
+check(press(), "starts on a bus")
+finishAll()
+check(made[#made] == "cube_bus", "a bus shell makes a bus cube")

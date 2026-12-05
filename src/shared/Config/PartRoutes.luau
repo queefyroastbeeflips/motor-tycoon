@@ -40,6 +40,35 @@ PartRoutes.YIELDS = {
 	suv_glass = { MixedScrap = 5 },
 	suv_seats = { CopperWire = 1, MixedScrap = 1 },
 	suv_roof = { SteelSheet = 1, MixedScrap = 2 },
+	van_glass = { MixedScrap = 5 },
+	van_door = { SteelSheet = 1, MixedScrap = 1 },
+	van_panels = { SteelSheet = 2, MixedScrap = 1 },
+	van_wheels = { SteelSheet = 3 },
+	van_frame = { SteelSheet = 3 },
+	van_engine = { SteelSheet = 4, CopperWire = 1, MixedScrap = 1 },
+	pickup_door = { SteelSheet = 1, MixedScrap = 1 },
+	pickup_hood = { SteelSheet = 2 },
+	pickup_panels = { SteelSheet = 2, MixedScrap = 1 },
+	pickup_wheels = { SteelSheet = 3 },
+	pickup_frame = { SteelSheet = 3 },
+	pickup_engine = { SteelSheet = 4, CopperWire = 1, MixedScrap = 1 },
+	bus_glass = { MixedScrap = 7 },
+	bus_door = { SteelSheet = 2 },
+	bus_seats = { CopperWire = 2, MixedScrap = 2 },
+	bus_roof = { SteelSheet = 3, MixedScrap = 2 },
+	bus_wheels = { SteelSheet = 4 },
+	bus_frame = { SteelSheet = 5, MixedScrap = 2 },
+	bus_engine = { SteelSheet = 8, CopperWire = 2, MixedScrap = 1 },
+	classic_trim = { SteelSheet = 7 },
+	classic_badge = { CopperWire = 8 },
+	classic_interior = { CopperWire = 4, MixedScrap = 1 },
+	classic_panels = { SteelSheet = 8, MixedScrap = 2 },
+	classic_frame = { SteelSheet = 7 },
+	classic_engine = { SteelSheet = 8, CopperWire = 2, MixedScrap = 2 },
+	industrial_plate = { SteelSheet = 2, MixedScrap = 2 },
+	industrial_coil = { CopperWire = 4 },
+	industrial_frame = { SteelSheet = 7 },
+	industrial_motor = { SteelSheet = 4, CopperWire = 3 },
 	-- Cubes refine as steel: the raw sheets are worth the cube's price, pressing them adds 30%.
 	cube_compact = { SteelSheet = 8 },
 	cube_sedan = { SteelSheet = 12 },
@@ -116,10 +145,7 @@ function PartRoutes.neededFor(defId: string, rarity: number, condition: number):
 	if entry.category == "Cube" then
 		return { "Build ramp" }
 	end
-	local class = if string.sub(defId, 1, 4) == "suv_"
-		then "SUV"
-		elseif string.sub(defId, 1, 6) == "sedan_" then "Sedan"
-		else "Compact"
+	local class = PartCatalog.classOf(defId) or "Sedan"
 	if condition >= 2 then
 		table.insert(out, "Restore " .. class)
 	end

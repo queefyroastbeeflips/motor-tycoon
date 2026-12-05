@@ -32,6 +32,8 @@ local MAX_INTERACT_DISTANCE = 12
 local stageByObject: { [Instance]: number } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
+local WreckClassService = require(script.Parent.WreckClassService)
+
 local SalvageService = {}
 
 -- Loot claim (planner Q22): the first stripper owns a wreck for CLAIM_SECONDS, refreshed by each of their steps, so
@@ -104,6 +106,11 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	local label = gui and gui:FindFirstChildOfClass("TextLabel")
 	local typeId = model:GetAttribute("SalvageType")
 	local def = if typeof(typeId) == "string" then SalvageObjects[typeId] else nil
+	local wreckName = model:GetAttribute("WreckName")
+	local name = if typeof(wreckName) == "string"
+		then wreckName
+		elseif def then def.displayName
+		else ""
 	-- Remember the plain look once, so a respawn without a mutation goes back to it.
 	if body and body:GetAttribute("BaseColor") == nil then
 		body:SetAttribute("BaseColor", body.Color)
@@ -122,7 +129,7 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 			end
 		end
 		if label and def then
-			label.Text = def.displayName
+			label.Text = name
 		end
 		return
 	end
@@ -155,8 +162,7 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 		end
 	end
 	if label and def then
-		label.Text =
-			string.format("%s %s x%.1f", mutation.displayName, def.displayName, mutation.multiplier)
+		label.Text = string.format("%s %s x%.1f", mutation.displayName, name, mutation.multiplier)
 	end
 end
 
@@ -268,7 +274,8 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 
 	-- Cutting Torch owners need one step fewer (minimum 2) on wrecks and appliances. Checked here
 	-- on the server from saved ownership, so no client request can fake it.
-	local needed = def.stages
+	local steps = WreckClassService.stages(object) or def.stages
+	local needed = steps
 	local profile = DataService.get(player)
 	if
 		profile
@@ -280,7 +287,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			or typeId == "Appliance"
 		)
 	then
-		needed = math.max(2, def.stages - 1)
+		needed = math.max(2, steps - 1)
 	end
 	local stage = (stageByObject[object] or 0) + 1
 	local toCargo = false
@@ -406,6 +413,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			object:SetAttribute("Shell", nil)
 			object:SetAttribute("Stage", 0)
 			object:SetAttribute("Depleted", false)
+			WreckClassService.reroll(object)
 			SalvageService.applyMutation(object :: Model)
 		end
 		task.delay(def.respawnSeconds, respawn)

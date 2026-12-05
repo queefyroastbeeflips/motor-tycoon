@@ -34,6 +34,7 @@ local BarnService = require(script.Parent.BarnService)
 local CodexService = require(script.Parent.CodexService)
 local WeatherService = require(script.Parent.WeatherService)
 local BundleService = require(script.Parent.BundleService)
+local WreckClassService = require(script.Parent.WreckClassService)
 
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
@@ -116,7 +117,7 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 		local shell = model:GetAttribute("Shell") == true
 		body.Transparency = if depleted
 			then (if shell then 0.35 else 1)
-			else 0.5 * (stageNum / def.stages)
+			else 0.5 * math.min(1, stageNum / (WreckClassService.stages(model) or def.stages))
 		body.CanCollide = not depleted or shell
 		prompt.Enabled = not depleted
 	end

@@ -15,12 +15,13 @@ local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local Flags = require(script.Parent.Parent.Flags)
 local NotifyService = require(script.Parent.NotifyService)
 local WeatherService = require(script.Parent.WeatherService)
+local WreckClassService = require(script.Parent.WreckClassService)
 
 local PartRollService = {}
 
 -- Salvage types that are cars, and the rarity table (source tier) each rolls on.
 local SOURCE_TIER: { [string]: string } = { CarWreck = "A", PileupWreck = "E", NightWreck = "E" }
-local CLASS = "Sedan"
+local PLAIN_CLASS = "Sedan" -- event and night wrecks, and everything while wreckClasses is off
 local MIN_FACTOR, MAX_FACTOR = 0.5, 2.5
 
 export type Roll = { defId: string, rarity: number, condition: number }
@@ -60,8 +61,10 @@ function PartRollService.roll(player: Player, object: Instance, typeId: string):
 	local rain = WeatherService.get() ~= "Clear"
 	local rolls: { Roll } = {}
 	local value, expected = 0, 0
-	for _, defId in PartCatalog.CLASSES[CLASS].parts do
-		local rarity = PartCatalog.rollRarity(tier, count, rng)
+	local class = WreckClassService.classOf(object) or PLAIN_CLASS
+	local floor = PartCatalog.RARITY_FLOOR[class] or 1
+	for _, defId in PartCatalog.CLASSES[class].parts do
+		local rarity = math.max(floor, PartCatalog.rollRarity(tier, count, rng))
 		local condition = PartCatalog.rollCondition(rng, rain)
 		count = PartCatalog.nextPity(count, rarity)
 		table.insert(rolls, { defId = defId, rarity = rarity, condition = condition })

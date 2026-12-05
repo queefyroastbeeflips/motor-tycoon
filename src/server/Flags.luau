@@ -21,6 +21,7 @@ local state: { [string]: boolean } = {
 	sprint = false, -- V2-13: sprint with stamina (SprintService)
 	recipes = false, -- V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)
 	building = false, -- V2-9: building pieces on your own yard (BuildService)
+	wreckClasses = false, -- V2-14: road wrecks come in several classes (needs physicalParts)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

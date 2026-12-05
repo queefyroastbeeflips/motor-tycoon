@@ -66,16 +66,51 @@ local list: { PartDef } = {
 
 	def("suv_hood", "SUV Hood", "Body", 13, 10),
 	def("suv_door", "SUV Door", "Body", 11, 6),
-	def("suv_engine", "SUV Engine", "Engine", 42, 30),
+	def("suv_engine", "SUV Engine", "Engine", 40, 30),
 	def("suv_wheels", "SUV Wheel Set", "Wheel", 24, 14),
 	def("suv_glass", "SUV Glass", "Glass", 9, 8),
 	def("suv_seats", "SUV Seats", "Interior", 18, 10),
 	def("suv_roof", "SUV Roof", "Body", 20, 8),
 }
 
+-- V2-14: the other wreck classes. Base values are PARTS doc section 4.
+table.insert(list, def("van_glass", "Van Glass", "Glass", 9, 8))
+table.insert(list, def("van_door", "Van Door", "Body", 11, 7))
+table.insert(list, def("van_panels", "Van Cargo Panels", "Body", 24, 12))
+table.insert(list, def("van_wheels", "Van Wheel Set", "Wheel", 24, 14))
+table.insert(list, def("van_frame", "Van Frame", "Frame", 38, 14))
+table.insert(list, def("van_engine", "Van Engine", "Engine", 40, 32))
+
+table.insert(list, def("pickup_door", "Pickup Door", "Body", 11, 7))
+table.insert(list, def("pickup_hood", "Pickup Hood", "Body", 13, 10))
+table.insert(list, def("pickup_panels", "Pickup Bed Panels", "Body", 24, 14))
+table.insert(list, def("pickup_wheels", "Pickup Wheel Set", "Wheel", 26, 16))
+table.insert(list, def("pickup_frame", "Pickup Frame", "Frame", 38, 16))
+table.insert(list, def("pickup_engine", "Pickup Engine", "Engine", 40, 34))
+
+table.insert(list, def("bus_glass", "Bus Glass", "Glass", 12, 12))
+table.insert(list, def("bus_door", "Bus Door", "Body", 15, 10))
+table.insert(list, def("bus_seats", "Bus Seats", "Interior", 28, 24))
+table.insert(list, def("bus_roof", "Bus Roof", "Body", 36, 20))
+table.insert(list, def("bus_wheels", "Bus Wheel Set", "Wheel", 34, 20))
+table.insert(list, def("bus_frame", "Bus Frame", "Frame", 40, 30))
+table.insert(list, def("bus_engine", "Bus Engine", "Engine", 40, 60))
+
+table.insert(list, def("classic_trim", "Classic Chrome Trim", "Trim", 6, 40))
+table.insert(list, def("classic_badge", "Classic Badge", "Trim", 2, 80))
+table.insert(list, def("classic_interior", "Classic Interior", "Interior", 16, 40))
+table.insert(list, def("classic_panels", "Classic Body Panels", "Body", 22, 50))
+table.insert(list, def("classic_frame", "Classic Frame", "Frame", 36, 40))
+table.insert(list, def("classic_engine", "Classic Engine", "Engine", 34, 70))
+
+table.insert(list, def("industrial_plate", "Steel Plate", "Body", 20, 14))
+table.insert(list, def("industrial_coil", "Copper Coil", "Electrical", 18, 40))
+table.insert(list, def("industrial_frame", "Industrial Frame", "Frame", 40, 40))
+table.insert(list, def("industrial_motor", "Industrial Motor", "Electrical", 40, 50))
+
 -- V2-6: what the Car Crusher makes from a stripped shell. Values are ROUTES doc section 3; weights are about a third
 -- of the wreck. A cube is an ordinary part (carry, load, store, sell, shred), always Common and Good, so it is worth
--- exactly its listed value. Only Sedan wrecks exist today.
+-- exactly its listed value.
 PartCatalog.CUBE_CONDITION = 3
 table.insert(list, def("cube_compact", "Compact Cube", "Cube", 22, 40))
 table.insert(list, def("cube_sedan", "Sedan Cube", "Cube", 36, 60))
@@ -133,6 +168,69 @@ PartCatalog.CLASSES = {
 			"suv_engine",
 		},
 	},
+	Van = {
+		steps = 5,
+		parts = {
+			"van_glass",
+			"van_door",
+			"van_door",
+			"van_door",
+			"van_panels",
+			"van_wheels",
+			"van_frame",
+			"van_engine",
+		},
+	},
+	Pickup = {
+		steps = 5,
+		parts = {
+			"pickup_door",
+			"pickup_door",
+			"pickup_hood",
+			"pickup_panels",
+			"pickup_wheels",
+			"pickup_frame",
+			"pickup_engine",
+		},
+	},
+	Bus = {
+		steps = 7,
+		parts = {
+			"bus_glass",
+			"bus_glass",
+			"bus_door",
+			"bus_door",
+			"bus_seats",
+			"bus_roof",
+			"bus_wheels",
+			"bus_wheels",
+			"bus_frame",
+			"bus_engine",
+		},
+	},
+	Classic = {
+		steps = 6,
+		parts = {
+			"classic_trim",
+			"classic_badge",
+			"classic_interior",
+			"classic_panels",
+			"classic_frame",
+			"classic_engine",
+		},
+	},
+	Industrial = {
+		steps = 6,
+		parts = {
+			"industrial_plate",
+			"industrial_plate",
+			"industrial_plate",
+			"industrial_plate",
+			"industrial_coil",
+			"industrial_frame",
+			"industrial_motor",
+		},
+	},
 }
 
 local function pick(odds: { number }, rng: Rng): number
@@ -148,6 +246,25 @@ local function pick(odds: { number }, rng: Rng): number
 		end
 	end
 	return #odds
+end
+
+-- A Classic wreck never gives less than Rare (PARTS doc section 4).
+PartCatalog.RARITY_FLOOR = { Classic = 3 }
+
+-- "Van" for "van_door" or "cube_van"; nil for an unknown id.
+function PartCatalog.classOf(defId: string): string?
+	local from = if string.sub(defId, 1, 5) == "cube_" then 6 else 1
+	for class in PartCatalog.CLASSES :: { [string]: any } do
+		local prefix = string.lower(class)
+		local after = string.sub(defId, from + #prefix, from + #prefix)
+		if
+			string.sub(defId, from, from + #prefix - 1) == prefix
+			and (after == "_" or after == "")
+		then
+			return class
+		end
+	end
+	return nil
 end
 
 -- Rarity 1..5. pity = strips since the last Rare or better. shift = whole steps up (a mutation gives 1).

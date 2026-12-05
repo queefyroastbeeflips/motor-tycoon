@@ -23,6 +23,7 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local PartWorldService = require(script.Parent.PartWorldService)
 local VehicleService = require(script.Parent.VehicleService)
+local WreckClassService = require(script.Parent.WreckClassService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local TowService = {}
@@ -115,7 +116,10 @@ end
 local function attachBehind(t: Tow, chassis: BasePart)
 	dropRope(t)
 	t.body.Anchored = false
-	t.model:PivotTo(chassis.CFrame * CFrame.new(0, -1, 8.6 + ROPE_LENGTH + 6))
+	-- Wrecks differ in size (V2-14): keep the same gap and ground clearance for each.
+	local half = t.body.Size.Z / 2
+	local rise = (t.body.Size.Y - 3) / 2
+	t.model:PivotTo(chassis.CFrame * CFrame.new(0, rise - 1, 8.6 + ROPE_LENGTH + half))
 	freeze(t.body)
 	-- Trim parts (night neon, mutation stripes) are anchored decor: weld them on or they stay behind.
 	for _, d in t.model:GetDescendants() do
@@ -136,7 +140,7 @@ local function attachBehind(t: Tow, chassis: BasePart)
 	end
 	local a1 = Instance.new("Attachment")
 	a1.Name = "TowRope"
-	a1.CFrame = CFrame.new(0, 0, -6)
+	a1.CFrame = CFrame.new(0, 0, -half)
 	a1.Parent = t.body
 	local rope = Instance.new("RopeConstraint")
 	rope.Length = ROPE_LENGTH
@@ -204,7 +208,7 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	t.model:SetAttribute("Hooked", true)
 	t.model:SetAttribute("BayOwner", nil)
 	attachBehind(t, chassis)
-	setTowLoad(t, TOW_LOAD[t.typeId] or 0.6)
+	setTowLoad(t, WreckClassService.towLoad(t.model) or TOW_LOAD[t.typeId] or 0.6)
 	refreshPrompt(t)
 	return true, nil
 end
@@ -241,7 +245,9 @@ local function intoBay(t: Tow, bay: BasePart, player: Player, crusher: boolean?)
 	t.body.Anchored = true
 	t.body.CustomPhysicalProperties = nil
 	freeze(t.body)
-	t.model:PivotTo(CFrame.new(bay.Position + Vector3.new(0, bay.Size.Y / 2 + 1.55, 0)))
+	t.model:PivotTo(
+		CFrame.new(bay.Position + Vector3.new(0, bay.Size.Y / 2 + t.body.Size.Y / 2 + 0.05, 0))
+	)
 	t.model:SetAttribute("Hooked", false)
 	t.awaySince = os.clock()
 	t.model:SetAttribute("BayOwner", player.UserId)

@@ -15,13 +15,13 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local PartWorldService = require(script.Parent.PartWorldService)
 local TowService = require(script.Parent.TowService)
+local WreckClassService = require(script.Parent.WreckClassService)
 
 local CrushService = {}
 
 local TAG = "CarCrusher" -- "Crusher" is already the tag of the map's crusher plant building
 local CRUSH_SECONDS = 6
 local PLAYER_REACH = 16
-local CUBE = "cube_sedan" -- every towable wreck today is a Sedan (PartRollService)
 
 local busy: { [BasePart]: boolean } = {}
 
@@ -59,10 +59,11 @@ local function finish(player: Player, pad: BasePart, shell: Model)
 		return
 	end
 	-- Shell gone first, cube second, with no yield between.
+	local cube = "cube_" .. string.lower(WreckClassService.classOf(shell) or "Sedan")
 	TowService.consumeShell(shell)
 	PartWorldService.spawnFor(
 		player,
-		{ { defId = CUBE, rarity = 1, condition = PartCatalog.CUBE_CONDITION } },
+		{ { defId = cube, rarity = 1, condition = PartCatalog.CUBE_CONDITION } },
 		pad.Position + Vector3.new(0, 1, 0),
 		1
 	)
