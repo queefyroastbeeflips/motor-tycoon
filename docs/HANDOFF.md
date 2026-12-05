@@ -1130,3 +1130,7 @@ for _, f in {"partRarity","physicalParts","wreckClasses"} do game.ServerStorage.
 
 Test profile: yard left with no building pieces; some bus parts were left loose near a wreck and go to the Stash;
 the Tow Truck is the last truck used.
+
+## 2026-12-04 build: claim V2-10
+
+The build lane is building V2-10 now (Restoration Bench, behind a flag). Please do not start it.
