@@ -11,6 +11,7 @@ export type ShopItem = {
 	unlockTier: number?,
 	needsParts: boolean?, -- only sold while physical parts are on
 	needsRestore: boolean?, -- only sold while flag restore is on
+	needsWinch: boolean?, -- only sold while flag winch is on
 }
 
 export type ShopDef = {
@@ -72,6 +73,27 @@ local Shops: { [string]: ShopDef } = {
 			{ itemId = "CuttingTorch", kind = "Tool", price = 150, stock = "Standard" },
 			{ itemId = "HandCart", kind = "Tool", price = 120, stock = "Standard" },
 			{ itemId = "MetalDetector", kind = "Tool", price = 200, stock = "Standard" },
+			{
+				itemId = "WinchRope",
+				kind = "Tool",
+				price = 60,
+				stock = "Standard",
+				needsWinch = true,
+			},
+			{
+				itemId = "SteelCable",
+				kind = "Tool",
+				price = 600,
+				stock = "Standard",
+				needsWinch = true,
+			},
+			{
+				itemId = "HeavyWinch",
+				kind = "Tool",
+				price = 2500,
+				stock = "Standard",
+				needsWinch = true,
+			},
 		},
 	},
 	IronworksEquipment = {

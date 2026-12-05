@@ -149,6 +149,9 @@ local function renderShop(shopId: string)
 		if item.needsRestore and ReplicatedStorage:GetAttribute("RestoreActive") ~= true then
 			continue
 		end
+		if item.needsWinch and ReplicatedStorage:GetAttribute("WinchActive") ~= true then
+			continue
+		end
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 52)
 		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)

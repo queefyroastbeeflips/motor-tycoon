@@ -22,6 +22,7 @@ Ledger.KINDS = {
 	sell = "Gameplay",
 	partsale = "Gameplay",
 	restore = "Gameplay",
+	recovery = "Gameplay",
 	contract = "Gameplay",
 	event = "TimedReward",
 	codex = "Gameplay",

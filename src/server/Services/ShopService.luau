@@ -32,6 +32,7 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 		not item
 		or (item.needsParts and not partsOn)
 		or (item.needsRestore and not Flags.enabled("restore"))
+		or (item.needsWinch and not Flags.enabled("winch"))
 	then
 		return { ok = false, reason = "not_sold_here" }
 	end

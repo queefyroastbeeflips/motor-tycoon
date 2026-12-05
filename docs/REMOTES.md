@@ -44,3 +44,5 @@ Buried Cadillac dig; radio tune; showroom shelves. Services keep their own owner
 Removed 2026-12-03 (planner Q20): the Dismantle, SellAll and StartJob remotes. No client used them and they let an exploiter sell,
 process or strip from anywhere. Selling, processing and dismantling go through ProximityPrompts only. Older test notes above that
 mention them are history.
+
+V2-12 (2026-12-05): WinchAction (client to server, 6/s burst 10): "hook", "reel" true/false, "release". Resting and releasing are never limited. WinchState is server to client only.

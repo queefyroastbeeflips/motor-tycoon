@@ -41,6 +41,12 @@ check(
 	"bench not sold while restore is off"
 )
 Flags.set("restore", true)
+fresh(10 ^ 7, true)
+check(
+	not Shop.purchase({}, "MillersHardware", "WinchRope").ok and data.money == 10 ^ 7,
+	"rope not sold while winch is off"
+)
+Flags.set("winch", true)
 
 local count = 0
 for shopId, shop in Shops do

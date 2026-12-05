@@ -991,7 +991,10 @@ function VehicleService.start()
 			end
 			local topSpeed = Vehicles[v.vehicleId].topSpeed
 			local omega = DRIVE_SIGN * throttle * (topSpeed * speedFactor / WHEEL_RADIUS)
+			-- A winched truck with no throttle rolls freely, or the parked motors would fight the cable.
+			local free = v.model:GetAttribute("Winching") == true and math.abs(throttle) < 0.05
 			for _, motor in v.motors do
+				motor.MotorMaxTorque = if free then 0 else MOTOR_TORQUE
 				motor.AngularVelocity = omega
 			end
 			for _, servo in v.servos do

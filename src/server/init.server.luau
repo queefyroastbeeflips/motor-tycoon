@@ -58,6 +58,7 @@ require(Services.RecipeService).start()
 require(Services.CrushService).start()
 require(Services.WreckClassService).start()
 require(Services.BuildService).start()
+require(Services.WinchService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before
 -- any service sees it.

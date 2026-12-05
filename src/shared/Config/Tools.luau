@@ -16,6 +16,13 @@ local Tools: { [string]: ToolDef } = {
 		name = "Metal Detector",
 		blurb = "Beeps near buried metal (HUD shows faint / strong / very strong)",
 	},
+	WinchRope = {
+		id = "WinchRope",
+		name = "Winch Rope",
+		blurb = "Winch out of mud; light recoveries (800). Snaps if overstrained",
+	},
+	SteelCable = { id = "SteelCable", name = "Steel Cable", blurb = "Recoveries up to load 1600" },
+	HeavyWinch = { id = "HeavyWinch", name = "Heavy Winch", blurb = "Recoveries up to load 3000" },
 }
 
 return Tools

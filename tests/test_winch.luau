@@ -1,0 +1,71 @@
+-- Winch: tension, snapping, cable choice and the numbers the acceptance test depends on.
+local load = newServer({ Remotes = {} }, nil)
+local Winch = load("Winch")
+
+check(Winch.best({}) == nil, "no cable")
+check(Winch.best({ owned_WinchRope = true }).id == "WinchRope", "rope")
+check(
+	Winch.best({ owned_WinchRope = true, owned_HeavyWinch = true }).id == "HeavyWinch",
+	"strongest owned wins"
+)
+
+local function pull(distance, ratio, factor, restAt)
+	local tension, left, seconds, resting = 0, distance - Winch.DONE_LENGTH, 0, false
+	while left > 0 and seconds < 60 do
+		if restAt then
+			if tension >= restAt then
+				resting = true
+			elseif tension <= 20 then
+				resting = false
+			end
+		end
+		local meter = Winch.step(tension, 0.1, not resting, ratio, factor)
+		tension = meter.tension
+		if meter.snapped then
+			return nil, seconds
+		end
+		if not resting then
+			left -= Winch.REEL_SPEED * 0.1
+		end
+		seconds += 0.1
+	end
+	return seconds, seconds
+end
+
+-- Acceptance: a solo player gets their truck out of mud in under 30 s, even pulling at a bad angle.
+local straight = pull(Winch.MAX_LENGTH, Winch.SELF_LOAD_RATIO, 1)
+check(straight and straight < 30, "longest straight pull never snaps")
+local careful = pull(Winch.MAX_LENGTH, Winch.SELF_LOAD_RATIO, Winch.BAD_ANGLE_FACTOR, 80)
+check(careful and careful < 30, "longest bad-angle pull with a rest")
+check(
+	pull(Winch.MAX_LENGTH, Winch.SELF_LOAD_RATIO, Winch.BAD_ANGLE_FACTOR) == nil,
+	"holding a bad angle to the end snaps"
+)
+
+local _, snappedAt = pull(40, 1.5, 1)
+check(snappedAt >= 1.5 and snappedAt <= 2.5, "overload groans about two seconds then snaps")
+
+check(Winch.step(99, 100, true, 1, 1).tension <= 100, "capped")
+check(not Winch.step(0, 100, true, 1.5, 1).snapped, "a lag spike alone does not snap")
+check(Winch.step(5, 0.5, false, 1, 1).tension == 0, "resting never goes negative")
+check(Winch.angleFactor(1) == 1 and Winch.angleFactor(-1) == 1, "front or back is straight")
+check(Winch.angleFactor(0) == Winch.BAD_ANGLE_FACTOR, "side pull is worse")
+
+-- Every site can be recovered with some cable by resting, within reach, and harder pays more.
+local previous
+for _, site in Winch.SITES do
+	local distance = math.abs(site.postX - site.wreckX) + math.abs(site.postZ - site.wreckZ)
+	check(distance <= Winch.MAX_LENGTH, site.id .. " within cable length")
+	local fits
+	for _, cable in Winch.CABLES do
+		if cable.rating >= site.load and not fits then
+			fits = cable
+		end
+	end
+	check(fits ~= nil, site.id .. " has a cable")
+	check(pull(distance, site.load / fits.rating, 1, 80) ~= nil, site.id .. " recoverable")
+	if previous then
+		check(site.load > previous.load and site.pay > previous.pay, site.id .. " harder pays more")
+	end
+	previous = site
+end

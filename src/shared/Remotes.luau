@@ -36,6 +36,8 @@ Remotes.NAMES = {
 	"PartsState", -- server -> client: { owned = { [id] = true }, fitted = { [slot] = id }, recipes = rows, open = boolean? }
 	"RollAction", -- client -> server: "open" | "roll", crate id (flag rolls)
 	"RollState", -- server -> client: { bolts, allowed, crates = { { id, name, price, lines } }, message?, open? }
+	"WinchAction", -- client -> server: "hook" | "reel" true/false | "release" (flag winch)
+	"WinchState", -- server -> client: { active, tension, reeling, cable, overload, left }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 

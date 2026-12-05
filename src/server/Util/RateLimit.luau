@@ -24,6 +24,7 @@ RateLimit.LIMITS = {
 	DecorAction = { rate = 4, burst = 6 },
 	Sprint = { rate = 5, burst = 10 },
 	RollAction = { rate = 2, burst = 4 },
+	WinchAction = { rate = 6, burst = 10 },
 	BuildAction = { rate = 5, burst = 10 },
 	PlotAccess = { rate = 4, burst = 6 },
 	DeliverContract = { rate = 0.5, burst = 1 },
