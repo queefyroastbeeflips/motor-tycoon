@@ -127,6 +127,21 @@ local function loadProfile(player: Player): Session?
 		}
 	end
 
+	-- Studio only, for playing as a brand new player: set ServerStorage attribute FreshProfile = true before Play.
+	-- The profile is in memory, so the real test save is neither read nor written.
+	if
+		RunService:IsStudio()
+		and game:GetService("ServerStorage"):GetAttribute("FreshProfile") == true
+	then
+		warn("[DataService] FreshProfile: new in-memory profile, nothing will be saved")
+		return {
+			data = Types.defaultPlayerData(),
+			dirty = false,
+			released = false,
+			ephemeral = true,
+		}
+	end
+
 	-- Our own release save for this key has not landed yet: report "busy" so loadWithRetry waits.
 	if releasing[key(player)] then
 		return nil

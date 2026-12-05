@@ -137,8 +137,13 @@ end
 -- step outward in rings until a spot is clear. The field's own scatter (Q14) goes through offRoad too.
 local SAFE_MARGIN = 8
 
+-- The row of town buildings: salvage placed in here ends up hidden inside a shop.
+local function inShopRow(position: Vector3): boolean
+	return math.abs(position.X) <= 68 and position.Z >= -48 and position.Z <= -16
+end
+
 local function offRoad(position: Vector3): Vector3
-	if Roads.clearance(position) >= SAFE_MARGIN then
+	if Roads.clearance(position) >= SAFE_MARGIN and not inShopRow(position) then
 		return position
 	end
 	for ring = 1, 14 do
@@ -147,7 +152,7 @@ local function offRoad(position: Vector3): Vector3
 			local angle = k * math.pi / 4
 			local candidate = position
 				+ Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
-			if Roads.clearance(candidate) >= SAFE_MARGIN then
+			if Roads.clearance(candidate) >= SAFE_MARGIN and not inShopRow(candidate) then
 				return candidate
 			end
 		end

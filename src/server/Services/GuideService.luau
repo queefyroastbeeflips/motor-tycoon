@@ -1,0 +1,118 @@
+--!strict
+-- GuideService (flag guide): tells each client where the current goal is, so a new player is never left looking.
+-- Sets the player attributes GuideTarget (Vector3) and GuideName. The server finds the place because far things are
+-- not streamed to the client. It only reads: nothing here pays, moves or saves anything.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Guide = require(ReplicatedStorage.Shared.Config.Guide)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local Shops = require(ReplicatedStorage.Shared.Config.Shops)
+local DataService = require(script.Parent.DataService)
+local Flags = require(script.Parent.Parent.Flags)
+
+local GuideService = {}
+
+local CRATES: { [string]: boolean } =
+	{ MetalCrate = true, Appliance = true, ElectricalCabinet = true }
+
+local function machinePrice(): number
+	for _, item in Shops.IronworksEquipment.items do
+		if item.itemId == "SortingConveyor" then
+			return item.price
+		end
+	end
+	return 0
+end
+
+local function goalOf(done: { [string]: boolean }): string?
+	for _, objective in Objectives do
+		if not done[objective.id] then
+			return objective.id
+		end
+	end
+	return nil
+end
+
+-- The closest salvage object of the wanted kind that can still be dismantled.
+local function nearestSalvage(from: Vector3, wanted: { [string]: boolean }): Vector3?
+	local best: Vector3? = nil
+	local bestDistance = math.huge
+	for _, object in CollectionService:GetTagged("Salvage") do
+		if not object:IsA("Model") or object:GetAttribute("Depleted") == true then
+			continue
+		end
+		local typeId = object:GetAttribute("SalvageType")
+		if typeof(typeId) ~= "string" or not wanted[typeId] then
+			continue
+		end
+		local position = object:GetPivot().Position
+		local distance = (position - from).Magnitude
+		if distance < bestDistance then
+			best, bestDistance = position, distance
+		end
+	end
+	return best
+end
+
+local function find(player: Player, place: string, from: Vector3): Vector3?
+	if place == "Crate" then
+		return nearestSalvage(from, CRATES)
+	elseif place == "Wreck" then
+		return nearestSalvage(from, { CarWreck = true })
+	end
+	local target: Instance? = nil
+	if place == "Yard" then
+		target = Workspace:FindFirstChild("Yard_" .. player.UserId)
+	else
+		local field = Workspace:FindFirstChild("WestfieldStarterField")
+		target = field and field:FindFirstChild(place)
+	end
+	if target and target:IsA("Model") then
+		return target:GetPivot().Position
+	elseif target and target:IsA("BasePart") then
+		return target.Position
+	end
+	return nil
+end
+
+local function update(player: Player)
+	local data = DataService.get(player)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local place: string? = nil
+	if Flags.enabled("guide") and data and root then
+		local carry = player:GetAttribute("CarryWeight")
+		local limit = player:GetAttribute("CarryLimit")
+		local scrap = data.inventory.MixedScrap or 0
+		place = Guide.pick(
+			goalOf(data.tutorial.done),
+			data.money,
+			machinePrice(),
+			if typeof(carry) == "number" then carry else 0,
+			if typeof(limit) == "number" then limit else 0,
+			scrap
+		)
+	end
+	local position: Vector3? = nil
+	if place and root and root:IsA("BasePart") then
+		position = find(player, place, root.Position)
+	end
+	player:SetAttribute("GuideName", if position and place then Guide.NAMES[place] else nil)
+	player:SetAttribute("GuideTarget", position)
+end
+
+function GuideService.start()
+	task.spawn(function()
+		while true do
+			for _, player in Players:GetPlayers() do
+				update(player)
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+return GuideService

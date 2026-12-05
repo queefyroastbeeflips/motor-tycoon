@@ -18,7 +18,7 @@ local Objectives: { Objective } = {
 	},
 	{
 		id = "place_machine",
-		text = "Open Yard, tap Place, and put the machine in your yard",
+		text = "Go to your yard, press Yard, tap Place, click the ground",
 		reward = 50,
 	},
 	{ id = "process", text = "Run 10 Mixed Scrap through your machine", reward = 50 },
