@@ -1203,3 +1203,16 @@ VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
 NOT verified: a PolicyService-restricted account (offline test only), the day 7 Bolts, gamepad, a smaller phone than
 iPhone 14, phone result message after a roll.
 Test profile: 5 Gold Bolts left, two parts were taken out of the Stash.
+
+## 2026-12-04 ~21:55 CT build: item inventory and Paint Crate (flag rolls, still OFF)
+
+Built: data.items (save schema v12, Services/Items), Paint Crate (4 roll-only colours appended to Paint.COLORS), crate
+tabs on the roll screen, paint menu refuses a crate colour you do not own and hides them while rolls are off.
+Correction to the earlier note: a rolled part's id is not lost in the world (the same table is passed round); a test
+now covers it.
+VERIFIED in Studio: both tabs, a real paint roll charged 3 Bolts and gave Matte Olive, unowned Chrome refused, Matte
+Olive accepted. iPhone 14 emulator: tabs and all parts odds visible.
+VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
+NOT verified: the colour seen on a spawned truck, hidden swatches with the flag off, paint still owned after a rejoin.
+Do not switch the Paint Crate on before the auction house: duplicates are useless until they can be traded.
+Test profile: 12 Gold Bolts, one Matte Olive.

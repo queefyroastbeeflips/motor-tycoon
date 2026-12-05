@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
+local Items = require(script.Parent.Items)
 local TruckStock = require(script.Parent.TruckStock)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
@@ -843,6 +844,10 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 	end
 	if entry.requiresDiscovery and not data.discoveries[entry.requiresDiscovery] then
 		NotifyService.send(player, entry.name .. " is still locked (a hidden reward)")
+		return false
+	end
+	if entry.requiresItem and not Items.has(data, entry.requiresItem) then
+		NotifyService.send(player, entry.name .. " comes from the Paint Crate")
 		return false
 	end
 	for i = 1, #Paint.COLORS do

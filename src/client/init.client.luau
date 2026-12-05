@@ -1191,6 +1191,7 @@ for i, entry in PaintConfig.COLORS do
 		then "Codex " .. entry.requiresEntries
 		elseif entry.requiresDiscovery == "rush_orange" then "Rush"
 		elseif entry.requiresDiscovery then "???"
+		elseif entry.requiresItem then "Crate"
 		else ""
 	swatch.TextScaled = true
 	swatch.Parent = paintFrame
@@ -1198,6 +1199,13 @@ for i, entry in PaintConfig.COLORS do
 	swatch.Activated:Connect(function()
 		Remotes.get("SetPaint"):FireServer(i)
 	end)
+	if entry.requiresItem then -- crate colours show only while rolls are on
+		local function show()
+			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
+		end
+		ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(show)
+		show()
+	end
 end
 paintButton.Activated:Connect(function()
 	paintFrame.Visible = not paintFrame.Visible

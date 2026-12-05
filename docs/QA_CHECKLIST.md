@@ -161,6 +161,9 @@ the _TEST store, so a published place opened in Studio with API access never tou
 97. [ ] Flag rolls on: a Rolls button appears. It opens the Parts Crate with every percentage readable before the Roll
     button, on desktop and on a phone. Roll: 5 Bolts go and the result names the part. With too few Bolts or a full
     Stash it says why and charges nothing. Flag off: the button goes away.
+98. [ ] Flag rolls on: the Rolls screen has Parts and Paint tabs. Roll a paint: 3 Bolts go and it names the colour.
+    In the Paint menu the rolled colour applies to the truck; an unrolled Crate colour is refused. Rejoin: still owned.
+    Flag off: no Crate swatches in the Paint menu.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is

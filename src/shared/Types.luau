@@ -26,6 +26,13 @@ export type PartEntry = {
 	t: number?, -- os.time() it entered lost and found
 }
 
+export type Item = {
+	i: string, -- server-made id
+	d: string, -- what it is (for paints, Paint.COLORS requiresItem)
+	at: number,
+	from: string, -- how it was made, for example "roll:Paint"
+}
+
 export type PlayerData = {
 	schemaVersion: number,
 	money: number,
@@ -61,10 +68,11 @@ export type PlayerData = {
 		pity: { [string]: number }, -- per crate: rolls since a top outcome
 		log: { { id: string, crate: string, item: string, at: number } }, -- the last rolls, for tracing
 	},
+	items: { Item }, -- owned cosmetics, each with its own id so it can be traced and traded later (v12)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 11 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts
+Types.SCHEMA_VERSION = 12 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -94,6 +102,7 @@ function Types.defaultPlayerData(): PlayerData
 		worldParts = {},
 		bolts = 0,
 		rolls = { pity = {}, log = {} },
+		items = {},
 		permissions = { allow = {}, deny = {} },
 	}
 end

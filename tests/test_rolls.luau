@@ -82,7 +82,15 @@ check(Rolls.odds(crate, crate.pityAt - 1)[3] == 0, "pity roll is Epic or better"
 check(#Rolls.describe(crate, 0) == 8, "five rarities, parts, condition, guarantee")
 
 local function newData()
-	return { bolts = 0, rolls = { pity = {}, log = {} }, stash = {}, lostFound = {}, unlocks = {} }
+	return {
+		bolts = 0,
+		rolls = { pity = {}, log = {} },
+		items = {},
+		stash = {},
+		lostFound = {},
+		worldParts = {},
+		unlocks = {},
+	}
 end
 local function player()
 	return { SetAttribute = function() end }
@@ -133,3 +141,43 @@ check(
 	Service.roll(q, "Parts") == nil and not Bolts.add(q, 5) and data.bolts == 45,
 	"off does nothing"
 )
+
+-- Paint crate: an item with its own id, owned paints only, and a part id that survives the trip through the world.
+on, roll = true, 0
+local Items, Paint = load("Items"), load("Paint")
+data = newData()
+data.bolts = 20
+local prize = Service.roll(player(), "Paint")
+check(prize.d == "paint_sandstorm" and prize.i and prize.from == "roll:Paint", "an item with an id")
+check(data.bolts == 17 and #data.stash == 0 and #data.items == 1, "charged, in the collection")
+check(Items.has(data, "paint_sandstorm") and not Items.has(data, "paint_chrome"), "owns only that")
+local msg = Service.action(player(), "roll", "Paint").message
+check(msg == "You got Sandstorm paint. Pick it in the Paint menu.", "paint result")
+local paint = Rolls.CRATES.Paint
+for _, p2 in paint.items do
+	local found = false
+	for _, colour in Paint.COLORS do
+		found = found or colour.requiresItem == p2.id
+	end
+	check(found, "every paint prize has a colour: " .. p2.id)
+end
+check(#paint.items == #paint.odds, "one percentage per prize")
+data.rolls.pity.Paint = paint.pityAt - 1
+check(Service.roll(player(), "Paint").d == "paint_chrome", "guarantee gives the rarest")
+while #data.items < Items.CAP do
+	Items.add(data, "x", "paint_olive", "test", 0)
+end
+before = data.bolts
+check(
+	Service.roll(player(), "Paint") == nil and data.bolts == before,
+	"full collection keeps the bolts"
+)
+check(#Service.action(player(), "open").crates == 2, "two crates on the screen")
+
+data = newData()
+data.bolts = 5
+local part = Service.roll(player(), "Parts")
+local taken = Stash.take(data)
+Stash.track(data, taken)
+Stash.settle(data, 0)
+check(data.stash[1] == part and data.stash[1].i == part.i, "the id stays with the part")

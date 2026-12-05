@@ -16,6 +16,7 @@ local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Bolts = require(script.Parent.Bolts)
 local DataService = require(script.Parent.DataService)
+local Items = require(script.Parent.Items)
 local PartStash = require(script.Parent.PartStash)
 
 local RollService = {}
@@ -40,7 +41,7 @@ function RollService.allowedFor(player: Player): boolean
 	return allowed[player]
 end
 
--- The part rolled, or nil and the reason. Nothing is charged unless a part is given.
+-- What was rolled (a part entry or an item), or nil and the reason. Nothing is charged unless it is given.
 function RollService.roll(player: Player, crateId: unknown): (any?, string?)
 	if not Flags.enabled("rolls") or typeof(crateId) ~= "string" then
 		return nil, "off"
@@ -57,28 +58,40 @@ function RollService.roll(player: Player, crateId: unknown): (any?, string?)
 	if not data then
 		return nil, "no data"
 	end
-	if #data.stash >= PartStash.CAP then
+	local prizes = crate.items
+	if prizes then
+		if #data.items >= Items.CAP then
+			return nil, "Your collection is full."
+		end
+	elseif #data.stash >= PartStash.CAP then
 		return nil, "Your Parts Stash is full."
 	end
 	if not Bolts.spend(player, crate.price) then
 		return nil, "Not enough Gold Bolts."
 	end
 	local pity = data.rolls.pity[crateId] or 0
-	local rarity = Rolls.pick(Rolls.odds(crate, pity), rng:NextNumber())
-	data.rolls.pity[crateId] = Rolls.nextPity(crate, pity, rarity)
-	local ids = Rolls.parts()
-	local defId = ids[math.min(math.floor(rng:NextNumber() * #ids) + 1, #ids)]
-	local condition = PartCatalog.rollCondition(rng :: any, false, false)
-	local entry = {
-		d = defId,
-		r = rarity,
-		c = condition,
-		v = PartCatalog.value(defId, rarity, condition),
-		i = HttpService:GenerateGUID(false),
-	}
-	PartStash.add(data, entry, os.time())
+	local outcome = Rolls.pick(Rolls.odds(crate, pity), rng:NextNumber())
+	data.rolls.pity[crateId] = Rolls.nextPity(crate, pity, outcome)
+	local id = HttpService:GenerateGUID(false)
+	local entry: any, defId: string
+	if prizes then
+		defId = prizes[outcome].id
+		entry = Items.add(data, id, defId, "roll:" .. crateId, os.time())
+	else
+		local ids = Rolls.parts()
+		defId = ids[math.min(math.floor(rng:NextNumber() * #ids) + 1, #ids)]
+		local condition = PartCatalog.rollCondition(rng :: any, false, false)
+		entry = {
+			d = defId,
+			r = outcome,
+			c = condition,
+			v = PartCatalog.value(defId, outcome, condition),
+			i = id,
+		}
+		PartStash.add(data, entry, os.time())
+	end
 	local log = data.rolls.log
-	table.insert(log, { id = entry.i, crate = crateId, item = defId, at = os.time() })
+	table.insert(log, { id = id, crate = crateId, item = defId, at = os.time() })
 	while #log > LOG_KEEP do
 		table.remove(log, 1)
 	end
@@ -98,10 +111,12 @@ function RollService.state(player: Player, message: string?, open: boolean?): an
 	end
 	player:SetAttribute("GoldBolts", data.bolts)
 	local crates = {}
-	for id, crate in Rolls.CRATES do
+	for _, id in Rolls.ORDER do
+		local crate = Rolls.CRATES[id]
 		table.insert(crates, {
 			id = id,
 			name = crate.name,
+			tab = crate.tab,
 			price = crate.price,
 			lines = Rolls.describe(crate, data.rolls.pity[id] or 0),
 		})
@@ -125,7 +140,16 @@ function RollService.action(player: Player, action: unknown, crateId: unknown): 
 	elseif action == "roll" then
 		local entry, reason = RollService.roll(player, crateId)
 		local message = reason
-		if entry then
+		local crate = if typeof(crateId) == "string" then Rolls.CRATES[crateId] else nil
+		if entry and crate and crate.items then
+			local name = entry.d
+			for _, prize in crate.items do
+				if prize.id == entry.d then
+					name = prize.name
+				end
+			end
+			message = string.format("You got %s paint. Pick it in the Paint menu.", name)
+		elseif entry then
 			message = string.format(
 				"You got a %s %s (%s). It is in your Parts Stash.",
 				PartCatalog.RARITY_NAMES[entry.r],

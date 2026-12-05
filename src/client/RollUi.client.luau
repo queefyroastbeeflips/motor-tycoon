@@ -97,7 +97,19 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
 end)
 
-local title = makeText(frame, UDim2.new(1, -70, 0, 36), UDim2.fromOffset(14, 6), 22, WHITE)
+-- One tab per crate, in the order the server sends them.
+local tabs: { TextButton } = {}
+for i = 1, 2 do
+	local tab = makeButton(
+		frame,
+		"",
+		Color3.fromRGB(46, 49, 58),
+		UDim2.fromOffset(92, 44),
+		UDim2.fromOffset(14 + (i - 1) * 98, 6)
+	)
+	tab.Name = "Tab" .. i
+	tabs[i] = tab
+end
 local close = makeButton(
 	frame,
 	"X",
@@ -106,11 +118,11 @@ local close = makeButton(
 	UDim2.new(1, -52, 0, 6)
 )
 close.Name = "Close"
-local bolts = makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 48), 18, GOLD)
+local bolts = makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 54), 18, GOLD)
 
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -28, 1, -184)
-list.Position = UDim2.fromOffset(14, 78)
+list.Size = UDim2.new(1, -28, 1, -188)
+list.Position = UDim2.fromOffset(14, 82)
 list.BackgroundColor3 = Color3.fromRGB(40, 43, 52)
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 8
@@ -147,11 +159,10 @@ do
 				frame.Size = UDim2.new(0.92, 0, 1, -66) -- everything under the top bar
 				frame.Position = UDim2.new(0.5, 0, 0.5, 29)
 			end
-			title.Size = UDim2.new(if short then 0.5 else 1, if short then 0 else -70, 0, 36)
-			bolts.Position = if short then UDim2.new(0.5, 0, 0, 12) else UDim2.fromOffset(14, 48)
+			bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
 			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
-			list.Position = UDim2.fromOffset(14, if short then 52 else 78)
-			list.Size = UDim2.new(1, -28, 1, if short then -142 else -184)
+			list.Position = UDim2.fromOffset(14, if short then 54 else 82)
+			list.Size = UDim2.new(1, -28, 1, if short then -144 else -188)
 			odds.TextSize = if short then 14 else 16
 			result.Position = UDim2.new(0, 14, 1, if short then -88 else -102)
 			result.Size = UDim2.new(1, -28, 0, if short then 34 else 44)
@@ -189,28 +200,52 @@ rollButton.Activated:Connect(function()
 	end)
 end)
 
-Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
-	if typeof(state) ~= "table" or typeof(state.crates) ~= "table" then
-		return
-	end
-	local crate = state.crates[1]
+local last: any = nil
+local selected = 1
+
+local function render()
+	local state = last
+	local crate = state and (state.crates[selected] or state.crates[1])
 	if not crate then
 		return
 	end
-	waiting = false
 	crateId = crate.id
-	title.Text = crate.name
+	for i, tab in tabs do
+		local other = state.crates[i]
+		tab.Visible = other ~= nil
+		tab.Text = if other then other.tab else ""
+		tab.BackgroundColor3 = if i == selected
+			then Color3.fromRGB(60, 110, 170)
+			else Color3.fromRGB(46, 49, 58)
+	end
 	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
 	odds.Text = table.concat(crate.lines, "\n")
-	result.Text = state.message or ""
 	local canRoll = state.allowed == true and state.bolts >= crate.price
 	rollButton.Text = if state.allowed ~= true
 		then "Not available for your account"
-		else string.format("Roll (%d Bolts)", crate.price)
+		else string.format("Roll %s (%d Bolts)", crate.name, crate.price)
 	rollButton.AutoButtonColor = canRoll
 	rollButton.BackgroundColor3 = if canRoll
 		then Color3.fromRGB(50, 140, 80)
 		else Color3.fromRGB(85, 85, 90)
+end
+
+for i, tab in tabs do
+	tab.Activated:Connect(function()
+		selected = i
+		result.Text = ""
+		render()
+	end)
+end
+
+Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
+	if typeof(state) ~= "table" or typeof(state.crates) ~= "table" then
+		return
+	end
+	waiting = false
+	last = state
+	result.Text = state.message or ""
+	render()
 	if state.open == true then
 		frame.Visible = true
 	end
