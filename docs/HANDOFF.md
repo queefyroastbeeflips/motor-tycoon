@@ -1308,3 +1308,21 @@ Seen, not changed: on phones the Yard/Codex/Paint/Map row sits across the middle
 be revisited; three prompts stack at the Starter Garage; shop walls crowd the spawn.
 Still needed from the owner before release (READY_TO_RELEASE): published-server rejoin test (Gate 1), a stranger and
 a real phone (Gates 2 and 3), a friend for two players (Gate 4), questionnaire, icon, name (Gate 5).
+
+## 2026-12-05 ~13:20 CT build: ready for a sit-down tester
+
+Owner: 'make it more playable and developed so someone can test'. Built: phone buttons in a 2x2 block beside Stats
+and Sound, with Yard and Paint panels opening to its right; sprint flag ON; a new driver sees only 'Get your truck'
+at the garage (NewDriver attribute); the garage truck now faces AWAY from the garage (it faced straight into it);
+Load/Unload cargo prompts hidden while you drive (client SeatPrompts); docs/TESTER_GUIDE.md.
+VERIFIED in Studio, fresh profile: iPhone 14 simulator block, Yard and Paint panels, RUN button visible, 'Hold the
+button' wording; desktop Shift sprint (speed 16 to 22.4, stamina fell and the bar showed); garage prompts before and
+after collecting; truck drives forward into open ground; bed prompts hidden seated and back after jumping out; car
+wreck stripped beside the truck puts the load in the bed (73/600) and Sell all at the dealer sells it from the bed.
+The wreck was moved next to the truck by command and finished with DevDismantle after two held-E steps, so the long
+drive to a wreck was NOT done. VERIFIED offline: StyLua, selene 0/0, GitHub check green.
+NOT verified: RUN button tap on touch, gamepad sprint, driving to a wreck, goals 8 to 13 in play, trailer clearance
+behind the garage with the new truck facing, real phone, a stranger, two players.
+Seen, not changed: engine sound rbxassetid 101279453194662 'not approved for the requester' (owner needs an asset
+this game may use); in Studio's phone simulator one run showed 'Hold E' instead of the touch wording, the next was
+right; a 'Hook wreck' tow prompt shows on car wrecks to a new player.
