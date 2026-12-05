@@ -76,7 +76,8 @@ function AuctionService.name(kind: string, entry: any): string
 			PartCatalog.CONDITION_NAMES[entry.c] or "?"
 		)
 	end
-	for _, prize in Rolls.CRATES.Paint.items or {} do
+	local prizes: { Rolls.Prize } = Rolls.CRATES.Paint.items or {}
+	for _, prize in ipairs(prizes) do
 		if prize.id == entry.d then
 			return prize.name .. " paint"
 		end
@@ -339,7 +340,7 @@ function AuctionService.buy(buyer: Player, sellerId: unknown, listingId: unknown
 		warn("[Auction] trade failed: " .. tostring(ok))
 		return false, "The trade failed."
 	end
-	return ok, message
+	return ok == true, tostring(message)
 end
 
 local function row(kind: string, entry: any, id: string): any
