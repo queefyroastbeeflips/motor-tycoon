@@ -38,6 +38,8 @@ function SprintService.step(player: Player, seconds: number)
 		state = Movement.new()
 		states[player] = state
 	end
+	-- Left Shift is also Roblox's shift lock key (Q40): while sprint is on, Shift only sprints.
+	player.DevEnableMouseLock = not Flags.enabled("sprint")
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?

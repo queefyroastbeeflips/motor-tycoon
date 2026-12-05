@@ -33,6 +33,7 @@ local stageByObject: { [Instance]: number } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local WreckClassService = require(script.Parent.WreckClassService)
+local BarnKeyService = require(script.Parent.BarnKeyService)
 
 local SalvageService = {}
 
@@ -345,6 +346,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			CodexService.discover(player, mutationId)
 		end
 		ScrapRushService.claim(player)
+		BarnKeyService.onStrip(player, typeId :: string)
 		-- Sinister grade (Night/Storm wreck, 1 in 100): Codex entry plus a big one-time payout.
 		if object:GetAttribute("Sinister") == true then
 			SalvageService.paySinister(player)

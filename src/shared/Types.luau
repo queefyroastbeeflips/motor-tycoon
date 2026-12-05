@@ -38,6 +38,9 @@ export type PlayerData = {
 		classicAt: number?, -- os.time() of the last finished classic restoration (24h cooldown)
 		convoyPending: number?, -- convoy share owed from a visit the player left early
 		convoyPendingUntil: number?, -- os.time() when that share expires
+		barnKeys: number?, -- garage keys held (v10)
+		barnKeyDry: number?, -- wrecks stripped since the last key (v10)
+		barnOpenedAt: number?, -- os.time() the locked garage was last opened (v10)
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	truckCargo: { [string]: number }, -- what is in the pickup; survives despawns and rejoins
@@ -55,7 +58,7 @@ export type PlayerData = {
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 9 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore
+Types.SCHEMA_VERSION = 10 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number

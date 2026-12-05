@@ -27,6 +27,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
 local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
+local Flags = require(script.Parent.Parent.Flags)
 local TruckStock = require(script.Parent.TruckStock)
 local PlotService = require(script.Parent.PlotService)
 local ContractService = require(script.Parent.ContractService)
@@ -36,6 +37,7 @@ local WeatherService = require(script.Parent.WeatherService)
 local BundleService = require(script.Parent.BundleService)
 local WreckClassService = require(script.Parent.WreckClassService)
 
+local TruckFit = require(ReplicatedStorage.Shared.Config.TruckFit)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 local WorldService = {}
@@ -278,6 +280,17 @@ local function deliverVehicles(player: Player, groundCFrame: CFrame)
 	local label = if vehicleId
 		then string.lower(Vehicles[vehicleId].displayName)
 		else "starter pickup"
+	local refused = data
+		and TruckFit.refusal(
+			unlocks,
+			data.truckCargo,
+			vehicleId or "StarterPickup",
+			Flags.enabled("recipes")
+		)
+	if refused then
+		NotifyService.send(player, refused)
+		return
+	end
 	VehicleService.spawnPickup(player, groundCFrame, vehicleId)
 	CargoService.attachPrompts(player)
 	if data and data.unlocks["owned_UtilityTrailer"] then
