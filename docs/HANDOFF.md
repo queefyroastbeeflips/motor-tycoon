@@ -1257,3 +1257,5 @@ NOT done: the V2-16 acceptance (within 2x per loop). It needs a timed play sessi
 ## 2026-12-05 build: claim auction house (one server)
 
 The build lane is building ROLLS design step 4, the one-server auction house, behind flag auction (OFF). Please do not start it in another session.
+
+## 2026-12-05 build: claim auction house, single server (ROLLS design step 4), flag auction, OFF
