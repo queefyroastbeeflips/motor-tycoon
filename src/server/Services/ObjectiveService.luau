@@ -63,6 +63,53 @@ function ObjectiveService.report(player: Player, eventId: string)
 	end
 end
 
+-- Which purchase goals an item that is already owned satisfies.
+local OWNED_GOALS: { [string]: string } = {
+	UtilityTrailer = "buy_trailer",
+	HeavyPickup = "buy_big_truck",
+	Offroad4x4 = "buy_big_truck",
+	Flatbed = "buy_big_truck",
+	CuttingTorch = "buy_tool",
+	HandCart = "buy_tool",
+	MetalDetector = "buy_tool",
+}
+
+-- A save can own things from before their goal existed. Shops do not sell most of them twice, so that goal could
+-- never finish. Mark it done on joining, without the reward and without a message.
+function ObjectiveService.backfill(player: Player)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local done = data.tutorial.done
+	local changed = false
+	local function mark(id: string)
+		if not done[id] then
+			done[id] = true
+			changed = true
+		end
+	end
+	for itemId, goal in OWNED_GOALS do
+		if data.unlocks["owned_" .. itemId] then
+			mark(goal)
+		end
+	end
+	for _, placed in data.plot.placed do
+		mark("buy_machine")
+		mark("place_machine")
+		if placed.machineId == "MetalPress" then
+			mark("buy_press")
+		end
+	end
+	if (data.inventory.machine_MetalPress or 0) > 0 then
+		mark("buy_machine")
+		mark("buy_press")
+	end
+	if changed then
+		DataService.markDirty(player)
+	end
+end
+
 function ObjectiveService.start()
 	local function onAdded(player: Player)
 		task.spawn(function()
@@ -70,6 +117,7 @@ function ObjectiveService.start()
 				task.wait(0.25)
 			end
 			if player.Parent then
+				ObjectiveService.backfill(player)
 				ObjectiveService.sendState(player)
 			end
 		end)
