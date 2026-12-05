@@ -110,7 +110,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	local w, d = Yard.footprint(def.footprint, placed.rot)
 	local center = Yard.cellCenter(state.origin, placed.cx, placed.cz, w, d)
 	-- The Dismantle Bay is a low pad so a towed wreck sits at ground level on it.
-	local flat = placed.machineId == "DismantleBay" or placed.machineId == "Crusher"
+	local flat = def.flat == true
 	local height = if flat then 0.4 else MACHINE_HEIGHT
 
 	local part = Instance.new("Part")
@@ -136,6 +136,9 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	elseif placed.machineId == "Crusher" then
 		game:GetService("CollectionService"):AddTag(part, "CarCrusher") -- CrushService adds its prompt
 		part.Color = Color3.fromRGB(170, 70, 60)
+	elseif placed.machineId == "RestorationBench" then
+		game:GetService("CollectionService"):AddTag(part, "RestorationBench") -- RestoreService adds its prompts
+		part.Color = Color3.fromRGB(70, 110, 170)
 	end
 	addLabel(part, def.displayName, height / 2 + 1.5)
 
@@ -226,7 +229,10 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	pickup.RequiresLineOfSight = false
 	-- The Shredder and Crusher have their own prompt on the first row even though they have no recipes.
 	local own = placed.machineId == "Shredder" or placed.machineId == "Crusher"
-	local rows = if own then 1 else #def.recipes
+	local rows = if placed.machineId == "RestorationBench"
+		then 3 -- main and cancel prompts
+		elseif own then 1
+		else #def.recipes
 	pickup.UIOffset = Vector2.new(0, rows * 70)
 	pickup.Parent = part
 	RateLimit.connectPrompt(pickup, "PlotService.pickup", function(who: Player)
@@ -285,7 +291,7 @@ function PlotService.place(
 		end
 	end
 
-	local flat = machineId == "DismantleBay" or machineId == "Crusher"
+	local flat = def.flat == true
 	local rect = { cx = cx, cz = cz, w = w, d = d, flat = flat }
 	if PlotService.blocksMachine and PlotService.blocksMachine(player, rect) then
 		return false, "overlap"

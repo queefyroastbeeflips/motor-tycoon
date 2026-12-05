@@ -423,3 +423,11 @@ says tow or crane only; there is no crane yet). Proposed default: keep.
 Seen in Studio: a Tow Truck showed 786 of 300 after the cargo had been loaded on a bigger truck. Nothing is lost, but
 the small truck carries more than it should. Options: refuse the swap until unloaded, or leave it. Proposed default:
 refuse the swap with a message.
+
+### Q47 (V2-10 Restoration Bench) judgement calls
+Price follows the ROUTES doc example: what the parts would sell for x 2.2 x the star factor. The doc gives no star
+formula; stars are the average of (rarity + condition) / 2 over every part, which makes Common Worn 2 stars like the
+doc's example. Any car frame is a Van, Pickup or Classic frame; Sedans, Compacts and SUVs have none of their own, so
+they need one of those. Classic can be restored; Bus and Industrial cannot. The bench takes the most valuable matching
+parts and always shows stars and price before taking them. One job per player. Proposed default: keep.
+Not built: keeping or driving the finished car (needs car bodies, CARS_AND_GARAGE), and the second job slot.

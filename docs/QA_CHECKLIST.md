@@ -143,6 +143,12 @@ the _TEST store, so a published place opened in Studio with API access never tou
     of each you see: it takes 3 to 7 steps and the parts are named for that class.
 90. [ ] Tow a stripped Van or Bus shell home and crush it: the cube is a Van or Bus cube. The wreck neither jumps nor
     sinks while hooked, in the Dismantle Bay or on the Crusher. Turn wreckClasses off: untouched wrecks are Sedans again.
+91. [ ] Flags partRarity, physicalParts and restore on, tier 2. Ironworks Equipment sells the Restoration Bench for
+    $2,500. Place it, bring a car frame (Van, Pickup or Classic) and one car's parts, all Worn or better. Press R once:
+    it says the stars and price. Press again: the parts go and a grey car appears. With parts missing it names them.
+92. [ ] Do the five steps (about 10 seconds each); walking away pauses the step. The car turns blue; sell it and the
+    money matches the price shown. Start another and press T before finishing: every part is in the Parts Stash.
+    Leave and rejoin mid-job: the job and its step are still there.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is

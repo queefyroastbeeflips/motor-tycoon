@@ -252,7 +252,7 @@ function BuildService.place(
 		local machine = Machines[placed.machineId]
 		if machine then
 			local w, d = Yard.footprint(machine.footprint, placed.rot)
-			local flat = placed.machineId == "DismantleBay" or placed.machineId == "Crusher"
+			local flat = machine.flat == true
 			local rect = { cx = placed.cx, cz = placed.cz, w = w, d = d, flat = flat }
 			if Build.hitsMachine(piece, rect) then
 				return false, "A machine is in the way."

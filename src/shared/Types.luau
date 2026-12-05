@@ -51,10 +51,11 @@ export type PlayerData = {
 	lostFound: { PartEntry }, -- overflow, sold at half price after 24 hours (v5)
 	worldParts: { PartEntry }, -- parts currently out in the world; put away on the next visit (v5)
 	permissions: { allow: { number }, deny: { number } }, -- user ids trusted or blocked on the yard (v6)
+	restore: { class: string, step: number, parts: { PartEntry } }?, -- the car on the Restoration Bench (v9)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 8 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts
+Types.SCHEMA_VERSION = 9 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number

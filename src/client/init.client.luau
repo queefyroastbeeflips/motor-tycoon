@@ -146,6 +146,9 @@ local function renderShop(shopId: string)
 		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
 			continue
 		end
+		if item.needsRestore and ReplicatedStorage:GetAttribute("RestoreActive") ~= true then
+			continue
+		end
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 52)
 		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
@@ -609,7 +612,7 @@ local function placementValid(
 	end
 	local pieces = plot:FindFirstChild("Pieces")
 	if pieces and placing then
-		local flat = placing.machineId == "DismantleBay" or placing.machineId == "Crusher"
+		local flat = Machines[placing.machineId].flat == true
 		local rect = { cx = p.cx, cz = p.cz, w = p.w, d = p.d, flat = flat }
 		for _, model in pieces:GetChildren() do
 			local piece = Build.decode(model:GetAttribute("Code"))

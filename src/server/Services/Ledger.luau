@@ -21,6 +21,7 @@ local Ledger = {}
 Ledger.KINDS = {
 	sell = "Gameplay",
 	partsale = "Gameplay",
+	restore = "Gameplay",
 	contract = "Gameplay",
 	event = "TimedReward",
 	codex = "Gameplay",

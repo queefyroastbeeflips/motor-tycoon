@@ -1134,3 +1134,22 @@ the Tow Truck is the last truck used.
 ## 2026-12-04 build: claim V2-10
 
 The build lane is building V2-10 now (Restoration Bench, behind a flag). Please do not start it.
+
+## 2026-12-04 ~19:10 CT build: V2-10 Restoration Bench (flag restore, OFF)
+
+Built:
+- Restoration Bench: $2,500 at Ironworks Equipment, tier 2, hidden while the flag is off. Needs partRarity and
+  physicalParts too.
+- R shows the car, stars and price, R again starts. Five 10 second steps, walking off pauses. T cancels and puts the
+  parts in the Parts Stash. The finished car is sold to the Showroom from the bench.
+- The job is saved in the profile (data.restore, save schema v9), so a rejoin keeps it.
+- Config/Restore, RestoreService, Ledger kind "restore", test_restore. Machines now say flat = true themselves instead
+  of a list of ids in four places.
+- Studio hook (server): game.ServerStorage.DevRestore:Fire(player, "press" | "cancel" | "skip" | "info").
+
+VERIFIED offline: all tests pass (new test_restore; shop test covers the bench), types 0 new, selene 0/0, StyLua ok,
+rojo build.
+NOT verified: anything in Studio. The owner was using Studio, so it was left alone. First Studio checks: QA 91 and 92,
+and that placing the Dismantle Bay, Car Crusher and a normal machine still looks the same.
+
+Judgement calls: QUESTIONS Q47. Not built: keep or drive the finished car, second job slot.

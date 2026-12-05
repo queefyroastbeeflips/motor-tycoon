@@ -22,6 +22,7 @@ local state: { [string]: boolean } = {
 	recipes = false, -- V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)
 	building = false, -- V2-9: building pieces on your own yard (BuildService)
 	wreckClasses = false, -- V2-14: road wrecks come in several classes (needs physicalParts)
+	restore = false, -- V2-10: the Restoration Bench (needs physicalParts)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

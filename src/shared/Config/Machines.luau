@@ -16,6 +16,7 @@ export type MachineDef = {
 	price: number,
 	footprint: Vector2, -- grid cells
 	recipes: { Recipe },
+	flat: boolean?, -- a low pad
 }
 
 local Machines: { [string]: MachineDef } = {
@@ -23,6 +24,7 @@ local Machines: { [string]: MachineDef } = {
 	DismantleBay = {
 		id = "DismantleBay",
 		displayName = "Dismantle Bay",
+		flat = true,
 		price = 1500,
 		footprint = Vector2.new(3, 3),
 		recipes = {},
@@ -31,9 +33,19 @@ local Machines: { [string]: MachineDef } = {
 	Crusher = {
 		id = "Crusher",
 		displayName = "Car Crusher",
+		flat = true,
 		price = 1500,
 		footprint = Vector2.new(3, 3),
 		recipes = {},
+	},
+	-- V2-10: no recipes. Car parts become a finished car on it (RestoreService). A low pad so the car sits on it.
+	RestorationBench = {
+		id = "RestorationBench",
+		displayName = "Restoration Bench",
+		price = 2500,
+		footprint = Vector2.new(3, 3),
+		recipes = {},
+		flat = true,
 	},
 	-- V2-7: no recipes. It takes physical parts, not materials (ShredService, Config/PartRoutes.shredBatch).
 	Shredder = {

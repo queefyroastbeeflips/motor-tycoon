@@ -35,6 +35,12 @@ check(
 )
 Flags.set("partRarity", true)
 Flags.set("physicalParts", true)
+fresh(10 ^ 7, true)
+check(
+	not Shop.purchase({}, "IronworksEquipment", "RestorationBench").ok and data.money == 10 ^ 7,
+	"bench not sold while restore is off"
+)
+Flags.set("restore", true)
 
 local count = 0
 for shopId, shop in Shops do

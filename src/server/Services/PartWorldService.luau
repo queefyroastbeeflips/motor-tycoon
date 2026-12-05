@@ -557,7 +557,15 @@ function PartWorldService.near(
 	center: Vector3,
 	partReach: number,
 	truckReach: number
-): { { uid: number, defId: string, rarity: number } }
+): {
+	{
+		uid: number,
+		defId: string,
+		rarity: number,
+		condition: number,
+		value: number,
+	}
+}
 	local vehicle = VehicleService.get(player)
 	local chassis = vehicle and vehicle.model.PrimaryPart
 	local truckHere = chassis ~= nil and flatDistance(chassis.Position, center) <= truckReach
@@ -573,7 +581,13 @@ function PartWorldService.near(
 					and math.abs(position.Y - center.Y) <= 12
 			end
 			if here then
-				table.insert(out, { uid = uid, defId = record.defId, rarity = record.rarity })
+				table.insert(out, {
+					uid = uid,
+					defId = record.defId,
+					rarity = record.rarity,
+					condition = record.saved.c,
+					value = record.saved.v,
+				})
 			end
 		end
 	end

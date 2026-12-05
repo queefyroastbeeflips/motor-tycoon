@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
+local Machines = require(Config:WaitForChild("Machines"))
 local Materials = require(Config:WaitForChild("Materials"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -400,7 +401,7 @@ local function valid(plot: Model, piece: Build.Piece): boolean
 				cz = inst:GetAttribute("Cz"),
 				w = inst:GetAttribute("W"),
 				d = inst:GetAttribute("D"),
-				flat = machineId == "DismantleBay" or machineId == "Crusher",
+				flat = Machines[machineId] ~= nil and Machines[machineId].flat == true,
 			}
 			if Build.hitsMachine(piece, rect) then
 				return false

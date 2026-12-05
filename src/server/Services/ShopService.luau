@@ -28,7 +28,11 @@ function ShopService.purchase(player: Player, shopId: unknown, itemId: unknown):
 		end
 	end
 	local partsOn = Flags.enabled("partRarity") and Flags.enabled("physicalParts")
-	if not item or (item.needsParts and not partsOn) then
+	if
+		not item
+		or (item.needsParts and not partsOn)
+		or (item.needsRestore and not Flags.enabled("restore"))
+	then
 		return { ok = false, reason = "not_sold_here" }
 	end
 

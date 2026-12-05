@@ -10,6 +10,7 @@ export type ShopItem = {
 	stock: "Standard" | "Restricted" | "Rare",
 	unlockTier: number?,
 	needsParts: boolean?, -- only sold while physical parts are on
+	needsRestore: boolean?, -- only sold while flag restore is on
 }
 
 export type ShopDef = {
@@ -94,6 +95,15 @@ local Shops: { [string]: ShopDef } = {
 				stock = "Restricted",
 				unlockTier = 1,
 				needsParts = true,
+			},
+			{
+				itemId = "RestorationBench",
+				kind = "Machine",
+				price = 2500,
+				stock = "Restricted",
+				unlockTier = 2,
+				needsParts = true,
+				needsRestore = true,
 			},
 			{
 				itemId = "DismantleBay",
