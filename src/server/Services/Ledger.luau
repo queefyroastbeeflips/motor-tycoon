@@ -15,8 +15,40 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local EconomyLimits = require(game.ReplicatedStorage.Shared.Config.EconomyLimits)
 local DataService = require(script.Parent.DataService)
+local Pace = require(game.ReplicatedStorage.Shared.Config.Pace)
 
 local Ledger = {}
+
+-- Coins per minute per loop for each player here (V2-16). Studio: DevLedger(player, "pace").
+local pace: { [Player]: Pace.State } = {}
+
+local function paceOf(player: Player): Pace.State
+	local state = pace[player]
+	if not state then
+		state = Pace.new(os.clock())
+		pace[player] = state
+	end
+	return state
+end
+
+-- Sent once, when a player leaves: one custom event per loop that has enough data, valued in coins per minute.
+local function logPace(player: Player)
+	local state = pace[player]
+	if not state or RunService:IsStudio() then
+		return
+	end
+	for _, row in Pace.rows(state) do
+		if row.enough then
+			pcall(function()
+				AnalyticsService:LogCustomEvent(
+					player,
+					"coins_per_min_" .. row.loop,
+					math.floor(row.perMinute)
+				)
+			end)
+		end
+	end
+end
 
 Ledger.KINDS = {
 	sell = "Gameplay",
@@ -164,6 +196,7 @@ function Ledger.source(player: Player, kind: string, amount: number): boolean
 	data.money += amount
 	s.shadow = (s.shadow :: number) + amount
 	s.totals[kind] = (s.totals[kind] or 0) + amount
+	Pace.earn(paceOf(player), kind, amount, os.clock())
 	logEconomy(player, Enum.AnalyticsEconomyFlowType.Source, kind, amount, data.money)
 	check(player, s, kind, amount)
 	return true
@@ -181,6 +214,7 @@ function Ledger.sink(player: Player, kind: string, amount: number): boolean
 	data.money -= amount
 	s.shadow = (s.shadow :: number) - amount
 	s.totals[kind] = (s.totals[kind] or 0) - amount
+	Pace.spend(paceOf(player), os.clock())
 	logEconomy(player, Enum.AnalyticsEconomyFlowType.Sink, kind, amount, data.money)
 	return true
 end
@@ -242,6 +276,7 @@ function Ledger.start()
 			for _ = 1, 120 do
 				local data = DataService.get(player)
 				if data then
+					paceOf(player) -- the clock starts when the profile is ready
 					session(player).shadow = data.money
 					Ledger.funnel(player, 1)
 					return
@@ -255,7 +290,9 @@ function Ledger.start()
 		onAdded(p)
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
+		logPace(player)
 		sessions[player] = nil
+		pace[player] = nil
 	end)
 
 	if IS_STUDIO then
@@ -268,6 +305,35 @@ function Ledger.start()
 			local data = DataService.get(player)
 			if action == "exploit" and data then
 				data.money += 1000000 -- deliberate: simulates an exploit outside the Ledger
+			end
+			if action == "pace" then
+				local state = paceOf(player)
+				local rows = Pace.rows(state)
+				print(
+					string.format(
+						"[Pace] played %.1f min, first pay %s s, first buy %s s, bonuses %d, spread %s (target %d)",
+						(os.clock() - state.joined) / 60,
+						tostring(state.firstPay and math.floor(state.firstPay)),
+						tostring(state.firstBuy and math.floor(state.firstBuy)),
+						state.bonus,
+						tostring(Pace.spread(rows)),
+						Pace.TARGET_SPREAD
+					)
+				)
+				for _, row in rows do
+					print(
+						string.format(
+							"[Pace] %s: %d coins, %d payments, %.1f min, %.0f per min%s",
+							row.loop,
+							row.coins,
+							row.payments,
+							row.minutes,
+							row.perMinute,
+							if row.enough then "" else " (too little data)"
+						)
+					)
+				end
+				return
 			end
 			local parts = {}
 			for kind, v in Ledger.totals(player) do
