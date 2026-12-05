@@ -1074,3 +1074,27 @@ To try it: Studio Play, command bar (server): game.ServerStorage.DevFlag:Fire("b
 
 Test profile: yard left with no pieces, a few Steel Sheets in hand, two spare unplaced Sorting Conveyors from the
 machine overlap test.
+
+## 2026-12-04 ~18:25 CT build: V2-9 second slice (ramp, window, door, garage door) and three fixes
+
+Built:
+- Ramp (2 Steel Bundle), window (one car glass), door (2 Steel Sheet + one car door), garage door (1 Steel Bundle + one
+  hood, two cells wide). Doors have an Open / Close prompt, owner only. "More" in the build bar shows the second page.
+- The car part is saved with the piece (plot.pieceParts, schema v8) and goes to the Parts Stash when it comes down.
+  Window, door and garage need flags partRarity and physicalParts as well as building.
+- Fixes: a full truck no longer goes past capacity from machines or bundles (the rest stays in your hands); the garage
+  prompt says "Get your truck"; build mode also hides Codex, Paint and Map; the machine ghost turns red on pieces.
+
+VERIFIED offline: all tests pass (test_build extended, new test_truck_overflow), types 0 new, selene 0/0, StyLua ok.
+VERIFIED in Studio (desktop): window, door, garage and ramp placed by hook and seen; a ramp placed by click from the
+bar; both bar pages; real E opens a door and a garage door; taking a door down once adds one part to the Stash and a
+second try is refused; the held parts are still saved after stop and Play; HUD buttons hidden in build mode.
+
+NOT verified: walking or driving up the ramp; Close after Open; walking through an open door; the truck overflow fix and
+the new garage prompt text in Studio; the second bar page and doors on the phone emulator; gamepad; two players.
+
+Judgement calls: QUESTIONS Q44. QA 86 to 88 are new. Still not built: Workshop station, lamp and shelf (no headlight or
+frame parts exist), sign (needs text filtering), paint, rust tint.
+
+Test profile: yard left with no pieces; several stored parts were taken out for testing and are back in the Stash on the
+next visit or inside it already.
