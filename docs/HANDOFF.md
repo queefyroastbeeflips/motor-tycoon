@@ -1468,3 +1468,4 @@ VERIFIED in Studio (saved test profile, teleports): desktop bar with and without
 Paint panels; iPhone 14 emulator: bar placement and shop panel drawing over it. selene, stylua clean.
 NOT verified: full/amber meter colours, the weather/rush/detector line, mud note, new toast style and goal-line edge
 by eye (test profile had no goal left), contract panel, controller, real phone.
+Then made the goal line fully solid; seen on a fresh profile with the new toast style (VERIFIED by eye).
