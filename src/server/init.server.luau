@@ -15,6 +15,8 @@ local RateLimit = require(script.Util.RateLimit)
 local Range = require(script.Util.Range)
 
 Remotes.init()
+-- First, before anything can yield, so no character appears at the old pad.
+require(script.SpawnPoint).place()
 -- Map lane (docs/MAP_LANE.md): ground, roads, map edge. pcall so a map bug can never stop the game from starting.
 local mapOk, mapErr = pcall(function()
 	require(script.World.MapService).start()

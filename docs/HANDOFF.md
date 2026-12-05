@@ -1368,3 +1368,16 @@ NOT verified: hearing the thud in a real crash, Tier 1 goal marker on screen, a 
 towed or crushed wrecks, shop awnings and dealer up close (map buildings hide them), night look, real phone,
 gamepad, two players, a first-time player.
 Owner: map-lane buildings crowd the spawn and hide the shop stands. Not changed; needs your yes or a map run.
+
+## 2026-12-05 ~14:25 CT (build): spawn moved to the street, shop fronts face the player
+
+Owner approved ('Yes do it all') fixing the buildings crowding the spawn. Done by moving the spawn, not the map
+buildings: new src/server/SpawnPoint.luau puts the pad at (-14, -68) facing north. WorldArt: shop-row awnings and
+counters were on the back face (toward the buildings), now face the street; contract and convoy boards dressed on
+both faces; convoy tag smaller. Map-lane files untouched.
+VERIFIED in Studio, fresh profile, real keys: spawn faces the shops; crate is a few steps ahead; dismantle, walk to
+the dealer, sell, 'First sale!' (about 90 s after spawning, including my pauses). MapAudit 254 pass, 0 fail. stylua,
+selene clean.
+NOT verified: respawn after death, two players on one pad, phone view from the new spawn.
+Noticed: the contract board sits on the straight line from spawn to the dealer (step around it). MapAudit still
+lists a checkpoint named 'Spawn (origin)'; it is only a label for a spot check (map lane may rename it).

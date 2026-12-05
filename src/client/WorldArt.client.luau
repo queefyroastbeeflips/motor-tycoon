@@ -203,7 +203,7 @@ local function cabinet(s: Vector3)
 	return list
 end
 
--- A stall: roof cap, striped awning and a counter on the face the street sees (+Z).
+-- A stall: roof cap, striped awning and a counter on its +Z face (turned for the shop row, see dressStand).
 local function stall(s: Vector3, accent: Color3)
 	local w, h, d = s.X, s.Y, s.Z
 	local list = {
@@ -630,6 +630,24 @@ local STALLS = {
 	YardOffice = Color3.fromRGB(95, 125, 80),
 }
 
+-- Half a turn, for stands whose street is on their -Z side (the shop row backs onto the buildings).
+local function turned(specs)
+	for _, spec in specs do
+		spec.at = CFrame.Angles(0, math.pi, 0) * spec.at
+	end
+	return specs
+end
+
+-- The same face on both sides, for boards people walk up to from either way.
+local function bothFaces(specs)
+	for i = 1, #specs do
+		local copy = table.clone(specs[i])
+		copy.at = CFrame.Angles(0, math.pi, 0) * copy.at
+		table.insert(specs, copy)
+	end
+	return specs
+end
+
 local done = setmetatable({}, { __mode = "k" })
 
 local function dressStand(part: Instance)
@@ -640,13 +658,16 @@ local function dressStand(part: Instance)
 	if part.Name == "StarterGarage" then
 		specs = garage(part.Size)
 	elseif part.Name == "ContractBoard" then
-		specs = noticeBoard(part.Size)
+		specs = bothFaces(noticeBoard(part.Size))
 	elseif STALLS[part.Name] then
 		specs = stall(part.Size, STALLS[part.Name])
+		if part.Name == "LocalScrapDealer" then
+			turned(specs)
+		end
 	elseif string.find(part.Name, "_%d+$") then
 		specs = station(part.Size)
 	elseif part:GetAttribute("ShopId") then
-		specs = stall(part.Size, Color3.fromRGB(60, 95, 185))
+		specs = turned(stall(part.Size, Color3.fromRGB(60, 95, 185)))
 	end
 	if specs then
 		done[part] = true
@@ -688,12 +709,31 @@ for _, child in Workspace:GetChildren() do
 	end
 end
 
+-- The convoy board stands on its own in Workspace; its wide tag also covered the goal banner.
+local function dressConvoy(part: Instance)
+	if not part:IsA("BasePart") or done[part] then
+		return
+	end
+	done[part] = true
+	PartDress.add(part, bothFaces(noticeBoard(part.Size)))
+	local gui = part:FindFirstChildOfClass("BillboardGui")
+	if gui then
+		gui.Size = UDim2.fromOffset(230, 48)
+		gui.MaxDistance = 55
+		styleGui(gui)
+	end
+end
+
 -- Stands stream in and out, so look again now and then; it is a handful of names.
 while true do
 	for _, child in Workspace:GetChildren() do
 		if string.sub(child.Name, 1, 5) == "Yard_" then
 			dressYard(child)
 		end
+	end
+	local convoy = Workspace:FindFirstChild("ConvoyBoard")
+	if convoy then
+		dressConvoy(convoy)
 	end
 	local field = Workspace:FindFirstChild("WestfieldStarterField")
 	if field then
