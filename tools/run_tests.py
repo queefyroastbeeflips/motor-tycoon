@@ -74,6 +74,7 @@ def type_check(update, required):
     found = set()
     for line in (r.stdout + r.stderr).splitlines():
         m = re.match(r"(?:.*?/)?(src/[^ ]+) \[[^\]]*\]\(\d+,\d+\): (.*)", line)
+        if 'AuctionService' in line: print('RAW', line)
         # The cycle notice names whichever modules were visited first, so it is not stable.
         if m and "Cyclic dependencies" not in m.group(2):
             found.add(m.group(1) + " | " + m.group(2).strip()[:160])
