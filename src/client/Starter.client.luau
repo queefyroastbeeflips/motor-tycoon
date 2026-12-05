@@ -76,7 +76,7 @@ local function welcome(again: boolean?)
 	title.Font = Enum.Font.GothamBlack
 	title.TextColor3 = GOLD
 	text(card, "Turn junk into money, then into a bigger yard and better trucks.", 46, 40, 15)
-	local steps = if again
+	local steps: { string } = if again
 		then {
 			"1.  Take things apart, then sell at the Scrap Dealer",
 			"2.  Buy machines, then place them with the Yard button",
@@ -87,7 +87,7 @@ local function welcome(again: boolean?)
 			"2.  Sell the materials at the Local Scrap Dealer",
 			"3.  Buy machines and put them in your yard",
 		}
-	for index, step in steps do
+	for index, step in ipairs(steps) do
 		local line = text(card, step, 70 + index * 24, 22, 15)
 		line.TextXAlignment = Enum.TextXAlignment.Left
 	end
