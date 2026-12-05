@@ -97,6 +97,9 @@ borrow the idea, never the name or look.
 | Kenney City/Car/Nature/Survival kits, Quaternius Cars 2018 | off-repo zips, licenses in third_party/ | see third_party/PROVENANCE.md | CC0 | planner (downloaded) | 2026-12-02 |
 | Kenney Interface Sounds (100 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/interface-sounds | CC0 | owner (uploaded) | 2026-12-02 |
 | Kenney Impact Sounds (130 ogg) | Creator Hub audio, owner account, Restricted | https://kenney.nl/assets/impact-sounds | CC0 | owner (uploaded) | 2026-12-02 |
+| BuiltByBit props and scenery: prop_pack_1, guardrail_pack, fence_pack, lamp_pack, spotlight, campfire, tree_packs (3 files), nature_assets, stylized_nature_pack, free_low_poly_assets, cartoon_asset_pack | vendor/builtbybit/<name>/ (git-ignored, not in the game) | not supplied yet, owner to add to each SOURCE.txt | unknown, no license text inside the files; reference only until confirmed | map lane (scanned, no scripts of concern) | 2026-12-05 |
+| BuiltByBit scripts: realistic_flashlight, lantern_system, setting_gui, nexusdrive_hud_free (UI only, "free system, no resale" readme), vote_kick (readme says "purchasing", confirm it was bought or free) | vendor/builtbybit/<name>/ (git-ignored) | not supplied yet | readme text only, see README_extracted in each folder | map lane (scanned, no remote loads or hidden web calls) | 2026-12-05 |
+| BuiltByBit LXSTRZG: scanner_tool (single-purchaser license: use and modify in own games, no redistribution), boat_system (readme: no Open Use) | vendor/builtbybit/<name>/ (git-ignored) | not supplied yet | commercial, see README_extracted | map lane (scanned) | 2026-12-05 |
 
 ## Owner decisions needed (low priority, not a gate)
 
