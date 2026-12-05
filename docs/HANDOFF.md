@@ -1458,3 +1458,13 @@ test_goal_backfill. selene, stylua clean.
 NOT verified: the 'All starter goals done' message in play; delivering a contract in this pass; goals 8, 9, 11, 13
 bought through the shop panel; real phone, controller, driving, two players, live rejoin.
 PUBLISHED: v110 (this pass; CI green; FreshProfile cleared before publishing).
+
+## 2026-12-05 ~16:56 CT (build): looks pass
+Built: bottom bar is now a money chip plus fill meters for carry and truck (green, amber near full, red full), notes
+line above (new src/client/HudBar.luau); goal line and pop-ups match the welcome card; shop rows show name over price,
+and unaffordable items read '$N short'; '(shop)' dropped from the four shop names; panels draw over the bar
+(ScreenGui is now Sibling ZIndex); only one panel open at a time.
+VERIFIED in Studio (saved test profile, teleports): desktop bar with and without truck, shop panel, Codex, Yard and
+Paint panels; iPhone 14 emulator: bar placement and shop panel drawing over it. selene, stylua clean.
+NOT verified: full/amber meter colours, the weather/rush/detector line, mud note, new toast style and goal-line edge
+by eye (test profile had no goal left), contract panel, controller, real phone.

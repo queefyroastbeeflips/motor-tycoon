@@ -30,6 +30,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MotorTycoonUI"
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- a panel draws over the HUD, children over their panel
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.Parent = playerGui
@@ -39,8 +40,8 @@ local toast = Instance.new("TextLabel")
 toast.AnchorPoint = Vector2.new(0.5, 0)
 toast.Position = UDim2.new(0.5, 0, 0, 12)
 toast.Size = UDim2.new(0.6, 0, 0, 44)
-toast.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-toast.BackgroundTransparency = 0.2
+toast.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+toast.BackgroundTransparency = 0.08
 toast.TextColor3 = Color3.new(1, 1, 1)
 toast.TextScaled = true
 toast.Font = Enum.Font.GothamMedium
@@ -49,6 +50,20 @@ toast.Parent = gui
 local toastCorner = Instance.new("UICorner")
 toastCorner.CornerRadius = UDim.new(0, 8)
 toastCorner.Parent = toast
+do
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = Color3.fromRGB(235, 240, 255)
+	edge.Transparency = 0.5
+	edge.Thickness = 1.5
+	edge.Parent = toast
+	local air = Instance.new("UIPadding")
+	air.PaddingTop = UDim.new(0, 6)
+	air.PaddingBottom = UDim.new(0, 6)
+	air.PaddingLeft = UDim.new(0, 12)
+	air.PaddingRight = UDim.new(0, 12)
+	air.Parent = toast
+end
 
 local toastToken = 0
 Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
@@ -71,7 +86,7 @@ local shopFrame = Instance.new("Frame")
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
 shopFrame.Size = UDim2.fromOffset(380, 360)
-shopFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+shopFrame.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
 shopFrame.Visible = false
 shopFrame.Parent = gui
 local shopCorner = Instance.new("UICorner")
@@ -83,9 +98,9 @@ title.Size = UDim2.new(1, -60, 0, 44)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.new(1, 1, 1)
+title.TextColor3 = Color3.fromRGB(255, 205, 60)
 title.TextScaled = true
-title.Font = Enum.Font.GothamBold
+title.Font = Enum.Font.GothamBlack
 title.Parent = shopFrame
 
 local closeButton = Instance.new("TextButton")
@@ -153,11 +168,6 @@ local function renderShop(shopId: string)
 		if item.needsWinch and ReplicatedStorage:GetAttribute("WinchActive") ~= true then
 			continue
 		end
-		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 52)
-		row.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
-		row.Parent = list
-
 		-- One-off items (vehicles, tools) can be owned once; machines can be bought repeatedly.
 		local owned = item.kind ~= "Machine"
 			and player:GetAttribute("Owned_" .. item.itemId) == true
@@ -169,55 +179,67 @@ local function renderShop(shopId: string)
 			item.price,
 			if typeof(ownedCount) == "number" then ownedCount else 0
 		)
-
-		local name = Instance.new("TextLabel")
+		local stats = player:FindFirstChild("leaderstats")
+		local money = stats and stats:FindFirstChild("Money")
+		local short = if money and money:IsA("IntValue")
+			then math.max(0, price - money.Value)
+			else 0
 		local toolInfo = Tools[item.itemId]
-		name.Size = UDim2.new(1, -120, if toolInfo then 0.6 else 1, 0)
-		name.Position = UDim2.fromOffset(8, 0)
-		name.BackgroundTransparency = 1
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.TextColor3 = Color3.new(1, 1, 1)
-		name.TextScaled = true
-		name.Font = Enum.Font.Gotham
-		if owned then
-			name.Text = string.format("%s  -  Owned", displayName(item.itemId))
-		elseif locked then
-			name.Text = string.format(
-				"%s  -  $%d  (needs Tier %d)",
-				displayName(item.itemId),
-				price,
-				needTier
-			)
-		else
-			name.Text = string.format("%s  -  $%d", displayName(item.itemId), price)
-		end
-		name.Parent = row
-		if toolInfo then
-			local blurb = Instance.new("TextLabel")
-			blurb.Size = UDim2.new(1, -120, 0.36, 0)
-			blurb.Position = UDim2.new(0, 8, 0.62, 0)
-			blurb.BackgroundTransparency = 1
-			blurb.TextXAlignment = Enum.TextXAlignment.Left
-			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
-			blurb.TextScaled = true
-			blurb.Font = Enum.Font.Gotham
-			blurb.Text = toolInfo.blurb
-			blurb.Parent = row
-		end
 
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, if toolInfo then 68 else 56)
+		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+		row.Parent = list
+
+		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
+		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
+			local label = Instance.new("TextLabel")
+			label.Position = UDim2.fromOffset(10, y)
+			label.Size = UDim2.new(1, -128, 0, height)
+			label.BackgroundTransparency = 1
+			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextScaled = true
+			label.Font = font
+			label.Parent = row
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = size
+			limit.Parent = label
+			return label
+		end
+		line(6, 22, 18, Enum.Font.GothamBold).Text = displayName(item.itemId)
+		local detail = line(30, 18, 15, Enum.Font.GothamMedium)
+		detail.TextColor3 = Color3.fromRGB(255, 205, 60)
+		detail.Text = if owned
+			then "Yours already"
+			elseif locked then string.format("$%d  -  needs Tier %d", price, needTier)
+			else string.format("$%d", price)
+		if toolInfo then
+			local blurb = line(48, 16, 13, Enum.Font.Gotham)
+			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
+			blurb.Text = toolInfo.blurb
+		end
 		local buy = Instance.new("TextButton")
-		buy.Size = UDim2.fromOffset(100, 40)
-		buy.Position = UDim2.new(1, -108, 0, 6)
+		buy.AnchorPoint = Vector2.new(1, 0.5)
+		buy.Size = UDim2.fromOffset(104, 44)
+		buy.Position = UDim2.new(1, -8, 0.5, 0)
 		buy.TextColor3 = Color3.new(1, 1, 1)
 		buy.TextScaled = true
+		buy.Font = Enum.Font.GothamBold
 		buy.Parent = row
+		local size = Instance.new("UITextSizeConstraint")
+		size.MaxTextSize = 18
+		size.Parent = buy
 		if owned or locked then
 			buy.Text = if owned then "Owned" else "Locked"
 			buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
 			buy.AutoButtonColor = false
 		else
-			buy.Text = "Buy"
-			buy.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+			-- Dim, with what is missing, but still pressable: the server has the real balance.
+			buy.Text = if short > 0 then string.format("$%d short", short) else "Buy"
+			buy.BackgroundColor3 = if short > 0
+				then Color3.fromRGB(96, 80, 54)
+				else Color3.fromRGB(50, 140, 80)
 			buy.Activated:Connect(function()
 				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
 				-- Refresh after the server has had time to apply the purchase and update attributes.
@@ -230,7 +252,6 @@ local function renderShop(shopId: string)
 		end
 	end
 end
-
 local function openShop(shopId: string)
 	if not Shops[shopId] then
 		return
@@ -247,33 +268,22 @@ Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)
 end)
 
 -- HUD: carry / truck weight -----------------------------------------------------------------
-local hud = Instance.new("TextLabel")
+local hud = Instance.new("Frame")
 hud.Name = "CarryHud" -- YardPrompts hides it on phones while the office prompts are up
+hud.ZIndex = 0 -- open panels (shop, contracts) draw over it
 hud.AnchorPoint = Vector2.new(0.5, 1)
 hud.Position = UDim2.new(0.5, 0, 1, -8)
-hud.Size = UDim2.fromOffset(560, 30)
-hud.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-hud.BackgroundTransparency = 0.25
-hud.TextColor3 = Color3.new(1, 1, 1)
-hud.TextScaled = true
-hud.Font = Enum.Font.GothamMedium
-hud.Text = "Carry 0/60"
+hud.Size = UDim2.fromOffset(560, 40)
 hud.Parent = gui
-local hudCorner = Instance.new("UICorner")
-hudCorner.CornerRadius = UDim.new(0, 8)
-hudCorner.Parent = hud
+local refreshHud = require(script:WaitForChild("HudBar")).build(hud)
 
 task.spawn(function()
 	while true do
 		local carry = player:GetAttribute("CarryWeight") or 0
 		local limit = player:GetAttribute("CarryLimit") or 0
+		-- The player list is hidden on phones, so money is shown here too.
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
-		local text = string.format("Carry %d/%d", carry, limit)
-		-- The player list is hidden on phones, so money is shown here too.
-		if money and money:IsA("IntValue") then
-			text = "$" .. money.Value .. "  |  " .. text
-		end
 		-- Any of the player's vehicles (StarterPickup_, HeavyPickup_, Offroad4x4_ ...) has CargoCapacity.
 		local truck: Instance? = nil
 		local suffix = "_" .. player.Name
@@ -287,36 +297,40 @@ task.spawn(function()
 				break
 			end
 		end
+		local notes: { string } = {}
+		local load = nil
 		if truck then
-			text ..= string.format(
-				"  |  Truck %d/%d",
-				truck:GetAttribute("CargoWeight") or 0,
-				truck:GetAttribute("CargoCapacity") or 0
-			)
-			if player:GetAttribute("TruckInReach") == true then
-				text ..= " in reach" -- selling and jobs can use the load from here
-			end
+			load = {
+				used = (truck:GetAttribute("CargoWeight") or 0) :: number,
+				limit = (truck:GetAttribute("CargoCapacity") or 0) :: number,
+				-- "in reach": selling and jobs can use the load from here
+				note = if player:GetAttribute("TruckInReach") == true then " in reach" else nil,
+			}
 			if truck:GetAttribute("InMud") == true then
-				text ..= "  |  MUD"
+				table.insert(notes, "MUD")
 			end
 		end
 		local weather = Workspace:GetAttribute("Weather")
 		if typeof(weather) == "string" and weather ~= "Clear" then
-			text ..= "  |  " .. string.upper(weather)
+			table.insert(notes, string.upper(weather))
 		end
 		if Workspace:GetAttribute("ScrapRush") == true then
 			local left = (Workspace:GetAttribute("ScrapRushEndsAt") or 0) - os.time()
-			text ..= string.format(
-				"  |  RUSH %d:%02d",
-				math.max(0, left) // 60,
-				math.max(0, left) % 60
+			table.insert(
+				notes,
+				string.format("RUSH %d:%02d", math.max(0, left) // 60, math.max(0, left) % 60)
 			)
 		end
 		local ping = player:GetAttribute("DetectorPing")
 		if typeof(ping) == "string" and ping ~= "" then
-			text ..= "  |  Detector: " .. ping
+			table.insert(notes, "Detector: " .. ping)
 		end
-		hud.Text = text
+		refreshHud({
+			money = if money and money:IsA("IntValue") then money.Value else nil,
+			carry = { used = carry :: number, limit = limit :: number },
+			truck = load,
+			extra = table.concat(notes, "  |  "),
+		})
 		task.wait(0.4)
 	end
 end)
@@ -326,7 +340,7 @@ local objective = Instance.new("TextLabel")
 objective.AnchorPoint = Vector2.new(0.5, 0)
 objective.Position = UDim2.new(0.5, 0, 0, 62)
 objective.Size = UDim2.new(0.6, 0, 0, 30)
-objective.BackgroundColor3 = Color3.fromRGB(30, 60, 40)
+objective.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
 objective.BackgroundTransparency = 0.05 -- shop signs behind it must not show through
 objective.TextColor3 = Color3.new(1, 1, 1)
 objective.TextScaled = true
@@ -336,6 +350,20 @@ objective.Parent = gui
 local objectiveCorner = Instance.new("UICorner")
 objectiveCorner.CornerRadius = UDim.new(0, 8)
 objectiveCorner.Parent = objective
+do
+	-- Gold edge, as on the welcome card: this line is the thing to follow.
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = Color3.fromRGB(255, 205, 60)
+	edge.Thickness = 2
+	edge.Parent = objective
+	local air = Instance.new("UIPadding")
+	air.PaddingTop = UDim.new(0, 3)
+	air.PaddingBottom = UDim.new(0, 3)
+	air.PaddingLeft = UDim.new(0, 12)
+	air.PaddingRight = UDim.new(0, 12)
+	air.Parent = objective
+end
 
 -- Counted goals show how far along they are, so "save $400" is not a guess.
 local goalText = ""
@@ -1412,7 +1440,7 @@ do
 	local camera = Workspace.CurrentCamera
 	local function layoutBottom()
 		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
-		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 26) else UDim2.fromOffset(560, 30)
+		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 30) else UDim2.fromOffset(560, 40)
 		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
 		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
 		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
@@ -1468,6 +1496,22 @@ do
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
 	layoutBottom()
+end
+
+-- One panel at a time: they share the same corner of the screen and used to stack on each other.
+do
+	local all: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel, paintFrame }
+	for _, opened in all do
+		opened:GetPropertyChangedSignal("Visible"):Connect(function()
+			if opened.Visible then
+				for _, other in all do
+					if other ~= opened then
+						other.Visible = false
+					end
+				end
+			end
+		end)
+	end
 end
 
 print("[MotorTycoon] client started")
