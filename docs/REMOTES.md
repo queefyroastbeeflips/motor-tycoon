@@ -46,3 +46,6 @@ process or strip from anywhere. Selling, processing and dismantling go through P
 mention them are history.
 
 V2-12 (2026-12-05): WinchAction (client to server, 6/s burst 10): "hook", "reel" true/false, "release". Resting and releasing are never limited. WinchState is server to client only.
+
+Auction house (2026-12-05): AuctionAction (client to server, 3/s burst 6): "open", "list", "cancel", "buy", "collect".
+All prices and ownership are checked on the server. AuctionState is server to client only.

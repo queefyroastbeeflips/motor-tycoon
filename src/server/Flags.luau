@@ -26,6 +26,7 @@ local state: { [string]: boolean } = {
 	barnKeys = false, -- V2-15: garage keys and the locked garage in the hidden barn (needs physicalParts)
 	rolls = false, -- Gold Bolts and crates (docs/DESIGN/ROLLS_AUCTION_PREMIUM.md)
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
+	auction = false, -- the auction house on one server (AuctionService)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

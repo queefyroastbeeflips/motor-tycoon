@@ -55,6 +55,7 @@ Ledger.KINDS = {
 	partsale = "Gameplay",
 	restore = "Gameplay",
 	recovery = "Gameplay",
+	auction = "Gameplay", -- player to player: buyer sink, seller source, the fee is burned
 	contract = "Gameplay",
 	event = "TimedReward",
 	codex = "Gameplay",
