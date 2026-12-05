@@ -870,6 +870,30 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 	return true
 end
 
+-- Back to the standard colour (a traded paint left the collection).
+function VehicleService.clearPaint(player: Player)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	for i = 1, #Paint.COLORS do
+		data.unlocks[Paint.key(i)] = nil
+	end
+	DataService.markDirty(player)
+	local v = vehicles[player]
+	if v then
+		local colors = VEHICLE_COLORS[v.vehicleId] or VEHICLE_COLORS.StarterPickup
+		local cab = v.model:FindFirstChild("Cab")
+		local chassis = v.model:FindFirstChild("Chassis")
+		if cab and cab:IsA("BasePart") then
+			cab.Color = colors.cab
+		end
+		if chassis and chassis:IsA("BasePart") then
+			chassis.Color = colors.chassis
+		end
+	end
+end
+
 TruckStock.vehicleOf = VehicleService.get
 
 function VehicleService.start()

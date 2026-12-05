@@ -17,6 +17,11 @@ export type PlacedMachine = {
 	rot: number, -- quarter turns 0..3
 }
 
+export type Sale = { from: number, to: number, price: number, at: number }
+
+-- Something on the auction house: out of the stash or collection until sold or taken back.
+export type Listing = { i: string, kind: string, e: any, price: number, at: number }
+
 export type PartEntry = {
 	d: string, -- PartCatalog def id
 	r: number, -- rarity 1..5
@@ -24,6 +29,8 @@ export type PartEntry = {
 	c: number, -- condition 1..4
 	v: number, -- sale value, bonuses included, fixed when the part was made
 	t: number?, -- os.time() it entered lost and found
+	u: string?, -- server-made id given when first shown for sale (v13)
+	h: { Sale }?, -- past sales (v13)
 }
 
 export type Item = {
@@ -31,6 +38,7 @@ export type Item = {
 	d: string, -- what it is (for paints, Paint.COLORS requiresItem)
 	at: number,
 	from: string, -- how it was made, for example "roll:Paint"
+	h: { Sale }?, -- past sales (v13)
 }
 
 export type PlayerData = {
@@ -69,10 +77,12 @@ export type PlayerData = {
 		log: { { id: string, crate: string, item: string, at: number } }, -- the last rolls, for tracing
 	},
 	items: { Item }, -- owned cosmetics, each with its own id so it can be traced and traded later (v12)
+	listings: { Listing }, -- things up for auction (v13)
+	auctionDue: number, -- coins from sales, waiting to be collected (v13)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 12 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items
+Types.SCHEMA_VERSION = 13 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -103,6 +113,8 @@ function Types.defaultPlayerData(): PlayerData
 		bolts = 0,
 		rolls = { pity = {}, log = {} },
 		items = {},
+		listings = {},
+		auctionDue = 0,
 		permissions = { allow = {}, deny = {} },
 	}
 end

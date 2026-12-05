@@ -55,3 +55,8 @@ empty list. 400 pieces are about 3 KB as JSON.
 
 `plot.pieceParts = { [piece number as text] = PartEntry }`: the car part inside a window, door or garage door. Taking the
 piece down moves the entry to the Parts Stash (or lost and found). Older saves get an empty table.
+
+## v13 (2026-12-05, auction house)
+
+`listings = { { i, kind = "part" | "item", e = entry, price, at } }` (escrow, at most 8) and `auctionDue`. Traded
+entries carry `h`, their last 10 sales, and parts get an id `u`. Older saves get an empty list and 0.

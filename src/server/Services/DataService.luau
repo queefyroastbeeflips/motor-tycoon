@@ -339,6 +339,15 @@ local function onPlayerAdded(player: Player)
 	sessions[player] = session
 end
 
+-- Writes this player's profile now and says whether it landed (trades need to know before they go on).
+function DataService.saveNow(player: Player): boolean
+	local session = sessions[player]
+	if not session or session.released then
+		return false
+	end
+	return saveProfile(player, session, false)
+end
+
 -- Hooks that must run BEFORE a player's profile is saved on leave (for example, returning vehicle
 -- cargo to the inventory so it is part of the saved data). Each hook gets the player.
 local beforeRelease: { (Player) -> () } = {}
