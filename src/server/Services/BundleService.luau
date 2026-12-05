@@ -15,6 +15,7 @@ local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Stride = require(script.Parent.Parent.Util.Stride)
 local NotifyService = require(script.Parent.NotifyService)
 local CargoService = require(script.Parent.CargoService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local BundleService = {}
 
@@ -25,6 +26,16 @@ local queued: { [Player]: { [string]: number } } = {}
 
 -- Studio dev hook can shorten the timeout to test expiry.
 BundleService.timeoutOverride = nil :: number?
+
+-- How many of an item the player's truck can still take. With no truck out the load is only saved, so no limit.
+local function truckRoom(player: Player, weight: number): number
+	local vehicle = VehicleService.get(player)
+	if not vehicle then
+		return math.huge
+	end
+	local room = CargoService.capacity(vehicle) - CargoService.weight(vehicle)
+	return math.max(0, math.floor(room / weight))
+end
 
 local function returnToInventory(player: Player, materialId: string, qty: number)
 	local data = DataService.get(player)
@@ -41,9 +52,18 @@ local function returnToInventory(player: Player, materialId: string, qty: number
 		data.inventory[materialId] = (data.inventory[materialId] or 0) + fit
 	end
 	if qty > fit then
-		data.truckCargo[materialId] = (data.truckCargo[materialId] or 0) + qty - fit
-		CargoService.refreshFor(player)
-		NotifyService.send(player, "Bundles you could not carry are on your truck.")
+		-- only a weighted item can be left over; what the truck cannot hold stays in the hands, never lost
+		local loaded = math.min(qty - fit, truckRoom(player, (def :: any).weight))
+		if loaded > 0 then
+			data.truckCargo[materialId] = (data.truckCargo[materialId] or 0) + loaded
+			CargoService.refreshFor(player)
+			NotifyService.send(player, "Bundles you could not carry are on your truck.")
+		end
+		local rest = qty - fit - loaded
+		if rest > 0 then
+			data.inventory[materialId] = (data.inventory[materialId] or 0) + rest
+			NotifyService.send(player, "Your truck is full. The rest stayed in your hands.")
+		end
 	end
 	DataService.markDirty(player)
 end
@@ -61,6 +81,14 @@ function BundleService.stowExcess(player: Player, materialId: string, delivered:
 	local qty = math.min(math.ceil(over / def.weight), delivered, have)
 	if qty <= 0 then
 		return
+	end
+	local room = truckRoom(player, def.weight)
+	if room < qty then
+		NotifyService.send(player, "Your truck is full. The rest stayed in your hands.")
+		qty = room
+		if qty <= 0 then
+			return
+		end
 	end
 	data.inventory[materialId] = if have > qty then have - qty else nil
 	data.truckCargo[materialId] = (data.truckCargo[materialId] or 0) + qty

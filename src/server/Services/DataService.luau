@@ -101,6 +101,8 @@ local function migrate(data: any): Types.PlayerData
 	data.permissions.deny = data.permissions.deny or {}
 	-- v7: building pieces on the yard.
 	data.plot.pieces = data.plot.pieces or {}
+	-- v8: car parts held inside building pieces.
+	data.plot.pieceParts = data.plot.pieceParts or {}
 	data.schemaVersion = Types.SCHEMA_VERSION
 	return data
 end

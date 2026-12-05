@@ -400,3 +400,13 @@ Workshop station yet: you build from a button anywhere on or near your own yard,
 nearby truck. Only the owner builds (follows Q41). Each piece is saved as one packed number so 400 stay under 5 KB.
 Proposed default: keep, and add the Workshop together with the door, window and other car-part pieces.
 
+### Q44 (V2-9 second slice) ramp, window, door, garage door
+Judgement calls: ramp is one cell, 2 studs high, 2 Steel Bundles (the Crushed Cube option is not built). Window takes one
+car glass and nothing else; door 2 Steel Sheet plus one car door; garage door is two cells wide, 1 Steel Bundle plus one
+hood. The plainest matching part is used. Taking a piece down puts its part in the Parts Stash. Only the owner opens a
+door (follows Q41). Doors close again after a rejoin. Lamp and display shelf wait for headlight and frame parts, which
+do not exist yet; sign waits for text filtering. Proposed default: keep.
+
+Also changed: a full truck no longer takes more than its capacity from machines or bundles; what does not fit stays in
+the hands, above the carry limit if need be, because nothing may be deleted.
+

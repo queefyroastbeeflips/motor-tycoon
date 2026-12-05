@@ -21,6 +21,7 @@ local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
 local Tools = require(Config:WaitForChild("Tools"))
 local Yard = require(Config:WaitForChild("Yard"))
+local Build = require(Config:WaitForChild("Build"))
 local Pricing = require(Config:WaitForChild("Pricing"))
 
 local player = Players.LocalPlayer
@@ -605,6 +606,17 @@ local function placementValid(
 	local limit = if typeof(cells) == "number" then cells else Yard.CELLS
 	if p.cx < 0 or p.cz < 0 or p.cx + p.w > limit or p.cz + p.d > limit then
 		return false
+	end
+	local pieces = plot:FindFirstChild("Pieces")
+	if pieces and placing then
+		local flat = placing.machineId == "DismantleBay" or placing.machineId == "Crusher"
+		local rect = { cx = p.cx, cz = p.cz, w = p.w, d = p.d, flat = flat }
+		for _, model in pieces:GetChildren() do
+			local piece = Build.decode(model:GetAttribute("Code"))
+			if piece and Build.hitsMachine(piece, rect) then
+				return false
+			end
+		end
 	end
 	local taken = takenCells(plot)
 	for x = p.cx, p.cx + p.w - 1 do

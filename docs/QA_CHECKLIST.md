@@ -131,6 +131,14 @@ the _TEST store, so a published place opened in Studio with API access never tou
 85. [ ] On a phone: Build, tap to aim, Place, Turn, Level, Remove, Done all work and nothing covers them. A yard with
     400 pieces (DevBuild "fill") appears within 3 seconds of joining on a mid phone.
 
+86. [ ] Flags building, partRarity, physicalParts on. "More" shows Ramp, Window, Door, Garage. A ramp can be driven
+    and walked up, and rises the way you turned it. Window, Door and Garage need car glass, a car door, a car hood
+    with you; without one nothing is taken.
+87. [ ] Open and close a door and a garage door; you can walk and drive through when open. Take each down: the part is
+    in the Parts Stash. Rejoin first once: it is still in the piece. Another player cannot open your door.
+88. [ ] With your truck out and full, finish a big machine job: the truck stays at its capacity and the rest stays in
+    your hands. The garage prompt says "Get your truck". In build mode only the build bar and goal banner remain.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

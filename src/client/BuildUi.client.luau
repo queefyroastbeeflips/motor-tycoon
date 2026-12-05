@@ -1,6 +1,7 @@
 -- Build mode (V2-9): the Build button shows while the server says building is on. Pick a piece, aim, place it, or
 -- switch to Remove and pick one up. The server checks every request; the ghost here only previews it.
 --   Mouse: click places, R turns, V changes level, X remove mode, B leaves.
+--   "More" swaps between the two pages of pieces. Window, door and garage show only when car parts are on.
 --   Touch: tap to aim, then press Place. Gamepad: A place, B leave, R1 turn, L1 level, Y next piece.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -113,7 +114,9 @@ local building = false
 local touchPoint: Vector2? = nil
 local target: { x: number, z: number }? = nil
 local doomed: Model? = nil
-local ghosts: { Part } = {}
+local ghosts: { BasePart } = {}
+local PAGE = 5
+local page = 1
 
 local mark = Instance.new("Highlight")
 mark.FillColor = Color3.fromRGB(230, 70, 70)
@@ -121,8 +124,8 @@ mark.Enabled = false
 mark.Parent = gui
 
 local pieceButtons: { TextButton } = {}
+local moreButton = button(pieceRow, "More", Color3.fromRGB(70, 90, 160))
 local removeButton = button(pieceRow, "Remove", GREY)
-slot(removeButton, #Build.LIST + 1, #Build.LIST + 1)
 
 local turnButton = button(actionRow, "Turn", Color3.fromRGB(70, 90, 160))
 local levelButton = button(actionRow, "Level 1", Color3.fromRGB(70, 90, 160))
@@ -141,6 +144,18 @@ local function costText(cost: { [string]: number }): string
 	return table.concat(out, " + ")
 end
 
+local function needText(def: Build.Def): string
+	local text = costText(def.cost)
+	if def.part then
+		text = if text == "" then def.part.text else text .. " + " .. def.part.text
+	end
+	return text
+end
+
+local function offered(def: Build.Def): boolean
+	return def.part == nil or player:GetAttribute("BuildParts") == true
+end
+
 local function inputMode(): string
 	local last = UserInputService:GetLastInputType()
 	if last == Enum.UserInputType.Touch then
@@ -151,7 +166,28 @@ local function inputMode(): string
 	return "mouse"
 end
 
+local function clearBoxes()
+	for _, part in ghosts do
+		part:Destroy()
+	end
+	table.clear(ghosts)
+end
+
 local function refresh()
+	local shown: { number } = {}
+	for index, def in Build.LIST do
+		local here = offered(def) and math.ceil(index / PAGE) == page
+		pieceButtons[index].Visible = here
+		if here then
+			table.insert(shown, index)
+		end
+	end
+	local count = #shown + 2
+	for position, index in shown do
+		slot(pieceButtons[index], position, count)
+	end
+	slot(moreButton, count - 1, count)
+	slot(removeButton, count, count)
 	for index, made in pieceButtons do
 		made.BackgroundColor3 = if not removing and index == selected then GREEN else GREY
 	end
@@ -161,22 +197,33 @@ local function refresh()
 	local def = Build.LIST[selected]
 	hint.Text = if removing
 		then "Pick a piece to take down. You get the materials back."
-		else def.name .. ": " .. costText(def.cost)
+		else def.name .. ": " .. needText(def)
 end
 
 local function choose(index: number)
 	selected, removing = index, false
+	page = math.ceil(index / PAGE)
+	clearBoxes() -- a ramp's ghost is a different kind of part
 	refresh()
 end
 
 for index, def in Build.LIST do
 	local made = button(pieceRow, def.name, GREY)
-	slot(made, index, #Build.LIST + 1)
 	made.Activated:Connect(function()
 		choose(index)
 	end)
 	pieceButtons[index] = made
 end
+
+moreButton.Activated:Connect(function()
+	page = page % math.ceil(#Build.LIST / PAGE) + 1
+	for index, def in Build.LIST do
+		if math.ceil(index / PAGE) == page and offered(def) then
+			choose(index)
+			return
+		end
+	end
+end)
 
 local function myPlot(): Model?
 	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
@@ -184,10 +231,7 @@ local function myPlot(): Model?
 end
 
 local function clearGhosts()
-	for _, part in ghosts do
-		part:Destroy()
-	end
-	table.clear(ghosts)
+	clearBoxes()
 	mark.Enabled = false
 	mark.Adornee = nil
 	doomed = nil
@@ -200,10 +244,17 @@ local function showHud(shown: boolean)
 	if not hud then
 		return
 	end
-	for _, name in { "YardButton", "YardPanel", "CarryHud" } do
+	local map = playerGui:FindFirstChild("MapScreen")
+	local mapButton = map and map:FindFirstChild("MapButton")
+	if mapButton and mapButton:IsA("GuiObject") then
+		mapButton.Visible = shown
+	end
+	for _, name in
+		{ "YardButton", "YardPanel", "CarryHud", "CodexButton", "PaintButton", "PaintPanel" }
+	do
 		local found = hud:FindFirstChild(name)
 		if found and found:IsA("GuiObject") then
-			if name == "YardPanel" then
+			if name == "YardPanel" or name == "PaintPanel" then
 				found.Visible = false
 			else
 				found.Visible = shown
@@ -278,11 +329,17 @@ local function start()
 					-- walks along the pieces, then Remove, then back to the first
 					if removing then
 						choose(1)
-					elseif selected == #Build.LIST then
-						removing = true
-						refresh()
 					else
-						choose(selected + 1)
+						local index = selected + 1
+						while Build.LIST[index] and not offered(Build.LIST[index]) do
+							index += 1
+						end
+						if Build.LIST[index] then
+							choose(index)
+						else
+							removing = true
+							refresh()
+						end
 					end
 				end
 			end
@@ -325,6 +382,10 @@ local function taken(plot: Model): { [string]: boolean }
 end
 
 local function valid(plot: Model, piece: Build.Piece): boolean
+	local cells = plot:GetAttribute("Cells")
+	if not Build.fits(piece, if typeof(cells) == "number" then cells else Yard.CELLS) then
+		return false
+	end
 	local used = taken(plot)
 	for _, key in Build.slots(piece) do
 		if used[key] then
@@ -411,7 +472,7 @@ local function aimPlace(plot: Model, ray: Ray)
 	for index, box in boxes do
 		local part = ghosts[index]
 		if not part then
-			part = Instance.new("Part")
+			part = if box.role == "wedge" then Instance.new("WedgePart") else Instance.new("Part")
 			part.Name = "BuildGhost"
 			part.Anchored = true
 			part.CanCollide = false
@@ -423,7 +484,10 @@ local function aimPlace(plot: Model, ray: Ray)
 		end
 		part.Color = color
 		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3])
-		part.Position = origin + Vector3.new(box.at[1], box.at[2], box.at[3])
+		local at = origin + Vector3.new(box.at[1], box.at[2], box.at[3])
+		part.CFrame = if box.role == "wedge"
+			then CFrame.new(at) * CFrame.Angles(0, math.rad(180 - 90 * (box.turn or 0)), 0)
+			else CFrame.new(at)
 	end
 end
 
@@ -444,10 +508,7 @@ RunService.RenderStepped:Connect(function()
 	local mode = inputMode()
 	placeButton.Visible = mode ~= "mouse"
 	if removing then
-		for _, part in ghosts do
-			part:Destroy()
-		end
-		table.clear(ghosts)
+		clearBoxes()
 		target = nil
 		aimRemove(plot, aimRay(camera))
 	else

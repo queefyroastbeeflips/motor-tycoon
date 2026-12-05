@@ -20,7 +20,7 @@ local SPOTS: { [string]: { [string]: Vector2 } } = {
 		AccessPrompt = Vector2.new(0.5, 2),
 	},
 	StarterGarage = {
-		ProximityPrompt = Vector2.new(0, 0), -- "Get starter pickup"
+		ProximityPrompt = Vector2.new(0, 0), -- "Get your truck"
 		PartsPrompt = Vector2.new(1, 0),
 		SwapPrompt = Vector2.new(0.5, 1),
 	},

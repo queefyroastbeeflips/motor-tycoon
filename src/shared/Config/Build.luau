@@ -1,7 +1,7 @@
 --!strict
 -- Building pieces for the yard (BUILD_QUEUE_V2 V2-9, docs/DESIGN/ROUTES_AND_RECIPES.md section 4). Shared so the
--- server's checks and the client's ghost use the same math. First slice: the pieces made from materials only.
--- Costs are test values.
+-- server's checks and the client's ghost use the same math. Window, door and garage door also hold one car part,
+-- which goes to the Parts Stash when the piece is taken down. Costs are test values.
 
 local Yard = require(script.Parent.Yard)
 
@@ -18,9 +18,10 @@ export type Def = {
 	id: string,
 	code: number, -- stored in saves: never reuse or renumber
 	name: string,
-	kind: "wall" | "corner" | "floor" | "roof",
+	kind: "wall" | "corner" | "floor" | "roof" | "ramp" | "window" | "door" | "garage",
 	cost: { [string]: number },
 	height: number,
+	part: { match: string, text: string }?, -- one car part whose id ends in `match`
 }
 
 Build.LIST = {
@@ -57,6 +58,34 @@ Build.LIST = {
 		cost = { MixedScrap = 4 },
 		height = 3,
 	},
+	{ id = "ramp", code = 6, name = "Ramp", kind = "ramp", cost = { SteelBundle = 2 }, height = 2 },
+	{
+		id = "window",
+		code = 7,
+		name = "Window",
+		kind = "window",
+		cost = {},
+		height = 8,
+		part = { match = "_glass", text = "car glass" },
+	},
+	{
+		id = "door",
+		code = 8,
+		name = "Door",
+		kind = "door",
+		cost = { SteelSheet = 2 },
+		height = 8,
+		part = { match = "_door", text = "car door" },
+	},
+	{
+		id = "garage",
+		code = 9,
+		name = "Garage",
+		kind = "garage",
+		cost = { SteelBundle = 1 },
+		height = 8,
+		part = { match = "_hood", text = "car hood" },
+	},
 } :: { Def }
 
 Build.byId = {} :: { [string]: Def }
@@ -67,7 +96,15 @@ for _, def in Build.LIST do
 end
 
 export type Piece = { id: string, x: number, z: number, y: number, r: number }
-export type Box = { size: { number }, at: { number } } -- studs, relative to the yard origin
+-- size and at are studs, at relative to the yard origin. role: "glass", "panel" (the part of a door that opens) or
+-- "wedge" (a ramp, rising toward `turn`). open: where a door panel goes while open.
+export type Box = {
+	size: { number },
+	at: { number },
+	role: string?,
+	turn: number?,
+	open: { size: { number }, at: { number } }?,
+}
 export type Rect = { cx: number, cz: number, w: number, d: number, flat: boolean }
 
 local function whole(n: number, min: number, max: number): boolean
@@ -115,31 +152,59 @@ local function edge(x: number, z: number, r: number): (string, number, number)
 	return "V", x, z
 end
 
-local function edgesOf(p: Piece): { number }
-	return if Build.byId[p.id].kind == "corner" then { p.r, (p.r + 1) % 4 } else { p.r }
+type Edge = { axis: string, x: number, z: number }
+
+-- The cell edges a standing piece covers. A garage door is two cells wide.
+local function edgesOf(p: Piece): { Edge }
+	local kind = Build.byId[p.id].kind
+	local turns: { number } = if kind == "corner" then { p.r, (p.r + 1) % 4 } else { p.r }
+	local out: { Edge } = {}
+	for _, r in turns do
+		local axis, x, z = edge(p.x, p.z, r)
+		table.insert(out, { axis = axis, x = x, z = z })
+		if kind == "garage" then
+			local nextX = if axis == "H" then x + 1 else x
+			local nextZ = if axis == "H" then z else z + 1
+			table.insert(out, { axis = axis, x = nextX, z = nextZ })
+		end
+	end
+	return out
+end
+
+local function flatKind(kind: string): boolean
+	return kind == "floor" or kind == "roof" or kind == "ramp"
 end
 
 -- The spaces a piece takes. Two pieces may not share one. Neighbouring cells share their edge.
 function Build.slots(p: Piece): { string }
 	local kind = Build.byId[p.id].kind
-	if kind == "floor" or kind == "roof" then
+	if flatKind(kind) then
 		local h = if kind == "roof" then p.y + 1 else p.y
 		return { `F:{p.x}:{p.z}:{h}` }
 	end
 	local out = {}
-	for _, r in edgesOf(p) do
-		local axis, x, z = edge(p.x, p.z, r)
-		table.insert(out, `{axis}:{x}:{z}:{p.y}`)
+	for _, e in edgesOf(p) do
+		table.insert(out, `{e.axis}:{e.x}:{e.z}:{p.y}`)
 	end
 	return out
 end
 
 function Build.fits(p: Piece, cells: number): boolean
-	return Build.byId[p.id] ~= nil
-		and whole(p.x, 0, cells - 1)
-		and whole(p.z, 0, cells - 1)
-		and whole(p.y, 0, Build.MAX_LEVEL)
-		and whole(p.r, 0, 3)
+	local def = Build.byId[p.id]
+	if
+		not def
+		or not whole(p.x, 0, cells - 1)
+		or not whole(p.z, 0, cells - 1)
+		or not whole(p.y, 0, Build.MAX_LEVEL)
+		or not whole(p.r, 0, 3)
+	then
+		return false
+	end
+	if def.kind == "garage" then
+		-- the second cell must be inside the yard too
+		return if p.r % 2 == 0 then p.x + 1 < cells else p.z + 1 < cells
+	end
+	return true
 end
 
 -- Does the piece cut into a machine? Machines are lower than one level, so only ground level pieces can. A wall may
@@ -149,16 +214,16 @@ function Build.hitsMachine(p: Piece, rect: Rect): boolean
 		return false
 	end
 	local kind = Build.byId[p.id].kind
-	if kind == "floor" or kind == "roof" then
+	if flatKind(kind) then
 		local inside = p.x >= rect.cx
 			and p.x < rect.cx + rect.w
 			and p.z >= rect.cz
 			and p.z < rect.cz + rect.d
-		return inside and (kind == "floor" or rect.flat)
+		return inside and (kind ~= "roof" or rect.flat)
 	end
-	for _, r in edgesOf(p) do
-		local axis, x, z = edge(p.x, p.z, r)
-		if axis == "H" then
+	for _, e in edgesOf(p) do
+		local x, z = e.x, e.z
+		if e.axis == "H" then
 			if x >= rect.cx and x < rect.cx + rect.w and z > rect.cz and z < rect.cz + rect.d then
 				return true
 			end
@@ -169,34 +234,90 @@ function Build.hitsMachine(p: Piece, rect: Rect): boolean
 	return false
 end
 
+-- A box on a cell edge: `from` studs along it, `up` studs above `base`.
+local function onEdge(
+	e: Edge,
+	base: number,
+	from: number,
+	length: number,
+	up: number,
+	height: number
+): Box
+	local cell = Yard.CELL
+	local along = e.axis == "H"
+	local mid = from + length / 2
+	return {
+		size = if along then { length, height, THICK } else { THICK, height, length },
+		at = {
+			e.x * cell + (if along then mid else 0),
+			base + up + height / 2,
+			e.z * cell + (if along then 0 else mid),
+		},
+	}
+end
+
+local DOOR_HEIGHT = 6.4
+local POST = 0.4
+
 -- The parts that draw a piece (also its collision).
 function Build.boxes(p: Piece): { Box }
 	local def = Build.byId[p.id]
 	local cell = Yard.CELL
 	local base = Build.BASE + p.y * Build.LEVEL_HEIGHT
-	if def.kind == "floor" or def.kind == "roof" then
+	if flatKind(def.kind) then
 		if def.kind == "roof" then
 			base += Build.LEVEL_HEIGHT
 		end
+		local height = if def.kind == "ramp" then def.height else THICK
 		return {
 			{
-				size = { cell, THICK, cell },
-				at = { (p.x + 0.5) * cell, base + THICK / 2, (p.z + 0.5) * cell },
+				size = { cell, height, cell },
+				at = { (p.x + 0.5) * cell, base + height / 2, (p.z + 0.5) * cell },
+				role = if def.kind == "ramp" then "wedge" else nil,
+				turn = if def.kind == "ramp" then p.r else nil,
 			},
 		}
 	end
+	local edges = edgesOf(p)
+	local first = edges[1]
+	if def.kind == "window" then
+		local pane = onEdge(first, base, 0, cell, 3, 3)
+		pane.role = "glass"
+		return { onEdge(first, base, 0, cell, 0, 3), pane, onEdge(first, base, 0, cell, 6, 2) }
+	end
+	if def.kind == "door" or def.kind == "garage" then
+		local width = cell * #edges
+		local clear = width - 2 * POST
+		local panel = onEdge(first, base, POST, clear, 0, DOOR_HEIGHT)
+		panel.role = "panel"
+		if def.kind == "garage" then
+			-- rolls up
+			local top = onEdge(first, base, POST, clear, DOOR_HEIGHT - 0.8, 0.8)
+			panel.open = { size = top.size, at = top.at }
+		else
+			-- swings on its first post
+			local along = first.axis == "H"
+			panel.open = {
+				size = if along
+					then { THICK, DOOR_HEIGHT, clear }
+					else { clear, DOOR_HEIGHT, THICK },
+				at = {
+					first.x * cell + (if along then POST else clear / 2),
+					base + DOOR_HEIGHT / 2,
+					first.z * cell + (if along then clear / 2 else POST),
+				},
+			}
+		end
+		return {
+			onEdge(first, base, 0, POST, 0, DOOR_HEIGHT),
+			onEdge(first, base, width - POST, POST, 0, DOOR_HEIGHT),
+			onEdge(first, base, 0, width, DOOR_HEIGHT, def.height - DOOR_HEIGHT),
+			panel,
+		}
+	end
 	local out = {}
-	for _, r in edgesOf(p) do
-		local axis, x, z = edge(p.x, p.z, r)
-		local along = axis == "H"
-		table.insert(out, {
-			size = if along then { cell, def.height, THICK } else { THICK, def.height, cell },
-			at = {
-				(if along then x + 0.5 else x) * cell,
-				base + def.height / 2,
-				(if along then z else z + 0.5) * cell,
-			},
-		})
+	for _, e in edges do
+		table.insert(out, onEdge(e, base, 0, cell, 0, def.height))
 	end
 	return out
 end

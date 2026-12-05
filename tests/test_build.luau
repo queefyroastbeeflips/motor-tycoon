@@ -27,6 +27,7 @@ local plot = {
 		end,
 	},
 }
+local partsOn, nearby, stash = true, {}, {}
 local Machines = { Press = { footprint = { X = 2, Y = 2 } } }
 local load = newServer({
 	Flags = {
@@ -58,6 +59,29 @@ local load = newServer({
 		end,
 	},
 	NotifyService = { send = function() end },
+	PartStash = {
+		add = function(_, entry)
+			table.insert(stash, entry)
+			return "stash"
+		end,
+	},
+	PartWorldService = {
+		active = function()
+			return partsOn
+		end,
+		near = function()
+			return table.clone(nearby)
+		end,
+		consume = function(_, uids)
+			for i, part in nearby do
+				if part.uid == uids[1] then
+					table.remove(nearby, i)
+					return true, { { d = part.defId, r = part.rarity } }
+				end
+			end
+			return false
+		end,
+	},
 	CargoService = {
 		placeRewards = function(_, rewards)
 			if not room then
@@ -104,7 +128,7 @@ check(Build.decode(3) == nil and Build.decode("x") == nil and Build.decode(1.5) 
 local function fresh()
 	data = {
 		inventory = { SteelSheet = 20, SteelBundle = 2, MixedScrap = 8 },
-		plot = { placed = {}, pieces = {} },
+		plot = { placed = {}, pieces = {}, pieceParts = {} },
 	}
 	flagOn, room = true, true
 	root.Position = v3(20, 3, 20)
@@ -128,7 +152,7 @@ for _, bad in
 		{ "wall", 0, 0, 3, 0 },
 		{ "wall", 0, 0, 0, 4 },
 		{ "wall", 0 / 0, 0, 0, 0 },
-		{ "door", 0, 0, 0, 0 },
+		{ "lamp", 0, 0, 0, 0 },
 		{ 7, 0, 0, 0, 0 },
 	}
 do
@@ -174,3 +198,65 @@ flagOn = false
 check(not Service.place(player, "wall", 3, 3, 0, 0), "off: no placing")
 check(not Service.remove(player, data.plot.pieces[1]), "off: no removing")
 check(#data.plot.pieces == 1, "off: the save is left alone")
+
+-- car part pieces: need the part, use the plainest one, give it back to the stash
+fresh()
+nearby, stash = { { uid = 1, defId = "sedan_hood", rarity = 1 } }, {}
+check(not Service.place(player, "door", 0, 0, 0, 0), "a hood is not a door")
+check(data.inventory.SteelSheet == 20 and #nearby == 1, "nothing taken")
+nearby = {
+	{ uid = 2, defId = "suv_door", rarity = 4 },
+	{ uid = 3, defId = "sedan_door", rarity = 1 },
+}
+partsOn = false
+check(not Service.place(player, "door", 0, 0, 0, 0) and #nearby == 2, "car parts off")
+partsOn = true
+check(Service.place(player, "door", 0, 0, 0, 0), "door")
+check(#nearby == 1 and nearby[1].uid == 2 and data.inventory.SteelSheet == 18, "plain door used")
+local doorCode = data.plot.pieces[1]
+check(data.plot.pieceParts[tostring(doorCode)].d == "sedan_door", "part saved with the piece")
+check(Service.remove(player, doorCode), "take it down")
+check(#stash == 1 and stash[1].d == "sedan_door", "part back in the stash")
+check(next(data.plot.pieceParts) == nil and data.inventory.SteelSheet == 20, "sheets back")
+check(not Service.remove(player, doorCode) and #stash == 1, "never twice")
+nearby = { { uid = 4, defId = "sedan_glass", rarity = 1 } }
+check(Service.place(player, "window", 3, 3, 0, 0), "window costs only glass")
+room = false
+check(Service.remove(player, data.plot.pieces[1]) and #stash == 2, "no materials, no room needed")
+
+-- garage door takes two edges and must stay inside
+fresh()
+nearby = {
+	{ uid = 5, defId = "sedan_hood", rarity = 1 },
+	{ uid = 6, defId = "sedan_hood", rarity = 1 },
+}
+check(not Service.place(player, "garage", 11, 0, 0, 0), "second half outside")
+check(not Service.place(player, "garage", 0, 11, 0, 1), "second half outside, sideways")
+check(Service.place(player, "garage", 2, 2, 0, 0), "garage")
+check(not Service.place(player, "wall", 3, 2, 0, 0), "its second cell is taken")
+data.plot.placed = { { machineId = "Press", cx = 4, cz = 4, rot = 0 } }
+check(
+	Build.hitsMachine(
+		{ id = "garage", x = 4, z = 5, y = 0, r = 0 },
+		{ cx = 4, cz = 4, w = 2, d = 2 }
+	),
+	"through a machine"
+)
+
+-- ramps take the floor's place
+fresh()
+data.inventory.SteelBundle = 4
+check(Service.place(player, "ramp", 1, 1, 0, 1), "ramp")
+check(not Service.place(player, "floor", 1, 1, 0, 0) and data.inventory.SteelBundle == 2, "shared")
+
+-- door shapes: shut is in the wall line, open is out of it
+for r = 0, 3 do
+	local boxes = Build.boxes({ id = "door", x = 2, z = 2, y = 0, r = r })
+	local panel = boxes[#boxes]
+	check(panel.role == "panel" and panel.open ~= nil, "panel")
+	check(panel.size[2] == panel.open.size[2], "same height open")
+	check(
+		panel.size[1] == panel.open.size[3] and panel.size[3] == panel.open.size[1],
+		"quarter turn"
+	)
+end

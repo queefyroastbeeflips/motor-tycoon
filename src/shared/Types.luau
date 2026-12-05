@@ -41,7 +41,11 @@ export type PlayerData = {
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	truckCargo: { [string]: number }, -- what is in the pickup; survives despawns and rejoins
-	plot: { placed: { PlacedMachine }, pieces: { number } }, -- yard machines, and building pieces (v7, Config/Build)
+	plot: {
+		placed: { PlacedMachine }, -- yard machines
+		pieces: { number }, -- building pieces (v7, Config/Build)
+		pieceParts: { [string]: PartEntry }, -- the car part inside a piece, by its number as text (v8)
+	},
 	tutorial: { done: { [string]: boolean } }, -- completed onboarding objectives (ids from Config/Objectives)
 	stash: { PartEntry }, -- stored physical parts (v5)
 	lostFound: { PartEntry }, -- overflow, sold at half price after 24 hours (v5)
@@ -50,7 +54,7 @@ export type PlayerData = {
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 7 -- v2 plot, v3 tutorial, v4 uid, v5 stash and parts, v6 permissions, v7 building pieces
+Types.SCHEMA_VERSION = 8 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -73,7 +77,7 @@ function Types.defaultPlayerData(): PlayerData
 		stats = { salvageDismantled = 0, totalEarned = 0 },
 		pendingJobs = {},
 		truckCargo = {},
-		plot = { placed = {}, pieces = {} },
+		plot = { placed = {}, pieces = {}, pieceParts = {} },
 		tutorial = { done = {} },
 		stash = {},
 		lostFound = {},

@@ -332,7 +332,7 @@ local function makeGarage(position: Vector3, parent: Instance)
 	addLabel(pad, "Starter Garage")
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Get starter pickup"
+	prompt.ActionText = "Get your truck"
 	prompt.ObjectText = "Starter Garage"
 	prompt.HoldDuration = 0.3
 	prompt.MaxActivationDistance = 12

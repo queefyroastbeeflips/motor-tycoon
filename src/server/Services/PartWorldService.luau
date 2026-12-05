@@ -580,23 +580,26 @@ function PartWorldService.near(
 	return out
 end
 
--- Uses up the listed parts for good. All of them or none, with no yield.
-function PartWorldService.consume(player: Player, uids: { number }): boolean
+-- Uses up the listed parts. All of them or none, with no yield. The second result is their saved entries, for a
+-- caller that can give a part back (building pieces).
+function PartWorldService.consume(player: Player, uids: { number }): (boolean, { Types.PartEntry }?)
 	local list: { Record } = {}
 	local seen: { [number]: boolean } = {}
 	for _, uid in uids do
 		local record = records[uid]
 		if not record or record.owner ~= player or seen[uid] then
-			return false
+			return false, nil
 		end
 		seen[uid] = true
 		table.insert(list, record)
 	end
+	local entries: { Types.PartEntry } = {}
 	for _, record in list do
+		table.insert(entries, record.saved)
 		remove(record)
 	end
 	DataService.markDirty(player)
-	return true
+	return true, entries
 end
 
 -- A flat marked square with a post, a sign and one prompt.

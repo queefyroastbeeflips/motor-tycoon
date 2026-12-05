@@ -50,3 +50,8 @@ DataStore: `PlayerData_v1`, key `Player_<UserId>`. Record wrapper:
 `plot.pieces = { number }`, at most 400. One building piece per number: piece code, cell x, cell z, level and turn packed
 together (`Config/Build.encode` / `decode`). A number the game does not know is kept and not built. Older saves get an
 empty list. 400 pieces are about 3 KB as JSON.
+
+## v8 (2026-12-04, V2-9)
+
+`plot.pieceParts = { [piece number as text] = PartEntry }`: the car part inside a window, door or garage door. Taking the
+piece down moves the entry to the Parts Stash (or lost and found). Older saves get an empty table.
