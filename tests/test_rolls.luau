@@ -1,0 +1,130 @@
+-- Rolls: shown odds are the rolled odds, restricted players never roll, and Bolts and parts move together.
+local on, restricted, broken, asks = true, false, false, 0
+local data = nil
+local roll = 0
+Random = {
+	new = function()
+		return {
+			NextNumber = function()
+				return roll
+			end,
+		}
+	end,
+}
+local guid = 0
+local load = newServer({
+	Flags = {
+		enabled = function()
+			return on
+		end,
+	},
+	DataService = {
+		get = function()
+			return data
+		end,
+		markDirty = function() end,
+	},
+	NotifyService = { send = function() end },
+}, {
+	HttpService = {
+		GenerateGUID = function()
+			guid += 1
+			return "id" .. guid
+		end,
+	},
+	PolicyService = {
+		GetPolicyInfoForPlayerAsync = function()
+			asks += 1
+			if broken then
+				error("policy down")
+			end
+			return { ArePaidRandomItemsRestricted = restricted }
+		end,
+	},
+})
+local Rolls, Service, Bolts, Stash =
+	load("Rolls"), load("RollService"), load("Bolts"), load("PartStash")
+local crate = Rolls.CRATES.Parts
+
+local function sum(list)
+	local total = 0
+	for _, v in list do
+		total += v
+	end
+	return total
+end
+for _, c in Rolls.CRATES do
+	check(math.abs(sum(c.odds) - 100) < 1e-9, "odds add to 100")
+	for pity = 0, c.pityAt + 1 do
+		check(math.abs(sum(Rolls.odds(c, pity)) - 100) < 1e-9, "shown odds add to 100")
+	end
+end
+-- Rolling 10,000 evenly spaced numbers gives exactly the shown percentages.
+for _, pity in { 0, crate.pityAt - 1 } do
+	local odds, counts = Rolls.odds(crate, pity), { 0, 0, 0, 0, 0 }
+	for i = 0, 9999 do
+		local r = Rolls.pick(odds, (i + 0.5) / 10000)
+		counts[r] += 1
+	end
+	for rarity = 1, 5 do
+		check(
+			math.abs(counts[rarity] / 100 - odds[rarity]) < 0.02,
+			"rolled equals shown " .. rarity
+		)
+	end
+end
+check(Rolls.odds(crate, crate.pityAt - 1)[3] == 0, "pity roll is Epic or better")
+check(#Rolls.describe(crate, 0) == 8, "five rarities, parts, condition, guarantee")
+
+local function newData()
+	return { bolts = 0, rolls = { pity = {}, log = {} }, stash = {}, lostFound = {}, unlocks = {} }
+end
+local function player()
+	return { SetAttribute = function() end }
+end
+
+local p = player()
+data = newData()
+check(Service.roll(p, "Parts") == nil and #data.stash == 0, "no bolts no part")
+check(Bolts.add(p, 500), "given")
+check(not Bolts.add(p, -5) and not Bolts.add(p, 1.5) and not Bolts.add(p, 0 / 0), "bad amounts")
+check(not Bolts.spend(p, -5) and data.bolts == 500, "cannot spend a negative")
+check(
+	Service.roll(p, "Nope") == nil and Service.roll(p, 5) == nil and data.bolts == 500,
+	"bad crate"
+)
+
+local got = Service.roll(p, "Parts")
+check(got and got.r == 1 and got.i == "id1" and got.v > 0, "a part with an id")
+check(
+	data.bolts == 495 and #data.stash == 1 and data.rolls.log[1].id == "id1",
+	"charged and logged"
+)
+for _ = 2, crate.pityAt - 1 do
+	check(Service.roll(p, "Parts").r == 1, "commons before the guarantee")
+end
+check(Service.roll(p, "Parts").r >= crate.pityFloor, "guaranteed roll")
+check(data.rolls.pity.Parts == 0, "pity starts over")
+
+while #data.stash < Stash.CAP do
+	check(Service.roll(p, "Parts") ~= nil, "room left")
+end
+local before = data.bolts
+check(Service.roll(p, "Parts") == nil and data.bolts == before, "full stash keeps the bolts")
+check(#data.rolls.log <= 50, "log is capped")
+check(asks == 1, "policy asked once")
+
+data = newData()
+data.bolts = 50
+restricted = true
+check(Service.roll(player(), "Parts") == nil and data.bolts == 50, "restricted never rolls")
+restricted, broken = false, true
+local q = player()
+check(Service.roll(q, "Parts") == nil and data.bolts == 50, "unknown counts as restricted")
+broken = false
+check(Service.roll(q, "Parts") ~= nil, "a failed check is asked again")
+on = false
+check(
+	Service.roll(q, "Parts") == nil and not Bolts.add(q, 5) and data.bolts == 45,
+	"off does nothing"
+)

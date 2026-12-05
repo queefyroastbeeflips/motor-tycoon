@@ -20,6 +20,7 @@ export type PlacedMachine = {
 export type PartEntry = {
 	d: string, -- PartCatalog def id
 	r: number, -- rarity 1..5
+	i: string?, -- server-made id, set on parts that came from a roll (v11)
 	c: number, -- condition 1..4
 	v: number, -- sale value, bonuses included, fixed when the part was made
 	t: number?, -- os.time() it entered lost and found
@@ -55,10 +56,15 @@ export type PlayerData = {
 	worldParts: { PartEntry }, -- parts currently out in the world; put away on the next visit (v5)
 	permissions: { allow: { number }, deny: { number } }, -- user ids trusted or blocked on the yard (v6)
 	restore: { class: string, step: number, parts: { PartEntry } }?, -- the car on the Restoration Bench (v9)
+	bolts: number, -- Gold Bolts, the rare currency (v11); only server/Services/Bolts changes it
+	rolls: {
+		pity: { [string]: number }, -- per crate: rolls since a top outcome
+		log: { { id: string, crate: string, item: string, at: number } }, -- the last rolls, for tracing
+	},
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 10 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys
+Types.SCHEMA_VERSION = 11 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -86,6 +92,8 @@ function Types.defaultPlayerData(): PlayerData
 		stash = {},
 		lostFound = {},
 		worldParts = {},
+		bolts = 0,
+		rolls = { pity = {}, log = {} },
 		permissions = { allow = {}, deny = {} },
 	}
 end

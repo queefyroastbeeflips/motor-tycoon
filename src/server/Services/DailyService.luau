@@ -75,6 +75,12 @@ function DailyService.claim(player: Player): boolean
 		data.discoveries["daily_plate"] = true
 		extra = " Your plate is now gold!"
 	end
+	if day == 7 then
+		local Bolts = require(script.Parent.Bolts)
+		if Bolts.add(player, Bolts.DAILY_SEVEN) then
+			extra ..= string.format(" +%d Gold Bolts!", Bolts.DAILY_SEVEN)
+		end
+	end
 	DataService.markDirty(player)
 	publish(player, data)
 	NotifyService.send(

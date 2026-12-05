@@ -1,5 +1,7 @@
 # Planner notes (owned by the planning chat)
 
+> Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.
+
 Read this file FIRST in every build run, then docs/IDEAS.md, then the latest section of docs/HANDOFF.md.
 This file is the authority on build ORDER and design specs. Labels in IDEAS.md are the builder's
 brainstorm; where they disagree with this file, this file wins.

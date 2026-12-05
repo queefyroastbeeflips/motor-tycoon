@@ -19,3 +19,7 @@ Confirmed decisions vs. open questions. Update with dates as things change.
 ## Open
 
 See section 20 of MASTER_PLAN.md (name, map, prices, monetization, team, schedule).
+
+## 2026-12-04 (owner)
+Light pay-to-win, a rare paid currency (Gold Bolts), season pass, rolls with shown odds, and an auction house where
+almost everything trades for coins. Details: DESIGN/ROLLS_AUCTION_PREMIUM.md. Plan first, then build behind flags.

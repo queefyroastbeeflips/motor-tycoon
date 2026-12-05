@@ -1,5 +1,7 @@
 # Money and fun plan (planner, 2026-12-03)
 
+> Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.
+
 Owner asks: plan ALL the money making, keep it fun and entertaining, and add our own versions of a movement system, vehicle locking and a winch. We do NOT buy or copy marketplace products (ASSET_POLICY inspiration rule); everything below is designed and built by us, server-authoritative, all numbers in Config.
 
 ## 0. MAIN LOOP v2: "cars are the trees" (owner 2026-12-03, planner proposal, needs owner yes)

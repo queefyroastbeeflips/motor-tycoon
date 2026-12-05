@@ -1,5 +1,7 @@
 # Map Balance, Retention and Robux (map lane, 2026-12-02)
 
+> Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.
+
 Owner direction (11:50): make it balanced, make people keep wanting to play, add ways to earn Robux that do not ruin the game, add a reward for the Marlowe ending if it is balanced, and feel free to change, optimize and add NPCs.
 
 Status: PLAN. Every number is a placeholder to be playtested (docs/ECONOMY.md says the same about its own table). Where this file disagrees with PLANNER.md rules, the planner rules win and this file changes. Robux itself stays OFF until the core is validated (MASTER_PLAN section 19); this plan only makes sure the map leaves room for it.

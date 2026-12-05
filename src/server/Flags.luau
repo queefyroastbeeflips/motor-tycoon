@@ -24,6 +24,7 @@ local state: { [string]: boolean } = {
 	wreckClasses = false, -- V2-14: road wrecks come in several classes (needs physicalParts)
 	restore = false, -- V2-10: the Restoration Bench (needs physicalParts)
 	barnKeys = false, -- V2-15: garage keys and the locked garage in the hidden barn (needs physicalParts)
+	rolls = false, -- Gold Bolts and crates (docs/DESIGN/ROLLS_AUCTION_PREMIUM.md)
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 

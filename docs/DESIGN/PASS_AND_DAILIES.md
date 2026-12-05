@@ -1,4 +1,6 @@
 # Season pass, daily rewards and long-term pacing (planner, 2026-12-03). DESIGN ONLY, nothing built, nothing sold until the release gates pass and the owner approves each product.
+
+> Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.
 Owner direction: a pass, daily rewards, a special vehicle at the end of the pass, and a free beginner vehicle for buyers. Lumber Tycoon style slow build-up. Everything below is a TEST VALUE.
 
 ## Rules that keep it fair (non-negotiable)

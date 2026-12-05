@@ -156,6 +156,8 @@ the _TEST store, so a published place opened in Studio with API access never tou
     a trailer, load more than a small truck holds, swap to it and press E: it refuses, names a bigger truck, and no
     truck appears.
 95. [ ] Flag sprint on: Shift sprints and does not turn on shift lock. Flag off: shift lock works again.
+96. [ ] Studio, flag rolls on. Command bar (server): DevRolls:Fire(player,"give",50), then "odds","Parts" (percentages
+    shown), then "roll","Parts": 5 Bolts go and one part is in the Parts Stash. With the flag off nothing happens.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is

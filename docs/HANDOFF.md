@@ -1177,3 +1177,17 @@ trailer, so nothing can overflow), bench walk-away pause, T cancel, missing-part
 QUESTIONS: decisions on Q34 to Q47 and new Q48. QA 93 to 95.
 Test profile: yard now also has a Restoration Bench; money 68,591; garage window was used (DevKeys reset clears it).
 Next in the queue: V2-12 and V2-16, neither claimed yet.
+
+## 2026-12-04 build: Gold Bolts and Parts Crate, server only (flag rolls, OFF)
+
+Owner changed direction: light pay-to-win, paid currency, season pass, rolls, auction house. Read
+docs/DESIGN/ROLLS_AUCTION_PREMIUM.md before touching monetization or trading. Older rules are marked as replaced.
+
+Built: Bolts (only writer of data.bolts), Config/Rolls, RollService with PolicyService check, save schema v11, day 7
+of the daily streak gives 10 Bolts while the flag is on, test_rolls.
+VERIFIED offline: all tests, types 0 new, selene 0/0, StyLua ok, rojo build.
+NOT verified: anything in Studio (QA 96). Not built: roll screen, Robux purchases, paint/vehicle/boost crates,
+inventory, auction house, season pass.
+Known gap: a rolled part's id (PartEntry.i) is not yet kept once the part is carried into the world. Fix with the
+inventory work, before the auction house.
+Studio hook: game.ServerStorage.DevRolls:Fire(player, "give" | "odds" | "roll", amount or "Parts").
