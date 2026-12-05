@@ -1,0 +1,520 @@
+--!nonstrict
+-- WorldArt: turns the gray boxes a new player sees first (salvage, shop stands, the pickup) into readable objects
+-- and gives their floating names one style. Cosmetic and client-only; see PartDress.
+local CollectionService = game:GetService("CollectionService")
+local Workspace = game:GetService("Workspace")
+
+local PartDress = require(script.Parent:WaitForChild("PartDress"))
+
+local GLASS = Color3.fromRGB(60, 90, 115)
+local DARK = Color3.fromRGB(30, 32, 36)
+local STEEL = Color3.fromRGB(165, 170, 178)
+local RUST = Color3.fromRGB(145, 80, 40)
+local LAMP = Color3.fromRGB(255, 240, 190)
+local RED = Color3.fromRGB(215, 50, 40)
+local CREAM = Color3.fromRGB(240, 232, 210)
+
+local function box(x, y, z, sx, sy, sz, extra)
+	local spec = { size = Vector3.new(sx, sy, sz), at = CFrame.new(x, y, z) }
+	for key, value in extra or {} do
+		spec[key] = value
+	end
+	return spec
+end
+
+-- A wheel: a cylinder whose round faces look along X.
+local function wheel(list, x, y, z, diameter, width)
+	table.insert(
+		list,
+		box(x, y, z, width, diameter, diameter, {
+			shape = Enum.PartType.Cylinder,
+			color = DARK,
+			material = Enum.Material.Rubber,
+		})
+	)
+	table.insert(
+		list,
+		box(x, y, z, width + 0.1, diameter * 0.45, diameter * 0.45, {
+			shape = Enum.PartType.Cylinder,
+			color = STEEL,
+			material = Enum.Material.Metal,
+		})
+	)
+end
+
+local function wreck(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local top = h / 2
+	local list = {
+		box(
+			0,
+			top + 0.75,
+			d * 0.04,
+			w * 0.9,
+			1.5,
+			d * 0.36,
+			{ tint = -0.12, material = Enum.Material.CorrodedMetal }
+		),
+		box(
+			0,
+			top + 1.6,
+			d * 0.04,
+			w * 0.92,
+			0.2,
+			d * 0.38,
+			{ tint = -0.3, material = Enum.Material.CorrodedMetal }
+		),
+		box(
+			0,
+			top + 0.8,
+			d * 0.04,
+			w * 0.92,
+			0.9,
+			d * 0.28,
+			{ color = GLASS, material = Enum.Material.Glass, alpha = 0.25 }
+		),
+		box(
+			w * 0.12,
+			top + 0.06,
+			-d * 0.3,
+			w * 0.5,
+			0.1,
+			d * 0.16,
+			{ color = RUST, material = Enum.Material.CorrodedMetal }
+		),
+		box(
+			0,
+			-h * 0.2,
+			-d / 2 - 0.15,
+			w * 0.96,
+			0.6,
+			0.3,
+			{ color = STEEL, material = Enum.Material.CorrodedMetal }
+		),
+		box(
+			w * 0.3,
+			h * 0.12,
+			-d / 2 - 0.05,
+			1,
+			0.55,
+			0.15,
+			{ color = LAMP, material = Enum.Material.Glass }
+		),
+		box(-w * 0.3, h * 0.12, -d / 2 - 0.05, 1, 0.55, 0.15, { color = DARK }),
+		box(w * 0.34, h * 0.1, d / 2 + 0.05, 1, 0.5, 0.15, { color = RED }),
+	}
+	-- Three wheels: one is long gone.
+	wheel(list, w / 2, -h * 0.22, -d * 0.3, h * 0.72, 0.6)
+	wheel(list, -w / 2, -h * 0.22, -d * 0.3, h * 0.72, 0.6)
+	wheel(list, w / 2, -h * 0.22, d * 0.3, h * 0.72, 0.6)
+	return list
+end
+
+local function appliance(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local front = d / 2 + 0.04
+	return {
+		box(0, h * 0.34, front, w * 0.92, h * 0.22, 0.08, { tint = -0.08 }),
+		box(0, -h * 0.13, front, w * 0.86, h * 0.64, 0.1, { tint = 0.35 }),
+		box(
+			w * 0.3,
+			h * 0.02,
+			front + 0.15,
+			0.18,
+			h * 0.3,
+			0.18,
+			{ color = STEEL, material = Enum.Material.Metal }
+		),
+		box(-w * 0.22, h * 0.34, front + 0.08, 0.35, 0.35, 0.1, { color = DARK }),
+		box(
+			w * 0.14,
+			h * 0.34,
+			front + 0.08,
+			w * 0.3,
+			0.25,
+			0.1,
+			{ color = GLASS, material = Enum.Material.Neon }
+		),
+		box(0, h / 2 + 0.08, 0, w + 0.1, 0.16, d + 0.1, { tint = -0.2 }),
+		box(0, -h / 2 + 0.15, 0, w + 0.08, 0.3, d + 0.08, { color = DARK }),
+	}
+end
+
+local function crate(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local list = {}
+	local extra = { tint = -0.45, material = Enum.Material.DiamondPlate }
+	for _, x in { -w / 2, w / 2 } do
+		for _, z in { -d / 2, d / 2 } do
+			table.insert(list, box(x, 0, z, 0.3, h + 0.1, 0.3, extra))
+		end
+	end
+	for _, y in { -h / 2, h / 2 } do
+		for _, z in { -d / 2, d / 2 } do
+			table.insert(list, box(0, y, z, w, 0.3, 0.3, extra))
+		end
+		for _, x in { -w / 2, w / 2 } do
+			table.insert(list, box(x, y, 0, 0.3, 0.3, d, extra))
+		end
+	end
+	table.insert(list, box(0, 0, d / 2 + 0.03, w * 0.5, 0.5, 0.06, { color = CREAM }))
+	return list
+end
+
+local function cabinet(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local front = d / 2 + 0.04
+	local list = {
+		box(0, 0, front, 0.08, h * 0.9, 0.06, { color = DARK }),
+		box(
+			0,
+			h / 2 + 0.12,
+			0,
+			w + 0.3,
+			0.24,
+			d + 0.3,
+			{ tint = -0.3, material = Enum.Material.Metal }
+		),
+		box(
+			w * 0.22,
+			h * 0.18,
+			front + 0.02,
+			w * 0.3,
+			w * 0.3,
+			0.08,
+			{ color = Color3.fromRGB(245, 200, 40) }
+		),
+		box(
+			-0.25,
+			0,
+			front + 0.1,
+			0.12,
+			0.6,
+			0.12,
+			{ color = STEEL, material = Enum.Material.Metal }
+		),
+	}
+	for i = 0, 3 do
+		table.insert(
+			list,
+			box(0, -h * 0.22 - i * 0.28, front + 0.02, w * 0.72, 0.1, 0.08, { color = DARK })
+		)
+	end
+	return list
+end
+
+-- A stall: roof cap, striped awning and a counter on the face the street sees (+Z).
+local function stall(s: Vector3, accent: Color3)
+	local w, h, d = s.X, s.Y, s.Z
+	local list = {
+		box(
+			0,
+			h / 2 + 0.25,
+			0,
+			w + 0.8,
+			0.5,
+			d + 0.8,
+			{ color = DARK, material = Enum.Material.Metal }
+		),
+		box(
+			0,
+			-h / 2 + 1.1,
+			d / 2 + 0.45,
+			w * 0.86,
+			0.25,
+			1,
+			{ color = CREAM, material = Enum.Material.WoodPlanks }
+		),
+		box(
+			0,
+			-h / 2 + 0.5,
+			d / 2 + 0.25,
+			w * 0.82,
+			1,
+			0.5,
+			{ tint = -0.3, material = Enum.Material.WoodPlanks }
+		),
+		box(
+			0,
+			0.35,
+			d / 2 + 0.03,
+			w * 0.7,
+			h * 0.32,
+			0.08,
+			{ color = GLASS, material = Enum.Material.Glass }
+		),
+	}
+	local stripes = 7
+	local each = (w + 0.4) / stripes
+	for i = 1, stripes do
+		local spec = box(0, 0, 0, each, 0.18, 2, { color = if i % 2 == 0 then CREAM else accent })
+		spec.at = CFrame.new(-(w + 0.4) / 2 + (i - 0.5) * each, h / 2 - 1, d / 2 + 0.85)
+			* CFrame.Angles(math.rad(18), 0, 0)
+		table.insert(list, spec)
+	end
+	return list
+end
+
+local function garage(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local front = d / 2 + 0.05
+	local list = {
+		box(
+			0,
+			h / 2 + 0.3,
+			0,
+			w + 0.8,
+			0.6,
+			d + 0.8,
+			{ color = DARK, material = Enum.Material.Metal }
+		),
+		box(
+			0,
+			-h * 0.1,
+			front,
+			w * 0.72,
+			h * 0.78,
+			0.1,
+			{ color = STEEL, material = Enum.Material.Metal }
+		),
+		box(0, h * 0.36, front + 0.1, w * 0.8, 0.45, 0.2, { color = Color3.fromRGB(245, 190, 40) }),
+	}
+	for i = 0, 5 do
+		table.insert(
+			list,
+			box(0, -h * 0.4 + i * h * 0.12, front + 0.08, w * 0.7, 0.1, 0.06, { color = DARK })
+		)
+	end
+	for _, side in { -1, 1 } do
+		table.insert(
+			list,
+			box(side * w * 0.43, -h * 0.1, front + 0.15, 0.35, h * 0.8, 0.35, { color = RED })
+		)
+	end
+	return list
+end
+
+local function noticeBoard(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local front = d / 2 + 0.05
+	local list = {
+		box(0, h / 2 + 0.3, 0, w + 0.8, 0.5, d + 0.8, { color = DARK }),
+		box(
+			0,
+			0,
+			front,
+			w * 0.9,
+			h * 0.82,
+			0.05,
+			{ color = Color3.fromRGB(175, 135, 90), material = Enum.Material.Fabric }
+		),
+	}
+	for i = 0, 5 do
+		local x = -w * 0.27 + (i % 3) * w * 0.27
+		local y = if i < 3 then h * 0.18 else -h * 0.2
+		table.insert(list, box(x, y, front + 0.06, w * 0.2, h * 0.28, 0.04, { color = CREAM }))
+		table.insert(list, box(x, y + h * 0.11, front + 0.1, 0.18, 0.18, 0.06, { color = RED }))
+	end
+	return list
+end
+
+-- The pickup, in chassis space (front is -Z). Matches the boxes VehicleService builds.
+local function pickup(w: number, flatbed: boolean)
+	local half = w / 2
+	local list = {
+		box(0, 4.1, -3, w + 0.15, 0.22, 5.15, { tint = -0.15 }),
+		box(0, 3, -5.52, w - 0.7, 1.4, 0.08, { color = GLASS, material = Enum.Material.Glass }),
+		box(0, 3, -0.48, w - 1.4, 1.1, 0.08, { color = GLASS, material = Enum.Material.Glass }),
+		box(half + 0.02, 3, -3, 0.08, 1.3, 3.8, { color = GLASS, material = Enum.Material.Glass }),
+		box(-half - 0.02, 3, -3, 0.08, 1.3, 3.8, { color = GLASS, material = Enum.Material.Glass }),
+		box(
+			0,
+			0.35,
+			-6.05,
+			w * 0.42,
+			0.55,
+			0.12,
+			{ color = DARK, material = Enum.Material.DiamondPlate }
+		),
+		box(0, -0.3, -6.2, w + 0.4, 0.45, 0.45, { color = STEEL, material = Enum.Material.Metal }),
+		box(0, -0.3, 6.2, w + 0.4, 0.4, 0.35, { color = STEEL, material = Enum.Material.Metal }),
+		box(
+			0,
+			4.35,
+			-3.6,
+			w * 0.5,
+			0.25,
+			0.5,
+			{ color = Color3.fromRGB(255, 170, 30), material = Enum.Material.Neon }
+		),
+	}
+	for _, side in { -1, 1 } do
+		local x = side * (half - 0.75)
+		table.insert(
+			list,
+			box(x, 0.35, -6.07, 1, 0.55, 0.14, { color = LAMP, material = Enum.Material.Neon })
+		)
+		table.insert(
+			list,
+			box(
+				side * (half - 0.4),
+				0.2,
+				6.08,
+				0.6,
+				0.5,
+				0.12,
+				{ color = RED, material = Enum.Material.Neon }
+			)
+		)
+		table.insert(list, box(side * (half + 0.55), 0.75, -4, 1.4, 0.25, 3.1, { tint = -0.25 }))
+		table.insert(list, box(side * (half + 0.55), 0.75, 4, 1.4, 0.25, 3.1, { tint = -0.25 }))
+		table.insert(list, box(side * (half + 0.35), 2.9, -5.1, 0.55, 0.5, 0.25, { color = DARK }))
+		if not flatbed then
+			table.insert(list, box(side * (half - 0.15), 1.65, 3, 0.3, 1.1, 5.5, { tint = 0 }))
+		end
+	end
+	if not flatbed then
+		table.insert(list, box(0, 1.65, 5.88, w - 0.3, 1.1, 0.24, { tint = -0.1 }))
+	end
+	return list
+end
+
+local function styleName(part: BasePart)
+	local gui = part:FindFirstChildOfClass("BillboardGui")
+	local label = gui and gui:FindFirstChildOfClass("TextLabel")
+	if not label or label:FindFirstChildOfClass("UICorner") then
+		return
+	end
+	label.Font = Enum.Font.GothamBold
+	label.BackgroundColor3 = Color3.fromRGB(22, 26, 34)
+	label.BackgroundTransparency = 0.2
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = label
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = Color3.fromRGB(255, 196, 60)
+	stroke.Thickness = 1.5
+	stroke.Parent = label
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 8)
+	padding.PaddingRight = UDim.new(0, 8)
+	padding.PaddingTop = UDim.new(0, 5)
+	padding.PaddingBottom = UDim.new(0, 5)
+	padding.Parent = label
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 18
+	limit.Parent = label
+end
+
+local SALVAGE = {
+	Appliance = appliance,
+	MetalCrate = crate,
+	SpillCrate = crate,
+	ElectricalCabinet = cabinet,
+}
+
+local function dressSalvage(model: Instance)
+	task.spawn(function()
+		local body = model:WaitForChild("Body", 15)
+		if not body or not body:IsA("BasePart") then
+			return
+		end
+		local kind = model:GetAttribute("SalvageType")
+		local maker = SALVAGE[kind]
+		if
+			not maker
+			and typeof(kind) == "string"
+			and string.find(kind, "Wreck")
+			and kind ~= "GhostWreck"
+		then
+			maker = wreck
+		end
+		if maker then
+			PartDress.add(body, maker(body.Size))
+			-- Wreck classes change the size after spawning.
+			body:GetPropertyChangedSignal("Size"):Connect(function()
+				PartDress.add(body, maker(body.Size))
+			end)
+		end
+		body:WaitForChild("BillboardGui", 5)
+		styleName(body)
+	end)
+end
+
+CollectionService:GetInstanceAddedSignal("Salvage"):Connect(dressSalvage)
+for _, model in CollectionService:GetTagged("Salvage") do
+	dressSalvage(model)
+end
+
+local STALLS = {
+	LocalScrapDealer = Color3.fromRGB(45, 140, 75),
+	YardOffice = Color3.fromRGB(95, 125, 80),
+}
+
+local done = setmetatable({}, { __mode = "k" })
+
+local function dressStand(part: Instance)
+	if not part:IsA("BasePart") or done[part] then
+		return
+	end
+	local specs
+	if part.Name == "StarterGarage" then
+		specs = garage(part.Size)
+	elseif part.Name == "ContractBoard" then
+		specs = noticeBoard(part.Size)
+	elseif STALLS[part.Name] then
+		specs = stall(part.Size, STALLS[part.Name])
+	elseif part:GetAttribute("ShopId") then
+		specs = stall(part.Size, Color3.fromRGB(60, 95, 185))
+	end
+	if specs then
+		done[part] = true
+		PartDress.add(part, specs)
+		task.delay(1, styleName, part)
+	end
+end
+
+local function isVehicle(model: Instance): boolean
+	return model:IsA("Model") and model:GetAttribute("VehicleType") ~= nil
+end
+
+local function dressVehicle(model: Instance)
+	task.spawn(function()
+		local chassis = model:WaitForChild("Chassis", 15)
+		local kind = model:GetAttribute("VehicleType")
+		-- The tow truck already has its own meshes.
+		if
+			chassis
+			and chassis:IsA("BasePart")
+			and kind ~= "TowTruck"
+			and model:WaitForChild("Cab", 10)
+		then
+			PartDress.add(chassis, pickup(chassis.Size.X, kind == "Flatbed"))
+		end
+	end)
+end
+
+Workspace.ChildAdded:Connect(function(child)
+	task.defer(function()
+		if isVehicle(child) then
+			dressVehicle(child)
+		end
+	end)
+end)
+for _, child in Workspace:GetChildren() do
+	if isVehicle(child) then
+		dressVehicle(child)
+	end
+end
+
+-- Stands stream in and out, so look again now and then; it is a handful of names.
+while true do
+	local field = Workspace:FindFirstChild("WestfieldStarterField")
+	if field then
+		for _, child in field:GetChildren() do
+			dressStand(child)
+		end
+	end
+	task.wait(2)
+end
