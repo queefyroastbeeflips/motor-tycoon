@@ -1415,19 +1415,19 @@ do
 		for i, button in { yardButton, codexButton, paintButton } do
 			button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
 			button.Position = if compact
-				then UDim2.fromOffset(if i == 2 then 228 else 120, if i == 3 then 152 else 100)
+				then UDim2.fromOffset(if i == 2 then 186 else 106, if i == 3 then 152 else 100)
 				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
-			button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
+			button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
 		end
 		yardPanel.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 		-- On desktop it starts right of the Stats / Sound column so a short window cannot cover those buttons.
 		yardPanel.Position = if compact
-			then UDim2.fromOffset(336, 100)
+			then UDim2.fromOffset(270, 100)
 			else UDim2.new(0, 132, 1, -64)
 		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -108) else UDim2.fromOffset(300, 220)
 		paintFrame.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 		paintFrame.Position = if compact
-			then UDim2.fromOffset(336, 100)
+			then UDim2.fromOffset(270, 100)
 			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{

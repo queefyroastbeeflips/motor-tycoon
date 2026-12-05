@@ -37,7 +37,7 @@ local function text(
 	return label
 end
 
-local function welcome()
+local function welcome(again: boolean?)
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	local card = Instance.new("Frame")
 	card.Name = "Welcome"
@@ -72,15 +72,21 @@ local function welcome()
 		end)
 	end
 
-	local title = text(card, "WELCOME TO MOTOR TYCOON", 12, 30, 22)
+	local title = text(card, if again then "HOW TO PLAY" else "WELCOME TO MOTOR TYCOON", 12, 30, 22)
 	title.Font = Enum.Font.GothamBlack
 	title.TextColor3 = GOLD
 	text(card, "Turn junk into money, then into a bigger yard and better trucks.", 46, 40, 15)
-	local steps = {
-		"1.  Take apart the crate in front of you (two holds)",
-		"2.  Sell the materials at the Local Scrap Dealer",
-		"3.  Buy machines and put them in your yard",
-	}
+	local steps = if again
+		then {
+			"1.  Take things apart, then sell at the Scrap Dealer",
+			"2.  Buy machines, then place them with the Yard button",
+			"3.  Free truck at the Starter Garage (again if stuck)",
+		}
+		else {
+			"1.  Take apart the crate in front of you (two holds)",
+			"2.  Sell the materials at the Local Scrap Dealer",
+			"3.  Buy machines and put them in your yard",
+		}
 	for index, step in steps do
 		local line = text(card, step, 70 + index * 24, 22, 15)
 		line.TextXAlignment = Enum.TextXAlignment.Left
@@ -105,7 +111,7 @@ local function welcome()
 	go.Font = Enum.Font.GothamBlack
 	go.TextSize = 20
 	go.TextColor3 = Color3.new(1, 1, 1)
-	go.Text = "LET'S GO"
+	go.Text = if again then "GOT IT" else "LET'S GO"
 	go.Parent = card
 	Instance.new("UICorner").Parent = go
 
@@ -260,3 +266,24 @@ player.CharacterAdded:Connect(watchSeat)
 if player.Character then
 	task.spawn(watchSeat, player.Character)
 end
+
+-- "?" brings the instructions back at any time; pressing it again puts them away.
+local help = Instance.new("TextButton")
+help.Name = "HelpButton"
+help.Position = UDim2.fromOffset(12, 52)
+help.Size = UDim2.fromOffset(44, 44)
+help.BackgroundColor3 = Color3.fromRGB(45, 60, 95)
+help.Font = Enum.Font.GothamBlack
+help.TextSize = 24
+help.TextColor3 = Color3.new(1, 1, 1)
+help.Text = "?"
+help.Parent = gui
+Instance.new("UICorner").Parent = help
+help.Activated:Connect(function()
+	local open = gui:FindFirstChild("Welcome")
+	if open then
+		open:Destroy()
+	else
+		welcome(true)
+	end
+end)

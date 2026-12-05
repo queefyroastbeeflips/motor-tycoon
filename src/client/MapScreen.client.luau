@@ -91,8 +91,8 @@ button.Parent = gui
 local function layoutButton()
 	local compact = game:GetService("UserInputService").TouchEnabled and camera.ViewportSize.Y < 500
 	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	button.Position = if compact then UDim2.fromOffset(228, 152) else UDim2.new(0, 370, 1, -10)
-	button.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 48)
+	button.Position = if compact then UDim2.fromOffset(186, 152) else UDim2.new(0, 370, 1, -10)
+	button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
 end
 game:GetService("Workspace").CurrentCamera
 	:GetPropertyChangedSignal("ViewportSize")

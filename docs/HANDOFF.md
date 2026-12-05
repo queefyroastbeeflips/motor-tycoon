@@ -1424,3 +1424,12 @@ VERIFIED in Studio (fresh profile, teleports, seated by script): free pickup fro
 chip returns after the pickup; drive hint shows, W drives, Space gets out. selene, stylua clean.
 NOT verified: event headline suppression (no event watched), phone and gamepad wording of the hint, goal 7 since
 today's changes. NOT PUBLISHED (v95 has none of today's three opening passes).
+## 2026-12-05 ~16:20 CT (build): how-to-play button, phone buttons
+Owner, in chat: "publish and keep developing you can always publish it if you think thats whats best". Standing
+yes for publishing the private Motor Tycoon TEST place only; audience and settings are not covered.
+PUBLISHED: v103 (the beginning passes up to commit ab44daf).
+Built after v103: a '?' button (left side) reopens the welcome card as HOW TO PLAY; phone button block is narrower
+so prompts and panels stay clear of it.
+VERIFIED in Studio: '?' opens and closes on desktop and does not overlap on the iPhone 14 emulator; on the
+emulator the Dismantle prompt is no longer clipped and the Yard panel opens. selene, stylua clean.
+NOT verified: real phone, controller, two players, rejoin on a published server.
