@@ -456,3 +456,7 @@ Not built from the design: ravine or pond wrecks, blocked-road jobs that open sh
 co-op bonus, Recovery Log, titles.
 Questions: (a) should winching your own truck ever snap the rope, or only recovery jobs? (b) save the call cooldowns?
 Proposed default: keep both as built until a timed play session.
+### Q50 (V2-16 balance) apply the calibration changes now?
+ECONOMY_V2_CALIBRATION recommends part values x1.25, tier 3 at 55,000 (now 40,000), shorter early timers and zone
+richness changes. All come from a model, not from play. None applied. Q11.1 had accepted 40,000.
+Proposed default: change nothing until one timed session gives [Pace] numbers (QA 101), then tune in one pass.

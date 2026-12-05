@@ -170,6 +170,8 @@ the _TEST store, so a published place opened in Studio with API access never tou
 100. [ ] Flag winch on: at the orange post by each stranded truck, hook and reel it in. It pays once, then returns
     minutes later. A load too heavy for your cable snaps it in about 2 s and Miller's sells it again. Walking away
     from the post lets go and pays nothing. Flag off: posts, trucks, buttons and cables in the shop are gone.
+101. [ ] Play normally for 30 minutes using at least two ways of earning, then in the server command bar run
+    game.ServerStorage.DevLedger:Fire(game.Players:GetPlayers()[1],"pace") and send the [Pace] lines.
 
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is

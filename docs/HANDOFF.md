@@ -1242,3 +1242,15 @@ Known: tools/audit_remotes.ps1 still reports SprintService and WinchService. Bot
 the handler calls, which the script cannot see. Gate 4 asks for 0, so the script or the handlers need a small change.
 Not built: see QUESTIONS Q49. Test profile: has one Winch Rope, money 68,611.
 Next in the queue: V2-16 (telemetry and balance pass), not claimed. The auction house (ROLLS design step 4) is also open.
+## 2026-12-05 ~10:25 CT build: V2-16 first step, coins per minute per loop
+
+Built: Config/Pace and a hook in the Ledger. Each loop payment (materials, parts, restore, contracts, events,
+recovery) is charged the time since the previous one, capped at 10 minutes; bonuses take no time. Also keeps first pay
+and first purchase time. On leaving, a live server sends custom event coins_per_min_<loop> for loops with 3 or more
+payments over 3 or more minutes. Studio: DevLedger(player, "pace"). tools/audit_remotes.ps1 now follows a handler into
+a same-file function, so it reports OK (the code of those two remotes did not change).
+VERIFIED in Studio: one recovery job gave "recovery: 80 coins, 1 payments, 0.5 min, 171 per min (too little data)".
+VERIFIED offline: StyLua, selene 0/0, remote audit OK; unit tests including test_pace passed in the GitHub check.
+NOT verified: a first purchase time in Studio, the analytics events on a published server, any real balance numbers.
+The commit "V2-16 first step" mentions the audit change; it is actually in the commit after it.
+NOT done: the V2-16 acceptance (within 2x per loop). It needs a timed play session (QA 101). No prices changed (Q50).
