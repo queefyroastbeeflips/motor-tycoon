@@ -1357,3 +1357,14 @@ CORRECTIONS to earlier sections today: the 'not approved' sound was the collisio
 'Truck 786/600' seen on the test profile came from the dev command DevSpawnPickup, which skips the garage's fit
 check, so it is not a player bug.
 Idea, not built: buying a Tow Truck or Mud Crawler does not count for the 'Buy a bigger truck' goal.
+
+## 2026-12-05 ~14:10 CT (build): checks after the Studio restart, yard tag fix
+
+Built: yard machine name and status tags now sit above the lamp instead of overlapping it (WorldArt liftTags).
+VERIFIED in Studio, fresh profile: the new crash thud id preloads (PreloadAsync Success, 0.138 s); 'Hook wreck'
+prompts are hidden without a Tow Truck (4 of 4); placed yard machines are dressed; tags clear the lamps (seen on
+Sorting Conveyor and Metal Press). stylua run, selene 0 errors 0 warnings.
+NOT verified: hearing the thud in a real crash, Tier 1 goal marker on screen, a long drive to a wreck, dressing on
+towed or crushed wrecks, shop awnings and dealer up close (map buildings hide them), night look, real phone,
+gamepad, two players, a first-time player.
+Owner: map-lane buildings crowd the spawn and hide the shop stands. Not changed; needs your yes or a map run.

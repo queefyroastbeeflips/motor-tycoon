@@ -452,8 +452,7 @@ local function station(s: Vector3)
 	return list
 end
 
-local function styleName(part: BasePart)
-	local gui = part:FindFirstChildOfClass("BillboardGui")
+local function styleGui(gui: Instance?)
 	local label = gui and gui:FindFirstChildOfClass("TextLabel")
 	if not label or label:FindFirstChildOfClass("UICorner") then
 		return
@@ -478,6 +477,24 @@ local function styleName(part: BasePart)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 18
 	limit.Parent = label
+end
+
+local function styleName(part: BasePart)
+	for _, child in part:GetChildren() do
+		if child:IsA("BillboardGui") then
+			styleGui(child)
+		end
+	end
+end
+
+-- The server puts a lamp on top of a yard machine right where its name floats: lift both tags clear of it.
+local function liftTags(part: BasePart)
+	for _, child in part:GetChildren() do
+		if child:IsA("BillboardGui") then
+			local height = if child.Name == "Status" then 4.9 else 3.3
+			child.StudsOffset = Vector3.new(0, part.Size.Y / 2 + height, 0)
+		end
+	end
 end
 
 -- A machine placed in a yard: panel, lamp strip and corner posts, kept inside its grid cells. The fan and
@@ -561,6 +578,7 @@ local function dressYard(yard: Instance)
 					dressedMachines[part] = true
 					PartDress.add(part, yardMachine(part.Size))
 					styleName(part)
+					liftTags(part)
 				end
 			end
 		end
