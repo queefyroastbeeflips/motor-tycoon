@@ -23,6 +23,7 @@ Guide.NAMES = {
 	Crate = "Crate",
 	Wreck = "Car wreck",
 	Yard = "Your yard",
+	Machine = "Your machine",
 	LocalScrapDealer = "Scrap dealer",
 	StarterGarage = "Starter Garage",
 	IronworksEquipment = "Ironworks",
@@ -66,7 +67,7 @@ function Guide.pick(
 			else "Crate"
 	end
 	if goal == "process" then
-		return if scrap >= Guide.SCRAP_NEEDED then "Yard" else "Crate"
+		return if scrap >= Guide.SCRAP_NEEDED then "Machine" else "Crate"
 	end
 	return FIXED[goal]
 end

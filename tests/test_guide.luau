@@ -15,4 +15,4 @@ check(Guide.pick("buy_machine", 100, 400, 0, 60, 0) == "Crate", "saving up: gath
 check(Guide.pick("buy_machine", 100, 400, 40, 60, 20) == "LocalScrapDealer", "saving up: sell")
 check(Guide.pick("buy_machine", 400, 400, 40, 60, 20) == "IronworksEquipment", "enough money: buy")
 check(Guide.pick("process", 0, 400, 0, 60, 4) == "Crate", "not enough scrap: gather")
-check(Guide.pick("process", 0, 400, 20, 60, 10) == "Yard", "enough scrap: go to the machine")
+check(Guide.pick("process", 0, 400, 20, 60, 10) == "Machine", "enough scrap: go to the machine")

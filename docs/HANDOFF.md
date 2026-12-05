@@ -1435,3 +1435,14 @@ emulator the Dismantle prompt is no longer clipped and the Yard panel opens. sel
 NOT verified: real phone, controller, two players, rejoin on a published server.
 PUBLISHED: v105 (includes the '?' button, phone button block and its type fix); CI green. Desktop Studio check of the
 '?' card passed just before publishing.
+
+## 2026-12-05 ~16:32 CT (build): playthrough of goals 1 to 7
+Built: goal 5 marker now points at your conveyor ('Your machine') once you hold 10 scrap, and the goal line says to
+hold E there (was a '12 / 10' counter with nothing pointing); goal line is solid so shop signs do not show through;
+trailer and press goals show money saved; 'Too heavy' message also says to sell first.
+VERIFIED in Studio (fresh profile; test money, grants, teleports, dev hooks and a fired purchase remote used): goals
+1 to 7 complete in order up to goal 8; real Yard > Place > click placement; machine marker and processing; free
+pickup by holding E; wreck stripped beside the truck loads it and completes goal 7.
+NOT verified: trailer and press money counters, the new 'Too heavy' wording, the 22-stud machine marker distance
+(all added after the playthrough; startup smoke test only). Real phone, controller, two players, live rejoin.
+Note: driving the truck was not tested in this pass (the wreck was moved to the truck by script).

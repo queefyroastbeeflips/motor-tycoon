@@ -65,7 +65,11 @@ local function find(player: Player, place: string, from: Vector3): Vector3?
 		return nearestSalvage(from, { CarWreck = true })
 	end
 	local target: Instance? = nil
-	if place == "Yard" then
+	if place == "Machine" then
+		-- The conveyor takes Mixed Scrap; without one standing, point at the yard instead.
+		local yard = Workspace:FindFirstChild("Yard_" .. player.UserId)
+		target = yard and (yard:FindFirstChild("Placed_SortingConveyor", true) or yard)
+	elseif place == "Yard" then
 		target = Workspace:FindFirstChild("Yard_" .. player.UserId)
 	else
 		local field = Workspace:FindFirstChild("WestfieldStarterField")

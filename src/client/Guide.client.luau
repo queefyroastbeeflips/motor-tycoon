@@ -8,6 +8,7 @@ local player = Players.LocalPlayer
 
 local HIDE_WITHIN = 14 -- studs: close enough that the thing itself and its prompt are visible
 local HIDE_YARD = 34
+local HIDE_MACHINE = 22 -- a conveyor's prompt reaches this far from its middle
 local MARGIN_X, MARGIN_TOP, MARGIN_BOTTOM = 80, 190, 150 -- top: clear of the goal banner
 
 local gui = Instance.new("ScreenGui")
@@ -127,7 +128,11 @@ RunService.RenderStepped:Connect(function()
 	end
 	local distance = ((target - root.Position) * Vector3.new(1, 0, 1)).Magnitude
 	-- A yard is wide: once inside it the marker is in the way of placing.
-	if distance < (if name == "Your yard" then HIDE_YARD else HIDE_WITHIN) then
+	local near = if name == "Your yard"
+		then HIDE_YARD
+		elseif name == "Your machine" then HIDE_MACHINE
+		else HIDE_WITHIN
+	if distance < near then
 		marker.Visible = false
 		return
 	end

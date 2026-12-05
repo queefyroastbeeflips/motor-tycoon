@@ -236,7 +236,9 @@ function CargoService.placeRewards(
 	end
 	NotifyService.send(
 		player,
-		"Too heavy to carry. Bring your pickup close (get one at the garage)."
+		if vehicle
+			then "Too heavy to carry. Bring your truck closer, or sell first."
+			else "Too heavy to carry. Sell first, or get a free pickup at the Starter Garage."
 	)
 	return false, false
 end

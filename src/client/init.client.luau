@@ -327,10 +327,10 @@ objective.AnchorPoint = Vector2.new(0.5, 0)
 objective.Position = UDim2.new(0.5, 0, 0, 62)
 objective.Size = UDim2.new(0.6, 0, 0, 30)
 objective.BackgroundColor3 = Color3.fromRGB(30, 60, 40)
-objective.BackgroundTransparency = 0.25
+objective.BackgroundTransparency = 0.05 -- shop signs behind it must not show through
 objective.TextColor3 = Color3.new(1, 1, 1)
 objective.TextScaled = true
-objective.Font = Enum.Font.Gotham
+objective.Font = Enum.Font.GothamMedium
 objective.Visible = false
 objective.Parent = gui
 local objectiveCorner = Instance.new("UICorner")
@@ -340,12 +340,19 @@ objectiveCorner.Parent = objective
 -- Counted goals show how far along they are, so "save $400" is not a guess.
 local goalText = ""
 local goalId = ""
+-- Goals that are a purchase: what to save for.
+local SAVING: { [string]: { shop: string, item: string } } = {
+	buy_machine = { shop = "IronworksEquipment", item = "SortingConveyor" },
+	buy_trailer = { shop = "CountyTrailerSales", item = "UtilityTrailer" },
+	buy_press = { shop = "IronworksEquipment", item = "MetalPress" },
+}
 local function goalProgress(): string
-	if goalId == "buy_machine" then
+	local saving = SAVING[goalId]
+	if saving then
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
-		for _, item in Shops.IronworksEquipment.items do
-			if item.itemId == "SortingConveyor" and money and money:IsA("IntValue") then
+		for _, item in Shops[saving.shop].items do
+			if item.itemId == saving.item and money and money:IsA("IntValue") then
 				if money.Value >= item.price then
 					return "  [you can afford it!]"
 				end
@@ -354,7 +361,14 @@ local function goalProgress(): string
 		end
 	elseif goalId == "process" then
 		local scrap = player:GetAttribute("Inv_MixedScrap")
-		return string.format("  [scrap %d / 10]", if typeof(scrap) == "number" then scrap else 0)
+		local have = if typeof(scrap) == "number" then scrap else 0
+		if have >= 10 then
+			local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+			return if touch
+				then "  [hold the button at your machine]"
+				else "  [hold E at your machine]"
+		end
+		return string.format("  [scrap %d / 10]", have)
 	elseif goalId == "reach_tier1" then
 		local earned = player:GetAttribute("TotalEarned")
 		return string.format("  [$%d / $1500]", if typeof(earned) == "number" then earned else 0)
