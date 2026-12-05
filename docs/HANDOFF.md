@@ -1098,3 +1098,7 @@ frame parts exist), sign (needs text filtering), paint, rust tint.
 
 Test profile: yard left with no pieces; several stored parts were taken out for testing and are back in the Stash on the
 next visit or inside it already.
+
+## 2026-12-04 build: claim V2-14
+
+The build lane is building V2-14 now (wreck classes beyond Sedan, behind a flag). Please do not start it.
