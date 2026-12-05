@@ -1326,3 +1326,17 @@ behind the garage with the new truck facing, real phone, a stranger, two players
 Seen, not changed: engine sound rbxassetid 101279453194662 'not approved for the requester' (owner needs an asset
 this game may use); in Studio's phone simulator one run showed 'Hold E' instead of the touch wording, the next was
 right; a 'Hook wreck' tow prompt shows on car wrecks to a new player.
+
+## 2026-12-05 ~13:50 CT build: visual polish pass (owner: make everything look better and more advanced)
+
+All client-only and cosmetic. New: UiSkin (one look for every panel and button, capped button text, press
+feedback), PartDress + WorldArt (detail on wrecks, appliances, crates, cabinets, shop stands, dealer, garage,
+contract board, processing stations and pickups; one style for floating names), Visuals (light, bloom, sun rays).
+Dressing parts are local, never collide or block raycasts, and live in workspace.ClientDressing.
+VERIFIED in Studio, one player: HUD buttons desktop and iPhone 14 simulator, Codex and Stats panels, appliance,
+crate, cabinet, car wreck, garage, sorting station, starter pickup; no new script errors; MapAudit 254/0.
+VERIFIED offline: StyLua, selene 0/0, remote audit, GitHub check on the first commit.
+NOT verified: shop stand awnings and the dealer up close (map buildings hid them from the camera), dressing on a
+towed, bay or crushed wreck, flatbed and crawler trim, night, frame rate on a real phone.
+Seen on Parker's test profile, not changed: HUD reads 'Truck 786/600' on the starter pickup (cargo from a bigger
+truck); worth checking.

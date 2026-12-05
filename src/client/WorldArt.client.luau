@@ -379,6 +379,79 @@ local function pickup(w: number, flatbed: boolean)
 	return list
 end
 
+-- A processing station: a feed hopper on top and an outfeed belt with rollers toward the street.
+local function station(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local list = {
+		box(
+			0,
+			h / 2 + 0.5,
+			-d * 0.1,
+			w * 0.55,
+			1,
+			d * 0.55,
+			{ color = STEEL, material = Enum.Material.Metal }
+		),
+		box(
+			0,
+			h / 2 + 1.15,
+			-d * 0.1,
+			w * 0.72,
+			0.3,
+			d * 0.72,
+			{ color = DARK, material = Enum.Material.Metal }
+		),
+		box(
+			0,
+			-h * 0.2,
+			d / 2 + 1.1,
+			w * 0.6,
+			0.25,
+			2.2,
+			{ color = DARK, material = Enum.Material.Rubber }
+		),
+		box(0, h * 0.14, d / 2 + 0.05, w * 0.64, h * 0.3, 0.1, { color = DARK }),
+		box(
+			w * 0.38,
+			h * 0.32,
+			d / 2 + 0.1,
+			0.45,
+			0.45,
+			0.12,
+			{ color = Color3.fromRGB(80, 230, 120), material = Enum.Material.Neon }
+		),
+	}
+	for i = 0, 3 do
+		table.insert(
+			list,
+			box(0, -h * 0.2 - 0.2, d / 2 + 0.4 + i * 0.55, w * 0.66, 0.35, 0.35, {
+				shape = Enum.PartType.Cylinder,
+				color = STEEL,
+				material = Enum.Material.Metal,
+			})
+		)
+	end
+	for _, side in { -1, 1 } do
+		table.insert(
+			list,
+			box(side * w * 0.34, -h * 0.35, d / 2 + 2, 0.25, h * 0.3, 0.25, { color = STEEL })
+		)
+		table.insert(
+			list,
+			box(
+				side * (w / 2 - 0.2),
+				0,
+				d / 2 + 0.06,
+				0.4,
+				h,
+				0.1,
+				{ color = Color3.fromRGB(245, 190, 40) }
+			)
+		)
+	end
+	return list
+end
+
 local function styleName(part: BasePart)
 	local gui = part:FindFirstChildOfClass("BillboardGui")
 	local label = gui and gui:FindFirstChildOfClass("TextLabel")
@@ -465,6 +538,8 @@ local function dressStand(part: Instance)
 		specs = noticeBoard(part.Size)
 	elseif STALLS[part.Name] then
 		specs = stall(part.Size, STALLS[part.Name])
+	elseif string.find(part.Name, "_%d+$") then
+		specs = station(part.Size)
 	elseif part:GetAttribute("ShopId") then
 		specs = stall(part.Size, Color3.fromRGB(60, 95, 185))
 	end
