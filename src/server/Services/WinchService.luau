@@ -237,8 +237,10 @@ local function target(player: Player): (string?, Job?, BasePart?, number)
 	end
 	for _, job in jobs do
 		if job.wreck and not job.user and flat(root.Position, job.post.Position) <= 10 then
-			local seat = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
-			if not seat.SeatPart then
+			local humanoid = (player.Character :: Model):FindFirstChildOfClass(
+					"Humanoid"
+				) :: Humanoid
+			if not humanoid.SeatPart then
 				return "job", job, nil, flat(job.post.Position, job.wreck:GetPivot().Position)
 			end
 		end
@@ -488,7 +490,8 @@ local function build()
 		local post = makePost("Dispatch_" .. site.id, site.postX + 1.5, site.postZ, made)
 		post.Color = Color3.fromRGB(230, 90, 40)
 		label(post, "Winch post")
-		table.insert(jobs, { site = site, post = post, wreck = nil, readyAt = 0, user = nil })
+		local job: Job = { site = site, post = post, wreck = nil, readyAt = 0, user = nil }
+		table.insert(jobs, job)
 	end
 	for _, job in jobs do
 		resetJob(job)
@@ -596,7 +599,9 @@ function WinchService.start()
 				continue
 			end
 			for player in table.clone(sessions) do
-				local ok, err = pcall(WinchService.step, player, dt)
+				local ok, err: any = pcall(function(): ()
+					WinchService.step(player, dt)
+				end)
 				if not ok then
 					warn("[Winch] " .. tostring(err))
 					WinchService.release(player)
