@@ -178,6 +178,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
     still match after rejoining.
 103. [ ] Auction on a phone: open it, list something (type a price), take it back. Nothing should overlap or be cut off.
 
+104. [ ] Brand new player on a REAL phone (someone who has not seen the game): follow only the goal text and the yellow
+    marker up to the car wreck goal. Write down every moment of 'what do I do now', and the time of the first sale and
+    first purchase. In Studio, a fresh profile: command bar before Play:
+    game.ServerStorage:SetAttribute("FreshProfile", true)   (set to nil afterwards)
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

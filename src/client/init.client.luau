@@ -336,7 +336,13 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 	end
 	local s = state :: any
 	if typeof(s.text) == "string" then
-		objective.Text = string.format("Goal %d/%d: %s", s.index, s.total, s.text)
+		local goal: string = s.text
+		-- A phone has no E key and no mouse: say what the finger does.
+		if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+			goal = (goal:gsub("Hold E on", "Hold the button on"))
+			goal = (goal:gsub("click the ground", "tap the ground"))
+		end
+		objective.Text = string.format("Goal %d/%d: %s", s.index, s.total, goal)
 		objective.Visible = true
 	else
 		objective.Visible = false

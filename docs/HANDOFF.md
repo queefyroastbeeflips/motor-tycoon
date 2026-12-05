@@ -1290,3 +1290,21 @@ NOT verified: two real players, Collect from the screen, repaint after listing t
 trading policy, phone and gamepad, the flag-off screen. QA 102-103.
 Known limits are as listed in the parked note. Test profile: money 68491, one Common Sedan Trunk Lid still listed
 ($8), one Common Sedan Hood in lost and found from before the fix (24 hours).
+
+## 2026-12-05 ~12:35 CT build: first minutes for a brand new player (Gate 2), played with a fresh profile
+
+Owner: 'keep developing, ready to play asap'. Built: goal marker with distance (Config/Guide, GuideService, Guide
+client, flag guide, ON); camera turns once to the first crate (spawn faces a shop wall); salvage no longer spawns
+inside the shop row (two appliances were hidden inside shops); yard and wreck goal wording; phone wording ('Hold the
+button', 'tap', 'Map'); Studio-only FreshProfile attribute for a throwaway new profile.
+VERIFIED in Studio, fresh profile: spawn view and marker; dismantle by walking to the first crate; first sale; buy
+conveyor; yard marker; place; process; get pickup; marker moves to the car wreck. iPhone 14 simulator: marker and
+wording, touch-hold dismantle. Moves between places were mostly teleports, and test money and scrap were granted for
+the purchase and processing, so NO real first-sale or first-purchase times were measured.
+VERIFIED offline: StyLua, selene 0/0; unit tests including test_guide in the GitHub check.
+NOT verified: haul goal by driving, goals 8 to 13 markers (unit test only), marker while driving, the last phone
+side-marker height change, gamepad, a real phone, a person who has not seen the game (QA 104).
+Seen, not changed: on phones the Yard/Codex/Paint/Map row sits across the middle of the view (Q32 choice) and should
+be revisited; three prompts stack at the Starter Garage; shop walls crowd the spawn.
+Still needed from the owner before release (READY_TO_RELEASE): published-server rejoin test (Gate 1), a stranger and
+a real phone (Gates 2 and 3), a friend for two players (Gate 4), questionnaire, icon, name (Gate 5).

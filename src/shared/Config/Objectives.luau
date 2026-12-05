@@ -25,7 +25,7 @@ local Objectives: { Objective } = {
 	{ id = "get_pickup", text = "Get your free pickup at the Starter Garage", reward = 0 },
 	{
 		id = "haul",
-		text = "Dismantle a far-off Car Wreck and haul the loot in your pickup",
+		text = "Drive your pickup beside a Car Wreck, then dismantle it",
 		reward = 150,
 	},
 	-- Career goals after the tutorial (also completed by game events, in any order).

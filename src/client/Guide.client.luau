@@ -85,7 +85,15 @@ RunService.RenderStepped:Connect(function()
 		y = size.Y * 0.36 -- between the goal banner and the side chips
 		arrow = if right then "\u{25BA}" else "\u{25C4}"
 	end
-	y = math.clamp(y, MARGIN_TOP, math.max(MARGIN_TOP, size.Y - MARGIN_BOTTOM))
+	local short = size.Y < 500
+	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(150, 50)
+	marker.TextSize = if short then 13 else 15
+	if short then
+		-- Phones: the banner and the button row fill the upper half, the carry line the bottom.
+		y = math.clamp(y, size.Y * 0.57, size.Y * 0.58)
+	else
+		y = math.clamp(y, MARGIN_TOP, math.max(MARGIN_TOP, size.Y - MARGIN_BOTTOM))
+	end
 	marker.Position = UDim2.fromOffset(x, y)
 	marker.Text = string.format("%s\n%d m %s", name, math.floor(distance * 0.28 + 0.5), arrow)
 	marker.Visible = true

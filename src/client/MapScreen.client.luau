@@ -83,7 +83,7 @@ button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
 button.TextColor3 = Color3.fromRGB(255, 255, 255)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 18
-button.Text = "Map (M)"
+button.Text = if game:GetService("UserInputService").KeyboardEnabled then "Map (M)" else "Map"
 Instance.new("UICorner").Parent = button
 button.Parent = gui
 
