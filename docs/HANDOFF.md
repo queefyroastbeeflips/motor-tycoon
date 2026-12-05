@@ -1259,3 +1259,20 @@ NOT done: the V2-16 acceptance (within 2x per loop). It needs a timed play sessi
 The build lane is building ROLLS design step 4, the one-server auction house, behind flag auction (OFF). Please do not start it in another session.
 
 ## 2026-12-05 build: claim auction house, single server (ROLLS design step 4), flag auction, OFF
+
+
+## 2026-12-05 ~11:35 CT build: auction house parked on branch build-auction (NOT on main)
+
+Two build sessions claimed this feature: commit 752cbb5 (11:05, the earlier claim) and 9b9206d (11:21, this session,
+which missed the first one). This session had already written it, so the code is on branch build-auction only.
+The earlier claim stands. This session's claim is withdrawn. The other session may use, merge or ignore the branch.
+
+On the branch: Config/Auction, AuctionService, AuctionUi, flag auction (OFF), save schema v13 (listings, auctionDue,
+DataService.saveNow), 10% fee, tests/test_auction.
+VERIFIED: StyLua, selene 0/0, remote audit, rojo build; GitHub check green (compile, types, all unit tests).
+NOT verified: anything in Studio, two real players, the paid-trading policy call, phone or gamepad layout.
+Known limits: a crash between the seller save and the buyer save loses the item (it is never doubled); price bounds
+are test values; with the flag off the screen button is hidden, so Cancel and Collect are not reachable from the UI;
+auction income may trip the Ledger cash-per-hour flags. The design asks for a two-account test on a published test
+place before switching on.
+If another build also changes the save schema, version 13 must be reconciled before merging.

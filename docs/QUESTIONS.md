@@ -460,3 +460,8 @@ Proposed default: keep both as built until a timed play session.
 ECONOMY_V2_CALIBRATION recommends part values x1.25, tier 3 at 55,000 (now 40,000), shorter early timers and zone
 richness changes. All come from a model, not from play. None applied. Q11.1 had accepted 40,000.
 Proposed default: change nothing until one timed session gives [Pace] numbers (QA 101), then tune in one pass.
+
+## Q51 (build, 2026-12-05): two auction house builds may exist
+Branch build-auction holds a finished, offline-tested version. 752cbb5 claimed the feature first.
+Proposed default: the first claimant decides; if it has pushed no auction code by the next build run, that run takes
+build-auction, playtests it in Studio and merges it.
