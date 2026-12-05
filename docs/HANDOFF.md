@@ -1447,3 +1447,13 @@ NOT verified: trailer and press money counters, the new 'Too heavy' wording, the
 (all added after the playthrough; startup smoke test only). Real phone, controller, two players, live rejoin.
 Note: driving the truck was not tested in this pass (the wreck was moved to the truck by script).
 PUBLISHED: v108 (this pass; CI green; FreshProfile cleared before publishing).
+
+## 2026-12-05 ~16:43 CT (build): later goals, stuck-goal fix
+Built: on joining, goals a save already satisfies are marked done without reward (owned trailer, big truck, tool,
+press, placed machine, Tier 1, a delivered contract). The test profile was stuck on 'Buy a Utility Trailer' while
+owning one, and showed '[$6682 / $1500]' on the Tier 1 goal. Finishing the last goal now says so.
+VERIFIED in Studio: that old profile skipped past the stuck goals after the fix; trailer shop shows Owned; goal 8
+'you can afford it' wording; Contract Board opens and grays out Deliver when short. CI green incl. new
+test_goal_backfill. selene, stylua clean.
+NOT verified: the 'All starter goals done' message in play; delivering a contract in this pass; goals 8, 9, 11, 13
+bought through the shop panel; real phone, controller, driving, two players, live rejoin.

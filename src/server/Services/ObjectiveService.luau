@@ -56,7 +56,15 @@ function ObjectiveService.report(player: Player, eventId: string)
 			local suffix = if objective.reward > 0
 				then string.format(" (+$%d)", objective.reward)
 				else ""
-			NotifyService.send(player, "Objective complete!" .. suffix)
+			-- The goal line disappears after the last one, so say that was the last one.
+			NotifyService.send(
+				player,
+				if currentIndex(data.tutorial.done)
+					then "Objective complete!" .. suffix
+					else "All starter goals done!"
+						.. suffix
+						.. " Next: contracts, tiers and the Codex."
+			)
 			ObjectiveService.sendState(player)
 			return
 		end
