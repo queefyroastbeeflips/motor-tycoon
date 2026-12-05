@@ -480,6 +480,93 @@ local function styleName(part: BasePart)
 	limit.Parent = label
 end
 
+-- A machine placed in a yard: panel, lamp strip and corner posts, kept inside its grid cells. The fan and
+-- status lamp the server puts on top stay clear.
+local function yardMachine(s: Vector3)
+	local w, h, d = s.X, s.Y, s.Z
+	local front = d / 2 + 0.04
+	local list = {
+		box(0, h * 0.08, front, w * 0.62, h * 0.4, 0.08, { color = DARK }),
+		box(
+			w * 0.2,
+			h * 0.16,
+			front + 0.06,
+			0.4,
+			0.4,
+			0.08,
+			{ color = Color3.fromRGB(80, 230, 120), material = Enum.Material.Neon }
+		),
+		box(
+			-w * 0.1,
+			h * 0.16,
+			front + 0.06,
+			w * 0.28,
+			0.3,
+			0.08,
+			{ color = GLASS, material = Enum.Material.Glass }
+		),
+		box(
+			0,
+			-h / 2 + 0.25,
+			0,
+			w + 0.12,
+			0.5,
+			d + 0.12,
+			{ color = DARK, material = Enum.Material.Metal }
+		),
+		box(
+			0,
+			h / 2 + 0.08,
+			0,
+			w * 0.7,
+			0.16,
+			d * 0.7,
+			{ color = STEEL, material = Enum.Material.DiamondPlate }
+		),
+	}
+	for i = -2, 2 do
+		table.insert(
+			list,
+			box(i * w * 0.11, -h * 0.24, front, w * 0.06, h * 0.16, 0.08, { color = DARK })
+		)
+	end
+	for _, x in { -w / 2, w / 2 } do
+		for _, z in { -d / 2, d / 2 } do
+			table.insert(
+				list,
+				box(
+					x,
+					0,
+					z,
+					0.35,
+					h + 0.1,
+					0.35,
+					{ color = Color3.fromRGB(245, 190, 40), material = Enum.Material.Metal }
+				)
+			)
+		end
+	end
+	return list
+end
+
+local dressedMachines = setmetatable({}, { __mode = "k" })
+
+local function dressYard(yard: Instance)
+	for _, model in yard:GetChildren() do
+		if model:IsA("Model") and string.sub(model.Name, 1, 8) == "Machine_" then
+			for _, part in model:GetChildren() do
+				local id = part:IsA("BasePart") and part:GetAttribute("MachineId")
+				-- The Dismantle Bay is a flat pad a wreck sits on: leave it bare.
+				if id and id ~= "DismantleBay" and not dressedMachines[part] then
+					dressedMachines[part] = true
+					PartDress.add(part, yardMachine(part.Size))
+					styleName(part)
+				end
+			end
+		end
+	end
+end
+
 local SALVAGE = {
 	Appliance = appliance,
 	MetalCrate = crate,
@@ -585,6 +672,11 @@ end
 
 -- Stands stream in and out, so look again now and then; it is a handful of names.
 while true do
+	for _, child in Workspace:GetChildren() do
+		if string.sub(child.Name, 1, 5) == "Yard_" then
+			dressYard(child)
+		end
+	end
 	local field = Workspace:FindFirstChild("WestfieldStarterField")
 	if field then
 		for _, child in field:GetChildren() do

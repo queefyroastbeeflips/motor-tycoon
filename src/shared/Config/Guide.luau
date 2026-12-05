@@ -59,6 +59,12 @@ function Guide.pick(
 			then "LocalScrapDealer"
 			else "Crate"
 	end
+	-- Tier 1 is reached by selling: gather until there is a load worth taking to the dealer.
+	if goal == "reach_tier1" then
+		return if limit > 0 and carry >= limit * Guide.FULL_SHARE
+			then "LocalScrapDealer"
+			else "Crate"
+	end
 	if goal == "process" then
 		return if scrap >= Guide.SCRAP_NEEDED then "Yard" else "Crate"
 	end

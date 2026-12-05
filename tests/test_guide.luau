@@ -2,15 +2,14 @@
 local load = newServer({}, nil)
 local Guide, Objectives = load("Guide"), load("Objectives")
 
-local silent = { reach_tier1 = true }
 for _, objective in Objectives do
 	local place = Guide.pick(objective.id, 0, 400, 0, 60, 0)
-	if silent[objective.id] then
-		check(place == nil, "no marker for " .. objective.id)
-	else
-		check(place ~= nil and Guide.NAMES[place] ~= nil, "a named place for " .. objective.id)
-	end
+	check(place ~= nil and Guide.NAMES[place] ~= nil, "a named place for " .. objective.id)
 end
+check(
+	Guide.pick("reach_tier1", 0, 400, 40, 60, 0) == "LocalScrapDealer",
+	"tier goal: sell the load"
+)
 check(Guide.pick(nil, 0, 400, 0, 60, 0) == nil, "no goal, no marker")
 check(Guide.pick("buy_machine", 100, 400, 0, 60, 0) == "Crate", "saving up: gather")
 check(Guide.pick("buy_machine", 100, 400, 40, 60, 20) == "LocalScrapDealer", "saving up: sell")
