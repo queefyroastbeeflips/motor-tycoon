@@ -1381,3 +1381,12 @@ selene clean.
 NOT verified: respawn after death, two players on one pad, phone view from the new spawn.
 Noticed: the contract board sits on the straight line from spawn to the dealer (step around it). MapAudit still
 lists a checkpoint named 'Spawn (origin)'; it is only a label for a spot check (map lane may rename it).
+
+## 2026-12-05 ~14:50 CT (build): TEST published v95; save, respawn and night checks
+Owner said 'You may publish it'. Published Motor Tycoon TEST v95 (code at 4257a43; before publishing: place held only
+Baseplate, SpawnLocation and Camera, no stray scripts, remote audit OK). Audience settings not changed or checked.
+VERIFIED in Studio: respawn after death lands on the new pad; money, goal 3/13 and cargo survived Stop then Play
+(Studio test store PlayerData_v1_TEST, test money set with DevVehicles); midnight at the spawn is readable.
+NOT verified: anything on the published server itself (rejoin save, shutdown save), phone, gamepad, two players on
+the new spawn, a first-time player.
+Next: owner joins v95 from the Roblox app, plays, leaves, rejoins; phone; friend (docs/TESTER_GUIDE.md).
