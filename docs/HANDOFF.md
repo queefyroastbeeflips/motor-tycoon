@@ -1254,3 +1254,6 @@ VERIFIED offline: StyLua, selene 0/0, remote audit OK; unit tests including test
 NOT verified: a first purchase time in Studio, the analytics events on a published server, any real balance numbers.
 The commit "V2-16 first step" mentions the audit change; it is actually in the commit after it.
 NOT done: the V2-16 acceptance (within 2x per loop). It needs a timed play session (QA 101). No prices changed (Q50).
+## 2026-12-05 build: claim auction house (one server)
+
+The build lane is building ROLLS design step 4, the one-server auction house, behind flag auction (OFF). Please do not start it in another session.
