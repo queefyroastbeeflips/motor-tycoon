@@ -173,6 +173,11 @@ the _TEST store, so a published place opened in Studio with API access never tou
 101. [ ] Play normally for 30 minutes using at least two ways of earning, then in the server command bar run
     game.ServerStorage.DevLedger:Fire(game.Players:GetPlayers()[1],"pace") and send the [Pace] lines.
 
+102. [ ] Auction, two accounts on a published TEST place (needs your yes to publish): turn the flag on, one lists a part,
+    the other buys it, the seller presses Collect. Check money (10% kept), that only the buyer has the part, and both
+    still match after rejoining.
+103. [ ] Auction on a phone: open it, list something (type a price), take it back. Nothing should overlap or be cut off.
+
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.

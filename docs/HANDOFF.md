@@ -1276,3 +1276,17 @@ are test values; with the flag off the screen button is hidden, so Cancel and Co
 auction income may trip the Ledger cash-per-hour flags. The design asks for a two-account test on a published test
 place before switching on.
 If another build also changes the save schema, version 13 must be reconciled before merging.
+
+## 2026-12-05 ~11:40 CT build: auction house merged into main (flag auction, OFF) and playtested
+
+build-auction is merged (this supersedes the parked note above). The earlier claim (752cbb5) had pushed no code after
+27 minutes, and the owner said continue. If that session still has its own version, do not push it over this one.
+VERIFIED in Studio, one player plus the Studio test seller: button and panel; Buy with Confirm (money 68691 to 68591,
+seller owed 90); full Stash refuses a purchase; list a part and a paint; take back; listings and money survive a rejoin;
+full Stash refuses a take-back.
+Fixed during the playtest: the panel opened blank (ZIndex behavior); taking a part back with a full Stash sent it to
+lost and found, where it expires.
+NOT verified: two real players, Collect from the screen, repaint after listing the paint in use, a rolled item and the
+trading policy, phone and gamepad, the flag-off screen. QA 102-103.
+Known limits are as listed in the parked note. Test profile: money 68491, one Common Sedan Trunk Lid still listed
+($8), one Common Sedan Hood in lost and found from before the fix (24 hours).

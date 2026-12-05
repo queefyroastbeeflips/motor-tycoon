@@ -465,3 +465,5 @@ Proposed default: change nothing until one timed session gives [Pace] numbers (Q
 Branch build-auction holds a finished, offline-tested version. 752cbb5 claimed the feature first.
 Proposed default: the first claimant decides; if it has pushed no auction code by the next build run, that run takes
 build-auction, playtests it in Studio and merges it.
+
+Q51 update (2026-12-05 11:40): resolved. No other auction code appeared; build-auction was playtested and merged.
