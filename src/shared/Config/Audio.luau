@@ -11,7 +11,7 @@ Audio.IDS = {
 	uiClick = "rbxassetid://120095615441688",
 	toggle = "rbxassetid://101600514617108",
 	celebrate = "rbxassetid://139913402154578", -- first sale banner
-	impact = "rbxassetid://101279453194662", -- hard collision thud
+	impact = "rbxassetid://87396909371715", -- hard collision thud
 } :: { [string]: string }
 
 Audio.ENGINE = {
