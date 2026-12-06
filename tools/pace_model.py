@@ -20,7 +20,7 @@ WRECK_STEPS = 4
 STEP_SECONDS = 2.0  # one dismantle step including the hold
 SELL_SHARE = 8.0  # seconds per wreck of the sell trips
 WALK = 55.0  # seconds of walking per wreck (calibrated below)
-TIERS = [(1, 1500), (2, 10000), (3, 40000)]  # lifetime earnings, Config/Progression
+TIERS = [(1, 1500), (2, 60000), (3, 300000)]  # lifetime earnings, Config/Progression
 REGION = {0: 1.0, 1: 2.5, 2: 2.5, 3: 4.5 * 0.88}  # region index by tier, tools/balance_sim.py (Smokey after the toll)
 LAKE_AFTER = 300  # lifetime earnings that open the Lake region (index 1.4) at tier 0
 # rung id, price, tier needed, steps saved, yield  (read from the Config files below so it cannot drift)
@@ -94,9 +94,9 @@ def main():
         print(f"{item:15s} ${price:>6,} bought at minute {minute:>5} ({minute / 60:.1f} h), income then {gain:.0f}/min")
     print()
     print("Targets (first sessions are short; each rung should be a visible, reachable goal):")
-    print("  tier 1 within about 25 minutes, Plasma Cutter within about 40 minutes")
-    print("  tier 2 within about 2 hours, Hydraulic Shear within about 2.5 hours")
-    print("  tier 3 and the Demolition Rig within about 8 hours")
+    print("  tier 1 within about 25 minutes, Plasma Cutter within about 40 minutes
+    print("  tier 2 and the Hydraulic Shear within about 4-5 hours (long game, owner wants countless hours)
+    print("  tier 3 within about 18 h, Demolition Rig about 20 h")
 
 
 if __name__ == "__main__":

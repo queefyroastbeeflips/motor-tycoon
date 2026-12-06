@@ -1,4 +1,4 @@
-﻿# Core loop: one way to make money, a ladder to climb (build lane, 2026-12-05)
+# Core loop: one way to make money, a ladder to climb (build lane, 2026-12-05)
 
 Owner, 2026-12-05: "We should make the money making make sense and not too many different random ways and you should
 also probably have tools and different tiers you can work up towards etc"

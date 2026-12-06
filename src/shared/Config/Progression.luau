@@ -1,4 +1,4 @@
-﻿--!strict
+--!strict
 -- Progression tiers. A tier unlocks when lifetime earnings (PlayerData.stats.totalEarned) pass the
 -- threshold. Shops mark items "Restricted" with an unlockTier; use Config/Tiers.of(unlocks) for the current tier.
 -- Thresholds are test values (QUESTIONS Q11: 1,500 / 60,000 / 300,000; docs/ECONOMY.md).
