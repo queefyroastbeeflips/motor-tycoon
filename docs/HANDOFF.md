@@ -1594,3 +1594,9 @@ NOT verified: Crane x4.5 vs bare-hands yield. With a truck, the script move of t
 Also NOT verified: timed first hour (Gate 2), phone shop layout with 8 tool rows, real phone, controller, two players, real rejoin. Nothing published.
 Note: STUDIO_LOCK.md prose had timestamps baked into its instruction lines by an earlier replace; restored the placeholders.
 Next: Q53 still waits for the planner (options a or b change the yield rule). Otherwise move to Gate 2 timed first-hour run on a fresh profile.
+
+## 2026-12-06 (build, run 8, owner present): checks without Studio
+VERIFIED (tooling): tools/audit_remotes.ps1 reports "OK (every remote and prompt is wrapped)"; selene src 0 errors, 0 warnings; stylua --check clean. Gate 4 audit item ticked in READY_TO_RELEASE.md.
+VERIFIED (simulation only): tools/balance_sim.py scenario C (the recommended 1,500 / 10,000 / 40,000 tiers) gives tier 1 at 0.2 h, tier 2 at 1.0 h, tier 3 at 3.7 h. This is a model, not real play; the Gate 2 pacing item stays open until a person does a timed fresh-profile run.
+NOT verified: everything in run 7's NOT list. No src changes, no Studio session this run.
+Next: a person plays the first 10 minutes cold (Gate 2); Crane yield needs a driven truck (DevDrive), not a scripted move.

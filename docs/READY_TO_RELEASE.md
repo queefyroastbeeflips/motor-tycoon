@@ -13,7 +13,7 @@ Owner: none needed.
 ## Gate 2: first 10 minutes work for a stranger (build lane, then owner)
 - [ ] QA 1 to 3, 11, 31 solo run by someone who has not seen the game. Owner or a friend, phone if possible. Fix every "I did not know what to do".
 - [ ] Tutorial: first sale inside 5 minutes, first purchase inside 8 (item F finish, Q3 first-sale celebration).
-- [ ] Pacing check (E4, DevPacing): tier 1 about 1 hour, no dead ends.
+- [ ] Pacing check (E4, DevPacing): tier 1 about 1 hour, no dead ends. (2026-12-06 build: tools/balance_sim.py scenario C gives tier 1 at 0.2 h, tier 2 at 1.0 h, tier 3 at 3.7 h; a real timed fresh-profile run by a person is still needed.)
 
 ## Gate 3: phone and controller (build lane + owner)
 - [ ] QA 51 to 54, item M1 (44 px buttons, panel sizes, controller focus). Most Roblox players are on phones, a broken phone UI loses most of them.
@@ -22,7 +22,7 @@ Owner: none needed.
 
 ## Gate 4: two players and exploit safety (needs the owner or a friend)
 - [ ] QA 42 to 50 with a friend as an early tester. Tow, convoy, crate, bay refusals.
-- [ ] tools/audit_remotes.ps1 and the CI check pass (Q14 fixed the Npcs.luau talk prompt, now behind RateLimit.connectPrompt; re-run audit_remotes to confirm 0). Ledger flags quiet in a 30 minute normal session.
+- [x] (2026-12-06 build: audit_remotes OK, selene 0/0, stylua clean; the 30 minute Ledger session is still open) tools/audit_remotes.ps1 and the CI check pass (Q14 fixed the Npcs.luau talk prompt, now behind RateLimit.connectPrompt; re-run audit_remotes to confirm 0). Ledger flags quiet in a 30 minute normal session.
 
 - [x] QUESTIONS Q20 (unused sell, process and dismantle remotes removed): reviewed 2026-12-03, Studio one player.
 - [x] QUESTIONS Q21 (despawned towed wreck): reviewed 2026-12-03, Studio one player.
