@@ -8,7 +8,7 @@ check(
 	Ladder.best({ owned_CuttingTorch = true, owned_HydraulicShear = true }).id == "HydraulicShear",
 	"best tool wins, not the first"
 )
-check(Ladder.best({ owned_DemolitionRig = true }).yield == 2, "top rung")
+check(Ladder.best({ owned_WreckingCrane = true }).yield == 4.5, "top rung")
 check(Ladder.steps(Ladder.best({}), 4) == 4, "hands keep every step")
 check(Ladder.steps(Ladder.best({ owned_HydraulicShear = true }), 4) == 2, "shear saves two steps")
 check(Ladder.steps(Ladder.best({ owned_DemolitionRig = true }), 3) == 2, "never below the minimum")

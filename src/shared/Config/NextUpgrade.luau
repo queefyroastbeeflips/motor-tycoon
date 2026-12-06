@@ -62,6 +62,22 @@ NextUpgrade.LADDER = {
 		price = 300000,
 		tier = 3,
 	},
+	{
+		item = "IndustrialShredder",
+		name = "Industrial Shredder",
+		shopName = "Miller's Hardware",
+		shop = "MillersHardware",
+		price = 600000,
+		tier = 4,
+	},
+	{
+		item = "WreckingCrane",
+		name = "Wrecking Crane",
+		shopName = "Miller's Hardware",
+		shop = "MillersHardware",
+		price = 2000000,
+		tier = 5,
+	},
 } :: { Rung }
 
 -- The first rung not owned yet, or nil at the top.

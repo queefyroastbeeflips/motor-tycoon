@@ -1541,3 +1541,7 @@ Next: timed fresh-profile first-hour playtest; inspect Miller's shop UI; publish
 ## Long-game rescale (build, live request: make it last like Lumber Tycoon 2)
 Tier thresholds 1,500 / 60,000 / 300,000 (was 1,500 / 10,000 / 40,000). Prices: Plasma 2,500, Pickup 4,000, Shear 40,000, Flatbed 50,000, Rig 300,000. EconomyLimits cash-per-hour ceilings raised (tier 3 added). Model: tier 2 ~4.3 h, tier 3 ~18 h. NOT verified: model only; docs/CORE_LOOP.md ladder table prices may be stale; Q: more rungs/tiers beyond 3 needed for 20+ h of content.
 
+
+## Tiers 4 and 5 (build, live: keep developing, long game)
+Built: tier 4 (800,000 earned) and tier 5 (2,500,000); Industrial Shredder (600,000, yield x3, tier 4) and Wrecking Crane (2,000,000, yield x4.5, tier 5) at Miller's Hardware; both on the NextUpgrade goal line. Model: tier 4 ~32 h, Shredder ~37 h; Crane past the model horizon.
+NOT verified: CI result pending when written; no Studio playtest; tier message wording; goal-line text for tier-locked rungs; Shops panel with 8 tool rows (could need scrolling). Not published to TEST.

@@ -19,6 +19,8 @@ ToolLadder.RUNGS = {
 	{ id = "PlasmaCutter", stepsOff = 1, yield = 1.25 },
 	{ id = "HydraulicShear", stepsOff = 2, yield = 1.5 },
 	{ id = "DemolitionRig", stepsOff = 2, yield = 2 },
+	{ id = "IndustrialShredder", stepsOff = 3, yield = 3 },
+	{ id = "WreckingCrane", stepsOff = 3, yield = 4.5 },
 } :: { Rung }
 
 local HANDS: Rung = { id = "", stepsOff = 0, yield = 1 }

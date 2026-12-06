@@ -92,6 +92,20 @@ local Shops: { [string]: ShopDef } = {
 				stock = "Restricted",
 				unlockTier = 3,
 			},
+			{
+				itemId = "IndustrialShredder",
+				kind = "Tool",
+				price = 600000,
+				stock = "Restricted",
+				unlockTier = 4,
+			},
+			{
+				itemId = "WreckingCrane",
+				kind = "Tool",
+				price = 2000000,
+				stock = "Restricted",
+				unlockTier = 5,
+			},
 			{ itemId = "HandCart", kind = "Tool", price = 120, stock = "Standard" },
 			{ itemId = "MetalDetector", kind = "Tool", price = 200, stock = "Standard" },
 			{

@@ -25,6 +25,16 @@ local Tools: { [string]: ToolDef } = {
 		name = "Demolition Rig",
 		blurb = "Rips wrecks apart for double the yield",
 	},
+	IndustrialShredder = {
+		id = "IndustrialShredder",
+		name = "Industrial Shredder",
+		blurb = "Shreds wrecks for triple the yield",
+	},
+	WreckingCrane = {
+		id = "WreckingCrane",
+		name = "Wrecking Crane",
+		blurb = "The biggest rig there is: 4.5x yield",
+	},
 	HandCart = { id = "HandCart", name = "Hand Cart", blurb = "Carry limit on foot 60 -> 100" },
 	MetalDetector = {
 		id = "MetalDetector",

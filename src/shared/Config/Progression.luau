@@ -25,6 +25,16 @@ local Progression: { Tier } = {
 		earned = 300000,
 		message = "Tier 3 reached! Monster Tires are on sale at the garage, and you are a Magnate.",
 	},
+	{
+		tier = 4,
+		earned = 800000,
+		message = "Tier 4 reached! The Industrial Shredder is on sale at Miller's Hardware.",
+	},
+	{
+		tier = 5,
+		earned = 2500000,
+		message = "Tier 5 reached! The Wrecking Crane is on sale at Miller's Hardware. You run the biggest salvage yard in the county.",
+	},
 }
 
 return Progression
