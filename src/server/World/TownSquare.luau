@@ -337,6 +337,141 @@ function TownSquare.build(map: Instance)
 			)
 		end
 	end
+	-- Art pass: a clock tower on the hall, steps and a cornice, flower beds round the fountain, corner trees.
+	local tz = hallZ - 1
+	local CREAM = Color3.fromRGB(226, 224, 214)
+	solid(
+		model,
+		"ClockTower",
+		Vector3.new(6, 9, 6),
+		Vector3.new(c.X, 19.7, tz),
+		BRICK,
+		Enum.Material.Brick
+	)
+	decor(
+		model,
+		"TowerCornice",
+		Vector3.new(7.4, 0.8, 7.4),
+		Vector3.new(c.X, 24.6, tz),
+		CREAM,
+		Enum.Material.Concrete
+	)
+	solid(
+		model,
+		"TowerCapLow",
+		Vector3.new(6, 2, 6),
+		Vector3.new(c.X, 26, tz),
+		DARK,
+		Enum.Material.Metal
+	)
+	solid(
+		model,
+		"TowerCapMid",
+		Vector3.new(3.6, 2, 3.6),
+		Vector3.new(c.X, 28, tz),
+		DARK,
+		Enum.Material.Metal
+	)
+	decor(
+		model,
+		"TowerSpire",
+		Vector3.new(0.6, 3, 0.6),
+		Vector3.new(c.X, 30.5, tz),
+		CREAM,
+		Enum.Material.Metal
+	)
+	for _, face in { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } } do
+		local sign = Props.sign(
+			model,
+			"ClockFace",
+			"12",
+			Vector3.new(3.8, 3.8, 0.3),
+			Vector3.new(c.X + face[1] * 3.1, 20.5, tz + face[2] * 3.1),
+			Vector3.new(face[1], 0, face[2]),
+			CREAM,
+			DARK
+		)
+		sign.CanCollide = false
+		sign.CanQuery = false
+	end
+	decor(
+		model,
+		"HallCornice",
+		Vector3.new(37, 0.9, 1.6),
+		Vector3.new(c.X, 13.6, hallZ - 8.9),
+		CREAM,
+		Enum.Material.Concrete
+	)
+	for i = 1, 3 do
+		decor(
+			props,
+			"HallStep",
+			Vector3.new(12 + (3 - i) * 2, 0.4, 1.2),
+			Vector3.new(c.X, i * 0.4 - 0.2, hallZ - 13 - (3 - i) * 1.2),
+			STONE,
+			Enum.Material.Concrete
+		)
+	end
+	-- Flower beds: four low brick planters on the inlay corners with bright blooms.
+	local blooms =
+		{ Color3.fromRGB(214, 80, 90), Color3.fromRGB(240, 200, 70), Color3.fromRGB(150, 110, 200) }
+	local bedIndex = 0
+	for _, corner in { { -11, -11 }, { 11, -11 }, { -11, 11 }, { 11, 11 } } do
+		bedIndex += 1
+		local bx0, bz0 = c.X + corner[1], c.Z + corner[2]
+		decor(
+			props,
+			"BedWall",
+			Vector3.new(5, 1, 5),
+			Vector3.new(bx0, 0.7, bz0),
+			BRICK,
+			Enum.Material.Brick
+		)
+		decor(
+			props,
+			"BedSoil",
+			Vector3.new(4.2, 0.4, 4.2),
+			Vector3.new(bx0, 1.3, bz0),
+			Color3.fromRGB(70, 50, 38)
+		)
+		for k = 1, 3 do
+			decor(
+				props,
+				"Bloom",
+				Vector3.new(1, 0.9, 1),
+				Vector3.new(bx0 + (k - 2) * 1.3, 1.8, bz0 + ((k + bedIndex) % 2) * 1.2 - 0.6),
+				blooms[(k + bedIndex) % 3 + 1] :: Color3
+			)
+		end
+	end
+	-- Corner trees: chunky trunk and a two-block canopy.
+	for _, spot in { { -26, 26 }, { 26, 26 }, { -9, -25 }, { 9, -25 } } do
+		local tx, tzz = c.X + spot[1], c.Z + spot[2]
+		Props.cylinder(
+			props,
+			"TreeTrunk",
+			5,
+			1.4,
+			Vector3.new(tx, 0, tzz),
+			WOOD,
+			{ collide = true }
+		)
+		decor(
+			props,
+			"TreeCanopy",
+			Vector3.new(6, 4, 6),
+			Vector3.new(tx, 6.5, tzz),
+			Color3.fromRGB(70, 118, 58)
+		)
+		decor(
+			props,
+			"TreeTop",
+			Vector3.new(3.6, 2.6, 3.6),
+			Vector3.new(tx, 9, tzz),
+			Color3.fromRGB(86, 138, 66)
+		)
+	end
+
 	Props.lamp(props, Vector3.new(c.X - 26, 0, c.Z - 26))
 	Props.lamp(props, Vector3.new(c.X + 26, 0, c.Z - 26))
 end

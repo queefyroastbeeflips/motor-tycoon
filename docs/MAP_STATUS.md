@@ -333,3 +333,4 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - New World/ShopDetail.luau dresses each Westfield shop: cornice, striped awning, framed windows and door, planter, blade sign, and shop props (lumber and ladder, forge chimney with smoke and gear, scrap heap, pennants and display trailer, showroom glass and flag poles). Decor only under Map.Props, about 150 parts, no changes to WorldService.
 - New docs/MAP_STYLE.md: the look, palettes per region, what each shop needs.
 - Offline: full test suite, stylua, selene and rojo build all clean. Not yet looked at in Studio (build lane held the lock); MapAudit still to be rerun and the street looked at before calling it done.
+- Town Square art pass (code in, Studio check pending): clock tower with four faces on the hall, cornice, entry steps, four flower beds, four corner trees.
