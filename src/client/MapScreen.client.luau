@@ -12,6 +12,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
+local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -41,6 +42,26 @@ local PLACES = {
 	{ name = "Pine Ridge", x = -850, z = 1350 },
 }
 local BLANK_SQUARE = { x = 1250, z = -250 }
+
+-- Who keeps the spot when two names would print on top of each other (MapLabels.layout, tests/test_map_labels):
+-- towns first, then the places you drive to, then the far-off ones. Anything not listed counts as 3.
+local PLACE_PRIORITY: { [string]: number } = {
+	Westfield = 10,
+	Ironworks = 9,
+	["Pine Ridge"] = 9,
+	["Town Square"] = 8,
+	["Salvage Junction"] = 7,
+	Speedway = 6,
+	["Stunt Park"] = 6,
+	["Lake Rust"] = 6,
+	["Crusher Quarry"] = 6,
+	["Iron Crane"] = 5,
+	["Wind Farm"] = 5,
+	["Fire Lookout"] = 5,
+	["Ridge Sawmill"] = 5,
+}
+-- Text shrinks with the map so a small phone still shows most names (9 on the smallest map, 13 on the largest).
+local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
 
 -- Q26: while the server flag "frontier" is off (workspace attribute FrontierOpen, set by World/Frontier), the areas
 -- behind the closed roads stay off the map: no ground patch, no road line, no name.
@@ -140,7 +161,7 @@ local function label(text: string, position: Vector2, size: number, color: Color
 	l.BackgroundTransparency = 1
 	l.AnchorPoint = Vector2.new(0.5, 0.5)
 	l.Position = UDim2.fromOffset(position.X, position.Y)
-	l.Size = UDim2.fromOffset(120, 18)
+	l.Size = UDim2.fromOffset(MapLabels.width(text, size), MapLabels.height(size))
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = size
 	l.TextColor3 = color
@@ -211,12 +232,28 @@ local function build()
 			)
 		end
 	end
+	local items = {}
 	for _, place in PLACES do
 		if open or not FRONTIER_PLACES[place.name] then
-			label(place.name, toCanvas(place.x, place.z), 13, Color3.fromRGB(255, 255, 255))
+			local at = toCanvas(place.x, place.z)
+			table.insert(items, {
+				name = place.name,
+				x = at.X,
+				y = at.Y,
+				priority = PLACE_PRIORITY[place.name] or 3,
+			})
 		end
 	end
-	label("?", toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z), 26, Color3.fromRGB(255, 255, 255))
+	local blank = toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z)
+	table.insert(items, { name = "?", x = blank.X, y = blank.Y, priority = 100, size = 26 })
+	for _, placed in MapLabels.layout(items, TEXT_SIZE, MAP_SIZE, MAP_SIZE) do
+		label(
+			placed.name,
+			Vector2.new(placed.x, placed.y),
+			placed.size,
+			Color3.fromRGB(255, 255, 255)
+		)
+	end
 end
 
 local dot = Instance.new("Frame")

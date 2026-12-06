@@ -320,3 +320,11 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - Studio, flag closed: QuarryRoad drive FAIL, STUCK at (814, 522) after 33 studs (barrier holds). MapAudit SUMMARY ALL PASS, pass 254, parts 5369.
 - Map screen checked in Studio both ways. Flag closed: only the core places show (Fire Lookout, Pine Ridge, Ridge Sawmill, Wind Farm, Lake Rust, Salvage Junction, Iron Crane, Ironworks, Town Square, Westfield, Stunt Park, the question mark). Flag open: Bogwater, Dustbowl, Old Smokey, Rusty Mile Bridge, Widowmaker Pass and Crusher Quarry come back and the map redraws on its own.
 - Seen: in a small client window the place names overlap near Westfield, Town Square, Speedway and Stunt Park. Not fixed yet, worth a look on a real phone.
+
+## 2026-12-05 (night) - map screen names no longer overlap (map lane)
+
+- New src/shared/MapLabels.luau (pure maths) decides which place names fit. Most important first (Westfield, Ironworks, Pine Ridge, Town Square, Salvage Junction), a name that would cover another is moved a line up or down, to the side, or two lines away, and left off if nothing nearby is free. MapScreen.client.luau uses it, text size now follows the map size (9 to 13).
+- Offline: new 	ests/test_map_labels.luau (no overlap, always inside the canvas, the "?", Westfield and Ironworks always named, every name fits at 400 px and up). Whole offline suite passes (34 tests, 0 new type messages). stylua clean, selene 0 warnings, rojo build ok.
+- Studio, small client window (map about 240 px): flag closed shows Fire Lookout, Iron Crane, Pine Ridge, Ironworks, Salvage Junction, Town Square, Westfield, Speedway and the "?" with no overlap. Flag open adds Bogwater, Dustbowl, Widowmaker Pass, Old Smokey, also no overlap. Left off on a small map: Stunt Park, Wind Farm, Ridge Sawmill, Lake Rust (flag closed), plus Crusher Quarry and Rusty Mile Bridge (flag open). MapAudit ALL PASS, 254 pass, parts 5369.
+- Not checked: a real phone, a map bigger than the Studio client window.
+- Owner packs: 18 BuiltByBit packs saved under vendor/builtbybit (git-ignored, register rows in ASSET_POLICY.md). Nothing from them is in the game.
