@@ -212,7 +212,7 @@ local function buildBoard()
 	local gui = Instance.new("BillboardGui")
 	gui.Size = UDim2.fromOffset(300, 64)
 	gui.StudsOffset = Vector3.new(0, 6, 0)
-	gui.MaxDistance = 80
+	gui.MaxDistance = 45 -- clean screen: the order text only shows near the board, not over the whole town
 	gui.Parent = board
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1)

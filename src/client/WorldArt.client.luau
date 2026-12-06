@@ -720,7 +720,7 @@ local function dressConvoy(part: Instance)
 	local gui = part:FindFirstChildOfClass("BillboardGui")
 	if gui then
 		gui.Size = UDim2.fromOffset(230, 48)
-		gui.MaxDistance = 55
+		gui.MaxDistance = 38
 		styleGui(gui)
 	end
 end
