@@ -1525,3 +1525,8 @@ VERIFIED: CI tests (prices and tiers match the shop); Studio: line shows and the
 NOT verified: tier-locked wording by eye, phone, a fresh profile walking the whole ladder.
 PUBLISHED: v122 (FreshProfile nil). Studio lock released.
 Next idea: tier gates on Bus and Industrial wrecks; contracts and events appear first when relevant.
+
+## 2026-12-05 ~22:03 CT (build): marker follows the upgrade goal
+Built: Guide marker 'upgrade' goal: shop when money and tier allow, else sell a load or gather. VERIFIED in Studio: marker read
+'Scrap dealer' when short with a full load, 'Ironworks' after dev money 8,000; CI tests green.
+NOT verified: tier-locked case by eye, phone. PUBLISHED: v124 (includes map lane's pushed changes; FreshProfile nil).

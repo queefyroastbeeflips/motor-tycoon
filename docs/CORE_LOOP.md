@@ -31,3 +31,9 @@ sign, an event banner), never as a menu item on day one.
 - A "next rung" line in the HUD (what to save for, how far away it is).
 - Tier gates on wreck classes (Bus and Industrial wrecks only strip with a Shear or better).
 - Machine tiers (Press Mk2). Truck bed upgrades as a ladder.
+
+## What a player sees today (checked in Flags.luau, 2026-12-05)
+OFF by default: partRarity, physicalParts, wreckClasses, recipes, building, restore, barnKeys, rolls, winch, auction, plotAccess,
+friendsBonus, frontier. So the live game is already narrow: crates and wrecks, sell, machines, contracts, events, towing,
+convoys, daily, sprint. Class gates for Bus and Industrial wrecks do nothing until wreckClasses is on, so they are not built.
+The goal line and the Guide marker now follow the upgrade ladder once the starter goals are done (v124).
