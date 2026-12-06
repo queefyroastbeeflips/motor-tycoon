@@ -1501,3 +1501,4 @@ on phones Codex, Paint, daily chip hide while driving; RUN hides while driving o
 VERIFIED in Studio iPhone 14 emulator: those hide while seated and return after; contract board readable and over the
 speedometer. NOT verified: winch panel together with it, MUD label, real phone, controller.
 Note: Studio crashed once with 'Device removed (0x887a0006)' (PC graphics reset), reopened with open_studio.ps1.
+PUBLISHED: v119 (phone driving screen; CI green; FreshProfile nil; emulator off). Studio lock released.
