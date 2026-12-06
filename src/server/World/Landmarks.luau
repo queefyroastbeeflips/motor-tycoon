@@ -9,6 +9,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LandmarkConfig = require(ReplicatedStorage.Shared.Config.Landmarks)
+local LandmarkDetail = require(script.Parent.LandmarkDetail)
 local Props = require(script.Parent.Props)
 
 local Landmarks = {}
@@ -986,6 +987,10 @@ function Landmarks.build(map: Instance)
 		if not ok then
 			warn(string.format("[Landmarks] %s failed: %s", landmark.id, tostring(err)))
 		end
+	end
+	local props = map:FindFirstChild("Props")
+	if props then
+		LandmarkDetail.build(props)
 	end
 end
 
