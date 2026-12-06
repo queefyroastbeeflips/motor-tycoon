@@ -1678,3 +1678,8 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - NOT verified: real phone or the iPhone 14 emulator; Menu button spot vs Roblox top bar/thumbstick on a real device (placed right of the help ? button); a panel already open when collapsing stays open.
 - Next: publish from Studio when owner says so (includes UI pass 2 + Menu).
 
+
+## 2026-12-06 ~15:55Z (build, run 21): published v145
+- Published from Studio (File > Publish, owner said so). v145 = UI pass 1 + convoy sign range + phone Menu button + OF/FR/friends bonus. Live for eligible players.
+- NOT verified: the live build on a real phone or with a second player.
+
