@@ -1,0 +1,110 @@
+--!strict
+-- DriveHud: a small speedometer while you are behind a wheel. Speed, how close that is to the truck's top speed, and a
+-- word when reversing or in mud. Display only: nothing here changes how the truck drives.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Vehicles = require(Shared:WaitForChild("Config"):WaitForChild("Vehicles"))
+
+local MPH_PER_STUD = 0.626 -- one stud is about 0.28 m
+
+local INK = Color3.fromRGB(24, 28, 36)
+local GOLD = Color3.fromRGB(255, 205, 60)
+local GO = Color3.fromRGB(90, 190, 120)
+local MUD = Color3.fromRGB(165, 115, 60)
+
+local player = Players.LocalPlayer
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DriveHud"
+gui.ResetOnSpawn = false
+gui.Enabled = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Left of centre so the winch panel never covers it. On touch it sits up top, away from the thumbstick.
+local panel = Instance.new("Frame")
+panel.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(1, 1)
+panel.Position = if touch then UDim2.new(0.5, 0, 0, 140) else UDim2.new(0.5, -140, 1, -108)
+panel.Size = UDim2.fromOffset(150, 42)
+panel.BackgroundColor3 = INK
+panel.BackgroundTransparency = 0.15
+panel.BorderSizePixel = 0
+panel.Parent = gui
+Instance.new("UICorner").Parent = panel
+
+local function words(font: Enum.Font, size: number, colour: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font
+	label.TextSize = size
+	label.TextColor3 = colour
+	label.Parent = panel
+	return label
+end
+
+local number = words(Enum.Font.GothamBlack, 24, Color3.new(1, 1, 1))
+number.Position = UDim2.fromOffset(10, 3)
+number.Size = UDim2.fromOffset(44, 28)
+number.TextXAlignment = Enum.TextXAlignment.Right
+
+local unit = words(Enum.Font.GothamBold, 12, GOLD)
+unit.Position = UDim2.fromOffset(58, 10)
+unit.Size = UDim2.fromOffset(32, 16)
+unit.TextXAlignment = Enum.TextXAlignment.Left
+unit.Text = "MPH"
+
+local state = words(Enum.Font.GothamBold, 12, Color3.fromRGB(200, 205, 215))
+state.Position = UDim2.fromOffset(90, 10)
+state.Size = UDim2.fromOffset(52, 16)
+state.TextXAlignment = Enum.TextXAlignment.Right
+
+local track = Instance.new("Frame")
+track.Position = UDim2.new(0, 10, 1, -9)
+track.Size = UDim2.new(1, -20, 0, 4)
+track.BackgroundColor3 = Color3.fromRGB(48, 54, 68)
+track.BorderSizePixel = 0
+track.Parent = panel
+local fill = Instance.new("Frame")
+fill.BorderSizePixel = 0
+fill.Size = UDim2.fromScale(0, 1)
+fill.Parent = track
+
+local function drivenSeat(): VehicleSeat?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	if seat and seat:IsA("VehicleSeat") then
+		return seat
+	end
+	return nil
+end
+
+RunService.RenderStepped:Connect(function()
+	local seat = drivenSeat()
+	local model = seat and seat:FindFirstAncestorOfClass("Model")
+	if not seat or not model then
+		gui.Enabled = false
+		return
+	end
+	gui.Enabled = true
+	seat.HeadsUpDisplay = false -- Roblox's own plain "Speed" bar, replaced by this one
+
+	local velocity = seat.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	local id = model:GetAttribute("VehicleType")
+	local vehicle = if typeof(id) == "string" then (Vehicles :: any)[id] else nil
+	local top = if vehicle then vehicle.topSpeed :: number else 55
+	local muddy = model:GetAttribute("InMud") == true
+
+	number.Text = tostring(math.floor(speed * MPH_PER_STUD + 0.5))
+	fill.Size = UDim2.fromScale(math.clamp(speed / top, 0, 1), 1)
+	fill.BackgroundColor3 = if muddy then MUD else GO
+	state.Text = if muddy
+		then "MUD"
+		elseif velocity:Dot(seat.CFrame.LookVector) < -2 then "REV"
+		else ""
+end)

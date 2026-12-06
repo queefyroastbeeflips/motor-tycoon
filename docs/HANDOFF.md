@@ -1486,3 +1486,10 @@ Owner will hand over downloaded resources and wants their scripts used or adapte
 vendor\builtbybit\, tools\scan_vendor.ps1 (flags risky code), docs\VENDOR.md (rules), owner update in ASSET_POLICY.md.
 VERIFIED: scan flags a planted sample and lists binary files as not scanned. NOT verified: no real download yet.
 Next: when files are in the folder, check license, scan, read, then adapt what fits.
+
+## 2026-12-05 ~20:00 CT (build): speedometer
+Built: client/DriveHud shows MPH, a top-speed bar and REV / MUD while behind the wheel, and hides Roblox's plain
+Speed bar. Written from scratch; the downloaded HUD pack was not copied (no license that allows it is saved).
+VERIFIED in Studio: shows when seated; 18 MPH forward, 29 MPH REV read while driving; default bar hidden.
+NOT verified: MUD state, hiding on exit by eye, phone placement (top centre), winch panel together with it.
+Downloads: map chat scanned them (see register). Missing: product links and license text in each SOURCE.txt.
