@@ -59,6 +59,15 @@ local function onRemoving(player: Player)
 	end
 end
 
+-- Studio only (WorldService hook DevFriends): pretend `count` friends are in the server so the sale multiplier can be tested.
+function FriendsService.devFake(player: Player, count: number)
+	local set: { [any]: boolean } = {}
+	for i = 1, count do
+		set["fake" .. i] = true
+	end
+	friends[player] = set :: any
+end
+
 function FriendsService.start()
 	Players.PlayerAdded:Connect(onAdded)
 	Players.PlayerRemoving:Connect(onRemoving)

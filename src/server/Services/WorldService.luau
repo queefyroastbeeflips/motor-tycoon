@@ -741,6 +741,17 @@ function WorldService.start()
 		devAway.Event:Connect(function(player: Player)
 			print("[DevAway] jobs marked finished:", MachineService.devAway(player))
 		end)
+		-- DevFriends(player, count): fake `count` friends in the server (planner item FR).
+		local devFriends = Instance.new("BindableEvent")
+		devFriends.Name = "DevFriends"
+		devFriends.Parent = ServerStorage
+		devFriends.Event:Connect(function(player: Player, count: number)
+			require(script.Parent.FriendsService).devFake(player, count)
+			print(
+				"[DevFriends] multiplier",
+				require(script.Parent.FriendsService).multiplier(player)
+			)
+		end)
 		local devHitch = Instance.new("BindableEvent")
 		devHitch.Name = "DevHitch"
 		devHitch.Parent = ServerStorage
