@@ -1683,3 +1683,8 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Published from Studio (File > Publish, owner said so). v145 = UI pass 1 + convoy sign range + phone Menu button + OF/FR/friends bonus. Live for eligible players.
 - NOT verified: the live build on a real phone or with a second player.
 
+
+## 2026-12-06 ~16:20Z (build, run 22): icon/thumbnail upload attempted
+- Owner granted the art folder; staged icon_512.png and thumb_main.png and pushed them into the Creator Dashboard file inputs (icon page: Save Changes clicked; thumbnails page: uploaded twice).
+- NOT verified: neither shows up. The thumbnails page lists nothing after upload, and the browser screenshot tool froze on those pages, so I could not see an icon preview or any moderation status. Owner should look at Game details > Edit Icon / Edit Thumbnails and upload by hand if empty.
+
