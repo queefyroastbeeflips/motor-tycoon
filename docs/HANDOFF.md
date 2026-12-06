@@ -1530,3 +1530,10 @@ Next idea: tier gates on Bus and Industrial wrecks; contracts and events appear 
 Built: Guide marker 'upgrade' goal: shop when money and tier allow, else sell a load or gather. VERIFIED in Studio: marker read
 'Scrap dealer' when short with a full load, 'Ironworks' after dev money 8,000; CI tests green.
 NOT verified: tier-locked case by eye, phone. PUBLISHED: v124 (includes map lane's pushed changes; FreshProfile nil).
+
+## 2026-12-06T04:11Z Pace model + Demolition Rig price (build)
+Built: tools/pace_model.py (python tools\pace_model.py) - a rough earnings model of time-to-each-tier. Demolition Rig price 18,000 -> 30,000 because the model put tier 3 at about 2.5 h only after... too early otherwise.
+Model result before change: tier 1 ~16 min, tier 2 ~51 min, tier 3 ~2.5 h. Targets: tier 1 ~15 min, tier 2 ~45-60 min, tier 3 ~2-3 h.
+VERIFIED: stylua/selene clean; tests check Shops vs NextUpgrade price match (CI).
+NOT verified: it is only a model, no timed playtest; the 2.5x region-index assumption drives tier 2/3 speed. Shop panel look with new tool rows not yet inspected (camera was stuck against the wall in the playtest).
+Next: timed fresh-profile first-hour playtest; inspect Miller's shop UI; publish after CI green.

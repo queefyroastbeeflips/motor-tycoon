@@ -17,7 +17,7 @@ Everything else is a side activity that pays on top, not another way to start.
 | Cutting Torch | none | 150 | 1 step fewer |
 | Plasma Cutter | tier 1 | 1,200 | 1 step fewer, 25% more common material |
 | Hydraulic Shear | tier 2 | 5,000 | 2 steps fewer, 50% more |
-| Demolition Rig | tier 3 | 18,000 | 2 steps fewer, double |
+| Demolition Rig | tier 3 | 30,000 | 2 steps fewer, double |
 The best tool you own counts. Steps never drop below 2. Rare finds are never multiplied. All numbers are test values.
 Trucks climb beside it: Starter Pickup, Heavy Pickup (tier 1), Flatbed (tier 2), and the trailer for bulk.
 

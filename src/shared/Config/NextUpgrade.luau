@@ -59,7 +59,7 @@ NextUpgrade.LADDER = {
 		name = "Demolition Rig",
 		shopName = "Miller's Hardware",
 		shop = "MillersHardware",
-		price = 18000,
+		price = 30000,
 		tier = 3,
 	},
 } :: { Rung }

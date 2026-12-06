@@ -88,7 +88,7 @@ local Shops: { [string]: ShopDef } = {
 			{
 				itemId = "DemolitionRig",
 				kind = "Tool",
-				price = 18000,
+				price = 30000,
 				stock = "Restricted",
 				unlockTier = 3,
 			},
