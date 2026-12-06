@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Guide = require(ReplicatedStorage.Shared.Config.Guide)
+local NextUpgrade = require(ReplicatedStorage.Shared.Config.NextUpgrade)
+local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Shops = require(ReplicatedStorage.Shared.Config.Shops)
 local DataService = require(script.Parent.DataService)
@@ -91,13 +93,18 @@ local function update(player: Player)
 		local carry = player:GetAttribute("CarryWeight")
 		local limit = player:GetAttribute("CarryLimit")
 		local scrap = data.inventory.MixedScrap or 0
+		local goal = goalOf(data.tutorial.done)
+		local rung = if goal == nil then NextUpgrade.pick(data.unlocks) else nil
 		place = Guide.pick(
-			goalOf(data.tutorial.done),
+			if rung then "upgrade" else goal,
 			data.money,
 			machinePrice(),
 			if typeof(carry) == "number" then carry else 0,
 			if typeof(limit) == "number" then limit else 0,
-			scrap
+			scrap,
+			if rung then rung.shop else nil,
+			if rung then rung.price else nil,
+			if rung then rung.tier > Tiers.of(data.unlocks) else nil
 		)
 	end
 	local position: Vector3? = nil

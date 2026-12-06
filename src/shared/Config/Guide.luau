@@ -44,7 +44,10 @@ function Guide.pick(
 	machinePrice: number,
 	carry: number,
 	limit: number,
-	scrap: number
+	scrap: number,
+	upgradeShop: string?, -- goal "upgrade": the shop selling the next rung
+	upgradePrice: number?,
+	upgradeLocked: boolean? -- the tier is not reached yet
 ): string?
 	if goal == nil then
 		return nil
@@ -62,6 +65,15 @@ function Guide.pick(
 	end
 	-- Tier 1 is reached by selling: gather until there is a load worth taking to the dealer.
 	if goal == "reach_tier1" then
+		return if limit > 0 and carry >= limit * Guide.FULL_SHARE
+			then "LocalScrapDealer"
+			else "Crate"
+	end
+	-- The upgrade ladder: go and shop when ready, otherwise earn the money the same way as for the tier goal.
+	if goal == "upgrade" then
+		if upgradeShop and not upgradeLocked and money >= (upgradePrice or math.huge) then
+			return upgradeShop
+		end
 		return if limit > 0 and carry >= limit * Guide.FULL_SHARE
 			then "LocalScrapDealer"
 			else "Crate"
