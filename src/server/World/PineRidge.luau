@@ -11,6 +11,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local PineDetail = require(script.Parent.PineDetail)
 local Props = require(script.Parent.Props)
 
 local LandmarkConfig = require(ReplicatedStorage.Shared.Config.Landmarks)
@@ -479,6 +480,7 @@ function PineRidge.build(map: Instance)
 	buildBurntBarn(b, p)
 	buildMerchantClearing(p)
 	buildEntranceSign(p)
+	PineDetail.build(p)
 	local trees = buildForest(map, region)
 	map:SetAttribute("PineRidgeTrees", trees)
 end
