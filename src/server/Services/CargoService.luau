@@ -234,12 +234,18 @@ function CargoService.placeRewards(
 		NotifyService.send(player, "Loaded into your pickup.")
 		return true, true
 	end
-	NotifyService.send(
-		player,
-		if vehicle
+	local message
+	if incoming > CargoService.carryLimit(player) then
+		-- Q53 default (c): this one haul is heavier than hands can ever hold, so "sell first" would not help.
+		message = if vehicle
+			then "This haul is too heavy for your hands. Bring your truck within range."
+			else "This haul is too heavy for your hands. Get a free pickup at the Starter Garage."
+	else
+		message = if vehicle
 			then "Too heavy to carry. Bring your truck closer, or sell first."
 			else "Too heavy to carry. Sell first, or get a free pickup at the Starter Garage."
-	)
+	end
+	NotifyService.send(player, message)
 	return false, false
 end
 

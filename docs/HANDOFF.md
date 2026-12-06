@@ -1580,3 +1580,9 @@ VERIFIED in Studio (TEST, tier 5, Crane): DevDismantle now prints distance, hook
 BUG (message): 'Sell first' is shown with empty hands. Not changed yet; waiting on Q53 (planner), proposed default is wording only.
 NOT verified: the actual Crane vs bare-hands loot comparison (needs a truck in range with room: the test profile's truck holds 786 cargo and rubber-banded when moved by script, 'speed violation'). Next: empty the truck cargo (DevCargo unload), put the pickup beside a wreck by driving or DevYardTeleport, then compare.
 Studio lock released, nothing published. The DevDismantle debug line is Studio-only.
+
+## 2026-12-06 (build, scheduled run 6): Q53 default (c) message fix, UNVERIFIED in Studio
+Planner has not answered Q53, so I built the proposed default (c), message only. CargoService.placeRewards now says "This haul is too heavy for your hands. Bring your truck within range." (or the Starter Garage hint with no truck) when one haul is heavier than the carry limit, instead of the wrong "Sell first". The old wording stays for the normal full-hands case. The yield, the all-or-nothing rule and options (a) and (b) are unchanged and still open for the planner.
+VERIFIED: stylua and selene clean on CargoService.luau (0 errors, 0 warnings).
+NOT verified: no Studio run this run (computer access to Studio was granted but I did not start a playtest), so the new message has not been seen in game. Crane vs bare-hands yield comparison, timed first hour (Gate 2), phone shop layout with 8 tool rows are still open.
+Next: playtest with a Crane and a truck beside a wreck to compare yield and see the new message; then the timed first-hour run.
