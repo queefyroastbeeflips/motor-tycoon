@@ -1664,3 +1664,9 @@ Chrome tab screenshots froze twice (renderer timeout); text and form tools worke
 Built: the convoy order sign shows within 38 studs (client WorldArt, was 55) and 45 on the server (was 80), so it no longer floats over the whole town. VERIFIED in Studio client: the BillboardGui MaxDistance reads 38, Enabled true; selene 0/0, stylua and rojo build clean. The board is close to spawn, so it still shows at spawn for a player who already has a truck (new drivers do not see it, WorldArt hides it while NewDriver is true).
 NOT done (decided against, risky blind): one Menu button replacing Stats, Sound, Yard, Codex, Paint, Map. Six modules place those buttons themselves and UiEnforce guards 44 px targets and phone positions (Q29, Q32), so it needs its own pass with a phone screenshot after each step. Pass 3 proposal: a Menu module that owns the six buttons and positions.
 Not published: this run's changes (and run 15's UI pass) are in git; Studio v142 contains run 15, not this convoy change. Owner: publish again (File > Publish) when you want players to get them, or tell me to.
+
+## 2026-12-06 ~15:00Z (build, run 19): phone Menu button drafted, NOT shipped
+- Built: MenuToggle (collapses Stats/Sound/Yard/Codex/Paint/Map behind one Menu button on phones). Draft parked at docs/drafts/MenuToggle.client.luau.txt, deliberately not in src/.
+- NOT verified: the Studio device emulator would not switch to iPhone 14 during playtest this run, so it never ran on a phone layout. Unverified UI that hides core buttons should not ship.
+- Next: switch emulator to iPhone 14 before pressing Play, verify, then move the file back to src/client/ and commit.
+

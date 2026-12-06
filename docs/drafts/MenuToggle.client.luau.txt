@@ -1,0 +1,88 @@
+--!strict
+-- MenuToggle: clean phone screen. On a short touch screen the six corner buttons (Stats, Sound, Yard, Codex, Paint, Map)
+-- hide behind one "Menu" button, so the middle of the view stays clear. Tap Menu to show them, tap again to hide.
+-- Desktop and tablets are untouched. This only flips Visible on buttons other scripts build and place; it never moves them.
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MenuToggle"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 1
+gui.Parent = playerGui
+
+local menu = Instance.new("TextButton")
+menu.Position = UDim2.fromOffset(12, 56)
+menu.Size = UDim2.fromOffset(84, 44)
+menu.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
+menu.TextColor3 = Color3.new(1, 1, 1)
+menu.Font = Enum.Font.GothamBold
+menu.TextSize = 18
+menu.Text = "Menu"
+menu.Visible = false
+menu.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = menu
+
+local collapsed = true
+-- Buttons this script hid, so it only ever shows what it hid itself.
+local hidden: { [GuiObject]: boolean } = {}
+
+local function isCorner(d: Instance): boolean
+	if not d:IsA("TextButton") or not d.Parent or not d.Parent:IsA("ScreenGui") then
+		return false
+	end
+	local text = d.Text
+	return text == "Stats"
+		or text == "Yard"
+		or text == "Codex"
+		or text == "Paint"
+		or string.sub(text, 1, 6) == "Sound:"
+		or string.sub(text, 1, 3) == "Map"
+end
+
+local function compact(): boolean
+	local camera = workspace.CurrentCamera
+	return UserInputService.TouchEnabled and camera ~= nil and camera.ViewportSize.Y < 500
+end
+
+local function apply()
+	local isCompact = compact()
+	menu.Visible = isCompact
+	menu.Text = if collapsed then "Menu" else "Close"
+	for _, screen in playerGui:GetChildren() do
+		if screen:IsA("ScreenGui") and screen ~= gui then
+			for _, child in screen:GetChildren() do
+				if isCorner(child) then
+					local button = child :: GuiObject
+					if isCompact and collapsed then
+						if button.Visible then
+							hidden[button] = true
+							button.Visible = false
+						end
+					elseif hidden[button] then
+						hidden[button] = nil
+						button.Visible = true
+					end
+				end
+			end
+		end
+	end
+end
+
+menu.Activated:Connect(function()
+	collapsed = not collapsed
+	apply()
+end)
+
+-- Other scripts build their buttons at different times; look again now and then (it is a handful of names).
+task.spawn(function()
+	while true do
+		apply()
+		task.wait(0.5)
+	end
+end)
