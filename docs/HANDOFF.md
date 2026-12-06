@@ -1508,3 +1508,4 @@ Built: UiKit.closeOnB; Stats, Map, Auction, Decor, Parts, Plot access, Route and
 contracts, yard, codex and paint already did).
 VERIFIED in Studio controller emulator (B is key 0): Stats and Map close with B; a button is selected on open.
 NOT verified: the other six panels with B, real controller, opening the map from a controller without the cursor.
+PUBLISHED: v120 (B closes menus; CI green; FreshProfile nil; controller emulator closed). Studio lock released.
