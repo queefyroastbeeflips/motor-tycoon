@@ -33,6 +33,7 @@ fill.Size = UDim2.fromScale(1, 1)
 fill.Parent = bar
 
 local button = Instance.new("TextButton")
+button.Name = "RunButton"
 button.AnchorPoint = Vector2.new(1, 1)
 button.Position = UDim2.new(1, -30, 1, -170) -- above the jump button
 button.Size = UDim2.fromOffset(64, 64)

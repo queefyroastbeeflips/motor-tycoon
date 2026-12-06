@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Vehicles = require(Shared:WaitForChild("Config"):WaitForChild("Vehicles"))
@@ -17,18 +18,15 @@ local GO = Color3.fromRGB(90, 190, 120)
 local MUD = Color3.fromRGB(165, 115, 60)
 
 local player = Players.LocalPlayer
-local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "DriveHud"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = -1 -- open panels (contracts, shop) draw over it
 gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Left of centre so the winch panel never covers it. On touch it sits up top, away from the thumbstick.
 local panel = Instance.new("Frame")
-panel.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(1, 1)
-panel.Position = if touch then UDim2.new(0.5, 0, 0, 140) else UDim2.new(0.5, -140, 1, -108)
 panel.Size = UDim2.fromOffset(150, 42)
 panel.BackgroundColor3 = INK
 panel.BackgroundTransparency = 0.15
@@ -83,6 +81,27 @@ local function drivenSeat(): VehicleSeat?
 	return nil
 end
 
+-- Sits just above the bottom bar. On a wide screen it is left of centre, clear of the winch panel; on a phone it is
+-- centred (the sides belong to the thumbs) and steps aside while the winch panel is up.
+local function place(): boolean
+	local camera = Workspace.CurrentCamera
+	local size = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local phone = UserInputService.TouchEnabled and size.Y < 500
+	local lifted = size.X < 1530 -- the bottom bar moves up on narrow screens (see init)
+	panel.AnchorPoint = Vector2.new(if phone then 0.5 else 1, 1)
+	panel.Position = UDim2.new(0.5, if phone then 0 else -140, 1, if lifted then -124 else -82)
+	if phone then
+		local playerGui = player:FindFirstChildOfClass("PlayerGui")
+		local winch = playerGui and playerGui:FindFirstChild("WinchUi")
+		for _, child in if winch then winch:GetChildren() else {} do
+			if child:IsA("GuiObject") and child.Visible then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 RunService.RenderStepped:Connect(function()
 	local seat = drivenSeat()
 	local model = seat and seat:FindFirstAncestorOfClass("Model")
@@ -90,7 +109,7 @@ RunService.RenderStepped:Connect(function()
 		gui.Enabled = false
 		return
 	end
-	gui.Enabled = true
+	gui.Enabled = place()
 	seat.HeadsUpDisplay = false -- Roblox's own plain "Speed" bar, replaced by this one
 
 	local velocity = seat.AssemblyLinearVelocity

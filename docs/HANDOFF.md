@@ -1494,3 +1494,10 @@ VERIFIED in Studio: shows when seated; 18 MPH forward, 29 MPH REV read while dri
 NOT verified: MUD state, hiding on exit by eye, phone placement (top centre), winch panel together with it.
 Downloads: map chat scanned them (see register). Missing: product links and license text in each SOURCE.txt.
 PUBLISHED: v117 (speedometer; CI green; FreshProfile nil). Studio lock released.
+
+## 2026-12-05 ~20:10 CT (build): phone driving screen
+Built: speedometer sits above the bottom bar (hides on phones while the winch panel is up), draws under open panels;
+on phones Codex, Paint, daily chip hide while driving; RUN hides while driving on touch.
+VERIFIED in Studio iPhone 14 emulator: those hide while seated and return after; contract board readable and over the
+speedometer. NOT verified: winch panel together with it, MUD label, real phone, controller.
+Note: Studio crashed once with 'Device removed (0x887a0006)' (PC graphics reset), reopened with open_studio.ps1.

@@ -209,16 +209,27 @@ task.spawn(function()
 			and camera ~= nil
 			and camera.ViewportSize.Y < 500
 		local hide = compact and player:GetAttribute("NewDriver") == true
+		-- Behind the wheel a phone also drops the menus you would not open while driving, and the RUN button.
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local seat = humanoid and humanoid.SeatPart
+		local driving = seat ~= nil and seat:IsA("VehicleSeat")
 		for _, entry in LATER do
 			local screen = playerGui:FindFirstChild(entry[1])
 			local button = screen and screen:FindFirstChild(entry[2])
 			if button and button:IsA("GuiButton") then
-				button.Visible = not hide
+				local parked = entry[2] == "MapButton" or not (compact and driving) -- the map stays
+				button.Visible = not hide and parked
 			end
 		end
 		local daily = playerGui:FindFirstChild("DailyChip")
 		if daily and daily:IsA("ScreenGui") then
-			daily.Enabled = not hide
+			daily.Enabled = not hide and not (compact and driving)
+		end
+		local sprint = playerGui:FindFirstChild("SprintUi")
+		local run = sprint and sprint:FindFirstChild("RunButton")
+		if run and run:IsA("GuiButton") then
+			run.Visible = UserInputService.TouchEnabled and not driving
 		end
 		task.wait(0.5)
 	end
