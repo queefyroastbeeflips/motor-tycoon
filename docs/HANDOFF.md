@@ -1586,3 +1586,11 @@ Planner has not answered Q53, so I built the proposed default (c), message only.
 VERIFIED: stylua and selene clean on CargoService.luau (0 errors, 0 warnings).
 NOT verified: no Studio run this run (computer access to Studio was granted but I did not start a playtest), so the new message has not been seen in game. Crane vs bare-hands yield comparison, timed first hour (Gate 2), phone shop layout with 8 tool rows are still open.
 Next: playtest with a Crane and a truck beside a wreck to compare yield and see the new message; then the timed first-hour run.
+
+## 2026-12-06 ~12:20Z (build, scheduled run 7): Q53 message VERIFIED in Studio; Crane yield still not measured
+Built: nothing new in src. Took the Studio lock (it was free), ran a playtest in the TEST place, released the lock.
+VERIFIED in Studio (TEST, tier 5, Crane, Carry 0/100): the final strip of a Car Wreck now shows the toast "This haul is too heavy for your hands. Get a free pickup at the Starter Garage." instead of the wrong "Sell first" text (Q53 default c, message only). Step 1 of 2 still works ("Again! 1 of 2 done").
+NOT verified: Crane x4.5 vs bare-hands yield. With a truck, the script move of the pickup next to the wreck triggers VehicleService "speed violation, rubber-banding" (215 studs/s), so the truck is snapped back and the haul still refuses. Third run that hit this; a real drive (DevDrive) or DevYardTeleport is needed instead of PivotTo/teleport of a vehicle. Inv_ attributes only show hands, not truck cargo, so read the truck load through CargoService instead.
+Also NOT verified: timed first hour (Gate 2), phone shop layout with 8 tool rows, real phone, controller, two players, real rejoin. Nothing published.
+Note: STUDIO_LOCK.md prose had timestamps baked into its instruction lines by an earlier replace; restored the placeholders.
+Next: Q53 still waits for the planner (options a or b change the yield rule). Otherwise move to Gate 2 timed first-hour run on a fresh profile.
