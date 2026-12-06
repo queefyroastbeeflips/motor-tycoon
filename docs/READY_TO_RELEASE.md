@@ -12,7 +12,7 @@ Owner: none needed.
 
 ## Gate 2: first 10 minutes work for a stranger (build lane, then owner)
 - [ ] QA 1 to 3, 11, 31 solo run by someone who has not seen the game. Owner or a friend, phone if possible. Fix every "I did not know what to do".
-- [ ] Tutorial: first sale inside 5 minutes, first purchase inside 8 (item F finish, Q3 first-sale celebration).
+- [~] Tutorial: first sale inside 5 minutes, first purchase inside 8 (item F finish, Q3 first-sale celebration). 2026-12-06 build: celebration built; first sale measured about 90 s by the builder in Studio on a fresh profile. Still needs a stranger's run to confirm the first purchase time.
 - [ ] Pacing check (E4, DevPacing): tier 1 about 1 hour, no dead ends. (2026-12-06 build: tools/balance_sim.py scenario C gives tier 1 at 0.2 h, tier 2 at 1.0 h, tier 3 at 3.7 h; a real timed fresh-profile run by a person is still needed.)
 
 ## Gate 3: phone and controller (build lane + owner)

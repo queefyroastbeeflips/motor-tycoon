@@ -1619,3 +1619,9 @@ Finding: no layout bug. The panel is intentionally compact on short touch screen
 NOT verified: real phone, controller, tablet, scroll with a finger on hardware, Gate 2 cold run, two players. Nothing published. Studio lock was free; not taken (no other lane was seen working).
 Also changed: firstButton (controller focus on panel open) now picks the button whose row has the lowest LayoutOrder, so a gamepad lands on the top visible row, not on a dead Owned button. VERIFIED only that the client starts and the shop renders after the change (rojo build, selene, stylua clean); gamepad focus itself NOT tested (no controller).
 Next: Gate 2 cold-player run (owner or a friend); a real controller check of shop focus.
+
+## 2026-12-06 (build, run 12): docs only
+Q3 (first-sale celebration) was already built and verified in earlier runs (HANDOFF lines about 1300 and 1379); its Answer line in QUESTIONS.md was never filled, now it is. Gate 2 tutorial line in READY_TO_RELEASE.md set to partly done (first sale about 90 s measured by the builder; a stranger's first purchase time is still open).
+No src changes, no Studio session. Nothing published.
+Open items that need a person or hardware: cold-player run (Gate 2), real phone and controller (Gate 3), two players and a real server shutdown and rejoin (Gates 1 and 4), Gate 5 owner admin.
+Open items for the planner: Q53 follow-up (measured: a Crane wreck is about 468 weight, fits a truck, not hands; options a and b are probably unnecessary), and whether to unpause feature work (W2 leftovers, T1, H1, V1, S2, LG, OF, FR) while the gates wait for testers.
