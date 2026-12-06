@@ -467,3 +467,8 @@ Proposed default: the first claimant decides; if it has pushed no auction code b
 build-auction, playtests it in Studio and merges it.
 
 Q51 update (2026-12-05 11:40): resolved. No other auction code appeared; build-auction was playtested and merged.
+
+### Q52 (build, 2026-12-05): keep side activities out of the first hour?
+Owner asked for one clear way to make money and tools and tiers to climb. See docs/CORE_LOOP.md. Built: tool ladder.
+Proposal: Guide and goal line only point at strip, sell, upgrade until tier 1; side activities appear when first relevant.
+Proposed default: build a HUD 'next rung' line first, then hide nothing until a timed first-hour test shows overload.

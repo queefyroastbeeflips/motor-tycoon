@@ -1509,3 +1509,10 @@ contracts, yard, codex and paint already did).
 VERIFIED in Studio controller emulator (B is key 0): Stats and Map close with B; a button is selected on open.
 NOT verified: the other six panels with B, real controller, opening the map from a controller without the cursor.
 PUBLISHED: v120 (B closes menus; CI green; FreshProfile nil; controller emulator closed). Studio lock released.
+
+## 2026-12-05 ~21:45 CT (build): tool ladder (owner asked for tools and tiers to work up)
+Built: Config/ToolLadder, Plasma Cutter (tier 1, 1,200), Hydraulic Shear (tier 2, 5,000), Demolition Rig (tier 3, 18,000) at
+Miller's; best owned tool sets steps saved and a yield bonus on wreck loot (server side); docs/CORE_LOOP.md; Q52.
+VERIFIED: tests/test_tool_ladder in CI (green); Studio: both tools bought through the shop, a Car Wreck depleted in 2 steps with the Shear.
+NOT verified: yield amounts by eye, shop list look with the new rows, phone. The TEST profile now owns Plasma and Shear and
+holds about 33,800 (dev money); the Ledger printed one expected flag for that.
