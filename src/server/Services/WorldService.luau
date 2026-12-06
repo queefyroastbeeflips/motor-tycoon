@@ -586,6 +586,53 @@ function WorldService.start()
 		devGrant.Event:Connect(function(player: Player, materialId: string, amount: number)
 			EconomyService.addMaterial(player, materialId, amount)
 		end)
+		-- DevTools(player, "strip" | "restore"): hides every Owned_ unlock (so a test runs with bare hands) and gives them back.
+		local devTools = Instance.new("BindableEvent")
+		devTools.Name = "DevTools"
+		devTools.Parent = ServerStorage
+		local hiddenTools: { [Player]: { [string]: any } } = {}
+		devTools.Event:Connect(function(player: Player, action: string)
+			local data = DataService.get(player)
+			if not data then
+				return
+			end
+			if action == "strip" and not hiddenTools[player] then
+				local saved: { [string]: any } = {}
+				for key, value in data.unlocks do
+					if string.sub(key, 1, 6) == "Owned_" then
+						saved[key] = value
+					end
+				end
+				for key in saved do
+					data.unlocks[key] = nil
+				end
+				hiddenTools[player] = saved
+			elseif action == "restore" and hiddenTools[player] then
+				for key, value in hiddenTools[player] do
+					data.unlocks[key] = value
+				end
+				hiddenTools[player] = nil
+			end
+			print("[DevTools]", action, "hidden", if hiddenTools[player] then "yes" else "no")
+		end)
+		-- DevClearInv(player): sells every material in hands and truck so the next test starts empty (money changes).
+		local devClearInv = Instance.new("BindableEvent")
+		devClearInv.Name = "DevClearInv"
+		devClearInv.Parent = ServerStorage
+		devClearInv.Event:Connect(function(player: Player)
+			local data = DataService.get(player)
+			if not data then
+				return
+			end
+			local ids = {}
+			for id in data.inventory do
+				table.insert(ids, id)
+			end
+			for _, id in ids do
+				EconomyService.sellAll(player, id)
+			end
+			print("[DevClearInv] sold", #ids, "material types")
+		end)
 	end
 
 	if RunService:IsStudio() then
