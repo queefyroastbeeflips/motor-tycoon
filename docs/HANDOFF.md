@@ -1556,3 +1556,9 @@ Built: WorldService DevVehicles "tier" n now sets tier_1 to tier_5 (it stopped a
 VERIFIED: stylua and selene clean on the file. Computer-use access to Studio was granted, but docs/STUDIO_LOCK.md showed owner: build since 06:12Z (6 min old, not stale), so I did not touch Studio.
 NOT verified: any Studio run. Dev hook only (Studio-gated). No other code changed.
 Next: with the lock free, DevVehicles tier 4, money, buy ironworks Shredder; tier 5, buy Crane; then the timed first-hour test (Gate 2) and phone shop layout with 8 tool rows.
+
+## 2026-12-06 ~06:46Z (build, scheduled run 2): Shredder and Crane purchases VERIFIED
+Took the Studio lock once it was 30 min old (holder idle since its v131 publish), released it after.
+VERIFIED in Studio (TEST place, dev money and DevVehicles tier hook, shop ids MillersHardware / IndustrialShredder / WreckingCrane): at tier 3 both purchases refuse with reason 'locked' (money unchanged); at tier 4 the Industrial Shredder buys (700,000 -> 100,000); at tier 5 with 2,500,000 the Wrecking Crane buys (-> 500,000). The earlier 'DevVehicles tier hook caps at 3' note is closed by the previous commit.
+NOT verified: yield multipliers x3 / x4.5 in an actual dismantle, shop panel look and phone layout, timed first-hour run, real phone, controller, two players, live rejoin. The TEST profile now owns both tools and has about 500,000 dev money (Ledger may flag it). Not published.
+Next: dismantle a wreck with the Crane and compare yield; timed fresh-profile first hour (Gate 2); phone shop layout with 8 tool rows.
