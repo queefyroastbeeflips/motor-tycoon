@@ -9,6 +9,7 @@
 -- decor goes under Map.Props.
 
 local Props = require(script.Parent.Props)
+local ShopDetail = require(script.Parent.ShopDetail)
 
 local Westfield = {}
 
@@ -282,6 +283,7 @@ function Westfield.build(map: Instance)
 
 	for _, shop in SHOPS do
 		buildShop(b, shop)
+		ShopDetail.build(p, shop)
 	end
 	buildFuelStation(b, p)
 	buildSidewalks(p)

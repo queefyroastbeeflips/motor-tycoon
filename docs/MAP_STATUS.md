@@ -328,3 +328,8 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - Studio, small client window (map about 240 px): flag closed shows Fire Lookout, Iron Crane, Pine Ridge, Ironworks, Salvage Junction, Town Square, Westfield, Speedway and the "?" with no overlap. Flag open adds Bogwater, Dustbowl, Widowmaker Pass, Old Smokey, also no overlap. Left off on a small map: Stunt Park, Wind Farm, Ridge Sawmill, Lake Rust (flag closed), plus Crusher Quarry and Rusty Mile Bridge (flag open). MapAudit ALL PASS, 254 pass, parts 5369.
 - Not checked: a real phone, a map bigger than the Studio client window.
 - Owner packs: 18 BuiltByBit packs saved under vendor/builtbybit (git-ignored, register rows in ASSET_POLICY.md). Nothing from them is in the game.
+
+## 2026-12-06 - shop art pass (code in, Studio check pending)
+- New World/ShopDetail.luau dresses each Westfield shop: cornice, striped awning, framed windows and door, planter, blade sign, and shop props (lumber and ladder, forge chimney with smoke and gear, scrap heap, pennants and display trailer, showroom glass and flag poles). Decor only under Map.Props, about 150 parts, no changes to WorldService.
+- New docs/MAP_STYLE.md: the look, palettes per region, what each shop needs.
+- Offline: full test suite, stylua, selene and rojo build all clean. Not yet looked at in Studio (build lane held the lock); MapAudit still to be rerun and the street looked at before calling it done.
