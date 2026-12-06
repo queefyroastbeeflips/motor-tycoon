@@ -1493,3 +1493,4 @@ Speed bar. Written from scratch; the downloaded HUD pack was not copied (no lice
 VERIFIED in Studio: shows when seated; 18 MPH forward, 29 MPH REV read while driving; default bar hidden.
 NOT verified: MUD state, hiding on exit by eye, phone placement (top centre), winch panel together with it.
 Downloads: map chat scanned them (see register). Missing: product links and license text in each SOURCE.txt.
+PUBLISHED: v117 (speedometer; CI green; FreshProfile nil). Studio lock released.
