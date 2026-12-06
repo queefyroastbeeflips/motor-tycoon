@@ -253,6 +253,28 @@ local function chainFrom(player: Player, data: any, job: any)
 	end
 end
 
+-- While you were away (planner item OF): jobs already queued when a player left finish on the wall clock (finishAt is
+-- saved), so on the first pass after loading they are delivered with ONE summary toast instead of one per job. Nothing
+-- is paid in cash and no job is started while away (a chain follow-up starts at join time); a job can never be worth
+-- more than its own queued time.
+local checkedAway: { [Player]: boolean } = {}
+Players.PlayerRemoving:Connect(function(player: Player)
+	checkedAway[player] = nil
+end)
+
+-- Studio only (WorldService hook DevAway): pretend every queued job finished while the player was gone.
+function MachineService.devAway(player: Player): number
+	local data = DataService.get(player)
+	if not data then
+		return 0
+	end
+	for _, job in data.pendingJobs do
+		job.finishAt = os.time() - 1
+	end
+	checkedAway[player] = nil
+	return #data.pendingJobs
+end
+
 -- Delivers finished jobs for every player in this server.
 function MachineService.start()
 	task.spawn(function()
@@ -262,6 +284,9 @@ function MachineService.start()
 			for _, player in Players:GetPlayers() do
 				local data = DataService.get(player)
 				if data then
+					local firstPass = not checkedAway[player]
+					checkedAway[player] = true
+					local away: { [string]: number } = {}
 					for i = #data.pendingJobs, 1, -1 do
 						local job = data.pendingJobs[i]
 						if job.finishAt <= now then
@@ -273,10 +298,29 @@ function MachineService.start()
 								EconomyService.addMaterial(player, job.output, job.qty)
 							end
 							CodexService.discover(player, job.output)
-							NotifyService.send(player, "Processing finished!")
+							if firstPass then
+								away[job.output] = (away[job.output] or 0) + job.qty
+							else
+								NotifyService.send(player, "Processing finished!")
+							end
 							chainFrom(player, data, job)
 							BundleService.stowExcess(player, job.output, job.qty)
 						end
+					end
+					if firstPass and next(away) ~= nil then
+						local parts = {}
+						for output, qty in away do
+							local def = Materials[output]
+							table.insert(
+								parts,
+								string.format("%d %s", qty, if def then def.displayName else output)
+							)
+						end
+						table.sort(parts)
+						NotifyService.send(
+							player,
+							"While you were away: " .. table.concat(parts, ", ") .. " finished"
+						)
 					end
 					-- Publish per-machine status so yard machines can show "Working 12s".
 					-- Jobs from placed machines publish per uid ("JobU_<uid>"); public-station jobs

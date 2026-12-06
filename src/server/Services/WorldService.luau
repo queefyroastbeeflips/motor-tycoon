@@ -734,6 +734,13 @@ function WorldService.start()
 				end
 			end
 		end)
+		-- DevAway(player): every queued job counts as finished while the player was away (planner item OF).
+		local devAway = Instance.new("BindableEvent")
+		devAway.Name = "DevAway"
+		devAway.Parent = ServerStorage
+		devAway.Event:Connect(function(player: Player)
+			print("[DevAway] jobs marked finished:", MachineService.devAway(player))
+		end)
 		local devHitch = Instance.new("BindableEvent")
 		devHitch.Name = "DevHitch"
 		devHitch.Parent = ServerStorage
