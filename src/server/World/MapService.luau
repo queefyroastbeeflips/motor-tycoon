@@ -29,6 +29,7 @@ local Speedway = require(script.Parent.Speedway)
 local LakeRust = require(script.Parent.LakeRust)
 local StuntPark = require(script.Parent.StuntPark)
 local LiveWorld = require(script.Parent.LiveWorld)
+local GroundVariety = require(script.Parent.GroundVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
 local SlagGorge = require(script.Parent.SlagGorge)
@@ -207,6 +208,17 @@ function MapService.start()
 	local liveOk, liveErr = pcall(LiveWorld.build, map)
 	if not liveOk then
 		warn("[MapService] LiveWorld failed: " .. tostring(liveErr))
+	end
+
+	-- Ground variety: colour patches, flowers, boulders and stains (art pass, decor only).
+	local varietyOk, varietyErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			GroundVariety.build(propsFolder)
+		end
+	end)
+	if not varietyOk then
+		warn("[MapService] GroundVariety failed: " .. tostring(varietyErr))
 	end
 
 	local extrasOk, extrasErr = pcall(RegionExtras.build, map)
