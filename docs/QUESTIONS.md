@@ -472,3 +472,8 @@ Q51 update (2026-12-05 11:40): resolved. No other auction code appeared; build-a
 Owner asked for one clear way to make money and tools and tiers to climb. See docs/CORE_LOOP.md. Built: tool ladder.
 Proposal: Guide and goal line only point at strip, sell, upgrade until tier 1; side activities appear when first relevant.
 Proposed default: build a HUD 'next rung' line first, then hide nothing until a timed first-hour test shows overload.
+
+### Q53 (build, 2026-12-06): high-yield tools can make the last wreck step impossible on foot
+Seen in Studio (TEST, tier 5, Wrecking Crane, empty hands, Carry 0/100, no truck near): a Car Wreck's first step works ('Again! 1 of 2 done'), the final step is refused with 'Too heavy to carry. Sell first, or get a free pickup at the Starter Garage.' The x4.5 (Crane) and x3 (Shredder) yield makes one wreck's common loot heavier than the 100 carry limit, and the strip is all or nothing. The message also says 'Sell first' when hands are empty, which is wrong. Likely the same for the Demolition Rig / Shear on heavy wreck classes.
+Options: (a) scale yield but cap the weight of a single strip at what fits (carry room + truck room), selling the rest as coins automatically; (b) spill overflow onto the ground as pickups; (c) keep it and make the message say 'Bring your truck within range' (tools are meant to pair with a truck).
+Proposed default: (c) now (message only), and decide (a) or (b) with the planner. Not built yet.

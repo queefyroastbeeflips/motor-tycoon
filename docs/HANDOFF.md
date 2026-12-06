@@ -1574,3 +1574,9 @@ Built (Studio-only, not created in live servers): DevClearInv(player) sells all 
 VERIFIED: stylua and selene clean; DevClearInv ran ('sold N material types'); DevTools strip/restore printed hidden yes/no.
 NOT verified: the x4.5 Crane yield vs bare hands. With the hooks, DevDismantle:Fire(p, wreck, 1) at 1.2 s spacing refused every step (step ok false) on the four fresh Car Wrecks even with the character 5 studs away; cause not found (suspects: wrecks already claimed or stage state from the earlier profile-less calls, a rate limit, or WreckClassService). Next: restart Studio playtest first (clears claimed state), then try once more; if still refused, read SalvageService.dismantleStep returns with prints.
 Studio lock released, nothing published.
+
+## 2026-12-06 ~07:55Z (build, scheduled run 5): why Crane strips were refused (finding, see Q53)
+VERIFIED in Studio (TEST, tier 5, Crane): DevDismantle now prints distance, hooked, depleted, claim and tag state. A Car Wreck needs 2 steps with the Crane (client shows 'Again! 1 of 2 done'); step 1 succeeds; the final step is refused with the toast 'Too heavy to carry. Sell first, or get a free pickup at the Starter Garage.' while Carry shows 0/100. So the refusals in runs 3 and 4 were CargoService.placeRewards (all or nothing), not distance or claims. The Crane x4.5 yield makes one wreck heavier than the on-foot carry limit.
+BUG (message): 'Sell first' is shown with empty hands. Not changed yet; waiting on Q53 (planner), proposed default is wording only.
+NOT verified: the actual Crane vs bare-hands loot comparison (needs a truck in range with room: the test profile's truck holds 786 cargo and rubber-banded when moved by script, 'speed violation'). Next: empty the truck cargo (DevCargo unload), put the pickup beside a wreck by driving or DevYardTeleport, then compare.
+Studio lock released, nothing published. The DevDismantle debug line is Studio-only.

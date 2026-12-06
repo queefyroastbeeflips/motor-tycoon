@@ -683,6 +683,20 @@ function WorldService.start()
 		devDismantle.Name = "DevDismantle"
 		devDismantle.Parent = ServerStorage
 		devDismantle.Event:Connect(function(player: Player, object: Model, steps: number)
+			local root = player.Character
+				and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			print(
+				"[DevDismantle] dist",
+				root and math.floor((root.Position - object:GetPivot().Position).Magnitude) or -1,
+				"hooked",
+				object:GetAttribute("Hooked"),
+				"depleted",
+				object:GetAttribute("Depleted"),
+				"claimedByOther",
+				SalvageService.claimedByOther(player, object),
+				"tagged",
+				game:GetService("CollectionService"):HasTag(object, "Salvage")
+			)
 			for _ = 1, steps do
 				print("[DevDismantle] step ok:", SalvageService.dismantleStep(player, object))
 			end
