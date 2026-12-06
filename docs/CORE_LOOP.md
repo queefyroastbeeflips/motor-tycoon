@@ -1,4 +1,4 @@
-# Core loop: one way to make money, a ladder to climb (build lane, 2026-12-05)
+﻿# Core loop: one way to make money, a ladder to climb (build lane, 2026-12-05)
 
 Owner, 2026-12-05: "We should make the money making make sense and not too many different random ways and you should
 also probably have tools and different tiers you can work up towards etc"
@@ -7,7 +7,7 @@ also probably have tools and different tiers you can work up towards etc"
 1. STRIP wrecks and scrap (the only thing you do at the start).
 2. SELL the load at the Scrap Dealer. Optional: PRESS it in your yard for about 30% more.
 3. SPEND on the next rung: a better stripping tool, a bigger truck, a machine.
-4. TIERS (lifetime earnings 1,500 / 10,000 / 40,000) open the next rung and bigger wrecks.
+4. TIERS (lifetime earnings 1,500 / 60,000 / 300,000) open the next rung and bigger wrecks.
 Everything else is a side activity that pays on top, not another way to start.
 
 ## The ladder (built 2026-12-05, Config/ToolLadder.luau, Miller's Hardware)

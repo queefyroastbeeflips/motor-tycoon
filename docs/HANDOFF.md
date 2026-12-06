@@ -1537,3 +1537,7 @@ Model result before change: tier 1 ~16 min, tier 2 ~51 min, tier 3 ~2.5 h. Targe
 VERIFIED: stylua/selene clean; tests check Shops vs NextUpgrade price match (CI).
 NOT verified: it is only a model, no timed playtest; the 2.5x region-index assumption drives tier 2/3 speed. Shop panel look with new tool rows not yet inspected (camera was stuck against the wall in the playtest).
 Next: timed fresh-profile first-hour playtest; inspect Miller's shop UI; publish after CI green.
+
+## Long-game rescale (build, live request: make it last like Lumber Tycoon 2)
+Tier thresholds 1,500 / 60,000 / 300,000 (was 1,500 / 10,000 / 40,000). Prices: Plasma 2,500, Pickup 4,000, Shear 40,000, Flatbed 50,000, Rig 300,000. EconomyLimits cash-per-hour ceilings raised (tier 3 added). Model: tier 2 ~4.3 h, tier 3 ~18 h. NOT verified: model only; docs/CORE_LOOP.md ladder table prices may be stale; Q: more rungs/tiers beyond 3 needed for 20+ h of content.
+

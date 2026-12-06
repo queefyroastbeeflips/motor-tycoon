@@ -30,7 +30,7 @@ local Shops: { [string]: ShopDef } = {
 			{
 				itemId = "HeavyPickup",
 				kind = "Vehicle",
-				price = 1800,
+				price = 4000,
 				stock = "Restricted",
 				unlockTier = 1,
 			},
@@ -74,21 +74,21 @@ local Shops: { [string]: ShopDef } = {
 			{
 				itemId = "PlasmaCutter",
 				kind = "Tool",
-				price = 1200,
+				price = 2500,
 				stock = "Restricted",
 				unlockTier = 1,
 			},
 			{
 				itemId = "HydraulicShear",
 				kind = "Tool",
-				price = 5000,
+				price = 40000,
 				stock = "Restricted",
 				unlockTier = 2,
 			},
 			{
 				itemId = "DemolitionRig",
 				kind = "Tool",
-				price = 30000,
+				price = 300000,
 				stock = "Restricted",
 				unlockTier = 3,
 			},
@@ -158,7 +158,7 @@ local Shops: { [string]: ShopDef } = {
 			{
 				itemId = "Flatbed",
 				kind = "Vehicle",
-				price = 7000,
+				price = 50000,
 				stock = "Restricted",
 				unlockTier = 2,
 			},

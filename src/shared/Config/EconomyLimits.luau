@@ -7,8 +7,9 @@ local EconomyLimits = {}
 -- FLAG_MULTIPLIER x this in a rolling hour is flagged (not punished).
 EconomyLimits.CASH_PER_HOUR = {
 	[0] = 6000,
-	[1] = 15000,
-	[2] = 40000,
+	[1] = 25000,
+	[2] = 150000,
+	[3] = 600000,
 } :: { [number]: number }
 EconomyLimits.FLAG_MULTIPLIER = 3
 

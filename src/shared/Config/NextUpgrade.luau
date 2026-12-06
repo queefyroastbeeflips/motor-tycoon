@@ -27,7 +27,7 @@ NextUpgrade.LADDER = {
 		name = "Plasma Cutter",
 		shopName = "Miller's Hardware",
 		shop = "MillersHardware",
-		price = 1200,
+		price = 2500,
 		tier = 1,
 	},
 	{
@@ -35,7 +35,7 @@ NextUpgrade.LADDER = {
 		name = "Heavy-Duty Pickup",
 		shopName = "Westfield Motors",
 		shop = "WestfieldMotors",
-		price = 1800,
+		price = 4000,
 		tier = 1,
 	},
 	{
@@ -43,7 +43,7 @@ NextUpgrade.LADDER = {
 		name = "Hydraulic Shear",
 		shopName = "Miller's Hardware",
 		shop = "MillersHardware",
-		price = 5000,
+		price = 40000,
 		tier = 2,
 	},
 	{
@@ -51,7 +51,7 @@ NextUpgrade.LADDER = {
 		name = "Flatbed",
 		shopName = "Ironworks Equipment",
 		shop = "IronworksEquipment",
-		price = 7000,
+		price = 50000,
 		tier = 2,
 	},
 	{
@@ -59,7 +59,7 @@ NextUpgrade.LADDER = {
 		name = "Demolition Rig",
 		shopName = "Miller's Hardware",
 		shop = "MillersHardware",
-		price = 30000,
+		price = 300000,
 		tier = 3,
 	},
 } :: { Rung }

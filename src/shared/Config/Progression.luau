@@ -1,7 +1,7 @@
---!strict
+﻿--!strict
 -- Progression tiers. A tier unlocks when lifetime earnings (PlayerData.stats.totalEarned) pass the
 -- threshold. Shops mark items "Restricted" with an unlockTier; use Config/Tiers.of(unlocks) for the current tier.
--- Thresholds are test values (QUESTIONS Q11: 1,500 / 10,000 / 40,000; docs/ECONOMY.md).
+-- Thresholds are test values (QUESTIONS Q11: 1,500 / 60,000 / 300,000; docs/ECONOMY.md).
 
 export type Tier = {
 	tier: number,
@@ -17,12 +17,12 @@ local Progression: { Tier } = {
 	},
 	{
 		tier = 2,
-		earned = 10000,
+		earned = 60000,
 		message = "Tier 2 reached! Heavy equipment is now sold at Ironworks, and the Apex Engine is on sale at the garage.",
 	},
 	{
 		tier = 3,
-		earned = 40000,
+		earned = 300000,
 		message = "Tier 3 reached! Monster Tires are on sale at the garage, and you are a Magnate.",
 	},
 }
