@@ -1611,3 +1611,11 @@ VERIFIED in Studio (TEST, tier 5, Crane, Starter Pickup capacity 600): moved the
 Finding: a truck loaded above its capacity (786 of 600) can exist in a saved profile and blocks all hauls with the wrong message. Not reproduced from clean play; likely only from earlier dev hooks.
 NOT verified: bare-hands run for exact ratio, phone shop layout, timed first hour, real phone, controller, two players. No src changes, Studio lock not taken (it was free), nothing published.
 Next: Gate 2 cold-player run (needs the owner or a friend).
+
+## 2026-12-06 ~13:30Z (build, run 11): shop list order on phones, VERIFIED in Studio
+Built: shop rows (src/client/init.client.luau renderShop) now sort with LayoutOrder, things you can still buy first and owned items at the bottom. Reason: on iPhone 14 landscape (Studio Device Simulator) the shop panel shows about two rows; a late player with eight owned tools used to see only "Owned" rows first.
+VERIFIED in Studio (TEST, Device Simulator iPhone 14): Westfield Motors opens with unowned vehicles on top (Off-Road 4x4, Tow Truck, Mud Crawler) and "Heavy-Duty Pickup  Yours already" below; the list scrolls by touch drag. Miller's Hardware opens, panel centred at the bottom as designed (Q29 layout), close button and Browse prompt usable. stylua clean, selene 0 errors 0 warnings.
+Finding: no layout bug. The panel is intentionally compact on short touch screens (about 2 rows visible, list scrolls). Real phone still not tested.
+NOT verified: real phone, controller, tablet, scroll with a finger on hardware, Gate 2 cold run, two players. Nothing published. Studio lock was free; not taken (no other lane was seen working).
+Also changed: firstButton (controller focus on panel open) now picks the button whose row has the lowest LayoutOrder, so a gamepad lands on the top visible row, not on a dead Owned button. VERIFIED only that the client starts and the shop renders after the change (rojo build, selene, stylua clean); gamepad focus itself NOT tested (no controller).
+Next: Gate 2 cold-player run (owner or a friend); a real controller check of shop focus.

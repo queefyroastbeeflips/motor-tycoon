@@ -136,6 +136,7 @@ list.CanvasSize = UDim2.new()
 list.Parent = shopFrame
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
 local function displayName(itemId: string): string
@@ -169,6 +170,7 @@ local function renderShop(shopId: string)
 			child:Destroy()
 		end
 	end
+	local rowIndex = 0
 	for _, item in shop.items do
 		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
 			continue
@@ -200,6 +202,9 @@ local function renderShop(shopId: string)
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, if toolInfo then 68 else 56)
 		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+		-- Things you can still buy come first; what you own sinks to the bottom (a phone shows about two rows).
+		rowIndex += 1
+		row.LayoutOrder = rowIndex + (if owned then 1000 else 0)
 		row.Parent = list
 
 		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
@@ -1423,16 +1428,25 @@ do
 	local function firstButton(frame: GuiObject): GuiObject?
 		-- Prefer an action button over the red close button.
 		local close: GuiObject? = nil
+		local first: GuiObject? = nil
+		local firstOrder = math.huge
 		for _, d in frame:GetDescendants() do
 			if d:IsA("TextButton") and d.Visible then
 				if d.Text == "X" then
 					close = d
 				else
-					return d
+					-- Shop rows are sorted by LayoutOrder, not by creation: take the top one on screen.
+					local order = if d.Parent and d.Parent:IsA("GuiObject")
+						then d.Parent.LayoutOrder
+						else 0
+					if order < firstOrder then
+						first = d
+						firstOrder = order
+					end
 				end
 			end
 		end
-		return close
+		return first or close
 	end
 
 	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel }
