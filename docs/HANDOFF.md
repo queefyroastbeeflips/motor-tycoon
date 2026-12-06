@@ -1670,3 +1670,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - NOT verified: the Studio device emulator would not switch to iPhone 14 during playtest this run, so it never ran on a phone layout. Unverified UI that hides core buttons should not ship.
 - Next: switch emulator to iPhone 14 before pressing Play, verify, then move the file back to src/client/ and commit.
 
+
+## 2026-12-06 ~15:45Z (build, run 20): phone Menu button built and VERIFIED in Studio
+- Built: src/client/MenuToggle.client.luau. On a short touch screen, Stats/Sound/Yard/Codex/Paint/Map move aside behind one Menu button; Menu/Close toggles them back. Desktop unchanged.
+- Found: other scripts keep setting Visible on these buttons (hiding by Visible got undone within 0.1 s), so the script reparents them into a disabled ScreenGui (MenuStash) and puts each back where it came from. Codex text did not compare equal to the string Codex, so it matches by button Name.
+- VERIFIED (Studio playtest, phone layout forced with player attribute ForceCompact = true, Studio only, because the device emulator dropdown would not open): all six hidden when collapsed, all six back on Menu tap, Yard panel still opens after restore. Lint clean.
+- NOT verified: real phone or the iPhone 14 emulator; Menu button spot vs Roblox top bar/thumbstick on a real device (placed right of the help ? button); a panel already open when collapsing stays open.
+- Next: publish from Studio when owner says so (includes UI pass 2 + Menu).
+
