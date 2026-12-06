@@ -8,7 +8,22 @@ local Tools: { [string]: ToolDef } = {
 	CuttingTorch = {
 		id = "CuttingTorch",
 		name = "Cutting Torch",
-		blurb = "One fewer dismantle step on wrecks and appliances",
+		blurb = "One fewer step on wrecks and appliances",
+	},
+	PlasmaCutter = {
+		id = "PlasmaCutter",
+		name = "Plasma Cutter",
+		blurb = "Strips faster and gives 25% more from wrecks",
+	},
+	HydraulicShear = {
+		id = "HydraulicShear",
+		name = "Hydraulic Shear",
+		blurb = "Two fewer steps and 50% more from wrecks",
+	},
+	DemolitionRig = {
+		id = "DemolitionRig",
+		name = "Demolition Rig",
+		blurb = "Rips wrecks apart for double the yield",
 	},
 	HandCart = { id = "HandCart", name = "Hand Cart", blurb = "Carry limit on foot 60 -> 100" },
 	MetalDetector = {

@@ -32,6 +32,7 @@ local MAX_INTERACT_DISTANCE = 12
 local stageByObject: { [Instance]: number } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
+local ToolLadder = require(game.ReplicatedStorage.Shared.Config.ToolLadder)
 local WreckClassService = require(script.Parent.WreckClassService)
 local BarnKeyService = require(script.Parent.BarnKeyService)
 
@@ -236,6 +237,16 @@ function SalvageService.bayScale(rewards: { [string]: number })
 	end
 end
 
+-- Common materials only; rare finds are never scaled.
+function SalvageService.scaleCommon(rewards: { [string]: number }, factor: number)
+	for id, qty in rewards do
+		local m = Materials[id]
+		if not (m and m.rare == true) then
+			rewards[id] = math.floor(qty * factor + math.random())
+		end
+	end
+end
+
 function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	if not CollectionService:HasTag(object, "Salvage") or not object:IsA("Model") then
 		return false
@@ -278,9 +289,9 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	local steps = WreckClassService.stages(object) or def.stages
 	local needed = steps
 	local profile = DataService.get(player)
+	local tool = if profile then ToolLadder.best(profile.unlocks) else ToolLadder.best({})
 	if
-		profile
-		and profile.unlocks["owned_CuttingTorch"]
+		tool.stepsOff > 0
 		and (
 			typeId == "CarWreck"
 			or typeId == "PileupWreck"
@@ -288,7 +299,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			or typeId == "Appliance"
 		)
 	then
-		needed = math.max(2, steps - 1)
+		needed = ToolLadder.steps(tool, steps)
 	end
 	local stage = (stageByObject[object] or 0) + 1
 	local toCargo = false
@@ -298,6 +309,12 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		local rewards = rollRewards(def, mutationId)
 		if typeof(bayOwner) == "number" then
 			SalvageService.bayScale(rewards)
+		end
+		if
+			tool.yield > 1
+			and (typeId == "CarWreck" or typeId == "PileupWreck" or typeId == "NightWreck")
+		then
+			SalvageService.scaleCommon(rewards, tool.yield)
 		end
 		local parts = PartRollService.roll(player, object, typeId :: string)
 		if parts then

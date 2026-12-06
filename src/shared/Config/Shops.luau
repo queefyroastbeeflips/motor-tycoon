@@ -71,6 +71,27 @@ local Shops: { [string]: ShopDef } = {
 		region = "Westfield",
 		items = {
 			{ itemId = "CuttingTorch", kind = "Tool", price = 150, stock = "Standard" },
+			{
+				itemId = "PlasmaCutter",
+				kind = "Tool",
+				price = 1200,
+				stock = "Restricted",
+				unlockTier = 1,
+			},
+			{
+				itemId = "HydraulicShear",
+				kind = "Tool",
+				price = 5000,
+				stock = "Restricted",
+				unlockTier = 2,
+			},
+			{
+				itemId = "DemolitionRig",
+				kind = "Tool",
+				price = 18000,
+				stock = "Restricted",
+				unlockTier = 3,
+			},
 			{ itemId = "HandCart", kind = "Tool", price = 120, stock = "Standard" },
 			{ itemId = "MetalDetector", kind = "Tool", price = 200, stock = "Standard" },
 			{
