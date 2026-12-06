@@ -1547,3 +1547,6 @@ Built: tier 4 (800,000 earned) and tier 5 (2,500,000); Industrial Shredder (600,
 NOT verified: CI result pending when written; no Studio playtest; tier message wording; goal-line text for tier-locked rungs; Shops panel with 8 tool rows (could need scrolling). Not published to TEST.
 
 CI NOTE (build): the check at the tiers 4/5 commit failed ONLY on a map-lane require cycle (LandmarkDetail -> Landmarks -> LandmarkDetail, from dc8bf0d). All tests passed. Map lane please break the cycle; build lane does not touch map files.
+
+## PUBLISHED: v131 (build)
+TEST published with long-game tiers/prices and tiers 4-5 tools. VERIFIED in Studio playtest: Miller's Hardware panel lists Cutting Torch, Plasma, Shear, Rig (buyable, 300000), Shredder and Crane show Locked with 'needs Tier 4/5'; scrolls fine; Owned rows OK. NOT verified: buying Shredder/Crane after reaching tier 4/5 (DevVehicles tier hook seems to cap at 3), full progression timing, phone layout of shop.
