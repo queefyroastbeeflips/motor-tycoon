@@ -1516,3 +1516,4 @@ Miller's; best owned tool sets steps saved and a yield bonus on wreck loot (serv
 VERIFIED: tests/test_tool_ladder in CI (green); Studio: both tools bought through the shop, a Car Wreck depleted in 2 steps with the Shear.
 NOT verified: yield amounts by eye, shop list look with the new rows, phone. The TEST profile now owns Plasma and Shear and
 holds about 33,800 (dev money); the Ledger printed one expected flag for that.
+PUBLISHED: v121 (tool ladder; CI green; FreshProfile nil). Studio lock released.
