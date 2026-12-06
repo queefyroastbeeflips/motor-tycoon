@@ -1502,3 +1502,9 @@ VERIFIED in Studio iPhone 14 emulator: those hide while seated and return after;
 speedometer. NOT verified: winch panel together with it, MUD label, real phone, controller.
 Note: Studio crashed once with 'Device removed (0x887a0006)' (PC graphics reset), reopened with open_studio.ps1.
 PUBLISHED: v119 (phone driving screen; CI green; FreshProfile nil; emulator off). Studio lock released.
+
+## 2026-12-05 ~20:35 CT (build): controller B closes the newer menus
+Built: UiKit.closeOnB; Stats, Map, Auction, Decor, Parts, Plot access, Route and Roll panels close with B (shop,
+contracts, yard, codex and paint already did).
+VERIFIED in Studio controller emulator (B is key 0): Stats and Map close with B; a button is selected on open.
+NOT verified: the other six panels with B, real controller, opening the map from a controller without the cursor.

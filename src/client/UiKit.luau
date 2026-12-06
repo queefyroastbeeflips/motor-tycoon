@@ -3,7 +3,9 @@
 --   UiKit.fit(frame, maxW, maxH)   panel that never exceeds 92 percent of the screen, centred under the goal banner
 --   UiKit.enforce(gui)             every GuiButton under gui gets at least 44 x 44 px (new ones too)
 --   UiKit.focusOnOpen(frame, pick) when the frame becomes visible on a gamepad, select pick() (clears on close)
+--   UiKit.closeOnB(frame)          while the frame is open on a gamepad, B closes it
 --   UiKit.textScale()              GuiService.PreferredTextSize as a multiplier (1 normal)
+local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -63,6 +65,25 @@ function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
 			end)
 		elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame) then
 			GuiService.SelectedObject = nil
+		end
+	end)
+end
+
+local closers = 0
+
+function UiKit.closeOnB(frame: GuiObject)
+	closers += 1
+	local name = "UiKitClose" .. closers
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not frame.Visible then
+			ContextActionService:UnbindAction(name)
+		elseif UserInputService.GamepadEnabled then
+			ContextActionService:BindActionAtPriority(name, function(_, state: Enum.UserInputState)
+				if state == Enum.UserInputState.Begin then
+					frame.Visible = false
+				end
+				return Enum.ContextActionResult.Sink
+			end, false, Enum.ContextActionPriority.High.Value + 1, Enum.KeyCode.ButtonB)
 		end
 	end)
 end

@@ -273,6 +273,7 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("AuctionActive"):Connect(showButton)
 showButton()
 UiKit.enforce(gui)
+UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return tabs[tab]
 end)

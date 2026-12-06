@@ -144,6 +144,7 @@ local rollButton = makeButton(
 	UDim2.new(0, 14, 1, -56)
 )
 UiKit.enforce(gui)
+UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return rollButton
 end)

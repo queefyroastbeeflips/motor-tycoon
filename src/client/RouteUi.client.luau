@@ -153,6 +153,7 @@ local function render(rows: { PartRoutes.Row })
 end
 
 UiKit.enforce(gui)
+UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return close
 end)

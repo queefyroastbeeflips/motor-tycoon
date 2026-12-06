@@ -26,6 +26,7 @@ frame.Parent = gui
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 520, 440)
 UiKit.enforce(gui)
+UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	for _, d in frame:GetDescendants() do
 		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then

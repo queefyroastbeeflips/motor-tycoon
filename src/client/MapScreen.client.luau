@@ -107,6 +107,7 @@ panel.Size = UDim2.fromOffset(MAP_SIZE + 24, MAP_SIZE + 24)
 panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
 panel.BackgroundTransparency = 0.05
 panel.Visible = false
+require(script.Parent:WaitForChild("UiKit")).closeOnB(panel)
 -- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 1 else 0

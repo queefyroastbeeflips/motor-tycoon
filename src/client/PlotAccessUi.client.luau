@@ -21,6 +21,7 @@ frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
+UiKit.closeOnB(frame)
 Instance.new("UICorner").Parent = frame
 
 local function text(parent: Instance, value: string, size: UDim2, position: UDim2): TextLabel
