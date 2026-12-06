@@ -1517,3 +1517,11 @@ VERIFIED: tests/test_tool_ladder in CI (green); Studio: both tools bought throug
 NOT verified: yield amounts by eye, shop list look with the new rows, phone. The TEST profile now owns Plasma and Shear and
 holds about 33,800 (dev money); the Ledger printed one expected flag for that.
 PUBLISHED: v121 (tool ladder; CI green; FreshProfile nil). Studio lock released.
+
+## 2026-12-05 ~21:55 CT (build): next-upgrade goal line (Q52 default taken, owner said do what is best)
+Built: Config/NextUpgrade (torch, plasma, heavy pickup, shear, flatbed, rig); after the starter goals the goal line shows
+'Next upgrade: X at Y [$have / $price]' or the tier to reach; refreshes after purchases and tier-ups. Side activities untouched.
+VERIFIED: CI tests (prices and tiers match the shop); Studio: line shows and the live [$3000 / $7000] count.
+NOT verified: tier-locked wording by eye, phone, a fresh profile walking the whole ladder.
+PUBLISHED: v122 (FreshProfile nil). Studio lock released.
+Next idea: tier gates on Bus and Industrial wrecks; contracts and events appear first when relevant.
