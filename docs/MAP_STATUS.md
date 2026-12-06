@@ -334,3 +334,4 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - New docs/MAP_STYLE.md: the look, palettes per region, what each shop needs.
 - Offline: full test suite, stylua, selene and rojo build all clean. Not yet looked at in Studio (build lane held the lock); MapAudit still to be rerun and the street looked at before calling it done.
 - Town Square art pass (code in, Studio check pending): clock tower with four faces on the hall, cornice, entry steps, four flower beds, four corner trees.
+- Ironworks warehouse art pass (code in, Studio check pending): World/IronworksDetail.luau gives each of the six warehouses ribbed siding, a colored band, a big number, a loading canopy, roof vents and skylight, pallets, crates and bollards (about 45 decor parts each).

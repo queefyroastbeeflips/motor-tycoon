@@ -9,6 +9,7 @@
 -- The Cargo Spill anchor is not here: the spill site sits on Main Street (z -84), the road to this gate.
 
 local Props = require(script.Parent.Props)
+local IronworksDetail = require(script.Parent.IronworksDetail)
 
 local Ironworks = {}
 
@@ -505,9 +506,11 @@ function Ironworks.build(map: Instance)
 	buildGate(b)
 	buildOpenYard(b)
 	buildLockedYard(b)
-	for i, x in { 670, 770, 900, 1000, 1100, 1200 } do
+	local warehouseXs = { 670, 770, 900, 1000, 1100, 1200 }
+	for i, x in warehouseXs do
 		buildWarehouse(b, i, x)
 	end
+	IronworksDetail.warehouses(p, warehouseXs)
 	buildContainerYard(b)
 	buildFoundry(b)
 	buildBuyer(b)
