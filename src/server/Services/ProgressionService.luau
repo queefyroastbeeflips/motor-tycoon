@@ -25,6 +25,7 @@ function ProgressionService.check(player: Player)
 			if tier.tier == 1 then
 				ObjectiveService.report(player, "reach_tier1")
 			end
+			ObjectiveService.sendState(player)
 		end
 	end
 end

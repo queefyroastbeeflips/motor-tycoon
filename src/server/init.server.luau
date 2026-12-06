@@ -99,6 +99,7 @@ Remotes.get("Purchase").OnServerEvent
 		if result.ok then
 			NotifyService.send(player, "Purchased!")
 			PlotService.sendState(player)
+			ObjectiveService.sendState(player)
 			if typeof(itemId) == "string" and Machines[itemId] then
 				ObjectiveService.report(player, "buy_machine")
 			end

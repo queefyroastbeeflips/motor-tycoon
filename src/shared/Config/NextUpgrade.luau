@@ -1,0 +1,70 @@
+--!strict
+-- The upgrade ladder the goal line points at once the starter goals are done: the next thing worth saving for, in
+-- order. One entry per rung, cheapest first within a tier. Prices must match Config/Shops (tests check it).
+
+export type Rung = {
+	item: string,
+	name: string,
+	shopName: string,
+	price: number,
+	tier: number, -- 0 = no tier needed
+}
+
+local NextUpgrade = {}
+
+NextUpgrade.LADDER = {
+	{
+		item = "CuttingTorch",
+		name = "Cutting Torch",
+		shopName = "Miller's Hardware",
+		price = 150,
+		tier = 0,
+	},
+	{
+		item = "PlasmaCutter",
+		name = "Plasma Cutter",
+		shopName = "Miller's Hardware",
+		price = 1200,
+		tier = 1,
+	},
+	{
+		item = "HeavyPickup",
+		name = "Heavy-Duty Pickup",
+		shopName = "Westfield Motors",
+		price = 1800,
+		tier = 1,
+	},
+	{
+		item = "HydraulicShear",
+		name = "Hydraulic Shear",
+		shopName = "Miller's Hardware",
+		price = 5000,
+		tier = 2,
+	},
+	{
+		item = "Flatbed",
+		name = "Flatbed",
+		shopName = "Ironworks Equipment",
+		price = 7000,
+		tier = 2,
+	},
+	{
+		item = "DemolitionRig",
+		name = "Demolition Rig",
+		shopName = "Miller's Hardware",
+		price = 18000,
+		tier = 3,
+	},
+} :: { Rung }
+
+-- The first rung not owned yet, or nil at the top.
+function NextUpgrade.pick(unlocks: { [string]: boolean }): Rung?
+	for _, rung in NextUpgrade.LADDER do
+		if not unlocks["owned_" .. rung.item] then
+			return rung
+		end
+	end
+	return nil
+end
+
+return NextUpgrade

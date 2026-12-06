@@ -7,6 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local NextUpgrade = require(ReplicatedStorage.Shared.Config.NextUpgrade)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
@@ -37,7 +40,30 @@ function ObjectiveService.sendState(player: Player)
 			text = Objectives[index].text,
 		})
 	else
-		Remotes.get("Objective"):FireClient(player, { index = #Objectives, total = #Objectives })
+		-- Starter goals done: keep pointing at the next rung of the upgrade ladder.
+		local rung = NextUpgrade.pick(data.unlocks)
+		if rung then
+			local needEarned = nil
+			if rung.tier > Tiers.of(data.unlocks) then
+				for _, entry in Progression do
+					if entry.tier == rung.tier then
+						needEarned = entry.earned
+					end
+				end
+			end
+			Remotes.get("Objective"):FireClient(player, {
+				upgrade = {
+					name = rung.name,
+					shopName = rung.shopName,
+					price = rung.price,
+					needEarned = needEarned,
+					tier = rung.tier,
+				},
+			})
+		else
+			Remotes.get("Objective")
+				:FireClient(player, { index = #Objectives, total = #Objectives })
+		end
 	end
 end
 
@@ -61,9 +87,7 @@ function ObjectiveService.report(player: Player, eventId: string)
 				player,
 				if currentIndex(data.tutorial.done)
 					then "Objective complete!" .. suffix
-					else "All starter goals done!"
-						.. suffix
-						.. " Next: contracts, tiers and the Codex."
+					else "All starter goals done!" .. suffix .. " Next: save up for upgrades."
 			)
 			ObjectiveService.sendState(player)
 			return

@@ -391,6 +391,7 @@ end
 -- Counted goals show how far along they are, so "save $400" is not a guess.
 local goalText = ""
 local goalId = ""
+local upgrade: { price: number, needEarned: number? }? = nil
 -- Goals that are a purchase: what to save for.
 local SAVING: { [string]: { shop: string, item: string } } = {
 	buy_machine = { shop = "IronworksEquipment", item = "SortingConveyor" },
@@ -399,7 +400,21 @@ local SAVING: { [string]: { shop: string, item: string } } = {
 }
 local function goalProgress(): string
 	local saving = SAVING[goalId]
-	if saving then
+	if goalId == "upgrade" and upgrade then
+		local earned = player:GetAttribute("TotalEarned")
+		local made = if typeof(earned) == "number" then earned else 0
+		if upgrade.needEarned then
+			return string.format("  [earn $%d / $%d to unlock]", made, upgrade.needEarned)
+		end
+		local stats = player:FindFirstChild("leaderstats")
+		local money = stats and stats:FindFirstChild("Money")
+		if money and money:IsA("IntValue") then
+			if money.Value >= upgrade.price then
+				return "  [you can afford it!]"
+			end
+			return string.format("  [$%d / $%d]", money.Value, upgrade.price)
+		end
+	elseif saving then
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
 		for _, item in Shops[saving.shop].items do
@@ -440,7 +455,17 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 		return
 	end
 	local s = state :: any
-	if typeof(s.text) == "string" then
+	if typeof(s.upgrade) == "table" then
+		local up = s.upgrade
+		upgrade = { price = up.price, needEarned = up.needEarned }
+		goalId = "upgrade"
+		goalText = if up.needEarned
+			then string.format("Next: reach a higher tier to unlock the %s", up.name)
+			else string.format("Next upgrade: %s at %s", up.name, up.shopName)
+		objective.Text = goalText .. goalProgress()
+		objective.Visible = true
+		player:SetAttribute("GoalIndex", nil)
+	elseif typeof(s.text) == "string" then
 		local goal: string = s.text
 		-- A phone has no E key and no mouse: say what the finger does.
 		if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
