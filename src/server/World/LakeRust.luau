@@ -8,6 +8,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 
+local LakeDetail = require(script.Parent.LakeDetail)
 local Props = require(script.Parent.Props)
 
 local LakeRust = {}
@@ -328,6 +329,7 @@ function LakeRust.build(map: Instance)
 			Enum.Material.Grass
 		)
 	end
+	LakeDetail.build(props, c, LakeRust.RADIUS)
 end
 
 return LakeRust
