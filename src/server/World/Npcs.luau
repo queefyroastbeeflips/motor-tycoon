@@ -112,7 +112,7 @@ local function nameTag(body: BasePart, text: string)
 	gui.Name = "NameTag"
 	gui.Size = UDim2.fromOffset(160, 26)
 	gui.StudsOffset = Vector3.new(0, 3.2, 0)
-	gui.MaxDistance = 60
+	gui.MaxDistance = 40
 	gui.AlwaysOnTop = false
 	gui.Adornee = body
 	local label = Instance.new("TextLabel")

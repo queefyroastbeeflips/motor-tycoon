@@ -63,7 +63,7 @@ local function addLabel(part: BasePart, text: string)
 	gui.Size = UDim2.fromOffset(160, 36)
 	gui.StudsOffset = Vector3.new(0, part.Size.Y / 2 + 1.5, 0)
 	gui.AlwaysOnTop = false
-	gui.MaxDistance = 60
+	gui.MaxDistance = 40 -- clean screen: signs only show when you are close, so a row of shops is not a wall of labels
 	gui.Parent = part
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)

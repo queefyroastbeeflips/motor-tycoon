@@ -369,7 +369,7 @@ objective.AnchorPoint = Vector2.new(0.5, 0)
 objective.Position = UDim2.new(0.5, 0, 0, 62)
 objective.Size = UDim2.new(0.6, 0, 0, 30)
 objective.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-objective.BackgroundTransparency = 0 -- solid: shop signs behind it must not show through
+objective.BackgroundTransparency = 0.05 -- nearly solid: shop signs behind it must not read through
 objective.TextColor3 = Color3.new(1, 1, 1)
 objective.TextScaled = true
 objective.Font = Enum.Font.GothamMedium
@@ -378,6 +378,12 @@ objective.Parent = gui
 local objectiveCorner = Instance.new("UICorner")
 objectiveCorner.CornerRadius = UDim.new(0, 8)
 objectiveCorner.Parent = objective
+do
+	-- On a wide screen 60 percent is a huge bar over the shop row: cap it.
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize = Vector2.new(560, 34)
+	cap.Parent = objective
+end
 do
 	-- Gold edge, as on the welcome card: this line is the thing to follow.
 	local edge = Instance.new("UIStroke")

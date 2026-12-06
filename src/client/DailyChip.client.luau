@@ -37,6 +37,8 @@ local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
 
+local shownAt = 0
+
 local function update()
 	local streak = player:GetAttribute("DailyStreak")
 	if typeof(streak) ~= "number" or streak <= 0 then
@@ -52,6 +54,14 @@ local function update()
 		if typeof(nextCash) == "number" then nextCash else 0
 	)
 	label.Visible = true
+	-- Clean screen: the chip says its piece for a few seconds, then gets out of the way (the Stats panel has the numbers).
+	shownAt += 1
+	local mine = shownAt
+	task.delay(12, function()
+		if shownAt == mine then
+			label.Visible = false
+		end
+	end)
 end
 
 for _, name in { "DailyStreak", "DailyBest", "DailyNext" } do
