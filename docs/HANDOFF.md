@@ -1688,3 +1688,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Owner granted the art folder; staged icon_512.png and thumb_main.png and pushed them into the Creator Dashboard file inputs (icon page: Save Changes clicked; thumbnails page: uploaded twice).
 - NOT verified: neither shows up. The thumbnails page lists nothing after upload, and the browser screenshot tool froze on those pages, so I could not see an icon preview or any moderation status. Owner should look at Game details > Edit Icon / Edit Thumbnails and upload by hand if empty.
 
+
+## 2026-12-06 ~16:55Z (build, run 23): map polish, ground variety for every region
+- Found: GroundVariety patches, stains and puddles were invisible. They sat at y 0.03, but region ground is a 0.1 stud overlay (Ground.luau), so they were buried. Raised to y 0.13 / 0.15.
+- Built: src/server/World/RegionVariety.luau (hooked in MapService after GroundVariety, pcall-guarded). Needle beds, ferns, fallen logs, stumps, rock piles in Pine Ridge; gravel and rubble in the quarry; ash and cinders at Old Smokey; dune patches, dry brush, sandstone in the Dustbowl; mud, pools, reeds, logs in Bogwater; snow patches, ice sheets, drifts, rocks in Whiteout; soft patches and boulder clumps over the open country. All no-collide/no-query decor, skips roads, pits, the gorge, Lake Rust and the town core.
+- VERIFIED (Studio playtest): MapAudit still SUMMARY ALL PASS (parts 6939 -> 8315, busiest chunk still 134, road parts 921); no warns; screenshots of Pine Ridge, Dustbowl and Whiteout show the patches and props. Lint clean.
+- NOT verified: Old Smokey, Bogwater, quarry and open country by eye; client frame rate on a phone with +1376 parts (all tiny, streamed); looks in clear weather (test was heavy rain).
+- Not published yet (publish with owner's say-so; v145 is live).
+

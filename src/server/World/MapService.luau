@@ -30,6 +30,7 @@ local LakeRust = require(script.Parent.LakeRust)
 local StuntPark = require(script.Parent.StuntPark)
 local LiveWorld = require(script.Parent.LiveWorld)
 local GroundVariety = require(script.Parent.GroundVariety)
+local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
 local SlagGorge = require(script.Parent.SlagGorge)
@@ -219,6 +220,17 @@ function MapService.start()
 	end)
 	if not varietyOk then
 		warn("[MapService] GroundVariety failed: " .. tostring(varietyErr))
+	end
+
+	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
+	local regionVarietyOk, regionVarietyErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			RegionVariety.build(propsFolder)
+		end
+	end)
+	if not regionVarietyOk then
+		warn("[MapService] RegionVariety failed: " .. tostring(regionVarietyErr))
 	end
 
 	local extrasOk, extrasErr = pcall(RegionExtras.build, map)

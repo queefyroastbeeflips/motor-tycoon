@@ -3,7 +3,7 @@
 -- soft colour patches, wildflower clusters and boulder clumps round Westfield, and oil stains and puddles across
 -- the Ironworks concrete. Everything is a flat or tiny decor part (no collision, no query, no shadow) under
 -- Map.Props, about 330 parts, placed with Kit.scatter so nothing lands on a road.
--- Patches sit 0.03 studs above the ground and differ by a hair in height so overlapping ones do not shimmer.
+-- Patches sit 0.03 studs above the 0.1 ground overlay (so at y 0.13) and differ by a hair in height so overlapping ones do not shimmer.
 
 local Kit = require(script.Parent.Kit)
 local Props = require(script.Parent.Props)
@@ -37,12 +37,12 @@ local function patch(
 		"GroundPatch",
 		0.03,
 		radius * 2,
-		Vector3.new(at.X, rng:NextNumber(0, 0.012), at.Z),
+		Vector3.new(at.X, 0.1 + rng:NextNumber(0, 0.012), at.Z),
 		colors[rng:NextInteger(1, #colors)] :: Color3,
 		{ material = material }
 	)
 	part.Size = Vector3.new(0.03, radius * 2, radius * rng:NextNumber(1.2, 1.8))
-	part.CFrame = CFrame.new(at.X, 0.03 + rng:NextNumber(0, 0.012), at.Z)
+	part.CFrame = CFrame.new(at.X, 0.13 + rng:NextNumber(0, 0.012), at.Z)
 		* CFrame.Angles(0, rng:NextNumber(0, math.pi), math.pi / 2)
 end
 
@@ -89,7 +89,7 @@ local function stain(parent: Instance, at: Vector3, rng: Random)
 		parent,
 		"OilStain",
 		Vector3.new(w, 0.03, w * rng:NextNumber(0.6, 1)),
-		CFrame.new(at.X, 0.03 + rng:NextNumber(0, 0.012), at.Z)
+		CFrame.new(at.X, 0.13 + rng:NextNumber(0, 0.012), at.Z)
 			* CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
 		Color3.fromRGB(58, 58, 62),
 		Enum.Material.Concrete
@@ -104,7 +104,7 @@ local function puddle(parent: Instance, at: Vector3, rng: Random)
 		"Puddle",
 		0.04,
 		d,
-		Vector3.new(at.X, 0.05 + rng:NextNumber(0, 0.01), at.Z),
+		Vector3.new(at.X, 0.15 + rng:NextNumber(0, 0.01), at.Z),
 		Color3.fromRGB(96, 110, 124),
 		{ material = Enum.Material.Glass, transparency = 0.35 }
 	)
