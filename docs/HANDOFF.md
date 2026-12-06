@@ -1653,3 +1653,9 @@ STILL INCOMPLETE per the dashboard: improve game details (name, icon, thumbnail,
 The game is still named "Motor Tycoon TEST". Gate 1 to 4 tests were NOT finished (see READY_TO_RELEASE.md); this release skipped the planner's Experience Betas step by the owner's choice. Watch Ledger flags and the data-loss risks (real DataStore rejoin, QA 35 to 37 not tested live).
 To take it back down: Creator Dashboard > Manage audience > Manage access, or set the experience Private in Experience Settings.
 Not touched: no src changes in this run after b01b06e.
+
+## 2026-12-06 ~14:40Z (build, run 17): store page details set (owner: "you do it all")
+Done in Creator Dashboard (owner's Chrome), Game details, saved: Name "Motor Tycoon: Salvage and Haul" (LAUNCH_KIT option 1; I did not check search for a clash), Genre Simulation (Roblox has no Tycoon genre; genres can only change every 3 months), Description from STORE_PAGE.md with the convoy line, the Saturday update promise and Scrap Rush removed (convoys untested with two players, no event schedule promised) and "Early version: tell us what to fix." added. Experience is Public, ages 16+ (confirmed on the overview page).
+NOT done: icon and thumbnail upload. The Chrome file upload tool refuses files outside the session's allowed folders, so docs/LAUNCH_KIT/art/icon_512.png and thumb_main.png could not be attached; I did not work around that. Owner: Creator Dashboard > Motor Tycoon: Salvage and Haul > Game details > Edit Icon / Edit Thumbnails, Upload image, pick the two files from docs\LAUNCH_KIT\art. Until then the icon is Roblox's placeholder.
+NOT done on purpose: 2-step verification (account security), the 1,000 Robux Kids and Select fee (spending), the content rating questionnaire (not asked for; it opens the game to under 16 only together with the other steps).
+Chrome tab screenshots froze twice (renderer timeout); text and form tools worked. All tabs I opened are closed.
