@@ -1550,3 +1550,9 @@ CI NOTE (build): the check at the tiers 4/5 commit failed ONLY on a map-lane req
 
 ## PUBLISHED: v131 (build)
 TEST published with long-game tiers/prices and tiers 4-5 tools. VERIFIED in Studio playtest: Miller's Hardware panel lists Cutting Torch, Plasma, Shear, Rig (buyable, 300000), Shredder and Crane show Locked with 'needs Tier 4/5'; scrolls fine; Owned rows OK. NOT verified: buying Shredder/Crane after reaching tier 4/5 (DevVehicles tier hook seems to cap at 3), full progression timing, phone layout of shop.
+
+## 2026-12-06 ~06:25Z (build, scheduled run): DevVehicles tier hook covers tiers 0 to 5
+Built: WorldService DevVehicles "tier" n now sets tier_1 to tier_5 (it stopped at 3, so the Industrial Shredder and Wrecking Crane could not be bought in Studio).
+VERIFIED: stylua and selene clean on the file. Computer-use access to Studio was granted, but docs/STUDIO_LOCK.md showed owner: build since 06:12Z (6 min old, not stale), so I did not touch Studio.
+NOT verified: any Studio run. Dev hook only (Studio-gated). No other code changed.
+Next: with the lock free, DevVehicles tier 4, money, buy ironworks Shredder; tier 5, buy Crane; then the timed first-hour test (Gate 2) and phone shop layout with 8 tool rows.

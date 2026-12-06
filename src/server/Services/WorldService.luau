@@ -596,7 +596,7 @@ function WorldService.start()
 			VehicleService.spawnPickup(player, CFrame.new(45, 0, 22), vehicleId)
 			CargoService.attachPrompts(player)
 		end)
-		-- DevVehicles(player, action, a, b): "tier" n (0..2), "money" n, "buy" shopId itemId, "cycle", "info".
+		-- DevVehicles(player, action, a, b): "tier" n (0..5), "money" n, "buy" shopId itemId, "cycle", "info".
 		local devVehicles = Instance.new("BindableEvent")
 		devVehicles.Name = "DevVehicles"
 		devVehicles.Parent = ServerStorage
@@ -607,9 +607,9 @@ function WorldService.start()
 				return
 			end
 			if action == "tier" then
-				data.unlocks["tier_1"] = if a >= 1 then true else nil
-				data.unlocks["tier_2"] = if a >= 2 then true else nil
-				data.unlocks["tier_3"] = if a >= 3 then true else nil
+				for i = 1, 5 do
+					data.unlocks["tier_" .. i] = if a >= i then true else nil
+				end
 			elseif action == "money" then
 				data.money = a
 			elseif action == "buy" then
