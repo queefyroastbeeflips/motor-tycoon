@@ -1545,3 +1545,5 @@ Tier thresholds 1,500 / 60,000 / 300,000 (was 1,500 / 10,000 / 40,000). Prices: 
 ## Tiers 4 and 5 (build, live: keep developing, long game)
 Built: tier 4 (800,000 earned) and tier 5 (2,500,000); Industrial Shredder (600,000, yield x3, tier 4) and Wrecking Crane (2,000,000, yield x4.5, tier 5) at Miller's Hardware; both on the NextUpgrade goal line. Model: tier 4 ~32 h, Shredder ~37 h; Crane past the model horizon.
 NOT verified: CI result pending when written; no Studio playtest; tier message wording; goal-line text for tier-locked rungs; Shops panel with 8 tool rows (could need scrolling). Not published to TEST.
+
+CI NOTE (build): the check at the tiers 4/5 commit failed ONLY on a map-lane require cycle (LandmarkDetail -> Landmarks -> LandmarkDetail, from dc8bf0d). All tests passed. Map lane please break the cycle; build lane does not touch map files.
