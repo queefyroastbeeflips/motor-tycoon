@@ -1600,3 +1600,8 @@ VERIFIED (tooling): tools/audit_remotes.ps1 reports "OK (every remote and prompt
 VERIFIED (simulation only): tools/balance_sim.py scenario C (the recommended 1,500 / 10,000 / 40,000 tiers) gives tier 1 at 0.2 h, tier 2 at 1.0 h, tier 3 at 3.7 h. This is a model, not real play; the Gate 2 pacing item stays open until a person does a timed fresh-profile run.
 NOT verified: everything in run 7's NOT list. No src changes, no Studio session this run.
 Next: a person plays the first 10 minutes cold (Gate 2); Crane yield needs a driven truck (DevDrive), not a scripted move.
+
+## 2026-12-06 (build, run 9, owner said keep dev): Crane step count checked against config
+VERIFIED (code read, src/shared/Config/ToolLadder.luau): WreckingCrane = stepsOff 3, yield 4.5; steps = max(MIN_STEPS 2, bare steps - 3). A Car Wreck takes 4 bare-hands steps (Torch 3, matching Tools acceptance), so the Crane gives max(2, 1) = 2, which matches the in-game "1 of 2 done" seen in run 7. This closes the run 3 question about the step count. Rare finds are never scaled by yield.
+NOT verified: the actual loot weight of one Crane-stripped wreck (x4.5 of common materials) against the 100 carry limit, and the truck path (needs a driven truck, not a scripted move). Q53 options (a) and (b) still wait for the planner.
+No src changes, no Studio session this run.
