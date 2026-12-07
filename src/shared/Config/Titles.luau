@@ -122,6 +122,47 @@ Titles.LIST = {
 			return num(s.discoveries["daily_best"]) >= 7
 		end,
 	},
+	-- From docs/CONTENT/TITLES_TROPHIES.lua.md: only the ones the saved Codex discoveries already prove.
+	{
+		id = "stormchaser",
+		name = "Storm Chaser",
+		how = "Strip a Storm Wreck.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_StormWreck"] == true
+		end,
+	},
+	{
+		id = "nightowl",
+		name = "Night Owl",
+		how = "Strip a Night Wreck.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_NightWreck"] == true
+		end,
+	},
+	{
+		id = "believer",
+		name = "Believer",
+		how = "Find the Ghost Car.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_GhostWreck"] == true
+		end,
+	},
+	{
+		id = "wired",
+		name = "Wired",
+		how = "Tune the Radio Wreck.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_RadioWreck"] == true
+		end,
+	},
+	{
+		id = "pathfinder",
+		name = "Pathfinder",
+		how = "Discover every place.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_milestone_7"] == true
+		end,
+	},
 } :: { Title }
 
 function Titles.byId(id: string): Title?
