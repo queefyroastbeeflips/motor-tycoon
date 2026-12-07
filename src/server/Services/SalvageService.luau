@@ -395,6 +395,9 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		local data = DataService.get(player)
 		if data then
 			data.stats.salvageDismantled += 1
+			if bayOwner == player.UserId then
+				data.stats.bayStrips = (data.stats.bayStrips or 0) + 1
+			end
 		end
 		ObjectiveService.report(player, "salvage")
 		Ledger.funnel(player, 2)

@@ -57,6 +57,7 @@ export type PlayerData = {
 		barnKeys: number?, -- garage keys held (v10)
 		barnKeyDry: number?, -- wrecks stripped since the last key (v10)
 		barnOpenedAt: number?, -- os.time() the locked garage was last opened (v10)
+		bayStrips: number?, -- wrecks stripped in the player's own Dismantle Bay (title Hauler)
 	},
 	pendingJobs: { PendingJob }, -- machine jobs in progress; saved so a crash cannot eat input
 	truckCargo: { [string]: number }, -- what is in the pickup; survives despawns and rejoins

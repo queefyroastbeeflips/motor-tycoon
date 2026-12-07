@@ -1788,3 +1788,9 @@ Not done, on purpose: a ReplicatedFirst loading screen. It needs a new mapping i
 Side effect on the TEST profile: DevCodex discover StormWreck added a Codex entry, the Curator milestone (+$400) and $50. Test data only.
 NOT verified: any of this on a phone, other players seeing the new titles, the weekly rotation in real time. Not published (v148 live).
 Next: publish when the owner says so; more titles need real counters (towed wrecks, convoy kg).
+
+## 2026-12-07 run 34
+Built: Yard panel title "Your machines" (c3d03ac). Hauler title (strip a wreck in your own Dismantle Bay) via stats.bayStrips counter in SalvageService, Types, Titles.
+VERIFIED: stylua and selene clean. Yard title and phone-layout (ForceCompact) checks of shop rumour row and Codex flavor line looked right in Studio.
+NOT verified: bayStrips increment and Hauler title in Studio. DevTow placebay returned overlap, so no bay strip ran.
+Next: verify Hauler (place bay on clear ground, tow, strip, check Stats), more counter-based titles, trophies/showroom items, further UI declutter.

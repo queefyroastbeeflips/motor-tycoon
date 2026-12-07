@@ -122,7 +122,15 @@ Titles.LIST = {
 			return num(s.discoveries["daily_best"]) >= 7
 		end,
 	},
-	-- From docs/CONTENT/TITLES_TROPHIES.lua.md: only the ones the saved Codex discoveries already prove.
+	-- From docs/CONTENT/TITLES_TROPHIES.lua.md: the ones saved Codex discoveries or a simple counter already prove.
+	{
+		id = "hauler",
+		name = "Hauler",
+		how = "Strip a wreck in your Dismantle Bay.",
+		earned = function(s: Source): boolean
+			return num(s.stats.bayStrips) >= 1
+		end,
+	},
 	{
 		id = "stormchaser",
 		name = "Storm Chaser",
