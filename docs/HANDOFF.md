@@ -1774,3 +1774,17 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Reviewed, no change needed: Map screen already scales to the viewport (80 percent of height), Stats panel is a centred modal drawn above the bars.
 - Studio note: the Output panel is closed in the TEST window (Window > Output restores it); closing it gives a taller playtest viewport for UI review.
 - NOT verified: phone layout of the sign height. Not published (v148 live).
+
+
+## 2026-12-07 ~19:45 local (build, run 33): content pass and panel layering
+Built (all client or shared config, nothing server-side, nothing published):
+- Bulletin board: 28 more hints from docs/CONTENT/HINTS_MORE.lua.md (37 total, about 18 weeks before a repeat). Left out the Ghost Car "Don't sell it to Dave" line (no Dave exists) and the Saturday "yard gets generous" line (no event schedule is promised). VERIFIED (Studio command bar): 37 hints, 0 duplicate ids, forWeek returns two hints.
+- Codex: tap a found tile and a line under the grid shows its flavor text (Config/Codex FLAVOR, from CODEX_FLAVOR.lua.md); locked tiles say "Not found yet" plus the spawn hint for conditional finds. VERIFIED in Studio (Copper Wire shows "Worth more than it looks. Like most wire.").
+- Shop panels: one shopkeeper rumour per shop per week at the bottom of the list (new Config/Rumors.luau, RUMORS.lua.md), display only, no payout. VERIFIED in Studio (Miller's Hardware).
+- Layering bug fixed: the "Next upgrade" banner drew OVER open shop and codex panels and hid their bottom rows (it was created after them with the default ZIndex). It is now ZIndex 0 like the HUD bar. VERIFIED in Studio with the shop open.
+- Titles: Storm Chaser, Night Owl (strip a Night Wreck, one not ten), Believer, Wired, Pathfinder, all derived from saved Codex discoveries so nothing new is tracked. VERIFIED in Studio: Storm Chaser earned and "tap to wear" after discovering a Storm Wreck, the other four listed as locked. Not added (need tracking that does not exist): Hauler, Convoy Leader, Mechanic, Paint Shop, Rush Hour. Daily Grind duplicated Regular.
+- Loading cover: src/client/Loading.client.luau shows the game name and one tip over everything for at least 2.5 s (until the character exists), fades, hard cap 20 s. Runs from StarterPlayerScripts, so it does not replace Roblox's own pre-load screen. VERIFIED in Studio: screen shows with a tip and covers the game UI, dismisses at the cap and normally, no errors. Tips for removed or shelved features (damaged trucks, Saturday Scrap Rush) were left out.
+Not done, on purpose: a ReplicatedFirst loading screen. It needs a new mapping in default.project.json, the running rojo serve did not pick it up, and the only way to test it was to point the Rojo plugin at a second port, which makes Studio ask for a new plugin permission. I declined that prompt and put everything back (project file unchanged, plugin on 34872, my extra rojo processes stopped). The two old rojo processes could not be stopped from here (access denied).
+Side effect on the TEST profile: DevCodex discover StormWreck added a Codex entry, the Curator milestone (+$400) and $50. Test data only.
+NOT verified: any of this on a phone, other players seeing the new titles, the weekly rotation in real time. Not published (v148 live).
+Next: publish when the owner says so; more titles need real counters (towed wrecks, convoy kg).
