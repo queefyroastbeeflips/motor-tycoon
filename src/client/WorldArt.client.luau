@@ -741,6 +741,13 @@ while true do
 			gui.Enabled = Players.LocalPlayer:GetAttribute("NewDriver") ~= true
 		end
 	end
+	-- Your own name and title tag is for other players; over your own head it only crowds the town view.
+	local ownHead = Players.LocalPlayer.Character
+		and Players.LocalPlayer.Character:FindFirstChild("Head")
+	local ownTag = ownHead and ownHead:FindFirstChild("TitleTag")
+	if ownTag and ownTag:IsA("BillboardGui") then
+		ownTag.Enabled = false
+	end
 	local field = Workspace:FindFirstChild("WestfieldStarterField")
 	if field then
 		for _, child in field:GetChildren() do

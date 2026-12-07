@@ -1744,3 +1744,10 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - No buildable item left that one session can verify alone: Gates 1 to 4 need a stranger, a real phone or controller, two players or a real DataStore rejoin; Gate 5 is owner admin. UI pass 3 (spawn label crowding) not started to avoid colliding with the live WorldArt edit.
 - NOT verified: nothing new tested. Nothing published (v148 live).
 - Next: owner or a friend does the Gate 2 cold run; UI pass 3 once the WorldArt edit is committed.
+
+
+## 2026-12-07 ~17:40Z (build, run 29): UI pass 3 step 1, own name tag hidden
+- Built: WorldArt.client.luau hides your own TitleTag (name and title tag over your head) on the client; other players still see it (the server still builds it for everyone). It was part of the stack in the middle of the spawn view.
+- VERIFIED in Studio (TEST, desktop): at spawn the "ProjectEvolution / Scrapper" tag no longer shows over the character; client starts clean, MapAudit SUMMARY ALL PASS. stylua clean, selene 0/0.
+- NOT verified: that other players still see the tag (needs two players), phone view. Not published (v148 live).
+- Next: the Ironworks marker and Contract Board sign still sit close together at spawn; look at them next with a screenshot after each change.
