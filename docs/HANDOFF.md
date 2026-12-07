@@ -1766,3 +1766,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - VERIFIED in Studio (TEST, desktop): marker smaller at spawn, Paint panel shorter and swatches fully visible, Stats, Codex and Yard panels open; stylua clean, selene 0/0, MapAudit ALL PASS.
 - Seen, not changed: the Yard panel has no title and is a fixed 220 px (init.client.luau is near the Luau local-variable limit, so adding UI there needs its own block); Stats panel overlaps the bottom goal and money bars in a short window (554 px high).
 - NOT verified: phone layouts of these two changes. Not published (v148 live).
+
+
+## 2026-12-07 ~23:00Z (build, run 32): convoy sign raised
+- Built: the convoy order sign (WorldArt dressConvoy) now floats 9 studs up (server value was 6) so it no longer sits on top of the Westfield Motors shop sign at spawn.
+- VERIFIED in Studio (TEST, desktop, Output panel closed for a taller viewport): sign clear of the shop signs, text readable; stylua clean, selene 0/0.
+- Reviewed, no change needed: Map screen already scales to the viewport (80 percent of height), Stats panel is a centred modal drawn above the bars.
+- Studio note: the Output panel is closed in the TEST window (Window > Output restores it); closing it gives a taller playtest viewport for UI review.
+- NOT verified: phone layout of the sign height. Not published (v148 live).
