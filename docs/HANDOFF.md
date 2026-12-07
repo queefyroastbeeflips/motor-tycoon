@@ -1728,3 +1728,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Seen: the spawn view is still busy (player name tag, Ironworks marker, Metal Crate tag and prompt, convoy sign and Contract Board sign overlap near the middle). Candidate for UI pass 3, not changed blind.
 - NOT verified: anything on a real phone, controller, two players. Nothing published (v148 live).
 - Next: owner or a friend does the Gate 2 cold run; then UI pass 3 (spawn label crowding) with a screenshot after each step.
+
+
+
+## 2026-12-07 (build, run 29): status check only, no src changes
+- Read PLANNER NEXT UP, READY_TO_RELEASE, latest HANDOFF. Studio computer-use access was granted. Same state as run 28: every gate left needs a stranger, a real phone or controller, two players, a real DataStore rejoin, or owner admin.
+- Found uncommitted edit in src/client/WorldArt.client.luau (7 added lines) from another session. Left untouched, not committed by this run.
+- NOT verified: nothing new tested this run. Nothing published (v148 live).
+- Next: owner or a friend does the Gate 2 cold run; UI pass 3 (spawn label crowding) with a screenshot after each step.
