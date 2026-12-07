@@ -1806,3 +1806,14 @@ Built: DevTow dev hooks fixed (Studio only): placebay now scans for a free yard 
 VERIFIED in Studio: bay placed, tow hook, wreck drops into the Dismantle Bay (prompt shows 'Again! 1 of 2 done'), first strip step accepted.
 NOT verified: Hauler title and bayStrips counter. The final strip step is refused with 'This haul is too heavy for your hands. Bring your truck within range.' even with a truck beside the bay (Truck 0/600 in reach shown). Possible real issue: loot from a bay strip cannot load if the truck is not in reach; check how cargo reach is measured against a bay wreck, and whether a player who towed with the tow truck can finish a strip.
 Next: investigate that refusal (CargoService.placeRewards reach), then verify Hauler.
+
+
+## 2026-12-07 (build, run 37): code read of the bay-strip refusal, no src changes
+- Studio computer-use access was granted but not used. No code written; nothing to verify.
+- Read CargoService for the run 36 open issue ("This haul is too heavy for your hands" on the final bay strip step with a truck beside the bay). Findings:
+  - That message is the last branch of CargoService.placeRewards (about line 238). It is reached only when the haul does not fit on foot AND the pickup path fails. The pickup path needs all of: VehicleService.get(player) returns a vehicle, inRange (player root within USE_RANGE = 20 studs of vehicle.model.PrimaryPart), and CargoService.weight(vehicle) + incoming <= CargoService.capacity(vehicle).
+  - So the refusal means one of: (a) the player's character is more than 20 studs from the truck chassis when the final step fires (the strip is measured from the player, not from the bay or the wreck); (b) the haul is heavier than the free bed room (capacity = vehicle maxCargoWeight + BedBonus + hitched trailer); (c) the truck was not the player's registered vehicle. The "Truck 0/600 in reach" text in run 36 suggests the bed was empty with room 600, so (a) or a haul over 600 is the likeliest. The message text also says "within range" for both causes, which hides which one it is.
+- Suggested next step (not done): in a Studio TEST playtest, log the player-to-chassis distance and incoming weight inside placeRewards when it refuses, strip the bay wreck with the truck parked next to the player (not next to the bay), then decide: either raise the range for bay strips or make the message say which cause failed.
+- Repo state when I stopped: main = origin/main, no uncommitted src changes from this run. Another live build session was committing (latest seen: 29a939e DevTow fixes). An untracked commit-msg.txt in the repo root is that session's leftover; left alone.
+- NOT verified: Hauler title, bayStrips counter, any of the above in Studio. Nothing published (v148 live).
+- Next: reproduce and fix the refusal, verify Hauler, then Gate 2 to 4 tests that need people and devices (see docs/READY_TO_RELEASE.md).
