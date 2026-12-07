@@ -1,8 +1,9 @@
 --!strict
 -- Loading screen with rotating tips (docs/CONTENT/LOADING_TIPS.lua.md, only tips for features that exist).
--- Shows while the game loads and the character spawns, then fades. It can never block play: a hard cap removes it.
+-- A cover for the first seconds (map streaming, UI building) with one tip, then it fades. It runs from
+-- StarterPlayerScripts, so it does not replace Roblox's own pre-load screen. It can never block play: a hard cap
+-- removes it.
 local Players = game:GetService("Players")
-local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local TweenService = game:GetService("TweenService")
 
 local MIN_SECONDS = 2.5 -- long enough to read one tip
@@ -24,8 +25,6 @@ local TIPS = {
 	"Hold E to cut. The torch makes it faster.",
 	"Some things only show up when the weather cooperates.",
 }
-
-ReplicatedFirst:RemoveDefaultLoadingScreen()
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
