@@ -1736,3 +1736,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Found uncommitted edit in src/client/WorldArt.client.luau (7 added lines) from another session. Left untouched, not committed by this run.
 - NOT verified: nothing new tested this run. Nothing published (v148 live).
 - Next: owner or a friend does the Gate 2 cold run; UI pass 3 (spawn label crowding) with a screenshot after each step.
+
+
+
+## 2026-12-07 (build, run 30): status check only, no src changes
+- Studio computer-use access granted. Repo unchanged since run 29 (main = origin/main at 31f44e9). The other session's uncommitted src/client/WorldArt.client.luau edit and commit-msg.txt are still there; left untouched.
+- No buildable item left that one session can verify alone: Gates 1 to 4 need a stranger, a real phone or controller, two players or a real DataStore rejoin; Gate 5 is owner admin. UI pass 3 (spawn label crowding) not started to avoid colliding with the live WorldArt edit.
+- NOT verified: nothing new tested. Nothing published (v148 live).
+- Next: owner or a friend does the Gate 2 cold run; UI pass 3 once the WorldArt edit is committed.
