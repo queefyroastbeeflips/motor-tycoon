@@ -1751,3 +1751,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - VERIFIED in Studio (TEST, desktop): at spawn the "ProjectEvolution / Scrapper" tag no longer shows over the character; client starts clean, MapAudit SUMMARY ALL PASS. stylua clean, selene 0/0.
 - NOT verified: that other players still see the tag (needs two players), phone view. Not published (v148 live).
 - Next: the Ironworks marker and Contract Board sign still sit close together at spawn; look at them next with a screenshot after each change.
+
+
+## 2026-12-07 ~19:00Z (build, run 30): Codex hints, queue audit
+- Built: locked Codex tiles for conditional finds now show their spawn hint ("??? Night (20:00-05:00)", "??? Rain or storm", "??? 1 in 100 on a Night or Storm Wreck") from CodexConfig.CONDITIONS (src/client/init.client.luau). Closes the Q4 leftover "show Codex.CONDITIONS in the panel".
+- VERIFIED in Studio (TEST): Codex panel, Conditional finds row shows the three hints; rest of the panel unchanged. stylua clean, selene 0/0, rojo build ok, tools/audit_remotes.ps1 OK.
+- Found already done (no change needed): convoy leaver credit (ConvoyService settleLeaver and payPending, the planner's convoy_pending idea under another name) and Q46 (WorldService refuses the truck swap through TruckFit.refusal).
+- NOT verified: hint text fit on a real phone (the sinister hint is three lines in a small tile), tile look in a phone emulator.
+- Not published (v148 live). Next: Gate 2 cold run by a person; UI pass 3 (Ironworks marker and Contract Board sign close together at spawn).
