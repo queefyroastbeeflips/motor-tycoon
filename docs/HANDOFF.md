@@ -1707,3 +1707,9 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - VERIFIED (Studio): MapAudit SUMMARY ALL PASS (parts 9046, busiest chunk 134, road parts 921); screenshot of the Ironworks entrance shows subtle slabs. Lint clean.
 - NOT verified: clutter clusters up close, night look, phone frame rate. Not published (v147 is live and has the region variety but not this).
 
+
+## 2026-12-06 ~22:30Z (build, run 26): published v148
+- Published from Studio (owner: do it). v148 = v147 + Ironworks slabs, hazard stripes, drains and yard clutter.
+- Seen at spawn after the fix: Westfield grass shows soft colour patches. Still busy at the spawn view: convoy sign, contract board sign, objective banner, Ironworks marker, crate name tag and prompt all stack within the top third of the screen. Candidate for the next UI pass.
+- Still open: Old Smokey, Bogwater, quarry by eye in daylight; phone frame rate with the added parts.
+
