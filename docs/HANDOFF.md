@@ -1759,3 +1759,10 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Found already done (no change needed): convoy leaver credit (ConvoyService settleLeaver and payPending, the planner's convoy_pending idea under another name) and Q46 (WorldService refuses the truck swap through TruckFit.refusal).
 - NOT verified: hint text fit on a real phone (the sinister hint is three lines in a small tile), tile look in a phone emulator.
 - Not published (v148 live). Next: Gate 2 cold run by a person; UI pass 3 (Ironworks marker and Contract Board sign close together at spawn).
+
+
+## 2026-12-07 ~21:30Z (build, run 31): UI polish, goal marker and Paint panel
+- Built: (1) the goal marker (the yellow "Ironworks 11 m" label) is 128 x 42 at text 14 on desktop (was 150 x 50 at 15), phone size unchanged; it crowds the Contract Board sign less. (2) UiEnforce sized the Paint panel for 3 swatches per row, but init.client.luau lays them out 5 per row, so the panel was about 220 px tall with dead space; it is now rows x 50 + 40 (about 190 with the crate-colour row kept for when rolls are on).
+- VERIFIED in Studio (TEST, desktop): marker smaller at spawn, Paint panel shorter and swatches fully visible, Stats, Codex and Yard panels open; stylua clean, selene 0/0, MapAudit ALL PASS.
+- Seen, not changed: the Yard panel has no title and is a fixed 220 px (init.client.luau is near the Luau local-variable limit, so adding UI there needs its own block); Stats panel overlaps the bottom goal and money bars in a short window (554 px high).
+- NOT verified: phone layouts of these two changes. Not published (v148 live).
