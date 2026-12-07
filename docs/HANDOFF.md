@@ -1696,3 +1696,14 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - NOT verified: Old Smokey, Bogwater, quarry and open country by eye; client frame rate on a phone with +1376 parts (all tiny, streamed); looks in clear weather (test was heavy rain).
 - Not published yet (publish with owner's say-so; v145 is live).
 
+
+## 2026-12-06 ~22:05Z (build, run 24): published v147
+- Published from Studio (owner: publish whatever). v147 includes the region ground variety (RegionVariety) and the visible-patch fix.
+
+
+## 2026-12-06 ~22:10Z (build, run 25): Ironworks ground and yard clutter
+- Built (RegionVariety): concrete slabs (square-edged, a shade off the ground), hazard stripes, drains, barrel clusters, pallet stacks, cone groups, tire stacks across the Ironworks district. Clutter only lands where GetPartBoundsInRadius finds no Map.Buildings part, so nothing ends up in a wall.
+- Learned: round tan patches looked blobby on concrete, so Ironworks uses rectangles.
+- VERIFIED (Studio): MapAudit SUMMARY ALL PASS (parts 9046, busiest chunk 134, road parts 921); screenshot of the Ironworks entrance shows subtle slabs. Lint clean.
+- NOT verified: clutter clusters up close, night look, phone frame rate. Not published (v147 is live and has the region variety but not this).
+

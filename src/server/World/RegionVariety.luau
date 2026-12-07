@@ -53,34 +53,19 @@ local function patch(
 		* CFrame.Angles(0, rng:NextNumber(0, math.pi), math.pi / 2)
 end
 
-local function rock(
-	parent: Instance,
-	at: Vector3,
-	rng: Random,
-	base: Color3,
-	material: Enum.Material,
-	big: number
-)
+local function rock(parent: Instance, at: Vector3, rng: Random, base: Color3, material: Enum.Material, big: number)
 	local s = rng:NextNumber(1.5, math.max(1.6, big))
 	Kit.decor(
 		parent,
 		"Rock",
 		Vector3.new(s * 1.3, s * 0.8, s),
-		CFrame.new(at.X, s * 0.25, at.Z)
-			* CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(rng:NextNumber(-8, 8))),
+		CFrame.new(at.X, s * 0.25, at.Z) * CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(rng:NextNumber(-8, 8))),
 		base:Lerp(rgb(160, 150, 130), rng:NextNumber(0, 0.4)),
 		material
 	)
 end
 
-local function rockPile(
-	parent: Instance,
-	at: Vector3,
-	rng: Random,
-	base: Color3,
-	material: Enum.Material,
-	big: number
-)
+local function rockPile(parent: Instance, at: Vector3, rng: Random, base: Color3, material: Enum.Material, big: number)
 	for k = 1, rng:NextInteger(2, 4) do
 		rock(
 			parent,
@@ -191,6 +176,134 @@ local function pool(
 	part.Size = Vector3.new(0.04, d, d * rng:NextNumber(0.6, 1))
 end
 
+-- True when nothing solid from the buildings folder is within `radius` of the spot (so props never end up in a wall).
+local function clearOfBuildings(buildings: Instance?, at: Vector3, radius: number): boolean
+	if not buildings then
+		return true
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { buildings }
+	return #workspace:GetPartBoundsInRadius(Vector3.new(at.X, 3, at.Z), radius, params) == 0
+end
+
+local function barrels(parent: Instance, at: Vector3, rng: Random)
+	local colors = { rgb(176, 58, 46), rgb(52, 96, 160), rgb(200, 150, 40), rgb(72, 76, 82) }
+	local color = pick(rng, colors)
+	for k = 1, rng:NextInteger(3, 5) do
+		local part = Props.cylinder(
+			parent,
+			"Barrel",
+			3,
+			2,
+			Vector3.new(at.X + (k % 3) * 2.3, 0.1, at.Z + math.floor(k / 3) * 2.3),
+			color,
+			{ material = Enum.Material.Metal }
+		)
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CastShadow = false
+	end
+end
+
+local function palletStack(parent: Instance, at: Vector3, rng: Random)
+	local wood = rgb(150, 112, 74)
+	local n = rng:NextInteger(2, 4)
+	local angle = CFrame.Angles(0, rng:NextNumber(0, math.pi), 0)
+	for i = 1, n do
+		Kit.decor(
+			parent,
+			"Pallet",
+			Vector3.new(4, 0.5, 4),
+			CFrame.new(at.X, 0.35 + (i - 1) * 0.55, at.Z) * angle,
+			wood:Lerp(rgb(110, 84, 56), rng:NextNumber(0, 0.5)),
+			Enum.Material.Wood
+		)
+	end
+	if rng:NextNumber() > 0.4 then
+		local s = rng:NextNumber(2.2, 3)
+		Kit.decor(
+			parent,
+			"PalletCrate",
+			Vector3.new(s, s, s),
+			CFrame.new(at.X, 0.35 + n * 0.55 + s / 2, at.Z) * angle,
+			rgb(176, 140, 90),
+			Enum.Material.Wood
+		)
+	end
+end
+
+local function cones(parent: Instance, at: Vector3, rng: Random)
+	for k = 1, 3 do
+		local part = Props.cylinder(
+			parent,
+			"Cone",
+			1.6,
+			0.9,
+			Vector3.new(at.X + k * 1.8, 0.1, at.Z + rng:NextNumber(-0.5, 0.5)),
+			rgb(236, 110, 36),
+			{ material = Enum.Material.Plastic }
+		)
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CastShadow = false
+	end
+end
+
+local function hazardStripes(parent: Instance, at: Vector3, rng: Random)
+	local angle = CFrame.Angles(0, rng:NextNumber(0, math.pi), 0)
+	for k = 0, 5 do
+		Kit.decor(
+			parent,
+			"HazardStripe",
+			Vector3.new(1.2, 0.03, 5),
+			CFrame.new(at.X, OVERLAY_TOP + 0.04, at.Z)
+				* angle
+				* CFrame.new(k * 2.4 - 6, 0, 0)
+				* CFrame.Angles(0, math.rad(35), 0),
+			if k % 2 == 0 then rgb(240, 190, 40) else rgb(34, 34, 38)
+		)
+	end
+end
+
+local function drain(parent: Instance, at: Vector3, rng: Random)
+	local angle = CFrame.Angles(0, rng:NextNumber(0, math.pi), 0)
+	Kit.decor(
+		parent,
+		"Drain",
+		Vector3.new(4, 0.03, 2.4),
+		CFrame.new(at.X, OVERLAY_TOP + 0.04, at.Z) * angle,
+		rgb(34, 36, 40),
+		Enum.Material.Metal
+	)
+	for k = -2, 2 do
+		Kit.decor(
+			parent,
+			"DrainBar",
+			Vector3.new(0.18, 0.05, 2.2),
+			CFrame.new(at.X, OVERLAY_TOP + 0.06, at.Z) * angle * CFrame.new(k * 0.7, 0, 0),
+			rgb(92, 94, 100),
+			Enum.Material.Metal
+		)
+	end
+end
+
+local function tireStack(parent: Instance, at: Vector3, rng: Random)
+	for k = 1, rng:NextInteger(2, 4) do
+		local part = Props.cylinder(
+			parent,
+			"Tire",
+			0.8,
+			2.6,
+			Vector3.new(at.X + rng:NextNumber(-0.15, 0.15), 0.1 + (k - 1) * 0.8, at.Z),
+			rgb(28, 28, 30),
+			{ material = Enum.Material.Rubber }
+		)
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CastShadow = false
+	end
+end
 local function insetRect(region: Regions.Region, inset: number): Rect
 	local hw, hd = region.width / 2 - inset, region.depth / 2 - inset
 	return {
@@ -246,8 +359,7 @@ function RegionVariety.build(props: Instance)
 	end)
 
 	-- Crusher Quarry: gravel and dust patches, rubble.
-	local gravel =
-		{ rgb(150, 144, 134), rgb(124, 118, 108), rgb(164, 150, 124), rgb(110, 106, 100) }
+	local gravel = { rgb(150, 144, 134), rgb(124, 118, 108), rgb(164, 150, 124), rgb(110, 106, 100) }
 	scatter("CrusherQuarry", 40, 2111, function(at, rng)
 		patch(folder, at, rng, gravel, Enum.Material.Pebble, 6, 20, "GravelPatch")
 	end)
@@ -306,39 +418,63 @@ function RegionVariety.build(props: Instance)
 		rockPile(folder, at, rng, rgb(74, 76, 84), Enum.Material.Slate, 5)
 	end)
 
+	-- Ironworks concrete: slab patches, hazard paint, drains, and yard clutter kept clear of the buildings.
+	local buildings = props.Parent and props.Parent:FindFirstChild("Buildings")
+	local slab = { rgb(110, 112, 116), rgb(96, 98, 102), rgb(104, 106, 108), rgb(90, 92, 96) }
+	scatter("Ironworks", 120, 2171, function(at, rng)
+		-- Poured concrete slabs: square-edged, axis-aligned, only a shade off the ground colour.
+		Kit.decor(
+			folder,
+			"Slab",
+			Vector3.new(rng:NextNumber(10, 34), 0.03, rng:NextNumber(10, 34)),
+			CFrame.new(at.X, OVERLAY_TOP + 0.03 + rng:NextNumber(0, 0.012), at.Z),
+			pick(rng, slab),
+			Enum.Material.Concrete
+		)
+	end)
+	scatter("Ironworks", 22, 2172, function(at, rng)
+		if clearOfBuildings(buildings, at, 8) then
+			hazardStripes(folder, at, rng)
+		end
+	end)
+	scatter("Ironworks", 30, 2173, function(at, rng)
+		if clearOfBuildings(buildings, at, 5) then
+			drain(folder, at, rng)
+		end
+	end)
+	scatter("Ironworks", 40, 2174, function(at, rng)
+		if clearOfBuildings(buildings, at, 8) then
+			barrels(folder, at, rng)
+		end
+	end)
+	scatter("Ironworks", 34, 2175, function(at, rng)
+		if clearOfBuildings(buildings, at, 8) then
+			palletStack(folder, at, rng)
+		end
+	end)
+	scatter("Ironworks", 26, 2176, function(at, rng)
+		if clearOfBuildings(buildings, at, 8) then
+			cones(folder, at, rng)
+		end
+	end)
+	scatter("Ironworks", 20, 2177, function(at, rng)
+		if clearOfBuildings(buildings, at, 6) then
+			tireStack(folder, at, rng)
+		end
+	end)
 	-- Open country between the regions: big soft patches and the odd boulder clump.
 	local wild = { rgb(118, 134, 84), rgb(138, 148, 92), rgb(108, 124, 78), rgb(142, 126, 88) }
 	local map = Regions.MAP
-	Kit.scatter(
-		120,
-		2161,
-		map.minX + 40,
-		map.maxX - 40,
-		map.minZ + 40,
-		map.maxZ - 40,
-		16,
-		avoid,
-		function(at, rng)
-			if Regions.at(at.X, at.Z) == nil then
-				patch(folder, at, rng, wild, Enum.Material.Grass, 14, 44, "FieldPatch")
-			end
+	Kit.scatter(120, 2161, map.minX + 40, map.maxX - 40, map.minZ + 40, map.maxZ - 40, 16, avoid, function(at, rng)
+		if Regions.at(at.X, at.Z) == nil then
+			patch(folder, at, rng, wild, Enum.Material.Grass, 14, 44, "FieldPatch")
 		end
-	)
-	Kit.scatter(
-		60,
-		2162,
-		map.minX + 40,
-		map.maxX - 40,
-		map.minZ + 40,
-		map.maxZ - 40,
-		16,
-		avoid,
-		function(at, rng)
-			if Regions.at(at.X, at.Z) == nil then
-				rockPile(folder, at, rng, rgb(124, 120, 110), Enum.Material.Slate, 6)
-			end
+	end)
+	Kit.scatter(60, 2162, map.minX + 40, map.maxX - 40, map.minZ + 40, map.maxZ - 40, 16, avoid, function(at, rng)
+		if Regions.at(at.X, at.Z) == nil then
+			rockPile(folder, at, rng, rgb(124, 120, 110), Enum.Material.Slate, 6)
 		end
-	)
+	end)
 
 	folder.Parent = props
 end
