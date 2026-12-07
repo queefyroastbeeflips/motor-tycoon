@@ -267,6 +267,29 @@ local function renderShop(shopId: string)
 			end)
 		end
 	end
+	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
+	local rumor = require(Config:WaitForChild("Rumors")).forShop(shopId, os.time())
+	if rumor then
+		local rumorRow = Instance.new("Frame")
+		rumorRow.Name = "RumorRow"
+		rumorRow.LayoutOrder = 100000
+		rumorRow.Size = UDim2.new(1, -8, 0, 40)
+		rumorRow.BackgroundTransparency = 1
+		rumorRow.Parent = list
+		local rumorText = Instance.new("TextLabel")
+		rumorText.Size = UDim2.fromScale(1, 1)
+		rumorText.BackgroundTransparency = 1
+		rumorText.TextWrapped = true
+		rumorText.TextScaled = true
+		rumorText.TextXAlignment = Enum.TextXAlignment.Left
+		rumorText.Font = Enum.Font.GothamMedium
+		rumorText.TextColor3 = Color3.fromRGB(150, 155, 165)
+		rumorText.Text = "\u{201C}" .. rumor .. "\u{201D}"
+		rumorText.Parent = rumorRow
+		local rumorLimit = Instance.new("UITextSizeConstraint")
+		rumorLimit.MaxTextSize = 14
+		rumorLimit.Parent = rumorText
+	end
 end
 local function openShop(shopId: string)
 	if not Shops[shopId] then
@@ -374,6 +397,7 @@ objective.TextColor3 = Color3.new(1, 1, 1)
 objective.TextScaled = true
 objective.Font = Enum.Font.GothamMedium
 objective.Visible = false
+objective.ZIndex = 0 -- open panels (shop, codex, contracts) draw over it, like the HUD bar
 objective.Parent = gui
 local objectiveCorner = Instance.new("UICorner")
 objectiveCorner.CornerRadius = UDim.new(0, 8)
