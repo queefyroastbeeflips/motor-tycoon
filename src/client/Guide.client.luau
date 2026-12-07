@@ -149,8 +149,8 @@ RunService.RenderStepped:Connect(function()
 		arrow = if right then "\u{25BA}" else "\u{25C4}"
 	end
 	local short = size.Y < 500
-	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(150, 50)
-	marker.TextSize = if short then 13 else 15
+	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(128, 42)
+	marker.TextSize = if short then 13 else 14
 	if short then
 		-- Phones: the banner is at the top, the carry line and thumbstick at the bottom.
 		y = math.clamp(y, size.Y * 0.42, size.Y * 0.66)

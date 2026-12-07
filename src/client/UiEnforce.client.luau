@@ -31,9 +31,10 @@ for _, name in PANELS do
 						count += 1
 					end
 				end
-				local rows = math.ceil(count / 3)
+				-- init.client.luau lays swatches out five to a row on a 50 px pitch starting at y 36.
+				local rows = math.ceil(count / 5)
 				panel.Size =
-					UDim2.new(panel.Size.X.Scale, panel.Size.X.Offset, 0, 36 + rows * 44 + 8)
+					UDim2.new(panel.Size.X.Scale, panel.Size.X.Offset, 0, 36 + rows * 50 + 4)
 			end
 		end
 	end)
