@@ -22,14 +22,14 @@ local SHOPS: { Shop } = {
 		id = "MillersHardware",
 		name = "Miller's Hardware",
 		x = -50,
-		width = 14,
+		width = 22,
 		color = Color3.fromRGB(150, 92, 66),
 	},
 	{
 		id = "IronworksEquipment",
 		name = "Ironworks Equipment",
 		x = -25,
-		width = 14,
+		width = 22,
 		color = Color3.fromRGB(110, 118, 128),
 	},
 	{
@@ -42,22 +42,22 @@ local SHOPS: { Shop } = {
 	{
 		id = "CountyTrailerSales",
 		name = "County Trailer Sales",
-		x = 25,
-		width = 14,
+		x = 27,
+		width = 18,
 		color = Color3.fromRGB(176, 150, 96),
 	},
 	{
 		id = "WestfieldMotors",
 		name = "Westfield Motors",
 		x = 50,
-		width = 14,
+		width = 22,
 		color = Color3.fromRGB(96, 112, 160),
 	},
 }
 
 local BUILDING_Z = -17 -- centre; depth 14 gives z -24..-10
 local BUILDING_DEPTH = 14
-local BUILDING_HEIGHT = 12
+local BUILDING_HEIGHT = ShopDetail.HEIGHT
 
 local DARK = Color3.fromRGB(38, 42, 48)
 local WHITE = Color3.fromRGB(245, 245, 240)
@@ -104,7 +104,7 @@ local function buildShop(buildings: Instance, shop: Shop)
 		"Sign",
 		shop.name,
 		Vector3.new(shop.width - 2, 2.4, 0.4),
-		Vector3.new(shop.x, 9.6, front - 0.2),
+		Vector3.new(shop.x, BUILDING_HEIGHT - 2.4, front - 0.2),
 		Vector3.new(0, 0, -1),
 		DARK,
 		WHITE
@@ -285,6 +285,7 @@ function Westfield.build(map: Instance)
 		buildShop(b, shop)
 		ShopDetail.build(p, shop)
 	end
+	ShopDetail.plaza(p)
 	buildFuelStation(b, p)
 	buildSidewalks(p)
 	buildLamps(p)
