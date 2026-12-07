@@ -552,8 +552,21 @@ local ypCorner = Instance.new("UICorner")
 ypCorner.CornerRadius = UDim.new(0, 10)
 ypCorner.Parent = yardPanel
 local yardList = Instance.new("ScrollingFrame")
-yardList.Position = UDim2.fromOffset(8, 8)
-yardList.Size = UDim2.new(1, -16, 1, -16)
+yardList.Position = UDim2.fromOffset(8, 34)
+yardList.Size = UDim2.new(1, -16, 1, -42)
+do
+	local yardTitle = Instance.new("TextLabel")
+	yardTitle.Name = "YardTitle"
+	yardTitle.Position = UDim2.fromOffset(12, 6)
+	yardTitle.Size = UDim2.new(1, -24, 0, 24)
+	yardTitle.BackgroundTransparency = 1
+	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
+	yardTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
+	yardTitle.Font = Enum.Font.GothamBold
+	yardTitle.TextScaled = true
+	yardTitle.Text = "Your machines"
+	yardTitle.Parent = yardPanel
+end
 yardList.BackgroundTransparency = 1
 yardList.ScrollBarThickness = 6
 yardList.AutomaticCanvasSize = Enum.AutomaticSize.Y
