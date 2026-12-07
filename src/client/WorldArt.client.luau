@@ -721,6 +721,8 @@ local function dressConvoy(part: Instance)
 	if gui then
 		gui.Size = UDim2.fromOffset(230, 48)
 		gui.MaxDistance = 38
+		-- Raised so it floats above the shop signs behind the board instead of covering them.
+		gui.StudsOffset = Vector3.new(0, 9, 0)
 		styleGui(gui)
 	end
 end
