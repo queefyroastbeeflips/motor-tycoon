@@ -106,6 +106,35 @@ Codex.CONDITIONS = {
 	sinister = "1 in 100 on a Night or Storm Wreck",
 } :: { [string]: string }
 
+-- One line of flavor per entry, shown under the grid when a found tile is tapped (docs/CONTENT/CODEX_FLAVOR.lua.md).
+Codex.FLAVOR = {
+	MixedScrap = "Everything that used to be something.",
+	SteelSheet = "Flat, cold, honest.",
+	CopperWire = "Worth more than it looks. Like most wire.",
+	SteelBundle = "Four sheets and a bad attitude.",
+	CopperBundle = "Squeezed until it paid more.",
+	ChromeTrim = "Somebody polished this once.",
+	GoldWire = "Not actually gold. Almost.",
+	VintageBadge = "A name from before the name changed.",
+	SpectralChrome = "Cold to the touch. Worth nothing to anyone who is not collecting.",
+	Appliance = "It worked fine until it didn't.",
+	MetalCrate = "Crates are never empty, only disappointing.",
+	ElectricalCabinet = "Humming for no reason.",
+	CarWreck = "Heavy, rusty, and full of loot.",
+	PileupWreck = "Whatever happened here happened all at once.",
+	SpillCrate = "Fell off a truck. Honest.",
+	NightWreck = "Showed up after dark. Left the lights on.",
+	StormWreck = "The sky delivers.",
+	sinister = "You'll know it when you see it. You'll wish you hadn't.",
+	mut_SunBleached = "Baked pale and brittle.",
+	mut_ChromePlated = "Someone wanted this one to shine.",
+	mut_FloodSoaked = "Smells like a pond. Pays like a river.",
+	mut_Frosted = "Cold enough to ring when you tap it.",
+	BuriedCadillac = "Pink, proud, and underground.",
+	GhostWreck = "It was following you the whole time.",
+	RadioWreck = "Still playing the last thing it heard.",
+} :: { [string]: string }
+
 -- Entry-count milestones (across every group). Paid once, saved as discoveries[key].
 Codex.COUNT_MILESTONES = {
 	{ count = 5, money = 150, key = "codex_count_5", text = "Collector (5 entries)" },

@@ -1099,7 +1099,7 @@ Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
 codexScroll.Position = UDim2.fromOffset(8, 8)
-codexScroll.Size = UDim2.new(1, -16, 1, -16)
+codexScroll.Size = UDim2.new(1, -16, 1, -54) -- the flavor line sits below the grid
 codexScroll.BackgroundTransparency = 1
 codexScroll.ScrollBarThickness = 6
 codexScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1109,6 +1109,25 @@ local codexLayout = Instance.new("UIListLayout")
 codexLayout.Padding = UDim.new(0, 6)
 codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
+do
+	-- Tapping a found tile shows its one line of flavor here (renderCodex looks this label up by name).
+	local flavorLine = Instance.new("TextLabel")
+	flavorLine.Name = "FlavorLine"
+	flavorLine.AnchorPoint = Vector2.new(0, 1)
+	flavorLine.Position = UDim2.new(0, 10, 1, -6)
+	flavorLine.Size = UDim2.new(1, -20, 0, 40)
+	flavorLine.BackgroundTransparency = 1
+	flavorLine.TextWrapped = true
+	flavorLine.TextScaled = true
+	flavorLine.TextXAlignment = Enum.TextXAlignment.Left
+	flavorLine.Font = Enum.Font.GothamMedium
+	flavorLine.TextColor3 = Color3.fromRGB(170, 175, 185)
+	flavorLine.Text = "Tap a find to read about it."
+	flavorLine.Parent = codexFrame
+	local flavorLimit = Instance.new("UITextSizeConstraint")
+	flavorLimit.MaxTextSize = 15
+	flavorLimit.Parent = flavorLine
+end
 
 local MutationsConfig = require(Config:WaitForChild("Mutations"))
 local codexState: { found: { [string]: boolean }, paid: { [string]: boolean } } =
@@ -1173,7 +1192,8 @@ local function renderCodex()
 		cells.Parent = grid
 		for _, id in group.ids do
 			local found = codexState.found[id] == true
-			local tile = Instance.new("TextLabel")
+			local tile = Instance.new("TextButton")
+			tile.AutoButtonColor = false
 			tile.Name = "Tile_" .. id
 			tile.BackgroundColor3 = if found
 				then Color3.fromRGB(60, 120, 80)
@@ -1184,6 +1204,15 @@ local function renderCodex()
 			local hint = CodexConfig.CONDITIONS[id]
 			tile.Text = if found then codexName(id) elseif hint then "??? " .. hint else "???"
 			tile.Parent = grid
+			tile.Activated:Connect(function()
+				local line = codexFrame:FindFirstChild("FlavorLine") :: TextLabel?
+				if line then
+					line.Text = if found
+						then (CodexConfig.FLAVOR[id] or codexName(id))
+						elseif hint then "Not found yet. " .. hint
+						else "Not found yet."
+				end
+			end)
 			Instance.new("UICorner").Parent = tile
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = 15
