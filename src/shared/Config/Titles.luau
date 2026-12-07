@@ -171,6 +171,30 @@ Titles.LIST = {
 			return s.discoveries["codex_milestone_7"] == true
 		end,
 	},
+	{
+		id = "archivist",
+		name = "Archivist",
+		how = "Fill 15 Codex entries.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_count_15"] == true
+		end,
+	},
+	{
+		id = "rarehunter",
+		name = "Rare Hunter",
+		how = "Complete the Rare Codex page.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_milestone_3"] == true
+		end,
+	},
+	{
+		id = "insider",
+		name = "Insider",
+		how = "Complete the Secrets Codex page.",
+		earned = function(s: Source): boolean
+			return s.discoveries["codex_milestone_6"] == true
+		end,
+	},
 } :: { Title }
 
 function Titles.byId(id: string): Title?

@@ -1794,3 +1794,9 @@ Built: Yard panel title "Your machines" (c3d03ac). Hauler title (strip a wreck i
 VERIFIED: stylua and selene clean. Yard title and phone-layout (ForceCompact) checks of shop rumour row and Codex flavor line looked right in Studio.
 NOT verified: bayStrips increment and Hauler title in Studio. DevTow placebay returned overlap, so no bay strip ran.
 Next: verify Hauler (place bay on clear ground, tow, strip, check Stats), more counter-based titles, trophies/showroom items, further UI declutter.
+
+## 2026-12-07 run 35
+Built: titles Archivist (15 Codex entries), Rare Hunter (Rare page milestone), Insider (Secrets page milestone), all derived from saved discoveries.
+VERIFIED: stylua, selene clean.
+NOT verified: titles shown in Studio Stats panel (logic mirrors existing Codex titles).
+Next: verify Hauler and new titles in Studio, trophies/showroom items, UI declutter.
