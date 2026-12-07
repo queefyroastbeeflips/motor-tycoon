@@ -1720,3 +1720,11 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - VERIFIED (Studio, 1735x554 viewport, touch false): banner sits right above the carry bar, top of screen clear, arrow marker visible. Lint clean.
 - NOT verified: a tall 1080p desktop window, and the bottom-left Yard/Codex/Paint row with a very long goal text; gamepad. Not published (v148 is live).
 
+
+
+## 2026-12-07 ~00:25Z (build, run 28): status check only, no src changes
+- Read PLANNER, READY_TO_RELEASE, QUESTIONS, HANDOFF. Every queue item that can be built and verified alone is done; READINESS MODE gates left all need people or hardware (cold-player run, real phone and controller, two players, real DataStore rejoin, owner admin).
+- VERIFIED in Studio (TEST, desktop): playtest starts clean, MapAudit SUMMARY ALL PASS (254 pass, 0 fail, parts 9046), spawn view has the goal line at the bottom as built in run 27.
+- Seen: the spawn view is still busy (player name tag, Ironworks marker, Metal Crate tag and prompt, convoy sign and Contract Board sign overlap near the middle). Candidate for UI pass 3, not changed blind.
+- NOT verified: anything on a real phone, controller, two players. Nothing published (v148 live).
+- Next: owner or a friend does the Gate 2 cold run; then UI pass 3 (spawn label crowding) with a screenshot after each step.
