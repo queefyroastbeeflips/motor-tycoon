@@ -1529,6 +1529,15 @@ do
 		local compact = UserInputService.TouchEnabled and short
 		-- A long goal must stay inside its box: scaled text spilled a second line onto the button row.
 		objective.TextScaled = not compact
+		-- Roomy desktop screen: the goal line sits just above the bottom bar instead of over the shop signs and sign
+		-- boards at the top, which is where the town is busiest. Touch screens and narrow windows keep it at the top.
+		if not UserInputService.TouchEnabled and camera.ViewportSize.X >= 1100 then
+			objective.AnchorPoint = Vector2.new(0.5, 1)
+			objective.Position = UDim2.new(0.5, 0, 1, if narrow then -104 else -56)
+		else
+			objective.AnchorPoint = Vector2.new(0.5, 0)
+			objective.Position = UDim2.new(0.5, 0, 0, 62)
+		end
 		objective.TextSize = 14
 		objective.TextWrapped = true
 		objective.TextTruncate = Enum.TextTruncate.AtEnd

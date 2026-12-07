@@ -1713,3 +1713,10 @@ Not published: this run's changes (and run 15's UI pass) are in git; Studio v142
 - Seen at spawn after the fix: Westfield grass shows soft colour patches. Still busy at the spawn view: convoy sign, contract board sign, objective banner, Ironworks marker, crate name tag and prompt all stack within the top third of the screen. Candidate for the next UI pass.
 - Still open: Old Smokey, Bogwater, quarry by eye in daylight; phone frame rate with the added parts.
 
+
+## 2026-12-06 ~22:35Z (build, run 27): goal line moved to the bottom on desktop
+- Built: the objective banner (Next upgrade / goal text) sits just above the bottom bar on a non-touch screen at least 1100 wide (y -56, or -104 when the HUD is in its narrow layout). Touch screens and narrow windows keep it at the top (y 62). Set inside layoutBottom, because the camera viewport is not final when the script starts (a first version set once at start never applied).
+- Why: at spawn the banner stacked on top of the convoy sign, Contract Board sign, Ironworks marker and a crate name tag, and hid the yellow arrow over Ironworks Equipment.
+- VERIFIED (Studio, 1735x554 viewport, touch false): banner sits right above the carry bar, top of screen clear, arrow marker visible. Lint clean.
+- NOT verified: a tall 1080p desktop window, and the bottom-left Yard/Codex/Paint row with a very long goal text; gamepad. Not published (v148 is live).
+
