@@ -1181,7 +1181,8 @@ local function renderCodex()
 			tile.TextColor3 = if found then Color3.new(1, 1, 1) else Color3.fromRGB(130, 130, 140)
 			tile.TextScaled = true
 			tile.Font = Enum.Font.GothamMedium
-			tile.Text = if found then codexName(id) else "???"
+			local hint = CodexConfig.CONDITIONS[id]
+			tile.Text = if found then codexName(id) elseif hint then "??? " .. hint else "???"
 			tile.Parent = grid
 			Instance.new("UICorner").Parent = tile
 			local limit = Instance.new("UITextSizeConstraint")
