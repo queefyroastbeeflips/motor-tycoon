@@ -1800,3 +1800,9 @@ Built: titles Archivist (15 Codex entries), Rare Hunter (Rare page milestone), I
 VERIFIED: stylua, selene clean.
 NOT verified: titles shown in Studio Stats panel (logic mirrors existing Codex titles).
 Next: verify Hauler and new titles in Studio, trophies/showroom items, UI declutter.
+
+## 2026-12-07 run 36
+Built: DevTow dev hooks fixed (Studio only): placebay now scans for a free yard cell (the old fixed cell was always blocked), tobay parks the truck on the correct side so the towed wreck actually lands in the bay, strip spawns a pickup and steps once a second.
+VERIFIED in Studio: bay placed, tow hook, wreck drops into the Dismantle Bay (prompt shows 'Again! 1 of 2 done'), first strip step accepted.
+NOT verified: Hauler title and bayStrips counter. The final strip step is refused with 'This haul is too heavy for your hands. Bring your truck within range.' even with a truck beside the bay (Truck 0/600 in reach shown). Possible real issue: loot from a bay strip cannot load if the truck is not in reach; check how cargo reach is measured against a bay wreck, and whether a player who towed with the tow truck can finish a strip.
+Next: investigate that refusal (CargoService.placeRewards reach), then verify Hauler.

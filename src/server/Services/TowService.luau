@@ -510,10 +510,23 @@ function TowService.start()
 				local data = DataService.get(player)
 				if data then
 					data.inventory["machine_DismantleBay"] = 1
-					print(
-						"[DevTow] placebay",
-						require(script.Parent.PlotService).place(player, "DismantleBay", 1, 1, 0)
-					)
+					-- Scan for a free spot so the test works on any saved yard layout.
+					local PlotService = require(script.Parent.PlotService)
+					local done = false
+					for cz = 0, 14 do
+						for cx = 0, 14 do
+							if not done then
+								local ok = PlotService.place(player, "DismantleBay", cx, cz, 0)
+								if ok then
+									done = true
+									print("[DevTow] placebay true at", cx, cz)
+								end
+							end
+						end
+					end
+					if not done then
+						print("[DevTow] placebay false: no free spot")
+					end
 				end
 			elseif action == "tobay" then
 				local t = byPlayer[player]
@@ -521,7 +534,7 @@ function TowService.start()
 				for _, bay in CollectionService:GetTagged(tag) do
 					if t and bay:GetAttribute("OwnerUserId") == player.UserId then
 						-- Truck stops short of the pad, rear toward it; the wreck trails behind the truck.
-						local c = bay.Position + Vector3.new(0, 0, -30)
+						local c = bay.Position + Vector3.new(0, 0, 19)
 						VehicleService.teleport(
 							player,
 							CFrame.new(c.X, 2.5, c.Z) * CFrame.Angles(0, math.pi, 0)
@@ -538,7 +551,12 @@ function TowService.start()
 				for _, t in tows do
 					if t.state == "bay" and t.bayOwner == player and t.bay then
 						local p = t.bay.Position
-						VehicleService.teleport(player, CFrame.new(p.X + 14, 2.6, p.Z))
+						-- A tow truck has no cargo bed, so strip from a pickup parked beside the bay.
+						VehicleService.spawnPickup(
+							player,
+							CFrame.new(p.X + 14, 1.5, p.Z),
+							"StarterPickup"
+						)
 						local ch = player.Character
 						if ch then
 							ch:PivotTo(CFrame.new(p.X + 8, 4, p.Z))
@@ -574,7 +592,7 @@ function TowService.start()
 							if t.model:GetAttribute("Depleted") then
 								break
 							end
-							task.wait(0.15)
+							task.wait(1)
 						end
 						print(
 							"[DevTow] items inventory",
