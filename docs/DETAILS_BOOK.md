@@ -347,11 +347,16 @@ Mutation: Frozen. Mood: white-blue, wind, silence.
 
 | Tier band | Earned needed | Target minutes to reach | Implied average income | Biggest purchase in the band | Minutes of income it should cost |
 |---|---|---|---|---|---|
-| 0 to 1 | 1,500 | 12 | ~125 / min | Sorting Conveyor 400, Press 900 | 3 to 8 |
-| 1 to 2 | 58,500 | +48 (1 h total) | ~1,200 / min | Tow Truck 4,500, Heavy Pickup 4,000, Plasma 2,500 | 2 to 4 |
-| 2 to 3 | 240,000 | +2.75 h | ~1,450 / min | Hydraulic Shear 40,000, Flatbed 50,000 | about 30 |
-| 3 to 4 | 500,000 | +6 h | ~1,400 / min | Demolition Rig 300,000 | about 200 (too long, see below) |
-| 4 to 5 | 1,700,000 | +17 h | ~1,650 / min | Industrial Shredder 600,000, Wrecking Crane 2,000,000 | 360 to 1,200 (too long) |
+**Updated 2026-12-08 from the pace model (ECONOMY_CHECK.md), with the proposed thresholds 1,500 / 35,000 / 200,000 /
+700,000 / 2,500,000 and income +40% a tier. The older table (flat income, today's thresholds) is replaced.**
+| Tier band | Earned needed | Reached at | Income while in the band | Biggest purchase in the band | Hours of income it costs |
+|---|---|---|---|---|---|
+| 0 to 1 | 1,500 | 12 min | ~125 / min | Sorting Conveyor 400, Press 900 | 3 to 8 minutes |
+| 1 to 2 | 33,500 | 1.0 h | ~660 / min | Tow Truck 4,500, Heavy Pickup 4,000, Plasma 2,500 | under 10 minutes |
+| 2 to 3 | 165,000 | 4.0 h | ~925 / min | Hydraulic Shear 40,000, Flatbed 50,000 | 0.7 to 0.9 h |
+| 3 to 4 | 500,000 | 10.5 h | ~1,300 / min | Demolition Rig 300,000 | 3.9 h |
+| 4 to 5 | 1,800,000 | 27 h | ~1,800 / min | Industrial Shredder 600,000 | 5.5 h |
+| 5 and up | - | - | ~2,500 / min | Wrecking Crane 2,000,000 | 13 h (the dream purchase) |
 Check for the first tuning pass: from tier 2 up the targets say income barely grows while prices grow 10 x per rung.
 Either income must grow with each rung (the tools multiply loot, so a tier-3 player with the Rig should earn about
 3,000 / min, not 1,450) or the top tools must cost less. **Desk check with the real Config numbers: docs/ECONOMY_CHECK.md (the world is short of salvage; fix first).** **The pacing rule is now GAME_BIBLE section 23.7** (Parker

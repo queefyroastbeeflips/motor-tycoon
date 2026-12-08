@@ -248,7 +248,8 @@ measure real play. Tune from real play when it exists; tune from the sims only u
 | First sale | under 2 minutes (hard limit 3) | [Pace] log, stranger test |
 | First purchase | under 8 minutes | [Pace] log |
 | Tier 1 / 2 / 3 / 4 / 5 | 12 min / 1 h / 3.5 to 4 h / 10 h / 25 to 30 h | balance_sim, then real fresh-profile runs |
-| Starter income | 60 to 90 coins per minute in Westfield with a pickup | balance_sim |
+| Starter income | 60 to 90 coins per minute in Westfield with bare hands, about 125 with the Cutting Torch | [Pace] log |
+| Income curve (one player, good play) | tier 0 ~125, tier 1 ~660, tier 2 ~925, tier 3 ~1,300, tier 4 ~1,800, tier 5 ~2,500 coins per minute (+40% a tier, rule 23.7) | tools/planner/pace_model.py, then [Pace]; see ECONOMY_CHECK.md |
 | Side loops vs the core loop | every money path within 2 x of strip-and-sell at the same tier | Ledger totals by kind |
 | Rare (blue) finds | 1 to 4 per hour | telemetry rare_found |
 | Epic per 3 hours / Legendary per 10 hours | 0 to 2 / 0 to 2 | telemetry |
