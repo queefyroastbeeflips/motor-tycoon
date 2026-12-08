@@ -58,3 +58,5 @@ tools/art/wreck_kit.py (`NARROW=1 python3 tools/art/wreck_kit.py OUT Car ...`) b
 Wrecks update: all nine road and work cars now have wrecks, plus `Wreck_<Car>_Lite.obj` (body only, decimated to roughly 600 faces) for background piles. Use Lite for anything you scatter in numbers; full Body, Trim and Interior only for the few wrecks the player can reach.
 
 Icons v2: tools/art/make_icons.py now adds a soft top light, bottom shade and a thin top-left highlight, so the icons read as volume instead of flat fills.
+
+Also added: `Crawler` (Mud Crawler, narrow body for the game's 4.4 width) in assets/meshes/cars_narrow, and a `Forklift` prop (Body, Mast, Forks, Wheels, about 3.7k triangles, front is -Z) in assets/meshes/props. The game's Forklift is not drivable yet; the mesh is ready for when it is. docs/CONTENT/MESH_MANIFEST.md lists every file with sizes; docs/CONTENT/IMPORT_ORDER.md says what to import first.

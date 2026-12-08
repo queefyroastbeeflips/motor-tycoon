@@ -143,6 +143,53 @@ def crushed_cube():
     return {"Cube": cube, "Bands": obj_of("Bands", bm2, (0.22, 0.22, 0.25), 0.7, 0.4, 0.02)}
 
 
+def wheel_x(bm, cx, cy, cz, r, w, n=12):
+    """Cylinder lying along X (a plain wheel) centred at (cx, cy, cz) in the game frame."""
+    a = [bm.verts.new(ck.B(cx - w / 2, cy + r * math.cos(i * 6.2832 / n), cz + r * math.sin(i * 6.2832 / n))) for i in range(n)]
+    b = [bm.verts.new(ck.B(cx + w / 2, cy + r * math.cos(i * 6.2832 / n), cz + r * math.sin(i * 6.2832 / n))) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([a[i], a[j], b[j], b[i]])
+    bm.faces.new(a[::-1])
+    bm.faces.new(b)
+
+
+def forklift():
+    """Counterbalance forklift, front is -Z. Origin on the ground under the middle. About 6 wide, 10 long, 8 tall."""
+    bm = bmesh.new()
+    box(bm, -2.4, 2.4, 1.2, 3.2, -2.5, 4.6)  # chassis
+    box(bm, -2.4, 2.4, 1.2, 4.6, 2.6, 5.0)  # counterweight
+    box(bm, -2.4, 2.4, 3.2, 3.6, -1.5, 2.6)  # footplate / floor
+    body = obj_of("Body", bm, (0.98, 0.72, 0.08), 0.55, 0.15, 0.08)
+    bm2 = bmesh.new()
+    for x in (-2.2, 2.2):  # overhead guard: four posts and a roof grille
+        box(bm2, x - 0.15, x + 0.15, 3.6, 8.0, -1.3, -1.0)
+        box(bm2, x - 0.15, x + 0.15, 3.6, 7.2, 1.9, 2.2)
+    box(bm2, -2.4, 2.4, 7.8, 8.1, -1.4, 2.3)
+    for z in (-0.8, 0.0, 0.8, 1.6):
+        box(bm2, -2.3, 2.3, 8.1, 8.2, z - 0.06, z + 0.06)
+    box(bm2, -0.7, 0.7, 3.6, 4.2, 0.6, 1.8)  # seat base
+    box(bm2, -0.7, 0.7, 4.2, 5.6, 1.6, 1.9)  # seat back
+    box(bm2, -0.12, 0.12, 3.6, 5.2, -0.5, -0.3)  # steering column
+    for sx in (-1.4, 1.4):  # mast rails and carriage
+        box(bm2, sx - 0.2, sx + 0.2, 1.4, 8.6, -3.3, -2.7)
+    box(bm2, -1.6, 1.6, 8.2, 8.6, -3.3, -2.7)
+    box(bm2, -2.0, 2.0, 2.0, 3.6, -3.7, -3.3)  # carriage plate
+    mast = obj_of("Mast", bm2, (0.12, 0.12, 0.14), 0.5, 0.5, 0.03)
+    bm3 = bmesh.new()
+    for sx in (-1.4, 1.4):  # forks
+        box(bm3, sx - 0.3, sx + 0.3, 1.5, 1.9, -7.4, -3.7)
+        box(bm3, sx - 0.3, sx + 0.3, 1.5, 3.6, -3.9, -3.7)
+    forks = obj_of("Forks", bm3, (0.6, 0.62, 0.66), 0.4, 0.8, 0.03)
+    bm4 = bmesh.new()
+    for sx in (-2.7, 2.7):
+        wheel_x(bm4, sx, 1.2, -1.0, 1.2, 0.9)
+    for sx in (-2.3, 2.3):
+        wheel_x(bm4, sx, 0.9, 3.6, 0.9, 0.8)
+    wheels = obj_of("Wheels", bm4, (0.04, 0.04, 0.045), 0.9, 0.0, 0.03, True)
+    return {"Body": body, "Mast": mast, "Forks": forks, "Wheels": wheels}
+
+
 def scrap_bin():
     bm = bmesh.new()
     box(bm, -3.6, 3.6, 0.6, 0.9, -2.2, 2.2)  # floor
@@ -280,7 +327,7 @@ def wreck():
 
 
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
-             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck)
+             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift)
 
 
 

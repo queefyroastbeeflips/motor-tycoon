@@ -91,6 +91,12 @@ CARS = {
         top=[(-6.0, 1.3, 2.4), (-5.3, 2.1, 2.7), (-3.2, 2.3, 2.8), (-1.8, 4.0, 2.5), (0.2, 4.0, 2.5), (0.7, 1.45, 3.2), (5.9, 1.45, 3.2)],
         screen=(-3.2, -1.8), rear=(0.2, 0.7), windows=[(-1.6, 0.0)], color=(0.15, 0.4, 0.65), flat=True, bullbar=True,
     ),
+    # Mud crawler: narrow, tall, roll cage and bull bar (game width 4.4, track 3.1).
+    "Crawler": dict(
+        nt=3.1,
+        top=[(-6.0, 1.9, 1.7), (-5.4, 2.6, 1.9), (-3.4, 2.8, 2.0), (-2.4, 4.1, 1.8), (2.2, 4.2, 1.8), (3.4, 3.2, 1.9), (5.9, 3.0, 2.0)],
+        screen=(-3.4, -2.4), rear=(2.2, 3.4), windows=[(-2.0, 0.0), (0.4, 2.0)], color=(0.35, 0.4, 0.2), rack=True, bullbar=True,
+    ),
     # Boxy trail 4x4: tall, roof rack, bull bar.
     "Trail": dict(
         nt=3.4,
