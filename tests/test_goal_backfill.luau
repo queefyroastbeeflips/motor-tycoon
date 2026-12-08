@@ -43,3 +43,49 @@ data.stats.contractsDone = 2
 Objective.backfill(player)
 check(done.reach_tier1 and done.first_contract, "past progress marked")
 check(paid == 0, "no reward for backfilled goals")
+
+-- L11 steps: an older save past them is not sent back; a new one is not marked.
+data =
+	{ tutorial = { done = {} }, unlocks = {}, inventory = {}, plot = { placed = {} }, stats = {} }
+Objective.backfill(player)
+check(
+	not data.tutorial.done.strip_more and not data.tutorial.done.sell_load,
+	"new save: L11 steps open"
+)
+data.stats.salvageDismantled = 12
+data.tutorial.done.haul = true
+data.tutorial.done.sell = true
+data.tutorial.done.buy_tool = true
+Objective.backfill(player)
+local d2 = data.tutorial.done
+check(d2.strip_more and d2.sell_load and d2.use_torch, "old save past the L11 steps")
+
+-- A sale after the first haul finishes "sell your load", once, with its reward.
+data = {
+	tutorial = { done = { haul = true, sell = true } },
+	unlocks = {},
+	inventory = {},
+	plot = { placed = {} },
+	stats = {},
+}
+local before = paid
+Objective.report(player, "sell")
+check(
+	data.tutorial.done.sell_load == true and paid == before + 1,
+	"sale after the haul pays sell_load"
+)
+Objective.report(player, "sell")
+check(paid == before + 1, "sell_load pays once")
+
+-- The order: pickup by step 4, the torch as the first purchase.
+local Objectives = load("Objectives")
+local pos = {}
+for i, o in Objectives do
+	pos[o.id] = i
+end
+check(pos.get_pickup == 4, "pickup is step 4")
+check(pos.buy_tool < pos.buy_machine, "the torch comes before the conveyor")
+check(
+	pos.sell_load == pos.haul + 1 and pos.use_torch == pos.buy_tool + 1,
+	"new steps follow their cause"
+)

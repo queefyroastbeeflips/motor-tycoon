@@ -9,6 +9,7 @@ Guide.FULL_SHARE = 0.5
 
 local FIXED: { [string]: string } = {
 	sell = "LocalScrapDealer",
+	sell_load = "LocalScrapDealer",
 	place_machine = "Yard",
 	get_pickup = "StarterGarage",
 	haul = "Wreck",
@@ -52,7 +53,7 @@ function Guide.pick(
 	if goal == nil then
 		return nil
 	end
-	if goal == "salvage" then
+	if goal == "salvage" or goal == "strip_more" or goal == "use_torch" then
 		return "Crate"
 	end
 	if goal == "buy_machine" then

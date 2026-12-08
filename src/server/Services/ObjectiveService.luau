@@ -69,7 +69,14 @@ end
 
 function ObjectiveService.report(player: Player, eventId: string)
 	local data = DataService.get(player)
-	if not data or data.tutorial.done[eventId] then
+	if not data then
+		return
+	end
+	-- A sale after the first truck haul is the "sell your load" step (LAUNCH_SPECS L11).
+	if eventId == "sell" and data.tutorial.done.haul and not data.tutorial.done.sell_load then
+		ObjectiveService.report(player, "sell_load")
+	end
+	if data.tutorial.done[eventId] then
 		return
 	end
 	for _, objective in Objectives do
@@ -143,6 +150,16 @@ function ObjectiveService.backfill(player: Player)
 	end
 	if (data.stats.contractsDone or 0) > 0 then
 		mark("first_contract")
+	end
+	-- Steps added in the L11 reorder (2026-12-08): an older save that is past them is not sent back.
+	if (data.stats.salvageDismantled or 0) >= 3 then
+		mark("strip_more")
+	end
+	if done.haul and done.sell then
+		mark("sell_load")
+	end
+	if done.buy_tool and (data.stats.salvageDismantled or 0) >= 10 then
+		mark("use_torch")
 	end
 	if changed then
 		DataService.markDirty(player)

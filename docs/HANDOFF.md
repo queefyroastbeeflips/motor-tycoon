@@ -1926,3 +1926,17 @@ NOT verified in Studio. Please check in the TEST place: the Output shows "[Regio
 30, Ironworks 35, PineRidge 30, Westfield 27" (roughly; the map lane's placement may make fewer); walk Ironworks and
 Pine Ridge and see salvage; strip a Pine Ridge wreck (Aluminium). With DevFlag("frontier", true) the Quarry fills.
 Map lane: thanks for SalvageSpots; the spawner reads Region, Kind and Level exactly as your module sets them.
+
+## 2026-12-08 ~18:15 CT planner (building): objective chain in the L11 order
+Built (docs/LAUNCH_SPECS.md L11):
+- Config/Objectives: new order, 16 steps: salvage, strip_more (new), sell, get_pickup, haul, sell_load (new),
+  buy_tool (Cutting Torch $150), use_torch (new), buy_machine, place_machine, process, reach_tier1, first_contract,
+  buy_trailer, buy_press, buy_big_truck. Old ids kept, so saved progress stays valid; the HUD shows the first not-done.
+- Triggers: strip_more when lifetime strips reach 3 (SalvageService); use_torch on any strip with a tool owned;
+  sell_load on the first sale after the haul step (ObjectiveService.report chains it from "sell").
+- Backfill for older saves: strip_more at 3+ strips, sell_load if haul and sell are done, use_torch if a tool is owned
+  and 10+ strips. No reward for backfilled steps (as before).
+- Guide: strip_more and use_torch point at a crate, sell_load at the Scrap Dealer.
+- tests/test_goal_backfill.luau extended (order, chain, backfill, pays once).
+VERIFIED: offline suite all PASS (Linux checkout), stylua clean, selene 0/0, rojo build OK.
+NOT verified in Studio: a fresh profile walking the first 8 steps (Gate 2 stranger test will cover it).

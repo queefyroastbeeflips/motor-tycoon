@@ -422,6 +422,12 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			end
 		end
 		ObjectiveService.report(player, "salvage")
+		if data and data.stats.salvageDismantled >= 3 then
+			ObjectiveService.report(player, "strip_more")
+		end
+		if tool.id ~= "" then
+			ObjectiveService.report(player, "use_torch")
+		end
 		Ledger.funnel(player, 2)
 		local eventId = object:GetAttribute("EventId")
 		if typeof(eventId) == "string" then

@@ -14,7 +14,8 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       Studio check (HANDOFF 2026-12-08 ~17:30)
 - [~] Contracts and convoys scale with tier (ECONOMY_CHECK E6b): BUILT, needs a Studio check
 - [~] Yield also on Storm, Ghost, Radio wrecks (ECONOMY_CHECK E1): BUILT, needs a Studio check
-- [ ] Objective chain new order (LAUNCH_SPECS L11); daily streak pauses; hide Crusher/Bench until flags
+- [~] Objective chain new order (LAUNCH_SPECS L11): BUILT 2026-12-08, needs the stranger test
+- [ ] Daily streak pauses; hide Crusher/Bench until flags
 - [ ] L1 combo, L2 FULL LOAD, L7 next-rung estimate and pin, L9 flip / Bring my truck / while-away, L3 truck feel,
       L4 settings, L5 minimap, L6 badges, L8 dropped loot never lost, L10 arrival banner, lap timer, jump distance
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
