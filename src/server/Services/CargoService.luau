@@ -6,6 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local HaulRefusal = require(ReplicatedStorage.Shared.Config.HaulRefusal)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local DataService = require(script.Parent.DataService)
@@ -234,18 +235,19 @@ function CargoService.placeRewards(
 		NotifyService.send(player, "Loaded into your pickup.")
 		return true, true
 	end
-	local message
-	if incoming > CargoService.carryLimit(player) then
-		-- Q53 default (c): this one haul is heavier than hands can ever hold, so "sell first" would not help.
-		message = if vehicle
-			then "This haul is too heavy for your hands. Bring your truck within range."
-			else "This haul is too heavy for your hands. Get a free pickup at the Starter Garage."
-	else
-		message = if vehicle
-			then "Too heavy to carry. Bring your truck closer, or sell first."
-			else "Too heavy to carry. Sell first, or get a free pickup at the Starter Garage."
+	local truck: HaulRefusal.Truck? = nil
+	if vehicle then
+		local capacity = CargoService.capacity(vehicle)
+		truck = {
+			near = inRange(player, vehicle),
+			free = capacity - CargoService.weight(vehicle),
+			capacity = capacity,
+		}
 	end
-	NotifyService.send(player, message)
+	NotifyService.send(
+		player,
+		HaulRefusal.message(incoming, CargoService.carryLimit(player), truck)
+	)
 	return false, false
 end
 
