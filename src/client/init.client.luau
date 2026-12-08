@@ -141,6 +141,9 @@ title.TextColor3 = Color3.fromRGB(255, 205, 60)
 title.TextScaled = true
 title.Font = Enum.Font.GothamBlack
 title.Parent = shopFrame
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MaxTextSize = 24
+titleLimit.Parent = title
 
 local closeButton = Instance.new("TextButton")
 closeButton.Size = UDim2.fromOffset(44, 44)
@@ -1016,6 +1019,9 @@ contractTitle.TextScaled = true
 contractTitle.Font = Enum.Font.GothamBlack
 contractTitle.Text = "Contract Board"
 contractTitle.Parent = contractFrame
+local contractTitleLimit = Instance.new("UITextSizeConstraint")
+contractTitleLimit.MaxTextSize = 24
+contractTitleLimit.Parent = contractTitle
 
 local contractClose = Instance.new("TextButton")
 contractClose.Size = UDim2.fromOffset(44, 44)
