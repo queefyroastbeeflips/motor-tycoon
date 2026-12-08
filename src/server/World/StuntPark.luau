@@ -14,6 +14,34 @@ local StuntPark = {}
 
 StuntPark.CENTER = Vector3.new(860, 0, -340)
 StuntPark.ENTRY_Z = -246 -- the arch; the road ends 14 studs north of it
+StuntPark.START_Z = -266 -- every jump lane starts here and is driven south
+StuntPark.RAMP_WIDTH = 16
+StuntPark.LAND_WIDTH = 20
+
+-- Jump lanes, small to big. StuntParkPlus reads these to place distance posts, chevrons and neon.
+StuntPark.LANES = {
+	{ x = StuntPark.CENTER.X - 60, angle = 10, length = 24, gap = 8, landAngle = -10 },
+	{ x = StuntPark.CENTER.X, angle = 14, length = 30, gap = 14, landAngle = -12 },
+	{ x = StuntPark.CENTER.X + 60, angle = 18, length = 38, gap = 20, landAngle = -14 },
+}
+
+-- z of a lane's lip (the far end of the launch ramp).
+function StuntPark.lipZ(lane: { angle: number, length: number }): number
+	return StuntPark.START_Z - math.cos(math.rad(lane.angle)) * lane.length
+end
+
+-- Quarter pipe: x, top height and the z where the curve meets the deck.
+StuntPark.QUARTER_X = StuntPark.CENTER.X - 100
+StuntPark.QUARTER_START_Z = -352
+function StuntPark.quarterTop(): (number, number)
+	local z, y = StuntPark.QUARTER_START_Z, 0.2
+	for step = 1, 6 do
+		local a = math.rad(step * 12)
+		z -= math.cos(a) * 4.5
+		y += math.sin(a) * 4.5
+	end
+	return y, z
+end
 
 local THICK = 1.2
 local DARK = Color3.fromRGB(44, 46, 52)
@@ -217,12 +245,8 @@ function StuntPark.build(map: Instance)
 
 	-- Three jump lanes, small to big, all driven south from z = -262. Gaps are what a pickup at about 50 studs/s
 	-- can plausibly clear (estimates).
-	local lanes = {
-		{ x = c.X - 60, angle = 10, length = 24, gap = 8, landAngle = -10 },
-		{ x = c.X, angle = 14, length = 30, gap = 14, landAngle = -12 },
-		{ x = c.X + 60, angle = 18, length = 38, gap = 20, landAngle = -14 },
-	}
-	local startZ = -266
+	local lanes = StuntPark.LANES
+	local startZ = StuntPark.START_Z
 	for index, lane in lanes do
 		local launchStart = Vector3.new(lane.x, 0.2, startZ)
 		local launchEnd = ramp(
@@ -238,6 +262,18 @@ function StuntPark.build(map: Instance)
 		local landStart = Vector3.new(lane.x, launchEnd.Y * 0.7, launchEnd.Z - lane.gap)
 		local landLength = landStart.Y / math.sin(math.rad(-lane.landAngle))
 		ramp(model, "LandingRamp" .. index, landStart, lane.landAngle, landLength, 20, ORANGE, true)
+		-- Hooks for a future jump score (build lane reads these; nothing here pays or tracks).
+		local landing = model:FindFirstChild("LandingRamp" .. index)
+		if landing then
+			landing:SetAttribute("StuntZone", "Landing")
+			landing:SetAttribute("JumpLane", index)
+			landing:SetAttribute("GapStuds", lane.gap)
+		end
+		local launch = model:FindFirstChild("LaunchRamp" .. index)
+		if launch then
+			launch:SetAttribute("StuntZone", "Launch")
+			launch:SetAttribute("JumpLane", index)
+		end
 		Props.sign(
 			props,
 			"LaneSign" .. index,

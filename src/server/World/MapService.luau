@@ -33,6 +33,7 @@ local GroundVariety = require(script.Parent.GroundVariety)
 local RoadsideDetail = require(script.Parent.RoadsideDetail)
 local DirtRoadDetail = require(script.Parent.DirtRoadDetail)
 local ParkDetail = require(script.Parent.ParkDetail)
+local StuntParkPlus = require(script.Parent.StuntParkPlus)
 local BiomeDetail = require(script.Parent.BiomeDetail)
 local RimDetail = require(script.Parent.RimDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
@@ -258,6 +259,17 @@ function MapService.start()
 	end)
 	if not parkOk then
 		warn("[MapService] ParkDetail failed: " .. tostring(parkErr))
+	end
+
+	-- Stunt Park overhaul: distance posts, chevrons, return lane, bleachers, kerbs (needs StuntPark built first).
+	local stuntPlusOk, stuntPlusErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			StuntParkPlus.build(propsFolder)
+		end
+	end)
+	if not stuntPlusOk then
+		warn("[MapService] StuntParkPlus failed: " .. tostring(stuntPlusErr))
 	end
 
 	-- Cacti, cattails, snow pines, charred trees: the outer regions' own plants and props (art pass).
