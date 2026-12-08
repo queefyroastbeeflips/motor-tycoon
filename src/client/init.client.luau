@@ -1118,8 +1118,9 @@ local function renderContracts()
 		deliver.Position = UDim2.new(1, -118, 0, 11)
 		deliver.TextColor3 = Color3.new(1, 1, 1)
 		deliver.TextScaled = true
-		deliver.Text = if canDeliver
-			then "Deliver"
+		deliver.Text = if left <= 0
+			then "Expired"
+			elseif canDeliver then "Deliver"
 			else string.format("Need %d", row.qty - haveNumber)
 		deliver.Font = Enum.Font.GothamBold
 		deliver.Name = "Deliver" .. index

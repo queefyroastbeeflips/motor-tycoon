@@ -55,3 +55,6 @@ Props.sign (every map sign, loop road signs included) now has an inset border, b
 
 ## Update 2026-12-08 02:40 (map lane): toasts, shop, contract board
 Toasts slide and fade and cap their text size. Shop and contract rows, buy/deliver/close buttons are rounded; owned shop rows dim; contract timers go amber under a minute and red when expired. Compiles and lints clean; not yet watched in Studio.
+
+## Update 2026-12-08 02:40 (map lane): checked in Studio
+Toast, shop and contract board checked in Studio and read cleanly. Expired contracts say Expired. Convoy board label is three short lines instead of wrapping mid-bracket. Yard machine name labels now show within 42 studs and status labels within 30, so a row of machines no longer stacks its labels on top of each other.

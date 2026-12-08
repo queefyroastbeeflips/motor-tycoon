@@ -62,7 +62,7 @@ local function refreshLabel()
 	local m = Materials[o.material]
 	local left = math.max(0, o.expiresAt - os.time())
 	label.Text = string.format(
-		"CONVOY: %d / %d %s (%d kg)\n$%d split by weight  |  %d:%02d left",
+		"CONVOY: %d / %d %s\n%d kg  |  $%d split by weight\n%d:%02d left",
 		o.delivered,
 		o.qty,
 		m.displayName,
@@ -210,7 +210,7 @@ local function buildBoard()
 	board.Position = BOARD_POS + Vector3.new(0, 4, 0)
 	board.Parent = Workspace
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(300, 64)
+	gui.Size = UDim2.fromOffset(300, 78)
 	gui.StudsOffset = Vector3.new(0, 6, 0)
 	gui.MaxDistance = 45 -- clean screen: the order text only shows near the board, not over the whole town
 	gui.Parent = board
@@ -220,6 +220,9 @@ local function buildBoard()
 	t.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
 	t.TextColor3 = Color3.new(1, 1, 1)
 	t.TextScaled = true
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = 16 -- stops TextScaled growing until the first line wraps
+	cap.Parent = t
 	t.Parent = gui
 	label = t
 	local prompt = Instance.new("ProximityPrompt")

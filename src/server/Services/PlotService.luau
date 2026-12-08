@@ -52,9 +52,9 @@ local MACHINE_HEIGHT = 5
 
 local function addLabel(part: BasePart, text: string, lift: number)
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(180, 34)
+	gui.Size = UDim2.fromOffset(170, 30)
 	gui.StudsOffset = Vector3.new(0, lift, 0)
-	gui.MaxDistance = 90
+	gui.MaxDistance = 42 -- far enough to read from the yard, near enough that neighbours don't stack up
 	gui.Parent = part
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
@@ -146,7 +146,7 @@ local function buildMachineModel(player: Player, state: PlotState, placed: Types
 	statusGui.Name = "Status"
 	statusGui.Size = UDim2.fromOffset(150, 26)
 	statusGui.StudsOffset = Vector3.new(0, height / 2 + 4, 0)
-	statusGui.MaxDistance = 70
+	statusGui.MaxDistance = 30
 	statusGui.Parent = part
 	local statusLabel = Instance.new("TextLabel")
 	statusLabel.Name = "Label"
