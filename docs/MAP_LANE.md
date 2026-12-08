@@ -1,4 +1,4 @@
-> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins. **Your next jobs, by release: docs/LANE_WORKLIST.md ("Map" lines). Most urgent: salvage spots in the launch regions (docs/ECONOMY_CHECK.md E2, a launch blocker).**
 
 # Map lane (a third chat, planner-created 2026-12-01)
 
