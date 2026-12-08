@@ -43,3 +43,8 @@ tools/art/prop_kit.py makes nine props in assets/meshes/props (prop_<Name>_<Part
 
 ## Work vehicles in the realistic set
 Van, Pickup and Trail now also have realistic-set meshes in assets/meshes/cars_narrow (track 3.3 to 3.4, 25 percent longer, 4.5k to 5.8k triangles). The Pickup bed walls are built apart from the body and joined after the arch cut, because the exact boolean was swallowing them. TowTruck and Flatbed stay in assets/meshes/cars (game track, not stretched).
+
+## Detail pass (all cars) and new wheel
+- Every car now has an `Interior` part (dash, seats, steering wheel, rear bench): dark, visible through the glass when the glass part is semi transparent. Also wipers, a fuel flap and an antenna (cars without a rack or bed). Cars are now 4.9k to 6.3k triangles. That is a lot: turn off the Interior part first if frame rate suffers.
+- New wheel set in assets/meshes/parts: `part_Tyre` (rounded sidewall, tread blocks), `part_Rim` (five spokes, lip, hub, lug nuts), `part_Brake` (disc). Axis is X, radius 1.5, width 1.0, centred on the wheel centre. About 4.2k triangles for the three. Not wired into the game: wheels are still code-built cylinders.
+- Config/CarMeshes GEOMETRY and LOOK refreshed (adds Interior).

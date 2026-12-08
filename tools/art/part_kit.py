@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import car_kit as ck  # noqa: E402  (imports bpy first)
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 
 def part(name, bm, bevel, rgb, rough=0.5, metal=0.0, smooth=False):
@@ -57,18 +58,80 @@ def pane():
     return part("GlassPane", bm, 0.02, (0.55, 0.75, 0.85), 0.05, 0.1)
 
 
+def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False):
+    return part(name, bm, bevel, rgb, rough, metal, smooth)
+
+
+def ring_x(bm, x, r, n, phase=0.0):
+    """Ring of n vertices around the X axis (the wheel axis), in the game frame."""
+    return [bm.verts.new(ck.B(x, r * math.cos(phase + i * 6.2832 / n), r * math.sin(phase + i * 6.2832 / n))) for i in range(n)]
+
+
+def loft(bm, rings, close_ends=True):
+    n = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new([a[i], a[j], b[j], b[i]])
+    if close_ends:
+        bm.faces.new(rings[0][::-1])
+        bm.faces.new(rings[-1])
+
+
 def wheel():
-    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.5, depth=1.0, rotation=(0, math.radians(90), 0))
-    tyre = bpy.context.object
-    tyre.name = "Tyre"
-    tyre.data.materials.append(ck.material("tyre", (0.03, 0.03, 0.035), 0.9))
-    ck.finish(tyre, 0.1, smooth=True)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.85, depth=1.05, rotation=(0, math.radians(90), 0))
-    hub = bpy.context.object
-    hub.name = "Rim"
-    hub.data.materials.append(ck.material("rim", (0.6, 0.6, 0.65), 0.3, 0.8))
-    ck.finish(hub, 0.04, smooth=True)
-    return tyre, hub
+    """Tyre with tread blocks and a rounded sidewall; rim with five spokes, lip, hub and lug nuts. Axis X, radius 1.5, width 1.0."""
+    n = 32
+    tb = bmesh.new()
+    # profile (x, radius): bead, sidewall bulge, shoulder, then the tread (alternating blocks and grooves)
+    prof = [(-0.5, 0.82), (-0.5, 1.1), (-0.42, 1.38), (-0.3, 1.5), (0.3, 1.5), (0.42, 1.38), (0.5, 1.1), (0.5, 0.82)]
+    rings = []
+    for i, (x, r) in enumerate(prof):
+        rings.append(ring_x(tb, x, r, n))
+    # tread blocks: push every other outer vertex out a little and the grooves in
+    for ring in rings[3:5]:
+        for k, v in enumerate(ring):
+            f = 1.0 if k % 2 == 0 else 0.975
+            y, z = v.co.y, v.co.z
+            v.co.y, v.co.z = y * f, z * f
+    loft(tb, rings, close_ends=False)
+    inner = ring_x(tb, -0.5, 0.82, n), ring_x(tb, 0.5, 0.82, n)
+    tyre = obj_of("Tyre", tb, (0.03, 0.03, 0.035), 0.9, 0.0, 0.015, True)
+    rb = bmesh.new()
+    loft(rb, [ring_x(rb, -0.42, 0.9, 16), ring_x(rb, -0.52, 0.86, 16), ring_x(rb, -0.52, 0.78, 16), ring_x(rb, 0.3, 0.78, 16), ring_x(rb, 0.3, 0.9, 16)], close_ends=False)
+    for k in range(5):  # spokes
+        a = k * 1.2566 + 0.3
+        v0 = Vector(ck.B(-0.46, 0.0, 0.0))
+        cx, cy = math.cos(a), math.sin(a)
+        px, py = -math.sin(a), math.cos(a)
+        pts = [(0.17, 0.24), (0.78, 0.2), (0.78, -0.2), (0.17, -0.24)]
+        quad = []
+        for r, w in pts:
+            quad.append(rb.verts.new(ck.B(-0.46, r * cx + w * px, r * cy + w * py)))
+        top = []
+        for r, w in pts:
+            top.append(rb.verts.new(ck.B(-0.34, r * cx + w * px * 0.85, r * cy + w * py * 0.85)))
+        for i in range(4):
+            j = (i + 1) % 4
+            rb.faces.new([quad[i], quad[j], top[j], top[i]])
+        rb.faces.new(top)
+    loft(rb, [ring_x(rb, -0.44, 0.34, 12), ring_x(rb, -0.34, 0.34, 12), ring_x(rb, -0.3, 0.26, 12)])
+    for k in range(5):  # lug nuts
+        a = k * 1.2566
+        cyl_x(rb, -0.5, 0.28 * math.cos(a), 0.28 * math.sin(a), 0.05, 0.1)
+    rim = obj_of("Rim", rb, (0.72, 0.74, 0.78), 0.28, 0.85, 0.01)
+    db = bmesh.new()
+    loft(db, [ring_x(db, 0.12, 0.78, 20), ring_x(db, 0.2, 0.78, 20)])
+    disc = obj_of("Brake", db, (0.3, 0.3, 0.32), 0.6, 0.7, 0.0)
+    return tyre, rim, disc
+
+
+def cyl_x(bm, x, y, z, r, h, n=6):
+    lo = [bm.verts.new(ck.B(x, y + r * math.cos(i * 6.2832 / n), z + r * math.sin(i * 6.2832 / n))) for i in range(n)]
+    hi = [bm.verts.new(ck.B(x - h, y + r * math.cos(i * 6.2832 / n), z + r * math.sin(i * 6.2832 / n))) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    bm.faces.new(hi)
 
 
 def main(out):
@@ -79,8 +142,8 @@ def main(out):
         obj = fn()
         total += ck.export({name: obj}, out, "part")
     ck.reset()
-    tyre, hub = wheel()
-    total += ck.export({"Tyre": tyre, "Rim": hub}, out, "part")
+    tyre, rim, disc = wheel()
+    total += ck.export({"Tyre": tyre, "Rim": rim, "Brake": disc}, out, "part")
     print("part triangles", total)
 
 
