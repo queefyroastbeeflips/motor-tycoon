@@ -108,6 +108,34 @@ CARS = {
         top=[(-6.0, 1.3, 2.4), (-5.3, 2.2, 2.7), (-3.6, 2.5, 2.8), (-2.9, 4.1, 2.6), (-2.1, 4.1, 2.6), (-2.0, 6.2, 3.0), (5.9, 6.2, 3.0)],
         screen=(-3.6, -2.9), rear=(5.9, 5.9), windows=[(-3.3, -2.2)], color=(0.9, 0.9, 0.92), bullbar=True,
     ),
+    # Crew cab pickup: four doors, shorter bed (VEHICLE_ROSTER work truck).
+    "CrewCab": dict(
+        nt=3.4,
+        lamp="round",
+        top=[(-6.0, 1.2, 2.4), (-5.3, 2.1, 2.7), (-2.8, 2.3, 2.8), (-1.6, 3.9, 2.5), (1.6, 3.9, 2.5), (2.3, 1.75, 3.4), (5.9, 1.75, 3.4)],
+        screen=(-2.8, -1.6), rear=(1.6, 2.3), windows=[(-1.4, -0.2), (0.1, 1.4)], color=(0.28, 0.31, 0.36), bed=(2.4, 5.9), bullbar=True,
+    ),
+    # Hot rod: chopped roof, exposed blower on the hood, side pipes.
+    "HotRod": dict(
+        nt=3.0,
+        len=1.2,
+        top=[(-6.0, 1.2, 2.3), (-5.3, 1.9, 2.6), (-3.4, 2.2, 2.7), (-2.0, 2.3, 2.5), (-1.3, 3.0, 2.3), (0.4, 3.0, 2.3), (2.2, 2.0, 2.5), (5.6, 1.95, 2.6), (5.95, 1.5, 2.55)],
+        screen=(-2.0, -1.3), rear=(0.4, 2.2), windows=[(-1.1, 0.2)], color=(0.85, 0.33, 0.04), stripe=(0.08, 0.08, 0.08), blower=True,
+    ),
+    # Dune buggy: open tub with a roll cage (VEHICLE_ROSTER off-road light).
+    "DuneBuggy": dict(
+        nt=3.3,
+        len=1.1,
+        top=[(-6.0, 1.0, 2.3), (-5.3, 1.6, 2.5), (-3.0, 1.8, 2.6), (-1.0, 1.9, 2.4), (1.5, 1.9, 2.4), (3.0, 1.7, 2.6), (5.9, 1.5, 2.5)],
+        screen=(-3.0, -2.95), rear=(1.0, 1.05), windows=[(-0.6, -0.4)], color=(0.55, 0.8, 0.1), cage=True, bullbar=True,
+    ),
+    # UTV side-by-side: caged cab and a small bed.
+    "UTV": dict(
+        nt=3.3,
+        lamp="round",
+        top=[(-6.0, 1.2, 2.4), (-5.3, 1.9, 2.6), (-3.0, 2.1, 2.7), (-1.5, 2.2, 2.5), (1.0, 2.2, 2.5), (1.6, 1.75, 3.3), (5.9, 1.75, 3.3)],
+        screen=(-3.0, -2.95), rear=(1.0, 1.05), windows=[(-0.6, -0.4)], color=(0.3, 0.5, 0.25), cage=True, bed=(1.7, 5.9),
+    ),
     # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
     "TowTruck": dict(
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
@@ -401,6 +429,27 @@ def trim(car):
                 box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.65, z - 0.05, z + 0.05) if False else None
         for z in (z0, (z0 + z1) / 2, z1):
             box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.3, ytop + 0.42, z - 0.08, z + 0.08)
+    if car.get("blower"):  # exposed supercharger on the hood and chrome side pipes
+        zb = car["screen"][0] - 1.1
+        yb, _ = interp(top, zb)
+        box(bm, -0.9, 0.9, yb, yb + 0.85, zb - 0.8, zb + 0.8)
+        for sx in (-0.45, 0.45):
+            cyl_z(bm, sx, yb + 1.0, 0.2, zb - 0.5, zb + 0.5, 8)
+        for sx in (-1, 1):
+            x0, x1 = (HW + 0.05, HW + 0.4) if sx > 0 else (-HW - 0.4, -HW - 0.05)
+            box(bm, x0, x1, BELLY + 0.35, BELLY + 0.7, -2.4, 2.4)
+    if car.get("cage"):  # roll cage over the seats
+        zc0, zc1 = car["screen"][0] + 0.6, car["rear"][0] + 0.4
+        ytop, wtop = interp(top, (zc0 + zc1) / 2)
+        wc = wtop + 0.2
+        h = 2.4
+        for sx in (-1, 1):
+            beam(bm, (sx * wc, ytop, zc0), (sx * (wc - 0.3), ytop + h, zc0 + 0.5), 0.12)
+            beam(bm, (sx * wc, ytop, zc1), (sx * (wc - 0.3), ytop + h, zc1 - 0.2), 0.12)
+            beam(bm, (sx * (wc - 0.3), ytop + h, zc0 + 0.5), (sx * (wc - 0.3), ytop + h, zc1 - 0.2), 0.12)
+        for z in (zc0 + 0.5, zc1 - 0.2):
+            beam(bm, (-(wc - 0.3), ytop + h, z), (wc - 0.3, ytop + h, z), 0.12)
+        beam(bm, (-(wc - 0.3), ytop + h, (zc0 + zc1) / 2), (wc - 0.3, ytop + h, (zc0 + zc1) / 2), 0.1)
     if car.get("spare"):  # spare wheel on the tailgate and a snorkel up the right A-pillar
         zt = top[-1][0]
         cyl_z(bm, 0.0, top[-1][1] - 0.2, 1.35, zt, zt + 0.7, 14)
