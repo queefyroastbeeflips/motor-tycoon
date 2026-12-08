@@ -1,4 +1,5 @@
-"""Rewrites the GEOMETRY table in src/shared/Config/CarMeshes.luau from assets/meshes/cars (via mesh_bounds.py).
+"""Rewrites the GEOMETRY table in src/shared/Config/CarMeshes.luau from assets/meshes/cars, cars_lite and cars_narrow_lite (via mesh_bounds.py).
+Lite sets get the suffix Lite on the set name (TowTruckLite, SedanLite, ...), so SET_OF can point a vehicle at any of them.
 Usage: python3 tools/art/update_car_meshes.py   (keeps line endings; leaves IDS, SET_OF and LOOK alone)"""
 import os
 import re
@@ -10,7 +11,22 @@ path = os.path.join(root, "src", "shared", "Config", "CarMeshes.luau")
 raw = open(path, newline="").read()
 crlf = "\r\n" in raw
 src = raw.replace("\r\n", "\n")
-geom = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "mesh_bounds.py"), os.path.join(root, "assets", "meshes", "cars")], capture_output=True, text=True, check=True, cwd=root).stdout.replace("\r\n", "\n")
+SETS = [("cars", ""), ("cars_lite", "Lite"), ("cars_narrow_lite", "Lite")]  # folder under assets/meshes, suffix on the set name
+
+
+def one_set(folder, suffix):
+    out = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "mesh_bounds.py"), os.path.join(root, "assets", "meshes", folder)], capture_output=True, text=True, check=True, cwd=root).stdout.replace("\r\n", "\n")
+    lines = out.strip("\n").split("\n")[1:-1]  # drop "local GEOMETRY = {" and the closing brace
+    if suffix:
+        lines = [re.sub(r"^\t(\w+) = \{$", lambda m: "\t" + m.group(1) + suffix + " = {", l) for l in lines]
+    return lines
+
+
+all_lines = []
+for folder, suffix in SETS:
+    if os.path.isdir(os.path.join(root, "assets", "meshes", folder)):
+        all_lines += one_set(folder, suffix)
+geom = "\n".join(["local GEOMETRY = {"] + all_lines + ["}"])
 geom = re.sub(r"Vector3\.new\(([^)]*)\)", r"{ \1 }", geom).strip("\n")
 lines = geom.split("\n")
 end = max(i for i, l in enumerate(lines) if l == "}")
