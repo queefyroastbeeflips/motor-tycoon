@@ -574,8 +574,20 @@ function TowService.start()
 						if ch then
 							ch:PivotTo(CFrame.new(p.X + 8, 4, p.Z))
 						end
+						-- Publish the saved load to the HUD, as the garage spawn does; without this a full truck reads as empty.
+						local CargoService = require(script.Parent.CargoService)
+						CargoService.attachPrompts(player)
 						task.wait(1.5)
 						local data = DataService.get(player)
+						local spawned = VehicleService.get(player)
+						-- strip "empty": move the truck's load to the inventory first, so the haul has room.
+						if arg == "empty" and data and spawned then
+							for id, qty in spawned.cargo do
+								data.inventory[id] = (data.inventory[id] or 0) + qty
+								spawned.cargo[id] = nil
+							end
+							CargoService.refreshFor(player)
+						end
 						local function invWeight(): number
 							local n = 0
 							for _, qty in (if data then data.inventory else {}) do
@@ -618,6 +630,7 @@ function TowService.start()
 							cargoQty()
 						)
 						task.wait(1)
+						print("[DevTow] bayStrips", data and data.stats.bayStrips or 0)
 						print(
 							"[DevTow] after strip state",
 							t.state,
