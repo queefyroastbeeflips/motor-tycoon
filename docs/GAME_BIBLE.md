@@ -669,6 +669,7 @@ Shared rules:
 |---|---|
 | Every system's mechanics in detail | docs/SYSTEMS_SPEC.md (companion to this bible) |
 | Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
+| Build-ready specs for the launch "must ship" items (files, remotes, numbers, done tests) | docs/LAUNCH_SPECS.md |
 | Release gates and QA | READY_TO_RELEASE.md, QA_CHECKLIST.md, QA_SESSION.md, TESTER_GUIDE.md |
 | Build order | PLANNER.md (NEXT UP), BUILD_QUEUE_V2.md |
 | Core loop and ladder | CORE_LOOP.md |
