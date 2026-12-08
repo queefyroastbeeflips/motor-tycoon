@@ -2,7 +2,8 @@
 local load = newServer({})
 local M = load("CarMeshes")
 check(M.parts("TowTruck") == nil, "no ids, no mesh body")
-M.IDS.TowTruck = { Body = "rbxassetid://1", Boom = "rbxassetid://2", Nope = "rbxassetid://3", Glass = "" }
+M.IDS.TowTruck =
+	{ Body = "rbxassetid://1", Boom = "rbxassetid://2", Nope = "rbxassetid://3", Glass = "" }
 local list = M.parts("TowTruck")
 check(list ~= nil and #list == 2, "unknown and empty parts are skipped")
 check(list[1].name == "Body" and list[2].name == "Boom", "sorted by name")

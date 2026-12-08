@@ -12,6 +12,8 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local Flags = require(script.Parent.Parent.Flags)
+local PlotBackups = require(game.ReplicatedStorage.Shared.Config.PlotBackups)
 local Types = require(game.ReplicatedStorage.Shared.Types)
 
 -- Studio (even a published place with API access) uses a separate _TEST store so tests never touch live saves.
@@ -24,6 +26,7 @@ type Record = {
 	data: Types.PlayerData,
 	lockJobId: string?,
 	lockTime: number,
+	plotBackups: { PlotBackups.Snapshot }?, -- P-1: last good copies of the plot, newest last
 }
 
 type Session = {
@@ -232,7 +235,7 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 	end
 	local lostLock = false
 	local ok = retry(function()
-		getStore():UpdateAsync(key(player), function(old: Record?)
+		getStore():UpdateAsync(key(player), function(old: Record?): Record?
 			if not release and session.released then
 				return nil -- late autosave after the player left: it must not overwrite the release or a rejoin
 			end
@@ -240,10 +243,18 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 				lostLock = true
 				return nil -- lost the lock; never write
 			end
+			local now = os.time()
+			local data = if release then session.data else withHeld(player, session.data)
+			local okBackup, backups = false, nil
+			if Flags.enabled("plotBackups") then
+				okBackup, backups = pcall(PlotBackups.take, old, data.plot, now)
+			end
+			local keep: any = if okBackup then backups else (if old then old.plotBackups else nil) -- flag off or a failure keeps what was there
 			return {
-				data = if release then session.data else withHeld(player, session.data),
+				data = data,
 				lockJobId = if release then nil else game.JobId,
-				lockTime = os.time(),
+				lockTime = now,
+				plotBackups = keep,
 			}
 		end)
 		return true

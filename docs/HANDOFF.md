@@ -1862,3 +1862,7 @@ Not published. Next: Gate 2 to 4 items need people and devices (docs/READY_TO_RE
 
 ## 2026-12-08 ~02:07 CT (map, on the owner's direct instruction): UI overhaul started
 Owner told the map lane to do the full UI/HUD polish (docs/UI_OVERHAUL.md has the plan). Build lane: src/client is being touched by map for this. New file client/HudDock.client.luau: hides the Roblox player list, gives the six corner buttons one dark body with a gold edge, moves the Explored chip to the top right. Display only, no behaviour change. VERIFIED in Studio: list gone, buttons uniform, chip top right. If you are editing client files, pull first and tell me which ones so we do not collide.
+
+## 2026-12-08 ~03:05 CT planner: P-1 rolling plot backups (flag plotBackups, on)
+- Config/PlotBackups.take keeps the last 3 copies of the stored plot inside the saved record (plotBackups), one per 10 minutes, and snapshots at once before a save that would empty a plot that had pieces. DataService.saveProfile calls it (pcall, flag plotBackups). Unit test tests/test_plot_backups.luau. QA item 85.
+- Already existed: retries, lock, BindToClose, never overwriting with defaults after a failed read. NOT done: a rollback command (PlotBackups.newest gives the snapshot; needs an admin tool) and a live DataStore check.
