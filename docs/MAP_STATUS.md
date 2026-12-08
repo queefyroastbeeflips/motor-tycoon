@@ -400,3 +400,5 @@ RegionGateways: Westfield gets an arch too (west highway, about -319, -84), and 
 - 2026-12-08 Region tour by eye in Studio: Ironworks plaza, Pine Ridge lumber camp, Old Smokey volcano front, Bogwater swamp and the Frost Gate all read as intended. Frost Gate now has two iron leaves swung open into the valley, a frozen padlock on chain and 16 icicles under the beam (decor only, tag FrostGate untouched, parts 24983, MapAudit ALL PASS pass 259 fail 0). Not yet toured: Slag Gorge, Crusher Quarry interior, the lodge and frozen lake.
 
 - 2026-12-08 Frozen lake dressing: 12 surface cracks, an ice-fishing shack with three holes and red buckets (flat decor on the ice, nothing to hit). Seen in Studio through the whiteout fog. MapAudit ALL PASS (pass 259, fail 0, parts 25004, busiest chunk 309).
+
+- 2026-12-08 Tour finished by eye: Slag Gorge truss bridge with the volcano behind it, the Crusher Pit (conveyor, gravel piles, office, wind turbines) and the Dustbowl well close up all read as intended. Still not looked at: the lodge interior area, Dustbowl skulls and wanted board close up, scarecrows, Bogwater boardwalks by drive, phone view, frame time.
