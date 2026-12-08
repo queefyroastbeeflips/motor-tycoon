@@ -418,24 +418,28 @@ def sign_post():
     return {"Post": post, "Board": obj_of("Board", bm2, (0.96, 0.78, 0.08), 0.5, 0.0, 0.05)}
 
 
+WRECK_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "meshes", "wrecks", "Wreck_Sedan_Lite.obj")
+
+
 def wreck():
-    """A stripped car shell on blocks: the junkyard's bread and butter. Built from low boxes, bent and sagging."""
-    rnd = random.Random(5)
-    bm = bmesh.new()
-    box(bm, -3.1, 3.1, 0.9, 2.2, -7.0, 7.0)  # lower body
-    box(bm, -2.5, 2.5, 2.2, 3.6, -2.6, 2.4)  # cabin
-    box(bm, -3.0, 3.0, 2.2, 2.5, -7.0, -2.6)  # hood
-    for v in bm.verts:  # bend: sag in the middle, crumple the nose
-        v.co.z += 0.0
-        if abs(ck.B(0, 0, 0)[0]) < 1:
-            pass
-    body = obj_of("Shell", bm, (0.5, 0.2, 0.16), 0.8, 0.4, 0.1)
+    """A real wrecked sedan (the Lite wreck mesh, about 600 faces) sitting on cinder blocks, rusty and wheel-less."""
+    before = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=WRECK_FILE, forward_axis="NEGATIVE_Z", up_axis="Y")
+    shell = [o for o in bpy.data.objects if o not in before][0]
+    shell.name = "Shell"
+    shell.data.materials.clear()
+    shell.data.materials.append(ck.material("Shell", (0.46, 0.22, 0.14), 0.85, 0.35))
+    bpy.context.view_layer.objects.active = shell
+    low = min(v.co.z for v in shell.data.vertices)  # blender z is game up (y)
+    shell.location.z += 0.9 - low  # rest the shell on blocks
+    bpy.ops.object.select_all(action="DESELECT")
+    shell.select_set(True)
+    bpy.ops.object.transform_apply(location=True)
     bm2 = bmesh.new()
-    for sx in (-3.2, 3.2):
-        for z in (-4.0, 4.0):
-            box(bm2, sx - 0.4, sx + 0.4, 0, 0.9, z - 1.4, z + 1.4)  # blocks stand in for wheels
-    box(bm2, -2.4, 2.4, 2.9, 3.5, -2.0, 1.8)  # dark windows
-    return {"Shell": body, "Blocks": obj_of("Blocks", bm2, (0.28, 0.26, 0.26), 0.9, 0.0, 0.05)}
+    for sx in (-2.6, 2.6):
+        for z in (-3.8, 3.8):
+            box(bm2, sx - 0.5, sx + 0.5, 0, 0.9, z - 0.8, z + 0.8)  # cinder blocks
+    return {"Shell": shell, "Blocks": obj_of("Blocks", bm2, (0.45, 0.45, 0.44), 0.9, 0.0, 0.04)}
 
 
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
@@ -456,9 +460,9 @@ def main(out):
     ck.reset()
     names = list(PROPS)
     for i, name in enumerate(names):
-        col, row = i % 6, i // 6
+        col, row = i % 7, i // 7
         for o in PROPS[name]().values():
-            o.location = Vector(ck.B(-45 + col * 18, 0, -30 + row * 24))
+            o.location = Vector(ck.B(-48 + col * 16, 0, -36 + row * 20))
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.72, 0.76, 0.82, 1)
@@ -470,7 +474,7 @@ def main(out):
     bpy.context.scene.collection.objects.link(sun)
     bpy.ops.mesh.primitive_plane_add(size=400, location=ck.B(0, 0, 0))
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.48, 0.4), 0.9))
-    sk.render(os.path.join(out, "props_sheet.png"), 1800, 1000, ck.B(0, 46, 100), ck.B(0, 2.0, -6), lens=36, samples=48)
+    sk.render(os.path.join(out, "props_sheet.png"), 1800, 1000, ck.B(0, 80, 85), ck.B(0, 2.0, -8), lens=30, samples=48)
 
 
 if __name__ == "__main__":
