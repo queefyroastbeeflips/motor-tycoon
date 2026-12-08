@@ -240,7 +240,7 @@ def cut_arches(body):
     bpy.context.view_layer.objects.active = body
     for sx in (-1, 1):
         for zc in (-4.0, 4.0):
-            cutter = cylinder_cutter(sx, zc, WHEEL_R + 0.5, 2.0)
+            cutter = cylinder_cutter(sx, zc, WHEEL_R + 0.3, 2.0)
             mod = body.modifiers.new("arch", "BOOLEAN")
             mod.operation = "DIFFERENCE"
             mod.solver = "EXACT"
