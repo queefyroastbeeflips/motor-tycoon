@@ -42,9 +42,19 @@ local function addText(board: Part, text: string)
 		label.BackgroundTransparency = 1
 		label.TextColor3 = WHITE
 		label.TextScaled = true
+		label.TextWrapped = true
 		label.Font = Enum.Font.GothamBold
+		label.TextStrokeColor3 = ORANGE
+		label.TextStrokeTransparency = 0.7
 		label.Text = text
 		label.Parent = gui
+		-- Room round the words, so the letters never touch the board edge (same as Props.sign).
+		local inset = Instance.new("UIPadding")
+		inset.PaddingTop = UDim.new(0.14, 0)
+		inset.PaddingBottom = UDim.new(0.14, 0)
+		inset.PaddingLeft = UDim.new(0.04, 0)
+		inset.PaddingRight = UDim.new(0.04, 0)
+		inset.Parent = gui
 	end
 end
 

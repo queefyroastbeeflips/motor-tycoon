@@ -103,14 +103,34 @@ function Props.sign(
 	gui.PixelsPerStud = 24
 	gui.LightInfluence = 0
 	gui.Parent = part
+	-- A thin inset border, then the words with breathing room and a soft outline, so a sign reads as a made thing and
+	-- the letters never touch the edge. One look for every sign in the world.
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.BackgroundTransparency = 1
+	frame.Parent = gui
+	local border = Instance.new("UIStroke")
+	border.Color = textColor
+	border.Transparency = 0.55
+	border.Thickness = 2
+	border.Parent = frame
+	local inset = Instance.new("UIPadding")
+	inset.PaddingTop = UDim.new(0.14, 0)
+	inset.PaddingBottom = UDim.new(0.14, 0)
+	inset.PaddingLeft = UDim.new(0.04, 0)
+	inset.PaddingRight = UDim.new(0.04, 0)
+	inset.Parent = frame
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.Text = text
 	label.TextColor3 = textColor
 	label.TextScaled = true
+	label.TextWrapped = true
 	label.Font = Enum.Font.GothamBold
-	label.Parent = gui
+	label.TextStrokeColor3 = background
+	label.TextStrokeTransparency = 0.7
+	label.Parent = frame
 	return part
 end
 
