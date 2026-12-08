@@ -1832,3 +1832,7 @@ Owner asked for the planner to make the art. Blender (the `bpy` pip package) run
 CI was red on two things, both fixed on main: RegionVariety.luau formatting, and two modules named "Landmarks"
 (Config/Landmarks and server World/Landmarks), which the cycle check cannot tell apart. The server one is now
 World/LandmarkBuilder. Please keep module file names unique across src (the test harness keys on the file name).
+
+## 2026-12-07 ~23:10 CT planner: optional bodyWidth on vehicles, UI icons, tow/flatbed meshes
+- VehicleDef has an optional `bodyWidth` (studs). Unset means today's behaviour (6, crawler 4.4), so nothing changes in game. Set it (for example 5.2) and the chassis, bed slots and wheel track follow it. This is what the narrow road-car meshes in assets/meshes/cars_narrow need (chassis width = 2 x (track - 0.9)). NOT seen in Studio.
+- New art: TowTruck and Flatbed OBJs, 12 UI icons in assets/ui/icons (not uploaded). Thumbnail work parked by the owner.

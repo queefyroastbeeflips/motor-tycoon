@@ -16,6 +16,7 @@ export type VehicleDef = {
 	topSpeed: number,
 	bodyKind: string, -- visual variant used by VehicleService: "pickup", "tow", "flatbed", "crawler"
 	driveable: boolean, -- false for trailers (cannot be picked at the garage)
+	bodyWidth: number?, -- chassis width in studs; nil = 6 (4.4 for crawlers). Wheel track follows it (width / 2 + 0.9).
 }
 
 local Vehicles: { [string]: VehicleDef } = {

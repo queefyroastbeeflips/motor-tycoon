@@ -161,7 +161,7 @@ local function refreshCargoViz(v: Vehicle)
 	end
 
 	local kind = Vehicles[v.vehicleId].bodyKind
-	local width = if kind == "crawler" then 4.4 else 6
+	local width = Vehicles[v.vehicleId].bodyWidth or if kind == "crawler" then 4.4 else 6
 	local bedLength = if kind == "flatbed" then 7.5 else 5.5
 	local bedZ = if kind == "flatbed" then 2.25 else 3
 	local truckSlots = CargoLook.slots(width - 0.6, bedLength, bedZ, CargoLook.SURFACE_Y)
@@ -369,7 +369,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 
 	local def = Vehicles[id] or Vehicles.StarterPickup
 	local kind = def.bodyKind
-	local width = if kind == "crawler" then 4.4 else 6 -- the Mud Crawler is narrow
+	local width = def.bodyWidth or if kind == "crawler" then 4.4 else 6 -- the Mud Crawler is narrow
 
 	local base = groundCFrame * CFrame.new(0, WHEEL_RADIUS + 1, 0)
 	local chassis = newPart("Chassis", Vector3.new(width, 1, 12), colors.chassis, base, model)
