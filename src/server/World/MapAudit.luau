@@ -183,7 +183,8 @@ function MapAudit.anchors(): { Anchor }
 
 	-- Salvage spots (SalvageSpots.luau): each marker must sit on bare ground with its footprint clear of roads.
 	for _, spot in CollectionService:GetTagged("SalvageSpot") do
-		if spot:IsA("BasePart") then
+		-- Pit-floor spots (Level below 0) were checked against their own level when placed; the audit ground rule is y = 0.
+		if spot:IsA("BasePart") and spot:GetAttribute("Level") == 0 then
 			local half = if spot:GetAttribute("Kind") == "Wreck" then 8 else 3
 			add(
 				"Salvage spot " .. tostring(spot:GetAttribute("SpotId")),

@@ -35,17 +35,19 @@ export type Zone = {
 	seed: number,
 	pick: (x: number, z: number, random: Random) -> boolean,
 	bounds: { number }, -- minX, maxX, minZ, maxZ the sampler draws from
+	levels: { number }?, -- ground heights a spot may sit at (default { 0 }); the Quarry also has its pit floor
 }
 
 -- Counts are the planner's model (ECONOMY_CHECK E2). Westfield's 45 includes the 18 spots WorldService places in
 -- the starter field, so this module adds 27 outside the field's ring.
-local function regionZone(id: string, count: number, seed: number): Zone
+local function regionZone(id: string, count: number, seed: number, levels: { number }?): Zone
 	local region = assert(Regions.get(id))
 	return {
 		id = id,
 		count = count,
 		wreckShare = RegionLoot.share(id, "CarWreck"),
 		seed = seed,
+		levels = levels,
 		bounds = {
 			region.center.X - region.width / 2 + 20,
 			region.center.X + region.width / 2 - 20,
@@ -94,6 +96,7 @@ SalvageSpots.ZONES = {
 	} :: Zone,
 	regionZone("Ironworks", 35, 4503),
 	regionZone("PineRidge", 30, 4504),
+	regionZone("CrusherQuarry", 32, 4506, { 0, -48 }),
 	{
 		id = "LakeRust",
 		count = 20,
@@ -137,20 +140,44 @@ local function keepOut(x: number, z: number): boolean
 	return false
 end
 
-local function onGround(map: Instance, x: number, z: number): boolean
+local function groundY(map: Instance, x: number, z: number): number?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { map }
 	local hit = Workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -800, 0), params)
-	return hit ~= nil and math.abs(hit.Position.Y) <= GROUND_TOLERANCE
+	return if hit then hit.Position.Y else nil
 end
 
-local function footprintClear(map: Instance, x: number, z: number, half: number): boolean
-	return onGround(map, x, z)
-		and onGround(map, x - half, z - half)
-		and onGround(map, x + half, z - half)
-		and onGround(map, x - half, z + half)
-		and onGround(map, x + half, z + half)
+-- The level (one of `levels`) the whole footprint sits on, or nil if any corner is off every level or on a different
+-- one from the centre.
+local function footprintLevel(
+	map: Instance,
+	x: number,
+	z: number,
+	half: number,
+	levels: { number }
+): number?
+	local centre = groundY(map, x, z)
+	if not centre then
+		return nil
+	end
+	local level: number? = nil
+	for _, candidate in levels do
+		if math.abs(centre - candidate) <= GROUND_TOLERANCE then
+			level = candidate
+			break
+		end
+	end
+	if not level then
+		return nil
+	end
+	for _, corner in { { -half, -half }, { half, -half }, { -half, half }, { half, half } } do
+		local y = groundY(map, x + corner[1], z + corner[2])
+		if not y or math.abs(y - level) > GROUND_TOLERANCE then
+			return nil
+		end
+	end
+	return level
 end
 
 local function makeMarker(
@@ -159,13 +186,14 @@ local function makeMarker(
 	kind: string,
 	index: number,
 	x: number,
-	z: number
+	z: number,
+	level: number
 )
 	local size = if kind == "Wreck" then 8 else 3
 	local marker = Instance.new("Part")
 	marker.Name = "SalvageSpot"
 	marker.Size = Vector3.new(size, 0.2, size)
-	marker.Position = Vector3.new(x, 0.1, z)
+	marker.Position = Vector3.new(x, level + 0.1, z)
 	marker.Anchored = true
 	marker.CanCollide = false
 	marker.CanTouch = false
@@ -174,6 +202,7 @@ local function makeMarker(
 	marker.Transparency = 1
 	marker:SetAttribute("Region", zone.id)
 	marker:SetAttribute("Kind", kind)
+	marker:SetAttribute("Level", level)
 	marker:SetAttribute("SpotId", string.format("%s_%d", zone.id, index))
 	CollectionService:AddTag(marker, "SalvageSpot")
 	marker.Parent = folder
@@ -214,10 +243,11 @@ function SalvageSpots.build(map: Instance): { [string]: number }
 				and (kind == "Small" or clearance <= WRECK_ROAD_MAX)
 			if roadOk and zone.pick(x, z, random) and not keepOut(x, z) and spaced(x, z) then
 				local half = if kind == "Wreck" then 9 else 4
-				if footprintClear(map, x, z, half) then
+				local level = footprintLevel(map, x, z, half, zone.levels or { 0 })
+				if level then
 					total += 1
 					table.insert(placed, point)
-					makeMarker(folder, zone, kind, total, x, z)
+					makeMarker(folder, zone, kind, total, x, z, level)
 				end
 			end
 		end
