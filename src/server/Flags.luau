@@ -19,6 +19,7 @@ local state: { [string]: boolean } = {
 	physicalParts = false, -- V2-3: stripped parts appear as objects to carry (needs partRarity)
 	plotAccess = false, -- V2-8: trusted and blocked lists for yards (PermissionService)
 	sprint = true, -- V2-13: sprint with stamina (SprintService)
+	carMeshes = false, -- C-2: imported car meshes on the chassis (needs ids in Config/CarMeshes.IDS)
 	towRating = false, -- C-1: vehicles need a tow rating for the wreck class (Config/TowRules)
 	recipes = false, -- V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)
 	building = false, -- V2-9: building pieces on your own yard (BuildService)

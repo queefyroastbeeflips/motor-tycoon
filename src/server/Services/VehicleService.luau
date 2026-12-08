@@ -24,6 +24,7 @@ local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Mat
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local CarMeshes = require(game:GetService("ReplicatedStorage").Shared.Config.CarMeshes)
 local Permissions = require(game:GetService("ReplicatedStorage").Shared.Config.Permissions)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
@@ -83,6 +84,68 @@ local function newPart(
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = parent
 	return p
+end
+
+-- C-2: swaps the plain Cab and Bed for the imported car meshes when the flag is on and the ids exist.
+-- Any failure (asset not loadable, no permission) leaves the plain body exactly as it was.
+local function applyMeshes(model: Model, chassis: BasePart, vehicleId: string, paint: Color3)
+	if not Flags.enabled("carMeshes") then
+		return
+	end
+	local list = CarMeshes.parts(vehicleId)
+	if not list then
+		return
+	end
+	local built: { MeshPart } = {}
+	local ok = pcall(function()
+		for _, item in list do
+			local mesh = game:GetService("AssetService"):CreateMeshPartAsync(item.id)
+			local look = CarMeshes.LOOK[item.name]
+			mesh.Name = if item.name == "Body" then "BodyMesh" else "Mesh" .. item.name
+			mesh.CanCollide = false
+			mesh.CanQuery = false
+			mesh.Massless = true
+			mesh.CastShadow = item.name ~= "LampF" and item.name ~= "LampR"
+			mesh.CFrame = chassis.CFrame
+				* CFrame.new(item.center[1], item.center[2], item.center[3])
+			if look and look.kind == "fixed" and look.color then
+				mesh.Color = Color3.fromRGB(look.color[1], look.color[2], look.color[3])
+				mesh.Transparency = look.transparency or 0
+				if look.neon then
+					mesh.Material = Enum.Material.Neon
+				end
+			else
+				mesh.Color = paint
+			end
+			mesh.Parent = model
+			table.insert(built, mesh)
+		end
+	end)
+	if not ok or #built == 0 then
+		for _, mesh in built do
+			mesh:Destroy()
+		end
+		return
+	end
+	for _, mesh in built do
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = chassis
+		w.Part1 = mesh
+		w.Parent = chassis
+	end
+	for _, name in { "Cab", "Bed" } do
+		local plain = model:FindFirstChild(name)
+		if plain and plain:IsA("BasePart") then
+			plain.Transparency = 1
+		end
+	end
+end
+
+local function recolorBody(model: Instance, color: Color3)
+	local mesh = model:FindFirstChild("BodyMesh")
+	if mesh and mesh:IsA("BasePart") then
+		mesh.Color = color
+	end
 end
 
 local function weld(a: BasePart, b: BasePart)
@@ -397,6 +460,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	)
 	bed.Massless = true
 	weld(chassis, bed)
+	applyMeshes(model, chassis, id, colors.cab)
 	if kind == "tow" then
 		-- Rear boom with a hook point (W2 hooks wrecks here) and a beacon.
 		local boom = newPart(
@@ -862,6 +926,7 @@ function VehicleService.setPaint(player: Player, index: unknown): boolean
 		if cab and cab:IsA("BasePart") then
 			cab.Color = entry.color
 		end
+		recolorBody(v.model, entry.color)
 		if chassis and chassis:IsA("BasePart") then
 			chassis.Color = entry.color:Lerp(Color3.new(0, 0, 0), 0.2)
 		end
@@ -888,6 +953,7 @@ function VehicleService.clearPaint(player: Player)
 		if cab and cab:IsA("BasePart") then
 			cab.Color = colors.cab
 		end
+		recolorBody(v.model, colors.cab)
 		if chassis and chassis:IsA("BasePart") then
 			chassis.Color = colors.chassis
 		end

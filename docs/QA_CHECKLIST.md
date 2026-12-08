@@ -187,3 +187,4 @@ the _TEST store, so a published place opened in Studio with API access never tou
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.
 83. Tow rating (flag towRating, off by default): with DevFlag("towRating") on, the Tow Truck still hooks every wreck class. Only the Tow Truck can hook today, so this is a no-change check until other vehicles can tow. At the rating the truck runs at 65 percent speed (via TowLoad), applied when the flag is on.
+84. Car meshes (flag carMeshes, off, and no ids yet): with the flag on and no ids in Config/CarMeshes.IDS the Tow Truck looks exactly as before. After the owner imports the TowTruck OBJs and ids are added: the mesh body shows, paint recolours it, a bad id falls back to the plain body, nothing collides or slows the truck.
