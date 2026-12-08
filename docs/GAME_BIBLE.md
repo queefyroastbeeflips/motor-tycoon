@@ -1108,7 +1108,7 @@ this order.
 | **Update 2.5** (wk 7) "Friends and Legends" | crews and Shared Haul (23.6) | Junkyard Legend quest (23.3), time trials (3 routes, 24.3), Car Show, garage beacons | crews built; the hidden room at Pine Ridge (map lane) |
 | **Update 3** (wk 8-9) "Recovery" | winch and recovery jobs | garage keys, recipes, more tow vehicles, road happenings (24.5), help flare and Mentors (25.4) | flags winch, barnKeys, recipes |
 | **Season 1** (about wk 10) | The Dustbowl, Ledger page 3, season pass 1 | 3 new vehicles, Skill Ranks, Yard Crew and yard storage (22.3), Legacy stars (25.2). The Ironworks Teardown Legend Contract follows as a weekly drop 2 weeks into the season | Update 3 live and stable; built during weeks 8-10; the week off comes after it ships |
-| **Season 2** | Bogwater, Whiteout Valley, the Marlowe ending, Guild Jobs | season pass 2, Legend Contracts (Bus Graveyard, Whiteout Pile-up), storm happening, Mud Run and Ice Run trials | regions from the map lane |
+| **Season 2** | Bogwater, Whiteout Valley, the Marlowe ending, Guild Jobs | season pass 2, Legend Contracts (Bus Graveyard, Whiteout Pile-up), storm happening, Mud Run and Ice Run trials, Region Stars; released over 4 weeks (SEASON2_SPECS T8) | regions from the map lane |
 
 ### 27.3 Weekly drops (one small thing a week between updates, under 2 hours each)
 Truck radio and Radio Rosa, photo mode, emotes, Rusty Rascals, yard dog, wheel and horn cosmetics, one new road
