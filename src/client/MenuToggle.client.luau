@@ -63,20 +63,43 @@ local function compact(): boolean
 	return UserInputService.TouchEnabled and camera ~= nil and camera.ViewportSize.Y < 500
 end
 
+-- Open menu: the six buttons sit in one tidy grid under the Menu button. A UIGridLayout sets their cell size and place, so
+-- their own Position and Size (which other scripts keep setting for the desktop layout) are left alone and come back
+-- untouched when the buttons go home.
+local grid = Instance.new("Frame")
+grid.Name = "MenuGrid"
+grid.BackgroundTransparency = 1
+grid.Position = UDim2.fromOffset(70, 104)
+grid.Size = UDim2.fromOffset(276, 92)
+grid.Visible = false
+grid.Parent = gui
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.fromOffset(88, 42)
+gridLayout.CellPadding = UDim2.fromOffset(6, 6)
+gridLayout.SortOrder = Enum.SortOrder.Name
+gridLayout.Parent = grid
+
 local function apply()
 	local isCompact = compact()
 	menu.Visible = isCompact
 	menu.Text = if collapsed then "Menu" else "Close"
-	if isCompact and collapsed then
+	grid.Visible = isCompact and not collapsed
+	if isCompact then
+		local target: Instance = if collapsed then stash else grid
 		for _, screen in playerGui:GetChildren() do
 			if screen:IsA("ScreenGui") and screen ~= gui and screen ~= stash then
 				for _, child in screen:GetChildren() do
 					if isCorner(child) then
 						-- Moved aside instead of hidden: other scripts keep switching Visible on these buttons.
 						home[child :: GuiObject] = screen
-						child.Parent = stash
+						child.Parent = target
 					end
 				end
+			end
+		end
+		for button in home do
+			if button.Parent ~= target then
+				button.Parent = target
 			end
 		end
 	else
