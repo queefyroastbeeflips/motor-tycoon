@@ -1,5 +1,7 @@
 """Motor Tycoon balance model (map lane, 2026-12-02). Run: python3 tools/balance_sim.py
 
+SUPERSEDED 2026-12-08 for pacing: it assumes every region pays BASE x index, but only the Westfield field has
+regular salvage in the code. Use tools/planner/pace_model.py and docs/ECONOMY_CHECK.md.
 Placeholders, NOT playtest data. Prices come from src/shared/Config (Vehicles, Machines, Shops).
 Income is BASE coins per minute in Westfield (docs/ECONOMY.md says 60 to 90) times a region index.
 Change the numbers below and re-run. docs/MAP_LAUNCH_PLAN.md explains every table.

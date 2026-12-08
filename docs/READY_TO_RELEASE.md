@@ -16,6 +16,17 @@ Owner: none needed.
 - [ ] QA 1 to 3, 11, 31 solo run by someone who has not seen the game. Owner or a friend, phone if possible. Fix every "I did not know what to do".
 - [~] Tutorial: first sale inside 5 minutes, first purchase inside 8 (item F finish, Q3 first-sale celebration). 2026-12-06 build: celebration built; first sale measured about 90 s by the builder in Studio on a fresh profile. Still needs a stranger's run to confirm the first purchase time.
 - [ ] Pacing check (E4, DevPacing): tier 1 about 1 hour, no dead ends. (2026-12-06 build: tools/balance_sim.py scenario C gives tier 1 at 0.2 h, tier 2 at 1.0 h, tier 3 at 3.7 h; a real timed fresh-profile run by a person is still needed.)
+  **Planner 2026-12-08: the balance_sim result above does not hold.** It assumes every region pays 75 coins a minute
+  times a region index (Ironworks and Pine Ridge 2.5), but no region except the Westfield field has any regular salvage
+  in the code, and its tier thresholds (10,000 / 40,000) are not the code's (60,000 / 300,000). Measured from Config,
+  the whole server can earn about 184-433 coins a minute. docs/ECONOMY_CHECK.md has the numbers and the fix.
+- [ ] **Region spawner, richness and Aluminium built** (ECONOMY_CHECK E2, E3; launch blocker): salvage spots in every
+  launch region, MapAudit counts them.
+- [ ] **TIMED_RUN Run A done** (today's step and walk times, written in docs/TIMED_RUN.md results table).
+- [ ] **TIMED_RUN Run B passes** (Westfield about 125 coins/min, Ironworks about 660, within 25%) and **Run C passes**
+  (4 players, nobody waits more than 3 times in 15 minutes). Then the planner sets the tier thresholds (bible
+  decision 16).
+- [ ] Objective chain in the new order (LAUNCH_SPECS L11): pickup inside 3 minutes, the torch is the first purchase.
 
 ## Gate 3: phone and controller (build lane + owner)
 - [ ] QA 51 to 54, item M1 (44 px buttons, panel sizes, controller focus). Most Roblox players are on phones, a broken phone UI loses most of them.
