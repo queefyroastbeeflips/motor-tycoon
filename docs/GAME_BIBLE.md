@@ -835,15 +835,14 @@ the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed t
   Rig. It sits between shop rungs the way the Rukiryaxe sits above the shop axes.
 - **The recipe (target):** a Spark Plug Tin from Miller's ($3,000), a Brass Gauge from Ironworks ($4,500) and a Hood
   Ornament from the Dealer ($2,500), about $10,000 in total. Players reach that in tier 2.
-- **The spot:** a rusted storm drain behind the Dustbowl gas station, marked only by a faded red wrench painted on the
-  wall. Carry the three items there (each must ride in your truck bed), drop them in, and a hidden door in the old
-  service bay opens. Put each item on its matching plate and the torch appears.
+- **The spot:** a rusted storm drain behind the old Pine Ridge sawmill, marked only by a faded red wrench painted on the
+  wall (Pine Ridge is the tier 1-2 expedition, so the quest sits where tier 2 players already go). Carry the three items there (each must ride in your truck bed), drop them in, and a hidden door under the sawmill floor opens. Put each item on its matching plate and the torch appears.
 - **Hints:** Pip's offhand line at tier 2 ("Old Rusty had a torch that cut like butter. Never sold it."), the red wrench
   shown on a loading-screen picture, then Radio Rosa clues (see 23.2).
 - **Seasonal variant:** at Halloween the same quest gives the **Haunted Torch**: same stats, green ghost flame. A limited
   item is never stronger (pillar 6, FAIR).
 - **Badge:** "Junkyard Legend".
-- **When:** Update 2. It needs Dustbowl and the quest plates.
+- **When:** Update 2. It needs the quest plates and the hidden room at Pine Ridge (map lane).
 
 ### 23.4 Rare wreck spawns ("it could be this trip")
 - 1 in 40 wreck spawns is a **rare wreck**: a different model with a gold glint (the '57 Classic, Bubble Van or Moon
