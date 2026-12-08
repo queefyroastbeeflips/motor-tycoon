@@ -77,12 +77,14 @@ CARS = {
     # Work pickup with bull bar and cab lights.
     "Pickup": dict(
         nt=3.4,
+        lamp="round",
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.1, 2.7), (-2.8, 2.3, 2.8), (-1.6, 3.9, 2.5), (0.3, 3.9, 2.5), (0.9, 1.75, 3.4), (5.9, 1.75, 3.4)],
         screen=(-2.8, -1.6), rear=(0.3, 0.9), windows=[(-1.4, 0.1)], color=(0.8, 0.4, 0.1), bed=(1.0, 5.9), bullbar=True,
     ),
     # Fifties cruiser: round-ish lamps, tailfins, two-tone.
     "Cruiser": dict(
         nt=3.3,
+        lamp="round",
         len=1.5,
         top=[(-6.0, 1.0, 2.4), (-5.3, 1.7, 2.7), (-2.2, 1.95, 2.8), (-0.9, 3.0, 2.5), (2.0, 3.05, 2.5), (3.4, 1.95, 2.7), (5.6, 1.95, 2.8), (5.95, 1.5, 2.75)],
         screen=(-2.4, -1.0), rear=(2.4, 3.6), windows=[(-0.8, 0.8), (1.0, 2.2)], color=(0.45, 0.8, 0.75), fins=True, stripe=(0.98, 0.96, 0.9), round=True,
@@ -100,12 +102,14 @@ CARS = {
     # Mud crawler: narrow, tall, roll cage and bull bar (game width 4.4, track 3.1).
     "Crawler": dict(
         nt=3.1,
+        lightbar=True, winch=True,
         top=[(-6.0, 1.9, 1.7), (-5.4, 2.6, 1.9), (-3.4, 2.8, 2.0), (-2.4, 4.1, 1.8), (2.2, 4.2, 1.8), (3.4, 3.2, 1.9), (5.9, 3.0, 2.0)],
         screen=(-3.4, -2.4), rear=(2.2, 3.4), windows=[(-2.0, 0.0), (0.4, 2.0)], color=(0.35, 0.4, 0.2), rack=True, bullbar=True,
     ),
     # Boxy trail 4x4: tall, roof rack, bull bar.
     "Trail": dict(
         nt=3.4,
+        lamp="round", spare=True,
         top=[(-6.0, 1.6, 2.5), (-5.4, 2.3, 2.8), (-3.2, 2.5, 2.9), (-2.8, 3.9, 2.7), (5.4, 4.0, 2.7), (5.9, 3.6, 2.7)],
         screen=(-3.2, -2.8), rear=(5.4, 5.9), windows=[(-2.6, -0.4), (-0.1, 2.2), (2.5, 5.0)], color=(0.5, 0.55, 0.25), rack=True, bullbar=True,
     ),
@@ -342,6 +346,19 @@ def trim(car):
                 box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.65, z - 0.05, z + 0.05) if False else None
         for z in (z0, (z0 + z1) / 2, z1):
             box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.3, ytop + 0.42, z - 0.08, z + 0.08)
+    if car.get("spare"):  # spare wheel on the tailgate and a snorkel up the right A-pillar
+        zt = top[-1][0]
+        cyl_z(bm, 0.0, top[-1][1] - 0.2, 1.35, zt, zt + 0.7, 14)
+        zs = car["screen"][0]
+        box(bm, HW - 0.3, HW - 0.05, 0.6, car["top"][3][1] + 0.15, zs - 0.3, zs - 0.1)
+        box(bm, HW - 0.3, HW - 0.05, car["top"][3][1] - 0.05, car["top"][3][1] + 0.25, zs - 0.3, zs + 0.5)
+    if car.get("winch"):  # heavy front bumper with a winch drum and fairlead
+        zf = top[0][0]
+        box(bm, -HW, HW, -0.5, 0.7, zf - 0.9, zf - 0.2)
+        box(bm, -1.0, 1.0, 0.1, 0.9, zf - 1.3, zf - 0.9)
+        box(bm, -0.4, 0.4, 0.2, 0.6, zf - 1.5, zf - 1.3)
+        for sx in (-1, 1):
+            box(bm, sx * HW - 0.12, sx * HW + 0.12, 0.7, 1.5, zf - 0.8, zf - 0.4)
     if car.get("bullbar"):
         zf = top[0][0]
         box(bm, -2.4, 2.4, -0.2, 0.0, zf - 0.7, zf - 0.5)
@@ -451,14 +468,34 @@ def interior(car):
     return bm
 
 
+def cyl_z(bm, x, y, r, z0, z1, n=10):
+    """Prism along the Z (length) axis in the game frame: round lamps, spare tyres."""
+    lo = [bm.verts.new(B(x + r * math.cos(i * 6.2832 / n), y + r * math.sin(i * 6.2832 / n), z0)) for i in range(n)]
+    hi = [bm.verts.new(B(x + r * math.cos(i * 6.2832 / n), y + r * math.sin(i * 6.2832 / n), z1)) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    bm.faces.new(lo[::-1])
+    bm.faces.new(hi)
+
+
 def lamps(car, front):
     bm = bmesh.new()
     zf, zr = car["top"][0][0], car["top"][-1][0]
     for s in (-1, 1):
-        if front:
+        if front and car.get("lamp") == "round":
+            cyl_z(bm, s * (HW - 1.3), 0.55, 0.42, zf - 0.12, zf + 0.15, 10)
+        elif front:
             box(bm, s * (HW - 1.4) - 0.7, s * (HW - 1.4) + 0.7, 0.2, 0.75, zf - 0.08, zf + 0.2)
         else:
             box(bm, s * (HW - 1.4) - 0.8, s * (HW - 1.4) + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
+    if front and car.get("lightbar"):
+        zr0, y0, _ = car["top"][1]
+        zroof = car["top"][2][0]
+        yroof = car["top"][3][1]
+        zl = car["screen"][0] + 0.3
+        for k in range(5):
+            cyl_z(bm, -1.4 + k * 0.7, yroof + 0.45, 0.28, zl - 0.35, zl + 0.05, 8)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
