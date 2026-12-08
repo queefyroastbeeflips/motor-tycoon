@@ -974,3 +974,95 @@ If a tier only adds a stronger tool, add a verb before shipping it.
 | Update 1 | road happenings (tow, runaway tire, spilled scrap) |
 | Update 2 | hands-on restoration and First Start, time trials (3 routes), first Golden Hubcap hunt (the next holiday) |
 | Update 3+ | storm happening with rarity bump, Bogwater and Whiteout time trials |
+
+---
+
+## 25. The endgame and the 100-hour player (planner, 2026-12-08)
+
+Lumber Tycoon 2 veterans still play years later because there is always something to build, find, help with or show.
+Section 3 says "after tier 5 the goals are collection, the perfect yard, the full restore hall and the season pass".
+This section says exactly what that means.
+
+### 25.1 The dream purchase must feel like one: the Wrecking Crane
+- In code it is the last ToolLadder rung, sold at Miller's at tier 5 (-3 steps, ×4.5; Config/Progression and
+  NextUpgrade already name it). Keep that. This section is about how it must FEEL.
+- **Using it:** strip a wreck with the Crane and a crane arm with a magnet swings in over the wreck, lifts the whole
+  shell, shakes it, and the loot rains down into your bed or a pile. Each strip step is one big lift-and-shake with a
+  heavy clank and camera shake. It works on Bus and Industrial wrecks too.
+- **Your yard shows it:** owning it puts a tall yellow tower crane in your yard (decor, slowly swinging), visible from
+  far away, so everyone can see who owns one.
+- **Buying it:** a short cinematic (5 s, skippable): a delivery truck brings the crane into your yard in pieces and it
+  unfolds. Server-wide message: "Parker just bought a Wrecking Crane!" Badge.
+- **Why it is worth 8-12 hours:** it changes the game from "strip by hand" to "run a scrapyard". The player becomes
+  the boss of the yard. That is the tycoon fantasy paying off.
+
+### 25.2 Legacy stars (prestige without losing anything)
+- No rebirth or reset, ever (never list: a player never loses progress).
+- After 2,500,000 lifetime earned, every extra 2,500,000 earns one **Legacy star**. There is no cap.
+- Stars show on your nameplate, your yard sign and the leaderboard. At 5, 10, 25 and 50 stars you unlock a nameplate
+  colour, a crane paint, a yard gate and a gold title. Cosmetic only.
+- Players always have a number to chase, and nothing resets.
+
+### 25.3 Legend Contracts (group jobs for tier 5)
+- Big jobs on the contract board, once per day each: **Clear the Bogwater Bus Graveyard** (6 buses), **Whiteout
+  Pile-up** (10 cars on ice), **The Ironworks Teardown** (one huge industrial wreck that takes four players).
+- Made for 2-4 players with Shared Haul (23.6). Solo is possible but slow.
+- Pay: a big coin reward plus a guaranteed Epic part for each helper, and a crew trophy for the yard.
+- About 15-20 minutes each. This is what late-game friends do together on a Friday night.
+
+### 25.4 Mentors (veterans help new players)
+- Tier 4+ players who answer a help flare (22.8) from a tier 0-2 player earn Mentor points when the new player
+  finishes the job.
+- Mentor ranks give a wrench badge on the nameplate and a special horn. Cosmetic only.
+- New players feel welcome; veterans get a reason to come back to the starting areas.
+
+### 25.5 The full collection list (what a completionist chases)
+| Collection | Size | Where it lives |
+|---|---|---|
+| Codex parts and finds | every part × rarity | Codex (live) |
+| Restore Hall | every restorable model at 5 stars | the yard's restore hall |
+| Plates and secrets | barn, buried Cadillac, ghost car, radio static, Junkyard Legend | Codex "Secrets" page |
+| Time trial golds | 3 at Update 2, then 5 | stats panel |
+| Golden Hubcaps | 25 per event | Codex event pages |
+| Badges | DETAILS_BOOK section 5 | Roblox badges |
+| Legacy stars | no cap | nameplate |
+A "Completion %" on the stats panel adds them up (Legacy stars excluded). 100% gets a title: "The Whole Yard".
+
+### 25.6 Roadmap placement
+Wrecking Crane with cinematic: when tier 5 ships. Legacy stars: same release. Legend Contracts and Mentors: Update 3.
+Completion %: Update 2, with the restore hall.
+
+---
+
+## 26. Phone first (most Roblox players are on a phone)
+
+Section 13 has the UI rules and Gate 3 tests a real phone. These are the specific rules for each screen.
+
+### 26.1 Controls
+- Left thumb: the move joystick. Right thumb: **one big context button** that changes with what you look at (Strip,
+  Load, Sell, Place, Bolt on). The hold ring fills inside the button. There is no separate E button.
+- In a truck: the default throttle and brake buttons, plus small **Horn** and **Flip** buttons that only show while
+  driving. Flip appears only when the truck is tipped.
+- The camera follows the truck by itself when driving; a drag on the screen still turns it.
+- Sprint: a toggle (in settings), on by default on phones.
+- Nothing needs two thumbs at once except driving.
+
+### 26.2 Screens
+- Every tap target is at least 44 × 44 pt, with 8 pt gaps. Text is at least 14 pt on phones.
+- Panels (Shop, Codex, Garage) open full screen on phones with a big X at the top right; on PC they open as windows.
+- No information is shown only on hover. Long-press shows the tooltip on phones.
+- The goal line and next-rung bar sit at the top centre and never overlap the joystick or the context button.
+- The minimap is smaller on phones and can be tapped to open the full map.
+
+### 26.3 Performance (target: a three-year-old mid-range phone at 60 fps, never under 30)
+- Low graphics level: fewer sparks and debris, no dust trails, a shorter draw distance.
+- Loose parts in a bed: up to 20 simulated, the rest merge into a visual pile (SYSTEMS_SPEC already says 20 parts at
+  60 fps).
+- Use streaming for far regions. Wrecks far from every player sleep.
+- Check: the build lane logs the fps on the phone test (Gate 3) and posts it in HANDOFF.
+
+### 26.4 Phone-first checks before any feature ships
+1. Can it be done with one thumb on the right side?
+2. Does the button sit away from the joystick and the jump button?
+3. Is every word readable without zooming?
+4. Does it hold 30 fps with 8 players in the hub?
