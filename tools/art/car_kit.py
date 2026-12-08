@@ -182,11 +182,14 @@ def body_shell(car):
         box(bm, -wr, wr, yr + 0.12, yr + 0.35, zr - 0.2, zr + 0.5)
     elif car.get("spoiler") == "lip":
         box(bm, -2.9, 2.9, 2.2, 2.5, ztail - 0.9, ztail - 0.3)
-    if car.get("fins"):
+    if car.get("fins"):  # tail fins: a swept blade on each rear fender, tallest at the back
         for sx in (-1, 1):
-            for k in range(6):
-                t = k / 5
-                box(bm, sx * 3.7 - 0.2, sx * 3.7 + 0.2, 2.1, 2.1 + 1.2 * (1 - t) ** 0.5 * 1.0, ztail - 1.6 + t * 1.5, ztail - 1.6 + (t + 0.2) * 1.5)
+            xo = sx * (HW - 0.6)
+            for k in range(5):
+                t = k / 4
+                z0 = ztail - 2.6 + t * 2.2
+                yb, _ = interp(top, z0)
+                box(bm, xo - 0.17, xo + 0.17, yb - 0.1, yb + 0.15 + 0.9 * t, z0, z0 + 0.62)
     if "bed" in car:  # pickup: an open box behind the cab
         z0, z1 = car["bed"]
         w = HW - 0.1
@@ -291,11 +294,11 @@ def trim(car):
         ytop, wtop = interp(top, (car["rear"][0] + car["screen"][1]) / 2)
         z0, z1 = car["screen"][1] + 0.6, car["rear"][0] - 0.2
         for sx in (-1, 1):
-            box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.6, z0, z1)
+            box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.28, ytop + 0.42, z0, z1)
             for z in (z0 + 0.1, (z0 + z1) / 2, z1 - 0.1):
                 box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.65, z - 0.05, z + 0.05) if False else None
         for z in (z0, (z0 + z1) / 2, z1):
-            box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.48, ytop + 0.6, z - 0.08, z + 0.08)
+            box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.3, ytop + 0.42, z - 0.08, z + 0.08)
     if car.get("bullbar"):
         zf = top[0][0]
         box(bm, -2.4, 2.4, -0.2, 0.0, zf - 0.7, zf - 0.5)
@@ -377,7 +380,7 @@ def stripe(car):
         for sx in (-1, 1):
             x = HW + 0.07
             x0, x1 = (x, x + 0.04) if sx > 0 else (-x - 0.04, -x)
-            box(bm, x0, x1, 0.15, 0.55, -5.4, 5.4)
+            box(bm, x0, x1, 0.25, 0.55, -2.3, 2.3)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
