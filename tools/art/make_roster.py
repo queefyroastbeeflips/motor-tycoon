@@ -8,8 +8,8 @@ import car_kit as ck  # noqa: E402
 import scene_kit as sk  # noqa: E402
 import bpy  # noqa: E402
 
-ROW1 = ["Hatchback", "Sedan", "Coupe", "Muscle", "Cruiser", "Supercar"]
-ROW2 = ["Wagon", "Van", "Pickup", "Trail", "Crawler", "Roadster", "BoxTruck"]
+ROW1 = ["Hatchback", "Sedan", "Coupe", "Muscle", "Cruiser", "Supercar", "Roadster"]
+ROW2 = ["Wagon", "Van", "Pickup", "Trail", "Crawler", "BoxTruck"]
 
 
 def main(out, yaw=235.0):
@@ -19,12 +19,12 @@ def main(out, yaw=235.0):
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.55, 0.56), 0.5))
     for row, names in enumerate((ROW1, ROW2)):
         for i, n in enumerate(names):
-            sk.car(n, (-34 + i * 17, 12 - row * 20, 0), yaw)
+            sk.car(n, (-45 + i * 15, 12 - row * 20, 0), yaw)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.2
     sun.rotation_euler = (0.9, 0.3, 0.6)
     bpy.context.scene.collection.objects.link(sun)
-    sk.render(out, 2000, 1000, (-4, -80, 34), (0, 0, 3), lens=34, samples=48)
+    sk.render(out, 2000, 1000, (0, -95, 40), (0, 0, 3), lens=34, samples=48)
 
 
 if __name__ == "__main__":
