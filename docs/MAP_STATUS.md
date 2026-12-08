@@ -383,3 +383,6 @@ RegionGateways follow-up: the sampling now runs a step past each segment end, so
 
 ## 2026-12-07 night: Speedway infield
 New InfieldDetail: hay-bale S chicane, red/white tyre stacks, a parked pace car with a blue light bar, a scoreboard on legs (SPEEDWAY / LAP RECORD: YOURS TO TAKE, a joke line, not a real record) and a ring of cones round the hut. All inside |dx|<70, |dz|<34 of the oval centre. MapAudit ALL PASS: pass 259, fail 0, parts 17786, busiest chunk 305.
+
+## 2026-12-07 late: map edge ridge
+The ground stopped in a straight line at the map edge with blue haze beyond. New EdgeRidge adds a 700 stud rock/grass apron round all four sides and two rows of stepped mountains (13 layers each, snowy tops on the tall back row). Solid, so a truck that drives off meets rock instead of falling into the void. Entirely outside Regions.MAP. About 2800 parts. MapAudit ALL PASS: pass 259, fail 0, parts 20598, busiest chunk 305.

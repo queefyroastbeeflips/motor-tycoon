@@ -41,6 +41,7 @@ local SquareDetail = require(script.Parent.SquareDetail)
 local CuriosityDetail = require(script.Parent.CuriosityDetail)
 local RegionGateways = require(script.Parent.RegionGateways)
 local InfieldDetail = require(script.Parent.InfieldDetail)
+local EdgeRidge = require(script.Parent.EdgeRidge)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -297,6 +298,17 @@ function MapService.start()
 	end)
 	if not rimOk then
 		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
+	end
+
+	-- Mountains and apron round the map edge (art pass).
+	local edgeOk, edgeErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			EdgeRidge.build(propsFolder)
+		end
+	end)
+	if not edgeOk then
+		warn("[MapService] EdgeRidge failed: " .. tostring(edgeErr))
 	end
 
 	-- Speedway infield (art pass).
