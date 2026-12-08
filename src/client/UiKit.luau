@@ -13,6 +13,16 @@ local UiKit = {}
 
 local MIN_TOUCH = 44
 
+-- "$1,250": money with thousands commas, so big prices read at a glance.
+function UiKit.money(amount: number): string
+	local text = tostring(math.floor(math.abs(amount) + 0.5))
+	local count = 1
+	while count > 0 do
+		text, count = string.gsub(text, "^(%d+)(%d%d%d)", "%1,%2")
+	end
+	return (if amount < 0 then "-$" else "$") .. text
+end
+
 function UiKit.fit(frame: GuiObject, maxW: number, maxH: number)
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner

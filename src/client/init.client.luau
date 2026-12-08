@@ -82,6 +82,7 @@ toastLimit.Parent = toast
 local TweenService = game:GetService("TweenService")
 local TOAST_REST = UDim2.new(0.5, 0, 0, 12)
 local TOAST_HIGH = UDim2.new(0.5, 0, 0, -6)
+local formatMoney = require(script:WaitForChild("UiKit")).money
 
 local toastToken = 0
 Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
@@ -303,8 +304,12 @@ local function renderShop(shopId: string)
 		detail.TextColor3 = Color3.fromRGB(255, 205, 60)
 		detail.Text = if owned
 			then "Yours already"
-			elseif locked then string.format("$%d  -  needs Tier %d", price, needTier)
-			else string.format("$%d", price)
+			elseif locked then string.format(
+				"%s  -  needs Tier %d",
+				formatMoney(price),
+				needTier
+			)
+			else formatMoney(price)
 		if toolInfo then
 			local blurb = line(48, 16, 13, Enum.Font.Gotham)
 			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
@@ -330,7 +335,7 @@ local function renderShop(shopId: string)
 			buy.AutoButtonColor = false
 		else
 			-- Dim, with what is missing, but still pressable: the server has the real balance.
-			buy.Text = if short > 0 then string.format("$%d short", short) else "Buy"
+			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"
 			buy.BackgroundColor3 = if short > 0
 				then Color3.fromRGB(96, 80, 54)
 				else Color3.fromRGB(50, 140, 80)
@@ -517,7 +522,11 @@ local function goalProgress(): string
 		local earned = player:GetAttribute("TotalEarned")
 		local made = if typeof(earned) == "number" then earned else 0
 		if upgrade.needEarned then
-			return string.format("  [earn $%d / $%d to unlock]", made, upgrade.needEarned)
+			return string.format(
+				"  [earn %s / %s to unlock]",
+				formatMoney(made),
+				formatMoney(upgrade.needEarned)
+			)
 		end
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
@@ -525,7 +534,11 @@ local function goalProgress(): string
 			if money.Value >= upgrade.price then
 				return "  [you can afford it!]"
 			end
-			return string.format("  [$%d / $%d]", money.Value, upgrade.price)
+			return string.format(
+				"  [%s / %s]",
+				formatMoney(money.Value),
+				formatMoney(upgrade.price)
+			)
 		end
 	elseif saving then
 		local stats = player:FindFirstChild("leaderstats")
@@ -535,7 +548,11 @@ local function goalProgress(): string
 				if money.Value >= item.price then
 					return "  [you can afford it!]"
 				end
-				return string.format("  [$%d / $%d]", money.Value, item.price)
+				return string.format(
+					"  [%s / %s]",
+					formatMoney(money.Value),
+					formatMoney(item.price)
+				)
 			end
 		end
 	elseif goalId == "process" then
@@ -550,7 +567,10 @@ local function goalProgress(): string
 		return string.format("  [scrap %d / 10]", have)
 	elseif goalId == "reach_tier1" then
 		local earned = player:GetAttribute("TotalEarned")
-		return string.format("  [$%d / $1500]", if typeof(earned) == "number" then earned else 0)
+		return string.format(
+			"  [%s / $1,500]",
+			formatMoney(if typeof(earned) == "number" then earned else 0)
+		)
 	end
 	return ""
 end

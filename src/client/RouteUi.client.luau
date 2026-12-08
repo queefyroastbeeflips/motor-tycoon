@@ -138,7 +138,12 @@ local function render(rows: { PartRoutes.Row })
 		line(
 			card,
 			22,
-			string.format("Sell $%d | Refine about $%d (%s)", row.sell, row.refine, row.yields),
+			string.format(
+				"Sell %s | Refine about %s (%s)",
+				UiKit.money(row.sell),
+				UiKit.money(row.refine),
+				row.yields
+			),
 			Color3.new(1, 1, 1)
 		)
 		line(

@@ -157,7 +157,8 @@ local function addRow(data: any)
 	)
 	local box: TextBox? = nil
 	if selling then
-		label.Text = string.format("%s\n$%d to $%d", data.name, data.low, data.high)
+		label.Text =
+			string.format("%s\n%s to %s", data.name, UiKit.money(data.low), UiKit.money(data.high))
 		local made = Instance.new("TextBox")
 		made.Size = UDim2.fromOffset(74, 44)
 		made.Position = UDim2.new(1, -172, 0, 4)
@@ -174,9 +175,10 @@ local function addRow(data: any)
 		end)
 		box = made
 	elseif tab == "Buy" then
-		label.Text = string.format("%s\n$%d from %s", data.name, data.price, data.seller)
+		label.Text =
+			string.format("%s\n%s from %s", data.name, UiKit.money(data.price), data.seller)
 	else
-		label.Text = string.format("%s\nlisted at $%d", data.name, data.price)
+		label.Text = string.format("%s\nlisted at %s", data.name, UiKit.money(data.price))
 	end
 	go.Activated:Connect(function()
 		if tab ~= "Mine" and armed ~= data.id then
@@ -219,7 +221,7 @@ render = function()
 			elseif tab == "Sell" then "You have no parts or paints to sell."
 			else "You have nothing listed."
 	end
-	collect.Text = string.format("Collect $%d", state.due)
+	collect.Text = "Collect " .. UiKit.money(state.due)
 	collect.BackgroundColor3 = if state.due > 0 then GREEN else ROW
 end
 

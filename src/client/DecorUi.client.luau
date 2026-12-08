@@ -229,7 +229,7 @@ function render()
 			button.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
 			button.AutoButtonColor = false
 		else
-			button.Text = string.format("Buy $%d", item.price)
+			button.Text = "Buy " .. UiKit.money(item.price)
 			button.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
 			button.Activated:Connect(function()
 				Remotes.get("DecorAction"):FireServer("buy", item.id)
