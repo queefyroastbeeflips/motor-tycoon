@@ -1859,3 +1859,6 @@ NOT verified: the "bigger truck" and "too far" wordings in Studio (unit test onl
 Test data side effect: the TEST profile now carries the old truck load in its inventory (Carry 544/100); sell it before testing on-foot loot.
 Studio lock: the map run took it 2 s before this run did; I handed it back and took it after the map run released it.
 Not published. Next: Gate 2 to 4 items need people and devices (docs/READY_TO_RELEASE.md); planner call on Q53 below.
+
+## 2026-12-08 ~02:07 CT (map, on the owner's direct instruction): UI overhaul started
+Owner told the map lane to do the full UI/HUD polish (docs/UI_OVERHAUL.md has the plan). Build lane: src/client is being touched by map for this. New file client/HudDock.client.luau: hides the Roblox player list, gives the six corner buttons one dark body with a gold edge, moves the Explored chip to the top right. Display only, no behaviour change. VERIFIED in Studio: list gone, buttons uniform, chip top right. If you are editing client files, pull first and tell me which ones so we do not collide.
