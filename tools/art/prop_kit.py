@@ -459,7 +459,42 @@ def wreck():
     for sx in (-2.6, 2.6):
         for z in (-3.8, 3.8):
             box(bm2, sx - 0.5, sx + 0.5, 0, 0.9, z - 0.8, z + 0.8)  # cinder blocks
-    return {"Shell": shell, "Blocks": obj_of("Blocks", bm2, (0.45, 0.45, 0.44), 0.9, 0.0, 0.04)}
+    rust = rust_patches(shell, seed=7)
+    return {"Shell": shell, "Rust": rust, "Blocks": obj_of("Blocks", bm2, (0.45, 0.45, 0.44), 0.9, 0.0, 0.04)}
+
+
+def rust_patches(shell, seed=7, blobs=9, lift=0.03):
+    """Copy the shell faces inside a few random blobs, lift them off the surface and colour them dark rust, so a wreck
+    reads weathered instead of one flat colour. Whole patches, not scattered faces. A separate part, so Part.Color can tint it."""
+    import random
+
+    rng = random.Random(seed)
+    src = bmesh.new()
+    src.from_mesh(shell.data)
+    src.faces.ensure_lookup_table()
+    cs = [f.calc_center_median() for f in src.faces]
+    lo = [min(c[i] for c in cs) for i in range(3)]
+    hi = [max(c[i] for c in cs) for i in range(3)]
+    spots = [([rng.uniform(lo[i], hi[i]) for i in range(3)], rng.uniform(1.3, 2.6)) for _ in range(blobs)]
+    out = bmesh.new()
+    for f, c in zip(src.faces, cs):
+        n = f.normal
+        if n.z < -0.3:
+            continue
+        if any(sum((c[i] - p[i]) ** 2 for i in range(3)) < r * r for p, r in spots):
+            vs = [out.verts.new(v.co + n * lift) for v in f.verts]
+            try:
+                out.faces.new(vs)
+            except ValueError:
+                pass
+    src.free()
+    mesh = bpy.data.meshes.new("RustMesh")
+    out.to_mesh(mesh)
+    out.free()
+    obj = bpy.data.objects.new("Rust", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.data.materials.append(ck.material("Rust", (0.1, 0.04, 0.025), 0.95, 0.1))
+    return obj
 
 
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
