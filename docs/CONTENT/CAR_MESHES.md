@@ -51,3 +51,6 @@ Van, Pickup and Trail now also have realistic-set meshes in assets/meshes/cars_n
 
 ## More yard props (18 in total)
 Added ScrapBin, Container (3.6k triangles, the heaviest), Crane, FenceSection, Shack (office), FuelPump, WorkBench, SignPost and Wreck. The Wreck is only a rough slab on blocks so far; the real wrecks should come from the car meshes. Sheet: docs/CONTENT/art/props_sheet.png.
+
+## Wrecks
+tools/art/wreck_kit.py (`NARROW=1 python3 tools/art/wreck_kit.py OUT Car ...`) builds wrecked cars from the car kit: crumpled nose, sagging roof, random dents, no glass or lamps, rust paint, empty wheel arches. Made so far: Hatchback, Sedan, Coupe, Wagon in assets/meshes/wrecks (Wreck_<Car>_Body / Trim / Interior, about 4.8k to 5.8k triangles; too heavy to scatter by the dozen, drop the Interior and Trim for background wrecks). Sheet: docs/CONTENT/art/wrecks_sheet.png. Not imported or placed.
