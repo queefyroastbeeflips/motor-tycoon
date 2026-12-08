@@ -1,4 +1,4 @@
-# MOTOR TYCOON: THE GAME BIBLE
+﻿# MOTOR TYCOON: THE GAME BIBLE
 
 Written 2026-12-08 by the planner at Parker's request: "plan every little detail so every channel knows what it is
 going for and how to make the game around how it should be."
@@ -811,7 +811,7 @@ the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed t
 | What LT2 does | Why it is fun | What we do with it |
 |---|---|---|
 | **The verb is physical.** Chop, the tree falls, logs go on the truck, the truck bounces home, the sawmill spits planks. | Every lap is a little story with your own hands in it, so the grind is not just a number going up. | Physical parts (Update 1 headline, decision 7) is the most important update after launch. Loot sits in the bed, wobbles, and the bed visibly fills. The drive home is part of the fun, not dead time. |
-| **The world is the progression.** Better wood lives farther away (ferry island, snow past the dynamite, the volcano). You earn the trip. | Each new place feels like an expedition and a reward by itself. | Regions are gated by tier and get farther and stranger (Rust Flats → Dustbowl → Bogwater/Whiteout). Far wrecks pay more per lap even with the longer drive. The first visit to a region plays a short title card and badge. Garage Beacons (22.6) let you skip the drive only after your first visit. |
+| **The world is the progression.** Better wood lives farther away (ferry island, snow past the dynamite, the volcano). You earn the trip. | Each new place feels like an expedition and a reward by itself. | Regions are gated by tier and get farther and stranger (Rust Flats â†’ Dustbowl â†’ Bogwater/Whiteout). Far wrecks pay more per lap even with the longer drive. The first visit to a region plays a short title card and badge. Garage Beacons (22.6) let you skip the drive only after your first visit. |
 | **The best axe is a secret, not a shop item.** The Rukiryaxe needs items from three different shops, dropped down a hidden hatch in the snow area. | Players talk, guess, share and feel clever. The secret becomes the game's legend. | The Junkyard Legend quest (23.3). |
 | **Rare things can appear anywhere.** Spook and Sinister trees show up rarely almost anywhere in October; Phantom wood hides in a cave. | Every trip could be the lucky one. | Rare wreck spawns (23.4). |
 | **Your base is your creation.** Players build houses out of planks they cut themselves. | The grind feeds self-expression, so players set their own long goals. | Yard Builder with your own materials (23.5). |
@@ -831,7 +831,7 @@ the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed t
 ### 23.3 The Junkyard Legend quest (the "Rukiryaxe" of MOTOR TYCOON)
 - **What:** a hidden tool, the **Old Rusty Torch**, made from three items bought in three different shops and delivered
   to a hidden spot. It is the best tool for its tier band and is never sold.
-- **Stats:** -2 strip steps, ×1.75 loot. That beats the Plasma (-1, ×1.25) and the Shear's loot (×1.5) but is below the
+- **Stats:** -2 strip steps, Ã—1.75 loot. That beats the Plasma (-1, Ã—1.25) and the Shear's loot (Ã—1.5) but is below the
   Rig. It sits between shop rungs the way the Rukiryaxe sits above the shop axes.
 - **The recipe (target):** a Spark Plug Tin from Miller's ($3,000), a Brass Gauge from Ironworks ($4,500) and a Hood
   Ornament from the Dealer ($2,500), about $10,000 in total. Players reach that in tier 2.
@@ -847,12 +847,12 @@ the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed t
 
 ### 23.4 Rare wreck spawns ("it could be this trip")
 - 1 in 40 wreck spawns is a **rare wreck**: a different model with a gold glint (the '57 Classic, Bubble Van or Moon
-  Buggy shell). It is worth ×4 and has a guaranteed rare part.
+  Buggy shell). It is worth Ã—4 and has a guaranteed rare part.
 - A server-wide message: "A rare '57 Classic was spotted in Bogwater!" The first player to finish stripping it gets it;
   everyone who helped strip it gets a share. That turns a rare spawn into a race and a meet-up.
 - Seasonal rares in October and December (Spook Hearse, Frosted Sleigh-Truck), shown in the codex so collectors chase
   them.
-- **When:** launch, as a simple version (a gold glint and ×4); the announcement in Update 1.
+- **When:** launch, as a simple version (a gold glint and Ã—4); the announcement in Update 1.
 
 ### 23.5 Yard Builder: build with what you scrapped (the "house from your own planks" goal)
 - Processed materials can be **kept instead of sold**: steel beams (from the Shear), crushed cubes (Crusher), stacked
