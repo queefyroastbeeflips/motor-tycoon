@@ -671,6 +671,7 @@ Shared rules:
 | Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
 | Build-ready specs for the launch "must ship" items (files, remotes, numbers, done tests) | docs/LAUNCH_SPECS.md |
 | Update 1 "Cars are the Trees": what exists, what is missing, turn-on order, smaller features | docs/UPDATE1_SPECS.md |
+| Update 2 "Build and Restore": hands-on restoration, First Start, Yard Builder, likes, Completion % | docs/UPDATE2_SPECS.md |
 | Release gates and QA | READY_TO_RELEASE.md, QA_CHECKLIST.md, QA_SESSION.md, TESTER_GUIDE.md |
 | Build order | PLANNER.md (NEXT UP), BUILD_QUEUE_V2.md |
 | Core loop and ladder | CORE_LOOP.md |
