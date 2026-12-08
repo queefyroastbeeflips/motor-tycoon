@@ -670,6 +670,7 @@ Shared rules:
 | Every system's mechanics in detail | docs/SYSTEMS_SPEC.md (companion to this bible) |
 | Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
 | Build-ready specs for the launch "must ship" items (files, remotes, numbers, done tests) | docs/LAUNCH_SPECS.md |
+| Update 1 "Cars are the Trees": what exists, what is missing, turn-on order, smaller features | docs/UPDATE1_SPECS.md |
 | Release gates and QA | READY_TO_RELEASE.md, QA_CHECKLIST.md, QA_SESSION.md, TESTER_GUIDE.md |
 | Build order | PLANNER.md (NEXT UP), BUILD_QUEUE_V2.md |
 | Core loop and ladder | CORE_LOOP.md |
@@ -1043,7 +1044,8 @@ Section 13 has the UI rules and Gate 3 tests a real phone. These are the specifi
 
 ### 26.1 Controls
 - Left thumb: the move joystick. Right thumb: **one big context button** that changes with what you look at (Strip,
-  Load, Sell, Place, Bolt on). The hold ring fills inside the button. There is no separate E button.
+  Load, Sell, Place, Bolt on). It sits above and to the left of Roblox's jump button, never on top of it
+  (SYSTEMS_SPEC section 54 keeps the jump area free). The hold ring fills inside the button. There is no separate E button.
 - In a truck: the default throttle and brake buttons, plus small **Horn** and **Flip** buttons that only show while
   driving. Flip appears only when the truck is tipped.
 - The camera follows the truck by itself when driving; a drag on the screen still turns it.

@@ -84,6 +84,8 @@ field `settings` (schema bump, defaults below). Server validates the key against
 | hints | bool | true | first-time tips and Pip's hint lines (never hides the goal line) |
 | autoLights | bool | true | L3 auto headlights |
 - Applied on join from the profile, so settings follow the player to every device.
+- This is the build of SYSTEMS_SPEC section 56. Colour-blind safe rarity (icon and name, not only colour) is always
+  on, not a setting. Reduced motion also turns off any flashing.
 - Rate limit: 10 changes per 5 s (sliders send on release, not while dragging).
 **Done when:** changing a volume persists after rejoin on another device; reduced motion visibly removes shake.
 
