@@ -24,6 +24,7 @@ CarMeshes.LOOK =
 		LampR = { kind = "fixed", color = { 230, 30, 30 }, neon = true },
 		Boom = { kind = "fixed", color = { 242, 184, 20 } },
 		Stripe = { kind = "fixed", color = { 240, 240, 240 } },
+		Beacon = { kind = "fixed", color = { 255, 158, 14 }, neon = true },
 	} :: { [string]: { kind: string, color: { number }?, transparency: number?, neon: boolean? } }
 
 CarMeshes.GEOMETRY = {
@@ -81,11 +82,12 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 8.44, 3.40, 12.65 }, center = { 0.00, 0.45, -0.12 } },
 	},
 	TowTruck = {
-		Body = { size = { 8.20, 5.35, 11.91 }, center = { 0.00, 1.42, -0.06 } },
+		Beacon = { size = { 3.76, 0.86, 0.70 }, center = { 0.00, 4.58, -1.00 } },
+		Body = { size = { 8.20, 5.35, 11.90 }, center = { 0.00, 1.42, -0.05 } },
 		Boom = { size = { 5.26, 3.61, 7.20 }, center = { 0.00, 3.29, 4.30 } },
 		Glass = { size = { 7.91, 2.01, 3.84 }, center = { 0.00, 2.89, -1.45 } },
 		Interior = { size = { 6.40, 2.60, 3.10 }, center = { 0.00, 1.00, -1.45 } },
-		LampF = { size = { 6.80, 0.55, 0.28 }, center = { 0.00, 0.47, -5.94 } },
+		LampF = { size = { 6.44, 0.80, 0.27 }, center = { 0.00, 0.55, -5.98 } },
 		LampR = { size = { 7.00, 0.45, 0.28 }, center = { 0.00, 0.57, 5.84 } },
 		Trim = { size = { 8.60, 4.65, 13.10 }, center = { 0.00, 1.07, 0.10 } },
 	},

@@ -92,7 +92,7 @@ CARS = {
     # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
     "TowTruck": dict(
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
-        screen=(-3.4, -2.0), rear=(0.0, 0.5), windows=[(-1.8, -0.1)], color=(0.8, 0.16, 0.04), tow=True,
+        screen=(-3.4, -2.0), rear=(0.0, 0.5), windows=[(-1.8, -0.1)], color=(0.8, 0.16, 0.04), lamp="round", tow=True,
     ),
     # Flatbed truck: long deck with stake posts, for bundle crates.
     "Flatbed": dict(
@@ -507,6 +507,21 @@ def cyl_z(bm, x, y, r, z0, z1, n=10):
     bm.faces.new(hi)
 
 
+def beacon(car):
+    """Amber warning light bar on the cab roof (Tow Truck): a bar with a dome at each end."""
+    bm = bmesh.new()
+    top = car["top"]
+    y = max(p[1] for p in top)  # the spec is smoothed by now, so find the roof by height, not by index
+    flat = [p[0] for p in top if p[1] >= y - 0.05]
+    zc = sum(flat) / len(flat)
+    box(bm, -1.7, 1.7, y + 0.05, y + 0.32, zc - 0.35, zc + 0.35)
+    for sx in (-1, 1):
+        cyl_z(bm, sx * 1.55, y + 0.5, 0.33, zc - 0.3, zc + 0.3, 10)
+    cyl_z(bm, 0.0, y + 0.55, 0.38, zc - 0.32, zc + 0.32, 10)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def lamps(car, front):
     bm = bmesh.new()
     zf, zr = car["top"][0][0], car["top"][-1][0]
@@ -576,6 +591,7 @@ def build_car(name, car, clear=True):
         "Trim": (trim(car), 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
         "Interior": (interior(car), 0, material("interior", (0.12, 0.11, 0.1), 0.9)),
         **({"Boom": (boom(car), 0.03, material("boom", (0.95, 0.72, 0.08), 0.45, 0.2))} if car.get("tow") or car.get("flat") else {}),
+        **({"Beacon": (beacon(car), 0, material("beacon", (1.0, 0.62, 0.05), 0.3, 0, 1.0, 3.0))} if car.get("tow") else {}),
         **({"Stripe": (stripe(car), 0, material("stripe", car["stripe"], 0.35, 0.1))} if car.get("stripe") else {}),
         "LampF": (lamps(car, True), 0, material("lampf", (1.0, 0.92, 0.6), 0.3, 0, 1.0, 3.0)),
         "LampR": (lamps(car, False), 0, material("lampr", (0.9, 0.05, 0.05), 0.3, 0, 1.0, 2.0)),
