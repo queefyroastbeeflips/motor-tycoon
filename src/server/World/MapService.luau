@@ -44,6 +44,7 @@ local InfieldDetail = require(script.Parent.InfieldDetail)
 local EdgeRidge = require(script.Parent.EdgeRidge)
 local FieldDetail = require(script.Parent.FieldDetail)
 local DustbowlDetail = require(script.Parent.DustbowlDetail)
+local SalvageSpots = require(script.Parent.SalvageSpots)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
@@ -487,6 +488,18 @@ function MapService.start()
 	local npcOk, npcErr = pcall(Npcs.build, map)
 	if not npcOk then
 		warn("[MapService] Npcs failed: " .. tostring(npcErr))
+	end
+
+	-- Salvage spots for the region spawner: last, so the ground raycast sees every building and prop.
+	local spotsOk, spotsResult = pcall(SalvageSpots.build, map)
+	if spotsOk then
+		local line = {}
+		for _, zone in SalvageSpots.ZONES do
+			table.insert(line, string.format("%s %d", zone.id, (spotsResult :: any)[zone.id] or 0))
+		end
+		print("[MapService] salvage spots: " .. table.concat(line, ", "))
+	else
+		warn("[MapService] SalvageSpots failed: " .. tostring(spotsResult))
 	end
 
 	Workspace:SetAttribute("MapVersion", "M6")

@@ -17,7 +17,7 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       L4 settings, L5 minimap, L6 badges, L8 dropped loot never lost, L10 arrival banner, lap timer, jump distance
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
-- [ ] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),
+- [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),
       Lake Rust (20); MapAudit counts them (ECONOMY_CHECK E2)
 - [ ] Speedway and Stunt Park checkpoint boxes for the timing core (LAUNCH_SPECS L10)
 - [ ] Region taglines for the arrival banner (DETAILS_BOOK 12), including what each region is rich in

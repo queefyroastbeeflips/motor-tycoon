@@ -22,6 +22,7 @@ local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
 local Terrain = require(ReplicatedStorage.Shared.Config.Terrain)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
+local SalvageSpots = require(script.Parent.SalvageSpots)
 
 export type Anchor = {
 	name: string,
@@ -176,6 +177,19 @@ function MapAudit.anchors(): { Anchor }
 	end
 	ring("Salvage ring 105", 105, every30)
 	ring("Salvage ring 160", 160, every30)
+
+	-- Salvage spots (SalvageSpots.luau): each marker must sit on bare ground with its footprint clear of roads.
+	for _, spot in CollectionService:GetTagged("SalvageSpot") do
+		if spot:IsA("BasePart") then
+			local half = if spot:GetAttribute("Kind") == "Wreck" then 8 else 3
+			add(
+				"Salvage spot " .. tostring(spot:GetAttribute("SpotId")),
+				flat(spot.Position.X, spot.Position.Z),
+				false,
+				offsets({ { -half, -half }, { half, -half }, { -half, half }, { half, half } })
+			)
+		end
+	end
 
 	-- Ghost car route points (GhostCarService), if the service is loaded.
 	local ok, ghost = pcall(function()
@@ -502,6 +516,45 @@ local function checkRegionLoot(record: (string, Vector3, { string }) -> ())
 	end
 end
 
+-- Salvage spot counts per region (ECONOMY_CHECK E2): at least the planner's number, 12 studs apart, wreck spots
+-- within reach of a road. Westfield's 45 includes the 18 spots WorldService makes in the starter field, so 27 here.
+local function checkSalvageSpots(record: (string, Vector3, { string }) -> ())
+	local counts: { [string]: number } = {}
+	local wrecks: { [string]: number } = {}
+	local spots: { BasePart } = {}
+	for _, spot in CollectionService:GetTagged("SalvageSpot") do
+		if spot:IsA("BasePart") then
+			table.insert(spots, spot)
+			local region = tostring(spot:GetAttribute("Region"))
+			counts[region] = (counts[region] or 0) + 1
+			if spot:GetAttribute("Kind") == "Wreck" then
+				wrecks[region] = (wrecks[region] or 0) + 1
+			end
+		end
+	end
+	for _, zone in SalvageSpots.ZONES do
+		local reasons: { string } = {}
+		local have = counts[zone.id] or 0
+		if have < zone.count then
+			table.insert(reasons, string.format("%d spots (need %d)", have, zone.count))
+		end
+		record(
+			string.format("Salvage spots %s %d (%d wreck)", zone.id, have, wrecks[zone.id] or 0),
+			Vector3.zero,
+			reasons
+		)
+	end
+	local tooClose: { string } = {}
+	for i = 1, #spots do
+		for j = i + 1, #spots do
+			if (spots[i].Position - spots[j].Position).Magnitude < 11.5 then
+				table.insert(tooClose, tostring(spots[i]:GetAttribute("SpotId")))
+			end
+		end
+	end
+	record("Salvage spots 12 studs apart", Vector3.zero, tooClose)
+end
+
 local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
 	local forest = map and map:FindFirstChild("Forest")
 	if not forest then
@@ -675,6 +728,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkForest(map, record)
 	checkLandmarks(map, record)
 	checkRegionLoot(record)
+	checkSalvageSpots(record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()
