@@ -347,3 +347,5 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - Nothing moved in WorldService: stands, prompts and ShopIds are untouched. Studio: MapAudit ALL PASS (pass 254, fail 0, parts 9085 all lanes, busiest chunk 149, road parts 921). Looked at both ends of the row from the street.
 
 - 2026-12-07 HubDetail: Starter Garage (roofed bay, hazard stripe, tool wall, workbench, jack stands), Yard Office (pitched roof, chimney, porch step, window boxes, mailbox, bench), Contract Board (roof, frame, pinned notices, bench, planter). Decor only, ~90 parts. Studio MapAudit ALL PASS (pass 254, fail 0, parts 9158, busiest chunk 186, road parts 921).
+
+- 2026-12-07 Looked at the Rail Crossing ring in Studio (tracks, crossbuck, shed, clutter all read fine). MapAudit still ALL PASS (254/0). No code change.
