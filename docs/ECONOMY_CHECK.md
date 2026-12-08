@@ -1,4 +1,4 @@
-# ECONOMY_CHECK: does the money actually flow at the speed the bible wants? (planner, 2026-12-08)
+﻿# ECONOMY_CHECK: does the money actually flow at the speed the bible wants? (planner, 2026-12-08)
 
 READ FIRST: GAME_BIBLE.md is the source of truth. This is a desk check of the economy against the bible's pacing
 targets (section 3 tier times, section 23.7 rung times), from the real Config values. Model:
@@ -102,8 +102,20 @@ bigger tool multipliers.
 - Several players in one region compete for spots; the spot counts above are for 4.
 - Physical parts (Update 1) are pay-neutral by design (PartRollService), so they do not change these rates.
 
+## E6b. Contracts and convoys must grow with the player (found in Config/Contracts)
+- Today a contract weighs 40-200 kg and pays 1.3-1.6 Ã— raw value, so the biggest one is worth about 420 coins:
+  good at tier 0, under 20 seconds of income at tier 3. Convoys (500-900 kg, 1.8 Ã—) fade the same way. Side loops that
+  stop mattering break bible rule "every money path within 2 Ã— of strip-and-sell" from the other side.
+- **Fix:** scale the weight range by the player's tier: MIN/MAX_WEIGHT Ã— {1, 4, 8, 12, 16, 20} for tiers 0-5 (a tier 5
+  contract is 800-4,000 kg, a real job for a big truck). Convoys scale by the average tier of the server's players.
+  Keep the multipliers (1.3-1.6, 1.8) so contracts stay a premium on raw value, never a jackpot.
+- **Pools:** add the region materials as they arrive (Aluminium at launch for tier 2+, Brass with the Quarry, Catalytic
+  Converters with the Dustbowl, Battery Cells with Bogwater), so contracts pull players into the newer regions.
+- **Check:** Ledger totals by kind after a week: contracts and convoys together should be 15-35% of coins earned at
+  every tier band (bible section 6 says sell stays at least 60%).
+
 ## E7. Order of work
-1. Build lane: E2 region spawner (launch blocker) and E3 richness plus Aluminium (launch regions only).
+1. Build lane: E2 region spawner (launch blocker), E3 richness plus Aluminium (launch regions only), E6b contract and convoy scaling.
 2. Map lane: place the spots (counts in E2) in the launch regions; MapAudit counts them.
 3. Anyone with Studio: one timed fresh-profile [Pace] run, 30 minutes in Westfield then 30 in Ironworks; write the
    coins per minute in HANDOFF and in this file.
