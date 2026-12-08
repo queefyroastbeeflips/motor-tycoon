@@ -31,6 +31,7 @@ local StuntPark = require(script.Parent.StuntPark)
 local LiveWorld = require(script.Parent.LiveWorld)
 local GroundVariety = require(script.Parent.GroundVariety)
 local RoadsideDetail = require(script.Parent.RoadsideDetail)
+local DirtRoadDetail = require(script.Parent.DirtRoadDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -232,6 +233,17 @@ function MapService.start()
 	end)
 	if not roadsideOk then
 		warn("[MapService] RoadsideDetail failed: " .. tostring(roadsideErr))
+	end
+
+	-- Wheel ruts, verge tufts, fences and hay along the dirt roads (art pass).
+	local dirtOk, dirtErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			DirtRoadDetail.build(propsFolder)
+		end
+	end)
+	if not dirtOk then
+		warn("[MapService] DirtRoadDetail failed: " .. tostring(dirtErr))
 	end
 
 	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
