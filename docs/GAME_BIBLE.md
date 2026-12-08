@@ -1077,7 +1077,8 @@ Section 13 has the UI rules and Gate 3 tests a real phone. These are the specifi
 - Every tap target is at least 44 × 44 pt, with 8 pt gaps. Text is at least 14 pt on phones.
 - Panels (Shop, Codex, Garage) open full screen on phones with a big X at the top right; on PC they open as windows.
 - No information is shown only on hover. Long-press shows the tooltip on phones.
-- The goal line and next-rung bar sit at the top centre and never overlap the joystick or the context button.
+- The goal line and next-rung bar sit in the bottom bar with money and carry (the UI overhaul, docs/UI_OVERHAUL.md) and
+  never overlap the joystick or the context button.
 - The minimap is smaller on phones and can be tapped to open the full map.
 
 ### 26.3 Performance (target: a three-year-old mid-range phone at 60 fps, never under 30)

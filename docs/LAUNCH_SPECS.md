@@ -92,8 +92,10 @@ field `settings` (schema bump, defaults below). Server validates the key against
 ## L5. Minimap
 **Exists:** MapScreen.client.luau (full map with named spots and coordinates).
 **Build:** a corner minimap that reuses MapScreen's world-to-map maths.
-- Top right; 170 px circle on PC, 120 px on phones, under the money display. North-up (simpler and easier to read
-  than rotating); the player arrow rotates.
+- Top right corner; 170 px circle on PC, 120 px on phones. The UI overhaul (docs/UI_OVERHAUL.md) put money in the
+  bottom bar and a status chip stack (Explored, waypoint, convoy) top right: the minimap takes the corner and the
+  chip stack sits directly under it, same right edge. North-up (simpler and easier to read than rotating); the player
+  arrow rotates. Use the overhaul's dark body and gold edge for the ring.
 - Shows: you (arrow), your truck (truck icon, if spawned), the Scrap Dealer, your yard, the current goal (gold star,
   from GuideService), and wrecks within 300 studs (small grey dots; gold dot for a rare wreck, when rare glint ships).
 - Update 5 times a second. Max 30 dots.

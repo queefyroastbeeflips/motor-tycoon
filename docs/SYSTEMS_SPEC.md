@@ -535,6 +535,10 @@ a remote override (MemoryStore or DataStore read on server start) so a broken fe
 publishing (item LC).
 
 ## 54. HUD and UI layout (phone first)
+**Updated 2026-12-08:** the owner-requested UI overhaul (docs/UI_OVERHAUL.md, HudDock) changed this: money, carry and
+the next-goal line are one bottom bar; the six menu buttons share one look (dark body, gold edge) and open as a grid
+on phones; the Roblox player list is hidden; top right holds the minimap (LAUNCH_SPECS L5) with the status chip stack
+under it. Where the table below disagrees, UI_OVERHAUL.md and HudDock win.
 | Place on screen | What sits there |
 |---|---|
 | Top centre | goal line (one line), toasts above it |
