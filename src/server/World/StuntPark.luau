@@ -168,8 +168,8 @@ function StuntPark.build(map: Instance)
 	decor(
 		props,
 		"StuntPad",
-		Vector3.new(230, 0.2, 200),
-		Vector3.new(c.X, 0.1, c.Z - 10),
+		Vector3.new(400, 0.2, 232),
+		Vector3.new(c.X + 70, 0.1, c.Z - 24),
 		Color3.fromRGB(88, 88, 84),
 		Enum.Material.Concrete
 	)
@@ -203,16 +203,6 @@ function StuntPark.build(map: Instance)
 		Vector3.new(0, 0, 1),
 		ORANGE,
 		WHITE
-	)
-	Props.sign(
-		props,
-		"ArchSubSign",
-		"HOW HIGH? HOW FAR?",
-		Vector3.new(26, 3, 0.3),
-		Vector3.new(c.X, 15.5, ez + 1.7),
-		Vector3.new(0, 0, 1),
-		DARK,
-		YELLOW
 	)
 
 	-- Ticket booth beside the entrance (free, the sign says so).
@@ -274,16 +264,6 @@ function StuntPark.build(map: Instance)
 			launch:SetAttribute("StuntZone", "Launch")
 			launch:SetAttribute("JumpLane", index)
 		end
-		Props.sign(
-			props,
-			"LaneSign" .. index,
-			string.format("JUMP %d\n%d STUDS", index, lane.gap),
-			Vector3.new(7, 3.4, 0.3),
-			Vector3.new(lane.x - 12, 5, startZ + 12),
-			Vector3.new(0, 0, 1),
-			DARK,
-			WHITE
-		)
 		tireStack(props, Vector3.new(lane.x - 10, 0, launchEnd.Z - lane.gap / 2), 2)
 		tireStack(props, Vector3.new(lane.x + 10, 0, launchEnd.Z - lane.gap / 2), 2)
 	end
@@ -339,16 +319,6 @@ function StuntPark.build(map: Instance)
 	)
 	ice.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.1, 0, 100, 1)
 	ice:SetAttribute("IcePad", true)
-	Props.sign(
-		props,
-		"IceSign",
-		"ICE DRIFT",
-		Vector3.new(10, 3, 0.3),
-		Vector3.new(c.X + 20, 5, -366),
-		Vector3.new(0, 0, 1),
-		ICE,
-		DARK
-	)
 
 	-- Pennant flags along the east edge and lamps at the corners.
 	for i = 0, 11 do
