@@ -40,3 +40,6 @@ Known rough spots: Cruiser tail fins, Wagon roof rack sits high, the wheels are 
 
 ## Yard props
 tools/art/prop_kit.py makes nine props in assets/meshes/props (prop_<Name>_<Part>.obj): TyrePile, TyreStack, Barrel, Crate, Pallet, Cone, JerryCan, ScrapHeap, CrushedCube. Origin is the ground centre, 1 unit = 1 stud, untextured. Triangle counts run 300 to 3,200 (the tyres are the heavy ones, about 3.2k): trim the tyre sides before placing dozens of them. Preview: docs/CONTENT/art/props_sheet.png. Not imported into Roblox, not placed anywhere in the map.
+
+## Work vehicles in the realistic set
+Van, Pickup and Trail now also have realistic-set meshes in assets/meshes/cars_narrow (track 3.3 to 3.4, 25 percent longer, 4.5k to 5.8k triangles). The Pickup bed walls are built apart from the body and joined after the arch cut, because the exact boolean was swallowing them. TowTruck and Flatbed stay in assets/meshes/cars (game track, not stretched).

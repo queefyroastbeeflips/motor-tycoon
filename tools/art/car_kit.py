@@ -65,11 +65,13 @@ CARS = {
     ),
     # Retro camper van: rounded nose, two-tone roof.
     "Van": dict(
+        nt=3.3,
         top=[(-6.0, 1.3, 2.3), (-5.6, 2.7, 2.5), (-4.6, 3.6, 2.7), (-3.4, 4.4, 2.75), (5.9, 4.5, 2.75)],
         screen=(-4.6, -3.4), rear=(5.9, 5.9), windows=[(-3.1, -1.2), (-0.8, 1.2), (1.6, 3.6)], color=(0.35, 0.65, 0.7), rack=True,
     ),
     # Work pickup with bull bar and cab lights.
     "Pickup": dict(
+        nt=3.4,
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.1, 2.7), (-2.8, 2.3, 2.8), (-1.6, 3.9, 2.5), (0.3, 3.9, 2.5), (0.9, 1.75, 3.4), (5.9, 1.75, 3.4)],
         screen=(-2.8, -1.6), rear=(0.3, 0.9), windows=[(-1.4, 0.1)], color=(0.8, 0.4, 0.1), bed=(1.0, 5.9), bullbar=True,
     ),
@@ -91,6 +93,7 @@ CARS = {
     ),
     # Boxy trail 4x4: tall, roof rack, bull bar.
     "Trail": dict(
+        nt=3.4,
         top=[(-6.0, 1.6, 2.5), (-5.4, 2.3, 2.8), (-3.2, 2.5, 2.9), (-2.8, 3.9, 2.7), (5.4, 4.0, 2.7), (5.9, 3.6, 2.7)],
         screen=(-3.2, -2.8), rear=(5.4, 5.9), windows=[(-2.6, -0.4), (-0.1, 2.2), (2.5, 5.0)], color=(0.5, 0.55, 0.25), rack=True, bullbar=True,
     ),
@@ -190,13 +193,19 @@ def body_shell(car):
                 z0 = ztail - 2.6 + t * 2.2
                 yb, _ = interp(top, z0)
                 box(bm, xo - 0.17, xo + 0.17, yb - 0.1, yb + 0.15 + 0.9 * t, z0, z0 + 0.62)
-    if "bed" in car:  # pickup: an open box behind the cab
-        z0, z1 = car["bed"]
-        w = HW - 0.1
-        box(bm, -w, -w + 0.45, 1.6, 2.75, z0, z1)
-        box(bm, w - 0.45, w, 1.6, 2.75, z0, z1)
-        box(bm, -w, w, 1.6, 2.75, z1 - 0.3, z1)
-        box(bm, -w, w, 1.6, 3.0, z0, z0 + 0.35)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bed_walls(car):
+    """Pickup bed walls, built apart from the body so the arch boolean cannot swallow them (it did)."""
+    bm = bmesh.new()
+    z0, z1 = car["bed"]
+    w = HW - 0.1
+    box(bm, -w, -w + 0.45, 1.6, 2.75, z0, z1)
+    box(bm, w - 0.45, w, 1.6, 2.75, z0, z1)
+    box(bm, -w, w, 1.6, 2.75, z1 - 0.3, z1)
+    box(bm, -w, w, 1.6, 3.0, z0, z0 + 0.35)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -455,6 +464,15 @@ def build_car(name, car, clear=True):
         if key == "Body":
             cut_arches(obj)
         finish(obj, bevel, smooth=key in ("Body", "Trim"))
+        if key == "Body" and "bed" in car:
+            extra = new_obj(f"{name}_bed", bed_walls(car))
+            extra.data.materials.append(mat)
+            finish(extra, 0.06)
+            bpy.ops.object.select_all(action="DESELECT")
+            extra.select_set(True)
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.join()
         objs[key] = obj
     return objs
 
