@@ -375,3 +375,6 @@ New SquareDetail: hedges (west/east/north, east gap), corner flower beds, picnic
 
 ## 2026-12-07 night: curiosities
 New CuriosityDetail: nine odd things to find, nothing to collect: crashed plane (Dustbowl), sofa and lamp (Wilderness), giant wrench (Ironworks), glowing mushroom ring (Pine Ridge), tower of squashed cars (Bogwater), snow cairn with lantern (Whiteout), saucer on stilts (Old Smokey side), giant tyre (south-west of Westfield) and a rubber duck on Lake Rust. Each tries a short list of spots and takes the first with no road within 16 studs. MapAudit ALL PASS: pass 259, fail 0, parts 17635.
+
+## 2026-12-07 night: region gateways
+New RegionGateways: a decor-only arch (pillars, beam, neon strip, name on both faces) where a road crosses into a region. Four placed today: Ironworks (highway), Pine Ridge (highway), Old Smokey (SmokeyRoad), Bogwater (BogRoad). Quarry and Dustbowl got none because their entry roads start inside the region rect; Whiteout is secret on purpose. MapAudit ALL PASS: pass 259, fail 0, parts 17679.

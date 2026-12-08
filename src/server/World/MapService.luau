@@ -39,6 +39,7 @@ local RimDetail = require(script.Parent.RimDetail)
 local QuarryDetail = require(script.Parent.QuarryDetail)
 local SquareDetail = require(script.Parent.SquareDetail)
 local CuriosityDetail = require(script.Parent.CuriosityDetail)
+local RegionGateways = require(script.Parent.RegionGateways)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -295,6 +296,17 @@ function MapService.start()
 	end)
 	if not rimOk then
 		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
+	end
+
+	-- Arches where highways enter a region (art pass).
+	local gatewayOk, gatewayErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			RegionGateways.build(propsFolder)
+		end
+	end)
+	if not gatewayOk then
+		warn("[MapService] RegionGateways failed: " .. tostring(gatewayErr))
 	end
 
 	-- Odd things to find (art pass).
