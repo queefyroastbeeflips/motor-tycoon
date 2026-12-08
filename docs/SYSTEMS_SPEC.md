@@ -443,6 +443,8 @@ When you look at or hold a part: "Sell 40 / Refine 62 / Needed for: Restore Seda
 computes every number. This is the choice that makes parts interesting.
 
 ## 41. Restoration Bench (flag restore, Update 2)
+**Upgrade:** restoration is done by hand (ghost outlines, carry each part, the car changes as you work, the First Start
+moment). See GAME_BIBLE section 24.2; it wins where it differs from the text below.
 **Player view:** place the bench (2,500, T2). Put a frame (van, pickup or classic) on it; the bench lists what the car
 still needs (engine, wheels, glass, panels, interior). Add parts from your stash; each fitted part takes 10 s with a
 little animation. Done: a drivable restored car with 1 to 5 stars (average of rarity and condition of its parts).

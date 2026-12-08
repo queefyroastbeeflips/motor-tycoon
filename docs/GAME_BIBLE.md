@@ -798,7 +798,7 @@ If two answers are no, change the design before building.
 | Update 2 | wheels and parts cosmetics, Car Show, Rusty Rascals, yard dog, crews |
 | Update 3 | Yard Crew and yard storage, help flare |
 | Season 1+ | holiday events as the calendar allows, Robux cosmetics |
-| From section 23 | Launch: simple rare wrecks, "time to next rung" estimate and pinned goal, the never-delete rules for dropped loot. Update 1: rare wreck announcements. Update 2: Junkyard Legend quest, Shared Haul. Update 3: Yard Builder. |
+| From section 23 | Launch: simple rare wrecks, "time to next rung" estimate and pinned goal, the never-delete rules for dropped loot. Update 1: rare wreck announcements. Update 2: Junkyard Legend quest, Shared Haul, Yard Builder. |
 
 ---
 
@@ -862,7 +862,7 @@ the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed t
 - Visitors can like a yard. "Top yards" on the leaderboard board.
 - **This is the long-game goal players set for themselves.** At tier 4-5 many will spend more time building than
   buying tools, just as LT2 veterans do.
-- **When:** Update 3, with the building flag. The plot must be big enough: check Yard.SLOT_COUNT and the plot size
+- **When:** Update 2 ("Build and Restore", section 16), with the building flag. The plot must be big enough: check Yard.SLOT_COUNT and the plot size
   before starting.
 
 ### 23.6 Shared Haul
@@ -892,3 +892,85 @@ player can see how far away the big goal is.
 ### 23.8 The vibe check (add to the fun check in 22.10)
 6. Would a player happily do this for an hour with music on and a friend in voice chat?
 7. If a bug happens in the middle of it, does the player lose nothing?
+
+---
+
+## 24. More lessons: A Dusty Trip, Car Dealership Tycoon, Refinery Caves (planner, 2026-12-08)
+
+These are the three Roblox games closest to ours: building a car by hand from scavenged parts, cars as identity, and
+Lumber Tycoon-style hauling with base building.
+
+### 24.1 What each one teaches
+| Game | What players love | What we take |
+|---|---|---|
+| **A Dusty Trip** | You fix a broken car by carrying each part to it by hand (4 tires, doors, engine, radiator, fuel). The road trip is the adventure; groups of up to 4. | Restoration is done with your hands, not in a menu (24.2). The First Start moment. Group trips (Shared Haul, 23.6). |
+| **Car Dealership Tycoon** | Your cars are your identity; checkpoint races; seasonal collectibles hidden around the map (for example 40 golden turkeys); season tasks like "Drive 15 miles". | Time trials (24.3), Golden Hubcap hunts (24.4), "drive X miles" daily jobs. We do NOT copy money for simply driving or idle money from parked cars: in our game you earn by hauling (pillar 1). |
+| **Refinery Caves 2** | Built openly on the Lumber Tycoon 2 formula: gather, process, then build a base with an extended building system. | Proof that building is the long-term heart of the genre. Yard Builder (23.5) is a must-have for Update 2, not a nice extra. |
+
+### 24.2 Hands-on restoration (upgrade to SYSTEMS_SPEC section 41)
+- The frame sits on the bench with **glowing ghost outlines** where each missing part goes (wheels, hood, doors, engine,
+  radiator, seats, glass).
+- Carry a matching part from your truck bed or stash to its outline and hold E (2 s, wrench sound, sparks). The part
+  bolts on and stays visible. The bench list becomes a checklist that ticks off; it is not where you do the work.
+- **The car changes as you work:** first a rusty frame, then a rolling chassis, then a body with mismatched panels, then
+  a finished car. Mismatched colours are fine; a paint step at the end makes it match.
+- **First Start:** when the last part goes on, the player gets in and turns the key. Two coughs and smoke, then a roar,
+  the headlights flash, confetti, and Pip: "She LIVES!" The stars (1-5) appear over the car. This is the best moment in
+  the game, so make it the best.
+- A rare engine is visible under an open hood at the Car Show, so rare parts are a flex even inside a car.
+- A friend can bolt on parts for you (same Shared Haul rules: the parts still come from your stash).
+- Cancel still returns every part (unchanged).
+
+### 24.3 Time trials (joy of driving, no grind)
+- Three routes at launch of Update 2: **Pine Ridge Trail** (dirt, jumps), **Ironworks Loop** (tight streets),
+  **Lake Rust Shore** (fast, splashy). Bogwater Mud Run and Whiteout Ice Run come with those regions.
+- Start at a flag post; ring checkpoints; a ghost of your best run drives with you.
+- Medals: bronze, silver, gold. The first gold on each route pays a one-time 2,000 × tier and a badge. Repeat runs pay
+  nothing; they are for leaderboards and bragging.
+- Any truck works, but medal times are set so the starter pickup can get gold with skill. Upgrades help but are not
+  required.
+
+### 24.4 Golden Hubcap hunts (seasonal collectibles)
+- Each event hides 25 golden hubcaps around the map (rooftops, under bridges, in the lake shallows, on top of the
+  junk heap). A hidden one has a faint shine and a tiny chime when you are close.
+- Rewards: 5 found = a paint finish, 15 = a horn sound, 25 = a trophy mount and badge. Cosmetic only; they never come
+  back as the same item (the trophy names the event and year).
+- A codex page counts them. Radio Rosa gives one hint a day for the trickiest three.
+- Events: Halloween (pumpkin hubcaps), Winter (snowflake hubcaps), Summer (beach-ball hubcaps). Calendar in DETAILS_BOOK
+  section 11.
+
+### 24.5 Road happenings (keep long drives alive)
+About every 8-12 minutes of driving, the server may spawn one small happening near the player (not for everyone at
+once). Each is short, optional and fun.
+| Happening | What you do | Reward |
+|---|---|---|
+| Broken-down NPC car | tow it to the garage | small tip (50 × tier) and a thank-you line |
+| Runaway tire | chase it down a hill and grab it | a tire part |
+| Spilled scrap | a dropped load on the road; scoop it up | free loot |
+| Storm rolling in | the sky darkens; wrecks in the storm get rarer loot for 3 minutes | rarity bump (Storm Chaser badge) |
+| Pip's dare | "Bet you can't jump that ramp." | a toast and a personal best |
+Rules: never block the road, never chase the player, gone after 3 minutes if ignored.
+
+### 24.6 Every tier adds a new verb or place, not only bigger numbers
+The grind can be continuous; it must not be repetitive. Check list (match section 3 and SYSTEMS_SPEC):
+| Tier | New verb or place |
+|---|---|
+| 1 | process (machines in the yard), contracts |
+| 2 | tow and trailer, Pine Ridge expedition, the Junkyard Legend quest, time trials |
+| 3 | the first full restoration by hand (the bench opens at tier 2), Old Smokey, off-road on Monster Tires |
+| 4 | The Dustbowl, heavy winch recoveries, collector restores |
+| 5 | Bogwater and Whiteout Valley, the Wrecking Crane lifts whole cars |
+If a tier only adds a stronger tool, add a verb before shipping it.
+
+### 24.7 Welcome back (long games lose people who take a break)
+- A player back after 7+ days: the "while you were away" panel (decision 13) adds Pip's 3-line recap of what is new,
+  and the next three sales pay +25% ("Welcome back bonus"). Nothing was lost while they were gone.
+- The goal line shows exactly where they left off: "You were saving for: Demolition Rig (62%)."
+
+### 24.8 Roadmap placement
+| Release | From section 24 |
+|---|---|
+| Launch | "drive X miles" daily jobs (when daily jobs ship), welcome back bonus and recap |
+| Update 1 | road happenings (tow, runaway tire, spilled scrap) |
+| Update 2 | hands-on restoration and First Start, time trials (3 routes), first Golden Hubcap hunt (the next holiday) |
+| Update 3+ | storm happening with rarity bump, Bogwater and Whiteout time trials |
