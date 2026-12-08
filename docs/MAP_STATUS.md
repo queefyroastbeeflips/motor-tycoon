@@ -380,3 +380,6 @@ New CuriosityDetail: nine odd things to find, nothing to collect: crashed plane 
 New RegionGateways: a decor-only arch (pillars, beam, neon strip, name on both faces) where a road crosses into a region. Four placed today: Ironworks (highway), Pine Ridge (highway), Old Smokey (SmokeyRoad), Bogwater (BogRoad). Quarry and Dustbowl got none because their entry roads start inside the region rect; Whiteout is secret on purpose. MapAudit ALL PASS: pass 259, fail 0, parts 17679.
 
 RegionGateways follow-up: the sampling now runs a step past each segment end, so Crusher Quarry (QuarryRoad, boundary right at a vertex) gets its arch too. Five gateways: Ironworks, Pine Ridge, Crusher Quarry, Old Smokey, Bogwater. Dustbowl has none (its roads start inside the region; WidowmakerPass crosses while elevated). MapAudit ALL PASS: pass 259, fail 0, parts 17687.
+
+## 2026-12-07 night: Speedway infield
+New InfieldDetail: hay-bale S chicane, red/white tyre stacks, a parked pace car with a blue light bar, a scoreboard on legs (SPEEDWAY / LAP RECORD: YOURS TO TAKE, a joke line, not a real record) and a ring of cones round the hut. All inside |dx|<70, |dz|<34 of the oval centre. MapAudit ALL PASS: pass 259, fail 0, parts 17786, busiest chunk 305.
