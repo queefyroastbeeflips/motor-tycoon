@@ -430,6 +430,9 @@ def wreck():
     shell.data.materials.clear()
     shell.data.materials.append(ck.material("Shell", (0.46, 0.22, 0.14), 0.85, 0.35))
     bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.select_all(action="DESELECT")
+    shell.select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)  # the importer may leave an axis rotation on the object
     low = min(v.co.z for v in shell.data.vertices)  # blender z is game up (y)
     shell.location.z += 0.9 - low  # rest the shell on blocks
     bpy.ops.object.select_all(action="DESELECT")
