@@ -345,8 +345,6 @@ Mutation: Frozen. Mood: white-blue, wind, silence.
 
 ## 15. Per-tier balance sheet (targets; Config and the sims make them real)
 
-| Tier band | Earned needed | Target minutes to reach | Implied average income | Biggest purchase in the band | Minutes of income it should cost |
-|---|---|---|---|---|---|
 **Updated 2026-12-08 from the pace model (ECONOMY_CHECK.md), with the proposed thresholds 1,500 / 35,000 / 200,000 /
 700,000 / 2,500,000 and income +40% a tier. The older table (flat income, today's thresholds) is replaced.**
 | Tier band | Earned needed | Reached at | Income while in the band | Biggest purchase in the band | Hours of income it costs |
@@ -357,9 +355,9 @@ Mutation: Frozen. Mood: white-blue, wind, silence.
 | 3 to 4 | 500,000 | 10.5 h | ~1,300 / min | Demolition Rig 300,000 | 3.9 h |
 | 4 to 5 | 1,800,000 | 27 h | ~1,800 / min | Industrial Shredder 600,000 | 5.5 h |
 | 5 and up | - | - | ~2,500 / min | Wrecking Crane 2,000,000 | 13 h (the dream purchase) |
-Check for the first tuning pass: from tier 2 up the targets say income barely grows while prices grow 10 x per rung.
-Either income must grow with each rung (the tools multiply loot, so a tier-3 player with the Rig should earn about
-3,000 / min, not 1,450) or the top tools must cost less. **Desk check with the real Config numbers: docs/ECONOMY_CHECK.md (the world is short of salvage; fix first).** **The pacing rule is now GAME_BIBLE section 23.7** (Parker
+How the income grows (ECONOMY_CHECK E2-E5): region spawners, region richness and materials, beacons for the empty
+outbound drive, and bigger late beds; tool yield alone cannot do it because it fills the bed by weight. **The world
+is short of salvage today; fix that first (ECONOMY_CHECK E0).** **The pacing rule is now GAME_BIBLE section 23.7** (Parker
 wants a long, Lumber-Tycoon-style late game): the big rungs at tiers 3-5 may take hours, as long as each new tool raises
 income by at least 40%, a small goal is always close by, and the HUD shows the time to the next rung. Measure with the
 [Pace] log on a real run before changing either side.
