@@ -68,30 +68,66 @@ def wheel(d, cx, cy, r):
 
 
 def tow_truck(d, x, y):
-    """Faces left. (x, y) = ground contact of the rear wheel centre line."""
-    red, dark, glass, steel, yel = (214, 62, 30), (140, 38, 24), (150, 215, 240), (150, 160, 175), (255, 200, 40)
-    # deck
-    d.rounded_rectangle([*p(x - 20, y - 190), *p(x + 520, y - 130)], radius=8 * K, fill=steel, outline=INK, width=5 * K)
+    """Faces left. (x, y) = ground line. Cab, short hood, long flat deck, A-frame boom, stripe, lights."""
+    red, dark, glass, steel, yel = (214, 62, 30), (150, 40, 24), (150, 215, 240), (150, 160, 175), (255, 200, 40)
+    chrome = (214, 220, 230)
+    # deck and rails
+    d.rounded_rectangle([*p(x + 250, y - 175), *p(x + 760, y - 128)], radius=8 * K, fill=steel, outline=INK, width=5 * K)
+    d.rectangle([*p(x + 250, y - 200), *p(x + 275, y - 175)], fill=dark, outline=INK, width=4 * K)
+    d.rectangle([*p(x + 735, y - 190), *p(x + 760, y - 175)], fill=dark, outline=INK, width=4 * K)
+    # headboard behind the cab
+    d.rectangle([*p(x + 250, y - 290), *p(x + 275, y - 175)], fill=dark, outline=INK, width=5 * K)
     # cab
-    d.polygon([p(x + 10, y - 130), p(x + 10, y - 330), p(x + 90, y - 400), p(x + 250, y - 400), p(x + 300, y - 330), p(x + 300, y - 130)], fill=red, outline=INK, width=6 * K)
-    d.polygon([p(x + 50, y - 330), p(x + 100, y - 375), p(x + 235, y - 375), p(x + 262, y - 330)], fill=glass, outline=INK, width=5 * K)
-    # hood
-    d.polygon([p(x - 190, y - 130), p(x - 190, y - 240), p(x - 120, y - 270), p(x + 10, y - 270), p(x + 10, y - 130)], fill=red, outline=INK, width=6 * K)
-    d.rectangle([*p(x - 196, y - 190), *p(x - 170, y - 150)], fill=(60, 60, 70), outline=INK, width=4 * K)
-    d.ellipse([*p(x - 188, y - 235), *p(x - 150, y - 205)], fill=(255, 245, 190), outline=INK, width=3 * K)
-    # boom
-    d.line([p(x + 440, y - 190), p(x + 300, y - 470)], fill=INK, width=30 * K)
-    d.line([p(x + 440, y - 190), p(x + 300, y - 470)], fill=yel, width=20 * K)
-    d.line([p(x + 300, y - 470), p(x + 150, y - 405)], fill=INK, width=26 * K)
-    d.line([p(x + 300, y - 470), p(x + 150, y - 405)], fill=yel, width=16 * K)
-    d.line([p(x + 160, y - 405), p(x + 150, y - 330)], fill=INK, width=6 * K)
-    # beacon
-    d.rectangle([*p(x + 120, y - 418), *p(x + 190, y - 400)], fill=(255, 170, 30), outline=INK, width=4 * K)
-    # wheels
-    wheel(d, x - 100, y - 60, 66)
-    wheel(d, x + 360, y - 60, 66)
-    wheel(d, x + 460, y - 60, 66)
-    d.rounded_rectangle([*p(x - 200, y - 134), *p(x + 530, y - 112)], radius=6 * K, fill=(40, 40, 52), outline=INK, width=4 * K)
+    d.polygon([p(x - 30, y - 128), p(x - 30, y - 250), p(x + 20, y - 345), p(x + 140, y - 350), p(x + 205, y - 250), p(x + 250, y - 245), p(x + 250, y - 128)], fill=red, outline=INK, width=6 * K)
+    d.polygon([p(x + 5, y - 255), p(x + 38, y - 318), p(x + 130, y - 322), p(x + 180, y - 255)], fill=glass, outline=INK, width=5 * K)
+    d.line([p(x + 90, y - 255), p(x + 95, y - 322)], fill=INK, width=4 * K)
+    d.line([p(x + 80, y - 245), p(x + 80, y - 135)], fill=dark, width=4 * K)  # door line
+    d.rounded_rectangle([*p(x + 55, y - 215), *p(x + 78, y - 205)], radius=3 * K, fill=chrome, outline=INK, width=2 * K)
+    # hood and bumper
+    d.polygon([p(x - 215, y - 128), p(x - 215, y - 215), p(x - 160, y - 245), p(x - 30, y - 250), p(x - 30, y - 128)], fill=red, outline=INK, width=6 * K)
+    d.rounded_rectangle([*p(x - 232, y - 160), *p(x - 205, y - 118)], radius=6 * K, fill=chrome, outline=INK, width=4 * K)
+    d.ellipse([*p(x - 215, y - 212), *p(x - 178, y - 184)], fill=(255, 246, 195), outline=INK, width=3 * K)
+    # orange stripe along the body
+    d.polygon([p(x - 215, y - 150), p(x + 250, y - 150), p(x + 250, y - 138), p(x - 215, y - 138)], fill=(255, 140, 40))
+    # exhaust stack
+    d.rectangle([*p(x + 215, y - 400), *p(x + 235, y - 245)], fill=(70, 74, 86), outline=INK, width=4 * K)
+    # boom: A-frame with a hook cable
+    d.line([p(x + 470, y - 178), p(x + 560, y - 440)], fill=INK, width=30 * K)
+    d.line([p(x + 470, y - 178), p(x + 560, y - 440)], fill=yel, width=18 * K)
+    d.line([p(x + 640, y - 178), p(x + 560, y - 440)], fill=INK, width=30 * K)
+    d.line([p(x + 640, y - 178), p(x + 560, y - 440)], fill=yel, width=18 * K)
+    d.line([p(x + 560, y - 440), p(x + 905, y - 330)], fill=INK, width=26 * K)
+    d.line([p(x + 560, y - 440), p(x + 905, y - 330)], fill=yel, width=15 * K)
+    d.line([p(x + 905, y - 330), p(x + 905, y - 215)], fill=INK, width=5 * K)
+    d.ellipse([*p(x + 893, y - 215), *p(x + 917, y - 190)], fill=(60, 60, 70), outline=INK, width=4 * K)
+    # beacon on the cab roof
+    d.rectangle([*p(x + 40, y - 368), *p(x + 110, y - 350)], fill=(255, 170, 30), outline=INK, width=4 * K)
+    # chassis, wheels, mud flaps
+    d.rounded_rectangle([*p(x - 232, y - 130), *p(x + 765, y - 108)], radius=6 * K, fill=(40, 40, 52), outline=INK, width=4 * K)
+    wheel(d, x - 120, y - 62, 64)
+    wheel(d, x + 520, y - 62, 64)
+    wheel(d, x + 620, y - 62, 64)
+    d.rectangle([*p(x + 700, y - 110), *p(x + 715, y - 60)], fill=(30, 30, 38))
+
+
+def tire_stack(d, x, y, n):
+    for i in range(n):
+        cy = y - i * 34
+        d.ellipse([*p(x - 62, cy - 56), *p(x + 62, cy)], fill=(30, 22, 38), outline=(70, 44, 74), width=3 * K)
+        d.ellipse([*p(x - 26, cy - 40), *p(x + 26, cy - 14)], fill=(52, 28, 52))
+
+
+def fence(d, x0, x1, y):
+    for x in range(x0, x1, 46):
+        d.line([p(x, y), p(x, y - 90)], fill=(48, 26, 56), width=3 * K)
+    d.line([p(x0, y - 90), p(x1, y - 90)], fill=(48, 26, 56), width=5 * K)
+    d.line([p(x0, y - 45), p(x1, y - 45)], fill=(48, 26, 56), width=2 * K)
+
+
+def birds(d):
+    for bx, by, sc in ((1100, 220, 1.0), (1180, 190, 0.8), (1260, 245, 0.7), (460, 360, 0.6)):
+        d.arc([*p(bx - 18 * sc, by - 10 * sc), *p(bx, by + 10 * sc)], 200, 340, fill=(40, 20, 44), width=4 * K)
+        d.arc([*p(bx, by - 10 * sc), *p(bx + 18 * sc, by + 10 * sc)], 200, 340, fill=(40, 20, 44), width=4 * K)
 
 
 def crushed_car(d, x, y):
@@ -128,10 +164,29 @@ def main(out):
     d.line([p(1420, 470), p(1420, 560)], fill=(48, 26, 56), width=4 * K)
     ridge(im, 790, 10, (52, 28, 52), 3, 120)
     d.rectangle([0, int(790 * K), w, h], fill=(52, 28, 52))
-    d.rectangle([0, int(900 * K), w, h], fill=(36, 20, 40))
-    crushed_car(d, 1330, 905)
-    tow_truck(d, 700, 905)
-    d.line([p(1050, 700), p(1330, 840)], fill=INK, width=6 * K)
+    d.rectangle([0, int(925 * K), w, h], fill=(36, 20, 40))
+    tire_stack(d, 215, 905, 3)
+    tire_stack(d, 1860, 905, 4)
+    fence(d, 0, 1920, 800)
+    birds(d)
+    # a rare find glowing in the yard
+    glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gx, gy = 1320 * K, 880 * K
+    for r in range(150 * K, 0, -6):
+        gd.ellipse([gx - r, gy - r, gx + r, gy + r], fill=(90, 230, 255, int(110 * (1 - r / (150 * K)) ** 2)))
+    im.alpha_composite(glow)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([*p(1295, 855), *p(1345, 900)], radius=8 * K, fill=(150, 240, 255), outline=INK, width=4 * K)
+    d.line([p(1308, 870), p(1332, 870)], fill=(255, 255, 255), width=4 * K)
+    crushed_car(d, 1390, 925)
+    tow_truck(d, 560, 925)
+    d.line([p(1465, 600), p(1530, 840)], fill=INK, width=5 * K)
+    # dust
+    rnd2 = random.Random(9)
+    for _ in range(40):
+        dx, dy, dr = rnd2.randint(250, 1750), rnd2.randint(880, 940), rnd2.randint(4, 12)
+        d.ellipse([*p(dx - dr, dy - dr), *p(dx + dr, dy + dr)], fill=(120, 76, 96))
     # grain and vignette
     g = Image.effect_noise((w, h), 18).convert("L").point(lambda v: v // 6)
     im = Image.composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im, g)
