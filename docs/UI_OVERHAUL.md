@@ -1,0 +1,40 @@
+# UI overhaul plan (map lane review, 2026-12-08)
+
+Owner asked for a full UI overhaul ("clunky"). The client UI belongs to the BUILD lane (src/client/*), so this is a
+review and a plan for them, not an edit. Looked at in Studio on a 1320 x 420 play view, fresh profile, standing in
+Westfield. Nothing here changes gameplay.
+
+## What looks clunky (seen on screen)
+1. Two button groups with no shared look. Stats and Sound are flat blue at the top left, Yard / Codex / Paint / Map
+   are green, purple, orange and blue at the bottom left. Four colours for four buttons says nothing.
+2. Roblox's default player list (People, Money, Items) is still open top right. It repeats the money already in the
+   bottom bar and costs a big dark box over the world.
+3. Floating chips with no home: "Explored 1/9" and the waypoint chip ("Ironworks 11 m") sit at different spots on the
+   right edge. The waypoint chip lands on top of shop signs in town.
+4. World labels fight each other: the CONVOY text, "Contract Board" and shop name signs overlap each other at a
+   normal street view distance.
+5. The Codex panel is a small dark box that opens over the "Next upgrade" banner and the bottom bar, so the two
+   things you look at most get covered. No tabs, no clear header, "???" tiles with no hint of the reward.
+6. The carry bar reads "Carry 544/100" in solid red the whole time. It looks like an error, not a state.
+7. The "Next upgrade" banner and the money / carry bar are two stacked boxes that should read as one bottom bar.
+
+## Direction (one look, fewer things)
+- One bottom bar: money on the left, carry in the middle, the next goal as a single line above it, small icon
+  buttons on the right (Yard, Codex, Paint, Map) in ONE accent colour, with the open one highlighted.
+- Hide the default player list (StarterGui:SetCoreGuiEnabled PlayerList false) and show money and items only in our bar.
+- One slim corner stack for status chips (Explored, waypoint, convoy), in a fixed order, never over the street.
+- Panels (Codex, Stats, Yard) share one frame: header with title and close X, tab row, scrolling body, always sized so
+  the bottom bar stays visible (UiKit.fit already does most of this).
+- Carry bar: neutral when under capacity, amber past 80 percent, red only when over the limit and a tooltip saying why.
+- World labels: fade out by distance, one label at a time near the cursor, never over a shop name sign.
+- Keep every touch target at least 44 px and every panel usable with a gamepad (UiKit already enforces these).
+
+## Suggested order for BUILD
+1. Hide the default player list and move Items into the bar (small, safe, immediate win).
+2. One colour and one icon set for the four buttons.
+3. Merge the banner and money / carry bar into one bottom bar.
+4. Chip stack in a corner.
+5. Panel frame and Codex tabs.
+6. Label distance fade.
+
+Map lane can take any of these (MapScreen is already ours) once BUILD says which files are free.
