@@ -62,7 +62,11 @@ local function compact(): boolean
 		return true
 	end
 	local camera = workspace.CurrentCamera
-	return UserInputService.TouchEnabled and camera ~= nil and camera.ViewportSize.Y < 500
+	if not UserInputService.TouchEnabled or camera == nil then
+		return false
+	end
+	-- Short (landscape phone) or narrow (portrait phone): six 110 px buttons will not fit along the bottom.
+	return camera.ViewportSize.Y < 500 or camera.ViewportSize.X < 500
 end
 
 -- Open menu: the six buttons sit in one tidy grid under the Menu button. A UIGridLayout sets their cell size and place, so
