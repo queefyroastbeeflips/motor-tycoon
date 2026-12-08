@@ -11,6 +11,8 @@ local RegionEconomy = {}
 RegionEconomy.RICHNESS = {
 	Westfield = 1.0,
 	Wilderness = 1.5,
+	OpenCountry = 1.5, -- salvage spot zones outside the regions (World/SalvageSpots)
+	LakeRust = 2.5,
 	Ironworks = 4.5,
 	PineRidge = 3.1,
 	CrusherQuarry = 3.5,
@@ -39,6 +41,64 @@ RegionEconomy.WRECKS = {
 	GhostWreck = true,
 	RadioWreck = true,
 } :: { [string]: boolean }
+
+-- Areas behind the frontier barrier (World/Frontier): the spawner fills their spots only once FrontierOpen is true.
+RegionEconomy.FRONTIER = {
+	CrusherQuarry = true,
+	OldSmokey = true,
+	Dustbowl = true,
+	Bogwater = true,
+	WhiteoutValley = true,
+} :: { [string]: boolean }
+
+-- Small-object mix for spot zones that have no RegionLoot table (open country, Lake Rust).
+RegionEconomy.SMALL_FALLBACK =
+	{ Appliance = 35, MetalCrate = 40, ElectricalCabinet = 25 } :: { [string]: number }
+
+-- Picks a small salvage type for a Small spot from a RegionLoot table (wrecks are left out; Wreck spots hold those).
+-- `r` is a number in [0, 1). Sorted order so a seeded roll gives the same pick on every server.
+function RegionEconomy.pickSmall(weights: { [string]: number }?, r: number): string
+	local source = weights or RegionEconomy.SMALL_FALLBACK
+	local ids: { string } = {}
+	local total = 0
+	for id, w in source do
+		if not RegionEconomy.WRECKS[id] and w > 0 then
+			table.insert(ids, id)
+			total += w
+		end
+	end
+	if total <= 0 then
+		return RegionEconomy.pickSmall(RegionEconomy.SMALL_FALLBACK, r)
+	end
+	table.sort(ids)
+	local target = r * total
+	local running = 0
+	for _, id in ids do
+		running += source[id]
+		if target < running then
+			return id
+		end
+	end
+	return ids[#ids]
+end
+
+-- Which salvage type a spot holds: a Car Wreck on a Wreck spot, else a pick from the region's small mix.
+function RegionEconomy.spotType(
+	_region: string, -- kept so callers read naturally; the loot table already carries the region's mix
+	kind: unknown,
+	lootTable: { [string]: number }?,
+	r: number
+): string
+	if kind == "Wreck" then
+		return "CarWreck"
+	end
+	return RegionEconomy.pickSmall(lootTable, r)
+end
+
+-- Whether a spot's region is open to players (frontier areas need the frontier open).
+function RegionEconomy.spotOpen(region: string, frontierOpen: boolean): boolean
+	return frontierOpen or not RegionEconomy.FRONTIER[region]
+end
 
 function RegionEconomy.richness(regionId: string?): number
 	return RegionEconomy.RICHNESS[regionId or "Wilderness"] or 1

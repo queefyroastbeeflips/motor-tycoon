@@ -53,6 +53,7 @@ check(next(none) == nil, "open country adds no extras")
 
 -- Every extra material exists, is common, and every richness region id is a real region (or the wilderness).
 local Regions = load("Regions")
+local SPOT_ZONES = { Wilderness = true, OpenCountry = true, LakeRust = true }
 for regionId, byType in RegionEconomy.EXTRAS do
 	check(regionId == "Wilderness" or Regions.get(regionId) ~= nil, regionId .. " is a real region")
 	for _, extras in byType do
@@ -67,10 +68,34 @@ for regionId, byType in RegionEconomy.EXTRAS do
 end
 for regionId in RegionEconomy.RICHNESS do
 	check(
-		regionId == "Wilderness" or Regions.get(regionId) ~= nil,
-		regionId .. " richness is a real region"
+		SPOT_ZONES[regionId] == true or Regions.get(regionId) ~= nil,
+		regionId .. " richness is a real region or spot zone"
 	)
 end
+
+-- Spots (ECONOMY_CHECK E2): wreck spots hold wrecks, small spots roll their region's small mix (never a wreck), zones
+-- without a loot table use the fallback mix, and frontier areas wait for the frontier.
+local RegionLoot = load("RegionLoot")
+check(
+	RegionEconomy.spotType("PineRidge", "Wreck", RegionLoot.tables.PineRidge, 0.5) == "CarWreck",
+	"wreck spot"
+)
+for _, r in { 0, 0.25, 0.5, 0.75, 0.999 } do
+	local t = RegionEconomy.spotType("Ironworks", "Small", RegionLoot.tables.Ironworks, r)
+	check(
+		t == "Appliance" or t == "MetalCrate" or t == "ElectricalCabinet",
+		"Ironworks small spot " .. t
+	)
+	check(
+		not RegionEconomy.WRECKS[RegionEconomy.spotType("LakeRust", "Small", nil, r)],
+		"fallback never a wreck"
+	)
+end
+check(RegionEconomy.pickSmall({ Appliance = 1 }, 0.9) == "Appliance", "a one-item mix picks it")
+check(RegionEconomy.pickSmall({ CarWreck = 5 }, 0.3) ~= "CarWreck", "a wreck-only mix falls back")
+check(RegionEconomy.spotOpen("PineRidge", false), "launch regions are open")
+check(not RegionEconomy.spotOpen("CrusherQuarry", false), "the Quarry waits for the frontier")
+check(RegionEconomy.spotOpen("CrusherQuarry", true), "the Quarry opens with the frontier")
 
 -- Aluminium: pressable, its bundle keeps the ~30% press premium, it has a look and a Codex tile.
 local al, bundle = Materials.Aluminium, Materials.AluminiumBundle

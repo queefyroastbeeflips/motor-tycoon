@@ -1909,3 +1909,20 @@ NOT verified: anything in Studio (no Studio this run). Please check in the TEST 
 Materials tab shows two new tiles. The region spawner (E2) is still to build: the map lane's SalvageSpots are landing.
 Note for anyone measuring Run A: with richness on, event wrecks that spawn in rich regions now pay more; Run A in the
 Westfield field is unaffected (richness 1.0 there).
+
+## 2026-12-08 ~17:30 CT planner (building): region spawner (ECONOMY_CHECK E2, the launch blocker)
+Built:
+- server/Services/RegionSpawnService (new, flag `regionSpawner`, on; started right after WorldService): fills every
+  open map-lane SalvageSpot once. Wreck spots get a Car Wreck; Small spots roll their region's mix from
+  RegionLoot.tables (wrecks left out) or, for OpenCountry and LakeRust (no loot table), RegionEconomy.SMALL_FALLBACK.
+  Frontier areas (Quarry, Old Smokey, Dustbowl, Bogwater, Whiteout) wait until Workspace FrontierOpen is true and fill
+  when it flips. Each object gets SpawnRegion = the spot's Region (its pay) and SpotId. No loop: SalvageService already
+  respawns every object in place on its own timer. Prints "[RegionSpawn] filled ..." with counts per region at start.
+- Config/RegionEconomy: richness for the spot zones OpenCountry 1.5 and LakeRust 2.5; FRONTIER list; pickSmall,
+  spotType, spotOpen (pure, tested).
+VERIFIED: full offline suite in a Linux checkout (all PASS, 0 new type messages, 0 cycles); on this PC stylua clean,
+selene 0/0, rojo build OK.
+NOT verified in Studio. Please check in the TEST place: the Output shows "[RegionSpawn] filled LakeRust 20, OpenCountry
+30, Ironworks 35, PineRidge 30, Westfield 27" (roughly; the map lane's placement may make fewer); walk Ironworks and
+Pine Ridge and see salvage; strip a Pine Ridge wreck (Aluminium). With DevFlag("frontier", true) the Quarry fills.
+Map lane: thanks for SalvageSpots; the spawner reads Region, Kind and Level exactly as your module sets them.
