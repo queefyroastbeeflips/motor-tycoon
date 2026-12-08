@@ -1840,3 +1840,6 @@ World/LandmarkBuilder. Please keep module file names unique across src (the test
 ## 2026-12-07 ~23:25 CT planner: C-1 started, tow ratings (flag off)
 - Config/TowRules (class of each load, rating of each vehicle, check()), TowService.tryHook refuses under-rated vehicles when Flags.towRating is on. Off by default and no vehicle other than the Tow Truck can hook yet, so no game change. Unit test: tests/test_tow_rules.luau. NOT seen in Studio.
 - At-rating slowdown is applied through TowLoad (flag on). Not done for C-1: let more vehicles hook (needs a TowHook and a hitch look on non-tow bodies, a design call), per-car handling fields.
+
+## 2026-12-07 ~23:40 CT planner: illustrated key art draft
+tools/art/make_illustration.py draws a flat, illustrated MOTOR TYCOON key art (sunset yard, tow truck, crushed car) with PIL only. Draft output: docs/LAUNCH_KIT/art/thumb_illustrated_draft.png. Owner asked for the thumbnail to be parked and maybe go illustrated; this is a starting point, not final. Not uploaded anywhere.
