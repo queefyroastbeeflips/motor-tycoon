@@ -58,3 +58,6 @@ Toasts slide and fade and cap their text size. Shop and contract rows, buy/deliv
 
 ## Update 2026-12-08 02:40 (map lane): checked in Studio
 Toast, shop and contract board checked in Studio and read cleanly. Expired contracts say Expired. Convoy board label is three short lines instead of wrapping mid-bracket. Yard machine name labels now show within 42 studs and status labels within 30, so a row of machines no longer stacks its labels on top of each other.
+
+## Update 2026-12-08 13:40 (map lane): phone-size check
+Studio device emulator, iPhone 13 landscape (844 x 390): the shop panel (Ironworks, title and rows) and the contract board (three rows incl. expired and under-a-minute) both fit and read, close button reachable, toast shows above the objective strip. Contract board shows about one and a half rows at once and scrolls; the panel title is large for a short screen. Not tested: a real phone, other panels (auction, parts, yard, paint) at this size, portrait.
