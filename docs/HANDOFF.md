@@ -1827,3 +1827,8 @@ Owner asked for the planner to make the art. Blender (the `bpy` pip package) run
 - Build lane, when Studio is free and only if the owner says go: Bulk Import one car (Hatchback), put the parts on a test
   chassis (offsets are all 0 in the Chassis frame), check size and look, then record ids in VEHICLE_MESHES.md.
   Do not publish.
+
+## 2026-12-08 ~22:30 CT planner: note for the map lane
+CI was red on two things, both fixed on main: RegionVariety.luau formatting, and two modules named "Landmarks"
+(Config/Landmarks and server World/Landmarks), which the cycle check cannot tell apart. The server one is now
+World/LandmarkBuilder. Please keep module file names unique across src (the test harness keys on the file name).
