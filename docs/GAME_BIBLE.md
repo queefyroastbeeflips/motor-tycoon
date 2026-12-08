@@ -666,6 +666,7 @@ Shared rules:
 | Topic | Detailed doc |
 |---|---|
 | Every system's mechanics in detail | docs/SYSTEMS_SPEC.md (companion to this bible) |
+| Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
 | Release gates and QA | READY_TO_RELEASE.md, QA_CHECKLIST.md, QA_SESSION.md, TESTER_GUIDE.md |
 | Build order | PLANNER.md (NEXT UP), BUILD_QUEUE_V2.md |
 | Core loop and ladder | CORE_LOOP.md |
@@ -696,6 +697,8 @@ additions. Each has its job, how it works, and when it ships. They follow the pi
 
 ### 22.2 Your truck, your way (garage customization was missing as a system)
 The truck is the player's character. They must be able to make it theirs.
+- **Already built:** Config/Parts has a 5-slot truck parts system (Tuned/Turbo/Apex engines, All-Terrain/Mud/Monster
+  tires, Hauler bed). Extend it; do not build a second upgrade system. Target numbers: DETAILS_BOOK section 7.
 - **Performance upgrades** (coin sinks, at the Starter Garage, Config/Parts): engine (top speed +5% per level, 3 levels
   per tier), tires (grip and mud, includes Monster Tires at tier 3), suspension (less tipping with heavy loads), bed
   extender (+10% cargo per level). Each upgrade is a visible change on the truck (bigger tires, lift, longer bed).

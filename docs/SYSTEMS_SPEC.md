@@ -222,6 +222,7 @@ both from the shop until then (part of the reveal schedule).
 ## 15. Objectives and the goal line
 **Player view:** one line at the top of the screen with the current goal and its reward. Done: "Objective complete!
 (+$25)" and the next one slides in.
+**Step-by-step script with Pip's lines and the trigger for each step:** DETAILS_BOOK section 1.
 **Rules (Config/Objectives), target order (bible decision 12):** strip a crate (+25), sell at the Dealer (+75), get the
 free pickup, drive to a Car Wreck and strip it (+150), buy a tool at Miller's (+50), buy the Sorting Conveyor, place it
 at your yard (+50), run 10 Mixed Scrap through it (+50), buy the Utility Trailer (+75), buy the Metal Press (+100), reach
