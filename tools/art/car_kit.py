@@ -191,14 +191,28 @@ def body_shell(car):
         box(bm, -wr, wr, yr + 0.12, yr + 0.35, zr - 0.2, zr + 0.5)
     elif car.get("spoiler") == "lip":
         box(bm, -2.9, 2.9, 2.2, 2.5, ztail - 0.9, ztail - 0.3)
-    if car.get("fins"):  # tail fins: a swept blade on each rear fender, tallest at the back
-        for sx in (-1, 1):
-            xo = sx * (HW - 0.6)
-            for k in range(5):
-                t = k / 4
-                z0 = ztail - 2.6 + t * 2.2
-                yb, _ = interp(top, z0)
-                box(bm, xo - 0.17, xo + 0.17, yb - 0.1, yb + 0.15 + 0.9 * t, z0, z0 + 0.62)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def tail_fins(car):
+    """Swept blade on each rear fender, built apart so the arch boolean cannot swallow it."""
+    bm = bmesh.new()
+    top = car["top"]
+    ztail = car["tail"] if "tail" in car else top[-1][0]
+    for sx in (-1, 1):
+        xo = sx * (HW - 0.6)
+        yb0, _ = interp(top, ztail - 2.6)
+        yb1, _ = interp(top, ztail - 0.1)
+        # side profile (z, y): low at the front, swept up to a point behind the tail lamp
+        prof = [(ztail - 2.6, yb0 - 0.1), (ztail - 0.1, yb1 - 0.1), (ztail + 0.35, yb1 + 1.35), (ztail - 0.4, yb1 + 0.95), (ztail - 1.5, yb0 + 0.35)]
+        lo = [bm.verts.new(B(xo - 0.15, y, z)) for z, y in prof]
+        hi = [bm.verts.new(B(xo + 0.15, y, z)) for z, y in prof]
+        for i in range(len(prof)):
+            j = (i + 1) % len(prof)
+            bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+        bm.faces.new(lo[::-1])
+        bm.faces.new(hi)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -502,8 +516,8 @@ def build_car(name, car, clear=True):
         if key == "Body":
             cut_arches(obj)
         finish(obj, bevel, smooth=key in ("Body", "Trim"))
-        if key == "Body" and "bed" in car:
-            extra = new_obj(f"{name}_bed", bed_walls(car))
+        if key == "Body" and ("bed" in car or car.get("fins")):
+            extra = new_obj(f"{name}_bed", bed_walls(car) if "bed" in car else tail_fins(car))
             extra.data.materials.append(mat)
             finish(extra, 0.06)
             bpy.ops.object.select_all(action="DESELECT")
