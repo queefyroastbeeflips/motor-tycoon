@@ -798,3 +798,98 @@ If two answers are no, change the design before building.
 | Update 2 | wheels and parts cosmetics, Car Show, Rusty Rascals, yard dog, crews |
 | Update 3 | Yard Crew and yard storage, help flare |
 | Season 1+ | holiday events as the calendar allows, Robux cosmetics |
+| From section 23 | Launch: simple rare wrecks, "time to next rung" estimate and pinned goal, the never-delete rules for dropped loot. Update 1: rare wreck announcements. Update 2: Junkyard Legend quest, Shared Haul. Update 3: Yard Builder. |
+
+---
+
+## 23. Long but loved: what Lumber Tycoon 2 teaches us (planner, 2026-12-08)
+
+Parker: "Lumber Tycoon can be long and grindy but still kinda fun and a nice experience." That is the target feel for
+the mid and late game. MOTOR TYCOON is allowed to be long. It is never allowed to be boring, unfair or lost.
+
+### 23.1 Why Lumber Tycoon 2 works even though it is slow
+| What LT2 does | Why it is fun | What we do with it |
+|---|---|---|
+| **The verb is physical.** Chop, the tree falls, logs go on the truck, the truck bounces home, the sawmill spits planks. | Every lap is a little story with your own hands in it, so the grind is not just a number going up. | Physical parts (Update 1 headline, decision 7) is the most important update after launch. Loot sits in the bed, wobbles, and the bed visibly fills. The drive home is part of the fun, not dead time. |
+| **The world is the progression.** Better wood lives farther away (ferry island, snow past the dynamite, the volcano). You earn the trip. | Each new place feels like an expedition and a reward by itself. | Regions are gated by tier and get farther and stranger (Rust Flats → Dustbowl → Bogwater/Whiteout). Far wrecks pay more per lap even with the longer drive. The first visit to a region plays a short title card and badge. Garage Beacons (22.6) let you skip the drive only after your first visit. |
+| **The best axe is a secret, not a shop item.** The Rukiryaxe needs items from three different shops, dropped down a hidden hatch in the snow area. | Players talk, guess, share and feel clever. The secret becomes the game's legend. | The Junkyard Legend quest (23.3). |
+| **Rare things can appear anywhere.** Spook and Sinister trees show up rarely almost anywhere in October; Phantom wood hides in a cave. | Every trip could be the lucky one. | Rare wreck spawns (23.4). |
+| **Your base is your creation.** Players build houses out of planks they cut themselves. | The grind feeds self-expression, so players set their own long goals. | Yard Builder with your own materials (23.5). |
+| **No pressure.** No energy bar and no timers; the trees will still be there tomorrow. | It is a chill place to hang out, and that keeps people coming back. | Kept: nothing rots, nothing decays offline, no energy, no "come back or lose it" (the streak pauses, decision 11). |
+| **Strangers help each other.** People help haul, show off bases and trade. | Being kind gets you more done. | Convoy, crews, help flare (22.8), plus Shared Haul (23.6). |
+
+### 23.2 What LT2 gets wrong (never copy these)
+| LT2 problem | Why players hate it | Our rule |
+|---|---|---|
+| Logs and trucks lost to physics glitches or the void | Hours of work gone because of a bug | Physics can wobble a load; it never deletes it. A dropped item stays on the road glowing for 5 minutes and anyone can pick it up for its owner; after that it goes to the owner's overflow pile (decision 3). A truck that falls out of the world respawns at the garage with its load. |
+| No tutorial: new players wander lost | Most quit in the first 10 minutes | Pip and the first-15-minutes script (DETAILS_BOOK section 1). |
+| Strangers can steal your wood | Feels unfair, causes rage | Loot belongs to whoever stripped it. A stranger can't sell it; picking it up just returns it to the owner. Plot access is off by default. |
+| Waiting for slow machines with nothing to do | Dead time | A lap stays under 90 seconds before a payout (fun check 22.10). Machines run while you go on the next lap. |
+| Secrets you can only find on a wiki | Kids without the wiki miss the best part | Every secret has an in-game hint trail. Radio Rosa drops a clue a week after an update, and a stronger clue a week later. |
+| Dupes and exploits wreck the economy | The game feels rigged and value collapses | Server authority (Ledger, Validate) is already the rule; keep it. |
+
+### 23.3 The Junkyard Legend quest (the "Rukiryaxe" of MOTOR TYCOON)
+- **What:** a hidden tool, the **Old Rusty Torch**, made from three items bought in three different shops and delivered
+  to a hidden spot. It is the best tool for its tier band and is never sold.
+- **Stats:** -2 strip steps, ×1.75 loot. That beats the Plasma (-1, ×1.25) and the Shear's loot (×1.5) but is below the
+  Rig. It sits between shop rungs the way the Rukiryaxe sits above the shop axes.
+- **The recipe (target):** a Spark Plug Tin from Miller's ($3,000), a Brass Gauge from Ironworks ($4,500) and a Hood
+  Ornament from the Dealer ($2,500), about $10,000 in total. Players reach that in tier 2.
+- **The spot:** a rusted storm drain behind the Dustbowl gas station, marked only by a faded red wrench painted on the
+  wall. Carry the three items there (each must ride in your truck bed), drop them in, and a hidden door in the old
+  service bay opens. Put each item on its matching plate and the torch appears.
+- **Hints:** Pip's offhand line at tier 2 ("Old Rusty had a torch that cut like butter. Never sold it."), the red wrench
+  shown on a loading-screen picture, then Radio Rosa clues (see 23.2).
+- **Seasonal variant:** at Halloween the same quest gives the **Haunted Torch**: same stats, green ghost flame. A limited
+  item is never stronger (pillar 6, FAIR).
+- **Badge:** "Junkyard Legend".
+- **When:** Update 2. It needs Dustbowl and the quest plates.
+
+### 23.4 Rare wreck spawns ("it could be this trip")
+- 1 in 40 wreck spawns is a **rare wreck**: a different model with a gold glint (the '57 Classic, Bubble Van or Moon
+  Buggy shell). It is worth ×4 and has a guaranteed rare part.
+- A server-wide message: "A rare '57 Classic was spotted in Bogwater!" The first player to finish stripping it gets it;
+  everyone who helped strip it gets a share. That turns a rare spawn into a race and a meet-up.
+- Seasonal rares in October and December (Spook Hearse, Frosted Sleigh-Truck), shown in the codex so collectors chase
+  them.
+- **When:** launch, as a simple version (a gold glint and ×4); the announcement in Update 1.
+
+### 23.5 Yard Builder: build with what you scrapped (the "house from your own planks" goal)
+- Processed materials can be **kept instead of sold**: steel beams (from the Shear), crushed cubes (Crusher), stacked
+  tires, sheet metal (Press). Each one is a building block for the yard.
+- Grid-snap building in your own yard: walls, towers, arches, ramps, a garage roof, sign letters. Paint them with the
+  paints you own.
+- The cost is the sale value you gave up, so a big build is a real choice and a real flex. Nothing bought with Robux.
+- Visitors can like a yard. "Top yards" on the leaderboard board.
+- **This is the long-game goal players set for themselves.** At tier 4-5 many will spend more time building than
+  buying tools, just as LT2 veterans do.
+- **When:** Update 3, with the building flag. The plot must be big enough: check Yard.SLOT_COUNT and the plot size
+  before starting.
+
+### 23.6 Shared Haul
+- A friend in your crew or convoy can load wreck parts into **your** truck bed. When you sell, each helper gets 20% of
+  what they loaded as a bonus. It is paid by the game, not taken from you.
+- That makes helping strangers worth it and turns one big Bogwater trip into a team trip.
+- **When:** Update 2, with crews.
+
+### 23.7 New pacing rule (replaces the "never more than 90 minutes" cap in DETAILS_BOOK section 15)
+Long goals are good if three things are true: the lap is fun by itself, there is always a small goal close by, and the
+player can see how far away the big goal is.
+| Band | Next small goal | Next big rung |
+|---|---|---|
+| Tier 0-1 | every 1-3 minutes | 5-15 minutes |
+| Tier 1-2 | every 5 minutes | 15-30 minutes |
+| Tier 2-3 | every 10 minutes | 30-90 minutes |
+| Tier 3-4 | every 15-20 minutes | 2-4 hours (the Rig) |
+| Tier 4-5 | every 20 minutes | 4-8 hours (Shredder), 8-12 hours (Wrecking Crane: the dream purchase, the "End Times axe" of the game) |
+- **Small goals** are: a truck part, a cosmetic, a yard piece, a codex entry, a daily job, a quest step, a badge, a
+  new region visit. Config must always have at least two affordable within the time above.
+- **Income still grows with each rung.** Every new tool must raise coins per minute by at least 40%, or the grind feels
+  like going backwards.
+- **Show the distance:** the next-rung HUD shows an estimate from the last 30 minutes of income: "Wrecking Crane: about
+  6 h of hauling." Players can **pin a goal**, and it shows on the HUD until bought.
+- **Measure:** the [Pace] log on a real run; tune prices last.
+
+### 23.8 The vibe check (add to the fun check in 22.10)
+6. Would a player happily do this for an hour with music on and a friend in voice chat?
+7. If a bug happens in the middle of it, does the player lose nothing?

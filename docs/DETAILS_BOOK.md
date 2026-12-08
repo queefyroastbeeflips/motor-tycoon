@@ -354,9 +354,10 @@ Mutation: Frozen. Mood: white-blue, wind, silence.
 | 4 to 5 | 1,700,000 | +17 h | ~1,650 / min | Industrial Shredder 600,000, Wrecking Crane 2,000,000 | 360 to 1,200 (too long) |
 Check for the first tuning pass: from tier 2 up the targets say income barely grows while prices grow 10 x per rung.
 Either income must grow with each rung (the tools multiply loot, so a tier-3 player with the Rig should earn about
-3,000 / min, not 1,450) or the top tools must cost less. Rule of thumb to tune toward: the next big rung costs 20 to
-45 minutes of the player's current income; never more than 90. Measure with the [Pace] log on a real run before
-changing either side.
+3,000 / min, not 1,450) or the top tools must cost less. **The pacing rule is now GAME_BIBLE section 23.7** (Parker
+wants a long, Lumber-Tycoon-style late game): the big rungs at tiers 3-5 may take hours, as long as each new tool raises
+income by at least 40%, a small goal is always close by, and the HUD shows the time to the next rung. Measure with the
+[Pace] log on a real run before changing either side.
 
 ---
 
