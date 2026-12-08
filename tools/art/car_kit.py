@@ -78,7 +78,8 @@ CARS = {
     # Fifties cruiser: round-ish lamps, tailfins, two-tone.
     "Cruiser": dict(
         nt=3.3,
-        top=[(-6.0, 1.0, 2.4), (-5.3, 1.8, 2.7), (-2.4, 2.0, 2.8), (-1.0, 3.2, 2.5), (2.4, 3.25, 2.5), (3.6, 2.05, 2.7), (5.6, 2.0, 2.8), (5.95, 1.55, 2.75)],
+        len=1.5,
+        top=[(-6.0, 1.0, 2.4), (-5.3, 1.7, 2.7), (-2.2, 1.95, 2.8), (-0.9, 3.0, 2.5), (2.0, 3.05, 2.5), (3.4, 1.95, 2.7), (5.6, 1.95, 2.8), (5.95, 1.5, 2.75)],
         screen=(-2.4, -1.0), rear=(2.4, 3.6), windows=[(-0.8, 0.8), (1.0, 2.2)], color=(0.45, 0.8, 0.75), fins=True, stripe=(0.98, 0.96, 0.9), round=True,
     ),
     # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
@@ -496,7 +497,7 @@ def build_car(name, car, clear=True):
         reset()
     set_track(car.get("nt", 3.9) if os.environ.get("NARROW") else 3.9)
     if os.environ.get("NARROW") and car.get("nt"):
-        car = stretch(car, 1.25)  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
+        car = stretch(car, car.get("len", 1.25))  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
     if not os.environ.get("NOSMOOTH"):
         car = dict(car, top=chaikin(car["top"]))
     parts = {
