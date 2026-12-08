@@ -38,17 +38,14 @@ function WheelMeshes.parts(): {
 	for name, id in WheelMeshes.IDS do
 		local g, look = WheelMeshes.GEOMETRY[name], WheelMeshes.LOOK[name]
 		if g and look and id ~= "" then
-			table.insert(
-				list,
-				{
-					name = name,
-					id = id,
-					size = g.size,
-					center = g.center,
-					color = look.color,
-					material = look.material,
-				}
-			)
+			table.insert(list, {
+				name = name,
+				id = id,
+				size = g.size,
+				center = g.center,
+				color = look.color,
+				material = look.material,
+			})
 		end
 	end
 	table.sort(list, function(a, b)
