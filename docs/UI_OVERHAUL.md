@@ -38,3 +38,8 @@ Westfield. Nothing here changes gameplay.
 6. Label distance fade.
 
 Map lane can take any of these (MapScreen is already ours) once BUILD says which files are free.
+
+## Update 2026-12-08 02:15 (map lane, after reading the layout code)
+Done and verified in Studio: step 1 and 2 (client/HudDock: player list hidden, six corner buttons share one dark body with a gold edge, Explored chip top right).
+Corrections to the review above: items 5 and 7 (Codex panel covering the banner and bar, banner and bar looking like two boxes) were mostly an artefact of the small Studio play view (1320 x 420). Below 500 px of height init.client's layoutBottom deliberately ends panels above the bottom row, and on a roomy desktop the banner already sits on the bar at the same 560 px width with a gold edge. Item 6 (red carry bar) was real data: the test profile was carrying 544 against a limit of 100, so red is the correct state. Do not change those without testing on a real phone and a 1080p screen.
+Still open and worth doing with a real device in hand: world labels overlapping at street distance (convoy text, Contract Board, shop signs), the waypoint chip landing on shop signs, and Codex tabs.
