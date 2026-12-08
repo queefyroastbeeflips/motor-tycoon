@@ -404,3 +404,5 @@ RegionGateways: Westfield gets an arch too (west highway, about -319, -84), and 
 - 2026-12-08 Tour finished by eye: Slag Gorge truss bridge with the volcano behind it, the Crusher Pit (conveyor, gravel piles, office, wind turbines) and the Dustbowl well close up all read as intended. Still not looked at: the lodge interior area, Dustbowl skulls and wanted board close up, scarecrows, Bogwater boardwalks by drive, phone view, frame time.
 
 - 2026-12-08 13:10 CT Re-checked two build-lane notes. (1) World/Npcs.luau talk prompt already goes through RateLimit.connectPrompt, so the raw-prompt finding is stale. (2) Salvage near roads: in a fresh Studio run, 19 tagged Salvage objects, none within 4 studs of any road corridor (Roads.inCorridor), so the old 0.8 / 2.8 / 7.4 stud report is stale too (WorldService.SAFE_MARGIN is 8). MapAudit ALL PASS (pass 259, fail 0, parts 25004).
+
+- Close-up check (Dec 8): Dustbowl street, wanted board and Bogwater viewed in Play, no defects found. Auction and parts panels use UiKit.fit so they scale to short screens. Phone portrait not checked (emulator rotate control not found).
