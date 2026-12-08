@@ -20,6 +20,7 @@ local state: { [string]: boolean } = {
 	plotAccess = false, -- V2-8: trusted and blocked lists for yards (PermissionService)
 	sprint = true, -- V2-13: sprint with stamina (SprintService)
 	plotBackups = true, -- P-1: keep 3 rolling copies of the plot in the saved record (Config/PlotBackups), safety net so on
+	wheelMeshes = false, -- C-2: imported tyre, rim and brake meshes on the wheels (needs ids in Config/WheelMeshes.IDS)
 	carMeshes = false, -- C-2: imported car meshes on the chassis (needs ids in Config/CarMeshes.IDS)
 	towRating = false, -- C-1: vehicles need a tow rating for the wreck class (Config/TowRules)
 	recipes = false, -- V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)

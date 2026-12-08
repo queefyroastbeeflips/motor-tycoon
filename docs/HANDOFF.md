@@ -1866,3 +1866,7 @@ Owner told the map lane to do the full UI/HUD polish (docs/UI_OVERHAUL.md has th
 ## 2026-12-08 ~03:05 CT planner: P-1 rolling plot backups (flag plotBackups, on)
 - Config/PlotBackups.take keeps the last 3 copies of the stored plot inside the saved record (plotBackups), one per 10 minutes, and snapshots at once before a save that would empty a plot that had pieces. DataService.saveProfile calls it (pcall, flag plotBackups). Unit test tests/test_plot_backups.luau. QA item 85.
 - Already existed: retries, lock, BindToClose, never overwriting with defaults after a failed read. NOT done: a rollback command (PlotBackups.newest gives the snapshot; needs an admin tool) and a live DataStore check.
+
+## 2026-12-08 ~14:55 CT planner: wheel meshes code path (flag wheelMeshes, off)
+- Config/WheelMeshes (IDS empty, LOOK, GEOMETRY for Tyre, Rim, Brake) and VehicleService.dressWheel on all four wheels: welds MeshParts to the cylinder wheel and hides it, falls back to the cylinder on any failure. Right-hand wheels turn 180 degrees so the spokes face out. Test tests/test_wheel_meshes.luau, QA item 86.
+- Needs the owner or build lane: import assets/meshes/parts/part_Tyre.obj, part_Rim.obj, part_Brake.obj in Studio, fill WheelMeshes.IDS, test with DevFlag("wheelMeshes"). Not run in Studio.

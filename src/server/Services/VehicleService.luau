@@ -25,6 +25,7 @@ local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehi
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
 local CarMeshes = require(game:GetService("ReplicatedStorage").Shared.Config.CarMeshes)
+local WheelMeshes = require(game:GetService("ReplicatedStorage").Shared.Config.WheelMeshes)
 local Permissions = require(game:GetService("ReplicatedStorage").Shared.Config.Permissions)
 local Codex = require(game:GetService("ReplicatedStorage").Shared.Config.Codex)
 local CargoLook = require(game:GetService("ReplicatedStorage").Shared.Config.CargoLook)
@@ -175,6 +176,50 @@ local function makeWheel(name: string, cframe: CFrame, parent: Instance): Part
 	wheel.Material = Enum.Material.Rubber
 	wheel.CustomPhysicalProperties = PhysicalProperties.new(1, 2, 0.1, 1, 1)
 	return wheel
+end
+
+-- Wheel meshes: tyre, rim and brake disc welded onto the plain cylinder wheel (which turns invisible). Same safety as
+-- applyMeshes: flag off, no ids, or any failure leaves the cylinder exactly as it was.
+local function dressWheel(wheel: Part, side: number)
+	if not Flags.enabled("wheelMeshes") then
+		return
+	end
+	local list = WheelMeshes.parts()
+	if not list then
+		return
+	end
+	local built: { MeshPart } = {}
+	local ok = pcall(function()
+		for _, item in list do
+			local mesh = game:GetService("AssetService"):CreateMeshPartAsync(item.id)
+			mesh.Name = "Mesh" .. item.name
+			mesh.CanCollide = false
+			mesh.CanQuery = false
+			mesh.Massless = true
+			mesh.Color = Color3.fromRGB(item.color[1], item.color[2], item.color[3])
+			mesh.Material = if item.material == "Metal"
+				then Enum.Material.Metal
+				else Enum.Material.SmoothPlastic
+			mesh.CFrame = wheel.CFrame
+				* CFrame.Angles(0, WheelMeshes.yaw(side), 0)
+				* CFrame.new(item.center[1], item.center[2], item.center[3])
+			mesh.Parent = wheel.Parent
+			table.insert(built, mesh)
+		end
+	end)
+	if not ok or #built == 0 then
+		for _, mesh in built do
+			mesh:Destroy()
+		end
+		return
+	end
+	for _, mesh in built do
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = wheel
+		w.Part1 = mesh
+		w.Parent = wheel
+	end
+	wheel.Transparency = 1
 end
 
 -- Visible cargo ----------------------------------------------------------------------------------------
@@ -550,6 +595,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	for _, side in { -1, 1 } do
 		local pos = Vector3.new(side * halfTrack, wheelY, halfBase)
 		local wheel = makeWheel("RearWheel" .. side, base * CFrame.new(pos), model)
+		dressWheel(wheel, side)
 		local a0 = attach(chassis, CFrame.new(pos), "RearAxle" .. side)
 		local a1 = attach(wheel, CFrame.new(), "Hub")
 		local motor = Instance.new("HingeConstraint")
@@ -591,6 +637,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 		table.insert(servos, servo)
 
 		local wheel = makeWheel("FrontWheel" .. side, base * CFrame.new(pos), model)
+		dressWheel(wheel, side)
 		local k1 = attach(knuckle, CFrame.new(), "WheelHub")
 		local w1 = attach(wheel, CFrame.new(), "Hub")
 		local free = Instance.new("HingeConstraint")

@@ -10,3 +10,6 @@ Roblox needs the meshes imported in Studio (Asset Manager, Bulk Import). The web
 6. **assets/meshes/wrecks/** `*_Lite.obj` only, for background piles.
 
 Rules: one import batch at a time, record ids in docs/CONTENT/VEHICLE_MESHES.md, do not publish, and take the Studio lock first (docs/STUDIO_LOCK.md).
+
+## Wheels (after the Tow Truck and Flatbed)
+Import assets/meshes/parts/part_Tyre.obj, part_Rim.obj and part_Brake.obj (Asset Manager, Bulk Import), then fill Config/WheelMeshes.IDS = { Tyre = "rbxassetid://...", Rim = ..., Brake = ... } and test with DevFlag("wheelMeshes") (QA 86). All four wheels use the same three meshes.
