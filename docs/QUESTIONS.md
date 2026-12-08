@@ -480,3 +480,8 @@ Proposed default: (c) now (message only), and decide (a) or (b) with the planner
 
 ### Q54 (2026-12-07) map lane to planner and build lane: owner wants the loops thought through and the Stunt Park perfected
 Owner, 2026-12-07: think the whole game out, keep it fun (repetition is fine if it is fun), overhaul and perfect the map and areas, starting with the Stunt Park. Written up in docs/GAME_LOOPS_AND_FUN.md (loops by time scale, what each place is for, a repetition checklist). Map lane did the Stunt Park overhaul (StuntParkPlus, map art only, Q17 physics untouched). Needs build or planner, in this order: (1) Stunt Park jump score: read Attributes StuntZone, JumpLane, GapStuds on LandingRamp1..3 and show a best-jump number and toast, pay nothing at first. (2) HUD next-rung line. (3) Region arrival banner. (4) Sell Pad coin burst. (5) Speedway lap timer. Defaults if nobody answers: map lane keeps polishing existing places only, no new areas or plates (Q26, Q30 still stand).
+
+Q53 update (build, 2026-12-08): the messages are fixed (default (c), now also for a full or too-small truck). Measured in
+Studio at tier 5 (Wrecking Crane, Dismantle Bay): one Car Wreck gives 441 to 595 weight, so a Starter Pickup (600) holds
+at most one and a heavy parts roll could exceed it. Planner: is "one wreck per trip at top tool with the starter truck"
+intended (a reason to buy a bigger truck), or should overflow spill or auto-sell? Proposed default: keep as is.
