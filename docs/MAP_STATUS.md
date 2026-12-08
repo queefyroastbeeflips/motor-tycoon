@@ -349,3 +349,5 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 - 2026-12-07 HubDetail: Starter Garage (roofed bay, hazard stripe, tool wall, workbench, jack stands), Yard Office (pitched roof, chimney, porch step, window boxes, mailbox, bench), Contract Board (roof, frame, pinned notices, bench, planter). Decor only, ~90 parts. Studio MapAudit ALL PASS (pass 254, fail 0, parts 9158, busiest chunk 186, road parts 921).
 
 - 2026-12-07 Looked at the Rail Crossing ring in Studio (tracks, crossbuck, shed, clutter all read fine). MapAudit still ALL PASS (254/0). No code change.
+
+- 2026-12-07 RoadsideDetail (51 telephone poles with sagging wire, reflector posts, green mile markers along highways, skips town/dirt/bridges; 783 parts) wired in MapService; TownFurniture (benches, bins, hydrants, news boxes, bike rack, fountain, bus shelter on the shop and board sidewalks; Westfield Fuel price pole, tire display, oil rack, cooler, vending, air pump, shop booth) wired in Westfield.build. Studio MapAudit ALL PASS (pass 254, fail 0, parts 10013, busiest chunk 219, road parts 921). Street and highway viewed by eye; fuel station dress-up not yet viewed.

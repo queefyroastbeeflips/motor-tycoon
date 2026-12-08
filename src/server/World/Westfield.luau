@@ -10,6 +10,7 @@
 
 local Props = require(script.Parent.Props)
 local HubDetail = require(script.Parent.HubDetail)
+local TownFurniture = require(script.Parent.TownFurniture)
 local ShopDetail = require(script.Parent.ShopDetail)
 
 local Westfield = {}
@@ -288,6 +289,7 @@ function Westfield.build(map: Instance)
 	end
 	ShopDetail.plaza(p)
 	HubDetail.build(p)
+	TownFurniture.build(p)
 	buildFuelStation(b, p)
 	buildSidewalks(p)
 	buildLamps(p)

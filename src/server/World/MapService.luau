@@ -30,6 +30,7 @@ local LakeRust = require(script.Parent.LakeRust)
 local StuntPark = require(script.Parent.StuntPark)
 local LiveWorld = require(script.Parent.LiveWorld)
 local GroundVariety = require(script.Parent.GroundVariety)
+local RoadsideDetail = require(script.Parent.RoadsideDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -220,6 +221,17 @@ function MapService.start()
 	end)
 	if not varietyOk then
 		warn("[MapService] GroundVariety failed: " .. tostring(varietyErr))
+	end
+
+	-- Telephone poles, reflector posts and mile markers along the highways (art pass).
+	local roadsideOk, roadsideErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			RoadsideDetail.build(propsFolder)
+		end
+	end)
+	if not roadsideOk then
+		warn("[MapService] RoadsideDetail failed: " .. tostring(roadsideErr))
 	end
 
 	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
