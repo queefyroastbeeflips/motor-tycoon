@@ -46,3 +46,6 @@ Still open and worth doing with a real device in hand: world labels overlapping 
 
 ## Update 2026-12-08 02:15 (map lane): Codex tabs
 Done and verified in Studio: Codex panel has a tab row (All, Mats, Finds, Rare, Muts, Cond., Secret, Places). Clicking a tab shows only that group, All shows everything; panel max height 380 so the tabs fit. Edit is in init.client.luau (codex block and layoutBottom). World labels were checked and are already distance-capped by their own services (40 to 90 studs), so no change was needed there.
+
+## Update 2026-12-08 02:20 (map lane): Stats cards
+Stats and Titles panel: the six stat lines are now six cards (big gold number, small caption) in a 3 by 2 grid, with the session time in the title row. Verified in Studio. Yard and Paint panels looked at: fine as they are.

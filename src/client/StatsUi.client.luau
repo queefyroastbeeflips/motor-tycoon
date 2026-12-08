@@ -97,8 +97,56 @@ close.TextSize = 22
 close.Text = "X"
 close.Parent = frame
 
-local stats = text(frame, UDim2.new(1, -28, 0, 130), UDim2.fromOffset(14, 46), 16, false)
-stats.TextYAlignment = Enum.TextYAlignment.Top
+-- This session's time sits in the title row; the numbers are six cards below it.
+local stats = text(frame, UDim2.fromOffset(150, 20), UDim2.new(1, -200, 0, 14), 14, false)
+stats.TextXAlignment = Enum.TextXAlignment.Right
+stats.TextColor3 = Color3.fromRGB(160, 166, 178)
+
+local cards = Instance.new("Frame")
+cards.Position = UDim2.fromOffset(14, 46)
+cards.Size = UDim2.new(1, -28, 0, 130)
+cards.BackgroundTransparency = 1
+cards.Parent = frame
+local cardGrid = Instance.new("UIGridLayout")
+cardGrid.CellSize = UDim2.new(0.333, -6, 0, 60)
+cardGrid.CellPadding = UDim2.fromOffset(6, 8)
+cardGrid.SortOrder = Enum.SortOrder.LayoutOrder
+cardGrid.Parent = cards
+local cardValues: { TextLabel } = {}
+for index, caption in
+	{ "Total earned", "Wrecks stripped", "Contracts done", "Codex entries", "Tier", "Best streak" }
+do
+	local card = Instance.new("Frame")
+	card.LayoutOrder = index
+	card.BackgroundColor3 = Color3.fromRGB(42, 46, 58)
+	card.Parent = cards
+	Instance.new("UICorner").Parent = card
+	local value = Instance.new("TextLabel")
+	value.Position = UDim2.fromOffset(6, 5)
+	value.Size = UDim2.new(1, -12, 0, 30)
+	value.BackgroundTransparency = 1
+	value.Font = Enum.Font.GothamBlack
+	value.TextColor3 = Color3.fromRGB(255, 205, 60)
+	value.TextScaled = true
+	value.Text = "-"
+	value.Parent = card
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 24
+	limit.Parent = value
+	local label = Instance.new("TextLabel")
+	label.Position = UDim2.fromOffset(6, 37)
+	label.Size = UDim2.new(1, -12, 0, 18)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamMedium
+	label.TextColor3 = Color3.fromRGB(190, 195, 205)
+	label.TextScaled = true
+	label.Text = caption
+	label.Parent = card
+	local captionLimit = Instance.new("UITextSizeConstraint")
+	captionLimit.MaxTextSize = 13
+	captionLimit.Parent = label
+	table.insert(cardValues, value)
+end
 
 local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(14, 184)
@@ -131,16 +179,18 @@ local function minutes(seconds: number): string
 end
 
 local function render(state: any)
-	stats.Text = string.format(
-		"Total earned: %s\nWrecks stripped: %d\nContracts done: %d\nCodex entries: %d\nTier: %d    Best daily streak: %d\nThis session: %s",
+	stats.Text = "This session: " .. minutes(state.session)
+	local numbers = {
 		money(state.earned),
-		state.stripped,
-		state.contracts,
-		state.codex,
-		state.tier,
-		state.bestStreak,
-		minutes(state.session)
-	)
+		tostring(state.stripped),
+		tostring(state.contracts),
+		tostring(state.codex),
+		tostring(state.tier),
+		tostring(state.bestStreak),
+	}
+	for index, value in cardValues do
+		value.Text = numbers[index]
+	end
 	for _, child in list:GetChildren() do
 		if child:IsA("TextButton") then
 			child:Destroy()
