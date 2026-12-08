@@ -40,6 +40,7 @@ Order now: (1) Gate 1 data tests on the TEST place plus lock retry plus kill swi
 numbers, then keep building behind the gates.
 
 ## NEXT UP (planner, 2026-12-08): follow the priority stack in GAME_BIBLE.md section 16
+**What goes in each release: GAME_BIBLE.md section 27 (the one roadmap). The launch list is frozen.**
 1. Progress or money loss bugs. 2. Gate items a lane can do alone. 3. First-15-minutes polish, in this order:
    objective reorder (pickup at step 3), daily streak pauses instead of restarting, Q53 overflow loot pile, flip
    upright, garage recall, "while you were away" panel, hide Crusher / Shredder / Restoration Bench until their flags.

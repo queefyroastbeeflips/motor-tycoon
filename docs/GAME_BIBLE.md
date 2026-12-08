@@ -553,6 +553,8 @@ codes, group perk, performance upgrades, settings, tips).
    new players reach their first sale. 4. Public release on a Saturday at 2 PM US Central with a Scrap Rush.
 
 ### After launch (one update a week, a big one each season)
+**The full, combined list of what goes in each release is section 27 (it adds Update 2.5 and moves later dates by
+about a week).**
 | When | Headline | Also |
 |---|---|---|
 | Week 1 | hotfixes only | watch saves, funnel, cash per hour |
@@ -1066,3 +1068,45 @@ Section 13 has the UI rules and Gate 3 tests a real phone. These are the specifi
 2. Does the button sit away from the joystick and the jump button?
 3. Is every word readable without zooming?
 4. Does it hold 30 fps with 8 players in the hub?
+
+---
+
+## 27. The one roadmap (every addition from sections 16 and 22-26, by release)
+
+Sections 22-26 each placed their features on the roadmap separately, and Update 2 ended up far too big for two weeks.
+**This table replaces 22.11, 23's row, 24.8 and 25.6**, and adds detail to the section 16 table. The headlines
+are the same; the later dates move by about a week (27.4). The Robux "Also" items in section 16 (Foreman pass,
+cosmetics shop, Gold Bolts, crates, auction) stay where section 16 puts them, subject to section 11. Lanes build in
+this order.
+
+### 27.1 Scope rule
+- The launch list is **frozen**. A new idea goes to DETAILS_BOOK section 18 (backlog) or a later row here, unless it
+  is polish on something already in the launch list.
+- Each update has at most **one headline plus 3-5 smaller things**. If a row grows past that, the extra moves down.
+- Small fun items with no new systems (radio, emotes, a yard dog) go into **weekly drops** between updates.
+
+### 27.2 Releases
+| Release | Headline | Smaller things | Needs first |
+|---|---|---|---|
+| **Launch** | the section 16 content list | **Must ship:** strip combo, FULL LOAD stamp, truck feel (horn, lights, squat), settings panel, minimap and map, badges, performance upgrades (Config/Parts), next-rung estimate and pinned goal, the never-delete rules for dropped loot, the comfort gaps (decision 13). **Ship if ready, otherwise week 2:** personal bests, stats panel, codes, group perk, loading and first-time tips, rare wreck glint (×4). | gates green |
+| **Week 2** | onboarding fixes from the funnel | anything that slipped from launch, welcome back bonus and recap (24.7) | launch data |
+| **Update 1** (wk 3-4) "Cars are the Trees" | physical parts, part rarity, wreck classes, Crusher Quarry | Sell Pad show, crusher cinematic, daily jobs (with "drive X miles"), leaderboards, rare wreck announcements | flags partRarity, physicalParts, wreckClasses |
+| **Update 2** (wk 5-6) "Build and Restore" | hands-on restoration and First Start (24.2) | building pieces and Yard Builder (23.5), plot access lists, Old Smokey, Completion % (25.5) | flags restore, building, plotAccess |
+| **Update 2.5** (wk 7) "Friends and Legends" | crews and Shared Haul (23.6) | Junkyard Legend quest (23.3), time trials (3 routes, 24.3), Car Show, garage beacons | crews built; the hidden room at Pine Ridge (map lane) |
+| **Update 3** (wk 8-9) "Recovery" | winch and recovery jobs | garage keys, recipes, more tow vehicles, road happenings (24.5), help flare and Mentors (25.4) | flags winch, barnKeys, recipes |
+| **Season 1** (about wk 10) | The Dustbowl, Ledger page 3, season pass 1 | 3 new vehicles, Skill Ranks, Yard Crew and yard storage (22.3), Legacy stars (25.2), Legend Contract: the Ironworks Teardown | the 2-week break before it |
+| **Season 2** | Bogwater, Whiteout Valley, the Marlowe ending, Guild Jobs | season pass 2, Legend Contracts (Bus Graveyard, Whiteout Pile-up), storm happening, Mud Run and Ice Run trials | regions from the map lane |
+
+### 27.3 Weekly drops (one small thing a week between updates, under 2 hours each)
+Truck radio and Radio Rosa, photo mode, emotes, Rusty Rascals, yard dog, wheel and horn cosmetics, one new road
+happening, a featured wreck, double Codex weekend, a storm weekend. Holiday hunts (Golden Hubcaps, 24.4) go in when a
+holiday lands, from Update 2 onward.
+
+### 27.4 What moved, and why
+- Section 16 put Update 3 at weeks 7-8 and Season 1 at about week 9. Inserting Update 2.5 pushes Update 3 to weeks 8-9
+  and Season 1 to about week 10.
+- Crews, Shared Haul, time trials, the Legend quest and Car Show moved from Update 2 to **Update 2.5**: restoration and
+  building are already a full update.
+- Yard Crew moved from Update 3 to **Season 1**: it is late-game, and few players are at tier 3+ before then.
+- Road happenings moved to **Update 3**: they need the wreck classes and tow jobs to be worth it.
+- Legacy stars moved to **Season 1**: before that almost nobody reaches 2,500,000 lifetime.
