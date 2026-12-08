@@ -37,6 +37,7 @@ local StuntParkPlus = require(script.Parent.StuntParkPlus)
 local BiomeDetail = require(script.Parent.BiomeDetail)
 local RimDetail = require(script.Parent.RimDetail)
 local QuarryDetail = require(script.Parent.QuarryDetail)
+local SquareDetail = require(script.Parent.SquareDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -293,6 +294,17 @@ function MapService.start()
 	end)
 	if not rimOk then
 		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
+	end
+
+	-- Town Square surroundings (art pass).
+	local squareDetailOk, squareDetailErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			SquareDetail.build(propsFolder)
+		end
+	end)
+	if not squareDetailOk then
+		warn("[MapService] SquareDetail failed: " .. tostring(squareDetailErr))
 	end
 
 	-- Crusher Pit floor dressing (art pass).

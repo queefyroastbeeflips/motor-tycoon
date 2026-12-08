@@ -369,3 +369,6 @@ Owner said the park read as signs and markings. Replaced the sign/distance-post 
 
 ## 2026-12-07 night: garages and quarry floor
 Pine Ridge garages got boarded windows, rust streaks, cracked apron, a rusty pickup and drums. New QuarryDetail dresses the Crusher Pit floor (boulders, aggregate piles, barrels/cones/tyres, puddles, tyre tracks, light towers, drill rig, two tipped dump trucks). Ironworks crane yard checked by eye, fine as is. MapAudit ALL PASS: pass 259, fail 0, parts 17405, busiest chunk 219.
+
+## 2026-12-07 night: Town Square surroundings
+New SquareDetail: hedges (west/east/north, east gap), corner flower beds, picnic tables with umbrellas, stepping stones, bike rack, bins and light strings between poles. Two picnic spots skip themselves where SquareRoad is (Kit warns, harmless). Toll bridge and Ironworks yard checked by eye, fine. MapAudit ALL PASS: pass 259, fail 0, parts 17546, busiest chunk 305.
