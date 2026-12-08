@@ -212,6 +212,70 @@ local function buildLake(props: Folder)
 		Color3.fromRGB(150, 210, 255),
 		DARK
 	)
+	-- Surface cracks, ice-fishing holes and a little shack, all flat decor on the ice (nothing to drive into).
+	local random = Random.new(2950)
+	local top = 0.65
+	for _ = 1, 12 do
+		local length = random:NextNumber(14, 34)
+		Kit.decor(
+			props,
+			"IceCrack",
+			Vector3.new(length, 0.06, 0.25),
+			CFrame.new(
+				LAKE.x + random:NextNumber(-LAKE.w / 2 + 20, LAKE.w / 2 - 20),
+				top,
+				LAKE.z + random:NextNumber(-LAKE.d / 2 + 14, LAKE.d / 2 - 14)
+			) * CFrame.Angles(0, random:NextNumber(0, math.pi), 0),
+			Color3.fromRGB(236, 246, 255),
+			Enum.Material.Glass
+		)
+	end
+	local shack = Vector3.new(LAKE.x + 60, 0, LAKE.z + 30)
+	local WOOD = Color3.fromRGB(112, 84, 58)
+	Kit.decor(
+		props,
+		"ShackBody",
+		Vector3.new(7, 5, 6),
+		shack + Vector3.new(0, 3.1, 0),
+		WOOD,
+		Enum.Material.WoodPlanks
+	)
+	Kit.decor(
+		props,
+		"ShackRoof",
+		Vector3.new(8, 0.6, 7),
+		shack + Vector3.new(0, 5.9, 0),
+		SNOW,
+		Enum.Material.Snow
+	)
+	Kit.decor(
+		props,
+		"ShackDoor",
+		Vector3.new(2, 3.6, 0.3),
+		shack + Vector3.new(0, 2.5, -3.1),
+		DARK,
+		Enum.Material.Wood
+	)
+	for _, offset in { Vector3.new(-9, 0, -4), Vector3.new(7, 0, -8), Vector3.new(-3, 0, -12) } do
+		local hole = Kit.decor(
+			props,
+			"FishingHole",
+			Vector3.new(0.12, 2.4, 2.4),
+			CFrame.new(shack + offset + Vector3.new(0, top + 0.02, 0))
+				* CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(18, 38, 58),
+			Enum.Material.Glass
+		)
+		hole.Shape = Enum.PartType.Cylinder
+		Kit.decor(
+			props,
+			"HoleBucket",
+			Vector3.new(0.9, 1, 0.9),
+			shack + offset + Vector3.new(2, top + 0.5, 0.6),
+			Color3.fromRGB(176, 60, 48),
+			Enum.Material.Metal
+		)
+	end
 end
 
 local function buildLodge(map: Instance)
