@@ -691,7 +691,7 @@ Shared rules:
 | Robux, rolls, auction, pass | DESIGN/ROLLS_AUCTION_PREMIUM.md, DESIGN/PASS_AND_DAILIES.md |
 | World and story | MAP_LANE.md, MAP_STYLE.md, MAP_FUN_PLAN.md, MAP_STORY.md, WORLD_LAYOUT.md, GAME_LOOPS_AND_FUN.md |
 | Remotes and safety | REMOTES.md, PERSISTENCE_SCHEMA.md |
-| Launch and live ops | LAUNCH.md, LAUNCH_KIT/* |
+| Launch and live ops | LAUNCH.md, LAUNCH_KIT/*, LIVEOPS_CALENDAR.md (weeks 1-20, weekly rhythm, the bad-number playbook) |
 | Assets | ASSET_POLICY.md, CONTENT/* |
 
 ---
