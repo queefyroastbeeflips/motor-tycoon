@@ -34,7 +34,7 @@ def cyl(bm, cx, cz, r, y0, y1, n=14, taper=1.0):
     bm.faces.new(hi)
 
 
-def tyre(bm, cx, cz, y0, r=1.5, w=1.0, n=18):
+def tyre(bm, cx, cz, y0, r=1.5, w=1.0, n=14):
     """A tyre lying flat: a torus-ish ring (outer wall, inner hole) with a rounded shoulder."""
     prof = [(r - 0.15, 0.0), (r, 0.12), (r, w - 0.12), (r - 0.15, w), (r - 0.75, w - 0.1), (r - 0.75, 0.1)]
     rings = []
@@ -52,14 +52,14 @@ def tire_pile():
     bm = bmesh.new()
     for k, (x, z, y) in enumerate(((-1.5, -1.0, 0), (1.6, -0.6, 0), (0.0, 1.8, 0), (-0.4, -0.1, 1.0), (1.0, 1.3, 1.0))):
         tyre(bm, x, z, y)
-    return {"Tyres": obj_of("Tyres", bm, (0.04, 0.04, 0.045), 0.9, bevel=0.02, smooth=True)}
+    return {"Tyres": obj_of("Tyres", bm, (0.04, 0.04, 0.045), 0.9, bevel=0.0, smooth=True)}
 
 
 def tire_stack():
     bm = bmesh.new()
     for k in range(5):
         tyre(bm, 0, 0, k * 1.0)
-    return {"Tyres": obj_of("TyreStack", bm, (0.04, 0.04, 0.045), 0.9, bevel=0.02, smooth=True)}
+    return {"Tyres": obj_of("TyreStack", bm, (0.04, 0.04, 0.045), 0.9, bevel=0.0, smooth=True)}
 
 
 def barrel():
