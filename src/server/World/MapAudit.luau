@@ -23,6 +23,9 @@ local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
 local Terrain = require(ReplicatedStorage.Shared.Config.Terrain)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
 local SalvageSpots = require(script.Parent.SalvageSpots)
+local CivicBoards = require(script.Parent.CivicBoards)
+local SellPadCrane = require(script.Parent.SellPadCrane)
+local TownSquare = require(script.Parent.TownSquare)
 local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
 local StuntPark = require(script.Parent.StuntPark)
 local TimeTrials = require(ReplicatedStorage.Shared.Config.TimeTrials)
@@ -180,6 +183,29 @@ function MapAudit.anchors(): { Anchor }
 	end
 	ring("Salvage ring 105", 105, every30)
 	ring("Salvage ring 160", 160, every30)
+
+	-- Update 1 props: the leaderboard boards (east edge of the square), the job board and the Sell Pad crane mast.
+	for index, board in CivicBoards.LEADERBOARDS do
+		local z = TownSquare.CENTER.Z + (index - 2.5) * CivicBoards.BOARD_PITCH
+		add(
+			"Leaderboard " .. board.id .. " viewing spot",
+			flat(TownSquare.CENTER.X + CivicBoards.BOARD_X_OFFSET - 4, z),
+			false,
+			offsets({ { 0, -3 }, { 0, 3 } })
+		)
+	end
+	add(
+		"Job board viewing spot",
+		flat(CivicBoards.JOB_BOARD.X + 4, CivicBoards.JOB_BOARD.Z),
+		false,
+		offsets({ { 0, -4 }, { 0, 4 } })
+	)
+	add(
+		"Sell Pad crane service spot",
+		flat(SellPadCrane.MAST.X + 6, SellPadCrane.MAST.Z),
+		false,
+		offsets({ { 0, -3 }, { 0, 3 } })
+	)
 
 	-- Salvage spots (SalvageSpots.luau): each marker must sit on bare ground with its footprint clear of roads.
 	for _, spot in CollectionService:GetTagged("SalvageSpot") do
@@ -628,6 +654,36 @@ local function checkTimingAndTaglines(record: (string, Vector3, { string }) -> (
 	record("Stunt jump zones match the park", Vector3.zero, laneReasons)
 end
 
+-- The Sell Pad lift path (UPDATE1_SPECS U3): a ray dropped from just under the crane boom (y 17) over the pad centre
+-- and its four corners must reach the ground without touching anything, so the magnet can lift parts out of a bed.
+local function checkSellPadLiftPath(map: Instance?, record: (string, Vector3, { string }) -> ())
+	local reasons: { string } = {}
+	if map then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { map }
+		local pad = SellPadCrane.PAD
+		for _, o in { { 0, 0 }, { -5, -5 }, { 5, -5 }, { -5, 5 }, { 5, 5 } } do
+			local hit = Workspace:Raycast(
+				Vector3.new(pad.X + o[1], 17, pad.Z + o[2]),
+				Vector3.new(0, -30, 0),
+				params
+			)
+			if hit and hit.Position.Y > GROUND_TOLERANCE then
+				table.insert(
+					reasons,
+					string.format(
+						"%s at height %.1f over the pad",
+						hit.Instance.Name,
+						hit.Position.Y
+					)
+				)
+			end
+		end
+	end
+	record("Sell Pad lift path clear", SellPadCrane.PAD, reasons)
+end
+
 local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
 	local forest = map and map:FindFirstChild("Forest")
 	if not forest then
@@ -802,6 +858,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkLandmarks(map, record)
 	checkRegionLoot(record)
 	checkSalvageSpots(record)
+	checkSellPadLiftPath(map, record)
 	checkTimingAndTaglines(record)
 
 	-- Budgets.

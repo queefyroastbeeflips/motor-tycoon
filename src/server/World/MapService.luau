@@ -45,6 +45,8 @@ local EdgeRidge = require(script.Parent.EdgeRidge)
 local FieldDetail = require(script.Parent.FieldDetail)
 local DustbowlDetail = require(script.Parent.DustbowlDetail)
 local SalvageSpots = require(script.Parent.SalvageSpots)
+local CivicBoards = require(script.Parent.CivicBoards)
+local SellPadCrane = require(script.Parent.SellPadCrane)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
@@ -488,6 +490,16 @@ function MapService.start()
 	local npcOk, npcErr = pcall(Npcs.build, map)
 	if not npcOk then
 		warn("[MapService] Npcs failed: " .. tostring(npcErr))
+	end
+
+	-- Update 1 props (map lane): leaderboard boards, Mayor Cho's job board, the Sell Pad crane.
+	local civicOk, civicErr = pcall(CivicBoards.build, map)
+	if not civicOk then
+		warn("[MapService] CivicBoards failed: " .. tostring(civicErr))
+	end
+	local craneOk, craneErr = pcall(SellPadCrane.build, map)
+	if not craneOk then
+		warn("[MapService] SellPadCrane failed: " .. tostring(craneErr))
 	end
 
 	-- Salvage spots for the region spawner: last, so the ground raycast sees every building and prop.

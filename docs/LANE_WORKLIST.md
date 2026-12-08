@@ -36,8 +36,8 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [ ] Brass for the Quarry (ECONOMY_CHECK E3); lost-and-found never auto-sells (LAUNCH_SPECS L8)
 **Map**
 - [ ] Crusher Quarry sign-off (MapAudit, MapDrive) and 32 salvage spots
-- [ ] Four leaderboard boards in Town Square; Mayor Cho's job board outside the Yard Office
-- [ ] Sell Pad crane arm prop with a clear lift path over the pad
+- [x] Four leaderboard boards in Town Square; Mayor Cho's job board outside the Yard Office
+- [x] Sell Pad crane arm prop with a clear lift path over the pad
 **Art**
 - [ ] Rarity glows and icons (colour-blind safe: icon plus name), part name plates
 - [ ] Sell Pad magnet crane, coin pop, crusher press slam animation and cube
