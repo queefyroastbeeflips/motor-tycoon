@@ -29,3 +29,6 @@ NOT verified in Studio: how it looks on the real chassis, import and moderation.
 ## UI icons
 tools/art/make_icons.py draws 12 sticker-style icons (Engine, Door, Hood, Wheel, Glass, Seats, SteelSheet, CopperWire, Bundle, Cube, Coins, Gear), 256px transparent PNGs in assets/ui/icons. Not uploaded to Roblox yet (owner or build lane uploads; no ids exist).
 Thumbnail work is parked by the owner; a painted/illustrated style may replace the 3D render later.
+
+## Loose part meshes
+tools/art/part_kit.py makes Door, Hood, Engine, Seat, GlassPane, Tyre and Rim as untextured OBJs in assets/meshes/parts (about 2,200 triangles in all). Each is centred on its own origin, 1 unit = 1 stud. Not imported into Roblox yet; PartVisuals still builds plain Parts. Import one in Studio and compare size before wiring.
