@@ -42,6 +42,7 @@ local CuriosityDetail = require(script.Parent.CuriosityDetail)
 local RegionGateways = require(script.Parent.RegionGateways)
 local InfieldDetail = require(script.Parent.InfieldDetail)
 local EdgeRidge = require(script.Parent.EdgeRidge)
+local FieldDetail = require(script.Parent.FieldDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -353,6 +354,17 @@ function MapService.start()
 	end)
 	if not squareDetailOk then
 		warn("[MapService] SquareDetail failed: " .. tostring(squareDetailErr))
+	end
+
+	-- Westfield farm-field touches (art pass).
+	local fieldDetailOk, fieldDetailErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			FieldDetail.build(propsFolder)
+		end
+	end)
+	if not fieldDetailOk then
+		warn("[MapService] FieldDetail failed: " .. tostring(fieldDetailErr))
 	end
 
 	-- Crusher Pit floor dressing (art pass).
