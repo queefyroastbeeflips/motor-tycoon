@@ -34,6 +34,7 @@ local RoadsideDetail = require(script.Parent.RoadsideDetail)
 local DirtRoadDetail = require(script.Parent.DirtRoadDetail)
 local ParkDetail = require(script.Parent.ParkDetail)
 local BiomeDetail = require(script.Parent.BiomeDetail)
+local RimDetail = require(script.Parent.RimDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -268,6 +269,17 @@ function MapService.start()
 	end)
 	if not biomeOk then
 		warn("[MapService] BiomeDetail failed: " .. tostring(biomeErr))
+	end
+
+	-- Safety fencing round the Crusher Pit and the Slag Gorge rims (art pass).
+	local rimOk, rimErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			RimDetail.build(propsFolder)
+		end
+	end)
+	if not rimOk then
+		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
 	end
 
 	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
