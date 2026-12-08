@@ -61,3 +61,5 @@ Toast, shop and contract board checked in Studio and read cleanly. Expired contr
 
 ## Update 2026-12-08 13:40 (map lane): phone-size check
 Studio device emulator, iPhone 13 landscape (844 x 390): the shop panel (Ironworks, title and rows) and the contract board (three rows incl. expired and under-a-minute) both fit and read, close button reachable, toast shows above the objective strip. Contract board shows about one and a half rows at once and scrolls; the panel title is large for a short screen. Not tested: a real phone, other panels (auction, parts, yard, paint) at this size, portrait.
+
+- Phone check (iPhone 13 landscape): Menu grid, Codex, Stats, Paint and Yard panels all fit; menu closes after a tap. Auction, parts and portrait not yet checked.
