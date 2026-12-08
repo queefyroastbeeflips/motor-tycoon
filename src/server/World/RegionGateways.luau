@@ -118,7 +118,8 @@ function RegionGateways.build(props: Instance)
 			local dir = (b - a) / length
 			local previous = Regions.at(a.X, a.Z)
 			local step = 2
-			for d = step, length, step do
+			-- Runs a step past the segment end so a boundary right at a vertex is still seen.
+			for d = step, length + step, step do
 				local p = a + dir * d
 				local region = Regions.at(p.X, p.Z)
 				if
