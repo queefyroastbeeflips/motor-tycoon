@@ -53,19 +53,34 @@ local function patch(
 		* CFrame.Angles(0, rng:NextNumber(0, math.pi), math.pi / 2)
 end
 
-local function rock(parent: Instance, at: Vector3, rng: Random, base: Color3, material: Enum.Material, big: number)
+local function rock(
+	parent: Instance,
+	at: Vector3,
+	rng: Random,
+	base: Color3,
+	material: Enum.Material,
+	big: number
+)
 	local s = rng:NextNumber(1.5, math.max(1.6, big))
 	Kit.decor(
 		parent,
 		"Rock",
 		Vector3.new(s * 1.3, s * 0.8, s),
-		CFrame.new(at.X, s * 0.25, at.Z) * CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(rng:NextNumber(-8, 8))),
+		CFrame.new(at.X, s * 0.25, at.Z)
+			* CFrame.Angles(0, rng:NextNumber(0, 6), math.rad(rng:NextNumber(-8, 8))),
 		base:Lerp(rgb(160, 150, 130), rng:NextNumber(0, 0.4)),
 		material
 	)
 end
 
-local function rockPile(parent: Instance, at: Vector3, rng: Random, base: Color3, material: Enum.Material, big: number)
+local function rockPile(
+	parent: Instance,
+	at: Vector3,
+	rng: Random,
+	base: Color3,
+	material: Enum.Material,
+	big: number
+)
 	for k = 1, rng:NextInteger(2, 4) do
 		rock(
 			parent,
@@ -359,7 +374,8 @@ function RegionVariety.build(props: Instance)
 	end)
 
 	-- Crusher Quarry: gravel and dust patches, rubble.
-	local gravel = { rgb(150, 144, 134), rgb(124, 118, 108), rgb(164, 150, 124), rgb(110, 106, 100) }
+	local gravel =
+		{ rgb(150, 144, 134), rgb(124, 118, 108), rgb(164, 150, 124), rgb(110, 106, 100) }
 	scatter("CrusherQuarry", 40, 2111, function(at, rng)
 		patch(folder, at, rng, gravel, Enum.Material.Pebble, 6, 20, "GravelPatch")
 	end)
@@ -465,16 +481,36 @@ function RegionVariety.build(props: Instance)
 	-- Open country between the regions: big soft patches and the odd boulder clump.
 	local wild = { rgb(118, 134, 84), rgb(138, 148, 92), rgb(108, 124, 78), rgb(142, 126, 88) }
 	local map = Regions.MAP
-	Kit.scatter(120, 2161, map.minX + 40, map.maxX - 40, map.minZ + 40, map.maxZ - 40, 16, avoid, function(at, rng)
-		if Regions.at(at.X, at.Z) == nil then
-			patch(folder, at, rng, wild, Enum.Material.Grass, 14, 44, "FieldPatch")
+	Kit.scatter(
+		120,
+		2161,
+		map.minX + 40,
+		map.maxX - 40,
+		map.minZ + 40,
+		map.maxZ - 40,
+		16,
+		avoid,
+		function(at, rng)
+			if Regions.at(at.X, at.Z) == nil then
+				patch(folder, at, rng, wild, Enum.Material.Grass, 14, 44, "FieldPatch")
+			end
 		end
-	end)
-	Kit.scatter(60, 2162, map.minX + 40, map.maxX - 40, map.minZ + 40, map.maxZ - 40, 16, avoid, function(at, rng)
-		if Regions.at(at.X, at.Z) == nil then
-			rockPile(folder, at, rng, rgb(124, 120, 110), Enum.Material.Slate, 6)
+	)
+	Kit.scatter(
+		60,
+		2162,
+		map.minX + 40,
+		map.maxX - 40,
+		map.minZ + 40,
+		map.maxZ - 40,
+		16,
+		avoid,
+		function(at, rng)
+			if Regions.at(at.X, at.Z) == nil then
+				rockPile(folder, at, rng, rgb(124, 120, 110), Enum.Material.Slate, 6)
+			end
 		end
-	end)
+	)
 
 	folder.Parent = props
 end
