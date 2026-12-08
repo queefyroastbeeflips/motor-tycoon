@@ -366,3 +366,6 @@ New Studio hook ServerStorage.DevStuntTest:Fire(player, "pads" or "ice") in Worl
 
 ## 2026-12-07 late: Stunt Park junkyard rework
 Owner said the park read as signs and markings. Replaced the sign/distance-post layer with explorable stuff: half pipe, the Big One mega ramp with wrecked cars in the gap, a whoops track, a container yard you drive up and jump across, a scaffold lookout you can climb on foot, tire walls, a few paint splashes. Pad enlarged to 400x232. Lane ramps, ice and bounce pads keep the Q17 physics. MapAudit ALL PASS: pass 259, fail 0, parts 17034, busiest chunk 219.
+
+## 2026-12-07 night: garages and quarry floor
+Pine Ridge garages got boarded windows, rust streaks, cracked apron, a rusty pickup and drums. New QuarryDetail dresses the Crusher Pit floor (boulders, aggregate piles, barrels/cones/tyres, puddles, tyre tracks, light towers, drill rig, two tipped dump trucks). Ironworks crane yard checked by eye, fine as is. MapAudit ALL PASS: pass 259, fail 0, parts 17405, busiest chunk 219.

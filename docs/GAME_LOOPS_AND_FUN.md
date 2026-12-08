@@ -36,17 +36,20 @@ rig. They are the reason to come back when the main loop is paused, so they must
 | Crusher Quarry | Heavy wrecks, height spike | A clear drop in, a haul road out, rim fenced | Rim fenced; haul road feel pending |
 | Lake Rust | Calm side trip, ferry gate | Pier, reeds, rowboat | Done, ferry gate not built |
 | Speedway | Pure fun, drift, races | Tire wall, arch, stand, billboards | Done |
-| Stunt Park | Pure fun: jump, bounce, drift, pipe | Learn it in 10 seconds, feedback on every jump, a return lane so laps are fast | Overhaul in this pass |
+| Stunt Park | Pure fun: jump, bounce, drift, pipe | Learn it in 10 seconds, feedback on every jump, a return lane so laps are fast | Junkyard playground, no signage |
 | Old Smokey | Late region, volcano, toll gate | Glow, embers, silhouettes | Detailed; summit run pending |
 | Dustbowl, Bogwater, Whiteout | Season regions | Strong biome look | Plants and props done |
 
 ## 4. Stunt Park: why it is the test case
 It is the purest "fun with no reward" place, so it shows whether the fun rule works with no economy behind it.
 - Verb: launch. Lap: drive up, jump, land, drive back (about 40 s). Feedback: how far you flew. Next step: the next bigger ramp.
-- Missing today: no way to read how far you jumped, no clear route back, ramps look like bare slabs, no sense of a venue.
-- Overhaul (map only, no scoring needed): distance posts every 5 studs from each lip so every jump reads as a number;
-  painted lane and a one-way return lane with arrows so laps flow; chevrons and neon on ramps; bleachers; a how-to board;
-  ice course with gates and slalom cones; bounce field rings; pipe rails and coping. Physics numbers stay exactly as Q17 proved.
+- First version was too much signage (distance posts, chevrons, how-to boards). The owner called that out: a park should be a
+  spot you find and poke around in, not a venue with labels. So the second pass is a junkyard playground with nothing to read.
+- What is there now: a half pipe, the Big One mega ramp with wrecked cars in its gap, a whoops track, a container yard you
+  drive up, jump across and roll down, a scaffold lookout you climb on foot, tire walls, a little paint. The pad is bigger.
+- Why it is fun without a score: every piece is a different kind of verb (launch, carve, bump, climb, find), you can see the
+  next thing to try from where you are, and nothing is explained, so poking at it is the game.
+- Physics numbers on the original lanes, pads and ice stay exactly as Q17 proved; new ramps use modest angles and wide slabs.
 - Hook for later scoring: each landing ramp carries Attributes StuntZone, JumpLane and GapStuds so the build lane can read a
   jump score without touching the map.
 

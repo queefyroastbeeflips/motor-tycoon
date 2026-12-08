@@ -222,6 +222,97 @@ local function garages(parent: Instance)
 		Color3.fromRGB(150, 82, 52),
 		{ material = Enum.Material.CorrodedMetal }
 	)
+	-- Boarded windows, rust streaks down the walls, a cracked apron and a rusty pickup left in front.
+	for _, cx in { -500, -470, -440 } do
+		for _, wx in { -8, 8 } do
+			Kit.decor(
+				parent,
+				"WindowHole",
+				Vector3.new(3.4, 3, 0.2),
+				Vector3.new(cx + wx, 6.2, 1525.8),
+				DARK
+			)
+			for k = -1, 1 do
+				Kit.decor(
+					parent,
+					"Board",
+					Vector3.new(3.8, 0.45, 0.3),
+					CFrame.new(cx + wx, 6.2 + k * 0.9, 1525.5)
+						* CFrame.Angles(0, 0, math.rad(rng:NextNumber(-8, 8))),
+					PLANK,
+					Enum.Material.Wood
+				)
+			end
+		end
+		for _ = 1, 3 do
+			Kit.decor(
+				parent,
+				"RustStreak",
+				Vector3.new(0.7, rng:NextNumber(3, 7), 0.15),
+				Vector3.new(cx + rng:NextNumber(-9, 9), 8 - 2, 1525.85),
+				Color3.fromRGB(120, 66, 40),
+				Enum.Material.CorrodedMetal
+			)
+		end
+		Kit.decor(
+			parent,
+			"CrackedApron",
+			Vector3.new(20, 0.12, 10),
+			Vector3.new(cx, 0.1, 1520),
+			Color3.fromRGB(104, 102, 96),
+			Enum.Material.Concrete
+		)
+	end
+	local pickup = CFrame.new(-485, 0, 1508) * CFrame.Angles(0, math.rad(20), 0)
+	Kit.decor(
+		parent,
+		"PickupBed",
+		Vector3.new(5.4, 1.6, 7),
+		pickup * CFrame.new(0, 2, 3.2),
+		Color3.fromRGB(140, 70, 44),
+		Enum.Material.CorrodedMetal
+	)
+	Kit.decor(
+		parent,
+		"PickupCab",
+		Vector3.new(5.2, 2.4, 4.6),
+		pickup * CFrame.new(0, 2.6, -2.3),
+		Color3.fromRGB(150, 78, 50),
+		Enum.Material.CorrodedMetal
+	)
+	Kit.decor(
+		parent,
+		"PickupGlass",
+		Vector3.new(5.3, 1.2, 4),
+		pickup * CFrame.new(0, 3.2, -2.3),
+		Color3.fromRGB(110, 130, 120),
+		Enum.Material.Glass
+	)
+	for _, sx in { -2.7, 2.7 } do
+		for _, sz in { -2.5, 3.5 } do
+			local w = Kit.decor(
+				parent,
+				"PickupWheel",
+				Vector3.new(0.9, 2.2, 2.2),
+				pickup * CFrame.new(sx, 1.1, sz),
+				DARK,
+				Enum.Material.Rubber
+			)
+			w.Shape = Enum.PartType.Cylinder
+		end
+	end
+	-- Oil drums leaning together by the east garage.
+	for i = 0, 3 do
+		Props.cylinder(
+			parent,
+			"Drum",
+			3.4,
+			2.4,
+			Vector3.new(-424 + (i % 2) * 2.6, 0, 1520 - (i // 2) * 2.6),
+			if i % 2 == 0 then Color3.fromRGB(150, 66, 44) else Color3.fromRGB(60, 90, 120),
+			{ material = Enum.Material.CorrodedMetal }
+		)
+	end
 	-- Moss on the roof edge.
 	for _, cx in { -500, -470, -440 } do
 		Kit.decor(

@@ -36,6 +36,7 @@ local ParkDetail = require(script.Parent.ParkDetail)
 local StuntParkPlus = require(script.Parent.StuntParkPlus)
 local BiomeDetail = require(script.Parent.BiomeDetail)
 local RimDetail = require(script.Parent.RimDetail)
+local QuarryDetail = require(script.Parent.QuarryDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -292,6 +293,17 @@ function MapService.start()
 	end)
 	if not rimOk then
 		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
+	end
+
+	-- Crusher Pit floor dressing (art pass).
+	local quarryDetailOk, quarryDetailErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			QuarryDetail.build(propsFolder)
+		end
+	end)
+	if not quarryDetailOk then
+		warn("[MapService] QuarryDetail failed: " .. tostring(quarryDetailErr))
 	end
 
 	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
