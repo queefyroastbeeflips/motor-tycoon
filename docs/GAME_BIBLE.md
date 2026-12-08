@@ -681,6 +681,8 @@ Shared rules:
 | Update 1 "Cars are the Trees": what exists, what is missing, turn-on order, smaller features | docs/UPDATE1_SPECS.md |
 | Update 2 "Build and Restore": hands-on restoration, First Start, Yard Builder, likes, Completion % | docs/UPDATE2_SPECS.md |
 | Update 2.5 "Friends and Legends" and Update 3 "Recovery": crews, Shared Haul, Legend quest, time trials, Car Show, beacons, winch, happenings, help flare | docs/UPDATE25_AND_3_SPECS.md |
+| Season 1 "Desert Heat" (Dustbowl, pass levels, vehicles, Skill Ranks, Yard Crew, Legacy stars, Teardown) and the story quest system | docs/SEASON1_SPECS.md |
+| Season 2 "Mud and Frost" (Bogwater, Whiteout Valley, the Marlowe ending, Guild Jobs, Region Stars, pass 2) | docs/SEASON2_SPECS.md |
 | Release gates and QA | READY_TO_RELEASE.md, QA_CHECKLIST.md, QA_SESSION.md, TESTER_GUIDE.md |
 | Build order | PLANNER.md (NEXT UP), BUILD_QUEUE_V2.md |
 | Core loop and ladder | CORE_LOOP.md |
