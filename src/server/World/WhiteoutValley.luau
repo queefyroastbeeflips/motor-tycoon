@@ -61,6 +61,90 @@ local function buildGate(map: Instance)
 	)
 	Props.lamp(gate, Vector3.new(-17, 12, 2636))
 	Props.lamp(gate, Vector3.new(17, 12, 2636))
+	-- Two iron leaves swung open into the valley, a frozen padlock on one, icicles under the beam. Decor only: the
+	-- gate stays passable and the FrostGate tag is untouched.
+	local IRON = Color3.fromRGB(52, 54, 60)
+	local FROST = Color3.fromRGB(196, 226, 244)
+	for _, side in { 1, -1 } do
+		-- side 1 = the east leaf (hinged at x = 15, reaching toward -x); it opens 70 degrees toward +z.
+		local reach = -side
+		local swing = CFrame.new(side * 15, 0, 2640) * CFrame.Angles(0, math.rad(70 * side), 0)
+		for i = 0, 8 do
+			Kit.decor(
+				gate,
+				"LeafBar",
+				Vector3.new(0.4, 13.4, 0.4),
+				swing * CFrame.new(reach * (0.4 + i * 1.6), 7.3, 0),
+				IRON,
+				Enum.Material.Metal
+			)
+		end
+		for _, y in { 0.9, 7.3, 13.7 } do
+			Kit.decor(
+				gate,
+				"LeafRail",
+				Vector3.new(13.6, 0.6, 0.6),
+				swing * CFrame.new(reach * 6.8, y, 0),
+				IRON,
+				Enum.Material.Metal
+			)
+		end
+		-- A crust of frost along the top rail.
+		Kit.decor(
+			gate,
+			"LeafFrost",
+			Vector3.new(13.6, 0.5, 0.9),
+			swing * CFrame.new(reach * 6.8, 14.15, 0),
+			FROST,
+			Enum.Material.Ice
+		)
+		if side == 1 then
+			-- The frozen lock: chain from the top rail, a padlock in a block of ice.
+			local lock = swing * CFrame.new(reach * 13.2, 9.2, 0.5)
+			for link = 0, 2 do
+				Kit.decor(
+					gate,
+					"LockChain",
+					Vector3.new(0.35, 0.9, 0.2),
+					lock * CFrame.new(0, 1.9 + link * 0.7, 0),
+					IRON,
+					Enum.Material.Metal
+				)
+			end
+			Kit.decor(gate, "LockBody", Vector3.new(1.8, 2.2, 0.9), lock, DARK, Enum.Material.Metal)
+			local ice = Kit.decor(
+				gate,
+				"LockIce",
+				Vector3.new(2.8, 3.2, 1.8),
+				lock,
+				ICE,
+				Enum.Material.Glass
+			)
+			ice.Transparency = 0.35
+		end
+	end
+	local random = Random.new(2640)
+	for i = 1, 16 do
+		local x = -18 + (i - 0.5) * (36 / 16) + random:NextNumber(-0.3, 0.3)
+		local length = random:NextNumber(1.2, 3.4)
+		local z = 2640 + (if i % 2 == 0 then 2.1 else -2.1)
+		Kit.decor(
+			gate,
+			"Icicle",
+			Vector3.new(0.5, length, 0.5),
+			Vector3.new(x, 17.5 - length / 2, z),
+			FROST,
+			Enum.Material.Ice
+		)
+		Kit.decor(
+			gate,
+			"IcicleTip",
+			Vector3.new(0.25, length * 0.5, 0.25),
+			Vector3.new(x, 17.5 - length - length * 0.25, z),
+			FROST,
+			Enum.Material.Ice
+		)
+	end
 end
 
 local function pine(props: Folder, at: Vector3, random: Random)
