@@ -24,7 +24,7 @@ def main(out):
     bpy.context.object.data.materials.append(ck.material("dirt", (0.42, 0.33, 0.24), 0.95))
     # back row: container wall, shack, crane
     for i in range(4):
-        prop("Container", -30 + i * 14, 34, 90 if i % 2 else 90)
+        prop("Container", -30 + i * 20, 34, 90)
     prop("Shack", 34, 30, 180)
     prop("Crane", -46, 22, 40)
     prop("WaterTank", 52, 40)

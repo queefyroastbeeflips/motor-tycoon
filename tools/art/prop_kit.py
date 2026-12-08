@@ -331,9 +331,26 @@ def container():
             box(bm2, sx - (0.18 if sx < 0 else 0.0), sx + (0.0 if sx < 0 else 0.18), 0.55, 5.05, z, z + 0.5)
     for sx in (-2.3, 2.3):
         box(bm2, sx - 0.18, sx + 0.18, 0.3, 0.5, -9.0, 9.0)
-    for sx in (-1.0, 1.0):  # door lock bars at the back
-        box(bm2, sx - 0.1, sx + 0.1, 0.8, 4.8, 9.0, 9.14)
-    return {"Shell": shell, "Ribs": obj_of("Ribs", bm2, (0.55, 0.2, 0.08), 0.7, 0.3, 0.02)}
+    bm3 = bmesh.new()
+    for sx in (-1.0, 1.0):  # door lock bars at the back, plus a frame and handles
+        box(bm3, sx - 0.1, sx + 0.1, 0.8, 4.8, 9.0, 9.18)
+        box(bm3, sx - 0.3, sx + 0.3, 2.2, 2.5, 9.0, 9.3)
+    box(bm3, -2.3, 2.3, 0.45, 0.65, 9.0, 9.12)
+    box(bm3, -2.3, 2.3, 4.95, 5.15, 9.0, 9.12)
+    box(bm3, -0.05, 0.05, 0.6, 5.0, 9.0, 9.1)
+    doors = obj_of("Doors", bm2_doors(), (0.62, 0.24, 0.1), 0.65, 0.3, 0.02)
+    return {
+        "Shell": shell,
+        "Ribs": obj_of("Ribs", bm2, (0.55, 0.2, 0.08), 0.7, 0.3, 0.02),
+        "Doors": doors,
+        "Hardware": obj_of("Hardware", bm3, (0.62, 0.64, 0.68), 0.4, 0.8, 0.01),
+    }
+
+
+def bm2_doors():
+    bm = bmesh.new()
+    box(bm, -2.3, 2.3, 0.65, 4.95, 9.0, 9.07)  # door panels, proud of the shell end
+    return bm
 
 
 def crane():
