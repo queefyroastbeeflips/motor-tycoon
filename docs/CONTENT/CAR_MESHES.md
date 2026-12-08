@@ -54,3 +54,5 @@ Added ScrapBin, Container (3.6k triangles, the heaviest), Crane, FenceSection, S
 
 ## Wrecks
 tools/art/wreck_kit.py (`NARROW=1 python3 tools/art/wreck_kit.py OUT Car ...`) builds wrecked cars from the car kit: crumpled nose, sagging roof, random dents, no glass or lamps, rust paint, empty wheel arches. Made so far: Hatchback, Sedan, Coupe, Wagon in assets/meshes/wrecks (Wreck_<Car>_Body / Trim / Interior, about 4.8k to 5.8k triangles; too heavy to scatter by the dozen, drop the Interior and Trim for background wrecks). Sheet: docs/CONTENT/art/wrecks_sheet.png. Not imported or placed.
+
+Wrecks update: all nine road and work cars now have wrecks, plus `Wreck_<Car>_Lite.obj` (body only, decimated to roughly 600 faces) for background piles. Use Lite for anything you scatter in numbers; full Body, Trim and Interior only for the few wrecks the player can reach.

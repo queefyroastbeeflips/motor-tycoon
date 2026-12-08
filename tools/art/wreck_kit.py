@@ -48,6 +48,17 @@ def build(name, car, seed, out):
     keep["Body"].data.materials.clear()
     keep["Body"].data.materials.append(ck.material("rust", RUST[seed % len(RUST)], 0.9, 0.2))
     tri = ck.export({f"{name}_{k}": o for k, o in keep.items()}, out, "Wreck")
+    # a cheap background version: body only, decimated to about a third
+    lite = keep["Body"].copy()
+    lite.data = keep["Body"].data.copy()
+    lite.name = f"{name}_Lite"
+    bpy.context.scene.collection.objects.link(lite)
+    mod = lite.modifiers.new("d", "DECIMATE")
+    mod.ratio = 0.3
+    bpy.context.view_layer.objects.active = lite
+    bpy.ops.object.modifier_apply(modifier="d")
+    tri += ck.export({f"{name}_Lite": lite}, out, "Wreck")
+    bpy.data.objects.remove(lite, do_unlink=True)
     return keep, tri
 
 

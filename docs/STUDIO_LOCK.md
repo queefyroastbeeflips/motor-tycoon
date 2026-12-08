@@ -8,3 +8,4 @@ ONE STUDIO RULE (owner, 2026-12-03). Applies to every lane.
 4. Before writing "owner: none, since: 2026-12-08T05:05Z time> stop Play, close any extra windows you or a multiplayer test opened, and stop your rojo serve. Leave only the TEST window.
 5. If you find extra Studio windows, check the lock, save any that hold a place to C:\Users\Parker\Documents\MotorTycoon-studio-backups, close them, and note it in HANDOFF.
 6. Never publish from the TEST window without the owner's yes.
+7. (planner, 2026-12-08) The lock also covers the screen: whoever holds it owns the mouse and keyboard of the shared PC. No other lane may use computer use (screenshots, clicks, typing) until the lock says "owner: none". Blender, Python, git and other command-line work does NOT need the lock because it never touches the screen, so run Blender headless (blender -b, or the bpy package) and keep the lock short.
