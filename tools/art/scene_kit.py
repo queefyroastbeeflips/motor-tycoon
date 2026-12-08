@@ -23,17 +23,26 @@ def move(objs, loc, yaw=0.0, scale=(1, 1, 1)):
 
 
 def wheels(loc, yaw, zs=(-4.0, 4.0), track=3.9, scale=(1, 1, 1)):
+    """Four detailed wheels (tyre with tread, five-spoke rim, brake disc from part_kit), baked in the car's frame."""
+    import part_kit as pk
+
+    base = [o for o in pk.wheel()]  # axis X, spokes on the -x face
     out = []
-    tyre, hub = mat("tyre", (0.03, 0.03, 0.035), 0.9), mat("hub", (0.5, 0.5, 0.55), 0.3, 0.8)
     for sx in (-1, 1):
         for zc in zs:
-            for r, d, m, v in ((1.5, 1.0, tyre, 20), (0.8, 1.04, hub, 12)):
-                bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=d, location=ck.B(sx * track, -1.0, zc), rotation=(0, math.radians(90), 0))
-                o = bpy.context.object
-                o.data.materials.append(m)
-                bpy.ops.object.shade_smooth()
+            for src in base:
+                o = src.copy()
+                o.data = src.data.copy()
+                bpy.context.scene.collection.objects.link(o)
+                o.rotation_euler = (0, 0, math.radians(0 if sx < 0 else 180))
+                o.location = ck.B(sx * track, -1.0, zc)
+                bpy.ops.object.select_all(action="DESELECT")
+                o.select_set(True)
+                bpy.context.view_layer.objects.active = o
                 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
                 out.append(o)
+    for o in base:
+        bpy.data.objects.remove(o, do_unlink=True)
     move(out, loc, yaw, scale)
     return out
 
