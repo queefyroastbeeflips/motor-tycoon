@@ -1817,3 +1817,13 @@ Next: investigate that refusal (CargoService.placeRewards reach), then verify Ha
 - Repo state when I stopped: main = origin/main, no uncommitted src changes from this run. Another live build session was committing (latest seen: 29a939e DevTow fixes). An untracked commit-msg.txt in the repo root is that session's leftover; left alone.
 - NOT verified: Hauler title, bayStrips counter, any of the above in Studio. Nothing published (v148 live).
 - Next: reproduce and fix the refusal, verify Hauler, then Gate 2 to 4 tests that need people and devices (see docs/READY_TO_RELEASE.md).
+
+## 2026-12-07 ~22:50 CT planner: 3D art pass v1 (cars, thumbnails, icon). Not seen in Studio
+
+Owner asked for the planner to make the art. Blender (the `bpy` pip package) runs in the planner's workspace.
+- tools/art/car_kit.py: nine cars as game-ready OBJ parts, in assets/meshes/cars. Notes and limits: docs/CONTENT/CAR_MESHES.md.
+- tools/art/make_promo.py, scene_kit.py: renders. New thumbnails and icon in docs/LAUNCH_KIT/art (*_3d files). The
+  older flat ones stay until the owner picks. The thumbnail shows a tow truck and crushed car that exist in the game.
+- Build lane, when Studio is free and only if the owner says go: Bulk Import one car (Hatchback), put the parts on a test
+  chassis (offsets are all 0 in the Chassis frame), check size and look, then record ids in VEHICLE_MESHES.md.
+  Do not publish.

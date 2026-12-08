@@ -1,0 +1,415 @@
+"""Low-poly car generator for Motor Tycoon (planner, own work, no third-party assets). Needs the `bpy` pip package.
+
+Usage: python3 tools/art/car_kit.py OUTDIR [car ...]       (no names = every car)
+For each car it writes five untextured OBJ parts and a preview PNG:
+  <Car>_Body.obj   paint colour (Part.Color = chosen paint)    <Car>_Glass.obj  glass, Transparency about 0.4
+  <Car>_Trim.obj   dark bumpers, grille, sills                  <Car>_LampF.obj / <Car>_LampR.obj  light parts
+Frame is the game's: studs, origin = centre of the 6 x 1 x 12 Chassis part, front = -Z, up = +Y, chassis top y = 0.5,
+wheels (code-built) at x +-3.9, z +-4, radius 1.5, centre y -1. The body drops to y -1.25 and has wheel arches,
+so the tyres sit in it; it hides the chassis block. 1 OBJ unit = 1 stud. Budget: under 1,500 triangles.
+"""
+import math
+import os
+import sys
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+BELLY, HW, SHOULDER = -1.25, 4.1, 1.55
+TRACK, WHEEL_R, WHEEL_Y = 3.9, 1.5, -1.0
+
+# Upper line of each car front to back: (z, top height, half width of the top). The cabin is wherever top > SHOULDER.
+# windows: z ranges of side windows; screen / rear: (z start, z end) of the windscreen and rear glass slopes.
+CARS = {
+    # Hot hatch: short, tall tail, roof spoiler.
+    "Hatchback": dict(
+        top=[(-5.9, 1.1, 2.2), (-5.2, 1.6, 2.5), (-3.0, 1.9, 2.6), (-1.5, 3.4, 2.3), (3.2, 3.5, 2.3), (5.2, 2.6, 2.45), (5.9, 2.0, 2.6)],
+        screen=(-3.0, -1.5), rear=(3.2, 5.2), windows=[(-1.2, 0.9), (1.2, 3.0)], color=(0.85, 0.2, 0.1), spoiler="roof", stripe=None,
+    ),
+    # Three-box family sedan.
+    "Sedan": dict(
+        top=[(-6.0, 1.1, 2.2), (-5.3, 1.7, 2.5), (-2.6, 1.95, 2.6), (-1.0, 3.4, 2.3), (2.0, 3.45, 2.3), (3.4, 2.15, 2.5), (5.9, 2.1, 2.6)],
+        screen=(-2.6, -1.0), rear=(2.0, 3.4), windows=[(-0.8, 0.9), (1.2, 1.9)], color=(0.2, 0.4, 0.75),
+    ),
+    # Low sports coupe: long nose, fastback, big wing.
+    "Coupe": dict(
+        top=[(-6.0, 0.8, 2.2), (-5.3, 1.3, 2.5), (-2.8, 1.55, 2.6), (-0.7, 2.85, 2.2), (1.2, 2.9, 2.2), (4.2, 1.8, 2.45), (5.9, 1.7, 2.6)],
+        screen=(-2.8, -0.7), rear=(1.2, 4.2), windows=[(-0.5, 1.4)], color=(0.95, 0.75, 0.05), spoiler="wing", scoop=False,
+    ),
+    # Muscle fastback: long hood with a scoop, short deck, racing stripes.
+    "Muscle": dict(
+        top=[(-6.0, 1.3, 2.4), (-5.4, 1.95, 2.7), (-1.8, 2.15, 2.8), (-0.2, 3.25, 2.4), (1.6, 3.25, 2.4), (4.6, 2.15, 2.6), (5.9, 2.2, 2.8)],
+        screen=(-1.8, -0.2), rear=(1.6, 4.6), windows=[(0.0, 1.5)], color=(0.08, 0.1, 0.35), scoop=True, stripe=(0.95, 0.95, 0.95), spoiler="lip",
+    ),
+    # Estate with roof rails.
+    "Wagon": dict(
+        top=[(-6.0, 1.2, 2.3), (-5.3, 1.75, 2.55), (-3.0, 2.0, 2.65), (-1.6, 3.5, 2.4), (5.2, 3.55, 2.4), (5.9, 3.0, 2.5)],
+        screen=(-3.0, -1.6), rear=(5.2, 5.9), windows=[(-1.3, 0.8), (1.1, 3.0), (3.3, 4.9)], color=(0.25, 0.5, 0.35), rack=True,
+    ),
+    # Retro camper van: rounded nose, two-tone roof.
+    "Van": dict(
+        top=[(-6.0, 1.3, 2.3), (-5.6, 2.7, 2.5), (-4.6, 3.6, 2.7), (-3.4, 4.4, 2.75), (5.9, 4.5, 2.75)],
+        screen=(-4.6, -3.4), rear=(5.9, 5.9), windows=[(-3.1, -1.2), (-0.8, 1.2), (1.6, 3.6)], color=(0.35, 0.65, 0.7), rack=True,
+    ),
+    # Work pickup with bull bar and cab lights.
+    "Pickup": dict(
+        top=[(-6.0, 1.2, 2.4), (-5.3, 2.1, 2.7), (-2.8, 2.3, 2.8), (-1.6, 3.9, 2.5), (0.3, 3.9, 2.5), (0.9, 1.75, 3.4), (5.9, 1.75, 3.4)],
+        screen=(-2.8, -1.6), rear=(0.3, 0.9), windows=[(-1.4, 0.1)], color=(0.8, 0.4, 0.1), bed=(1.0, 5.9), bullbar=True,
+    ),
+    # Fifties cruiser: round-ish lamps, tailfins, two-tone.
+    "Cruiser": dict(
+        top=[(-6.0, 1.0, 2.4), (-5.3, 1.8, 2.7), (-2.4, 2.0, 2.8), (-1.0, 3.2, 2.5), (2.4, 3.25, 2.5), (3.6, 2.15, 2.7), (5.9, 2.1, 2.8)],
+        screen=(-2.4, -1.0), rear=(2.4, 3.6), windows=[(-0.8, 0.8), (1.0, 2.2)], color=(0.45, 0.8, 0.75), fins=True, stripe=(0.98, 0.96, 0.9), round=True,
+    ),
+    # Boxy trail 4x4: tall, roof rack, bull bar.
+    "Trail": dict(
+        top=[(-6.0, 1.6, 2.5), (-5.4, 2.3, 2.8), (-3.2, 2.5, 2.9), (-2.8, 3.9, 2.7), (5.4, 4.0, 2.7), (5.9, 3.6, 2.7)],
+        screen=(-3.2, -2.8), rear=(5.4, 5.9), windows=[(-2.6, -0.4), (-0.1, 2.2), (2.5, 5.0)], color=(0.5, 0.55, 0.25), rack=True, bullbar=True,
+    ),
+}
+
+
+def interp(top, z):
+    for (z0, y0, w0), (z1, y1, w1) in zip(top, top[1:]):
+        if z0 <= z <= z1:
+            t = 0 if z1 == z0 else (z - z0) / (z1 - z0)
+            return y0 + (y1 - y0) * t, w0 + (w1 - w0) * t
+    z0, y0, w0 = top[0] if z < top[0][0] else top[-1]
+    return y0, w0
+
+
+def B(x, y, z):
+    """Game frame (x, y up, z back) to Blender (x, -z, y): a rotation, so winding is kept."""
+    return Vector((x, -z, y))
+
+
+def new_obj(name, bm):
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def box(bm, x0, x1, y0, y1, z0, z1):
+    vs = [bm.verts.new(B(x, y, z)) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    for idx in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+        bm.faces.new([vs[i] for i in idx])
+
+
+def body_shell(car):
+    bm = bmesh.new()
+    top = car["top"]
+    rings = []
+    for z, ytop, wtop in top:
+        ysh = min(SHOULDER, ytop - 0.1)
+        lowhw = HW - 0.25 if abs(z) > 5.4 else HW  # the nose and tail pull in a little
+        wsh = lowhw - 0.1
+        wt = wtop + 0.45  # the cabin is narrower than the body: a car-like shoulder
+        if ytop <= SHOULDER + 0.2:  # hood and boot lids: a crowned panel
+            wt = min(wsh - 0.5, wtop + 0.8)
+        pts = [(-lowhw + 0.3, BELLY), (lowhw - 0.3, BELLY), (lowhw, BELLY + 0.5), (lowhw, ysh - 0.5), (wsh, ysh), (wt, ytop), (-wt, ytop), (-wsh, ysh), (-lowhw, ysh - 0.5), (-lowhw, BELLY + 0.5)]
+        rings.append([bm.verts.new(B(x, y, z)) for x, y in pts])
+    n = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new([a[i], a[j], b[j], b[i]])
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    ztail = top[-1][0]
+    if car.get("spoiler") == "wing":
+        box(bm, -3.0, 3.0, 2.55, 2.75, ztail - 1.3, ztail - 0.5)
+        for sx in (-2.6, 2.6):
+            box(bm, sx - 0.15, sx + 0.15, 1.7, 2.55, ztail - 1.1, ztail - 0.7)
+    elif car.get("spoiler") == "roof":
+        zr = car["rear"][0] + 1.5
+        yr, wr = interp(top, zr)
+        box(bm, -wr, wr, yr + 0.12, yr + 0.35, zr - 0.2, zr + 0.5)
+    elif car.get("spoiler") == "lip":
+        box(bm, -2.9, 2.9, 2.2, 2.5, ztail - 0.9, ztail - 0.3)
+    if car.get("fins"):
+        for sx in (-1, 1):
+            for k in range(6):
+                t = k / 5
+                box(bm, sx * 3.7 - 0.2, sx * 3.7 + 0.2, 2.1, 2.1 + 1.2 * (1 - t) ** 0.5 * 1.0, ztail - 1.6 + t * 1.5, ztail - 1.6 + (t + 0.2) * 1.5)
+    if "bed" in car:  # pickup: an open box behind the cab
+        z0, z1 = car["bed"]
+        box(bm, -4.0, -3.55, 1.6, 2.75, z0, z1)
+        box(bm, 3.55, 4.0, 1.6, 2.75, z0, z1)
+        box(bm, -4.0, 4.0, 1.6, 2.75, z1 - 0.3, z1)
+        box(bm, -4.0, 4.0, 1.6, 3.0, z0, z0 + 0.35)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def cylinder_cutter(sx, zc, radius, depth):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=radius, depth=depth, location=B(sx * (TRACK + 0.1), WHEEL_Y, zc), rotation=(0, math.radians(90), 0))
+    obj = bpy.context.object
+    return obj
+
+
+def cut_arches(body):
+    bpy.context.view_layer.objects.active = body
+    for sx in (-1, 1):
+        for zc in (-4.0, 4.0):
+            cutter = cylinder_cutter(sx, zc, WHEEL_R + 0.5, 2.0)
+            mod = body.modifiers.new("arch", "BOOLEAN")
+            mod.operation = "DIFFERENCE"
+            mod.solver = "EXACT"
+            mod.object = cutter
+            bpy.context.view_layer.objects.active = body
+            bpy.ops.object.modifier_apply(modifier="arch")
+            bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def quad_out(bm, pts, centre=Vector((0, 0, 1.5))):
+    vs = [bm.verts.new(B(*p)) for p in pts]
+    face = bm.faces.new(vs)
+    face.normal_update()
+    if face.normal.dot(face.calc_center_median() - centre) < 0:
+        face.normal_flip()
+
+
+def side_point(top, z, t):
+    """A point t (0 shoulder .. 1 roof edge) up the slanted cabin side at z, on the right-hand side."""
+    ytop, w = interp(top, z)
+    ysh = min(SHOULDER, ytop - 0.1)
+    wsh = HW - 0.1
+    wt = w + 0.45
+    return wsh + (wt - wsh) * t + 0.05, ysh + (ytop - ysh) * t
+
+
+def glass(car):
+    bm = bmesh.new()
+    top = car["top"]
+    centre = Vector((0, 0, 1.0))
+    for s in (-1, 1):
+        for z0, z1 in car["windows"]:
+            pts = []
+            for z, t in ((z0, 0.1), (z1, 0.1), (z1 - 0.12, 0.9), (z0 + 0.12, 0.9)):
+                x, y = side_point(top, z, t)
+                pts.append((s * x, y + 0.12, z))
+            quad_out(bm, pts, centre)
+    for z0, z1 in (car["screen"], car["rear"]):
+        if z1 - z0 < 0.2:
+            continue
+        ya, wa = interp(top, z0)
+        yb, wb = interp(top, z1)
+        wa, wb = wa + 0.12, wb + 0.12  # a little inside the roof edge (the body top is w + 0.45 wide)
+        lift = 0.07
+        quad_out(bm, [(-wa, ya + lift, z0 + 0.03), (wa, ya + lift, z0 + 0.03), (wb, yb + lift, z1 - 0.03), (-wb, yb + lift, z1 - 0.03)], centre)
+    return bm
+
+
+def trim(car):
+    bm = bmesh.new()
+    top = car["top"]
+    zf, zr = top[0][0], top[-1][0]
+    box(bm, -3.7, 3.7, -1.05, -0.2, zf - 0.3, zf + 0.35)  # front bumper
+    box(bm, -3.7, 3.7, -1.05, -0.2, zr - 0.35, zr + 0.3)  # rear bumper
+    box(bm, -2.0, 2.0, -0.1, 0.45, zf - 0.02, zf + 0.12)  # grille
+    box(bm, -1.0, 1.0, -0.62, -0.3, zf - 0.45, zf - 0.28)  # plate holder
+    for s in (-1, 1):
+        x = HW + 0.02
+        x0, x1 = (x, x + 0.1) if s > 0 else (-x - 0.1, -x)
+        box(bm, x0, x1, BELLY, BELLY + 0.4, -3.0, 3.0)  # sill
+        for z in [w[0] - 0.12 for w in car["windows"][1:]] + [car["windows"][0][0] - 0.25]:
+            box(bm, x0, x1, BELLY + 0.5, SHOULDER, z, z + 0.07)  # door cut
+        mx = (HW - 0.35) * s
+        yf, wf = interp(top, car["screen"][0])
+        box(bm, mx - 0.4 if s > 0 else mx - 0.4, mx + 0.4, SHOULDER + 0.1, SHOULDER + 0.6, car["screen"][1] + 0.2, car["screen"][1] + 0.7)  # mirrors
+    if car.get("scoop"):
+        box(bm, -0.9, 0.9, 2.1, 2.45, -4.0, -2.4)
+    if car.get("rack"):
+        ytop, wtop = interp(top, (car["rear"][0] + car["screen"][1]) / 2)
+        z0, z1 = car["screen"][1] + 0.6, car["rear"][0] - 0.2
+        for sx in (-1, 1):
+            box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.6, z0, z1)
+            for z in (z0 + 0.1, (z0 + z1) / 2, z1 - 0.1):
+                box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.65, z - 0.05, z + 0.05) if False else None
+        for z in (z0, (z0 + z1) / 2, z1):
+            box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.48, ytop + 0.6, z - 0.08, z + 0.08)
+    if car.get("bullbar"):
+        zf = top[0][0]
+        box(bm, -2.4, 2.4, -0.2, 0.0, zf - 0.7, zf - 0.5)
+        for sx in (-2.0, 2.0):
+            box(bm, sx - 0.1, sx + 0.1, -0.2, 1.2, zf - 0.7, zf - 0.5)
+        box(bm, -2.1, 2.1, 1.1, 1.3, zf - 0.7, zf - 0.5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def stripe(car):
+    """Two racing stripes (or one two-tone band) over the roof line: its own part, so it takes any colour."""
+    bm = bmesh.new()
+    top = car["top"]
+    zs = [z for z, y, w in top]
+    for cx in ((-0.55, 0.55) if car.get("stripe") and not car.get("fins") else (0.0,)):
+        zz = zs[0] + 0.5
+        step = 0.5
+        while zz < zs[-1] - 0.5:
+            y0, w0 = interp(top, zz)
+            y1, w1 = interp(top, zz + step)
+            hw = 0.22 if not car.get("fins") else 0.0
+            if hw:
+                bm_quad = [bm.verts.new(B(cx - hw, y0 + 0.06, zz)), bm.verts.new(B(cx + hw, y0 + 0.06, zz)), bm.verts.new(B(cx + hw, y1 + 0.06, zz + step)), bm.verts.new(B(cx - hw, y1 + 0.06, zz + step))]
+                f = bm.faces.new(bm_quad)
+                f.normal_update()
+                if f.normal.z < 0:
+                    f.normal_flip()
+            zz += step
+    if car.get("fins") and car.get("stripe"):
+        # a chrome-style side band along the doors
+        for sx in (-1, 1):
+            x = HW + 0.07
+            x0, x1 = (x, x + 0.04) if sx > 0 else (-x - 0.04, -x)
+            box(bm, x0, x1, 0.15, 0.55, -5.4, 5.4)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def lamps(car, front):
+    bm = bmesh.new()
+    zf, zr = car["top"][0][0], car["top"][-1][0]
+    for s in (-1, 1):
+        if front:
+            box(bm, s * 2.7 - 0.7, s * 2.7 + 0.7, 0.2, 0.75, zf - 0.08, zf + 0.2)
+        else:
+            box(bm, s * 2.7 - 0.8, s * 2.7 + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def finish(obj, bevel=0.0, smooth=False):
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    if bevel:
+        mod = obj.modifiers.new("b", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(30)
+        bpy.ops.object.modifier_apply(modifier="b")
+    tri = obj.modifiers.new("t", "TRIANGULATE")
+    bpy.ops.object.modifier_apply(modifier="t")
+    if smooth:
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+    obj.select_set(False)
+
+
+def material(name, rgb, rough=0.55, metal=0.0, alpha=1.0, emit=0.0):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*rgb, 1)
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Metallic"].default_value = metal
+    if emit:
+        bsdf.inputs["Emission Color"].default_value = (*rgb, 1)
+        bsdf.inputs["Emission Strength"].default_value = emit
+    return mat
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def build_car(name, car, clear=True):
+    if clear:
+        reset()
+    parts = {
+        "Body": (body_shell(car), 0.3, material("paint", car["color"], 0.3, 0.25)),
+        "Glass": (glass(car), 0, material("glass", (0.05, 0.1, 0.16), 0.04, 0.6)),
+        "Trim": (trim(car), 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
+        **({"Stripe": (stripe(car), 0, material("stripe", car["stripe"], 0.35, 0.1))} if car.get("stripe") else {}),
+        "LampF": (lamps(car, True), 0, material("lampf", (1.0, 0.92, 0.6), 0.3, 0, 1.0, 3.0)),
+        "LampR": (lamps(car, False), 0, material("lampr", (0.9, 0.05, 0.05), 0.3, 0, 1.0, 2.0)),
+    }
+    objs = {}
+    for key, (bm, bevel, mat) in parts.items():
+        obj = new_obj(f"{name}_{key}", bm)
+        obj.data.materials.append(mat)
+        if key == "Body":
+            cut_arches(obj)
+        finish(obj, bevel, smooth=key in ("Body", "Trim"))
+        objs[key] = obj
+    return objs
+
+
+def tri_count(obj):
+    return len(obj.data.polygons)
+
+
+def export(objs, outdir, name):
+    total = 0
+    for key, obj in objs.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.ops.wm.obj_export(filepath=os.path.join(outdir, f"{name}_{key}.obj"), export_selected_objects=True,
+                              forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=False, export_uv=False)
+        total += tri_count(obj)
+    return total
+
+
+def preview(name, outdir, objs, angle="front"):
+    scene = bpy.context.scene
+    # wheels and ground for scale (preview only: the game builds its own wheels)
+    wheel_mat = material("tyre", (0.03, 0.03, 0.035), 0.9)
+    hub_mat = material("hub", (0.55, 0.55, 0.6), 0.3, 0.8)
+    for sx in (-1, 1):
+        for zc in (-4, 4):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=1.5, depth=1.0, location=B(sx * 3.9, -1.0, zc), rotation=(0, math.radians(90), 0))
+            bpy.context.object.data.materials.append(wheel_mat)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.8, depth=1.04, location=B(sx * 3.9, -1.0, zc), rotation=(0, math.radians(90), 0))
+            bpy.context.object.data.materials.append(hub_mat)
+    bpy.ops.mesh.primitive_plane_add(size=80, location=B(0, -2.5, 0))
+    bpy.context.object.data.materials.append(material("ground", (0.25, 0.22, 0.2), 0.95))
+    world = bpy.data.worlds.new("w")
+    scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.95, 0.72, 0.5, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = 4.5
+    sun_obj = bpy.data.objects.new("sun", sun)
+    sun_obj.rotation_euler = (math.radians(50), math.radians(10), math.radians(-35))
+    scene.collection.objects.link(sun_obj)
+    cam = bpy.data.cameras.new("c")
+    cam.lens = 38
+    cam_obj = bpy.data.objects.new("c", cam)
+    scene.collection.objects.link(cam_obj)
+    scene.camera = cam_obj
+    positions = {"front": B(19, 4.2, -16), "rear": B(-19, 4.2, 15), "side": B(26, 1.5, 0)}
+    cam_obj.location = positions[angle]
+    look = (B(0, 0.0, 0) - cam_obj.location).to_track_quat("-Z", "Y")
+    cam_obj.rotation_euler = look.to_euler()
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 48
+    scene.cycles.device = "CPU"
+    scene.render.resolution_x, scene.render.resolution_y = 960, 540
+    scene.render.filepath = os.path.join(outdir, f"{name}_{angle}.png")
+    bpy.ops.render.render(write_still=True)
+
+
+ANGLES = ("front", "rear", "side")
+
+
+def main():
+    outdir = sys.argv[1] if len(sys.argv) > 1 else "."
+    names = sys.argv[2:] or list(CARS)
+    os.makedirs(outdir, exist_ok=True)
+    for name in names:
+        objs = build_car(name, CARS[name])
+        tris = export(objs, outdir, name)
+        print(name, "triangles", tris)
+        for angle in ANGLES:
+            if angle != "front":
+                objs = build_car(name, CARS[name])
+            preview(name, outdir, objs, angle)
+
+
+if __name__ == "__main__":
+    main()
