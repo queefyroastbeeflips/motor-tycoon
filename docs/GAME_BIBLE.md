@@ -679,6 +679,7 @@ Shared rules:
 | Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
 | Build-ready specs for the launch "must ship" items (files, remotes, numbers, done tests) | docs/LAUNCH_SPECS.md |
 | Economy desk check: salvage supply, region spawner, richness, region materials, thresholds (model: tools/planner/pace_model.py) | docs/ECONOMY_CHECK.md |
+| How to measure the real pace in Studio (Runs A, B, C and the results table) | docs/TIMED_RUN.md |
 | Update 1 "Cars are the Trees": what exists, what is missing, turn-on order, smaller features | docs/UPDATE1_SPECS.md |
 | Update 2 "Build and Restore": hands-on restoration, First Start, Yard Builder, likes, Completion % | docs/UPDATE2_SPECS.md |
 | Update 2.5 "Friends and Legends" and Update 3 "Recovery": crews, Shared Haul, Legend quest, time trials, Car Show, beacons, winch, happenings, help flare | docs/UPDATE25_AND_3_SPECS.md |

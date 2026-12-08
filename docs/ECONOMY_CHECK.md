@@ -124,8 +124,7 @@ region richness (E3) does the lifting in cabinet regions. Do also add Storm, Gho
 ## E7. Order of work
 1. Build lane: E2 region spawner (launch blocker), E3 richness plus Aluminium (launch regions only), E6b contract and convoy scaling.
 2. Map lane: place the spots (counts in E2) in the launch regions; MapAudit counts them.
-3. Anyone with Studio: one timed fresh-profile [Pace] run, 30 minutes in Westfield then 30 in Ironworks; write the
-   coins per minute in HANDOFF and in this file.
+3. Anyone with Studio: the timed runs in docs/TIMED_RUN.md (Run A works today; Run B after the spawner).
 4. Planner: correct the model's assumptions from that run, then decide E4 (thresholds) in one commit.
 5. Brass with Update 1 (Quarry) and Update 2 (Old Smokey); Catalytic Converters and the Heavy Trailer with Season 1;
    Battery Cells with Season 2.

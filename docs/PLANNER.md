@@ -1,4 +1,4 @@
-> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+﻿> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
 
 # Planner notes (owned by the planning chat)
 
@@ -49,6 +49,7 @@ numbers, then keep building behind the gates.
 **LAUNCH BLOCKER found 2026-12-08: the world has almost no salvage (14 small objects + 4 wrecks, all at the Westfield
 field; no region spawner). Read docs/ECONOMY_CHECK.md. The region spawner (E2), richness and Aluminium (E3) are
 priority 2 (Gate 2 pacing). Map lane: place salvage spots in the launch regions (counts in E2).**
+**Anyone with Studio, 45 minutes: docs/TIMED_RUN.md Run A (measures step and walk time; works today).**
 1. Progress or money loss bugs. 2. Gate items a lane can do alone. 3. First-15-minutes polish, in this order:
    objective reorder (pickup at step 3), daily streak pauses instead of restarting, Q53 overflow loot pile, flip
    upright, garage recall, "while you were away" panel, hide Crusher / Shredder / Restoration Bench until their flags.
