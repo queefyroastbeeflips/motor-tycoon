@@ -15,7 +15,31 @@ def canvas():
     return im, ImageDraw.Draw(im)
 
 
+def shade(im):
+    """Soft top light and bottom shadow inside the icon plus a thin top-left highlight, so flat fills read as volume."""
+    a = im.split()[3]
+    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    px = g.load()
+    for y in range(N):
+        t = y / (N - 1)
+        c = (255, 255, 255, int(85 * max(0.0, 1 - t * 2.2))) if t < 0.45 else (10, 10, 30, int(95 * max(0.0, (t - 0.45) / 0.55) ** 1.4))
+        for x in range(0, N, 1):
+            px[x, y] = c
+    g.putalpha(Image.composite(g.split()[3], Image.new("L", im.size, 0), a))
+    out = im.copy()
+    out.alpha_composite(g)
+    # highlight: pixels whose up-left neighbour is transparent, thin and bright
+    shifted = Image.new("L", im.size, 0)
+    shifted.paste(a, (5 * S, 5 * S))
+    edge = Image.composite(Image.new("L", im.size, 0), a, shifted.point(lambda v: 255 if v > 40 else 0)).point(lambda v: 150 if v > 40 else 0)
+    hi = Image.new("RGBA", im.size, (255, 255, 255, 0))
+    hi.putalpha(edge)
+    out.alpha_composite(hi)
+    return out
+
+
 def finish(im, name, out):
+    im = shade(im)
     sh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     a0 = im.split()[3]
     a = a0.filter(ImageFilter.GaussianBlur(10 * S))
