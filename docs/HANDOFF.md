@@ -1870,3 +1870,21 @@ Owner told the map lane to do the full UI/HUD polish (docs/UI_OVERHAUL.md has th
 ## 2026-12-08 ~14:55 CT planner: wheel meshes code path (flag wheelMeshes, off)
 - Config/WheelMeshes (IDS empty, LOOK, GEOMETRY for Tyre, Rim, Brake) and VehicleService.dressWheel on all four wheels: welds MeshParts to the cylinder wheel and hides it, falls back to the cylinder on any failure. Right-hand wheels turn 180 degrees so the spokes face out. Test tests/test_wheel_meshes.luau, QA item 86.
 - Needs the owner or build lane: import assets/meshes/parts/part_Tyre.obj, part_Rim.obj, part_Brake.obj in Studio, fill WheelMeshes.IDS, test with DevFlag("wheelMeshes"). Not run in Studio.
+
+## 2026-12-08 ~15:20 CT planner (plan-only chat): read this before your next item
+- **LAUNCH BLOCKER:** the world has almost no regular salvage: 14 small objects and 4 wrecks around the Westfield
+  field, nothing in any other region (RegionLoot.pick is never called). The whole server shares about 184-433 coins a
+  minute; tier 5 would take about 143 h solo. Fix and numbers: docs/ECONOMY_CHECK.md (E2 region spawner, E3 richness
+  and Aluminium, E6b contract scaling, E6c paste-ready config). Model: `python tools/planner/pace_model.py`.
+  - Build lane: E2 + E3 next (PLANNER priority 2, with Gate 2).
+  - Map lane: when the UI work allows, place salvage spots in the launch regions (counts in E2; MapAudit should
+    count them).
+  - Anyone with Studio, 45 min: docs/TIMED_RUN.md Run A (measures step and walk time; works today).
+- Tutorial order: LAUNCH_SPECS L11 has the exact new 16-step objective order (pickup at 4, Cutting Torch at 7).
+- What to build for every release, by lane: docs/LANE_WORKLIST.md. Specs: LAUNCH_SPECS, UPDATE1_SPECS, UPDATE2_SPECS,
+  UPDATE25_AND_3_SPECS, SEASON1_SPECS, SEASON2_SPECS. Weekly rhythm: LIVEOPS_CALENDAR. All checked against the code
+  today; where a spec and the code disagree on something already built, tell the planner in HANDOFF.
+- The UI overhaul (owner, docs/UI_OVERHAUL.md) is respected: the minimap (L5) goes top right with the chip stack under
+  it; the next-goal line stays in the bottom bar.
+- Small clean-up any time: Config/Vehicles has stale price fields (1,800 / 7,000); Config/Shops (4,000 / 50,000) is
+  the truth.
