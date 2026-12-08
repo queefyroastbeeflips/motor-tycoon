@@ -1,0 +1,12 @@
+# What to import into Studio first (owner or build lane, TEST place only)
+
+Roblox needs the meshes imported in Studio (Asset Manager, Bulk Import). The web uploader does not take meshes. Full file list with sizes: docs/CONTENT/MESH_MANIFEST.md.
+
+1. **assets/meshes/cars/TowTruck_*.obj** (Body, Glass, Trim, Interior, LampF, LampR, Boom). Biggest unknown: how it sits on the real chassis. Put the ids into `Config/CarMeshes.IDS.TowTruck`, turn on `DevFlag("carMeshes")`. Check size, paint colouring and the doubled boom.
+2. **assets/meshes/cars/Flatbed_*.obj** the same way.
+3. **assets/meshes/parts/part_Tyre, part_Rim, part_Brake**. Compare against the code-built wheels. Not wired yet.
+4. **assets/meshes/cars_narrow/** Hatchback, Sedan, Coupe: only useful once a vehicle uses `bodyWidth` (see HANDOFF). Import one car to check the look, not all.
+5. **assets/meshes/props/**: Barrel, Crate, Pallet, Cone first (small and cheap). Avoid TyrePile and TyreStack (3.2k triangles each) until trimmed.
+6. **assets/meshes/wrecks/** `*_Lite.obj` only, for background piles.
+
+Rules: one import batch at a time, record ids in docs/CONTENT/VEHICLE_MESHES.md, do not publish, and take the Studio lock first (docs/STUDIO_LOCK.md).
