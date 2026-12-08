@@ -394,3 +394,5 @@ RegionGateways: Westfield gets an arch too (west highway, about -319, -84), and 
 - 2026-12-08 UI review in Studio: wrote docs/UI_OVERHAUL.md (seven clunky things seen on screen plus an ordered plan for the build lane). No code changed.
 
 - 2026-12-08 DustbowlDetail (ghost-town frontage): boardwalks, hitching rails, porch barrels and crates on all eight buildings, a well, a wanted-poster board, a broken wagon in a building gap, 16 cattle skulls in the scrub. Decor only, no vendor pack, about 116 parts. Viewed in Studio along the street: reads well. MapAudit ALL PASS (pass 259, fail 0, parts 24920, busiest chunk 309). Not yet looked at: the well, board and skulls close up from a drive-by.
+
+- 2026-12-08 FieldDetail checked up close in Studio (haycart, fence run, hay stacks at the south-west band): reads as intended, nothing floating. Scarecrows still not looked at specifically.
