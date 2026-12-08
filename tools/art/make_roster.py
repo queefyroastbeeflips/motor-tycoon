@@ -20,12 +20,12 @@ def main(out, yaw=235.0):
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.55, 0.56), 0.5))
     for row, names in enumerate((ROW1, ROW2, ROW3)):
         for i, n in enumerate(names):
-            sk.car(n, (-45 + i * 15, 22 - row * 20, 0), yaw)
+            sk.car(n, (-44 + i * 17, 24 - row * 22, 0), yaw)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.2
     sun.rotation_euler = (0.9, 0.3, 0.6)
     bpy.context.scene.collection.objects.link(sun)
-    sk.render(out, 2000, 1200, (0, -110, 48), (0, 0, 3), lens=34, samples=48)
+    sk.render(out, 2000, 1200, (0, -118, 50), (0, 0, 3), lens=34, samples=48)
 
 
 if __name__ == "__main__":

@@ -654,12 +654,17 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
+TALL_BODIES = {"Van", "Trail", "Crawler", "UTV", "DuneBuggy", "BoxTruck"}  # keep their height; everything else gets a lower cabin
+
+
 def build_car(name, car, clear=True):
     if clear:
         reset()
     set_track(car.get("nt", 3.9) if os.environ.get("NARROW") else 3.9)
     if os.environ.get("NARROW") and car.get("nt"):
-        car = stretch(car, car.get("len", 1.25))  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
+        car = stretch(car, car.get("len", 1.25) * 1.1)  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
+        if name not in TALL_BODIES:
+            car = dict(car, top=[(z, 2.6 + (y - 2.6) * 0.9 if y > 2.6 else y, w) for z, y, w in car["top"]])  # lower, sleeker cabin
     if not os.environ.get("NOSMOOTH"):
         car = dict(car, top=chaikin(car["top"]))
     parts = {
