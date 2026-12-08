@@ -34,8 +34,10 @@ WALK_S = {"CarWreck": 12, "other": 7}  # moving to the next object
 SELL_S = 20
 
 
-def obj_value_mass(o, y, bonus):
+def obj_value_mass(o, y, bonus, rich=1.0):
+    """Tool yield multiplies car wrecks only (SalvageService, the scaleCommon call); region richness multiplies all."""
     st, rs, rew, rare = OBJ[o]
+    y = (y if o == "CarWreck" else 1.0) * rich
     rew = dict(rew)
     for m, n in bonus.get(o, {}).items():
         rew[m] = rew.get(m, 0) + n
@@ -44,7 +46,7 @@ def obj_value_mass(o, y, bonus):
     return v, w
 
 
-def trip_rate(region, rung, cap, drive_s, bonus=None):
+def trip_rate(region, rung, cap, drive_s, bonus=None, rich=1.0):
     """Coins per minute for one player: strip until the bed is full, drive, sell."""
     bonus = bonus or {}
     _, off, y, _, _ = rung
@@ -53,7 +55,7 @@ def trip_rate(region, rung, cap, drive_s, bonus=None):
     v = w = t = 0.0
     for o, wt in mix.items():
         p = wt / tot
-        ov, ow = obj_value_mass(o, y, bonus)
+        ov, ow = obj_value_mass(o, y, bonus, rich)
         steps = max(2, OBJ[o][0] - off) if off else OBJ[o][0]
         v += p * ov
         w += p * ow
@@ -104,8 +106,7 @@ BONUS = {  # extra region materials per object stripped there (avg units)
 
 
 def trip_rate_r(region, rung, cap, drive_s, bonus, rich):
-    name, off, y, price, t = rung
-    return trip_rate(region, (name, off, y * rich, price, t), cap, drive_s, bonus)
+    return trip_rate(region, rung, cap, drive_s, bonus, rich)
 
 
 def solve(tier, reg, ri, cap, drive):

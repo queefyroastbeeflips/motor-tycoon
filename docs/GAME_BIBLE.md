@@ -651,7 +651,7 @@ Shared rules:
     the flags that make them useful are on (reveal rule).
 15. **The region spawner is a launch blocker** (found 2026-12-08, docs/ECONOMY_CHECK.md). Today the only regular
     salvage is 14 small objects and 4 wrecks around the Westfield field; no other region has any, and the whole server
-    shares about 184-807 coins a minute. Build the region spawner, region richness and Aluminium before launch
+    shares about 184-433 coins a minute. Build the region spawner, region richness and Aluminium before launch
     (priority 2, with Gate 2). Section 23.1's "the world is the progression" depends on it.
 16. **Tier thresholds, proposed:** 1,500 / 35,000 / 200,000 / 700,000 / 2,500,000 (ECONOMY_CHECK E4) puts every tier on
     its section 3 target in the model. Decision 4 still holds: change them in one commit only after a timed [Pace] run

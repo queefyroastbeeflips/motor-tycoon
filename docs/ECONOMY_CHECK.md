@@ -11,8 +11,8 @@ the [Pace] log always beats this model; use it to correct the model's assumption
    Lake Rust, the Quarry and every later region have **no regular salvage at all**. `RegionLoot.pick` exists but
    nothing calls it (the region spawner from PLANNER item Z was never built). Only event, night, storm, ghost and radio
    wrecks appear elsewhere.
-2. That caps the **whole server** at about 184 coins a minute with bare hands and 807 with the Wrecking Crane, shared
-   by everyone in it. Solo, tier 5 would take about 95 hours; with 4 players sharing, about 380 hours. The bible target
+2. That caps the **whole server** at about 184 coins a minute with bare hands and 433 with the Wrecking Crane, shared
+   by everyone in it. Solo, tier 5 would take about 143 hours; with 4 players sharing, about 570 hours. The bible target
    is 25-30 hours. **This is a launch blocker for Gate 2 (pacing) and for the "the world is the progression" idea
    (bible 23.1).**
 3. The fix (E2-E5): a region spawner (about 30-45 spots per region), a richness multiplier and one new material per
@@ -24,15 +24,22 @@ the [Pace] log always beats this model; use it to correct the model's assumption
 | Best tool | Whole-server salvage supply, coins/min |
 |---|---|
 | Hands / Cutting Torch | 184 |
-| Plasma Cutter | 228 |
-| Hydraulic Shear | 273 |
-| Demolition Rig | 362 |
-| Industrial Shredder | 540 |
-| Wrecking Crane | 807 |
+| Plasma Cutter | 202 |
+| Hydraulic Shear | 220 |
+| Demolition Rig | 255 |
+| Industrial Shredder | 326 |
+| Wrecking Crane | 433 |
 A second problem shows once supply is fixed: **tool yield multiplies weight as well as value.** A better tool fills
 the bed faster but does not make a full bed worth more, so above tier 2 the drive home, not the tool, sets the income.
 Late-game income therefore needs value per kg (region materials), bigger beds and shorter outbound drives, not only
 bigger tool multipliers.
+
+A third fact from the code: **tool yield only multiplies car wrecks** (Car, Pileup and Night wrecks; SalvageService
+calls scaleCommon only for those). Crates, appliances and cabinets pay the same with any tool; the tool only saves
+steps on them. So in a cabinet-heavy region (Ironworks, Old Smokey) a new tool raises income less than rule 23.7 asks.
+The model follows the code. **Decision (planner):** keep it. Wrecks are the big game and the tools are wreck tools;
+region richness (E3) does the lifting in cabinet regions. Do also add Storm, Ghost and Radio wrecks to the yield list
+(they are wrecks too and today miss out), a one-line change.
 
 ## E2. Region spawner (LAUNCH BLOCKER, priority 2 in PLANNER)
 **Build (WorldService or a new RegionSpawnService):**
@@ -67,13 +74,13 @@ bigger tool multipliers.
   |---|---|---|
   | Westfield | 1.0 | none |
   | Open Country | 1.5 | none |
-  | Ironworks | 3.9 | copper-rich already (cabinets) |
-  | Pine Ridge | 3.0 | Aluminium |
+  | Ironworks | 4.5 | copper-rich already (cabinets) |
+  | Pine Ridge | 3.1 | Aluminium |
   | Lake Rust | 2.5 | Flood-Soaked finds (existing mutation) |
-  | Crusher Quarry | 3.0 | Brass |
-  | Old Smokey | 2.9 | Brass |
-  | Dustbowl | 1.3 | Catalytic Converters, Brass |
-  | Bogwater, Whiteout | 0.9 | Catalytic Converters, Battery Cells |
+  | Crusher Quarry | 3.5 | Brass |
+  | Old Smokey | 3.9 | Brass |
+  | Dustbowl | 1.4 | Catalytic Converters, Brass |
+  | Bogwater, Whiteout | 0.95 | Catalytic Converters, Battery Cells |
   Late regions earn through what they hold, not how much of it, so the bed is worth more per kg.
 - Shown to players: the region card (DETAILS_BOOK 12) and the arrival banner say what the region is rich in
   ("Pine Ridge: aluminium country").
