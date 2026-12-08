@@ -1,6 +1,7 @@
 """Low-poly car generator for Motor Tycoon (planner, own work, no third-party assets). Needs the `bpy` pip package.
 
 Usage: python3 tools/art/car_kit.py OUTDIR [car ...]       (no names = every car)
+       NARROW=1 python3 ...   narrower road cars (chassis width = 2 * (track - 0.9)); default is the game's 3.9
 For each car it writes five untextured OBJ parts and a preview PNG:
   <Car>_Body.obj   paint colour (Part.Color = chosen paint)    <Car>_Glass.obj  glass, Transparency about 0.4
   <Car>_Trim.obj   dark bumpers, grille, sills                  <Car>_LampF.obj / <Car>_LampR.obj  light parts
@@ -16,34 +17,49 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-BELLY, HW, SHOULDER = -1.25, 4.1, 1.55
+BELLY, SHOULDER = -1.25, 1.55
 TRACK, WHEEL_R, WHEEL_Y = 3.9, 1.5, -1.0
+HW = TRACK + 0.2
+
+
+def set_track(track):
+    """Wheel track (x of the wheel centres). The game uses 3.9; a car can be narrower once VehicleService reads
+    a per-vehicle `track`. Body width follows it."""
+    global TRACK, HW
+    TRACK = track
+    HW = track + 0.2
+
 
 # Upper line of each car front to back: (z, top height, half width of the top). The cabin is wherever top > SHOULDER.
 # windows: z ranges of side windows; screen / rear: (z start, z end) of the windscreen and rear glass slopes.
 CARS = {
     # Hot hatch: short, tall tail, roof spoiler.
     "Hatchback": dict(
+        nt=3.5,
         top=[(-5.9, 1.1, 2.2), (-5.2, 1.6, 2.5), (-3.0, 1.9, 2.6), (-1.5, 3.4, 2.3), (3.2, 3.5, 2.3), (5.2, 2.6, 2.45), (5.9, 2.0, 2.6)],
         screen=(-3.0, -1.5), rear=(3.2, 5.2), windows=[(-1.2, 0.9), (1.2, 3.0)], color=(0.85, 0.2, 0.1), spoiler="roof", stripe=None,
     ),
     # Three-box family sedan.
     "Sedan": dict(
+        nt=3.6,
         top=[(-6.0, 1.1, 2.2), (-5.3, 1.7, 2.5), (-2.6, 1.95, 2.6), (-1.0, 3.4, 2.3), (2.0, 3.45, 2.3), (3.4, 2.15, 2.5), (5.9, 2.1, 2.6)],
         screen=(-2.6, -1.0), rear=(2.0, 3.4), windows=[(-0.8, 0.9), (1.2, 1.9)], color=(0.2, 0.4, 0.75),
     ),
     # Low sports coupe: long nose, fastback, big wing.
     "Coupe": dict(
+        nt=3.3,
         top=[(-6.0, 0.8, 2.2), (-5.3, 1.3, 2.5), (-2.8, 1.55, 2.6), (-0.7, 2.85, 2.2), (1.2, 2.9, 2.2), (4.2, 1.8, 2.45), (5.9, 1.7, 2.6)],
         screen=(-2.8, -0.7), rear=(1.2, 4.2), windows=[(-0.5, 1.4)], color=(0.95, 0.75, 0.05), spoiler="wing", scoop=False,
     ),
     # Muscle fastback: long hood with a scoop, short deck, racing stripes.
     "Muscle": dict(
+        nt=3.6,
         top=[(-6.0, 1.3, 2.4), (-5.4, 1.95, 2.7), (-1.8, 2.15, 2.8), (-0.2, 3.25, 2.4), (1.6, 3.25, 2.4), (4.6, 2.15, 2.6), (5.9, 2.2, 2.8)],
         screen=(-1.8, -0.2), rear=(1.6, 4.6), windows=[(0.0, 1.5)], color=(0.08, 0.1, 0.35), scoop=True, stripe=(0.95, 0.95, 0.95), spoiler="lip",
     ),
     # Estate with roof rails.
     "Wagon": dict(
+        nt=3.7,
         top=[(-6.0, 1.2, 2.3), (-5.3, 1.75, 2.55), (-3.0, 2.0, 2.65), (-1.6, 3.5, 2.4), (5.2, 3.55, 2.4), (5.9, 3.0, 2.5)],
         screen=(-3.0, -1.6), rear=(5.2, 5.9), windows=[(-1.3, 0.8), (1.1, 3.0), (3.3, 4.9)], color=(0.25, 0.5, 0.35), rack=True,
     ),
@@ -59,8 +75,19 @@ CARS = {
     ),
     # Fifties cruiser: round-ish lamps, tailfins, two-tone.
     "Cruiser": dict(
+        nt=3.7,
         top=[(-6.0, 1.0, 2.4), (-5.3, 1.8, 2.7), (-2.4, 2.0, 2.8), (-1.0, 3.2, 2.5), (2.4, 3.25, 2.5), (3.6, 2.15, 2.7), (5.9, 2.1, 2.8)],
         screen=(-2.4, -1.0), rear=(2.4, 3.6), windows=[(-0.8, 0.8), (1.0, 2.2)], color=(0.45, 0.8, 0.75), fins=True, stripe=(0.98, 0.96, 0.9), round=True,
+    ),
+    # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
+    "TowTruck": dict(
+        top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
+        screen=(-3.4, -2.0), rear=(0.0, 0.5), windows=[(-1.8, -0.1)], color=(0.8, 0.16, 0.04), tow=True,
+    ),
+    # Flatbed truck: long deck with stake posts, for bundle crates.
+    "Flatbed": dict(
+        top=[(-6.0, 1.3, 2.4), (-5.3, 2.1, 2.7), (-3.2, 2.3, 2.8), (-1.8, 4.0, 2.5), (0.2, 4.0, 2.5), (0.7, 1.45, 3.2), (5.9, 1.45, 3.2)],
+        screen=(-3.2, -1.8), rear=(0.2, 0.7), windows=[(-1.6, 0.0)], color=(0.15, 0.4, 0.65), flat=True, bullbar=True,
     ),
     # Boxy trail 4x4: tall, roof rack, bull bar.
     "Trail": dict(
@@ -137,10 +164,11 @@ def body_shell(car):
                 box(bm, sx * 3.7 - 0.2, sx * 3.7 + 0.2, 2.1, 2.1 + 1.2 * (1 - t) ** 0.5 * 1.0, ztail - 1.6 + t * 1.5, ztail - 1.6 + (t + 0.2) * 1.5)
     if "bed" in car:  # pickup: an open box behind the cab
         z0, z1 = car["bed"]
-        box(bm, -4.0, -3.55, 1.6, 2.75, z0, z1)
-        box(bm, 3.55, 4.0, 1.6, 2.75, z0, z1)
-        box(bm, -4.0, 4.0, 1.6, 2.75, z1 - 0.3, z1)
-        box(bm, -4.0, 4.0, 1.6, 3.0, z0, z0 + 0.35)
+        w = HW - 0.1
+        box(bm, -w, -w + 0.45, 1.6, 2.75, z0, z1)
+        box(bm, w - 0.45, w, 1.6, 2.75, z0, z1)
+        box(bm, -w, w, 1.6, 2.75, z1 - 0.3, z1)
+        box(bm, -w, w, 1.6, 3.0, z0, z0 + 0.35)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -208,10 +236,12 @@ def trim(car):
     bm = bmesh.new()
     top = car["top"]
     zf, zr = top[0][0], top[-1][0]
-    box(bm, -3.7, 3.7, -1.05, -0.2, zf - 0.3, zf + 0.35)  # front bumper
-    box(bm, -3.7, 3.7, -1.05, -0.2, zr - 0.35, zr + 0.3)  # rear bumper
+    box(bm, -HW + 0.4, HW - 0.4, -1.05, -0.2, zf - 0.3, zf + 0.35)  # front bumper
+    box(bm, -HW + 0.4, HW - 0.4, -1.05, -0.2, zr - 0.35, zr + 0.3)  # rear bumper
     box(bm, -2.0, 2.0, -0.1, 0.45, zf - 0.02, zf + 0.12)  # grille
     box(bm, -1.0, 1.0, -0.62, -0.3, zf - 0.45, zf - 0.28)  # plate holder
+    if car.get("tow") or car.get("flat"):
+        deck_trim(car, bm)
     for s in (-1, 1):
         x = HW + 0.02
         x0, x1 = (x, x + 0.1) if s > 0 else (-x - 0.1, -x)
@@ -240,6 +270,53 @@ def trim(car):
         box(bm, -2.1, 2.1, 1.1, 1.3, zf - 0.7, zf - 0.5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
+
+
+def beam(bm, a, b, r):
+    """Square beam of half-width r between two game-frame points."""
+    a, b = Vector(B(*a)), Vector(B(*b))
+    d = (b - a).normalized()
+    up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+    u = d.cross(up).normalized() * r
+    v = d.cross(u).normalized() * r
+    ra = [bm.verts.new(a + u + v), bm.verts.new(a - u + v), bm.verts.new(a - u - v), bm.verts.new(a + u - v)]
+    rb = [bm.verts.new(b + u + v), bm.verts.new(b - u + v), bm.verts.new(b - u - v), bm.verts.new(b + u - v)]
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new([ra[i], ra[j], rb[j], rb[i]])
+    bm.faces.new(ra[::-1])
+    bm.faces.new(rb)
+
+
+def boom(car):
+    """Tow truck boom and A-frame (own part, so it can be yellow), or flatbed stake posts."""
+    bm = bmesh.new()
+    top = car["top"]
+    zt = top[-1][0]
+    zc = car["rear"][1]
+    if car.get("tow"):
+        for s in (-1, 1):
+            beam(bm, (s * 2.4, 1.6, zc + 0.9), (s * 0.5, 4.8, zc + 0.5), 0.24)
+        beam(bm, (0, 4.8, zc + 0.5), (0, 3.7, zt + 1.7), 0.3)
+        beam(bm, (-0.5, 4.8, zc + 0.5), (0.5, 4.8, zc + 0.5), 0.3)
+        box(bm, -0.45, 0.45, 3.2, 3.8, zt + 1.5, zt + 2.0)  # hook block
+    if car.get("flat"):
+        for s in (-1, 1):
+            for z in (zc + 0.8, zc + 3.2, zt - 0.6):
+                box(bm, s * (HW - 0.3) - 0.15, s * (HW - 0.3) + 0.15, 1.6, 2.9, z - 0.15, z + 0.15)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def deck_trim(car, bm):
+    """Rails, headboard and bumper for work trucks (added to the dark trim part)."""
+    top = car["top"]
+    zt = top[-1][0]
+    zc = car["rear"][1]
+    for s in (-1, 1):
+        box(bm, s * (HW - 0.35) - 0.12, s * (HW - 0.35) + 0.12, 1.55, 2.1, zc + 0.4, zt)
+    box(bm, -HW + 0.4, HW - 0.4, 1.55, 3.4, zc + 0.35, zc + 0.75)  # headboard
+    box(bm, -HW + 0.4, HW - 0.4, 1.55, 2.0, zt - 0.2, zt + 0.05)  # tail board
 
 
 def stripe(car):
@@ -276,9 +353,9 @@ def lamps(car, front):
     zf, zr = car["top"][0][0], car["top"][-1][0]
     for s in (-1, 1):
         if front:
-            box(bm, s * 2.7 - 0.7, s * 2.7 + 0.7, 0.2, 0.75, zf - 0.08, zf + 0.2)
+            box(bm, s * (HW - 1.4) - 0.7, s * (HW - 1.4) + 0.7, 0.2, 0.75, zf - 0.08, zf + 0.2)
         else:
-            box(bm, s * 2.7 - 0.8, s * 2.7 + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
+            box(bm, s * (HW - 1.4) - 0.8, s * (HW - 1.4) + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -320,10 +397,12 @@ def reset():
 def build_car(name, car, clear=True):
     if clear:
         reset()
+    set_track(car.get("nt", 3.9) if os.environ.get("NARROW") else 3.9)
     parts = {
         "Body": (body_shell(car), 0.3, material("paint", car["color"], 0.3, 0.25)),
         "Glass": (glass(car), 0, material("glass", (0.05, 0.1, 0.16), 0.04, 0.6)),
         "Trim": (trim(car), 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
+        **({"Boom": (boom(car), 0.03, material("boom", (0.95, 0.72, 0.08), 0.45, 0.2))} if car.get("tow") or car.get("flat") else {}),
         **({"Stripe": (stripe(car), 0, material("stripe", car["stripe"], 0.35, 0.1))} if car.get("stripe") else {}),
         "LampF": (lamps(car, True), 0, material("lampf", (1.0, 0.92, 0.6), 0.3, 0, 1.0, 3.0)),
         "LampR": (lamps(car, False), 0, material("lampr", (0.9, 0.05, 0.05), 0.3, 0, 1.0, 2.0)),
@@ -361,9 +440,9 @@ def preview(name, outdir, objs, angle="front"):
     hub_mat = material("hub", (0.55, 0.55, 0.6), 0.3, 0.8)
     for sx in (-1, 1):
         for zc in (-4, 4):
-            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=1.5, depth=1.0, location=B(sx * 3.9, -1.0, zc), rotation=(0, math.radians(90), 0))
+            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=1.5, depth=1.0, location=B(sx * TRACK, -1.0, zc), rotation=(0, math.radians(90), 0))
             bpy.context.object.data.materials.append(wheel_mat)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.8, depth=1.04, location=B(sx * 3.9, -1.0, zc), rotation=(0, math.radians(90), 0))
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.8, depth=1.04, location=B(sx * TRACK, -1.0, zc), rotation=(0, math.radians(90), 0))
             bpy.context.object.data.materials.append(hub_mat)
     bpy.ops.mesh.primitive_plane_add(size=80, location=B(0, -2.5, 0))
     bpy.context.object.data.materials.append(material("ground", (0.25, 0.22, 0.2), 0.95))

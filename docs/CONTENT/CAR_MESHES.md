@@ -19,3 +19,9 @@ NOT verified in Studio: how it looks on the real chassis, import and moderation.
 - Muscle stripes are thin; the Van has no cargo-side windows by design.
 - Not yet: Tow Truck (the old 336 triangle mesh is blockier than these; tools/art/make_promo.py has a nicer one built
   with the same generator), Flatbed, Mud Crawler, Forklift.
+
+## Update: tow truck, flatbed, narrow road cars
+- New cars `TowTruck` (red, A-frame boom as its own yellow `Boom` part) and `Flatbed` (blue, stake posts, bull bar). They replace the old 336-triangle tow mesh from tools/make_tow_truck_mesh.py.
+- `assets/meshes/cars/` = fits the game's current wheel track (3.9). `assets/meshes/cars_narrow/` = Hatchback, Sedan, Coupe, Muscle, Wagon, Cruiser with a tighter track (3.3 to 3.7), made with `NARROW=1 python3 tools/art/car_kit.py OUT <names>`.
+- Narrow meshes only fit once VehicleService reads a per-vehicle track. Today `halfTrack = width / 2 + 0.9` for every car. Not done yet, build lane decision.
+- Previews: docs/CONTENT/art/car_<Name>.jpg (front, rear, side).
