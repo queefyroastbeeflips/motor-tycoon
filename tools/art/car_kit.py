@@ -57,7 +57,7 @@ CARS = {
     "Muscle": dict(
         nt=3.2,
         len=1.35,
-        top=[(-6.0, 1.3, 2.4), (-5.4, 1.95, 2.7), (-1.8, 2.15, 2.8), (-0.2, 3.25, 2.4), (1.6, 3.25, 2.4), (4.6, 2.1, 2.6), (5.6, 2.05, 2.8), (5.95, 1.65, 2.75)],
+        top=[(-6.0, 1.3, 2.4), (-5.4, 2.0, 2.7), (-3.6, 2.35, 2.8), (-1.8, 2.3, 2.8), (-0.2, 3.25, 2.4), (1.6, 3.25, 2.4), (4.6, 2.1, 2.6), (5.6, 2.05, 2.8), (5.95, 1.65, 2.75)],
         screen=(-1.8, -0.2), rear=(1.6, 4.6), windows=[(0.0, 1.5)], color=(0.08, 0.1, 0.35), scoop=True, stripe=(0.95, 0.95, 0.95), spoiler="lip",
     ),
     # Estate with roof rails.
@@ -299,6 +299,32 @@ def glass(car):
     return bm
 
 
+def panel_lines(car, bm):
+    """Thin dark seams so a flat colour reads as separate panels: hood edges and cross cut, boot lid, and a side crease."""
+    top = car["top"]
+    zf, zr = top[0][0], top[-1][0]
+    zs = car["screen"][0]
+    z0, z1 = zf + 1.0, zs - 0.35
+    if z1 - z0 > 1.5:
+        n = 6
+        for sx in (-1, 1):
+            for k in range(n):
+                za, zb = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+                ya, wa = interp(top, za)
+                yb, wb = interp(top, zb)
+                beam(bm, (sx * (wa - 0.75), ya + 0.02, za), (sx * (wb - 0.75), yb + 0.02, zb), 0.035)
+        y, w = interp(top, z1)
+        beam(bm, (-(w - 0.75), y + 0.02, z1), (w - 0.75, y + 0.02, z1), 0.035)
+    if "bed" not in car and not car.get("rack") and car["rear"][1] < zr - 1.6:
+        zb = car["rear"][1] + 0.9
+        y, w = interp(top, zb)
+        beam(bm, (-(w - 0.6), y + 0.02, zb), (w - 0.6, y + 0.02, zb), 0.035)
+    for sx in (-1, 1):  # character line along the flank
+        x = HW + 0.02
+        x0, x1 = (x, x + 0.07) if sx > 0 else (-x - 0.07, -x)
+        box(bm, x0, x1, BELLY + 1.15, BELLY + 1.22, -2.0, 2.0)
+
+
 def trim(car):
     bm = bmesh.new()
     top = car["top"]
@@ -327,6 +353,8 @@ def trim(car):
             box(bm, (xh if sx > 0 else -xh - 0.18), (xh + 0.18 if sx > 0 else -xh), SHOULDER - 0.38, SHOULDER - 0.22, z, z + 0.55)
         box(bm, sx * (HW - 1.4) - 0.8, sx * (HW - 1.4) + 0.8, 0.12, 0.2, zr - 0.2, zr + 0.1)  # tail lamp bezel
     box(bm, -0.4, 0.4, 0.0, 0.2, zr - 0.16, zr + 0.06)  # rear badge plate
+    if not car.get("tow") and not car.get("flat"):
+        panel_lines(car, bm)
     zw = car["screen"][0] + 0.15
     yw, ww = interp(top, zw + 0.2)
     box(bm, -ww + 0.3, -0.2, yw + 0.1, yw + 0.17, zw, zw + 0.12)  # wipers

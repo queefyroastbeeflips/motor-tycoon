@@ -60,3 +60,10 @@ Wrecks update: all nine road and work cars now have wrecks, plus `Wreck_<Car>_Li
 Icons v2: tools/art/make_icons.py now adds a soft top light, bottom shade and a thin top-left highlight, so the icons read as volume instead of flat fills.
 
 Also added: `Crawler` (Mud Crawler, narrow body for the game's 4.4 width) in assets/meshes/cars_narrow, and a `Forklift` prop (Body, Mast, Forks, Wheels, about 3.7k triangles, front is -Z) in assets/meshes/props. The game's Forklift is not drivable yet; the mesh is ready for when it is. docs/CONTENT/MESH_MANIFEST.md lists every file with sizes; docs/CONTENT/IMPORT_ORDER.md says what to import first.
+
+## 2026-12-08 art pass (planner)
+- Narrow roster (`assets/meshes/cars_narrow`): wheel arches now cut at tyre radius + 0.3 (were +0.5). Each car has its own length key (`len`, default 1.25): Hatchback 1.1, Van 1.12, Wagon 1.3, Sedan and Muscle 1.35, Cruiser 1.5. Wheelbase stays 8, so overhangs grow, wheels stay where the game puts them.
+- New details: round lamps (Pickup, Trail, Cruiser), Trail spare wheel and snorkel, Crawler roof light bar and winch bumper, Cruiser swept tail fins (built apart from the body) and a bigger cabin, Muscle taller hood, panel lines on every road car (hood edges and cross cut, boot lid seam, flank crease). Seams are part of Trim, so no new parts to import.
+- Props: 27 now (lamp, barrier, cable drum, hoist, tool chest, pipes, water tank, billboard added; tyre piles cut to 840 triangles; Wreck is the Lite sedan wreck on blocks with a separate Rust part; Container has Doors and Hardware parts).
+- Render tools: `tools/art/make_roster.py` (showroom, `NARROW=1`), `tools/art/make_yard_scene.py` (yard with props and wrecks). Preview scenes use the detailed Tyre, Rim and Brake parts. In-game wheels are still the code-built cylinders; wiring the wheel meshes needs a Studio import.
+- Previews: `docs/CONTENT/art/roster_narrow.jpg`, `yard_scene.jpg`, `real_*.jpg`.
