@@ -33,7 +33,8 @@ local function gateway(
 	at: Vector3,
 	tangent: Vector3,
 	halfSpan: number,
-	region: Regions.Region
+	region: Regions.Region,
+	rise: number
 )
 	local n = Vector3.new(-tangent.Z, 0, tangent.X)
 	local look = at + tangent
@@ -43,10 +44,10 @@ local function gateway(
 		Kit.decor(
 			parent,
 			"GatePillar",
-			Vector3.new(2.2, 17, 2.2),
+			Vector3.new(2.2, 17 + rise, 2.2),
 			CFrame.lookAt(
-				base + Vector3.new(0, 8.5, 0),
-				look + Vector3.new(0, 8.5, 0) + n * (halfSpan * side)
+				base + Vector3.new(0, 8.5 + rise / 2, 0),
+				look + Vector3.new(0, 8.5 + rise / 2, 0) + n * (halfSpan * side)
 			),
 			STEEL,
 			Enum.Material.Concrete
@@ -60,7 +61,7 @@ local function gateway(
 			Enum.Material.Concrete
 		)
 	end
-	local top = at + Vector3.new(0, 16.4, 0)
+	local top = at + Vector3.new(0, 16.4 + rise, 0)
 	Kit.decor(
 		parent,
 		"GateBeam",
@@ -122,7 +123,12 @@ function RegionGateways.build(props: Instance)
 			for d = step, length + step, step do
 				local p = a + dir * d
 				local region = Regions.at(p.X, p.Z)
-				if region and region ~= previous and not region.secret and p.Y <= 5 then
+				if
+					region
+					and region ~= previous
+					and not region.secret
+					and (p.Y <= 5 or road.id == "WidowmakerPass")
+				then
 					local list: { Vector3 } = placed[region.id] or {}
 					placed[region.id] = list
 					local near = false
@@ -138,7 +144,8 @@ function RegionGateways.build(props: Instance)
 							Vector3.new(p.X, 0, p.Z),
 							Vector3.new(dir.X, 0, dir.Z).Unit,
 							road.width / 2 + 4,
-							region
+							region,
+							math.max(p.Y, 0)
 						)
 					end
 				end
