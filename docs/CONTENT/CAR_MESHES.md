@@ -32,3 +32,8 @@ Thumbnail work is parked by the owner; a painted/illustrated style may replace t
 
 ## Loose part meshes
 tools/art/part_kit.py makes Door, Hood, Engine, Seat, GlassPane, Tyre and Rim as untextured OBJs in assets/meshes/parts (about 2,200 triangles in all). Each is centred on its own origin, 1 unit = 1 stud. Not imported into Roblox yet; PartVisuals still builds plain Parts. Import one in Studio and compare size before wiring.
+
+## Realistic road cars (assets/meshes/cars_narrow, v2)
+`NARROW=1 python3 tools/art/car_kit.py OUT Hatchback Sedan Coupe Muscle Wagon Cruiser` now also stretches each body 25 percent longer (overhangs past the wheels), uses a track of 3.0 to 3.3, rounds the roof, hood and screen lines (corner cutting), lowers and drops the trunk, and adds door handles, grille slats, exhaust tips and tail lamp bezels. About 4.3k to 5.4k triangles each, over the old 1,500 budget, so check performance before using several at once. Previews: docs/CONTENT/art/real_<Name>.jpg.
+These meshes are about 15 studs long, longer than the 12-stud chassis; the body is cosmetic (CanCollide false), so the overhang can poke through walls. Wheels and arches stay at the game's wheelbase.
+Known rough spots: Cruiser tail fins, Wagon roof rack sits high, the wheels are still the game's big plain cylinders (a nicer wheel mesh is in assets/meshes/parts).
