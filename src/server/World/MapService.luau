@@ -33,6 +33,7 @@ local GroundVariety = require(script.Parent.GroundVariety)
 local RoadsideDetail = require(script.Parent.RoadsideDetail)
 local DirtRoadDetail = require(script.Parent.DirtRoadDetail)
 local ParkDetail = require(script.Parent.ParkDetail)
+local BiomeDetail = require(script.Parent.BiomeDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -256,6 +257,17 @@ function MapService.start()
 	end)
 	if not parkOk then
 		warn("[MapService] ParkDetail failed: " .. tostring(parkErr))
+	end
+
+	-- Cacti, cattails, snow pines, charred trees: the outer regions' own plants and props (art pass).
+	local biomeOk, biomeErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			BiomeDetail.build(propsFolder)
+		end
+	end)
+	if not biomeOk then
+		warn("[MapService] BiomeDetail failed: " .. tostring(biomeErr))
 	end
 
 	-- Region ground variety: patches and small props for the outer regions and open country (art pass 2).
