@@ -9,7 +9,7 @@ This is the top of the pile. When two documents disagree, the higher one wins:
 1. Parker's words in chat (always wins, then gets written here).
 2. **This bible.**
 3. docs/PLANNER.md "NEXT UP" (the current build order) and docs/READY_TO_RELEASE.md (the release gates).
-4. The planner's build specs, newest first: LAUNCH_SPECS, UPDATE1_SPECS, UPDATE2_SPECS, UPDATE25_AND_3_SPECS,
+4. The planner's build specs, in release order: LAUNCH_SPECS, UPDATE1_SPECS, UPDATE2_SPECS, UPDATE25_AND_3_SPECS,
    SEASON1_SPECS, SEASON2_SPECS, ECONOMY_CHECK (with TIMED_RUN), DETAILS_BOOK, SYSTEMS_SPEC, LIVEOPS_CALENDAR. They
    say exactly what to build for each release and were checked against the code on 2026-12-08.
 5. The detailed design docs (docs/DESIGN/*, CORE_LOOP, MONEY_AND_FUN, MAP_* docs). They hold the detail; this bible
@@ -17,7 +17,8 @@ This is the top of the pile. When two documents disagree, the higher one wins:
 6. Everything older (MASTER_PLAN, MVP_PLAN, ECONOMY, ROADMAP, IDEAS). History, not instructions.
 
 **Starting a run? Read in this order:** this section, section 27 (what ships when), PLANNER.md NEXT UP (what to do
-now, including the launch blocker), then the spec doc for the release you are building.
+now, including the launch blocker), docs/LANE_WORKLIST.md (your lane's list for each release), then the spec doc for
+the release you are building.
 
 How to work (Parker, 2026-12-08: speed and fun over process; keep only the rules that protect players):
 - **Build first, ask later.** If something fits the pillars, build it. Do not stop to ask; pick the best option, build

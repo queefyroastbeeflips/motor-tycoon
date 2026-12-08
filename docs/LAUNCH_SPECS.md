@@ -179,8 +179,39 @@ count; a jump shows a sensible distance and the best survives a rejoin.
 
 ---
 
+## L11. Objective chain: the exact new order (bible decision 12, DETAILS_BOOK section 1)
+**Exists (Config/Objectives, 2026-12-08):** salvage, sell, buy_machine, place_machine, process, get_pickup, haul,
+buy_trailer, buy_press, reach_tier1, buy_big_truck, first_contract, buy_tool. The pickup comes 6th and the first tool
+comes last, so the first purchase is the $400 conveyor (target: first purchase under 8 minutes, and the torch is the
+cheap, felt one).
+**New order** (keep existing ids so saved `tutorial.done` stays valid; three new ids; texts match the script):
+| # | id | Text | Reward |
+|---|---|---|---|
+| 1 | salvage | Hold E on a crate to strip it | 25 |
+| 2 | strip_more (new) | Strip two more things | 25 |
+| 3 | sell | Sell your scrap at the Scrap Dealer | 75 |
+| 4 | get_pickup | Get your free pickup at the Starter Garage | 0 |
+| 5 | haul | Drive to a Car Wreck and strip it into your truck | 150 |
+| 6 | sell_load (new) | Sell your load at the Scrap Dealer | 50 |
+| 7 | buy_tool | Buy a Cutting Torch at Miller's Hardware ($150) | 50 |
+| 8 | use_torch (new) | Strip something with your torch | 25 |
+| 9 | buy_machine | Buy a Sorting Conveyor at Ironworks Equipment ($400) | 0 |
+| 10 | place_machine | Place it in your yard (Yard, then Place) | 50 |
+| 11 | process | Run 10 Mixed Scrap through it | 50 |
+| 12 | reach_tier1 | Earn $1,500 in sales to reach Tier 1 | 100 |
+| 13 | first_contract | Deliver a contract from the Contract Board | 100 |
+| 14 | buy_trailer | Buy a Utility Trailer at County Trailer Sales | 75 |
+| 15 | buy_press | Buy a Metal Press at Ironworks Equipment | 100 |
+| 16 | buy_big_truck | Buy a bigger truck at Westfield Motors | 200 |
+- Old profiles: an objective already done stays done; a player part-way through jumps to the first not-done id in
+  the new order (no repeats, no missed rewards).
+- buy_tool counts the Cutting Torch only (the text names it); any later tool still counts if the torch was skipped.
+- Pip's lines per step: DETAILS_BOOK section 1. After #16 the goal line follows Config/NextUpgrade (unchanged).
+**Done when:** a fresh profile meets the pickup inside 3 minutes and buys the torch as its first purchase (stranger
+test, Gate 2); an old profile with 5 done objectives continues without repeating any.
+
 ## Also small and already decided (PLANNER priority 3)
-- Objective order: pickup right after the first sale (Config/Objectives; DETAILS_BOOK section 1 is the script).
+- Objective order: see L11 for the exact table.
 - Daily streak pauses instead of restarting (DailyService, bible decision 11).
 - Hide Crusher / Shredder / Restoration Bench in the shop until their flags are on (decision 14; ShredService already
   hides the Shredder, check the other two).
