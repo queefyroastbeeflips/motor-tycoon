@@ -2,6 +2,8 @@
 -- HudBar: the bottom bar. Money in its own chip, then fill meters for what you carry and what the truck holds, so
 -- "nearly full" is seen without reading. A short line above it takes weather, rush and detector notes. Display only.
 
+local TweenService = game:GetService("TweenService")
+
 local HudBar = {}
 
 local INK = Color3.fromRGB(24, 28, 36)
@@ -61,11 +63,25 @@ local function commas(n: number): string
 	return text
 end
 
+local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
 local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
 	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
-	fill.Visible = share > 0
-	fill.Size = UDim2.fromScale(share, 1)
-	fill.BackgroundColor3 = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
+	local colour = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
+	if share > 0 then
+		fill.Visible = true
+	end
+	-- Ease to the new level and colour instead of snapping, so loading a crate reads as a filling bar.
+	TweenService
+		:Create(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
+		:Play()
+	if share <= 0 then
+		task.delay(0.36, function()
+			if fill.Size.X.Scale <= 0.001 then
+				fill.Visible = false
+			end
+		end)
+	end
 	label.Text = string.format("%s %d/%d%s", name, load.used, load.limit, load.note or "")
 end
 
@@ -87,6 +103,62 @@ function HudBar.build(frame: Frame): (State) -> ()
 	money.Parent = frame
 	local moneyText = words(money, Enum.Font.GothamBlack, GOLD)
 
+	-- Money eases up or down to its new value and flashes green (gain) or red (loss); the change floats off the chip.
+	local shown: number? = nil
+	local counter = Instance.new("NumberValue")
+	counter.Parent = frame
+	counter.Changed:Connect(function(value: number)
+		moneyText.Text = "$" .. commas(value)
+	end)
+	local function floatDelta(change: number)
+		local note = Instance.new("TextLabel")
+		note.BackgroundTransparency = 1
+		note.AnchorPoint = Vector2.new(0, 1)
+		note.Position = UDim2.fromOffset(8, -2)
+		note.Size = UDim2.fromOffset(120, 20)
+		note.Font = Enum.Font.GothamBlack
+		note.TextSize = 16
+		note.TextXAlignment = Enum.TextXAlignment.Left
+		note.TextColor3 = if change > 0 then Color3.fromRGB(110, 230, 140) else FULL
+		note.TextStrokeTransparency = 0.5
+		note.Text = (if change > 0 then "+$" else "-$") .. commas(math.abs(change))
+		note.ZIndex = 3
+		note.Parent = frame
+		local rise = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(note, rise, {
+			Position = UDim2.fromOffset(8, -22),
+			TextTransparency = 1,
+			TextStrokeTransparency = 1,
+		}):Play()
+		task.delay(1.2, function()
+			note:Destroy()
+		end)
+	end
+	local function setMoney(target: number)
+		if shown == nil then
+			shown = target
+			counter.Value = target
+			moneyText.Text = "$" .. commas(target)
+			return
+		end
+		if target == shown then
+			return
+		end
+		local change = target - shown
+		shown = target
+		local span = math.clamp(math.abs(change) / 400, 0.3, 0.9)
+		TweenService:Create(counter, TweenInfo.new(span, Enum.EasingStyle.Quad), { Value = target })
+			:Play()
+		moneyText.TextColor3 = if change > 0
+			then Color3.fromRGB(150, 245, 170)
+			else Color3.fromRGB(255, 120, 110)
+		TweenService:Create(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD }):Play()
+		-- Tiny changes (a coin or two) only tint the chip.
+		if math.abs(change) >= 5 then
+			floatDelta(change)
+		end
+	end
+
 	local carry, carryFill, carryText = cell(frame)
 	local truck, truckFill, truckText = cell(frame)
 
@@ -106,7 +178,12 @@ function HudBar.build(frame: Frame): (State) -> ()
 
 	return function(state: State)
 		money.Visible = state.money ~= nil
-		moneyText.Text = if state.money then "$" .. commas(state.money) else ""
+		if state.money then
+			setMoney(state.money)
+		else
+			shown = nil
+			moneyText.Text = ""
+		end
 		local hasTruck = state.truck ~= nil
 		carry.Position = UDim2.new(0.24, 4, 0, 4)
 		carry.Size = UDim2.new(if hasTruck then 0.31 else 0.76, -8, 1, -8)

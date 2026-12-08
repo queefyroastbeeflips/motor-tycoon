@@ -64,6 +64,23 @@ local function press(button: GuiButton)
 	end)
 end
 
+-- Panels that sit straight on a ScreenGui pop open (a short grow from 92%) instead of appearing in one frame.
+local POP = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local function pop(panel: GuiObject)
+	if has(panel, "UIScale") then
+		return
+	end
+	local scale = Instance.new("UIScale")
+	scale.Name = "PanelPop"
+	scale.Parent = panel
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if panel.Visible then
+			scale.Scale = 0.92
+			TweenService:Create(scale, POP, { Scale = 1 }):Play()
+		end
+	end)
+end
+
 local function skin(object: Instance)
 	if not object:IsA("GuiObject") or object.BackgroundTransparency > 0.85 then
 		return
@@ -102,6 +119,9 @@ local function skin(object: Instance)
 		if size.Y.Scale > 0.3 or size.Y.Offset >= 120 then
 			edge(object, 0.8, 1.5)
 			sheen(object, 215)
+			if object.Parent and object.Parent:IsA("ScreenGui") and object:IsA("Frame") then
+				pop(object)
+			end
 		end
 	end
 end

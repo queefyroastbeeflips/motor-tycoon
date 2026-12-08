@@ -63,3 +63,5 @@ Toast, shop and contract board checked in Studio and read cleanly. Expired contr
 Studio device emulator, iPhone 13 landscape (844 x 390): the shop panel (Ironworks, title and rows) and the contract board (three rows incl. expired and under-a-minute) both fit and read, close button reachable, toast shows above the objective strip. Contract board shows about one and a half rows at once and scrolls; the panel title is large for a short screen. Not tested: a real phone, other panels (auction, parts, yard, paint) at this size, portrait.
 
 - Phone check (iPhone 13 landscape): Menu grid, Codex, Stats, Paint and Yard panels all fit; menu closes after a tap. Auction, parts and portrait not yet checked.
+
+- HUD money chip counts up/down with a green/red flash and a floating +/- amount; carry and truck meters ease to their level; panels on a ScreenGui pop open (UiSkin, 92% to 100%). Checked in Play.
