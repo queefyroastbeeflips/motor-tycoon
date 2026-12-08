@@ -97,7 +97,7 @@ CARS = {
     # Flatbed truck: long deck with stake posts, for bundle crates.
     "Flatbed": dict(
         top=[(-6.0, 1.3, 2.4), (-5.3, 2.1, 2.7), (-3.2, 2.3, 2.8), (-1.8, 4.0, 2.5), (0.2, 4.0, 2.5), (0.7, 1.45, 3.2), (5.9, 1.45, 3.2)],
-        screen=(-3.2, -1.8), rear=(0.2, 0.7), windows=[(-1.6, 0.0)], color=(0.15, 0.4, 0.65), flat=True, bullbar=True,
+        screen=(-3.2, -1.8), rear=(0.2, 0.7), windows=[(-1.6, 0.0)], color=(0.15, 0.4, 0.65), lamp="round", beacon=True, flat=True, bullbar=True,
     ),
     # Mud crawler: narrow, tall, roll cage and bull bar (game width 4.4, track 3.1).
     "Crawler": dict(
@@ -335,6 +335,12 @@ def trim(car):
     box(bm, -1.0, 1.0, -0.62, -0.3, zf - 0.45, zf - 0.28)  # plate holder
     if car.get("tow") or car.get("flat"):
         deck_trim(car, bm)
+    if car.get("flat"):  # lockable toolboxes under the deck, between the axles
+        for sx in (-1, 1):
+            x0, x1 = (HW, HW + 0.5) if sx > 0 else (-HW - 0.5, -HW)
+            box(bm, x0, x1, BELLY + 0.3, BELLY + 1.5, 0.9, 2.5)
+            hx0, hx1 = (HW + 0.5, HW + 0.58) if sx > 0 else (-HW - 0.58, -HW - 0.5)
+            box(bm, hx0, hx1, BELLY + 0.8, BELLY + 1.0, 1.4, 2.0)
     for s in (-1, 1):
         x = HW + 0.02
         x0, x1 = (x, x + 0.1) if s > 0 else (-x - 0.1, -x)
@@ -591,7 +597,7 @@ def build_car(name, car, clear=True):
         "Trim": (trim(car), 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
         "Interior": (interior(car), 0, material("interior", (0.12, 0.11, 0.1), 0.9)),
         **({"Boom": (boom(car), 0.03, material("boom", (0.95, 0.72, 0.08), 0.45, 0.2))} if car.get("tow") or car.get("flat") else {}),
-        **({"Beacon": (beacon(car), 0, material("beacon", (1.0, 0.62, 0.05), 0.3, 0, 1.0, 3.0))} if car.get("tow") else {}),
+        **({"Beacon": (beacon(car), 0, material("beacon", (1.0, 0.62, 0.05), 0.3, 0, 1.0, 3.0))} if car.get("tow") or car.get("beacon") else {}),
         **({"Stripe": (stripe(car), 0, material("stripe", car["stripe"], 0.35, 0.1))} if car.get("stripe") else {}),
         "LampF": (lamps(car, True), 0, material("lampf", (1.0, 0.92, 0.6), 0.3, 0, 1.0, 3.0)),
         "LampR": (lamps(car, False), 0, material("lampr", (0.9, 0.05, 0.05), 0.3, 0, 1.0, 2.0)),
