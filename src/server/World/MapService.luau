@@ -43,6 +43,7 @@ local RegionGateways = require(script.Parent.RegionGateways)
 local InfieldDetail = require(script.Parent.InfieldDetail)
 local EdgeRidge = require(script.Parent.EdgeRidge)
 local FieldDetail = require(script.Parent.FieldDetail)
+local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -354,6 +355,17 @@ function MapService.start()
 	end)
 	if not squareDetailOk then
 		warn("[MapService] SquareDetail failed: " .. tostring(squareDetailErr))
+	end
+
+	-- Guardrails on the raised mountain roads (art pass).
+	local cliffRailsOk, cliffRailsErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			CliffRails.build(propsFolder)
+		end
+	end)
+	if not cliffRailsOk then
+		warn("[MapService] CliffRails failed: " .. tostring(cliffRailsErr))
 	end
 
 	-- Westfield farm-field touches (art pass).
