@@ -38,10 +38,25 @@ local BOARD_POS = Vector3.new(14, 0, -55)
 local order: Order? = nil
 local label: TextLabel? = nil
 
+-- Average tier of the players here, so the order fits the server (ECONOMY_CHECK E6b).
+local function averageTier(): number
+	local Tiers = require(game.ReplicatedStorage.Shared.Config.Tiers)
+	local sum, count = 0, 0
+	for _, player in Players:GetPlayers() do
+		local data = DataService.get(player)
+		if data then
+			sum += Tiers.of(data.unlocks)
+			count += 1
+		end
+	end
+	return if count > 0 then sum / count else 0
+end
+
 local function newOrder(): Order
 	local material = Contracts.CONVOY_POOL[math.random(1, #Contracts.CONVOY_POOL)]
 	local m = Materials[material]
-	local weight = math.random(Contracts.CONVOY_MIN_WEIGHT, Contracts.CONVOY_MAX_WEIGHT)
+	local minWeight, maxWeight = Contracts.convoyWeightRange(averageTier())
+	local weight = math.random(minWeight, maxWeight)
 	local qty = math.max(1, math.floor(weight / m.weight))
 	return {
 		material = material,

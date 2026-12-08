@@ -91,6 +91,13 @@ local Machines: { [string]: MachineDef } = {
 				outputQty = 1,
 				seconds = 6,
 			},
+			{
+				input = "Aluminium",
+				inputQty = 4,
+				output = "AluminiumBundle",
+				outputQty = 1,
+				seconds = 6,
+			},
 		},
 	},
 }

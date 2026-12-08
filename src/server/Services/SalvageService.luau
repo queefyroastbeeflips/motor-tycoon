@@ -33,6 +33,8 @@ local stageByObject: { [Instance]: number } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local ToolLadder = require(game.ReplicatedStorage.Shared.Config.ToolLadder)
+local RegionEconomy = require(game.ReplicatedStorage.Shared.Config.RegionEconomy)
+local Regions = require(game.ReplicatedStorage.Shared.Config.Regions)
 local WreckClassService = require(script.Parent.WreckClassService)
 local BarnKeyService = require(script.Parent.BarnKeyService)
 
@@ -247,6 +249,17 @@ function SalvageService.scaleCommon(rewards: { [string]: number }, factor: numbe
 	end
 end
 
+-- The region an object belongs to for pay: where it spawned (SpawnRegion, set by WorldService), else where it is now.
+function SalvageService.regionOf(object: Model): string
+	local spawned = object:GetAttribute("SpawnRegion")
+	if typeof(spawned) == "string" then
+		return spawned
+	end
+	local position = object:GetPivot().Position
+	local region = Regions.at(position.X, position.Z)
+	return if region then region.id else "Wilderness"
+end
+
 function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	if not CollectionService:HasTag(object, "Salvage") or not object:IsA("Model") then
 		return false
@@ -310,7 +323,16 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if typeof(bayOwner) == "number" then
 			SalvageService.bayScale(rewards)
 		end
-		if
+		-- Region richness and region materials (ECONOMY_CHECK E3, flag regionRichness); the tool yield counts on every
+		-- wreck type (E1). With the flag off this is the old rule: yield on Car, Pileup and Night wrecks only.
+		if Flags.enabled("regionRichness") then
+			local regionId = SalvageService.regionOf(object :: Model)
+			RegionEconomy.addExtras(regionId, typeId :: string, rewards, math.random)
+			local factor = RegionEconomy.factor(regionId, typeId :: string, tool.yield)
+			if factor ~= 1 then
+				SalvageService.scaleCommon(rewards, factor)
+			end
+		elseif
 			tool.yield > 1
 			and (typeId == "CarWreck" or typeId == "PileupWreck" or typeId == "NightWreck")
 		then

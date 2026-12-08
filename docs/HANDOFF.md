@@ -1888,3 +1888,24 @@ Owner told the map lane to do the full UI/HUD polish (docs/UI_OVERHAUL.md has th
   it; the next-goal line stays in the bottom bar.
 - Small clean-up any time: Config/Vehicles has stale price fields (1,800 / 7,000); Config/Shops (4,000 / 50,000) is
   the truth.
+
+## 2026-12-08 ~16:30 CT planner (building, owner said "continue developing"): ECONOMY_CHECK E1, E3 (Aluminium), E6b
+Built:
+- Config/RegionEconomy (new): richness per region (Westfield 1.0, open country 1.5, Ironworks 4.5, Pine Ridge 3.1,
+  Quarry 3.5, Old Smokey 3.9, Dustbowl 1.4, Bogwater and Whiteout 0.95), region extras (Pine Ridge: Aluminium on wrecks
+  and appliances), and the wreck list for tool yield (all six wreck types now, E1).
+- SalvageService: when the last step pays, the region's extras are added and common rewards scale by tool yield
+  (wrecks only) x richness. Region = SpawnRegion attribute (WorldService sets it at spawn) so a towed wreck keeps its
+  region's value; else where it is now. Behind flag `regionRichness` (on); off = the old rule exactly.
+- Materials: Aluminium (8, weight 3) and Compressed Aluminium Bundle (42, weight 12); Metal Press recipe 4 -> 1;
+  cargo colours; Codex tiles and flavour lines.
+- Contracts: weight range x {1, 4, 8, 12, 16, 20} by tier; reward multipliers unchanged (1.3-1.6); Aluminium and its
+  bundle in the pool from tier 2. Convoys scale by the rounded average tier of the server's players.
+- tests/test_region_economy.luau (new).
+VERIFIED: full offline suite (tools/run_tests.py --require-types) in a Linux checkout: all PASS, compile 223 ok, 0 new
+type messages, 0 require cycles. On this PC: stylua --check src clean, selene 0/0, rojo build OK.
+NOT verified: anything in Studio (no Studio this run). Please check in the TEST place: strip a wreck in Pine Ridge
+(Aluminium appears, more steel than in Westfield), a contract at tier 2+ (bigger, can ask for Aluminium), the Codex
+Materials tab shows two new tiles. The region spawner (E2) is still to build: the map lane's SalvageSpots are landing.
+Note for anyone measuring Run A: with richness on, event wrecks that spawn in rich regions now pay more; Run A in the
+Westfield field is unaffected (richness 1.0 there).

@@ -15,6 +15,8 @@ local CargoLook = {
 		CopperWire = Color3.fromRGB(190, 110, 60),
 		SteelBundle = Color3.fromRGB(70, 80, 95),
 		CopperBundle = Color3.fromRGB(225, 125, 50),
+		Aluminium = Color3.fromRGB(200, 205, 212),
+		AluminiumBundle = Color3.fromRGB(170, 178, 190),
 	} :: { [string]: Color3 },
 	RARE_COLOR = Color3.fromRGB(240, 200, 60),
 	DEFAULT_COLOR = Color3.fromRGB(150, 150, 150),

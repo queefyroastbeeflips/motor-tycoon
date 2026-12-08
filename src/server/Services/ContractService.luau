@@ -33,12 +33,12 @@ local function roll(tier: number): Contract
 	local pool = Contracts.poolForTier(tier)
 	local materialId = pool[math.random(1, #pool)]
 	local def = Materials[materialId]
-	local lo, hi = Contracts.qtyRange(def.weight)
+	local lo, hi = Contracts.qtyRange(def.weight, tier)
 	local qty = math.random(lo, hi)
 	return {
 		material = materialId,
 		qty = qty,
-		reward = Contracts.reward(def.rawValue, def.weight, qty),
+		reward = Contracts.reward(def.rawValue, def.weight, qty, tier),
 		expiresAt = os.time() + Contracts.EXPIRY_SECONDS,
 	}
 end

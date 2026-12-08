@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local Machines = require(ReplicatedStorage.Shared.Config.Machines)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
@@ -93,6 +94,9 @@ local function makeSalvage(typeId: string, position: Vector3, parent: Instance):
 	model.PrimaryPart = body
 
 	model:SetAttribute("SalvageType", typeId)
+	-- Where it spawned decides its pay (Config/RegionEconomy), even after it is towed home.
+	local region = Regions.at(position.X, position.Z)
+	model:SetAttribute("SpawnRegion", if region then region.id else "Wilderness")
 	model:SetAttribute("Stage", 0)
 	model:SetAttribute("Depleted", false)
 

@@ -52,6 +52,23 @@ local Materials: { [string]: MaterialDef } = {
 		rawValue = 47, -- 4 wire x 9 = 36 raw, +30% press premium
 		processedInto = nil,
 	},
+	-- Region material (docs/ECONOMY_CHECK.md E3): Pine Ridge wrecks and appliances carry it.
+	Aluminium = {
+		id = "Aluminium",
+		displayName = "Aluminium",
+		category = "Metal",
+		weight = 3,
+		rawValue = 8,
+		processedInto = "AluminiumBundle",
+	},
+	AluminiumBundle = {
+		id = "AluminiumBundle",
+		displayName = "Compressed Aluminium Bundle",
+		category = "Bundle",
+		weight = 12,
+		rawValue = 42, -- 4 x 8 = 32 raw, +30% press premium
+		processedInto = nil,
+	},
 	-- Rare finds: high value, weight 1, cannot be pressed (docs/PLANNER.md "Rare materials and the Salvage Codex").
 	ChromeTrim = {
 		id = "ChromeTrim",
