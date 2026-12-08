@@ -191,11 +191,14 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	if not vehicle or vehicle.vehicleId ~= "TowTruck" then
 		return false, "You need your Tow Truck to hook a wreck."
 	end
+	local speedFactor = 1
 	if Flags.enabled("towRating") then
-		local allowed = TowRules.check(vehicle.vehicleId, WreckClassService.classOf(t.model))
+		local allowed, factor =
+			TowRules.check(vehicle.vehicleId, WreckClassService.classOf(t.model))
 		if not allowed then
 			return false, "Needs a stronger tow vehicle."
 		end
+		speedFactor = factor
 	end
 	local chassis = vehicle.model.PrimaryPart
 	local hook = if chassis then chassis:FindFirstChild("TowHook") :: Attachment? else nil
@@ -217,7 +220,8 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	t.model:SetAttribute("Hooked", true)
 	t.model:SetAttribute("BayOwner", nil)
 	attachBehind(t, chassis)
-	setTowLoad(t, WreckClassService.towLoad(t.model) or TOW_LOAD[t.typeId] or 0.6)
+	local load = WreckClassService.towLoad(t.model) or TOW_LOAD[t.typeId] or 0.6
+	setTowLoad(t, TowRules.loadFor(load, speedFactor))
 	refreshPrompt(t)
 	return true, nil
 end

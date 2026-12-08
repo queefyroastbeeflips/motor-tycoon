@@ -14,3 +14,9 @@ check(not ok, "trailers pull nothing")
 ok = Rules.check("Mystery", "Compact")
 check(not ok, "unknown vehicle has rating 0")
 check(Rules.loadClass("Nonsense") == 2, "unknown class falls back")
+check(Rules.loadFor(0.3, 1) == 0.3, "no change below rating")
+check(
+	math.abs((1 - 0.45 * Rules.loadFor(0.3, 0.65)) - 0.65) < 0.01,
+	"at rating the truck runs at 65 percent"
+)
+check(Rules.loadFor(0.95, 0.65) == 0.95, "a heavier wreck keeps its own load")

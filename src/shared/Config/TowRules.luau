@@ -27,6 +27,7 @@ TowRules.RATING = {
 } :: { [string]: number }
 
 TowRules.AT_RATING_SPEED = 0.65
+TowRules.SLOWDOWN_AT_FULL_LOAD = 0.45 -- keep equal to VehicleService TOW_SLOWDOWN
 
 function TowRules.loadClass(wreckClass: string?): number
 	return if wreckClass
@@ -45,6 +46,14 @@ function TowRules.check(vehicleId: string, wreckClass: string?): (boolean, numbe
 		return false, 0
 	end
 	return true, if need == have then TowRules.AT_RATING_SPEED else 1
+end
+
+-- TowLoad (0..1) that makes the truck run at `factor` of top speed, never lighter than the wreck's own load.
+function TowRules.loadFor(load: number, factor: number): number
+	if factor >= 1 then
+		return load
+	end
+	return math.clamp(math.max(load, (1 - factor) / TowRules.SLOWDOWN_AT_FULL_LOAD), 0, 1)
 end
 
 return TowRules

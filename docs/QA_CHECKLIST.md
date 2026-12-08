@@ -186,4 +186,4 @@ the _TEST store, so a published place opened in Studio with API access never tou
 ## What to send back
 For each failure: step number, what you did, what you expected, what happened, a screenshot if you can. Anything weird that is
 not on this list goes under "other". The planner will turn each into a numbered fix in QUESTIONS.md for the build lane.
-83. Tow rating (flag towRating, off by default): with DevFlag("towRating") on, the Tow Truck still hooks every wreck class. Only the Tow Truck can hook today, so this is a no-change check until other vehicles can tow. Speed factor at rating (x0.65) is in Config/TowRules but not applied yet.
+83. Tow rating (flag towRating, off by default): with DevFlag("towRating") on, the Tow Truck still hooks every wreck class. Only the Tow Truck can hook today, so this is a no-change check until other vehicles can tow. At the rating the truck runs at 65 percent speed (via TowLoad), applied when the flag is on.

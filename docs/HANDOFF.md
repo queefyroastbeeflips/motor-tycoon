@@ -1839,4 +1839,4 @@ World/LandmarkBuilder. Please keep module file names unique across src (the test
 
 ## 2026-12-07 ~23:25 CT planner: C-1 started, tow ratings (flag off)
 - Config/TowRules (class of each load, rating of each vehicle, check()), TowService.tryHook refuses under-rated vehicles when Flags.towRating is on. Off by default and no vehicle other than the Tow Truck can hook yet, so no game change. Unit test: tests/test_tow_rules.luau. NOT seen in Studio.
-- Not done for C-1: apply the at-rating speed factor in TowService, let more vehicles hook, per-car handling fields.
+- At-rating slowdown is applied through TowLoad (flag on). Not done for C-1: let more vehicles hook (needs a TowHook and a hitch look on non-tow bodies, a design call), per-car handling fields.
