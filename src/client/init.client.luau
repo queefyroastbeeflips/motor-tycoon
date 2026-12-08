@@ -149,7 +149,16 @@ closeButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
 closeButton.Text = "X"
 closeButton.TextColor3 = Color3.new(1, 1, 1)
 closeButton.TextScaled = true
+closeButton.Font = Enum.Font.GothamBold
 closeButton.Parent = shopFrame
+do
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = closeButton
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 22
+	limit.Parent = closeButton
+end
 closeButton.Activated:Connect(function()
 	shopFrame.Visible = false
 end)
@@ -234,6 +243,12 @@ local function renderShop(shopId: string)
 		rowIndex += 1
 		row.LayoutOrder = rowIndex + (if owned then 1000 else 0)
 		row.Parent = list
+		local rowRound = Instance.new("UICorner")
+		rowRound.CornerRadius = UDim.new(0, 8)
+		rowRound.Parent = row
+		if owned then
+			row.BackgroundColor3 = Color3.fromRGB(36, 40, 50)
+		end
 
 		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
@@ -271,6 +286,9 @@ local function renderShop(shopId: string)
 		buy.TextScaled = true
 		buy.Font = Enum.Font.GothamBold
 		buy.Parent = row
+		local buyRound = Instance.new("UICorner")
+		buyRound.CornerRadius = UDim.new(0, 8)
+		buyRound.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
 		size.MaxTextSize = 18
 		size.Parent = buy
@@ -1006,7 +1024,16 @@ contractClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
 contractClose.Text = "X"
 contractClose.TextColor3 = Color3.new(1, 1, 1)
 contractClose.TextScaled = true
+contractClose.Font = Enum.Font.GothamBold
 contractClose.Parent = contractFrame
+do
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = contractClose
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 22
+	limit.Parent = contractClose
+end
 contractClose.Activated:Connect(function()
 	contractFrame.Visible = false
 end)
@@ -1080,6 +1107,12 @@ local function renderContracts()
 		local sub = line(55, 16, 13, Enum.Font.Gotham)
 		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
 		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
+		if left <= 0 then
+			sub.Text = string.format("You have %d  |  expired", haveNumber)
+			sub.TextColor3 = Color3.fromRGB(220, 110, 110)
+		elseif left < 60 then
+			sub.TextColor3 = Color3.fromRGB(240, 170, 90)
+		end
 		local deliver = Instance.new("TextButton")
 		deliver.Size = UDim2.fromOffset(110, 56)
 		deliver.Position = UDim2.new(1, -118, 0, 11)
@@ -1091,6 +1124,12 @@ local function renderContracts()
 		deliver.Font = Enum.Font.GothamBold
 		deliver.Name = "Deliver" .. index
 		deliver.Parent = frame
+		local deliverRound = Instance.new("UICorner")
+		deliverRound.CornerRadius = UDim.new(0, 8)
+		deliverRound.Parent = deliver
+		local deliverLimit = Instance.new("UITextSizeConstraint")
+		deliverLimit.MaxTextSize = 20
+		deliverLimit.Parent = deliver
 		if keep == deliver.Name then
 			GuiService.SelectedObject = deliver
 		end

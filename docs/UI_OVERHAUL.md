@@ -52,3 +52,6 @@ Stats and Titles panel: the six stat lines are now six cards (big gold number, s
 
 ## Update 2026-12-08 02:25 (map lane): signs and floating labels
 Props.sign (every map sign, loop road signs included) now has an inset border, breathing room round the words and a soft text outline. Frontier gate boards got the same padding and outline. New client/LabelStyle.client.luau gives every floating world label (wreck and crate names, convoy board, shop names, NPC and plot labels) Gotham Bold, rounded corners, a little padding and a soft outline when they were still on the default font or a bare black box; labels that chose their own font or colour keep it. Verified in Studio: a loop road sign, shop name plates, the crate and convoy labels. Nothing was re-worded.
+
+## Update 2026-12-08 02:40 (map lane): toasts, shop, contract board
+Toasts slide and fade and cap their text size. Shop and contract rows, buy/deliver/close buttons are rounded; owned shop rows dim; contract timers go amber under a minute and red when expired. Compiles and lints clean; not yet watched in Studio.
