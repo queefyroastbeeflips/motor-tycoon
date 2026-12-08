@@ -158,6 +158,25 @@ meant for garage recall). No flip prompt, no recall button, no away panel.
 **Done when:** a truck on its side can be flipped in 1 s; recall works from Pine Ridge with cargo kept and refuses
 during a timed run; rejoining after a machine finished shows the panel once.
 
+## L10. Juice pack leftovers (bible decision 6): region arrival banner, Stunt Park best jump, Speedway lap timer
+**Exists:** Speedway and StuntPark are built as places; no arrival banner, lap or jump code found (2026-12-08). Coin
+burst on sale: check Celebrate/AudioFx; if a sale already has a burst and sound, (a) is done.
+- **Region arrival banner:** the server already knows regions (Config/Regions). The first time a player enters a
+  region: a wide banner slides in for 2.5 s with the region name, a one-line tagline (DETAILS_BOOK section 12) and a
+  sound sting; saved in discoveries `visited_<region>`. Later visits: a small name toast only. Feeds the region badges
+  (L6) and the beacon unlock later.
+- **Timing core (new CheckpointService, reused by time trials in Update 2.5):** a route is an ordered list of
+  checkpoint boxes in Config/TimeTrials. The server checks the player's vehicle position against the next box on
+  Heartbeat (never trusts the client). Start box starts the timer, finish box stops it; a missed checkpoint shows
+  "Missed a checkpoint" and the run does not count. The client only shows the timer.
+- **Speedway lap:** a one-lap route; HUD shows the lap time and your best (saved `bestLaps[route]`).
+- **Stunt Park best jump:** for each ramp, the server records the truck's take-off point (last ramp contact) and
+  landing point (first ground contact after 0.3 s in the air); distance = flat distance between them. Shown as
+  "42 m!" over the truck; best saved `bestJumps[ramp]`. Personal bests feed the "Personal bests" panel.
+- None of these pays money (decision 6).
+**Done when:** entering Pine Ridge the first time shows the banner once; a lap with a skipped checkpoint does not
+count; a jump shows a sensible distance and the best survives a rejoin.
+
 ---
 
 ## Also small and already decided (PLANNER priority 3)
