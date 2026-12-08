@@ -399,7 +399,7 @@ def trim(car):
         mx = (HW - 0.35) * s
         yf, wf = interp(top, car["screen"][0])
         box(bm, mx - 0.4 if s > 0 else mx - 0.4, mx + 0.4, SHOULDER + 0.1, SHOULDER + 0.6, car["screen"][1] + 0.2, car["screen"][1] + 0.7)  # mirrors
-    for k in (-1, 0, 1):  # grille slats
+    for k in () if os.environ.get("LITE") else (-1, 0, 1):  # grille slats
         box(bm, -1.7, 1.7, 0.02 + k * 0.17, 0.1 + k * 0.17, zf - 0.07, zf + 0.0)
     for sx in (-1, 1):  # exhaust tips
         box(bm, sx * 1.9 - 0.28, sx * 1.9 + 0.28, -0.95, -0.55, zr + 0.2, zr + 0.75)
@@ -408,12 +408,13 @@ def trim(car):
             box(bm, (xh if sx > 0 else -xh - 0.18), (xh + 0.18 if sx > 0 else -xh), SHOULDER - 0.38, SHOULDER - 0.22, z, z + 0.55)
         box(bm, sx * (HW - 1.4) - 0.8, sx * (HW - 1.4) + 0.8, 0.12, 0.2, zr - 0.2, zr + 0.1)  # tail lamp bezel
     box(bm, -0.4, 0.4, 0.0, 0.2, zr - 0.16, zr + 0.06)  # rear badge plate
-    if not car.get("tow") and not car.get("flat"):
+    if not car.get("tow") and not car.get("flat") and not os.environ.get("LITE"):
         panel_lines(car, bm)
     zw = car["screen"][0] + 0.15
     yw, ww = interp(top, zw + 0.2)
-    box(bm, -ww + 0.3, -0.2, yw + 0.1, yw + 0.17, zw, zw + 0.12)  # wipers
-    box(bm, 0.1, ww - 0.5, yw + 0.1, yw + 0.17, zw, zw + 0.12)
+    if not os.environ.get("LITE"):
+        box(bm, -ww + 0.3, -0.2, yw + 0.1, yw + 0.17, zw, zw + 0.12)  # wipers
+        box(bm, 0.1, ww - 0.5, yw + 0.1, yw + 0.17, zw, zw + 0.12)
     box(bm, HW - 0.15, HW + 0.1, SHOULDER - 0.6, SHOULDER - 0.1, car["rear"][0] + 0.2, car["rear"][0] + 0.75)  # fuel flap
     if not car.get("rack") and not car.get("tow") and not car.get("flat") and "bed" not in car:
         ya, _ = interp(top, car["rear"][0])
@@ -664,8 +665,8 @@ def build_car(name, car, clear=True):
     parts = {
         "Body": (body_shell(car), 0.3, material("paint", car["color"], 0.3, 0.25)),
         "Glass": (glass(car), 0, material("glass", (0.05, 0.1, 0.16), 0.04, 0.6)),
-        "Trim": (trim(car), 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
-        "Interior": (interior(car), 0, material("interior", (0.12, 0.11, 0.1), 0.9)),
+        "Trim": (trim(car), 0 if os.environ.get("LITE") else 0.05, material("trim", (0.07, 0.07, 0.08), 0.8)),
+        **({} if os.environ.get("LITE") else {"Interior": (interior(car), 0, material("interior", (0.12, 0.11, 0.1), 0.9))}),
         **({"Boom": (boom(car), 0.03, material("boom", (0.95, 0.72, 0.08), 0.45, 0.2))} if car.get("tow") or car.get("flat") else {}),
         **({"Beacon": (beacon(car), 0, material("beacon", (1.0, 0.62, 0.05), 0.3, 0, 1.0, 3.0))} if car.get("tow") or car.get("beacon") else {}),
         **({"Stripe": (stripe(car), 0, material("stripe", car["stripe"], 0.35, 0.1))} if car.get("stripe") else {}),

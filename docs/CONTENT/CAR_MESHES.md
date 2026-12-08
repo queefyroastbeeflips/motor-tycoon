@@ -73,3 +73,27 @@ Also added: `Crawler` (Mud Crawler, narrow body for the game's 4.4 width) in ass
 - Previews: `docs/CONTENT/art/roster_narrow.jpg`, `yard_scene.jpg`, `real_*.jpg`.
 - 2026-12-08 later: three new road vehicles from VEHICLE_ROSTER in `assets/meshes/cars_narrow`: Supercar (low, red, wing), Roadster (open two-seater look) and Box Truck (cab and tall box, game track). Rear wings are built apart from the body now (the arch boolean was swallowing the posts), which also fixed the Coupe. Tow Truck and Flatbed have a Beacon part (amber, emissive; LOOK.Beacon). Wheel meshes have their own code path (flag wheelMeshes, Config/WheelMeshes). `tools/art/update_car_meshes.py` regenerates the GEOMETRY table for the cars in `assets/meshes/cars`.
 - Four more from VEHICLE_ROSTER in `cars_narrow`: Crew Cab (four doors, short bed), Hot Rod (blower and side pipes), Dune Buggy and UTV (roll cages; UTV has a bed). All parts are the usual Body, Glass, Trim, Interior, LampF, LampR, Stripe.
+
+## Lite set for gameplay (planner, 2026-12-08)
+`assets/meshes/cars_narrow_lite` holds the same 17 road vehicles built with `LITE=1 NARROW=1 python3 tools/art/car_kit.py OUT Car ...`: no Interior part, no panel seams, grille slats or wipers, and no bevel on Trim. Same part names (minus Interior), same GEOMETRY keys, so the game code treats it as a drop-in. About a third of the triangles, and it still looks right at driving distance. Recommendation: import the Lite set for cars in the world and on players, and the full set only for a garage or showroom view if one is ever added. Ten cars in sight is about 25k triangles Lite against about 70k full.
+
+| Car | Full triangles | Lite triangles |
+|---|---|---|
+| BoxTruck | 5346 | 2250 |
+| Coupe | 6708 | 2508 |
+| Crawler | 8216 | 2468 |
+| CrewCab | 7548 | 2760 |
+| Cruiser | 7188 | 2580 |
+| DuneBuggy | 7740 | 2268 |
+| Hatchback | 6776 | 2276 |
+| HotRod | 7478 | 2606 |
+| Muscle | 6866 | 2570 |
+| Pickup | 7076 | 2696 |
+| Roadster | 6456 | 2256 |
+| Sedan | 6868 | 2260 |
+| Supercar | 6976 | 2752 |
+| Trail | 8328 | 2372 |
+| UTV | 7644 | 2760 |
+| Van | 5942 | 2078 |
+| Wagon | 7444 | 2176 |
+| **Total** | 120600 | 41636 |
