@@ -23,6 +23,9 @@ local RoadsConfig = require(ReplicatedStorage.Shared.Config.Roads)
 local Terrain = require(ReplicatedStorage.Shared.Config.Terrain)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
 local SalvageSpots = require(script.Parent.SalvageSpots)
+local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
+local StuntPark = require(script.Parent.StuntPark)
+local TimeTrials = require(ReplicatedStorage.Shared.Config.TimeTrials)
 
 export type Anchor = {
 	name: string,
@@ -555,6 +558,75 @@ local function checkSalvageSpots(record: (string, Vector3, { string }) -> ())
 	record("Salvage spots 12 studs apart", Vector3.zero, tooClose)
 end
 
+-- Arrival banner taglines: every region has one that fits a phone line. Timing boxes: every Speedway box is on the
+-- oval road, the lap ends where it starts, and the Stunt Park lanes match the park the way it was built.
+local function checkTimingAndTaglines(record: (string, Vector3, { string }) -> ())
+	for _, region in Regions.list do
+		local reasons: { string } = {}
+		local line = RegionTaglines.get(region.id)
+		if not line then
+			table.insert(reasons, "no tagline")
+		elseif #line.tagline > 48 then
+			table.insert(reasons, string.format("tagline is %d characters (max 48)", #line.tagline))
+		end
+		record("Tagline " .. region.id, region.center, reasons)
+	end
+
+	for _, route in TimeTrials.routes do
+		local reasons: { string } = {}
+		local boxes = route.boxes
+		if #boxes < 3 then
+			table.insert(reasons, "fewer than 3 boxes")
+		end
+		for _, box in boxes do
+			local clearance = RoadsConfig.clearance(Vector3.new(box.center.X, 0, box.center.Z))
+			if clearance > 1 then
+				table.insert(
+					reasons,
+					string.format("%s is %.1f studs off the road", box.name, clearance)
+				)
+			end
+			if not TimeTrials.contains(box, box.center) then
+				table.insert(reasons, box.name .. " does not contain its own centre")
+			end
+		end
+		if route.kind == "lap" and boxes[1] and boxes[#boxes] then
+			local gap = (boxes[1].center - boxes[#boxes].center).Magnitude
+			if gap > 1 then
+				table.insert(
+					reasons,
+					string.format("lap ends %.1f studs from where it starts", gap)
+				)
+			end
+		end
+		record(
+			"Time trial route " .. route.id,
+			boxes[1] and boxes[1].center or Vector3.zero,
+			reasons
+		)
+	end
+
+	local laneReasons: { string } = {}
+	for index, data in TimeTrials.laneData do
+		local built = StuntPark.LANES[index]
+		if not built then
+			table.insert(laneReasons, "no built lane " .. index)
+		elseif
+			built.x ~= TimeTrials.STUNT_CENTER_X + data.dx
+			or built.angle ~= data.angle
+			or built.length ~= data.length
+			or built.gap ~= data.gap
+			or built.landAngle ~= data.landAngle
+		then
+			table.insert(laneReasons, "lane " .. index .. " differs from StuntPark.LANES")
+		end
+	end
+	if StuntPark.START_Z ~= TimeTrials.STUNT_START_Z then
+		table.insert(laneReasons, "START_Z differs from StuntPark")
+	end
+	record("Stunt jump zones match the park", Vector3.zero, laneReasons)
+end
+
 local function checkForest(map: Instance?, record: (string, Vector3, { string }) -> ())
 	local forest = map and map:FindFirstChild("Forest")
 	if not forest then
@@ -729,6 +801,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkLandmarks(map, record)
 	checkRegionLoot(record)
 	checkSalvageSpots(record)
+	checkTimingAndTaglines(record)
 
 	-- Budgets.
 	local total, chunkMax, chunkKey, roadParts = MapAudit.budget()

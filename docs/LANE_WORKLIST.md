@@ -19,8 +19,8 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),
       Lake Rust (20); MapAudit counts them (ECONOMY_CHECK E2)
-- [ ] Speedway and Stunt Park checkpoint boxes for the timing core (LAUNCH_SPECS L10)
-- [ ] Region taglines for the arrival banner (DETAILS_BOOK 12), including what each region is rich in
+- [x] Speedway and Stunt Park checkpoint boxes for the timing core (LAUNCH_SPECS L10)
+- [x] Region taglines for the arrival banner (DETAILS_BOOK 12), including what each region is rich in
 **Art**
 - [ ] Aluminium and Aluminium Bundle look (bed and pile visuals, Config/CargoLook)
 - [ ] FULL LOAD rubber stamp, combo label styles, horn and headlight parts on every truck, dust and splash particles
