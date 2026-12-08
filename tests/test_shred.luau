@@ -18,7 +18,10 @@ local Routes, M, Materials = load("PartRoutes"), load("MachineService"), load("M
 for defId, yields in Routes.YIELDS do
 	for materialId, quantity in yields do
 		check(Materials[materialId] and quantity >= 1, defId .. " yields real materials")
-		check(table.find(Routes.MATERIAL_ORDER, materialId), materialId .. " is listed in the order")
+		check(
+			table.find(Routes.MATERIAL_ORDER, materialId),
+			materialId .. " is listed in the order"
+		)
 	end
 end
 
@@ -29,7 +32,9 @@ local function many(n)
 	end
 	return list
 end
-for _, case in { { 1, 60, 1 }, { 4, 60, 4 }, { 5, 180, 5 }, { 12, 180, 12 }, { 13, 360, 14 }, { 20, 360, 23 } } do
+for _, case in
+	{ { 1, 60, 1 }, { 4, 60, 4 }, { 5, 180, 5 }, { 12, 180, 12 }, { 13, 360, 14 }, { 20, 360, 23 } }
+do
 	local yields, seconds = Routes.shredBatch(many(case[1]))
 	check(seconds == case[2], case[1] .. " parts take " .. case[2])
 	check(yields.SteelSheet == case[3], case[1] .. " parts give " .. case[3])

@@ -1,6 +1,10 @@
 -- A Rare part is never shredded on the first press, and the Shredder does nothing while parts are off.
 local on, found, consumed = true, {}, 0
-local data = { inventory = {}, pendingJobs = {}, plot = { placed = { { machineId = "Shredder", uid = 1 } } } }
+local data = {
+	inventory = {},
+	pendingJobs = {},
+	plot = { placed = { { machineId = "Shredder", uid = 1 } } },
+}
 local load = newServer({
 	DataService = {
 		get = function()
@@ -67,6 +71,9 @@ check(Shred.shred(player, machine(7)) == 3 and consumed == 3, "second press shre
 
 data.pendingJobs, consumed = {}, 0
 found = { unknown }
-check(Shred.shred(player, machine(7)) == 0 and consumed == 0, "a part with no yield is never destroyed")
+check(
+	Shred.shred(player, machine(7)) == 0 and consumed == 0,
+	"a part with no yield is never destroyed"
+)
 found = { common, unknown }
 check(Shred.shred(player, machine(7)) == 1 and consumed == 1, "commons need one press")

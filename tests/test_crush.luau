@@ -53,7 +53,16 @@ local load = newServer({
 local Crush, Catalog, Routes = load("CrushService"), load("PartCatalog"), load("PartRoutes")
 
 for class, value in
-	{ Compact = 40, Sedan = 60, SUV = 90, Van = 110, Pickup = 120, Bus = 260, Classic = 180, Industrial = 150 }
+	{
+		Compact = 40,
+		Sedan = 60,
+		SUV = 90,
+		Van = 110,
+		Pickup = 120,
+		Bus = 260,
+		Classic = 180,
+		Industrial = 150,
+	}
 do
 	local id = "cube_" .. string.lower(class)
 	check(Catalog.value(id, 1, Catalog.CUBE_CONDITION) == value, id .. " value")

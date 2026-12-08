@@ -16,6 +16,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -25,6 +26,8 @@ local PartWorldService = require(script.Parent.PartWorldService)
 local VehicleService = require(script.Parent.VehicleService)
 local WreckClassService = require(script.Parent.WreckClassService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
+local Flags = require(script.Parent.Parent.Flags)
+local TowRules = require(ReplicatedStorage.Shared.Config.TowRules)
 
 local TowService = {}
 
@@ -187,6 +190,12 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 	local vehicle = VehicleService.get(player)
 	if not vehicle or vehicle.vehicleId ~= "TowTruck" then
 		return false, "You need your Tow Truck to hook a wreck."
+	end
+	if Flags.enabled("towRating") then
+		local allowed = TowRules.check(vehicle.vehicleId, WreckClassService.classOf(t.model))
+		if not allowed then
+			return false, "Needs a stronger tow vehicle."
+		end
 	end
 	local chassis = vehicle.model.PrimaryPart
 	local hook = if chassis then chassis:FindFirstChild("TowHook") :: Attachment? else nil

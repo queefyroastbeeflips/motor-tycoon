@@ -1836,3 +1836,7 @@ World/LandmarkBuilder. Please keep module file names unique across src (the test
 ## 2026-12-07 ~23:10 CT planner: optional bodyWidth on vehicles, UI icons, tow/flatbed meshes
 - VehicleDef has an optional `bodyWidth` (studs). Unset means today's behaviour (6, crawler 4.4), so nothing changes in game. Set it (for example 5.2) and the chassis, bed slots and wheel track follow it. This is what the narrow road-car meshes in assets/meshes/cars_narrow need (chassis width = 2 x (track - 0.9)). NOT seen in Studio.
 - New art: TowTruck and Flatbed OBJs, 12 UI icons in assets/ui/icons (not uploaded). Thumbnail work parked by the owner.
+
+## 2026-12-07 ~23:25 CT planner: C-1 started, tow ratings (flag off)
+- Config/TowRules (class of each load, rating of each vehicle, check()), TowService.tryHook refuses under-rated vehicles when Flags.towRating is on. Off by default and no vehicle other than the Tow Truck can hook yet, so no game change. Unit test: tests/test_tow_rules.luau. NOT seen in Studio.
+- Not done for C-1: apply the at-rating speed factor in TowService, let more vehicles hook, per-car handling fields.

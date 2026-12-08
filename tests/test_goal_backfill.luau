@@ -23,7 +23,8 @@ local load = newServer({
 local Objective = load("ObjectiveService")
 local player = {}
 
-data = { tutorial = { done = {} }, unlocks = {}, inventory = {}, plot = { placed = {} }, stats = {} }
+data =
+	{ tutorial = { done = {} }, unlocks = {}, inventory = {}, plot = { placed = {} }, stats = {} }
 Objective.backfill(player)
 check(next(data.tutorial.done) == nil, "a new save has nothing marked")
 
@@ -31,7 +32,10 @@ data.unlocks.owned_UtilityTrailer = true
 data.plot.placed = { { machineId = "MetalPress" } }
 Objective.backfill(player)
 local done = data.tutorial.done
-check(done.buy_trailer and done.buy_press and done.buy_machine and done.place_machine, "owned goals done")
+check(
+	done.buy_trailer and done.buy_press and done.buy_machine and done.place_machine,
+	"owned goals done"
+)
 check(not done.buy_big_truck and not done.buy_tool and not done.salvage, "nothing else done")
 check(not done.reach_tier1 and not done.first_contract, "no progress, no mark")
 data.unlocks.tier_1 = true
