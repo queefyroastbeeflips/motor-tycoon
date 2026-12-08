@@ -1135,8 +1135,8 @@ panelLook(codexFrame)
 Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
-codexScroll.Position = UDim2.fromOffset(8, 8)
-codexScroll.Size = UDim2.new(1, -16, 1, -54) -- the flavor line sits below the grid
+codexScroll.Position = UDim2.fromOffset(8, 50) -- the tab row sits above the grid
+codexScroll.Size = UDim2.new(1, -16, 1, -96) -- the flavor line sits below the grid
 codexScroll.BackgroundTransparency = 1
 codexScroll.ScrollBarThickness = 6
 codexScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1146,6 +1146,59 @@ local codexLayout = Instance.new("UIListLayout")
 codexLayout.Padding = UDim.new(0, 6)
 codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
+
+-- Tabs: one per group plus "All", so a long Codex is read a page at a time. renderCodex skips the groups the tab hides.
+local codexTab = "all"
+-- Short names so eight tabs stay readable in a 380 px panel.
+local CODEX_TAB_NAMES: { [string]: string } = {
+	common = "Mats",
+	salvage = "Finds",
+	rare = "Rare",
+	mutations = "Muts",
+	conditional = "Cond.",
+	secrets = "Secret",
+	places = "Places",
+}
+local codexTabRow = Instance.new("Frame")
+codexTabRow.Name = "CodexTabs"
+codexTabRow.Position = UDim2.fromOffset(8, 6)
+codexTabRow.Size = UDim2.new(1, -16, 0, 40)
+codexTabRow.BackgroundTransparency = 1
+codexTabRow.Parent = codexFrame
+local codexTabLayout = Instance.new("UIListLayout")
+codexTabLayout.FillDirection = Enum.FillDirection.Horizontal
+codexTabLayout.Padding = UDim.new(0, 4)
+codexTabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+codexTabLayout.Parent = codexTabRow
+local codexTabButtons: { [string]: TextButton } = {}
+local renderCodex: () -> () = function() end
+do
+	local tabs = { { key = "all", label = "All" } }
+	for _, group in CodexConfig.GROUPS do
+		table.insert(tabs, { key = group.key, label = CODEX_TAB_NAMES[group.key] or group.title })
+	end
+	for order, tab in tabs do
+		local b = Instance.new("TextButton")
+		b.Name = "Tab_" .. tab.key
+		b.LayoutOrder = order
+		b.Size = UDim2.new(1 / #tabs, -4, 1, 0)
+		b.BackgroundColor3 = Color3.fromRGB(55, 55, 62)
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.TextScaled = true
+		b.Font = Enum.Font.GothamBold
+		b.Text = tab.label
+		b.Parent = codexTabRow
+		Instance.new("UICorner").Parent = b
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 14
+		limit.Parent = b
+		codexTabButtons[tab.key] = b
+		b.Activated:Connect(function()
+			codexTab = tab.key
+			renderCodex()
+		end)
+	end
+end
 do
 	-- Tapping a found tile shows its one line of flavor here (renderCodex looks this label up by name).
 	local flavorLine = Instance.new("TextLabel")
@@ -1186,13 +1239,21 @@ local function codexName(id: string): string
 	return CodexConfig.EXTRA_NAMES[id] or id
 end
 
-local function renderCodex()
+renderCodex = function()
+	for key, b in codexTabButtons do
+		b.BackgroundColor3 = if key == codexTab
+			then Color3.fromRGB(110, 90, 160)
+			else Color3.fromRGB(55, 55, 62)
+	end
 	for _, child in codexScroll:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
 		end
 	end
 	for order, group in CodexConfig.GROUPS do
+		if codexTab ~= "all" and group.key ~= codexTab then
+			continue
+		end
 		local have = 0
 		for _, id in group.ids do
 			if codexState.found[id] then
@@ -1629,7 +1690,7 @@ do
 			{
 				[shopFrame :: GuiObject] = Vector2.new(380, 360),
 				[contractFrame :: GuiObject] = Vector2.new(420, 330),
-				[codexFrame :: GuiObject] = Vector2.new(380, 330),
+				[codexFrame :: GuiObject] = Vector2.new(380, 380),
 			}
 		do
 			UiKit.fit(panel, max.X, max.Y)
