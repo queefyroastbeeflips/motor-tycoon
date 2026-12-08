@@ -190,6 +190,118 @@ def forklift():
     return {"Body": body, "Mast": mast, "Forks": forks, "Wheels": wheels}
 
 
+def street_lamp():
+    bm = bmesh.new()
+    cyl(bm, 0, 0, 0.35, 0, 11.0, 8, 0.7)
+    box(bm, -0.6, 0.6, 0, 0.5, -0.6, 0.6)
+    pole = obj_of("Pole", bm, (0.25, 0.27, 0.3), 0.5, 0.6, 0.03)
+    bm2 = bmesh.new()
+    box(bm2, -0.15, 0.15, 10.8, 11.1, -3.4, 0.2)  # arm
+    box(bm2, -0.7, 0.7, 10.5, 10.9, -4.4, -2.9)  # lamp housing
+    lamp = obj_of("Head", bm2, (0.2, 0.22, 0.25), 0.5, 0.5, 0.03)
+    bm3 = bmesh.new()
+    box(bm3, -0.5, 0.5, 10.4, 10.55, -4.2, -3.1)
+    return {"Pole": pole, "Head": lamp, "Glow": obj_of("Glow", bm3, (1.0, 0.9, 0.55), 0.3, 0.0, 0.01)}
+
+
+def jersey_barrier():
+    bm = bmesh.new()
+    prof = [(-1.1, 0), (1.1, 0), (0.9, 1.3), (0.45, 3.6), (-0.45, 3.6), (-0.9, 1.3)]
+    lo = [bm.verts.new(ck.B(x, y, -3.0)) for x, y in prof]
+    hi = [bm.verts.new(ck.B(x, y, 3.0)) for x, y in prof]
+    for i in range(len(prof)):
+        j = (i + 1) % len(prof)
+        bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    bm.faces.new(lo[::-1])
+    bm.faces.new(hi)
+    body = obj_of("Barrier", bm, (0.72, 0.72, 0.7), 0.9, 0.0, 0.04)
+    bm2 = bmesh.new()
+    for z in (-2.2, -0.4, 1.4):
+        box(bm2, -0.5, 0.5, 2.0, 2.6, z, z + 0.8)  # hazard blocks
+    return {"Barrier": body, "Hazard": obj_of("Hazard", bm2, (0.95, 0.4, 0.05), 0.6, 0.0, 0.02)}
+
+
+def cable_drum():
+    bm = bmesh.new()
+    for x in (-1.6, 1.6):
+        wheel_x(bm, x, 2.1, 0, 2.1, 0.3, 14)
+    wheel_x(bm, 0, 2.1, 0, 0.6, 3.0, 8)
+    drum = obj_of("Drum", bm, (0.6, 0.45, 0.25), 0.9, 0.0, 0.03)
+    bm2 = bmesh.new()
+    wheel_x(bm2, 0, 2.1, 0, 1.45, 2.9, 14)
+    return {"Drum": drum, "Cable": obj_of("Cable", bm2, (0.08, 0.08, 0.09), 0.7, 0.2, 0.03, True)}
+
+
+def engine_hoist():
+    bm = bmesh.new()
+    for sx in (-1, 1):
+        box(bm, sx * 2.2 - 0.2, sx * 2.2 + 0.2, 0.4, 0.8, -3.2, 2.0)  # legs
+    box(bm, -2.4, 2.4, 0.4, 0.8, 1.6, 2.0)
+    box(bm, -0.3, 0.3, 0.8, 6.8, 1.4, 2.0)  # mast
+    for z in (-3.0, 0):
+        box(bm, -0.3, 0.3, 6.4, 6.9, z - 0.2, 2.0) if z == -3.0 else None
+    box(bm, -0.25, 0.25, 6.4, 6.9, -3.6, 2.0)  # boom
+    frame = obj_of("Hoist", bm, (0.8, 0.12, 0.08), 0.55, 0.3, 0.04)
+    bm2 = bmesh.new()
+    box(bm2, -0.05, 0.05, 3.3, 6.4, -3.6, -3.5)  # chain
+    box(bm2, -0.4, 0.4, 2.9, 3.4, -3.9, -3.2)  # hook block
+    for sx in (-2.2, 2.2):
+        wheel_x(bm2, sx, 0.3, -3.0, 0.3, 0.3, 8)
+        wheel_x(bm2, sx, 0.3, 1.8, 0.3, 0.3, 8)
+    return {"Hoist": frame, "Chain": obj_of("Chain", bm2, (0.12, 0.12, 0.14), 0.5, 0.6, 0.02)}
+
+
+def tool_chest():
+    bm = bmesh.new()
+    box(bm, -1.6, 1.6, 0.5, 4.2, -1.0, 1.0)
+    body = obj_of("Chest", bm, (0.7, 0.1, 0.08), 0.5, 0.3, 0.05)
+    bm2 = bmesh.new()
+    for k in range(4):
+        y = 0.9 + k * 0.85
+        box(bm2, -1.5, 1.5, y, y + 0.06, 1.0, 1.08)  # drawer seams
+        box(bm2, -0.6, 0.6, y + 0.3, y + 0.4, 1.0, 1.2)  # handles
+    for sx in (-1.3, 1.3):
+        wheel_x(bm2, sx, 0.3, -0.6, 0.3, 0.3, 8)
+        wheel_x(bm2, sx, 0.3, 0.6, 0.3, 0.3, 8)
+    box(bm2, -1.7, 1.7, 4.2, 4.4, -1.1, 1.1)
+    return {"Chest": body, "Trim": obj_of("Trim", bm2, (0.12, 0.12, 0.14), 0.5, 0.5, 0.02)}
+
+
+def pipe_stack():
+    bm = bmesh.new()
+    k = 0
+    for row, n in enumerate((4, 3, 2)):
+        for i in range(n):
+            x = (i - (n - 1) / 2) * 1.35
+            wheel_x(bm, 0, 0.65 + row * 1.15, x, 0.65, 8.0, 10)
+    return {"Pipes": obj_of("Pipes", bm, (0.45, 0.47, 0.5), 0.55, 0.7, 0.02, True)}
+
+
+def water_tank():
+    bm = bmesh.new()
+    cyl(bm, 0, 0, 3.2, 6.0, 11.0, 14)
+    cyl(bm, 0, 0, 3.2, 11.0, 12.3, 14, 0.2)
+    tank = obj_of("Tank", bm, (0.6, 0.62, 0.66), 0.6, 0.5, 0.05, True)
+    bm2 = bmesh.new()
+    for sx, sz in ((-2.2, -2.2), (2.2, -2.2), (-2.2, 2.2), (2.2, 2.2)):
+        box(bm2, sx - 0.25, sx + 0.25, 0, 6.0, sz - 0.25, sz + 0.25)
+    box(bm2, -2.4, 2.4, 2.8, 3.1, -2.4, 2.4)
+    for h in (7.2, 9.2):
+        cyl(bm2, 0, 0, 3.3, h, h + 0.2, 14)
+    return {"Tank": tank, "Legs": obj_of("Legs", bm2, (0.25, 0.27, 0.3), 0.6, 0.5, 0.03)}
+
+
+def billboard():
+    bm = bmesh.new()
+    for sx in (-4.5, 4.5):
+        box(bm, sx - 0.4, sx + 0.4, 0, 12.0, -0.4, 0.4)
+    box(bm, -5.6, 5.6, 9.5, 13.0, -0.7, -0.3)
+    frame = obj_of("Frame", bm, (0.25, 0.27, 0.3), 0.6, 0.5, 0.04)
+    bm2 = bmesh.new()
+    box(bm2, -5.2, 5.2, 9.9, 12.6, -0.3, -0.2)
+    return {"Frame": frame, "Panel": obj_of("Panel", bm2, (0.15, 0.4, 0.28), 0.6, 0.0, 0.02)}
+
+
 def scrap_bin():
     bm = bmesh.new()
     box(bm, -3.6, 3.6, 0.6, 0.9, -2.2, 2.2)  # floor
@@ -327,7 +439,7 @@ def wreck():
 
 
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
-             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift)
+             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift, StreetLamp=street_lamp, JerseyBarrier=jersey_barrier, CableDrum=cable_drum, EngineHoist=engine_hoist, ToolChest=tool_chest, PipeStack=pipe_stack, WaterTank=water_tank, Billboard=billboard)
 
 
 
