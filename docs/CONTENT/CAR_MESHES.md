@@ -25,3 +25,7 @@ NOT verified in Studio: how it looks on the real chassis, import and moderation.
 - `assets/meshes/cars/` = fits the game's current wheel track (3.9). `assets/meshes/cars_narrow/` = Hatchback, Sedan, Coupe, Muscle, Wagon, Cruiser with a tighter track (3.3 to 3.7), made with `NARROW=1 python3 tools/art/car_kit.py OUT <names>`.
 - Narrow meshes only fit once VehicleService reads a per-vehicle track. Today `halfTrack = width / 2 + 0.9` for every car. Not done yet, build lane decision.
 - Previews: docs/CONTENT/art/car_<Name>.jpg (front, rear, side).
+
+## UI icons
+tools/art/make_icons.py draws 12 sticker-style icons (Engine, Door, Hood, Wheel, Glass, Seats, SteelSheet, CopperWire, Bundle, Cube, Coins, Gear), 256px transparent PNGs in assets/ui/icons. Not uploaded to Roblox yet (owner or build lane uploads; no ids exist).
+Thumbnail work is parked by the owner; a painted/illustrated style may replace the 3D render later.

@@ -104,17 +104,17 @@ def scene_main(out, night=False):
     tow = sk.car("Sedan", (0, 0, 0), 0, (0.2, 0.4, 0.75), crushed=True)
     sk.move(tow, (18.0, 1.0, 0.2), 82, (1.0, 0.8, 0.62))
     if night:  # a rare find glowing in the dark
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(-14, 8, 3.2))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(-3, 12, 3.2))
         glow = bpy.context.object
         glow.data.materials.append(sk.mat("glow", (0.3, 0.9, 1.0), 0.2, 0, 14.0))
         pl = bpy.data.lights.new("g", "POINT")
         pl.energy = 9000
         pl.color = (0.4, 0.9, 1.0)
         po = bpy.data.objects.new("g", pl)
-        po.location = (-14, 8, 6)
+        po.location = (-3, 12, 6)
         bpy.context.scene.collection.objects.link(po)
-        sk.car("Coupe", (-14, 8, 0), 20, (0.95, 0.75, 0.05))
-    sk.render(out, RES[0], RES[1], (-4, -31, 2.0), (10, 0, 4.6), lens=32, samples=SAMPLES, exposure=0.0 if not night else 0.6)
+        sk.car("Coupe", (-3, 12, 0), 20, (0.95, 0.75, 0.05))
+    sk.render(out, RES[0], RES[1], (-4, -31, 2.0), (10, 0, 4.6), lens=32, samples=SAMPLES, exposure=0.0 if not night else 1.1)
 
 
 def scene_icon(out):
@@ -189,7 +189,7 @@ def main():
             Image.open(raw).convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(out, "icon_512.png"))
         else:
             scene_main(raw, night=(n == "night"))
-            title(raw, os.path.join(out, f"thumb_{n}.png"), size=(190 if n == "main" else 150) * (RES[0] // 960 if RES[0] >= 1920 else 1) // (2 if RES[0] >= 1920 else 1) if False else (190 if n == "main" else 150))
+            title(raw, os.path.join(out, f"thumb_{n}.png"), size=190, xy=(90, 70)) if n == "main" else title(raw, os.path.join(out, f"thumb_{n}.png"), text=("MOTOR TYCOON",), size=108, xy=(60, 44))
 
 
 if __name__ == "__main__":

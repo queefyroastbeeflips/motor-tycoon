@@ -1,0 +1,159 @@
+"""UI icon set for Motor Tycoon. Flat vector style drawn with PIL at 4x then downsampled.
+Usage: python3 tools/art/make_icons.py OUTDIR   -> 256x256 transparent PNGs + contact sheet.
+Palette matches the game: warm orange accent, dark slate base."""
+import math, os, sys
+from PIL import Image, ImageDraw, ImageFilter
+
+S = 4
+N = 256 * S
+ORANGE, DARK, STEEL, LIGHT, BLUE, COPPER, GOLD, GLASS = (
+    (255, 140, 40), (38, 42, 52), (150, 160, 175), (235, 238, 242), (70, 150, 220), (200, 110, 50), (250, 200, 50), (150, 210, 240))
+
+
+def canvas():
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+
+def finish(im, name, out):
+    sh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    a0 = im.split()[3]
+    a = a0.filter(ImageFilter.GaussianBlur(10 * S))
+    sh.paste((0, 0, 0, 110), (0, 8 * S), a)
+    rim = a0.filter(ImageFilter.MaxFilter(2 * 3 * S + 1)).point(lambda v: 255 if v > 40 else 0)
+    sh.paste((236, 240, 247, 255), (0, 0), rim)  # light rim so dark outlines read on dark UI
+    sh.alpha_composite(im)
+    sh = sh.resize((256, 256), Image.LANCZOS)
+    sh.save(os.path.join(out, name + ".png"))
+    return sh
+
+
+def u(v):
+    return int(v * S)
+
+
+def circle(d, cx, cy, r, fill, outline=None, w=0):
+    d.ellipse([u(cx - r), u(cy - r), u(cx + r), u(cy + r)], fill=fill, outline=outline, width=u(w))
+
+
+def rrect(d, x0, y0, x1, y1, r, fill, outline=None, w=0):
+    d.rounded_rectangle([u(x0), u(y0), u(x1), u(y1)], radius=u(r), fill=fill, outline=outline, width=u(w))
+
+
+def engine(d):
+    rrect(d, 70, 100, 190, 180, 14, STEEL, DARK, 6)
+    for i in range(4):
+        rrect(d, 82 + i * 28, 70, 102 + i * 28, 108, 6, ORANGE, DARK, 5)
+    rrect(d, 40, 125, 72, 155, 6, (70, 76, 92), DARK, 4)
+    rrect(d, 190, 118, 216, 162, 6, (70, 76, 92), DARK, 4)
+    circle(d, 130, 140, 20, LIGHT, DARK, 6)
+    circle(d, 130, 140, 7, DARK)
+
+
+def door(d):
+    d.polygon([(u(60), u(190)), (u(60), u(110)), (u(95), u(60)), (u(200), u(60)), (u(200), u(190))], fill=BLUE, outline=DARK, width=u(6))
+    d.polygon([(u(80), u(110)), (u(100), u(78)), (u(180), u(78)), (u(180), u(110))], fill=GLASS, outline=DARK, width=u(5))
+    rrect(d, 150, 128, 184, 140, 5, LIGHT, DARK, 4)
+
+
+def hood(d):
+    d.polygon([(u(40), u(170)), (u(70), u(95)), (u(190), u(95)), (u(220), u(170))], fill=ORANGE, outline=DARK, width=u(6))
+    d.line([u(128), u(100), u(128), u(165)], fill=DARK, width=u(5))
+    rrect(d, 100, 150, 156, 175, 6, DARK)
+
+
+def wheel(d):
+    circle(d, 128, 128, 80, (70, 76, 92), DARK, 6)
+    circle(d, 128, 128, 52, STEEL, LIGHT, 4)
+    for i in range(5):
+        a = math.radians(i * 72 - 90)
+        d.line([u(128), u(128), u(128 + 44 * math.cos(a)), u(128 + 44 * math.sin(a))], fill=DARK, width=u(9))
+    circle(d, 128, 128, 12, ORANGE, DARK, 4)
+
+
+def glass(d):
+    d.polygon([(u(55), u(185)), (u(85), u(75)), (u(195), u(75)), (u(205), u(185))], fill=GLASS, outline=DARK, width=u(6))
+    d.line([u(105), u(170), u(135), u(90)], fill=LIGHT, width=u(9))
+    d.line([u(135), u(170), u(155), u(115)], fill=LIGHT, width=u(5))
+
+
+def seats(d):
+    rrect(d, 75, 50, 140, 150, 20, ORANGE, DARK, 6)
+    rrect(d, 75, 130, 185, 180, 16, ORANGE, DARK, 6)
+    rrect(d, 92, 182, 108, 212, 4, STEEL, DARK, 4)
+    rrect(d, 152, 182, 168, 212, 4, STEEL, DARK, 4)
+
+
+def steel(d):
+    d.polygon([(u(50), u(95)), (u(170), u(80)), (u(210), u(115)), (u(90), u(135))], fill=LIGHT, outline=DARK, width=u(5))
+    d.polygon([(u(50), u(95)), (u(90), u(135)), (u(90), u(170)), (u(50), u(130))], fill=STEEL, outline=DARK, width=u(5))
+    d.polygon([(u(90), u(135)), (u(210), u(115)), (u(210), u(150)), (u(90), u(170))], fill=(110, 120, 135), outline=DARK, width=u(5))
+
+
+def wire(d):
+    for k, c in enumerate((COPPER, (225, 150, 80))):
+        pts = [(u(45 + 170 * i / 120), u(128 + (-18 if k == 0 else 18) + 32 * math.sin(i / 120 * 6.28))) for i in range(121)]
+        d.line(pts, fill=DARK, width=u(30), joint="curve")
+    for k, c in enumerate((COPPER, (225, 150, 80))):
+        pts = [(u(45 + 170 * i / 120), u(128 + (-18 if k == 0 else 18) + 32 * math.sin(i / 120 * 6.28))) for i in range(121)]
+        d.line(pts, fill=c, width=u(18), joint="curve")
+    rrect(d, 30, 108, 60, 148, 6, DARK)
+    rrect(d, 200, 108, 230, 148, 6, DARK)
+
+
+def bundle(d):
+    for i in range(3):
+        rrect(d, 55 + i * 4, 70 + i * 36, 205 - i * 4, 100 + i * 36, 6, STEEL if i % 2 == 0 else LIGHT, DARK, 5)
+    for x in (95, 160):
+        rrect(d, x, 60, x + 12, 190, 3, ORANGE, DARK, 3)
+
+
+def cube(d):
+    d.polygon([(u(128), u(45)), (u(205), u(88)), (u(128), u(131)), (u(51), u(88))], fill=LIGHT, outline=DARK, width=u(5))
+    d.polygon([(u(51), u(88)), (u(128), u(131)), (u(128), u(215)), (u(51), u(170))], fill=ORANGE, outline=DARK, width=u(5))
+    d.polygon([(u(128), u(131)), (u(205), u(88)), (u(205), u(170)), (u(128), u(215))], fill=(200, 100, 20), outline=DARK, width=u(5))
+
+
+def coins(d):
+    for i, (x, y) in enumerate(((95, 170), (150, 150), (115, 105))):
+        circle(d, x, y + 12, 52, (190, 140, 20), DARK, 5)
+        circle(d, x, y, 52, GOLD, DARK, 5)
+        circle(d, x, y, 34, None, (190, 140, 20), 6)
+
+
+def gear(d):
+    cx = cy = 128
+    pts = []
+    for i in range(16):
+        a0 = math.radians(i * 22.5)
+        r = 88 if i % 2 == 0 else 66
+        for da in (-9, 9):
+            pts.append((u(cx + r * math.cos(a0 + math.radians(da))), u(cy + r * math.sin(a0 + math.radians(da)))))
+    d.polygon(pts, fill=STEEL, outline=DARK, width=u(6))
+    circle(d, cx, cy, 30, (0, 0, 0, 0), DARK, 6)
+    d.ellipse([u(98), u(98), u(158), u(158)], fill=(0, 0, 0, 0))
+
+
+ICONS = dict(Engine=engine, Door=door, Hood=hood, Wheel=wheel, Glass=glass, Seats=seats, SteelSheet=steel, CopperWire=wire, Bundle=bundle, Cube=cube, Coins=coins, Gear=gear)
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    tiles = []
+    for name, fn in ICONS.items():
+        im, d = canvas()
+        fn(d)
+        if name == "Gear":
+            # punch a real hole
+            m = Image.new("L", (N, N), 255)
+            ImageDraw.Draw(m).ellipse([u(98), u(98), u(158), u(158)], fill=0)
+            im.putalpha(Image.composite(im.split()[3], Image.new("L", (N, N), 0), m))
+        tiles.append(finish(im, "icon_" + name, out))
+    sheet = Image.new("RGBA", (256 * 4, 256 * 3), (44, 48, 60, 255))
+    for i, t in enumerate(tiles):
+        sheet.alpha_composite(t, ((i % 4) * 256, (i // 4) * 256))
+    sheet.convert("RGB").save(os.path.join(out, "icons_sheet.jpg"), quality=90)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "icons_out")
