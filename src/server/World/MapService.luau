@@ -38,6 +38,7 @@ local BiomeDetail = require(script.Parent.BiomeDetail)
 local RimDetail = require(script.Parent.RimDetail)
 local QuarryDetail = require(script.Parent.QuarryDetail)
 local SquareDetail = require(script.Parent.SquareDetail)
+local CuriosityDetail = require(script.Parent.CuriosityDetail)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
 local CrusherQuarry = require(script.Parent.CrusherQuarry)
@@ -294,6 +295,17 @@ function MapService.start()
 	end)
 	if not rimOk then
 		warn("[MapService] RimDetail failed: " .. tostring(rimErr))
+	end
+
+	-- Odd things to find (art pass).
+	local curiosityOk, curiosityErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			CuriosityDetail.build(propsFolder)
+		end
+	end)
+	if not curiosityOk then
+		warn("[MapService] CuriosityDetail failed: " .. tostring(curiosityErr))
 	end
 
 	-- Town Square surroundings (art pass).

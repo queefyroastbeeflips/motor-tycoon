@@ -372,3 +372,6 @@ Pine Ridge garages got boarded windows, rust streaks, cracked apron, a rusty pic
 
 ## 2026-12-07 night: Town Square surroundings
 New SquareDetail: hedges (west/east/north, east gap), corner flower beds, picnic tables with umbrellas, stepping stones, bike rack, bins and light strings between poles. Two picnic spots skip themselves where SquareRoad is (Kit warns, harmless). Toll bridge and Ironworks yard checked by eye, fine. MapAudit ALL PASS: pass 259, fail 0, parts 17546, busiest chunk 305.
+
+## 2026-12-07 night: curiosities
+New CuriosityDetail: nine odd things to find, nothing to collect: crashed plane (Dustbowl), sofa and lamp (Wilderness), giant wrench (Ironworks), glowing mushroom ring (Pine Ridge), tower of squashed cars (Bogwater), snow cairn with lantern (Whiteout), saucer on stilts (Old Smokey side), giant tyre (south-west of Westfield) and a rubber duck on Lake Rust. Each tries a short list of spots and takes the first with no road within 16 studs. MapAudit ALL PASS: pass 259, fail 0, parts 17635.
