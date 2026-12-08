@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Money and fun plan (planner, 2026-12-03)
 
 > Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.

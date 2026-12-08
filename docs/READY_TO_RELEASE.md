@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Ready to release: the gate list (planner, 2026-12-02)
 Owner said: it is not ready to play publicly, do whatever makes it ready quickest. This is the shortest path. Feature work is PAUSED
 for the build lane until Gates 1 to 4 are green, except bug fixes found by these tests. The map lane keeps building the map but must

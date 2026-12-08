@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Core loop: one way to make money, a ladder to climb (build lane, 2026-12-05)
 
 Owner, 2026-12-05: "We should make the money making make sense and not too many different random ways and you should

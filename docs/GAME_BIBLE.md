@@ -111,14 +111,15 @@ Built: Config/ToolLadder.luau, Config/NextUpgrade.luau. Prices are test values; 
 | 2 | Utility Trailer | County Trailer Sales | 350 | 0 | double the haul per trip |
 | 3 | Sorting Conveyor | Ironworks Equipment | 400 | 0 | first yard machine: sort scrap for more money |
 | 4 | Metal Press | Ironworks Equipment | 900 | 0 | bundles (+30%), physical crates in the yard |
-| 5 | Plasma Cutter | Miller's Hardware | 1,200 | 1 | +25% common loot |
-| 6 | Heavy-Duty Pickup | Westfield Motors | 1,800 | 1 | 1,400 cargo weight |
+| 5 | Plasma Cutter | Miller's Hardware | 2,500 | 1 | +25% common loot |
+| 6 | Heavy-Duty Pickup | Westfield Motors | 4,000 | 1 | 1,400 cargo weight |
 | 7 | Dismantle Bay / Tow Truck | Ironworks / Motors | 1,500 / 4,500 | 1 | tow a whole wreck home, strip it at +25% |
-| 8 | Hydraulic Shear | Miller's Hardware | 5,000 | 2 | 2 steps fewer, +50% loot |
-| 9 | Flatbed, Mud Crawler, Forklift | Motors | 7,000 to 9,500 | 2 | specialist trucks for far regions |
-| 10 | Demolition Rig | Miller's Hardware | 30,000 | 3 | double loot |
-| 11 | Industrial Shredder | Miller's Hardware | see Config | 4 | late refine route |
-| 12 | Wrecking Crane | Miller's Hardware | see Config | 5 | top tool |
+| 8 | Hydraulic Shear | Miller's Hardware | 40,000 | 2 | 2 steps fewer, +50% loot |
+| 9 | Flatbed, Mud Crawler, Forklift | Motors | 50,000 / 9,500 / 5,200 | 2 | specialist trucks for far regions |
+| 10 | Demolition Rig | Miller's Hardware | 300,000 | 3 | double loot |
+| 11 | Industrial Shredder | Miller's Hardware | 600,000 | 4 | 3 steps fewer, x3 loot |
+| 12 | Wrecking Crane | Miller's Hardware | 2,000,000 | 5 | 3 steps fewer, x4.5 loot |
+Prices above were read from Config/Shops.luau on 2026-12-08 (CORE_LOOP.md has older numbers; Shops wins).
 Rules: the best tool you own counts automatically. Steps never drop below 2. Rare finds are never multiplied by tools.
 Each rung must feel different in the hands within 10 seconds of buying it (faster, bigger, louder, shinier).
 
@@ -335,10 +336,10 @@ a free vehicle of its tier, different shape.
 |---|---|---|---|
 | Starter Pickup | 0 | free (Starter Garage) | all-rounder, 600 cargo |
 | Utility Trailer | 0 | 350 | hitch it, double the haul, slower in turns |
-| Heavy-Duty Pickup | 1 | 1,800 | capacity (1,400) |
+| Heavy-Duty Pickup | 1 | 4,000 | capacity (1,400) |
 | Off-Road 4x4 | 1 | 3,200 | reach: mud, trails, Pine Ridge |
 | Tow Truck | 1 | 4,500 | work: tows whole wrecks to the Dismantle Bay |
-| Flatbed Truck | 2 | 7,000 | capacity plus crates, far regions |
+| Flatbed Truck | 2 | 50,000 | capacity plus crates, far regions |
 | Mud Crawler | 2 | 9,500 | reach: Bogwater, deep mud (raise to tier 3 when tier 3 to 5 content lands) |
 | Forklift | 2 | 5,200 | yard work: crates and bundles, 2,000 lift |
 More vehicles (about 55 designed in DESIGN/VEHICLE_ROSTER.md) arrive one or two per update, never ten at once, each
@@ -623,16 +624,28 @@ Shared rules:
 5. **Regions.** The section 7 list is official. "Docks" and "Highlands" are retired names. The Dustbowl opens at tier 4,
    Bogwater and Whiteout Valley at tier 5, matching the season plan.
 6. **Q54 launch juice pack (in this order):** (a) coin burst and sound on every sale if not already there, (b) HUD
-   next-rung line ("Next: Plasma Cutter, $1,200, 64% there"), (c) region arrival banner the first time you enter a
+   next-rung line ("Next: Plasma Cutter, $2,500, 64% there"), (c) region arrival banner the first time you enter a
    region, (d) Stunt Park best-jump number, (e) Speedway lap timer. None of them pays money.
 7. **"Cars are the trees" (physical parts).** It is the headline of Update 1, not launch. It turns on only when the
    prototype passes its acceptance in the TEST place (MONEY_AND_FUN section 0: a stranger strips, hauls and sells a
    Sedan in under 4 minutes, no dupes in 30 trials, 60 fps on a mid phone with 20 parts).
-8. **Convoy credit for players who leave.** Build it (planner call from 2026-12-01): pending credit saved in
-   discoveries, paid through the Ledger on the next join, one order max, expires after 24 hours.
+8. **Convoy credit for players who leave.** Already built (stats.convoyPending, paid on the next join, one order max,
+   24 hours). Keep it.
 9. **Old open judgement calls (Q36 to Q49).** Their written proposed defaults stand, unless they break a pillar or the
    never list. Lanes do not wait on them.
 10. **Robux at launch.** Private servers only. Products come with Updates 1 to 3 (section 16).
+11. **Daily streak: missing a day pauses it, it does not restart.** DailyService today restarts the streak at 1 (the
+    best is kept). Change it so a missed day keeps the current streak (the next claim continues from it). Reason: never
+    punish a day away (PASS_AND_DAILIES rule). Small build item.
+12. **Objective order.** Move "Get your free pickup at the Starter Garage" to right after the first sale (step 3 of the
+    chain), before the Sorting Conveyor. The truck is the second wow and should land inside 3 minutes (section 4).
+13. **Launch comfort gaps (found while writing SYSTEMS_SPEC, not found in the code on 2026-12-08):** a flip-upright
+    prompt for a truck on its side, a "Bring my truck" button usable from anywhere (today you walk back to the Starter
+    Garage for a fresh truck), and a "While you were away" panel listing
+    machine jobs that finished. Small, and each removes a reason to quit. Priority 3 in section 16. If one already
+    exists under another name, the build lane notes it in HANDOFF and moves on.
+14. **Machines that only matter with parts on (Car Crusher, Shredder, Restoration Bench)** stay out of the shop until
+    the flags that make them useful are on (reveal rule).
 
 ---
 

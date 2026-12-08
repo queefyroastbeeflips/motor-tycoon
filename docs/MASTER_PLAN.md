@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 MOTOR TYCOON — Master Plan & AI Development Handoff
 
 Project date: November 30, 2026

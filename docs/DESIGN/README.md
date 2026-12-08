@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Design v2 index (planner, 2026-12-03). Build ONLY after Gates 1 to 3 in docs/READY_TO_RELEASE.md are green.
 Owner direction, in order of decisions: main loop "cars are the trees" (physical parts, rarity, many ways to use them), zones from easy to hard each with its own work, cool cars and a big roster, equipment that earns its price, permanent bases, solo-first winch and Lumber Tycoon style plot permissions, processing timers that are never a wall.
 

@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Planner notes (owned by the planning chat)
 
 > Replaced in part by DESIGN/ROLLS_AUCTION_PREMIUM.md (owner, 2026-12-04): light pay-to-win, paid rolls and trading are now wanted.
@@ -36,6 +38,14 @@ Order now: (1) Gate 1 data tests on the TEST place plus lock retry plus kill swi
 (3) Gate 3 M1 mobile and controller pass, (4) fix every bug QA finds, (5) Gate 4 two player tests with a friend. New content items below
 (W2 leftovers, T1, H1, V1, S2, LG, OF, FR) are PAUSED unless a gate needs them. Map lane: finish MapAudit, MapDrive and performance
 numbers, then keep building behind the gates.
+
+## NEXT UP (planner, 2026-12-08): follow the priority stack in GAME_BIBLE.md section 16
+1. Progress or money loss bugs. 2. Gate items a lane can do alone. 3. First-15-minutes polish, in this order:
+   objective reorder (pickup at step 3), daily streak pauses instead of restarting, Q53 overflow loot pile, flip
+   upright, garage recall, "while you were away" panel, hide Crusher / Shredder / Restoration Bench until their flags.
+4. Phone and controller fixes (Q27 to Q29, Q32). 5. Launch juice pack (bible decision 6). 6. Update 1 behind flags.
+7. Then wave 3 below (W2 done, VR done; R1, D1 done if daily counts, T1, H1, V1, S2, LG, OF, FR).
+Every item still needs a HANDOFF entry marked VERIFIED or NOT verified.
 
 ## NEXT UP (planner, 2026-12-01 18:00). Research in docs/RESEARCH.md; launch plan in docs/LAUNCH.md.
 DONE and verified by the builder: VR, T, C, A, G, W, N, B v1 and v2, J, F (estimate), M, M2, V parts 1-2, K part 1, R, L, S1 part 1,

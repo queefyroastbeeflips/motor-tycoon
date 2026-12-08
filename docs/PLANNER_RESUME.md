@@ -1,3 +1,5 @@
+> READ FIRST (2026-12-08): docs/GAME_BIBLE.md is the top plan for every lane (vision, pillars, rules, decisions) and docs/SYSTEMS_SPEC.md says how every system works. Where this file disagrees with the bible, the bible wins.
+
 # Planner resume sheet (read this first in a new planner chat). Updated 2026-12-03 03:00 CT.
 Project: MOTOR TYCOON, Roblox multiplayer salvage/haul/process/sell/build game (Lumber Tycoon-like, cars are the trees). Repo: queefyroastbeeflips/motor-tycoon (private, main). Owner: Parker. I am the PLANNER; BUILD (gameplay code) and MAP (world) are other chats. Docs are the shared channel.
 

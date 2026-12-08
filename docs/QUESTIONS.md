@@ -485,3 +485,21 @@ Q53 update (build, 2026-12-08): the messages are fixed (default (c), now also fo
 Studio at tier 5 (Wrecking Crane, Dismantle Bay): one Car Wreck gives 441 to 595 weight, so a Starter Pickup (600) holds
 at most one and a heavy parts roll could exceed it. Planner: is "one wreck per trip at top tool with the starter truck"
 intended (a reason to buy a bigger truck), or should overflow spill or auto-sell? Proposed default: keep as is.
+
+## 2026-12-08 planner: Game Bible and Systems Spec (Parker: "you decide", "plan every little detail")
+New top documents: docs/GAME_BIBLE.md (what the game is, pillars, never list, journey, economy targets, regions,
+Robux limits, roadmap, lane rules) and docs/SYSTEMS_SPEC.md (how each of 58 systems works). Every lane reads the bible
+first. Decisions recorded in bible section 19, answering:
+- Q24 Mastery: not at launch. Returns in Season 1 as Skill Ranks (titles and badges, perks capped at 10%). The
+  wip-mastery branch is reference only; do not merge it as is.
+- Q34 and Q50 pacing: targets in bible sections 3 and 6; tune once after a timed fresh-profile run, not before.
+- Q52: yes, hold side activities back; the reveal schedule in bible section 4 is the rule.
+- Q53: the final strip step never fails for weight; overflow becomes a personal loot pile (owner only, F loads,
+  10 minutes then inventory).
+- Q54: launch juice pack approved in this order: sale coin burst, next-rung HUD line, region arrival banner, Stunt Park
+  best jump, Speedway lap timer. None pays money.
+- New small build items: daily streak pauses instead of restarting; free pickup objective moves to step 3; flip
+  upright, garage recall and "while you were away" panel; Crusher, Shredder, Restoration Bench hidden from the shop
+  until their flags are on.
+- Regions: the bible section 7 list is official ("Docks" and "Highlands" retired); Dustbowl tier 4, Bogwater and
+  Whiteout tier 5.
