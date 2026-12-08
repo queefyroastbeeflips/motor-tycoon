@@ -75,6 +75,14 @@ do
 	air.Parent = toast
 end
 
+local toastLimit = Instance.new("UITextSizeConstraint")
+toastLimit.MaxTextSize = 20
+toastLimit.MinTextSize = 11
+toastLimit.Parent = toast
+local TweenService = game:GetService("TweenService")
+local TOAST_REST = UDim2.new(0.5, 0, 0, 12)
+local TOAST_HIGH = UDim2.new(0.5, 0, 0, -6)
+
 local toastToken = 0
 Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
 	if typeof(text) ~= "string" then
@@ -83,11 +91,31 @@ Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
 	toastToken += 1
 	local mine = toastToken
 	toast.Text = text
+	toast.Position = TOAST_HIGH
+	toast.BackgroundTransparency = 1
+	toast.TextTransparency = 1
 	toast.Visible = true
+	local fadeIn = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(toast, fadeIn, {
+		Position = TOAST_REST,
+		BackgroundTransparency = 0.08,
+		TextTransparency = 0,
+	}):Play()
 	task.delay(3, function()
-		if toastToken == mine then
-			toast.Visible = false
+		if toastToken ~= mine then
+			return
 		end
+		local fadeOut = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local tween = TweenService:Create(toast, fadeOut, {
+			BackgroundTransparency = 1,
+			TextTransparency = 1,
+		})
+		tween.Completed:Connect(function()
+			if toastToken == mine then
+				toast.Visible = false
+			end
+		end)
+		tween:Play()
 	end)
 end)
 
