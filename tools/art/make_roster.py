@@ -8,8 +8,8 @@ import car_kit as ck  # noqa: E402
 import scene_kit as sk  # noqa: E402
 import bpy  # noqa: E402
 
-ROW1 = ["Hatchback", "Sedan", "Coupe", "Muscle", "Cruiser"]
-ROW2 = ["Wagon", "Van", "Pickup", "Trail", "Crawler"]
+ROW1 = ["Hatchback", "Sedan", "Coupe", "Muscle", "Cruiser", "Supercar"]
+ROW2 = ["Wagon", "Van", "Pickup", "Trail", "Crawler", "Roadster", "BoxTruck"]
 
 
 def main(out, yaw=235.0):

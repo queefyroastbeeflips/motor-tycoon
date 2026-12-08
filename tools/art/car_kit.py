@@ -89,6 +89,25 @@ CARS = {
         top=[(-6.0, 1.0, 2.4), (-5.3, 1.7, 2.7), (-2.6, 1.95, 2.8), (-1.3, 3.0, 2.5), (2.6, 3.05, 2.5), (3.8, 1.95, 2.7), (5.6, 1.95, 2.8), (5.95, 1.5, 2.75)],
         screen=(-2.6, -1.3), rear=(2.6, 3.8), windows=[(-1.1, 0.9), (1.2, 2.4)], color=(0.45, 0.8, 0.75), fins=True, stripe=(0.98, 0.96, 0.9), round=True,
     ),
+    # Supercar: very low, wide, long tail, big wing (VEHICLE_ROSTER dream car).
+    "Supercar": dict(
+        nt=3.2,
+        len=1.4,
+        top=[(-6.0, 0.9, 2.5), (-5.4, 1.4, 2.8), (-3.2, 1.7, 2.9), (-1.6, 2.7, 2.5), (1.2, 2.75, 2.5), (3.4, 1.95, 2.7), (5.6, 1.9, 2.9), (5.95, 1.4, 2.8)],
+        screen=(-3.2, -1.6), rear=(1.2, 3.4), windows=[(-1.4, 0.9)], color=(0.8, 0.05, 0.08), spoiler="wing", scoop=False, stripe=(0.95, 0.95, 0.95),
+    ),
+    # Roadster: open two-seater, low windscreen only, flat tail (VEHICLE_ROSTER convertible).
+    "Roadster": dict(
+        nt=3.1,
+        len=1.3,
+        top=[(-6.0, 1.1, 2.3), (-5.3, 1.7, 2.6), (-2.8, 1.95, 2.7), (-1.9, 2.55, 2.4), (-1.2, 2.55, 2.4), (-0.4, 1.9, 2.6), (5.5, 1.85, 2.7), (5.95, 1.45, 2.6)],
+        screen=(-2.8, -1.9), rear=(0.0, 0.1), windows=[(-1.6, -1.2)], color=(0.1, 0.55, 0.6),
+    ),
+    # Box truck: short cab and a tall enclosed box (VEHICLE_ROSTER work truck).
+    "BoxTruck": dict(
+        top=[(-6.0, 1.3, 2.4), (-5.3, 2.2, 2.7), (-3.6, 2.5, 2.8), (-2.9, 4.1, 2.6), (-2.1, 4.1, 2.6), (-2.0, 6.2, 3.0), (5.9, 6.2, 3.0)],
+        screen=(-3.6, -2.9), rear=(5.9, 5.9), windows=[(-3.3, -2.2)], color=(0.9, 0.9, 0.92), bullbar=True,
+    ),
     # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
     "TowTruck": dict(
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
@@ -191,11 +210,7 @@ def body_shell(car):
     bm.faces.new(rings[0][::-1])
     bm.faces.new(rings[-1])
     ztail = top[-1][0]
-    if car.get("spoiler") == "wing":
-        box(bm, -3.0, 3.0, 2.55, 2.75, ztail - 1.3, ztail - 0.5)
-        for sx in (-2.6, 2.6):
-            box(bm, sx - 0.15, sx + 0.15, 1.7, 2.55, ztail - 1.1, ztail - 0.7)
-    elif car.get("spoiler") == "roof":
+    if car.get("spoiler") == "roof":
         zr = car["rear"][0] + 1.5
         yr, wr = interp(top, zr)
         box(bm, -wr, wr, yr + 0.12, yr + 0.35, zr - 0.2, zr + 0.5)
@@ -210,7 +225,7 @@ def tail_fins(car):
     bm = bmesh.new()
     top = car["top"]
     ztail = car["tail"] if "tail" in car else top[-1][0]
-    for sx in (-1, 1):
+    for sx in ((-1, 1) if car.get("fins") else ()):
         xo = sx * (HW - 0.6)
         yb0, _ = interp(top, ztail - 2.6)
         yb1, _ = interp(top, ztail - 0.1)
@@ -223,6 +238,12 @@ def tail_fins(car):
             bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
         bm.faces.new(lo[::-1])
         bm.faces.new(hi)
+    if car.get("spoiler") == "wing":  # rear wing on two posts, kept out of the arch boolean
+        ztail2 = top[-1][0]
+        ydeck, _ = interp(top, ztail2 - 0.9)
+        box(bm, -3.0, 3.0, ydeck + 0.95, ydeck + 1.15, ztail2 - 1.4, ztail2 - 0.5)
+        for sx in (-2.6, 2.6):
+            box(bm, sx - 0.15, sx + 0.15, ydeck - 0.1, ydeck + 0.95, ztail2 - 1.1, ztail2 - 0.7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -609,7 +630,7 @@ def build_car(name, car, clear=True):
         if key == "Body":
             cut_arches(obj)
         finish(obj, bevel, smooth=key in ("Body", "Trim"))
-        if key == "Body" and ("bed" in car or car.get("fins")):
+        if key == "Body" and ("bed" in car or car.get("fins") or car.get("spoiler") == "wing"):
             extra = new_obj(f"{name}_bed", bed_walls(car) if "bed" in car else tail_fins(car))
             extra.data.materials.append(mat)
             finish(extra, 0.06)
