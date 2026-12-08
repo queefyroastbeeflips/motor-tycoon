@@ -45,7 +45,7 @@ src/server/World/CrusherQuarry.luau | TypeError: Expected this to be 'Vector3', 
 src/server/World/CrusherQuarry.luau | TypeError: Expected this to be 'Vector3', but got 'number'
 src/server/World/Ground.luau | TypeError: Cannot cast '{{ id: string, maxX: number, maxZ: number, minX: number, minZ: number }}' into '{Rect}' because the types are unrelated
 src/server/World/LandmarkService.luau | TypeError: Function only returns 1 value, but 2 are required here
-src/server/World/Landmarks.luau | TypeError: Function only returns 1 value, but 2 are required here
+src/server/World/LandmarkBuilder.luau | TypeError: Function only returns 1 value, but 2 are required here
 src/server/World/MapAudit.luau | TypeError: Cannot call a value of type {Vector3} in union:
 src/server/World/MapService.luau | TypeError: Function only returns 1 value, but 2 are required here
 src/server/World/Npcs.luau | TypeError: Unknown global '_'; consider assigning to it first

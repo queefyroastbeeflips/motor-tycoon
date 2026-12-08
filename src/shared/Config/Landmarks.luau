@@ -1,6 +1,6 @@
 --!strict
 -- Landmarks (map lane, PLANNER item Z, docs/MAP_LANE.md M5): nine named places, three per launch region.
--- Each one is built in World/Landmarks, tagged "Landmark" with attributes LandmarkId, DisplayName and Region, and
+-- Each one is built in World/LandmarkBuilder, tagged "Landmark" with attributes LandmarkId, DisplayName and Region, and
 -- discovered by walking or driving within DISCOVER_RADIUS of its position. A discovery is a Codex entry in the
 -- Places group (Config/Codex), which pays the first-visit bonus once per profile and saves in discoveries.
 -- Positions are ground level. Footprints are half-sizes of the square each landmark keeps clear (MapAudit).

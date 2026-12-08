@@ -135,7 +135,7 @@ Studio lock: released at the end of this entry.
 Next: M5 landmarks and PLANNER item Z.
 
 ## 2026-12-02 M5 landmarks (Session A, flat map) - Studio verified
-- Nine landmarks built and tagged (Config/Landmarks, World/Landmarks, World/LandmarkService): Water Tower, Moonlight Drive-In, Old Rail Crossing (Westfield); Radio Mast, Ridge Grain Silos, Collapsed Bridge (Ironworks); Ruined Gas Station, Broken Wind Turbine, Old Gravel Pit (Pine Ridge). MapVersion M5.
+- Nine landmarks built and tagged (Config/Landmarks, World/LandmarkBuilder, World/LandmarkService): Water Tower, Moonlight Drive-In, Old Rail Crossing (Westfield); Radio Mast, Ridge Grain Silos, Collapsed Bridge (Ironworks); Ruined Gas Station, Broken Wind Turbine, Old Gravel Pit (Pine Ridge). MapVersion M5.
 - MapAudit: SUMMARY ALL PASS, pass 149 fail 0 (new per-landmark checks: tagged, inside region, road within 150, no overlap). First run caught the wind turbine overlapping Building_AbandonedGarages, moved to (-610, 1400).
 - Discovery verified by teleporting to all nine with DevLandmarks: LandmarksFound counted 1..9, HUD "Explored 9/9", money 5,000 -> 5,900 (9 x 50 first-visit, 300 Places milestone, and one Codex count milestone of 150 that I did not isolate).
 - Radio mast checked by eye (stripes, guy wires, beacon). NOT verified by eye: the other eight landmarks, beacon blink timing, mobile frame rate, a second discovery paying nothing (DevLandmarkReset exists but was not run), part counts per landmark.
