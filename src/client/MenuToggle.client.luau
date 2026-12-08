@@ -38,6 +38,8 @@ stash.Enabled = false
 stash.ResetOnSpawn = false
 stash.Parent = playerGui
 
+local wired: { [GuiObject]: boolean } = {}
+
 local function isCorner(d: Instance): boolean
 	if not d:IsA("TextButton") or not d.Parent or not d.Parent:IsA("ScreenGui") then
 		return false
@@ -91,7 +93,20 @@ local function apply()
 				for _, child in screen:GetChildren() do
 					if isCorner(child) then
 						-- Moved aside instead of hidden: other scripts keep switching Visible on these buttons.
-						home[child :: GuiObject] = screen
+						local button = child :: GuiObject
+						home[button] = screen
+						if not wired[button] then
+							-- Tapping a button closes the grid so the panel it opens is not hidden behind it.
+							wired[button] = true
+							(button :: TextButton).Activated:Connect(function()
+								task.defer(function()
+									if not collapsed then
+										collapsed = true
+										apply()
+									end
+								end)
+							end)
+						end
 						child.Parent = target
 					end
 				end
