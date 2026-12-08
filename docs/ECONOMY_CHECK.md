@@ -1,4 +1,4 @@
-﻿# ECONOMY_CHECK: does the money actually flow at the speed the bible wants? (planner, 2026-12-08)
+# ECONOMY_CHECK: does the money actually flow at the speed the bible wants? (planner, 2026-12-08)
 
 READ FIRST: GAME_BIBLE.md is the source of truth. This is a desk check of the economy against the bible's pacing
 targets (section 3 tier times, section 23.7 rung times), from the real Config values. Model:
@@ -110,16 +110,74 @@ region richness (E3) does the lifting in cabinet regions. Do also add Storm, Gho
 - Physical parts (Update 1) are pay-neutral by design (PartRollService), so they do not change these rates.
 
 ## E6b. Contracts and convoys must grow with the player (found in Config/Contracts)
-- Today a contract weighs 40-200 kg and pays 1.3-1.6 Ã— raw value, so the biggest one is worth about 420 coins:
-  good at tier 0, under 20 seconds of income at tier 3. Convoys (500-900 kg, 1.8 Ã—) fade the same way. Side loops that
-  stop mattering break bible rule "every money path within 2 Ã— of strip-and-sell" from the other side.
-- **Fix:** scale the weight range by the player's tier: MIN/MAX_WEIGHT Ã— {1, 4, 8, 12, 16, 20} for tiers 0-5 (a tier 5
+- Today a contract weighs 40-200 kg and pays 1.3-1.6 × raw value, so the biggest one is worth about 420 coins:
+  good at tier 0, under 20 seconds of income at tier 3. Convoys (500-900 kg, 1.8 ×) fade the same way. Side loops that
+  stop mattering break bible rule "every money path within 2 × of strip-and-sell" from the other side.
+- **Fix:** scale the weight range by the player's tier: MIN/MAX_WEIGHT × {1, 4, 8, 12, 16, 20} for tiers 0-5 (a tier 5
   contract is 800-4,000 kg, a real job for a big truck). Convoys scale by the average tier of the server's players.
   Keep the multipliers (1.3-1.6, 1.8) so contracts stay a premium on raw value, never a jackpot.
 - **Pools:** add the region materials as they arrive (Aluminium at launch for tier 2+, Brass with the Quarry, Catalytic
   Converters with the Dustbowl, Battery Cells with Bogwater), so contracts pull players into the newer regions.
 - **Check:** Ledger totals by kind after a week: contracts and convoys together should be 15-35% of coins earned at
   every tier band (bible section 6 says sell stays at least 60%).
+
+## E6c. Drop-in config (planner proposal; the build lane owns the real edit and its tests)
+These match the existing types in src/shared/Config so they can be pasted and then tuned.
+
+**Config/Materials.luau: new rows (launch needs Aluminium and its bundle; the rest arrive with their regions)**
+```lua
+	Aluminium = { id = "Aluminium", displayName = "Aluminium", category = "Metal", weight = 3, rawValue = 8,
+		processedInto = "AluminiumBundle" },
+	AluminiumBundle = { id = "AluminiumBundle", displayName = "Compressed Aluminium Bundle", category = "Bundle",
+		weight = 12, rawValue = 42 }, -- 4 x 8 = 32 raw, +30% press premium
+	Brass = { id = "Brass", displayName = "Brass", category = "Metal", weight = 3, rawValue = 14,
+		processedInto = "BrassBundle" },
+	BrassBundle = { id = "BrassBundle", displayName = "Compressed Brass Bundle", category = "Bundle",
+		weight = 12, rawValue = 73 }, -- 4 x 14 = 56 raw, +30%
+	CatConverter = { id = "CatConverter", displayName = "Catalytic Converter", category = "Metal", weight = 4,
+		rawValue = 60 },
+	BatteryCells = { id = "BatteryCells", displayName = "Battery Cells", category = "Metal", weight = 6,
+		rawValue = 120 },
+```
+The Metal Press needs a recipe for each new bundle (Config/Machines, same shape as SteelBundle).
+
+**Config/Regions.luau: one optional field**
+```lua
+	richness: number?, -- multiplies common salvage rewards in this region (ECONOMY_CHECK E3); nil = 1
+```
+Values on each region entry: Westfield 1.0, Open Country (WILDERNESS) 1.5, Ironworks 4.5, Pine Ridge 3.1,
+Lake Rust 2.5, Crusher Quarry 3.5, Old Smokey 3.9, Dustbowl 1.4, Bogwater 0.95, Whiteout Valley 0.95.
+
+**Config/RegionLoot.luau: extra materials per region and object**
+```lua
+-- Extra common materials added to an object's rewards when it is stripped in that region (ECONOMY_CHECK E3).
+RegionLoot.extras = {
+	PineRidge = { CarWreck = { Aluminium = { 2, 4 } }, Appliance = { Aluminium = { 1, 1 } } },
+	CrusherQuarry = { CarWreck = { Brass = { 1, 3 } } },
+	OldSmokey = { CarWreck = { Brass = { 2, 4 } }, ElectricalCabinet = { Brass = { 1, 3 } } },
+	Dustbowl = { CarWreck = { CatConverter = { 1, 2 }, Brass = { 2, 4 } }, Appliance = { Brass = { 1, 1 } } },
+	Bogwater = { CarWreck = { CatConverter = { 1, 3 }, BatteryCells = { 1, 2 } },
+		ElectricalCabinet = { BatteryCells = { 0, 1 } } },
+	WhiteoutValley = { CarWreck = { CatConverter = { 1, 2 }, BatteryCells = { 1, 2 } } },
+} :: { [string]: { [string]: { [string]: { number } } } }
+```
+
+**SalvageService: where the rewards are rolled (today's scaleCommon block)**
+- Add the region extras to `rewards` (min..max roll) before any scaling.
+- Scale: `scaleCommon(rewards, (isWreck and tool.yield or 1) * (region.richness or 1))`, where isWreck now also
+  covers StormWreck, GhostWreck and RadioWreck (E1). Rare finds stay unscaled, as now.
+- The region is `Regions.at(object position)`; the wilderness counts as Open Country.
+
+**Config/Contracts.luau: scale with tier (E6b)**
+```lua
+Contracts.TIER_SCALE = { [0] = 1, 4, 8, 12, 16, 20 } -- weight range multiplier by the player's tier
+function Contracts.weightRange(tier: number): (number, number)
+	local s = Contracts.TIER_SCALE[math.clamp(tier, 0, 5)]
+	return Contracts.MIN_WEIGHT * s, Contracts.MAX_WEIGHT * s
+end
+```
+`qtyRange` and `reward` take the scaled range; convoys use the rounded average tier of the server's players.
+Pools: tier 2+ adds Aluminium and AluminiumBundle; later regions add theirs when they open.
 
 ## E7. Order of work
 1. Build lane: E2 region spawner (launch blocker), E3 richness plus Aluminium (launch regions only), E6b contract and convoy scaling.

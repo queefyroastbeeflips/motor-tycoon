@@ -1,4 +1,4 @@
-﻿# MOTOR TYCOON: THE DETAILS BOOK
+# MOTOR TYCOON: THE DETAILS BOOK
 
 Third document in the set (planner, 2026-12-08). GAME_BIBLE.md says what the game is for; SYSTEMS_SPEC.md says how
 each system works; this book holds the small, concrete things a lane needs while building: exact words, lists, tables,
@@ -386,8 +386,8 @@ Add rows after every playtest. The first ten rows of real findings are worth mor
 - Icon: a tow truck pulling a crushed car, bold silhouette, warm sunset (docs/LAUNCH_KIT/art).
 - Thumbnails (in order): a loaded truck driving home at sunset; a glowing rare find with sparks; a big yard full of
   machines and crates; the Ghost Car at night; friends in a convoy.
-- 30 s trailer beats: strip (sparks) â†’ load (bed fills) â†’ drive (mud splash) â†’ sell (coin cascade) â†’ yard grows (time
-  lapse) â†’ glowing legendary â†’ "Your salvage empire starts with one rusty pickup."
+- 30 s trailer beats: strip (sparks) → load (bed fills) → drive (mud splash) → sell (coin cascade) → yard grows (time
+  lapse) → glowing legendary → "Your salvage empire starts with one rusty pickup."
 - Description: first line is the hook, then 5 short bullets (strip, haul, build, find rares, play with friends), then
   the update schedule ("New update every Saturday").
 
