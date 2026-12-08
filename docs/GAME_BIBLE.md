@@ -13,14 +13,14 @@ This is the top of the pile. When two documents disagree, the higher one wins:
    holds the intent and the final call on anything they disagree about.
 5. Everything older (MASTER_PLAN, MVP_PLAN, ECONOMY, ROADMAP, IDEAS). History, not instructions.
 
-Rules for every lane (build, map, art, planner, any new chat):
-- Before you build anything, check it against section 2 (pillars) and section 14 (the "never" list). If it breaks one,
-  do not build it; write a question in docs/QUESTIONS.md instead.
-- If this bible is silent, follow the detailed doc. If that is silent too, pick the option that best serves the pillars,
-  build it behind a flag, and say what you chose in docs/HANDOFF.md.
-- If you change a decision recorded here, change it HERE in the same commit, with the date and who decided.
-- Numbers in this bible are targets and test values. The real numbers live in src/shared/Config. When you tune a
-  config number, the bible target is what you are aiming at; do not edit the target to match the code.
+How to work (Parker, 2026-12-08: speed and fun over process; keep only the rules that protect players):
+- **Build first, ask later.** If something fits the pillars, build it. Do not stop to ask; pick the best option, build
+  it, and say what you chose in one line in docs/HANDOFF.md. Questions are only for things only Parker can decide
+  (money products, publishing, the game's name).
+- If this bible is silent, follow the detailed doc; if that is silent too, use your judgement and keep going.
+- If you change a decision recorded here, change it here too.
+- Numbers here are targets. The real numbers live in src/shared/Config; tune Config toward the targets.
+- The hard rules are the never list in section 14. Everything else in this bible is guidance, not a gate.
 
 ---
 
@@ -69,11 +69,11 @@ every back road, barn and ravine on the map.
    makes the player say something out loud.
 5. **YOUR YARD IS YOURS.** What you build, place, restore and display saves forever and other players can see it.
    Nothing a player earned is ever taken away by an update.
-6. **FAIR AND SAFE.** The server decides every amount. Nothing is lost on a crash. Nobody can steal your stuff. Paying
-   players are a little faster, never stronger in a way free players feel.
+6. **FAIR.** Your progress is never lost and nobody can steal your stuff. Paying players are a little faster, never
+   stronger in a way free players feel.
 
-The tie-breaker when two pillars pull apart: **safe (6) beats physical (1) beats everything else.** A boring feature
-that never loses progress beats an exciting one that can.
+The tie-breaker when two pillars pull apart: **fun wins.** Pick the more fun option, as long as it does not lose a
+player's progress.
 
 ---
 
@@ -509,17 +509,15 @@ No sarcasm at the player, no swearing, nothing scary for a 9-year-old. Plate lin
 
 ## 15. How the code is built (rules for the build lane and anyone touching src/)
 
-- Rojo project, Luau, stylua and selene clean, rojo build passes, tools/run_tests.py and CI green before any push.
-- Server-authoritative: services in src/server/Services, pure rules in src/shared/Config (testable without Studio).
-- One job per service. Services talk through clear functions, never through each other's tables. No require cycles
-  (the CI cycle check keys on file names: keep every module name unique across src).
-- Saves: DataService with UpdateAsync and a session lock, schemaVersion plus a migration for every shape change, new
-  data in optional fields first. Studio uses the _TEST store. A failed load never saves.
-- Money only through the Ledger. Prompts only through RateLimit.connectPrompt. Remotes validated in one place.
-- Every feature behind a flag; every Studio-only hook guarded by RunService:IsStudio().
-- Performance budget: 60 fps on a mid phone in Westfield with 16 players; server heartbeat under 10 ms. Loose physical
-  objects capped per player and per server, despawned on a timer.
-- Every new remote is added to docs/REMOTES.md in the same commit.
+- Rojo, Luau. Run stylua, selene and the build before pushing (they take seconds and CI checks them anyway).
+- Services in src/server/Services, pure rules and numbers in src/shared/Config. Keep module names unique (CI keys on
+  file names).
+- Saves: new data goes in optional fields; bump the schema and add a migration only when a shape really changes.
+- Money through Ledger.source/sink, prompts through RateLimit.connectPrompt, remote arguments through Validate. These
+  are one-line calls, not extra work.
+- Studio-only dev hooks behind RunService:IsStudio().
+- Performance: phones first. Aim for 60 fps on a mid phone in Westfield with a full server; cap and despawn loose
+  physical objects.
 
 ---
 
@@ -546,6 +544,8 @@ Dismantle Bay, contracts, convoys, events and Scrap Rush, weather and night, mut
 (barn, buried Cadillac, ghost car, radio), Codex, titles, trophies, showroom wall, daily streak, friends bonus, sprint.
 Regions: Westfield, Open Country, Ironworks, Pine Ridge, Lake Rust, Speedway, Stunt Park.
 Robux: private servers only.
+Plus the launch items from section 22.11 (combo, full-load stamp, truck feel, personal bests, stats, badges, map,
+codes, group perk, performance upgrades, settings, tips).
 
 ### Release steps
 1. All gates green. 2. Experience Betas (select audience, no Home recommendations) for 1 to 2 weeks.
@@ -676,3 +676,122 @@ Shared rules:
 | Remotes and safety | REMOTES.md, PERSISTENCE_SCHEMA.md |
 | Launch and live ops | LAUNCH.md, LAUNCH_KIT/* |
 | Assets | ASSET_POLICY.md, CONTENT/* |
+
+---
+
+## 22. Second pass: what was missing for a fun game (planner, 2026-12-08)
+
+Parker asked for another look: every detail covered, a fun experience, add what is good and missing. These are the
+additions. Each has its job, how it works, and when it ships. They follow the pillars; none of them sells power.
+
+### 22.1 Moment-to-moment fun (the 30-second loop must feel great on its own)
+| Feature | How it works | When |
+|---|---|---|
+| **Strip combo** | strip objects within 8 s of each other and a combo counter climbs (x2 ... x10): sparks get bigger, the ding pitch rises, "Combo x6!" pops. Pure feel, no money. Breaks after 8 s idle. | launch juice |
+| **Sell Pad show** | park in the Dealer's bay and a magnet crane lifts the load off your bed; each item ticks the total up with a coin pop, ending on a big number and a register "ka-ching". Selling a truck that is 90%+ full adds a "FULL LOAD!" stamp and +5% (the haul is the hero). | Update 1 (with physical parts); the stamp and +5% at launch |
+| **Truck feel** | horn (H), headlights (L, auto at night), engine note that drops with load, dust trails on dirt, splash in mud, suspension that visibly squats under a heavy load. | launch polish |
+| **Truck radio** | in your truck, a radio button cycles 3 stations: music, Radio Rosa (talk lines, hints, weather), and off. The radio is also where the radio-static secret lives. | Update 1 |
+| **Crusher cinematic** | crushing a shell plays a 3 s camera shot of the press coming down, then the cube rolls out. Skippable. | Update 1 |
+| **Personal bests** | biggest single sale, heaviest haul, longest jump, best lap: shown on the stats panel with a toast when beaten. | launch juice |
+
+### 22.2 Your truck, your way (garage customization was missing as a system)
+The truck is the player's character. They must be able to make it theirs.
+- **Performance upgrades** (coin sinks, at the Starter Garage, Config/Parts): engine (top speed +5% per level, 3 levels
+  per tier), tires (grip and mud, includes Monster Tires at tier 3), suspension (less tipping with heavy loads), bed
+  extender (+10% cargo per level). Each upgrade is a visible change on the truck (bigger tires, lift, longer bed).
+  Caps per tier so a tier 1 truck never beats a tier 2 truck.
+- **Cosmetics** (coins and some Robux, never stats): paint finishes (gloss, matte, metallic, chrome, rust patina),
+  wheels, underglow, horn sounds, exhaust smoke colour, roof racks, light bars, bull bars, decals, plate text (through
+  the text filter), trophy mounts (earned only).
+- **Per-truck saves:** every owned truck keeps its own upgrades and looks.
+- **Garage view:** a turntable camera in the garage to admire the truck. Screenshot-ready.
+When: performance upgrades and paint finishes at launch (paint exists), wheels and parts Update 2, Robux cosmetics after
+soft launch.
+
+### 22.3 The tycoon fantasy at the top: your Yard Crew (late-game automation)
+Every tycoon's endgame is watching your business run itself. Missing until now.
+- At tier 3, hire **Yard Crew** NPCs at the Yard Office (a wage every 10 minutes, a coin sink). A crew member runs one
+  machine automatically (feeds it from your yard storage, collects the output) or strips a towed wreck on your
+  Dismantle Bay at half your speed.
+- Up to 2 crew at tier 3, 4 at tier 4, 6 at tier 5. Each has a name, a uniform in your yard colour and a funny line.
+- They work only while you are in the server (no offline farming beyond the normal machine jobs), so playing stays the
+  best way to earn; the crew lets you go hunting while the yard hums.
+- Yard storage (new): a shed in your yard that holds materials the crew can use, sized by yard level.
+When: Update 3 or Season 1. This is the reason to keep playing after tier 3.
+
+### 22.4 Goals you can see and show
+| Feature | How it works | When |
+|---|---|---|
+| **Roblox Badges** | badges for first sale, each tier, first Rare/Epic/Legendary, every Codex group, the barn, the Cadillac, the ghost car, the ending. They show on the game page (discoverability) and on profiles. | launch (badges are free to make in Creator Hub; Parker creates them, lanes wire the award calls) |
+| **Leaderboards** | in Town Square: weekly kg hauled, weekly best lap, longest jump, Codex count. Weekly ones reset Saturday at Scrap Rush; top 10 get a cosmetic plate frame for the week. | Update 1 |
+| **Car Show** (weekly event) | Sunday, 20 minutes: park a restored or customised truck on the show pads in Town Square; players walk around and give a thumbs-up (one per car); top 3 win a show trophy for the yard. Cosmetic only. | Update 2 |
+| **Stats panel** | lifetime numbers: wrecks stripped, kg hauled, coins earned, rares by rarity, time played, personal bests. | launch |
+| **Photo mode** | free camera, hide the UI, a few filters, so players make thumbnails and clips for us. | Update 1 |
+| **Emotes** | wave, point, sit on the tailgate, lean on the truck, victory pose. | Update 1 |
+
+### 22.5 A world that feels alive even with few players
+- **NPC traffic:** a few NPC cars and trucks drive the highway loop (no damage, they swerve around you).
+- **The Rusty Rascals:** an AI rival scavenger crew (their own beat-up truck) that sometimes races you to an event's
+  wrecks. They take one or two wrecks if you are slow. Beat them to a full event and get a title. Makes solo play
+  feel competitive.
+- **Pip** (the kid rival from MAP_STORY) teaches the first strip by racing you to the first crate, then pops up in
+  every region as a gag.
+- **Yard dog:** a free companion that follows you, sits in the truck bed, and barks when a Rare or better wreck is
+  within 40 studs. Breeds and collars as cosmetics later. Cheap to build and players love pets.
+When: NPC traffic and Pip at launch if cheap, Rascals and the dog Update 2.
+
+### 22.6 Getting around a big map
+- **Minimap** (corner, phone-sized toggle) and a **full map** with discovered regions, shops, your yard, your truck,
+  active events and waypoints you place.
+- **Garage Beacons:** visit a region's garage once and you can fast travel there with an empty truck (free). A loaded
+  truck must drive, so the haul stays the hero.
+- **Waypoint arrow** on the road when you set a destination.
+When: minimap and map at launch (the map screen exists; extend it), beacons with the first far region (Update 1).
+
+### 22.7 Coming back (retention)
+| Hook | How it works | When |
+|---|---|---|
+| Daily streak | exists; pauses instead of restarting (decision 11) | launch |
+| **Daily jobs** | Mayor Cho's board: 3 small jobs a day ("strip 5 appliances", "tow a wreck", "sell 200 kg of copper"), coins plus pass XP, one free reroll | Update 1 |
+| While you were away | machines kept working (8 h cap), a panel shows what they made | launch (decision 13) |
+| Weekly rotation | featured wreck, double Codex, storm weekend, Scrap Rush Saturday | launch |
+| **Holiday events** | Halloween (ghost car every night, pumpkin wrecks), Winter (snow on Westfield, gift crates in wrecks, a sleigh-trailer cosmetic), Summer Car Show week | first one that falls after launch |
+| Codes | codes posted on the group, Discord and X give small rewards (a paint, a little coin, never power) | launch |
+| **Roblox group perk** | members of the game's group get a group plate frame | launch |
+| Notifications | Roblox experience notifications for "your machines finished" and "Scrap Rush starts in 1 hour", opt-in only | after soft launch |
+
+### 22.8 Playing together
+- **Crews:** up to 6 players make a crew (name, colour, banner in each member's yard). Crew convoys get +5% (stacks
+  with the friends bonus to the same +15% cap). Crew chat is Roblox chat. Update 2.
+- **Help flare:** stuck in mud or a ditch, fire a flare that shows on everyone's map; whoever winches or tows you out
+  gets a small "Good Samaritan" reward paid by the world (not by you) and a title after 10 rescues. Update 3 (winch).
+- **Join a friend:** the yard sign shows "Visit" for friends; private servers sold at the normal price.
+
+### 22.9 Smaller details that make it feel finished
+- A **settings panel** (sound, music, reduced motion, sprint toggle, camera sensitivity, show/hide other players'
+  titles) saved in the profile.
+- **Replay tutorial** button; returning players skip it automatically.
+- **Loading screen** with tips (docs/CONTENT/LOADING_TIPS) and a truck driving across.
+- **Server size 8**, matching the 8 yard slots. Raise both together if needed.
+- **AFK:** Roblox kicks after 20 idle minutes; a player's yard and machines are saved and freed, nothing lost.
+- **Bug report button** in settings (opens a short form; sends text through the filter to a DataStore list).
+- **First-time tips** that appear once each (first time near a machine, first time in mud, first rare), never again.
+- **Readable money:** "$12,450" with separators, "+$340" floating text on every gain.
+- **Night is fun, not dark:** headlights, lamp posts, neon on special wrecks; never so dark a phone cannot see.
+
+### 22.10 The fun check (use it on every new feature, takes 30 seconds)
+1. Is there a verb that feels good on its own, with sound and motion?
+2. Does a lap take under 90 seconds before something pays off?
+3. Can the player SEE the reward (on the truck, in the yard, over their head)?
+4. Does it point to a next thing?
+5. Would a 12-year-old show it to a friend?
+If two answers are no, change the design before building.
+
+### 22.11 Where the additions go in the roadmap
+| Release | Added from this section |
+|---|---|
+| Launch | strip combo, FULL LOAD stamp, truck feel (horn, lights, squat), personal bests, stats panel, badges, minimap and map, codes, group perk, performance upgrades, settings panel, loading tips, first-time tips |
+| Update 1 | Sell Pad show, truck radio, crusher cinematic, leaderboards, photo mode, emotes, daily jobs, garage beacons |
+| Update 2 | wheels and parts cosmetics, Car Show, Rusty Rascals, yard dog, crews |
+| Update 3 | Yard Crew and yard storage, help flare |
+| Season 1+ | holiday events as the calendar allows, Robux cosmetics |

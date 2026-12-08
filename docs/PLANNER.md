@@ -43,7 +43,10 @@ numbers, then keep building behind the gates.
 1. Progress or money loss bugs. 2. Gate items a lane can do alone. 3. First-15-minutes polish, in this order:
    objective reorder (pickup at step 3), daily streak pauses instead of restarting, Q53 overflow loot pile, flip
    upright, garage recall, "while you were away" panel, hide Crusher / Shredder / Restoration Bench until their flags.
-4. Phone and controller fixes (Q27 to Q29, Q32). 5. Launch juice pack (bible decision 6). 6. Update 1 behind flags.
+4. Phone and controller fixes (Q27 to Q29, Q32). 5. Launch juice pack (bible decision 6) and the launch items in
+   GAME_BIBLE 22.11 (strip combo, FULL LOAD stamp, truck horn/lights/squat, personal bests and stats panel, badge
+   award calls, minimap, codes, group perk, truck performance upgrades, settings panel, first-time tips).
+6. Update 1 behind flags.
 7. Then wave 3 below (W2 done, VR done; R1, D1 done if daily counts, T1, H1, V1, S2, LG, OF, FR).
 Every item still needs a HANDOFF entry marked VERIFIED or NOT verified.
 

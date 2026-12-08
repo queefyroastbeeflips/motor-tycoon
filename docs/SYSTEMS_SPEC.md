@@ -560,3 +560,13 @@ the earliest leaking step first (bible section 17).
 Every system has a Studio-only BindableEvent hook in ServerStorage (DevGrant, DevDismantle, DevWeather, DevRush,
 DevGhost, DevConvoy, DevData, DevLedger, DevFlag, DevPace...), guarded by RunService:IsStudio(). Pure rules have unit
 tests (tests/, tools/run_tests.py, CI). The QA list (QA_CHECKLIST.md) has a line for every player-facing behaviour.
+
+---
+
+# M. SECOND-PASS SYSTEMS (2026-12-08)
+How these work is written in GAME_BIBLE.md section 22 (strip combo, Sell Pad show, truck feel, truck radio, crusher
+cinematic, personal bests, garage customization and performance upgrades, Yard Crew, badges, leaderboards, Car Show,
+stats panel, photo mode, emotes, NPC traffic, Rusty Rascals, Pip, yard dog, minimap and map, garage beacons, daily
+jobs, holiday events, codes, group perk, crews, help flare, settings, tutorial replay, loading screen, server size, AFK,
+bug report, first-time tips). When a lane builds one, it moves the full entry here (player view, rules, feel, saves,
+safety, state) in the same commit.
