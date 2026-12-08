@@ -112,7 +112,7 @@ function RegionGateways.build(props: Instance)
 		for i = 1, #line - 1 do
 			local a, b = line[i], line[i + 1]
 			local length = (b - a).Magnitude
-			if length < 1 or math.max(a.Y, b.Y) > 4 then
+			if length < 1 then
 				continue
 			end
 			local dir = (b - a) / length
@@ -122,12 +122,7 @@ function RegionGateways.build(props: Instance)
 			for d = step, length + step, step do
 				local p = a + dir * d
 				local region = Regions.at(p.X, p.Z)
-				if
-					region
-					and region ~= previous
-					and region.id ~= "Westfield"
-					and not region.secret
-				then
+				if region and region ~= previous and not region.secret and p.Y <= 5 then
 					local list: { Vector3 } = placed[region.id] or {}
 					placed[region.id] = list
 					local near = false

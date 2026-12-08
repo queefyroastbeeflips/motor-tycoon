@@ -386,3 +386,5 @@ New InfieldDetail: hay-bale S chicane, red/white tyre stacks, a parked pace car 
 
 ## 2026-12-07 late: map edge ridge
 The ground stopped in a straight line at the map edge with blue haze beyond. New EdgeRidge adds a 700 stud rock/grass apron round all four sides and two rows of stepped mountains (13 layers each, snowy tops on the tall back row). Solid, so a truck that drives off meets rock instead of falling into the void. Entirely outside Regions.MAP. About 2800 parts. MapAudit ALL PASS: pass 259, fail 0, parts 20598, busiest chunk 305.
+
+RegionGateways: Westfield gets an arch too (west highway, about -319, -84), and the elevation check moved from the whole segment to the crossing point (y <= 5). Dustbowl still has none: WidowmakerPass is above ground where it enters the region. MapAudit ALL PASS: pass 259, fail 0, parts 20606.
