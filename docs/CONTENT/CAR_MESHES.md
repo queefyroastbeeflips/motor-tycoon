@@ -48,3 +48,6 @@ Van, Pickup and Trail now also have realistic-set meshes in assets/meshes/cars_n
 - Every car now has an `Interior` part (dash, seats, steering wheel, rear bench): dark, visible through the glass when the glass part is semi transparent. Also wipers, a fuel flap and an antenna (cars without a rack or bed). Cars are now 4.9k to 6.3k triangles. That is a lot: turn off the Interior part first if frame rate suffers.
 - New wheel set in assets/meshes/parts: `part_Tyre` (rounded sidewall, tread blocks), `part_Rim` (five spokes, lip, hub, lug nuts), `part_Brake` (disc). Axis is X, radius 1.5, width 1.0, centred on the wheel centre. About 4.2k triangles for the three. Not wired into the game: wheels are still code-built cylinders.
 - Config/CarMeshes GEOMETRY and LOOK refreshed (adds Interior).
+
+## More yard props (18 in total)
+Added ScrapBin, Container (3.6k triangles, the heaviest), Crane, FenceSection, Shack (office), FuelPump, WorkBench, SignPost and Wreck. The Wreck is only a rough slab on blocks so far; the real wrecks should come from the car meshes. Sheet: docs/CONTENT/art/props_sheet.png.

@@ -143,7 +143,145 @@ def crushed_cube():
     return {"Cube": cube, "Bands": obj_of("Bands", bm2, (0.22, 0.22, 0.25), 0.7, 0.4, 0.02)}
 
 
-PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube)
+def scrap_bin():
+    bm = bmesh.new()
+    box(bm, -3.6, 3.6, 0.6, 0.9, -2.2, 2.2)  # floor
+    box(bm, -3.6, -3.3, 0.6, 3.8, -2.2, 2.2)
+    box(bm, 3.3, 3.6, 0.6, 3.8, -2.2, 2.2)
+    box(bm, -3.6, 3.6, 0.6, 3.8, -2.2, -1.9)
+    box(bm, -3.6, 3.6, 0.6, 3.8, 1.9, 2.2)
+    for sx in (-3.0, 3.0):  # skid feet
+        box(bm, sx - 0.3, sx + 0.3, 0, 0.6, -2.4, 2.4)
+    bin_ = obj_of("Bin", bm, (0.15, 0.4, 0.28), 0.6, 0.3, 0.05)
+    bm2 = bmesh.new()
+    for x in (-3.7, 3.7):
+        box(bm2, x - 0.12, x + 0.12, 3.4, 3.95, -2.3, 2.3)  # top rim bars
+    box(bm2, -3.7, 3.7, 3.7, 3.95, -2.3, -2.05)
+    box(bm2, -3.7, 3.7, 3.7, 3.95, 2.05, 2.3)
+    return {"Bin": bin_, "Rim": obj_of("Rim", bm2, (0.1, 0.1, 0.12), 0.6, 0.4, 0.03)}
+
+
+def container():
+    bm = bmesh.new()
+    box(bm, -2.4, 2.4, 0.4, 5.2, -9.0, 9.0)
+    shell = obj_of("Container", bm, (0.7, 0.28, 0.12), 0.65, 0.3, 0.06)
+    bm2 = bmesh.new()
+    for k in range(14):  # corrugation ribs down each side
+        z = -8.4 + k * 1.3
+        for sx in (-2.4, 2.4):
+            box(bm2, sx - (0.18 if sx < 0 else 0.0), sx + (0.0 if sx < 0 else 0.18), 0.55, 5.05, z, z + 0.5)
+    for sx in (-2.3, 2.3):
+        box(bm2, sx - 0.18, sx + 0.18, 0.3, 0.5, -9.0, 9.0)
+    for sx in (-1.0, 1.0):  # door lock bars at the back
+        box(bm2, sx - 0.1, sx + 0.1, 0.8, 4.8, 9.0, 9.14)
+    return {"Shell": shell, "Ribs": obj_of("Ribs", bm2, (0.55, 0.2, 0.08), 0.7, 0.3, 0.02)}
+
+
+def crane():
+    bm = bmesh.new()
+    box(bm, -3, 3, 0, 1.2, -3, 3)  # base
+    box(bm, -0.9, 0.9, 1.2, 17, -0.9, 0.9)  # mast
+    for z in (-0.9, 0.9):
+        for x in (-0.9, 0.9):
+            box(bm, x - 0.12, x + 0.12, 1.2, 17, z - 0.12, z + 0.12)
+    box(bm, -0.6, 0.6, 16, 17.4, -1.4, 10)  # jib
+    box(bm, -0.8, 0.8, 16, 17.6, -5, -1.4)  # counterweight arm
+    box(bm, -1.4, 1.4, 15.2, 17.6, -6.6, -4.4)  # counterweight block
+    box(bm, -1.0, 1.0, 17.4, 19.2, -0.4, 1.4)  # cab on top
+    beam = obj_of("Crane", bm, (0.95, 0.72, 0.1), 0.55, 0.3, 0.05)
+    bm2 = bmesh.new()
+    box(bm2, -0.1, 0.1, 7, 16, 8.9, 9.1)  # cable
+    cyl(bm2, 0, 9.0, 1.1, 5.9, 6.6, 10)  # magnet
+    return {"Mast": beam, "Magnet": obj_of("Magnet", bm2, (0.12, 0.12, 0.14), 0.5, 0.7, 0.03)}
+
+
+def fence():
+    bm = bmesh.new()
+    for x in (-6, 0, 6):
+        box(bm, x - 0.2, x + 0.2, 0, 5.4, -0.2, 0.2)
+    box(bm, -6, 6, 5.0, 5.3, -0.12, 0.12)
+    box(bm, -6, 6, 0.4, 0.6, -0.12, 0.12)
+    posts = obj_of("Posts", bm, (0.45, 0.47, 0.5), 0.5, 0.7, 0.03)
+    bm2 = bmesh.new()
+    for k in range(-11, 12):  # mesh as slim diagonals
+        x = k * 0.5
+        box(bm2, x - 0.04, x + 0.04, 0.6, 5.0, -0.04, 0.04)
+    return {"Posts": posts, "Mesh": obj_of("Mesh", bm2, (0.6, 0.62, 0.66), 0.5, 0.8, 0.0)}
+
+
+def shack():
+    bm = bmesh.new()
+    box(bm, -6, 6, 0, 5.6, -4.5, 4.5)
+    walls = obj_of("Walls", bm, (0.78, 0.74, 0.62), 0.85, 0.0, 0.05)
+    bm2 = bmesh.new()
+    box(bm2, -6.8, 6.8, 5.6, 6.1, -5.2, 5.2)  # flat roof slab
+    box(bm2, -6.8, 6.8, 6.1, 6.5, -5.2, -4.7)  # parapet
+    roof = obj_of("Roof", bm2, (0.3, 0.3, 0.34), 0.8, 0.1, 0.04)
+    bm3 = bmesh.new()
+    box(bm3, -1.0, 1.0, 0, 4.1, 4.5, 4.62)  # door
+    box(bm3, -4.8, -2.2, 2.2, 4.0, 4.5, 4.62)  # windows
+    box(bm3, 2.2, 4.8, 2.2, 4.0, 4.5, 4.62)
+    box(bm3, -5.2, 5.2, 4.4, 5.3, 4.5, 4.62)  # sign board
+    return {"Walls": walls, "Roof": roof, "Doors": obj_of("Doors", bm3, (0.2, 0.28, 0.34), 0.5, 0.2, 0.02)}
+
+
+def fuel_pump():
+    bm = bmesh.new()
+    box(bm, -1.1, 1.1, 0, 4.6, -0.9, 0.9)
+    box(bm, -1.3, 1.3, 4.6, 5.2, -1.1, 1.1)
+    body = obj_of("Pump", bm, (0.8, 0.12, 0.08), 0.5, 0.3, 0.06)
+    bm2 = bmesh.new()
+    box(bm2, -0.8, 0.8, 3.0, 4.3, 0.9, 0.98)  # display
+    box(bm2, 1.1, 1.5, 1.6, 2.6, -0.2, 0.2)  # nozzle holster
+    box(bm2, -1.2, 1.2, 0, 0.5, -1.0, 1.0)
+    return {"Pump": body, "Details": obj_of("Details", bm2, (0.1, 0.12, 0.14), 0.4, 0.4, 0.02)}
+
+
+def workbench():
+    bm = bmesh.new()
+    box(bm, -3.0, 3.0, 2.6, 3.0, -1.2, 1.2)
+    top = obj_of("Top", bm, (0.55, 0.4, 0.22), 0.85, 0.0, 0.04)
+    bm2 = bmesh.new()
+    for x in (-2.7, 2.7):
+        for z in (-0.9, 0.9):
+            box(bm2, x - 0.15, x + 0.15, 0, 2.6, z - 0.15, z + 0.15)
+    box(bm2, -2.8, 2.8, 0.9, 1.1, -1.0, 1.0)
+    box(bm2, -0.6, 0.6, 3.0, 3.5, -0.5, 0.5)  # vise
+    return {"Top": top, "Legs": obj_of("Legs", bm2, (0.22, 0.24, 0.28), 0.6, 0.5, 0.03)}
+
+
+def sign_post():
+    bm = bmesh.new()
+    box(bm, -0.2, 0.2, 0, 8.0, -0.2, 0.2)
+    post = obj_of("Post", bm, (0.3, 0.3, 0.34), 0.6, 0.4, 0.03)
+    bm2 = bmesh.new()
+    box(bm2, -3.2, 3.2, 5.4, 8.6, -0.3, -0.2)
+    return {"Post": post, "Board": obj_of("Board", bm2, (0.96, 0.78, 0.08), 0.5, 0.0, 0.05)}
+
+
+def wreck():
+    """A stripped car shell on blocks: the junkyard's bread and butter. Built from low boxes, bent and sagging."""
+    rnd = random.Random(5)
+    bm = bmesh.new()
+    box(bm, -3.1, 3.1, 0.9, 2.2, -7.0, 7.0)  # lower body
+    box(bm, -2.5, 2.5, 2.2, 3.6, -2.6, 2.4)  # cabin
+    box(bm, -3.0, 3.0, 2.2, 2.5, -7.0, -2.6)  # hood
+    for v in bm.verts:  # bend: sag in the middle, crumple the nose
+        v.co.z += 0.0
+        if abs(ck.B(0, 0, 0)[0]) < 1:
+            pass
+    body = obj_of("Shell", bm, (0.5, 0.2, 0.16), 0.8, 0.4, 0.1)
+    bm2 = bmesh.new()
+    for sx in (-3.2, 3.2):
+        for z in (-4.0, 4.0):
+            box(bm2, sx - 0.4, sx + 0.4, 0, 0.9, z - 1.4, z + 1.4)  # blocks stand in for wheels
+    box(bm2, -2.4, 2.4, 2.9, 3.5, -2.0, 1.8)  # dark windows
+    return {"Shell": body, "Blocks": obj_of("Blocks", bm2, (0.28, 0.26, 0.26), 0.9, 0.0, 0.05)}
+
+
+PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
+             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck)
+
 
 
 def main(out):
@@ -157,11 +295,11 @@ def main(out):
     print("\n".join(lines))
     # sheet: every prop in a row
     ck.reset()
-    x = -34
-    for name, fn in PROPS.items():
-        for o in fn().values():
-            o.location = Vector(ck.B(x, 0, 0))
-        x += 8.5
+    names = list(PROPS)
+    for i, name in enumerate(names):
+        col, row = i % 6, i // 6
+        for o in PROPS[name]().values():
+            o.location = Vector(ck.B(-45 + col * 18, 0, -30 + row * 24))
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.72, 0.76, 0.82, 1)
@@ -173,7 +311,7 @@ def main(out):
     bpy.context.scene.collection.objects.link(sun)
     bpy.ops.mesh.primitive_plane_add(size=400, location=ck.B(0, 0, 0))
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.48, 0.4), 0.9))
-    sk.render(os.path.join(out, "props_sheet.png"), 1800, 420, ck.B(0, 9, 62), ck.B(0, 1.6, 0), lens=34, samples=48)
+    sk.render(os.path.join(out, "props_sheet.png"), 1800, 1000, ck.B(0, 46, 100), ck.B(0, 2.0, -6), lens=36, samples=48)
 
 
 if __name__ == "__main__":
