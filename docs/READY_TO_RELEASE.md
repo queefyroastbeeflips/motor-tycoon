@@ -20,8 +20,9 @@ Owner: none needed.
   times a region index (Ironworks and Pine Ridge 2.5), but no region except the Westfield field has any regular salvage
   in the code, and its tier thresholds (10,000 / 40,000) are not the code's (60,000 / 300,000). Measured from Config,
   the whole server can earn about 184-433 coins a minute. docs/ECONOMY_CHECK.md has the numbers and the fix.
-- [ ] **Region spawner, richness and Aluminium built** (ECONOMY_CHECK E2, E3; launch blocker): salvage spots in every
-  launch region, MapAudit counts them.
+- [~] **Region spawner, richness and Aluminium built** (ECONOMY_CHECK E2, E3; launch blocker): salvage spots in every
+  launch region, MapAudit counts them. 2026-12-08: spots (map lane) and spawner, richness, Aluminium, contract scaling
+  (planner build) are on main with offline tests passing; still needs one Studio check (HANDOFF ~17:30).
 - [ ] **TIMED_RUN Run A done** (today's step and walk times, written in docs/TIMED_RUN.md results table).
 - [ ] **TIMED_RUN Run B passes** (Westfield about 125 coins/min, Ironworks about 660, within 25%) and **Run C passes**
   (4 players, nobody waits more than 3 times in 15 minutes). Then the planner sets the tier thresholds (bible

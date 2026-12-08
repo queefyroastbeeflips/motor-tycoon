@@ -46,6 +46,7 @@ numbers, then keep building behind the gates.
 **Later: UPDATE2_SPECS.md, UPDATE25_AND_3_SPECS.md, SEASON1_SPECS.md (its section Q, story quests, ships in Update 2).**
 **Small clean-up, any lane, any time:** Config/Vehicles has stale `price` fields (Heavy-Duty Pickup 1,800, Flatbed
 7,000); Config/Shops charges 4,000 and 50,000 and is the truth. Remove or match them and check no UI reads them.
+**UPDATE 2026-12-08 evening: the spawner, richness, Aluminium and contract scaling are BUILT (RegionSpawnService, Config/RegionEconomy) and the map lane placed the spots; what is left is one Studio check (HANDOFF ~17:30) and TIMED_RUN Runs A-C.**
 **LAUNCH BLOCKER found 2026-12-08: the world has almost no salvage (14 small objects + 4 wrecks, all at the Westfield
 field; no region spawner). Read docs/ECONOMY_CHECK.md. The region spawner (E2), richness and Aluminium (E3) are
 priority 2 (Gate 2 pacing). Map lane: place salvage spots in the launch regions (counts in E2).**
