@@ -127,6 +127,9 @@ switch flag `pass`.
 | Dump Truck | 3 | 180,000 | capacity: 12 / 2,600 bulk, tips the whole load into yard storage in one go (S5) | slow (40), poor off-road |
 | Dune Buggy | 4 | 350,000 | reach: flies over sand and rock, best on Widowmaker Pass | 1 / 150 cargo, no tow |
 Prices go in Config/Shops (the truth). Meshes: the art lane's car kit; plain bodies are fine first.
+**Plus the Heavy Trailer** (tier 4, 2,400 kg, County Trailer Sales, about 250,000): a trailer, not one of the three
+vehicles. ECONOMY_CHECK E5 needs it so late trips carry about 5,000 kg. Catalytic Converters (ECONOMY_CHECK E3) arrive
+with the Dustbowl.
 
 ## S4. Skill Ranks (decision 1)
 - Four skills, ranks from lifetime counts (stats already saved), 5 ranks each:

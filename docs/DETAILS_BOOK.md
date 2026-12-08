@@ -1,4 +1,4 @@
-# MOTOR TYCOON: THE DETAILS BOOK
+﻿# MOTOR TYCOON: THE DETAILS BOOK
 
 Third document in the set (planner, 2026-12-08). GAME_BIBLE.md says what the game is for; SYSTEMS_SPEC.md says how
 each system works; this book holds the small, concrete things a lane needs while building: exact words, lists, tables,
@@ -354,7 +354,7 @@ Mutation: Frozen. Mood: white-blue, wind, silence.
 | 4 to 5 | 1,700,000 | +17 h | ~1,650 / min | Industrial Shredder 600,000, Wrecking Crane 2,000,000 | 360 to 1,200 (too long) |
 Check for the first tuning pass: from tier 2 up the targets say income barely grows while prices grow 10 x per rung.
 Either income must grow with each rung (the tools multiply loot, so a tier-3 player with the Rig should earn about
-3,000 / min, not 1,450) or the top tools must cost less. **The pacing rule is now GAME_BIBLE section 23.7** (Parker
+3,000 / min, not 1,450) or the top tools must cost less. **Desk check with the real Config numbers: docs/ECONOMY_CHECK.md (the world is short of salvage; fix first).** **The pacing rule is now GAME_BIBLE section 23.7** (Parker
 wants a long, Lumber-Tycoon-style late game): the big rungs at tiers 3-5 may take hours, as long as each new tool raises
 income by at least 40%, a small goal is always close by, and the HUD shows the time to the next rung. Measure with the
 [Pace] log on a real run before changing either side.
@@ -383,8 +383,8 @@ Add rows after every playtest. The first ten rows of real findings are worth mor
 - Icon: a tow truck pulling a crushed car, bold silhouette, warm sunset (docs/LAUNCH_KIT/art).
 - Thumbnails (in order): a loaded truck driving home at sunset; a glowing rare find with sparks; a big yard full of
   machines and crates; the Ghost Car at night; friends in a convoy.
-- 30 s trailer beats: strip (sparks) → load (bed fills) → drive (mud splash) → sell (coin cascade) → yard grows (time
-  lapse) → glowing legendary → "Your salvage empire starts with one rusty pickup."
+- 30 s trailer beats: strip (sparks) â†’ load (bed fills) â†’ drive (mud splash) â†’ sell (coin cascade) â†’ yard grows (time
+  lapse) â†’ glowing legendary â†’ "Your salvage empire starts with one rusty pickup."
 - Description: first line is the hook, then 5 short bullets (strip, haul, build, find rares, play with friends), then
   the update schedule ("New update every Saturday").
 

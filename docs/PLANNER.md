@@ -46,6 +46,9 @@ numbers, then keep building behind the gates.
 **Later: UPDATE2_SPECS.md, UPDATE25_AND_3_SPECS.md, SEASON1_SPECS.md (its section Q, story quests, ships in Update 2).**
 **Small clean-up, any lane, any time:** Config/Vehicles has stale `price` fields (Heavy-Duty Pickup 1,800, Flatbed
 7,000); Config/Shops charges 4,000 and 50,000 and is the truth. Remove or match them and check no UI reads them.
+**LAUNCH BLOCKER found 2026-12-08: the world has almost no salvage (14 small objects + 4 wrecks, all at the Westfield
+field; no region spawner). Read docs/ECONOMY_CHECK.md. The region spawner (E2), richness and Aluminium (E3) are
+priority 2 (Gate 2 pacing). Map lane: place salvage spots in the launch regions (counts in E2).**
 1. Progress or money loss bugs. 2. Gate items a lane can do alone. 3. First-15-minutes polish, in this order:
    objective reorder (pickup at step 3), daily streak pauses instead of restarting, Q53 overflow loot pile, flip
    upright, garage recall, "while you were away" panel, hide Crusher / Shredder / Restoration Bench until their flags.

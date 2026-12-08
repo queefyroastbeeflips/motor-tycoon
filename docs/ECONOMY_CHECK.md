@@ -1,0 +1,112 @@
+# ECONOMY_CHECK: does the money actually flow at the speed the bible wants? (planner, 2026-12-08)
+
+READ FIRST: GAME_BIBLE.md is the source of truth. This is a desk check of the economy against the bible's pacing
+targets (section 3 tier times, section 23.7 rung times), from the real Config values. Model:
+`python tools/planner/pace_model.py` (runs on Parker's PC; numbers copied from Config on 2026-12-08). A timed run with
+the [Pace] log always beats this model; use it to correct the model's assumptions.
+
+## E0. Summary (read this if nothing else)
+1. **The world has almost no salvage.** WorldService places 14 small objects and 4 car wrecks around the Westfield
+   field, and that is all the regular salvage in the game (`WorldService.luau` lines 566-577). Ironworks, Pine Ridge,
+   Lake Rust, the Quarry and every later region have **no regular salvage at all**. `RegionLoot.pick` exists but
+   nothing calls it (the region spawner from PLANNER item Z was never built). Only event, night, storm, ghost and radio
+   wrecks appear elsewhere.
+2. That caps the **whole server** at about 184 coins a minute with bare hands and 807 with the Wrecking Crane, shared
+   by everyone in it. Solo, tier 5 would take about 95 hours; with 4 players sharing, about 380 hours. The bible target
+   is 25-30 hours. **This is a launch blocker for Gate 2 (pacing) and for the "the world is the progression" idea
+   (bible 23.1).**
+3. The fix (E2-E5): a region spawner (about 30-45 spots per region), a richness multiplier and one new material per
+   region, beacons for the empty outbound drive, two late capacity pieces, and gentler tier 2-4 thresholds. With all of
+   them the model hits every bible target: T1 0.2 h, T2 1.0 h, T3 4.0 h, T4 10.5 h, T5 27 h, and every big rung lands
+   inside its 23.7 band (Shear 0.7 h, Rig 3.9 h, Shredder 5.5 h, Crane 13 h).
+
+## E1. Today, measured from Config
+| Best tool | Whole-server salvage supply, coins/min |
+|---|---|
+| Hands / Cutting Torch | 184 |
+| Plasma Cutter | 228 |
+| Hydraulic Shear | 273 |
+| Demolition Rig | 362 |
+| Industrial Shredder | 540 |
+| Wrecking Crane | 807 |
+A second problem shows once supply is fixed: **tool yield multiplies weight as well as value.** A better tool fills
+the bed faster but does not make a full bed worth more, so above tier 2 the drive home, not the tool, sets the income.
+Late-game income therefore needs value per kg (region materials), bigger beds and shorter outbound drives, not only
+bigger tool multipliers.
+
+## E2. Region spawner (LAUNCH BLOCKER, priority 2 in PLANNER)
+**Build (WorldService or a new RegionSpawnService):**
+- **Spots:** the map lane places salvage spots per region (parts tagged `SalvageSpot` with attribute `Region`, or a
+  Config/SpawnSpots list; build lane picks). Off-road, not on roads (WorldService.offRoad already exists), at least
+  12 studs apart, reachable by truck for wreck spots.
+- **Counts (model, for 4 players working one region):** Westfield 45 (keep the 18 field spots inside this count),
+  Open Country 30, Ironworks 35, Pine Ridge 30, Lake Rust 20, Crusher Quarry 32, Old Smokey 32, Dustbowl 32,
+  Bogwater 31, Whiteout 30. Only regions open on the per-area list spawn (UPDATE1_SPECS U6).
+- **What spawns:** each spot rolls `RegionLoot.pick(region, rng)` on spawn and on every respawn. Wreck spots may only
+  roll wrecks (big footprint); small spots roll the rest.
+- **Respawn:** small objects 120 s, wrecks 180 s (today 120-300 s), measured from when the object is finished.
+- **Sleep:** a region with no player inside 400 studs stops respawning (saves server work); on the first player's
+  arrival its empty spots refill over 20 s, not at once.
+- **Fairness:** the loot claim rules (SalvageService CLAIM_SECONDS) stay as they are.
+- **Done when:** MapAudit lists spot counts per region and passes; a 30-minute solo [Pace] run in Ironworks is never
+  short of objects; 8 players in Westfield never see it empty for more than 30 s.
+
+## E3. Region richness and region materials
+- **Richness:** one number per region in Config/Regions, multiplied into the tool yield when rewards are scaled
+  (`SalvageService.scaleCommon(rewards, tool.yield * richness)`; rare finds are never scaled, as now).
+- **Region materials (new rows in Config/Materials, commons that sell, press where noted and can appear in
+  contracts):**
+  | Material | Value | Weight | Coins/kg | Found in | Press |
+  |---|---|---|---|---|---|
+  | Aluminium | 8 | 3 | 2.7 | Pine Ridge wrecks (about 3 each) and appliances (1) | Aluminium Bundle (+30%) |
+  | Brass | 14 | 3 | 4.7 | Quarry and Old Smokey wrecks and cabinets (2-3) | Brass Bundle (+30%) |
+  | Catalytic Converter | 60 | 4 | 15 | Dustbowl wrecks (about 1.5 each); real scrappers prize these | no |
+  | Battery Cells | 120 | 6 | 20 | Bogwater and Whiteout wrecks (1.5) and cabinets (0.5) | no |
+- **Starting richness (model; tune with [Pace]):**
+  | Region | Richness | Extra material |
+  |---|---|---|
+  | Westfield | 1.0 | none |
+  | Open Country | 1.5 | none |
+  | Ironworks | 3.9 | copper-rich already (cabinets) |
+  | Pine Ridge | 3.0 | Aluminium |
+  | Lake Rust | 2.5 | Flood-Soaked finds (existing mutation) |
+  | Crusher Quarry | 3.0 | Brass |
+  | Old Smokey | 2.9 | Brass |
+  | Dustbowl | 1.3 | Catalytic Converters, Brass |
+  | Bogwater, Whiteout | 0.9 | Catalytic Converters, Battery Cells |
+  Late regions earn through what they hold, not how much of it, so the bed is worth more per kg.
+- Shown to players: the region card (DETAILS_BOOK 12) and the arrival banner say what the region is rich in
+  ("Pine Ridge: aluminium country").
+
+## E4. Tier thresholds (proposal; apply only after the first timed run agrees with the model)
+- Today: 1,500 / 60,000 / 300,000 / 800,000 / 2,500,000 gives T2 1.7 h, T3 6.0 h, T4 12.4 h, T5 28.1 h with the E2-E5
+  income curve: the middle is slow.
+- Proposed: **1,500 / 35,000 / 200,000 / 700,000 / 2,500,000** gives T2 1.0 h, T3 4.0 h, T4 10.5 h, T5 27 h: all on
+  the bible targets. Only Config/Progression changes; the tier-up messages and shop tiers stay.
+- This would change bible decision 4 ("code thresholds stay"). That decision said to wait for a timed run; it still
+  applies: change the thresholds in one commit only after a fresh-profile [Pace] run in Westfield and Ironworks shows
+  incomes within 25% of the model (127 and 660 coins/min).
+
+## E5. Late capacity and shorter outbound drives
+- **Beacons** (UPDATE25_AND_3_SPECS A6) take an empty truck out: the model halves the outbound drive from tier 2 on.
+  That makes the beacons' "empty bed only" rule pull its weight for pacing, not just comfort.
+- **Tier 3:** Dump Truck (Season 1) + Utility Trailer = 3,800 kg.
+- **Tier 4-5:** a new **Heavy Trailer** (2,400 kg, tier 4, County Trailer Sales, about 250,000) so a late truck plus
+  trailer carries about 5,000 kg. Added to Season 1 (SEASON1_SPECS S3).
+
+## E6. What the model leaves out (so its numbers are a floor, not a promise)
+- Machines and bundles (+30% on pressed steel and copper), contracts, convoys, events, daily jobs and rare finds above
+  the base odds all add income on top. If the timed run comes in higher, lower the richness, never the fun.
+- Step time is assumed 1.2 s per step plus 7-12 s walking between objects; measure it in Studio and correct STEP_S and
+  WALK_S in the model.
+- Several players in one region compete for spots; the spot counts above are for 4.
+- Physical parts (Update 1) are pay-neutral by design (PartRollService), so they do not change these rates.
+
+## E7. Order of work
+1. Build lane: E2 region spawner (launch blocker) and E3 richness plus Aluminium (launch regions only).
+2. Map lane: place the spots (counts in E2) in the launch regions; MapAudit counts them.
+3. Anyone with Studio: one timed fresh-profile [Pace] run, 30 minutes in Westfield then 30 in Ironworks; write the
+   coins per minute in HANDOFF and in this file.
+4. Planner: correct the model's assumptions from that run, then decide E4 (thresholds) in one commit.
+5. Brass with Update 1 (Quarry) and Update 2 (Old Smokey); Catalytic Converters and the Heavy Trailer with Season 1;
+   Battery Cells with Season 2.

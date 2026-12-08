@@ -648,6 +648,13 @@ Shared rules:
     exists under another name, the build lane notes it in HANDOFF and moves on.
 14. **Machines that only matter with parts on (Car Crusher, Shredder, Restoration Bench)** stay out of the shop until
     the flags that make them useful are on (reveal rule).
+15. **The region spawner is a launch blocker** (found 2026-12-08, docs/ECONOMY_CHECK.md). Today the only regular
+    salvage is 14 small objects and 4 wrecks around the Westfield field; no other region has any, and the whole server
+    shares about 184-807 coins a minute. Build the region spawner, region richness and Aluminium before launch
+    (priority 2, with Gate 2). Section 23.1's "the world is the progression" depends on it.
+16. **Tier thresholds, proposed:** 1,500 / 35,000 / 200,000 / 700,000 / 2,500,000 (ECONOMY_CHECK E4) puts every tier on
+    its section 3 target in the model. Decision 4 still holds: change them in one commit only after a timed [Pace] run
+    agrees with the model within 25%.
 
 ---
 
@@ -670,6 +677,7 @@ Shared rules:
 | Every system's mechanics in detail | docs/SYSTEMS_SPEC.md (companion to this bible) |
 | Exact words, numbers, sounds, screens, badges, daily jobs, edge cases, balance sheet | docs/DETAILS_BOOK.md (the "small stuff" book) |
 | Build-ready specs for the launch "must ship" items (files, remotes, numbers, done tests) | docs/LAUNCH_SPECS.md |
+| Economy desk check: salvage supply, region spawner, richness, region materials, thresholds (model: tools/planner/pace_model.py) | docs/ECONOMY_CHECK.md |
 | Update 1 "Cars are the Trees": what exists, what is missing, turn-on order, smaller features | docs/UPDATE1_SPECS.md |
 | Update 2 "Build and Restore": hands-on restoration, First Start, Yard Builder, likes, Completion % | docs/UPDATE2_SPECS.md |
 | Update 2.5 "Friends and Legends" and Update 3 "Recovery": crews, Shared Haul, Legend quest, time trials, Car Show, beacons, winch, happenings, help flare | docs/UPDATE25_AND_3_SPECS.md |
