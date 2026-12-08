@@ -111,6 +111,10 @@ New pieces in Config/Build, each costs materials or cubes the player keeps inste
   New content lowers it a little; that is fine and makes updates feel like more to do.
 - 100%: title "The Whole Yard" (TitleService), kept forever even when new content drops the %.
 
+## Q1. Story quests ship in this update
+The quest system (dialogue panel, quest state, the four step kinds) and the quests GusWeights, PeteHeatTest,
+PeteSlag (Ledger page 2) and HollisHeavy (Ledger page 1) ship with Update 2. Full spec: SEASON1_SPECS.md section Q.
+
 ## O1. Old Smokey opens
 - Per-area open list from UPDATE1_SPECS U6: set OldSmokey open. Map lane signs off (MapAudit, MapDrive, toll bridge
   works). Tier gate as in bible section 3 (tier 3 content; the road can be driven earlier, the toll bridge asks for
