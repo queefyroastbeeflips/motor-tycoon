@@ -43,6 +43,7 @@ local RegionGateways = require(script.Parent.RegionGateways)
 local InfieldDetail = require(script.Parent.InfieldDetail)
 local EdgeRidge = require(script.Parent.EdgeRidge)
 local FieldDetail = require(script.Parent.FieldDetail)
+local DustbowlDetail = require(script.Parent.DustbowlDetail)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
@@ -377,6 +378,17 @@ function MapService.start()
 	end)
 	if not fieldDetailOk then
 		warn("[MapService] FieldDetail failed: " .. tostring(fieldDetailErr))
+	end
+
+	-- Dustbowl ghost-town frontage, well, wagon and skulls (art pass).
+	local dustDetailOk, dustDetailErr = pcall(function()
+		local propsFolder = map:FindFirstChild("Props")
+		if propsFolder then
+			DustbowlDetail.build(propsFolder)
+		end
+	end)
+	if not dustDetailOk then
+		warn("[MapService] DustbowlDetail failed: " .. tostring(dustDetailErr))
 	end
 
 	-- Crusher Pit floor dressing (art pass).
