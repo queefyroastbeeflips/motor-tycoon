@@ -26,6 +26,7 @@ local SalvageSpots = require(script.Parent.SalvageSpots)
 local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
 local QuestObjects = require(script.Parent.QuestObjects)
+local TeardownSpot = require(script.Parent.TeardownSpot)
 local Winch = require(ReplicatedStorage.Shared.Config.Winch)
 local TownSquare = require(script.Parent.TownSquare)
 local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
@@ -233,6 +234,17 @@ function MapAudit.anchors(): { Anchor }
 		true,
 		offsets({ { 0, -2 }, { 0, 2 } })
 	)
+	-- Teardown press: the yard approach beside the west heap and the six stand spots on the pad.
+	add("Teardown press approach", flat(943, 1120), false, offsets({ { 0, -2 }, { 0, 2 } }))
+	for index = 1, 6 do
+		local spot = TeardownSpot.standSpot(index)
+		add(
+			"Teardown stand spot " .. index,
+			flat(spot.X, spot.Z),
+			false,
+			offsets({ { 0, -1 }, { 0, 1 } })
+		)
+	end
 	-- Winch posts: the person working the drum stands on bare ground (the mud patch audit covers the trucks).
 	for _, site in Winch.SITES do
 		add(

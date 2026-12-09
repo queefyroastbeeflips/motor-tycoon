@@ -50,6 +50,7 @@ local SellPadCrane = require(script.Parent.SellPadCrane)
 local ShowPads = require(script.Parent.ShowPads)
 local QuestObjects = require(script.Parent.QuestObjects)
 local RegionBeacons = require(script.Parent.RegionBeacons)
+local TeardownSpot = require(script.Parent.TeardownSpot)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
@@ -516,6 +517,10 @@ function MapService.start()
 	local beaconsOk, beaconsErr = pcall(RegionBeacons.build, map)
 	if not beaconsOk then
 		warn("[MapService] RegionBeacons failed: " .. tostring(beaconsErr))
+	end
+	local teardownOk, teardownErr = pcall(TeardownSpot.build, map)
+	if not teardownOk then
+		warn("[MapService] TeardownSpot failed: " .. tostring(teardownErr))
 	end
 
 	-- Salvage spots for the region spawner: last, so the ground raycast sees every building and prop.
