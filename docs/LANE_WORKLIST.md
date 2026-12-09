@@ -98,7 +98,7 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       (B3); help flare and Mentors (B4)
 - [ ] Weekly drop after Update 2: ReedBell quest (Ledger page 4)
 **Map**
-- [ ] Winch posts and recovery sites check (done, audited); road shoulders for happenings (spawn rules in B3; waits for HappeningService); Captain Reed's sunken
+- [ ] Winch posts and recovery sites check (done, audited); road shoulders for happenings (done: RoadShoulders.luau + audit; HappeningService itself is build); Captain Reed's sunken
       wreck and bell for ReedBell (both done in LakeRust.luau)
 **Art**
 - [ ] Heavy Wrecker (or the roster's tow pick) mesh; flare and its sky trail; happening props (broken-down NPC car,

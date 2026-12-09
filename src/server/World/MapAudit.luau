@@ -27,6 +27,7 @@ local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
 local QuestObjects = require(script.Parent.QuestObjects)
 local TeardownSpot = require(script.Parent.TeardownSpot)
+local RoadShoulders = require(script.Parent.RoadShoulders)
 local Winch = require(ReplicatedStorage.Shared.Config.Winch)
 local TownSquare = require(script.Parent.TownSquare)
 local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
@@ -755,6 +756,54 @@ local function checkWinchSites(record: (string, Vector3, { string }) -> ())
 	end
 end
 
+-- Road shoulders for happenings (UPDATE25_AND_3_SPECS B3): every road that sits at ground level needs enough bare
+-- verge for a broken-down car or spilled scrap. Checks the candidate spots every 40 studs on both sides (RoadShoulders);
+-- a road passes with at least 6 usable spots (or a quarter of its candidates on a short road).
+local MIN_SHOULDER_SPOTS = 6
+
+local function checkShoulders(map: Instance?, record: (string, Vector3, { string }) -> ())
+	if not map then
+		return
+	end
+	for _, road in RoadsConfig.list do
+		local spots = RoadShoulders.spots(road)
+		-- Short town streets (fewer than 6 candidates, under about 120 studs) cannot host a spawn 150 studs ahead and
+		-- happenings never spawn in a town centre, so they are skipped.
+		if #spots >= MIN_SHOULDER_SPOTS then
+			local usable = 0
+			local reasonCount: { [string]: number } = {}
+			for _, spot in spots do
+				local problem = RoadShoulders.problem(spot, map)
+				if problem == nil then
+					usable += 1
+				else
+					local key = string.gsub(problem, "[%d%.%-]+", "#")
+					reasonCount[key] = (reasonCount[key] or 0) + 1
+				end
+			end
+			local need = math.min(MIN_SHOULDER_SPOTS, math.ceil(#spots / 4))
+			local reasons: { string } = {}
+			if usable < need then
+				local parts = {}
+				for key, count in reasonCount do
+					table.insert(parts, string.format("%s x%d", key, count))
+				end
+				table.insert(
+					reasons,
+					string.format(
+						"only %d of %d shoulder spots usable (need %d): %s",
+						usable,
+						#spots,
+						need,
+						table.concat(parts, ", ")
+					)
+				)
+			end
+			record("Shoulders " .. road.id, spots[1].position, reasons)
+		end
+	end
+end
+
 -- The Sell Pad lift path (UPDATE1_SPECS U3): a ray dropped from just under the crane boom (y 17) over the pad centre
 -- and its four corners must reach the ground without touching anything, so the magnet can lift parts out of a bed.
 local function checkSellPadLiftPath(map: Instance?, record: (string, Vector3, { string }) -> ())
@@ -961,6 +1010,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkSalvageSpots(record)
 	checkSellPadLiftPath(map, record)
 	checkWinchSites(record)
+	checkShoulders(map, record)
 	checkTimingAndTaglines(record)
 
 	-- Budgets.
