@@ -1,0 +1,243 @@
+--!strict
+-- Headlights and dust (docs/LAUNCH_SPECS.md L3). Draws two headlight beams on every player vehicle whose `Lights`
+-- attribute is true (the server decides, LightsService), and lets the driver switch their own: L on PC, ButtonY on a
+-- controller, a Lights button on phones (only in the driver's seat). Also sprays dust or mud behind your own truck
+-- when driving fast on soft ground (off with the "Low graphics" setting). Display only.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Headlights = require(Shared:WaitForChild("Config"):WaitForChild("Headlights"))
+local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local BEAM = Color3.fromRGB(255, 244, 214)
+local LAMP_TAG = "MotorHeadlight" -- client-side markers, so beams are made once per vehicle
+
+local function isVehicle(m: Instance): boolean
+	return m:IsA("Model")
+		and m:GetAttribute("VehicleType") ~= nil
+		and m:GetAttribute("VehicleType") ~= "UtilityTrailer"
+		and typeof(m:GetAttribute("OwnerUserId")) == "number"
+end
+
+-- Two lamps at the front corners of the chassis (the front is the chassis' look direction, as the seat faces).
+local function lampsFor(model: Model): { Light }
+	local body = model.PrimaryPart
+	if not body then
+		return {}
+	end
+	local found: { Light } = {}
+	for _, d in body:GetChildren() do
+		if d:IsA("Attachment") and CollectionService:HasTag(d, LAMP_TAG) then
+			for _, l in d:GetChildren() do
+				if l:IsA("Light") then
+					table.insert(found, l)
+				end
+			end
+		end
+	end
+	if #found > 0 then
+		return found
+	end
+	for _, side in { -1, 1 } do
+		local a = Instance.new("Attachment")
+		a.Name = "Headlight"
+		a.Position = Vector3.new(side * body.Size.X * 0.35, 0, -body.Size.Z / 2)
+		CollectionService:AddTag(a, LAMP_TAG)
+		local spot = Instance.new("SpotLight")
+		spot.Face = Enum.NormalId.Front
+		spot.Range = Headlights.RANGE
+		spot.Angle = Headlights.ANGLE
+		spot.Brightness = Headlights.BRIGHTNESS
+		spot.Color = BEAM
+		spot.Shadows = false
+		spot.Enabled = false
+		spot.Parent = a
+		local glow = Instance.new("PointLight")
+		glow.Range = 4
+		glow.Brightness = 2
+		glow.Color = BEAM
+		glow.Enabled = false
+		glow.Parent = a
+		a.Parent = body
+		table.insert(found, spot)
+		table.insert(found, glow)
+	end
+	return found
+end
+
+local function apply(model: Model)
+	local on = model:GetAttribute("Lights") == true
+	if not on and not model.PrimaryPart then
+		return
+	end
+	for _, light in lampsFor(model) do
+		light.Enabled = on
+	end
+end
+
+local watched: { [Model]: boolean } = {}
+local function watch(inst: Instance)
+	if not isVehicle(inst) or watched[inst :: Model] then
+		return
+	end
+	local model = inst :: Model
+	watched[model] = true
+	model:GetAttributeChangedSignal("Lights"):Connect(function()
+		apply(model)
+	end)
+	model.Destroying:Connect(function()
+		watched[model] = nil
+	end)
+	apply(model)
+end
+Workspace.ChildAdded:Connect(function(child)
+	task.defer(watch, child) -- attributes are set right after the model is parented
+end)
+for _, child in Workspace:GetChildren() do
+	watch(child)
+end
+-- A vehicle's attributes can arrive after it does: look again now and then.
+task.spawn(function()
+	while true do
+		task.wait(3)
+		for _, child in Workspace:GetChildren() do
+			watch(child)
+		end
+	end
+end)
+
+-- Driver input ----------------------------------------------------------------------------------------------
+local function myDrivenVehicle(): Model?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	if not seat or not seat:IsA("VehicleSeat") then
+		return nil
+	end
+	local model = seat:FindFirstAncestorOfClass("Model")
+	while model and not isVehicle(model) do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	if model and model:GetAttribute("OwnerUserId") == player.UserId then
+		return model
+	end
+	return nil
+end
+
+local function toggle()
+	if ReplicatedStorage:GetAttribute("HeadlightsActive") ~= true then
+		return
+	end
+	local model = myDrivenVehicle()
+	if model then
+		Remotes.get("Lights"):FireServer(not (model:GetAttribute("Lights") == true))
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if processed or UserInputService:GetFocusedTextBox() then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.L or input.KeyCode == Enum.KeyCode.ButtonY then
+		toggle()
+	end
+end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Headlights"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+local button = Instance.new("TextButton")
+button.Name = "LightsButton"
+button.AnchorPoint = Vector2.new(1, 1)
+button.Position = UDim2.new(1, -30, 1, -230) -- above the RUN button (Sprint, y -170)
+button.Size = UDim2.fromOffset(64, 44)
+button.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+button.BackgroundTransparency = 0.25
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 15
+button.Text = "Lights"
+button.Visible = false
+button.Parent = gui
+local round = Instance.new("UICorner")
+round.CornerRadius = UDim.new(0, 10)
+round.Parent = button
+button.Activated:Connect(toggle)
+
+-- Dust behind your own truck -------------------------------------------------------------------------------
+local dust: ParticleEmitter? = nil
+local function emitterFor(model: Model): ParticleEmitter?
+	local body = model.PrimaryPart
+	if not body then
+		return nil
+	end
+	local existing = body:FindFirstChild("TruckDust")
+	if existing then
+		local e = existing:FindFirstChildOfClass("ParticleEmitter")
+		if e then
+			return e
+		end
+	end
+	local a = Instance.new("Attachment")
+	a.Name = "TruckDust"
+	a.Position = Vector3.new(0, -body.Size.Y / 2, body.Size.Z / 2)
+	local e = Instance.new("ParticleEmitter")
+	e.Rate = 0
+	e.Lifetime = NumberRange.new(0.6, 1.2)
+	e.Speed = NumberRange.new(4, 8)
+	e.SpreadAngle = Vector2.new(35, 35)
+	e.Size =
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 4) })
+	e.Transparency =
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) })
+	e.EmissionDirection = Enum.NormalId.Back
+	e.LightInfluence = 1
+	e.Parent = a
+	a.Parent = body
+	return e
+end
+
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+
+while true do
+	task.wait(0.25)
+	local model = myDrivenVehicle()
+	button.Visible = model ~= nil
+		and UserInputService.TouchEnabled
+		and ReplicatedStorage:GetAttribute("HeadlightsActive") == true
+	if dust and (not model or not dust:IsDescendantOf(model)) then
+		dust.Rate = 0
+		dust = nil
+	end
+	if not model or Settings.get(player, "lowGraphics") == true then
+		if dust then
+			dust.Rate = 0
+		end
+		continue
+	end
+	local body = model.PrimaryPart
+	if not body then
+		continue
+	end
+	params.FilterDescendantsInstances = { model, player.Character :: Instance }
+	local hit = Workspace:Raycast(body.Position, Vector3.new(0, -(body.Size.Y / 2 + 4), 0), params)
+	local kind = if hit
+		then Headlights.dustKind(hit.Material.Name, body.AssemblyLinearVelocity.Magnitude)
+		else nil
+	dust = dust or emitterFor(model)
+	if dust then
+		dust.Rate = if kind then 40 else 0
+		dust.Color = ColorSequence.new(
+			if kind == "mud" then Color3.fromRGB(92, 70, 48) else Color3.fromRGB(196, 176, 140)
+		)
+	end
+end

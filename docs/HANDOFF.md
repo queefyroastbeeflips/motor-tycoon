@@ -2069,3 +2069,19 @@ Icons are plain text and shapes: ART lane can swap in the minimap icons on the w
 VERIFIED: offline suite PASS (incl. test_minimap), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: the arrow direction feels right, the goal star moves when the objective changes, the truck dot
 stays where you parked, no fps drop with 30 dots, the minimap does not cover Roblox's own top-right buttons on phone.
+
+## 2026-12-09 ~00:40 CT planner (building): headlights, dust, engine note (LAUNCH_SPECS L3, the parts without assets)
+Built: Config/Headlights (pure, tested: dusk 18.5 to dawn 6.5, auto state, dust only on soft ground above 15
+studs/s, engine pitch x0.92 at a full bed). server/Services/LightsService (flag `headlights`): remote Lights (bool,
+RateLimit 2/s burst 4, own spawned vehicle only) sets the vehicle attribute Lights and LightsAuto = false; every 2 s
+auto trucks follow the clock; at dusk manual trucks go back to auto; an owner with "Automatic headlights" off is
+never switched. client/Headlights: two SpotLights plus a small glow at the chassis' front corners on every player
+truck whose Lights is true; L key, ButtonY, and a Lights button on touch (only while driving, above RUN); dust (sand,
+grass, ground) or brown mud spray behind your own truck, off with "Low graphics". AudioFx: engine note a little lower
+with a full bed. Settings: "Automatic headlights" and "Low graphics (no dust)" now shown.
+NOT built (needs Parker): the horn (no approved horn sound in Config/Audio) and the load squat (vehicles have no
+spring constraints to lower). Remote audit row added (REMOTES.md).
+VERIFIED: offline suite PASS (incl. test_headlights), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: which way is "front" on each truck (lamps use the chassis' -Z face; if the beams point
+backwards, flip the sign in Headlights.client lampsFor), lights on at dusk for everyone, L toggles, dust on the dirt
+road and none on asphalt.

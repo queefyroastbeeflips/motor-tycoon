@@ -3,8 +3,7 @@
 -- keys the player changed; everything else is the default. The server checks every change with Settings.clean and
 -- mirrors the saved values to player attributes "Setting_<key>"; client scripts read Settings.get(player, key).
 -- `shown` = the panel offers it. A setting with nothing in the game that uses it yet stays hidden (no dead switches):
--- music and ambient wait for music and ambient sounds, autoLights for L3 headlights, hints and lowGraphics for their
--- consumers, cameraSensitivity because a script cannot change the Roblox camera speed (players use the Roblox menu).
+-- music and ambient wait for music and ambient sounds, hints for its consumer, cameraSensitivity because a script cannot change the Roblox camera speed (players use the Roblox menu).
 local Settings = {}
 
 export type Def = {
@@ -58,10 +57,10 @@ Settings.DEFS = {
 	},
 	{
 		key = "lowGraphics",
-		label = "Low graphics",
+		label = "Low graphics (no dust)",
 		kind = "toggle",
 		default = false,
-		shown = false,
+		shown = true,
 	},
 	{
 		key = "sprintToggle",
@@ -93,7 +92,7 @@ Settings.DEFS = {
 		label = "Automatic headlights",
 		kind = "toggle",
 		default = true,
-		shown = false,
+		shown = true,
 	},
 } :: { Def }
 

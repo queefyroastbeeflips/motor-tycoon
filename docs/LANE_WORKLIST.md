@@ -26,7 +26,9 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [~] L4 settings panel: BUILT 2026-12-08 (Config/Settings, SettingsService, SettingsUi; 4 of 10 settings shown,
       the rest wait for something that uses them), need a Studio check
 - [~] L5 minimap: BUILT 2026-12-08 (Config/Minimap, Minimap.client; plain text/shape icons until art), need a Studio check
-- [ ] Still to build: L3 truck feel (horn and squat need Parker)
+- [~] L3 headlights (auto at dusk, L / ButtonY / Lights button), dust and mud spray, lower engine note with a full
+      bed: BUILT 2026-12-09 (flag headlights), need a Studio check
+- [ ] L3 horn (needs an approved horn sound in Config/Audio) and load squat (the trucks have no springs): Parker
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),

@@ -10,6 +10,9 @@ local SoundService = game:GetService("SoundService")
 
 local Audio =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Audio"))
+local Headlights = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Headlights")
+)
 local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
@@ -98,7 +101,14 @@ RunService.Heartbeat:Connect(function(dt: number)
 	smoothedSpeed += (speed - smoothedSpeed) * math.min(dt * Audio.ENGINE.smoothing, 1)
 	local t = math.clamp(smoothedSpeed / top, 0, 1)
 	local e = Audio.ENGINE
-	engine.PlaybackSpeed = e.idlePitch + (e.topPitch - e.idlePitch) * t
+	-- A full bed sounds a little lower (LAUNCH_SPECS L3).
+	local truck = seat:FindFirstAncestorOfClass("Model")
+	local weight = truck and truck:GetAttribute("CargoWeight")
+	local capacity = truck and truck:GetAttribute("CargoCapacity")
+	local load = if typeof(weight) == "number" and typeof(capacity) == "number"
+		then Headlights.enginePitchFactor(weight, capacity)
+		else 1
+	engine.PlaybackSpeed = (e.idlePitch + (e.topPitch - e.idlePitch) * t) * load
 	engine.Volume = e.idleVolume + (e.topVolume - e.idleVolume) * t
 	player:SetAttribute("EnginePitch", engine.PlaybackSpeed)
 	-- A sudden big loss of speed is a crash.
