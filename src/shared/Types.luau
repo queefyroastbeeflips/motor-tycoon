@@ -80,10 +80,12 @@ export type PlayerData = {
 	items: { Item }, -- owned cosmetics, each with its own id so it can be traced and traded later (v12)
 	listings: { Listing }, -- things up for auction (v13)
 	auctionDue: number, -- coins from sales, waiting to be collected (v13)
+	pinnedGoal: string?, -- the shop item the player is saving for (v14, LAUNCH_SPECS L7)
+	settings: { [string]: any }, -- only the settings the player changed (v14, Config/Settings, LAUNCH_SPECS L4)
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 13 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction
+Types.SCHEMA_VERSION = 14 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction, v14 pin and settings
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -116,6 +118,7 @@ function Types.defaultPlayerData(): PlayerData
 		items = {},
 		listings = {},
 		auctionDue = 0,
+		settings = {},
 		permissions = { allow = {}, deny = {} },
 	}
 end

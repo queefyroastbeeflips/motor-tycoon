@@ -41,6 +41,7 @@ Remotes.NAMES = {
 	"AuctionAction", -- client -> server: "open" | "list" kind id price | "cancel" id | "buy" sellerId id | "collect"
 	"AuctionState", -- server -> client: { buy, sell, mine, due, fee, message?, open? }
 	"TruckHelp", -- client -> server: "flip" | "recall" (Flip truck / Bring my truck, flag truckHelp)
+	"PinGoal", -- client -> server: shop item id to save for, or "" to clear (LAUNCH_SPECS L7)
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 

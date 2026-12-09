@@ -288,7 +288,7 @@ local function renderShop(shopId: string)
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
 			local label = Instance.new("TextLabel")
 			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -128, 0, height)
+			label.Size = UDim2.new(1, -176, 0, height)
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextColor3 = Color3.new(1, 1, 1)
@@ -315,6 +315,38 @@ local function renderShop(shopId: string)
 			local blurb = line(48, 16, 13, Enum.Font.Gotham)
 			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
 			blurb.Text = toolInfo.blurb
+		end
+		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
+		if not owned then
+			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
+			local pin = Instance.new("TextButton")
+			pin.Name = "Pin"
+			pin.AnchorPoint = Vector2.new(1, 0.5)
+			pin.Size = UDim2.fromOffset(44, 44)
+			pin.Position = UDim2.new(1, -118, 0.5, 0)
+			pin.Text = if isPinned then "Pinned" else "Pin"
+			pin.TextScaled = true
+			pin.Font = Enum.Font.GothamBold
+			pin.TextColor3 = if isPinned then Color3.fromRGB(24, 28, 36) else Color3.new(1, 1, 1)
+			pin.BackgroundColor3 = if isPinned
+				then Color3.fromRGB(255, 205, 60)
+				else Color3.fromRGB(70, 78, 96)
+			pin.Parent = row
+			local pinRound = Instance.new("UICorner")
+			pinRound.CornerRadius = UDim.new(0, 8)
+			pinRound.Parent = pin
+			local pinPad = Instance.new("UIPadding")
+			pinPad.PaddingLeft = UDim.new(0, 4)
+			pinPad.PaddingRight = UDim.new(0, 4)
+			pinPad.Parent = pin
+			pin.Activated:Connect(function()
+				Remotes.get("PinGoal"):FireServer(if isPinned then "" else item.itemId)
+				task.delay(0.5, function()
+					if shopFrame.Visible and currentShop == shopId then
+						renderShop(shopId)
+					end
+				end)
+			end)
 		end
 		local buy = Instance.new("TextButton")
 		buy.AnchorPoint = Vector2.new(1, 0.5)
@@ -600,8 +632,17 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 		upgrade = { price = up.price, needEarned = up.needEarned }
 		goalId = "upgrade"
 		goalText = if up.needEarned
-			then string.format("Next: reach a higher tier to unlock the %s", up.name)
-			else string.format("Next upgrade: %s at %s", up.name, up.shopName)
+			then string.format(
+				"%s: reach a higher tier to unlock the %s",
+				if up.pinned then "Pinned" else "Next",
+				up.name
+			)
+			else string.format(
+				"%s: %s at %s",
+				if up.pinned then "Pinned goal" else "Next upgrade",
+				up.name,
+				up.shopName
+			)
 		objective.Text = goalText .. goalProgress()
 		objective.Visible = true
 		player:SetAttribute("GoalIndex", nil)

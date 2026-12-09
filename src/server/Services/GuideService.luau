@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Guide = require(ReplicatedStorage.Shared.Config.Guide)
-local NextUpgrade = require(ReplicatedStorage.Shared.Config.NextUpgrade)
+local Pin = require(ReplicatedStorage.Shared.Config.Pin)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Shops = require(ReplicatedStorage.Shared.Config.Shops)
@@ -94,7 +94,7 @@ local function update(player: Player)
 		local limit = player:GetAttribute("CarryLimit")
 		local scrap = data.inventory.MixedScrap or 0
 		local goal = goalOf(data.tutorial.done)
-		local rung = if goal == nil then NextUpgrade.pick(data.unlocks) else nil
+		local rung = if goal == nil then (Pin.current(data.pinnedGoal, data.unlocks)) else nil
 		place = Guide.pick(
 			if rung then "upgrade" else goal,
 			data.money,

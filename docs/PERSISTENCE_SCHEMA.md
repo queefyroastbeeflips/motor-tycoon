@@ -60,3 +60,9 @@ piece down moves the entry to the Parts Stash (or lost and found). Older saves g
 
 `listings = { { i, kind = "part" | "item", e = entry, price, at } }` (escrow, at most 8) and `auctionDue`. Traded
 entries carry `h`, their last 10 sales, and parts get an id `u`. Older saves get an empty list and 0.
+
+## v14 (2026-12-08, pinned goal and settings)
+
+`pinnedGoal: string?`: the shop item id the player pinned (LAUNCH_SPECS L7); cleared when bought, ignored when it is
+no longer valid. `settings = { [key] = value }`: only the settings the player changed (Config/Settings, LAUNCH_SPECS
+L4); missing keys use the defaults. Older saves get no pin and an empty table.

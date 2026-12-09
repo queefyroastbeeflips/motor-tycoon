@@ -30,6 +30,7 @@ RateLimit.LIMITS = {
 	PlotAccess = { rate = 4, burst = 6 },
 	DeliverContract = { rate = 0.5, burst = 1 },
 	TruckHelp = { rate = 1, burst = 2 },
+	PinGoal = { rate = 2, burst = 5 },
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60

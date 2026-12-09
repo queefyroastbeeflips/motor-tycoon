@@ -2025,3 +2025,17 @@ Purple Haze, Gold Rush (Update 1 rarity), Last Hauler (Season 2).
 VERIFIED: offline suite PASS (incl. test_lap_run, test_combo), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: drive a full Speedway lap (clock shows, toast with time at the line), skip a checkpoint (no
 time), jump a Stunt Park ramp (distance toast). If the Speedway boxes are mis-sized the clock never starts.
+
+## 2026-12-08 ~23:00 CT planner (building): pinned goal (LAUNCH_SPECS L7, second half), save schema v14
+Built: Config/Pin (pure, tested: any shop item can be pinned unless it is a one-off you own; an owned or unknown pin
+falls back to the ladder). Remote PinGoal (item id, "" clears; RateLimit 2/s burst 5; REMOTES.md row).
+ObjectiveService.setPin/onPurchased: the pin is saved in data.pinnedGoal and mirrored to the PinnedGoal attribute;
+after the starter goals the goal line reads "Pinned goal: Flatbed Truck at Ironworks Equipment [...]" and the Guide
+marker points at that shop; buying the pinned item clears it with a "Goal reached!" banner. Shop rows get a Pin /
+Pinned button left of Buy (name text narrowed to make room). Pinning during the starter goals is allowed; the toast
+says it shows after them.
+SAVE SCHEMA v14 (docs/PERSISTENCE_SCHEMA.md): pinnedGoal (optional) and settings (empty table, for L4 next). The
+existing migrate fills the new defaults; test_permissions now expects 14.
+VERIFIED: offline suite PASS (incl. test_pin), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: pin the Flatbed at Ironworks, rejoin (still pinned), buy it (banner, pin gone). Check the
+shop rows still read well on a phone with the extra button.

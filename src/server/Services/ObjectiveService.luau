@@ -7,10 +7,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
-local NextUpgrade = require(ReplicatedStorage.Shared.Config.NextUpgrade)
+local Pin = require(ReplicatedStorage.Shared.Config.Pin)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
@@ -42,8 +43,8 @@ function ObjectiveService.sendState(player: Player)
 			text = Objectives[index].text,
 		})
 	else
-		-- Starter goals done: keep pointing at the next rung of the upgrade ladder.
-		local rung = NextUpgrade.pick(data.unlocks)
+		-- Starter goals done: keep pointing at the pinned item, else the next rung of the upgrade ladder.
+		local rung, pinned = Pin.current(data.pinnedGoal, data.unlocks)
 		if rung then
 			local needEarned = nil
 			if rung.tier > Tiers.of(data.unlocks) then
@@ -60,6 +61,7 @@ function ObjectiveService.sendState(player: Player)
 					price = rung.price,
 					needEarned = needEarned,
 					tier = rung.tier,
+					pinned = pinned,
 				},
 			})
 		else
@@ -172,13 +174,70 @@ function ObjectiveService.backfill(player: Player)
 	end
 end
 
+-- Pin a shop item as the goal ("" or nil clears). Returns whether the pin changed.
+function ObjectiveService.setPin(player: Player, itemId: string?): boolean
+	local data = DataService.get(player)
+	if not data then
+		return false
+	end
+	if itemId == nil or itemId == "" then
+		data.pinnedGoal = nil
+		player:SetAttribute("PinnedGoal", nil)
+		DataService.markDirty(player)
+		NotifyService.send(player, "Pin cleared.")
+		ObjectiveService.sendState(player)
+		return true
+	end
+	if not Pin.canPin(itemId, data.unlocks) then
+		return false
+	end
+	data.pinnedGoal = itemId
+	player:SetAttribute("PinnedGoal", itemId)
+	DataService.markDirty(player)
+	local name = Pin.nameOf(itemId)
+	if currentIndex(data.tutorial.done) then
+		NotifyService.send(
+			player,
+			string.format("Pinned: %s. It shows on your goal line after the starter goals.", name)
+		)
+	else
+		NotifyService.send(player, string.format("Pinned: %s", name))
+	end
+	ObjectiveService.sendState(player)
+	return true
+end
+
+-- Called after every successful purchase: buying the pinned item clears the pin with a cheer.
+function ObjectiveService.onPurchased(player: Player, itemId: string)
+	local data = DataService.get(player)
+	if not data or data.pinnedGoal ~= itemId then
+		return
+	end
+	data.pinnedGoal = nil
+	player:SetAttribute("PinnedGoal", nil)
+	DataService.markDirty(player)
+	Remotes.get("Celebrate")
+		:FireClient(player, { title = "Goal reached!", subtitle = Pin.nameOf(itemId) })
+end
+
 function ObjectiveService.start()
+	Remotes.get("PinGoal").OnServerEvent:Connect(function(player: Player, itemId: unknown)
+		if not RateLimit.allow(player, "PinGoal") then
+			return
+		end
+		if itemId ~= nil and (typeof(itemId) ~= "string" or #itemId > 64) then
+			return
+		end
+		ObjectiveService.setPin(player, itemId :: string?)
+	end)
 	local function onAdded(player: Player)
 		task.spawn(function()
 			while player.Parent and not DataService.get(player) do
 				task.wait(0.25)
 			end
 			if player.Parent then
+				local data = DataService.get(player)
+				player:SetAttribute("PinnedGoal", if data then data.pinnedGoal else nil)
 				ObjectiveService.backfill(player)
 				ObjectiveService.sendState(player)
 			end
