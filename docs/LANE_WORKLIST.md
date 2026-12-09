@@ -108,7 +108,7 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       quests TessaRig and DustyNeon; Pass Rig part; Dustbowl open (S1); Catalytic Converters; Heavy Trailer
 - [ ] Two weeks in: the Ironworks Teardown (S7)
 **Map**
-- [ ] Dustbowl sign-off and 32 salvage spots; Dusty's three lost neon letters placed; the dry Ford route; Teardown spot (done: TeardownSpot.luau);`n      dust storm volume
+- [ ] Dustbowl sign-off and 32 salvage spots; Dusty's three lost neon letters placed; the dry Ford route; Teardown spot (done: TeardownSpot.luau);`n      dust storm look (done: DustStorm.client.luau; the server weather trigger stays with build)
 **Art**
 - [ ] Rollback Wrecker, Dump Truck, Dune Buggy, Heavy Trailer, the Sunchaser and the Pass Starter (retro pickup)
 - [ ] Every Season 1 pass cosmetic (SEASON1_SPECS S2 table); Yard Crew models and uniforms; storage shed
