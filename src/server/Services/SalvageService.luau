@@ -33,6 +33,8 @@ local stageByObject: { [Instance]: number } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local ToolLadder = require(game.ReplicatedStorage.Shared.Config.ToolLadder)
+local Badges = require(game.ReplicatedStorage.Shared.Config.Badges)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RegionEconomy = require(game.ReplicatedStorage.Shared.Config.RegionEconomy)
 local Regions = require(game.ReplicatedStorage.Shared.Config.Regions)
 local WreckClassService = require(script.Parent.WreckClassService)
@@ -422,6 +424,13 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			end
 		end
 		ObjectiveService.report(player, "salvage")
+		local wreckBadge = Badges.WRECK[typeId :: string]
+		if wreckBadge then
+			BadgeAwardService.award(player, wreckBadge)
+		end
+		if ScrapRushService.isActive() then
+			BadgeAwardService.award(player, "rush_hour")
+		end
 		if data and data.stats.salvageDismantled >= 3 then
 			ObjectiveService.report(player, "strip_more")
 		end

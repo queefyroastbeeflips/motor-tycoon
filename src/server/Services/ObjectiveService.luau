@@ -14,6 +14,8 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
+local Badges = require(ReplicatedStorage.Shared.Config.Badges)
 
 local ObjectiveService = {}
 
@@ -82,6 +84,10 @@ function ObjectiveService.report(player: Player, eventId: string)
 	for _, objective in Objectives do
 		if objective.id == eventId then
 			data.tutorial.done[eventId] = true
+			local badge = Badges.OBJECTIVE[eventId]
+			if badge then
+				BadgeAwardService.award(player, badge)
+			end
 			if objective.reward > 0 then
 				Ledger.source(player, "objective", objective.reward)
 			end

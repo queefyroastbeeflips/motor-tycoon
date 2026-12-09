@@ -18,6 +18,7 @@ local DataService = require(script.Parent.DataService)
 local TruckStock = require(script.Parent.TruckStock)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local ConvoyService = {}
@@ -115,6 +116,12 @@ local function finish(o: Order, complete: boolean): { [number]: number }
 	local paid
 	if complete then
 		paid = payOut(o, o.reward, "Convoy delivered")
+		for userId in paid do
+			local player = Players:GetPlayerByUserId(userId)
+			if player then
+				BadgeAwardService.award(player, "team_player")
+			end
+		end
 	else
 		local total = math.floor(o.reward * (o.delivered / o.qty) * Contracts.CONVOY_PARTIAL)
 		paid = payOut(o, total, "Convoy expired")

@@ -27,6 +27,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local MachineService = require(script.Parent.MachineService)
 local NotifyService = require(script.Parent.NotifyService)
 local SalvageService = require(script.Parent.SalvageService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local VehicleService = require(script.Parent.VehicleService)
 local CargoService = require(script.Parent.CargoService)
 local Flags = require(script.Parent.Parent.Flags)
@@ -236,6 +237,7 @@ local function makeDealer(position: Vector3, parent: Instance)
 		if fullLoadBonus > 0 and EconomyService.payBonus(player, fullLoadBonus) then
 			NotifyService.send(player, string.format("FULL LOAD! +5%% bonus: +$%d", fullLoadBonus))
 			player:SetAttribute("FullLoadAt", os.clock()) -- the client stamps it (Combo.client)
+			BadgeAwardService.award(player, "full_load")
 		end
 	end)
 end

@@ -8,6 +8,7 @@ local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 
 local ProgressionService = {}
 
@@ -22,6 +23,7 @@ function ProgressionService.check(player: Player)
 			data.unlocks[key] = true
 			DataService.markDirty(player)
 			NotifyService.send(player, tier.message)
+			BadgeAwardService.award(player, "tier_" .. tier.tier)
 			if tier.tier == 1 then
 				ObjectiveService.report(player, "reach_tier1")
 			end

@@ -77,6 +77,7 @@ function DailyService.claim(player: Player): boolean
 		extra = " Your plate is now gold!"
 	end
 	if day == 7 then
+		require(script.Parent.BadgeAwardService).award(player, "week_warrior")
 		local Bolts = require(script.Parent.Bolts)
 		if Bolts.add(player, Bolts.DAILY_SEVEN) then
 			extra ..= string.format(" +%d Gold Bolts!", Bolts.DAILY_SEVEN)

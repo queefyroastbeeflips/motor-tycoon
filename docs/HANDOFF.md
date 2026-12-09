@@ -1998,3 +1998,15 @@ being sold at half value after 24 h. Set EXPIRE = true to bring the old rule bac
 are on (Update 1). Test added to test_part_stash. VERIFIED: offline suite PASS, stylua, selene.
 Also checked: the "while you were away" message (machine jobs finished offline, convoy share) already exists as join
 toasts (MachineService, ConvoyService, PLANNER item OF), so LAUNCH_SPECS L9's third part is covered for launch.
+
+## 2026-12-08 ~21:40 CT planner (building): badges (LAUNCH_SPECS L6)
+Built: Config/Badges (29 keys from DETAILS_BOOK section 5, all ids 0 until Parker creates them; tested),
+server/Services/BadgeAwardService (award(player, key): skips id 0, once per key per session, one retry after 10 s,
+logs only). Hooked: Welcome (join), First Paycheck / Wheels / Tool Time / Open for Business (their objectives),
+Tier 1-5 (ProgressionService), Night Shift / Storm Chaser / I Believe / Tuned In (stripping those wrecks), Rush Hour
+(any strip during Scrap Rush), Full Load (the dealer bonus), Team Player (a delivered convoy), Week Warrior (day 7).
+Not hooked yet (later work): Lucky Find / Purple Haze / Gold Rush (Update 1 rarity), Tow Pro, Grave Digger,
+Barn Finder, Bookworm, Combo King, Sky High, Last Hauler.
+VERIFIED: offline suite PASS (incl. test_badges), stylua, selene, rojo build. With every id at 0 nothing is called.
+PARKER: create the badges in Creator Hub (Experience > Associated Items > Badges; names in DETAILS_BOOK 5), then
+paste each id into src/shared/Config/Badges.luau (or send the ids to any lane).
