@@ -1,6 +1,27 @@
 # TRADING SPEC (player to player)
 
-Status: SPEC ONLY. Not built. Flag `trading` will ship OFF. Decided by Parker: NO COINS IN TRADES (items and parts only).
+Status: BUILT 2026-12-09, flag `trading` OFF (Config/Trade, TradeService, TradeLocks, TradeUi.client, tests test_trade and
+test_trade_service). Not tested with two real players in Studio. Decided by Parker: NO COINS IN TRADES (items and parts only).
+
+Built notes (where the code differs from, or fills in, the text below):
+- Vehicles are `unlocks["owned_<id>"]` today: there is no per-vehicle record (installed parts, paint and plates belong to the
+  player), no garage slot limit, no mileage or wear. A vehicle trade moves the ownership flag and clears the giver's pick;
+  the same code will carry a real record once one exists. The starter pickup is bound. The Robux 7 day hold reads
+  `data.trade.acquired[vehicleId]`, which the shop must set when a vehicle is bought with Robux (no such vehicle exists yet).
+- Skins that can move: Rush Orange (`rush_orange`) and Daily Teal (`daily_tint`). Launch Silver stays bound; Collector Gold
+  needs Codex entries; Tailfin Pink shares its flag with a Codex entry, so it is left out (trading it would unfinish the Codex).
+- Parts need an id: stash parts get the same `u` id the auction house gives them. `bound = true` on an item or part blocks it.
+- Both players must be past the tutorial (`reach_tier1`) and the 1 hour play gate, so a gift between two such players is allowed.
+  Play time is counted by TradeService (60 s ticks) while the flag is on, so it starts at 0 when trading is first turned on.
+- The `allowTrades` setting exists but is hidden (`shown = false`) until trading turns on: flip it in Config/Settings then.
+- Remotes added beyond the spec: TradeReply (accept or decline an invite), TradeInvite and TradeState (server to client).
+- The log is in memory (TradeService.log, last 200, plus a warn line); there are no coins to log. A persistent moderation log needs
+  a decision on where it lives.
+- Not built: the 3D preview of an offered vehicle (vehicles are built from code, there is no stand-alone model), plinth
+  display service, and the plaza itself (spec below).
+- Cancel on "vehicle teleport" is covered by the 60 stud rule and death; there is no separate teleport hook.
+- A swap writes two saves. The move is one synchronous step; a crash between the two saves can leave one side saved and the
+  other not (the same small window the auction house has).
 
 ## Goal
 Two players in the same server swap items, parts, paint skins and whole vehicles directly. Coins can never be traded, offered or attached. It must be impossible to dupe or scam by timing.
@@ -66,3 +87,23 @@ Defaults unless Parker changes them (bold = default):
 
 ## Build order
 Trade.luau + tests, then TradeService, remotes and rate limits, REMOTES.md, then the UI, then the two-account Studio test.
+
+## Trading Plaza: map and art lane spec (not built; all of it behind flag `trading`)
+Where: an open, flat lot near spawn that the map lane picks (MapAudit must show it clear of roads, props and the spawn pad).
+Nothing in it may exist while the flag is off: build it from a World module that returns at once when the flag is off.
+Layout (about 90 x 70 studs):
+- 6 trade pads in two rows of three, numbered 1 to 6. A pad is a 12 x 12 stud low platform with two standing marks 6 studs
+  apart facing each other and a floating "Trade" sign with the number. Tag each pad `TradePad` with attribute `PadNumber`.
+  Standing on a pad only means "close enough"; the server still checks 40 studs and everything else.
+- 4 display plinths along the back edge, each 16 x 20 studs with a ring light, for parking a car to show it off. Tag `TradePlinth`
+  with attribute `PlinthNumber`. A plinth only displays: no trade happens there. The build lane adds the server side later:
+  one car per plinth, a billboard with the owner name and vehicle name, and the car is put away when its owner leaves.
+- A notice board with the rules in four lines (no coins in trades, up to 8 things a side, 20 trades a day, trades cool down 10
+  minutes for vehicles and paints). Tag `TradeNoticeBoard`.
+- 6 benches and 4 lamp posts from the existing TownFurniture kit; a gate-free, ramp-free entrance so any vehicle can drive in.
+Map lane tasks: pick the lot, build the module, add MapAudit checks (pads and plinths exist, numbers 1 to 6 and 1 to 4, no overlap,
+flat ground), add the plaza to the minimap and the region label list, keep the part budget (Config/MapBudget).
+Art lane tasks: pad model with number sign, plinth with ring light, notice board, a 150 x 150 "Trade" icon, and a handshake
+badge style for the prompt. Follow MAP_STYLE.md and DETAILS_BOOK section 5.
+Studio checks (owner): two accounts, stand on pad 1 and pad 2, trade an item, a part, a paint and a vehicle, watch for the yellow
+flash and the 3 second countdown, cancel by walking 60 studs away, and try to offer a coins field from the command bar.

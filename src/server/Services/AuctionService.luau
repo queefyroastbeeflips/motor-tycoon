@@ -25,6 +25,7 @@ local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local Items = require(script.Parent.Items)
+local TradeLocks = require(script.Parent.TradeLocks)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local PartStash = require(script.Parent.PartStash)
@@ -165,6 +166,9 @@ function AuctionService.list(
 	for index, entry in source do
 		if (k == "part" and (entry.u or entry.i) ~= id) or (k == "item" and entry.i ~= id) then
 			continue
+		end
+		if TradeLocks.has(player.UserId, k, id :: string) then
+			return false, "That is in a trade right now."
 		end
 		local low, high = AuctionService.bounds(k, entry)
 		if not low or not high then

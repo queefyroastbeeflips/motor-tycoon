@@ -46,6 +46,14 @@ Remotes.NAMES = {
 	"Horn", -- client -> server: no payload, sound the driver's horn (LAUNCH_SPECS L3; off while Audio.IDS.horn is "")
 	"RedeemCode", -- client -> server: the text typed in Settings > Codes (DETAILS_BOOK 13)
 	"Lights", -- client -> server: true/false, the driver's own headlights (LAUNCH_SPECS L3, flag headlights)
+	"TradeRequest", -- client -> server: the other player's user id (flag trading, docs/TRADING_SPEC.md)
+	"TradeReply", -- client -> server: request id, accept true/false
+	"TradeOffer", -- client -> server: session id, list of { kind, id } (ids only, never a value, a name or coins)
+	"TradeLock", -- client -> server: session id, true (lock) or false (take the lock back)
+	"TradeConfirm", -- client -> server: session id, the offer version the player saw
+	"TradeCancel", -- client -> server: session id
+	"TradeInvite", -- server -> client: { id, from, seconds } someone asks to trade
+	"TradeState", -- server -> client: { open, id, version, wait, you, them, inventory } or { open = false, state }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 

@@ -60,6 +60,19 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [ ] Sell Pad magnet crane, coin pop, crusher press slam animation and cube
 - [ ] Brass look; Hollis Voss and quest-item props for HollisHeavy (needed in Update 2)
 
+## Trading (flag `trading`, ships OFF; TRADING_SPEC.md)
+**Build**
+- [~] BUILT 2026-12-09: Config/Trade + tests, TradeService, TradeLocks, six remotes + limits + REMOTES.md rows, TradeUi.client,
+      `allowTrades` setting (hidden until on). Needs the two-account Studio test before the flag turns on
+- [ ] Plinth service (one car per plinth, owner and vehicle name, put away when the owner leaves); 3D vehicle preview in the window;
+      persistent moderation log; Robux vehicle `acquired` stamp in the shop when such vehicles exist
+**Map**
+- [ ] Trading Plaza near spawn: 6 numbered trade pads, 4 display plinths, notice board, benches (TRADING_SPEC "Trading Plaza")
+**Art**
+- [ ] Pad and plinth models, notice board, "Trade" icon (TRADING_SPEC "Trading Plaza")
+**Parker**
+- [ ] Two-account Studio test of every kind (item, part, paint, vehicle), then say when to turn `trading` on
+
 ## Update 2 "Build and Restore"
 **Build**
 - [ ] Hands-on restoration with save migration (UPDATE2_SPECS R1), First Start (R2), restored cars and Restore Hall

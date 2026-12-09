@@ -87,6 +87,15 @@ Settings.DEFS = {
 		shown = true,
 	},
 	{ key = "hints", label = "First-time tips", kind = "toggle", default = true, shown = true },
+	-- Trading (flag trading, docs/TRADING_SPEC.md): off makes the player invisible to trade requests. Hidden while the flag
+	-- ships OFF (no dead switch); flip `shown` to true when trading turns on.
+	{
+		key = "allowTrades",
+		label = "Allow trade requests",
+		kind = "toggle",
+		default = true,
+		shown = false,
+	},
 	{
 		key = "autoLights",
 		label = "Automatic headlights",

@@ -31,6 +31,7 @@ export type PartEntry = {
 	t: number?, -- os.time() it entered lost and found
 	u: string?, -- server-made id given when first shown for sale (v13)
 	h: { Sale }?, -- past sales (v13)
+	bound: boolean?, -- true: cannot be traded (docs/TRADING_SPEC.md)
 }
 
 export type Item = {
@@ -39,6 +40,15 @@ export type Item = {
 	at: number,
 	from: string, -- how it was made, for example "roll:Paint"
 	h: { Sale }?, -- past sales (v13)
+	bound: boolean?, -- true: cannot be traded (docs/TRADING_SPEC.md)
+}
+
+export type TradeRecord = {
+	day: number, -- UTC day of `count`
+	count: number, -- trades finished that day (cap 20)
+	played: number, -- seconds played, counted by TradeService while flag trading is on (1 hour gate)
+	cool: { [string]: number }, -- "vehicle:<id>" or "skin:<id>" -> os.time() it last changed hands
+	acquired: { [string]: number }, -- vehicle id -> os.time() bought with Robux or a promo (7 day hold)
 }
 
 export type PlayerData = {
@@ -82,6 +92,7 @@ export type PlayerData = {
 	auctionDue: number, -- coins from sales, waiting to be collected (v13)
 	pinnedGoal: string?, -- the shop item the player is saving for (v14, LAUNCH_SPECS L7)
 	settings: { [string]: any }, -- only the settings the player changed (v14, Config/Settings, LAUNCH_SPECS L4)
+	trade: TradeRecord?, -- trading counters and cooldowns, made on first use by Config/Trade.ensure (flag trading); no migration needed
 }
 
 local Types = {}

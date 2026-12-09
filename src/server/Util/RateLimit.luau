@@ -35,6 +35,12 @@ RateLimit.LIMITS = {
 	Lights = { rate = 2, burst = 4 },
 	Horn = { rate = 1.6, burst = 1 }, -- one honk per 0.6 s
 	RedeemCode = { rate = 0.5, burst = 3 }, -- tight: codes must not be guessable by brute force
+	TradeRequest = { rate = 0.5, burst = 2 }, -- docs/TRADING_SPEC.md
+	TradeReply = { rate = 2, burst = 4 },
+	TradeOffer = { rate = 4, burst = 8 },
+	TradeLock = { rate = 2, burst = 4 },
+	TradeConfirm = { rate = 2, burst = 4 },
+	TradeCancel = { rate = 2, burst = 4 },
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60

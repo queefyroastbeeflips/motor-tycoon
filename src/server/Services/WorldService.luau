@@ -21,6 +21,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
+local TradeLocks = require(script.Parent.TradeLocks)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Range = require(script.Parent.Parent.Util.Range)
 local EconomyService = require(script.Parent.EconomyService)
@@ -364,7 +365,11 @@ function WorldService.cycleTruck(player: Player): string?
 	end
 	local owned: { string } = {}
 	for _, id in DRIVE_ORDER do
-		if id == "StarterPickup" or data.unlocks["owned_" .. id] == true then
+		-- A vehicle that is in a trade right now cannot be picked.
+		if
+			(id == "StarterPickup" or data.unlocks["owned_" .. id] == true)
+			and not TradeLocks.has(player.UserId, "vehicle", id)
+		then
 			table.insert(owned, id)
 		end
 	end

@@ -2138,3 +2138,22 @@ rare wrecks as bigger gold dots. Not a Codex entry yet (adding it would make the
 The server-wide announcement is Update 1 (UPDATE1_SPECS U8).
 VERIFIED: offline suite PASS (incl. test_rare_wreck), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: force one with DevSalvage/forceMutation "mut_RareWreck" and strip it (sparkles show, x4 pay).
+
+## 2026-12-09 ~14:00 CT (building): player trading, flag `trading` OFF (TRADING_SPEC.md)
+Built: Config/Trade (pure rules: validateOffer, canCommit, commit, nextState, daily cap, trade-back cooldown, play gate),
+server/Services/TradeService (server-owned session, ids only, one synchronous commit then both saves), TradeLocks (in-memory
+locks; auction listing, paint choice and truck pick refuse a locked thing), client/TradeUi (window, invite, "Trade" prompt on
+nearby players, yellow flash, 3 s Confirm countdown), six client remotes TradeRequest/TradeReply/TradeOffer/TradeLock/
+TradeConfirm/TradeCancel with limits and docs/REMOTES.md rows, TradeInvite/TradeState server to client, flag `trading` = false,
+setting `allowTrades` (hidden until on), PlayerData.trade (optional, made on first use, no schema bump), `bound` on Item and
+PartEntry. NO coins anywhere: a coins, money, cash, price, robux, bolts or gold field refuses the offer, and there is no Ledger
+kind for trades. Vehicles and skins follow the spec (starter bound, last vehicle kept, 7 day Robux hold, 10 minute trade-back
+cooldown, one copy per skin). Limits: 20 trades per UTC day, 1 hour play gate (counted by TradeService while the flag is on).
+Differences from the spec are listed at the top of TRADING_SPEC.md (vehicles are ownership flags today, no per-vehicle record;
+Rush Orange and Daily Teal are the tradeable skins; no 3D vehicle preview; plinth service and the plaza are not built).
+Trading Plaza map and art spec: TRADING_SPEC.md "Trading Plaza", rows in LANE_WORKLIST.md for build, map and art.
+VERIFIED: offline suite PASS (59 files incl. test_trade, test_trade_service), types 0 new, stylua, selene, rojo build, remote
+audit and money audit greps. The tests prove logic only.
+NOT verified in Studio: two real players (invite, offer, lock, confirm, commit, cancel by distance), the window on phone and
+gamepad, the "Trade" prompt, a vehicle on the road being put away when offered, paint coming off when a skin is offered.
+Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn sound id (OWNER_SETUP 4), the Studio checks.

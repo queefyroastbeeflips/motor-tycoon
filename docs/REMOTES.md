@@ -26,8 +26,14 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | TruckHelp | 1, 2 | only "flip" or "recall"; own truck, distance, tilt, speed and cooldowns (10 s / 45 s) are server side | TruckHelpService |
 | RollAction | 2, 4 | flag rolls on; "open" or "roll"; crate id a key of Config/Rolls; server checks PolicyService, Bolts and Stash room | RollService |
 | DeliverContract | 0.5, 1 | index integer 1-3; player within 30 studs of the Contract Board (Util/Range) | ContractService |
+| TradeRequest | 0.5, 2 | flag trading; user id a whole number; target in this server, not the asker; both loaded, past the tutorial and the 1 hour play gate, under 20 trades today, not in a trade, not on cooldown, `allowTrades` on; both alive and within 40 studs | TradeService |
+| TradeReply | 2, 4 | flag trading; request id a string matching the open invite for this player; accept only counts as `true`; both still within 40 studs | TradeService |
+| TradeOffer | 4, 8 | session id a string (up to 64) of a session this player is in; list of `{ kind, id }` (kind item, part, skin or vehicle; id a string up to 64), at most 8, no repeats; any coins, money, cash, price, robux, bolts or gold field anywhere refuses the whole offer, other unknown fields are ignored; every id must be owned and tradeable (Config/Trade.validateOffer) | TradeService |
+| TradeLock | 2, 4 | session id as above; boolean only (true locks, false takes the lock back and counts as a change) | TradeService |
+| TradeConfirm | 2, 4 | session id as above; version a number that must equal the session version; both locked; at least 3 s since the last change | TradeService |
+| TradeCancel | 2, 4 | session id as above | TradeService |
 
-Server to client only (no handler): Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
+Server to client only (no handler): TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
 
 ## ProximityPrompts
 
@@ -55,3 +61,5 @@ V2-12 (2026-12-05): WinchAction (client to server, 6/s burst 10): "hook", "reel"
 
 Auction house (2026-12-05): AuctionAction (client to server, 3/s burst 6): "open", "list", "cancel", "buy", "collect".
 All prices and ownership are checked on the server. AuctionState is server to client only.
+
+Trading (flag trading, ships OFF, docs/TRADING_SPEC.md): six client to server remotes above, TradeInvite and TradeState server to client. The server owns the session; the client sends ids only and the server reads names, values and ownership from the player's own save. No remote can carry coins and no Ledger kind exists for trades. TradeService connects nothing while the flag is off. The commit re-checks everything and moves both sides in one step with no yields (Config/Trade.commit), then saves both players. Offered things are locked in server memory only (TradeLocks), so a crash or a leave loses nothing.
