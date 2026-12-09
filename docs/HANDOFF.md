@@ -2099,3 +2099,10 @@ discoveries.tip_<id>, so it never comes back, even on another server. The settin
 VERIFIED: offline suite PASS (incl. test_first_tips), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: a fresh save sees the night and mud tips once and never again after rejoin.
 Note for the art/map lane: src/client/DustStorm.client.luau is untracked in the shared tree (not mine; left alone).
+
+## planner 2026-12-09: art state (read this before importing meshes)
+- Sets: `cars_game_lite` (Pickup, CrewCab, Trail at the game's width: StarterPickup, HeavyPickup, Offroad4x4), `cars_narrow_lite` (19 road cars, MudCrawler uses CrawlerLite), `cars` (TowTruck, Flatbed), `work` (Forklift, UtilityTrailer), wrecks in `wrecks`. Import tables: docs/CONTENT/IMPORT_ORDER.md. SET_OF is already filled; after import only fill CarMeshes.IDS.
+- Seats: CarMeshes.seat(vehicleId, meshed). Seat y -0.7, z per car under the flat roof; closed roofs are at least 3.45 high. QA 87 checks heads in Studio.
+- Parts per car: Body, Glass, Trim, LampF, LampR, plus Roof (two-tone cars), Stripe, Boom, Beacon where the car has them. LOOK has a colour for each.
+- Full (non-lite) narrow set still has the old rectangular headlamps; regenerate with `NARROW=1 python3 tools/art/car_kit.py OUT` when the full set is wanted.
+- Open: Studio import and QA 67, 79-87; skins crate (flag vehicleSkins, data only); Monster Truck needs bigger wheel meshes first.
