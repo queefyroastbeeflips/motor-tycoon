@@ -2056,3 +2056,16 @@ sits beside Stats at (130, 240), or (130, 100) on short screens.
 VERIFIED: offline suite PASS (incl. test_settings), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: change the volume, rejoin (kept), turn names off with two players, Shift toggle, phone
 Menu grid with 7 buttons, the Settings button not hitting anything at y 344 on a 720p screen.
+
+## 2026-12-09 ~00:10 CT planner (building): corner minimap (LAUNCH_SPECS L5)
+Built: Config/Minimap (pure, tested: north-up projection centred on you, 300 studs to the rim, far things pulled onto
+the rim so they still point the way, nearest 30 wrecks), client/Minimap (top-right circle, 170 px PC / 120 px phone,
+dark body and gold ring, "N" at the top; 5 updates a second). Shows: you ("^" turning with the camera), your truck
+(blue dot, trailer excluded), Scrap Dealer ("$"), your yard ("Y"), the current goal (gold "*", from the GuideTarget
+attribute, so a pinned goal shows too) and wrecks (grey dots: Salvage-tagged models whose SalvageType contains
+"Wreck"). Tap/click opens the full map (new BindableEvent ToggleMap in MapScreen). Hidden while any big panel is open
+(a visible top-level Frame covering 35%+ of the screen both ways). The Explored chip is moved to sit under it.
+Icons are plain text and shapes: ART lane can swap in the minimap icons on the worklist.
+VERIFIED: offline suite PASS (incl. test_minimap), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: the arrow direction feels right, the goal star moves when the objective changes, the truck dot
+stays where you parked, no fps drop with 30 dots, the minimap does not cover Roblox's own top-right buttons on phone.

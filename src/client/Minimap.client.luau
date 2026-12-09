@@ -1,0 +1,225 @@
+--!strict
+-- Minimap (docs/LAUNCH_SPECS.md L5): a round map in the top right corner, north-up, centred on you. Shows you (an
+-- arrow that turns with the camera), your truck, the Scrap Dealer, your yard, the current goal (gold star, from the
+-- GuideTarget attribute GuideService sets) and wrecks within 300 studs (grey dots, at most 30). Things further away
+-- than the rim sit on the rim, pointing the way. Tap or click it to open the full map (MapScreen). Hidden while a big
+-- panel is open. The "Explored" chip moves to sit right under it. Display only; Config/Minimap has the maths.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Minimap =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Minimap"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local SIZE = if isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+local GOLD = Color3.fromRGB(255, 205, 60)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Minimap"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local ring = Instance.new("TextButton") -- a button so a tap opens the full map
+ring.Name = "MinimapRing"
+ring.Text = ""
+ring.AutoButtonColor = false
+ring.AnchorPoint = Vector2.new(1, 0)
+ring.Position = UDim2.new(1, -14, 0, 14)
+ring.Size = UDim2.fromOffset(SIZE, SIZE)
+ring.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
+ring.BackgroundTransparency = 0.15
+ring.ClipsDescendants = true
+ring.Parent = gui
+local roundAll = Instance.new("UICorner")
+roundAll.CornerRadius = UDim.new(0.5, 0)
+roundAll.Parent = ring
+local edge = Instance.new("UIStroke")
+edge.Color = GOLD
+edge.Thickness = 2
+edge.Transparency = 0.2
+edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+edge.Parent = ring
+
+local north = Instance.new("TextLabel")
+north.AnchorPoint = Vector2.new(0.5, 0)
+north.Position = UDim2.new(0.5, 0, 0, 2)
+north.Size = UDim2.fromOffset(16, 14)
+north.BackgroundTransparency = 1
+north.Font = Enum.Font.GothamBold
+north.TextSize = 12
+north.TextColor3 = GOLD
+north.Text = "N"
+north.ZIndex = 5
+north.Parent = ring
+
+local function marker(
+	name: string,
+	size: number,
+	color: Color3,
+	text: string?,
+	z: number
+): GuiObject
+	local m: GuiObject
+	if text then
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.TextColor3 = color
+		l.TextStrokeTransparency = 0.4
+		l.Text = text
+		m = l
+	else
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = color
+		f.BorderSizePixel = 0
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = f
+		m = f
+	end
+	m.Name = name
+	m.AnchorPoint = Vector2.new(0.5, 0.5)
+	m.Size = UDim2.fromOffset(size, size)
+	m.ZIndex = z
+	m.Visible = false
+	m.Parent = ring
+	return m
+end
+
+local you = marker("You", 18, Color3.new(1, 1, 1), "^", 9)
+you.Position = UDim2.fromScale(0.5, 0.5)
+you.Visible = true
+local truckIcon = marker("Truck", 12, Color3.fromRGB(90, 170, 255), nil, 6)
+local dealerIcon = marker("Dealer", 16, Color3.fromRGB(110, 210, 120), "$", 6)
+local yardIcon = marker("Yard", 16, Color3.fromRGB(240, 240, 240), "Y", 6)
+local goalIcon = marker("Goal", 18, GOLD, "*", 8)
+local dots: { GuiObject } = {}
+for i = 1, Minimap.MAX_DOTS do
+	dots[i] = marker("Wreck" .. i, 6, Color3.fromRGB(170, 170, 175), nil, 3)
+end
+
+local function put(icon: GuiObject, from: Vector3, at: Vector3?)
+	if not at then
+		icon.Visible = false
+		return
+	end
+	local x, y = Minimap.place(at.X - from.X, at.Z - from.Z, SIZE)
+	icon.Position = UDim2.new(0.5, x, 0.5, y)
+	icon.Visible = true
+end
+
+local function positionOf(inst: Instance?): Vector3?
+	if inst and inst:IsA("Model") then
+		return inst:GetPivot().Position
+	elseif inst and inst:IsA("BasePart") then
+		return inst.Position
+	end
+	return nil
+end
+
+local function ownTruck(): Model?
+	for _, child in Workspace:GetChildren() do
+		if
+			child:IsA("Model")
+			and child:GetAttribute("OwnerUserId") == player.UserId
+			and child:GetAttribute("VehicleType") ~= nil
+			and child:GetAttribute("VehicleType") ~= "UtilityTrailer"
+		then
+			return child
+		end
+	end
+	return nil
+end
+
+-- A big panel open (shop, map, codex, settings...): any visible top-level frame covering much of the screen.
+local function bigPanelOpen(): boolean
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return false
+	end
+	local view = camera.ViewportSize
+	for _, screen in playerGui:GetChildren() do
+		if screen:IsA("ScreenGui") and screen.Enabled and screen ~= gui then
+			for _, child in screen:GetChildren() do
+				if child:IsA("Frame") and child.Visible then
+					local s = child.AbsoluteSize
+					if s.X >= view.X * 0.35 and s.Y >= view.Y * 0.35 then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- The Explored chip (HudDock puts it top right) moves under the map.
+local function moveChip()
+	for _, screen in playerGui:GetChildren() do
+		local chip = screen:IsA("ScreenGui") and screen:FindFirstChild("ExploredLabel")
+		if chip and chip:IsA("GuiObject") then
+			local want = UDim2.new(1, -14, 0, 14 + SIZE + 8)
+			if chip.Position ~= want then
+				chip.Position = want
+			end
+		end
+	end
+end
+
+ring.Activated:Connect(function()
+	local map = playerGui:FindFirstChild("MapScreen")
+	local toggle = map and map:FindFirstChild("ToggleMap")
+	if toggle and toggle:IsA("BindableEvent") then
+		toggle:Fire()
+	end
+end)
+
+local steps = 0
+while true do
+	task.wait(Minimap.STEP)
+	steps += 1
+	if steps % 5 == 0 then
+		moveChip()
+	end
+	ring.Visible = not bigPanelOpen()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not ring.Visible or not root or not root:IsA("BasePart") then
+		continue
+	end
+	local from = root.Position
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local look = camera.CFrame.LookVector
+		you.Rotation = Minimap.heading(look.X, look.Z)
+	end
+	put(truckIcon, from, positionOf(ownTruck()))
+	local field = Workspace:FindFirstChild("WestfieldStarterField")
+	put(dealerIcon, from, positionOf(field and field:FindFirstChild("LocalScrapDealer")))
+	put(yardIcon, from, positionOf(Workspace:FindFirstChild("Yard_" .. player.UserId)))
+	local goal = player:GetAttribute("GuideTarget")
+	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
+	-- Wrecks: tagged salvage whose type is a wreck, nearest 30 within range.
+	local wrecks: { Vector3 } = {}
+	for _, inst in CollectionService:GetTagged("Salvage") do
+		local kind = inst:GetAttribute("SalvageType")
+		if typeof(kind) == "string" and string.find(kind, "Wreck", 1, true) then
+			local p = positionOf(inst)
+			if p then
+				table.insert(wrecks, p)
+			end
+		end
+	end
+	local near = Minimap.nearest(wrecks, function(p: Vector3)
+		return Vector3.new(p.X - from.X, 0, p.Z - from.Z).Magnitude
+	end)
+	for i, icon in dots do
+		put(icon, from, near[i])
+	end
+end

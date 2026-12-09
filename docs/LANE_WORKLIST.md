@@ -25,7 +25,8 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [~] L7 goal pin: BUILT 2026-12-08 (Config/Pin, remote PinGoal, save v14 pinnedGoal), need a Studio check
 - [~] L4 settings panel: BUILT 2026-12-08 (Config/Settings, SettingsService, SettingsUi; 4 of 10 settings shown,
       the rest wait for something that uses them), need a Studio check
-- [ ] Still to build: L3 truck feel (horn and squat need Parker), L5 minimap
+- [~] L5 minimap: BUILT 2026-12-08 (Config/Minimap, Minimap.client; plain text/shape icons until art), need a Studio check
+- [ ] Still to build: L3 truck feel (horn and squat need Parker)
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),

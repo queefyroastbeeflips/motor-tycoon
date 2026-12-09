@@ -299,6 +299,11 @@ local function toggle()
 end
 
 button.Activated:Connect(toggle)
+-- The corner minimap (Minimap.client, LAUNCH_SPECS L5) opens the full map through this.
+local toggleEvent = Instance.new("BindableEvent")
+toggleEvent.Name = "ToggleMap"
+toggleEvent.Event:Connect(toggle)
+toggleEvent.Parent = gui
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if not processed and input.KeyCode == Enum.KeyCode.M then
 		toggle()
