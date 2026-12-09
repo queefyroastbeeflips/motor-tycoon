@@ -61,6 +61,28 @@ local rgb = Color3.fromRGB
 local WHITE = rgb(235, 232, 220)
 local GOLD = rgb(212, 175, 55)
 
+local FX1 = { note = "Scrap Rush reward" }
+local FX2 = { note = "Day 3 of a daily streak" }
+local FX3 = { note = "Dig up the Buried Tailfin" }
+local FX4 = { note = "10 Codex entries" }
+local FX5 = { stripe = rgb(30, 30, 32) }
+local FX6 = { stripe = WHITE, glow = rgb(60, 130, 230) }
+local FX7 = { stripe = WHITE, glow = rgb(60, 130, 230) }
+local FX8 = { stripe = GOLD, glow = rgb(60, 130, 230) }
+local FX9 = { wheel = rgb(205, 212, 220), glow = rgb(170, 90, 230) }
+local FX10 = { glow = rgb(170, 90, 230) }
+local FX11 = { light = rgb(255, 160, 40), glow = rgb(170, 90, 230) }
+local FX12 = { wheel = GOLD, glow = rgb(255, 170, 30) }
+local FX13 = { stripe = rgb(60, 255, 200), glow = rgb(255, 170, 30) }
+local FX14 = { wheel = GOLD, glow = rgb(255, 80, 120), note = "Sparkle while driving" }
+local FX15 =
+	{ stripe = rgb(150, 90, 240), glow = rgb(255, 80, 120), note = "Slow green to violet shift" }
+local FX16 = { light = rgb(170, 90, 240), glow = rgb(255, 80, 120), note = "Swirling headlights" }
+local FX17 =
+	{ stripe = rgb(255, 110, 20), glow = rgb(255, 80, 120), note = "Glowing cracks, ember trail" }
+local FX18 = { stripe = WHITE, glow = rgb(255, 80, 120), note = "Star specks with a twinkle" }
+local FX19 = { glow = rgb(255, 80, 120), note = "See-through, still solid to hit" }
+
 VehicleSkins.SKINS = {
 	-- Base skins: free, pick any (same colours as Config/Paint).
 	skin("base_red", "Fire Red", "base", 0, rgb(190, 45, 45), "gloss"),
@@ -70,42 +92,10 @@ VehicleSkins.SKINS = {
 	skin("base_midnight", "Midnight", "base", 0, rgb(40, 42, 55), "gloss"),
 	skin("base_pearl", "Pearl White", "base", 0, rgb(225, 225, 230), "gloss"),
 	-- Earned skins: play, never paid.
-	skin(
-		"earn_rush",
-		"Rush Orange",
-		"earned",
-		0,
-		rgb(255, 120, 20),
-		"gloss",
-		{ note = "Scrap Rush reward" }
-	),
-	skin(
-		"earn_teal",
-		"Daily Teal",
-		"earned",
-		0,
-		rgb(30, 170, 160),
-		"gloss",
-		{ note = "Day 3 of a daily streak" }
-	),
-	skin(
-		"earn_tailfin",
-		"Tailfin Pink",
-		"earned",
-		0,
-		rgb(240, 150, 180),
-		"gloss",
-		{ note = "Dig up the Buried Tailfin" }
-	),
-	skin(
-		"earn_gold",
-		"Collector Gold",
-		"earned",
-		0,
-		GOLD,
-		"metallic",
-		{ note = "10 Codex entries" }
-	),
+	skin("earn_rush", "Rush Orange", "earned", 0, rgb(255, 120, 20), "gloss", FX1),
+	skin("earn_teal", "Daily Teal", "earned", 0, rgb(30, 170, 160), "gloss", FX2),
+	skin("earn_tailfin", "Tailfin Pink", "earned", 0, rgb(240, 150, 180), "gloss", FX3),
+	skin("earn_gold", "Collector Gold", "earned", 0, GOLD, "metallic", FX4),
 	-- Crate: Common
 	skin("c_sandstorm", "Sandstorm", "crate", 1, rgb(196, 170, 120), "matte"),
 	skin("c_olive", "Matte Olive", "crate", 1, rgb(94, 104, 60), "matte"),
@@ -114,145 +104,25 @@ VehicleSkins.SKINS = {
 	-- Uncommon
 	skin("u_candy", "Candy Apple", "crate", 2, rgb(215, 10, 55), "gloss"),
 	skin("u_teal", "Ocean Teal", "crate", 2, rgb(20, 120, 130), "metallic"),
-	skin(
-		"u_hazard",
-		"Hazard Orange",
-		"crate",
-		2,
-		rgb(240, 130, 20),
-		"gloss",
-		{ stripe = rgb(30, 30, 32) }
-	),
+	skin("u_hazard", "Hazard Orange", "crate", 2, rgb(240, 130, 20), "gloss", FX5),
 	-- Rare
-	skin(
-		"r_racing",
-		"Racing Stripe",
-		"crate",
-		3,
-		rgb(20, 60, 140),
-		"gloss",
-		{ stripe = WHITE, glow = rgb(60, 130, 230) }
-	),
-	skin(
-		"r_twotone",
-		"Two-Tone Roof",
-		"crate",
-		3,
-		rgb(170, 60, 40),
-		"gloss",
-		{ stripe = WHITE, glow = rgb(60, 130, 230) }
-	),
-	skin(
-		"r_guild",
-		"Guild Livery",
-		"crate",
-		3,
-		rgb(40, 90, 60),
-		"gloss",
-		{ stripe = GOLD, glow = rgb(60, 130, 230) }
-	),
+	skin("r_racing", "Racing Stripe", "crate", 3, rgb(20, 60, 140), "gloss", FX6),
+	skin("r_twotone", "Two-Tone Roof", "crate", 3, rgb(170, 60, 40), "gloss", FX7),
+	skin("r_guild", "Guild Livery", "crate", 3, rgb(40, 90, 60), "gloss", FX8),
 	-- Epic
-	skin(
-		"e_chrome",
-		"Chrome",
-		"crate",
-		4,
-		rgb(205, 212, 220),
-		"chrome",
-		{ wheel = rgb(205, 212, 220), glow = rgb(170, 90, 230) }
-	),
-	skin(
-		"e_pearl",
-		"Pearl Shift",
-		"crate",
-		4,
-		rgb(225, 225, 235),
-		"shift",
-		{ glow = rgb(170, 90, 230) }
-	),
-	skin(
-		"e_night",
-		"Night Wreck",
-		"crate",
-		4,
-		rgb(28, 28, 34),
-		"matte",
-		{ light = rgb(255, 160, 40), glow = rgb(170, 90, 230) }
-	),
+	skin("e_chrome", "Chrome", "crate", 4, rgb(205, 212, 220), "chrome", FX9),
+	skin("e_pearl", "Pearl Shift", "crate", 4, rgb(225, 225, 235), "shift", FX10),
+	skin("e_night", "Night Wreck", "crate", 4, rgb(28, 28, 34), "matte", FX11),
 	-- Legendary
-	skin(
-		"l_hubcap",
-		"Gold Hubcap",
-		"crate",
-		5,
-		GOLD,
-		"metallic",
-		{ wheel = GOLD, glow = rgb(255, 170, 30) }
-	),
-	skin(
-		"l_ghostneon",
-		"Neon Ghost",
-		"crate",
-		5,
-		rgb(30, 34, 44),
-		"glow",
-		{ stripe = rgb(60, 255, 200), glow = rgb(255, 170, 30) }
-	),
+	skin("l_hubcap", "Gold Hubcap", "crate", 5, GOLD, "metallic", FX12),
+	skin("l_ghostneon", "Neon Ghost", "crate", 5, rgb(30, 34, 44), "glow", FX13),
 	-- Mythic: insanely rare
-	skin(
-		"m_gold",
-		"Solid Gold",
-		"crate",
-		6,
-		rgb(235, 190, 60),
-		"chrome",
-		{ wheel = GOLD, glow = rgb(255, 80, 120), note = "Sparkle while driving" }
-	),
-	skin(
-		"m_aurora",
-		"Aurora",
-		"crate",
-		6,
-		rgb(60, 200, 150),
-		"shift",
-		{
-			stripe = rgb(150, 90, 240),
-			glow = rgb(255, 80, 120),
-			note = "Slow green to violet shift",
-		}
-	),
-	skin(
-		"m_blackhole",
-		"Black Hole",
-		"crate",
-		6,
-		rgb(10, 8, 14),
-		"matte",
-		{ light = rgb(170, 90, 240), glow = rgb(255, 80, 120), note = "Swirling headlights" }
-	),
-	skin("m_lava", "Lava Flow", "crate", 6, rgb(48, 38, 36), "glow", {
-		stripe = rgb(255, 110, 20),
-		glow = rgb(255, 80, 120),
-		note = "Glowing cracks, ember trail",
-	}),
-	skin(
-		"m_galaxy",
-		"Galaxy",
-		"crate",
-		6,
-		rgb(18, 24, 70),
-		"glow",
-		{ stripe = WHITE, glow = rgb(255, 80, 120), note = "Star specks with a twinkle" }
-	),
-	skin(
-		"m_glass",
-		"Glass Ghost",
-		"crate",
-		6,
-		rgb(190, 225, 235),
-		"glass",
-		{ glow = rgb(255, 80, 120), note = "See-through, still solid to hit" }
-	),
+	skin("m_gold", "Solid Gold", "crate", 6, rgb(235, 190, 60), "chrome", FX14),
+	skin("m_aurora", "Aurora", "crate", 6, rgb(60, 200, 150), "shift", FX15),
+	skin("m_blackhole", "Black Hole", "crate", 6, rgb(10, 8, 14), "matte", FX16),
+	skin("m_lava", "Lava Flow", "crate", 6, rgb(48, 38, 36), "glow", FX17),
+	skin("m_galaxy", "Galaxy", "crate", 6, rgb(18, 24, 70), "glow", FX18),
+	skin("m_glass", "Glass Ghost", "crate", 6, rgb(190, 225, 235), "glass", FX19),
 } :: { Skin }
 
 VehicleSkins.FOUNDER_ID = "founder" -- never in a crate; only granted to launch players, never sold, never returns
