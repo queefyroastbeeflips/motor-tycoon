@@ -72,7 +72,7 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [ ] The Pine Ridge sawmill: storm drain grate with the faded red wrench, trap door, hidden room with three plates
 - [ ] Three time trial routes (Pine Ridge Trail, Ironworks Loop, Lake Rust Shore) with checkpoint boxes; the map
       lane drives each 5 times in the starter pickup and writes the medal times
-- [ ] Six Car Show pads in Town Square; one beacon per region
+- [x] Six Car Show pads in Town Square; one beacon per region (Westfield uses the Starter Garage; Whiteout later)
 **Art**
 - [ ] Quest items (Spark Plug Tin, Brass Gauge, Hood Ornament), the Old Rusty Torch and the Haunted Torch flame
 - [ ] Crew banners (12 colours, banner shapes), crew tag style; trial ghost truck material; Car Show trophies;

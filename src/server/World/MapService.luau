@@ -47,6 +47,8 @@ local DustbowlDetail = require(script.Parent.DustbowlDetail)
 local SalvageSpots = require(script.Parent.SalvageSpots)
 local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
+local ShowPads = require(script.Parent.ShowPads)
+local RegionBeacons = require(script.Parent.RegionBeacons)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
 local RegionExtras = require(script.Parent.RegionExtras)
@@ -500,6 +502,15 @@ function MapService.start()
 	local craneOk, craneErr = pcall(SellPadCrane.build, map)
 	if not craneOk then
 		warn("[MapService] SellPadCrane failed: " .. tostring(craneErr))
+	end
+	-- Update 2.5 props (map lane): Car Show pads in Town Square, one Garage Beacon per region.
+	local padsOk, padsErr = pcall(ShowPads.build, map)
+	if not padsOk then
+		warn("[MapService] ShowPads failed: " .. tostring(padsErr))
+	end
+	local beaconsOk, beaconsErr = pcall(RegionBeacons.build, map)
+	if not beaconsOk then
+		warn("[MapService] RegionBeacons failed: " .. tostring(beaconsErr))
 	end
 
 	-- Salvage spots for the region spawner: last, so the ground raycast sees every building and prop.

@@ -206,6 +206,25 @@ function MapAudit.anchors(): { Anchor }
 		false,
 		offsets({ { 0, -3 }, { 0, 3 } })
 	)
+	-- Update 2.5 props: the Car Show pads (parking box must sit on bare paving) and each Garage Beacon's approach spot.
+	for _, pad in CollectionService:GetTagged("ShowPad") do
+		if pad:IsA("BasePart") then
+			add(
+				"Show pad " .. tostring(pad:GetAttribute("PadId")),
+				flat(pad.Position.X, pad.Position.Z),
+				true,
+				offsets({ { -2, -4 }, { 2, 4 } })
+			)
+		end
+	end
+	for _, plinth in CollectionService:GetTagged("GarageBeacon") do
+		add(
+			"Beacon approach " .. tostring(plinth:GetAttribute("RegionId")),
+			flat(plinth:GetAttribute("ViewX") :: number, plinth:GetAttribute("ViewZ") :: number),
+			true,
+			offsets({ { 0, -2 }, { 0, 2 } })
+		)
+	end
 
 	-- Salvage spots (SalvageSpots.luau): each marker must sit on bare ground with its footprint clear of roads.
 	for _, spot in CollectionService:GetTagged("SalvageSpot") do
