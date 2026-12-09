@@ -18,6 +18,8 @@ export type Mutation = {
 	neon: boolean, -- add a bright trim strip so it reads at 100 studs
 	trimColor: Color3?, -- neon trim colour (default warm yellow)
 	drip: boolean?, -- water drip particles
+	glint: boolean?, -- gold sparkles (rare wreck)
+	guaranteedRare: boolean?, -- the last strip step always drops one rare part
 	weather: { [string]: boolean }?, -- nil = any weather; otherwise only these Weather ids
 }
 
@@ -64,7 +66,32 @@ Mutations.LIST = {
 		trimColor = Color3.fromRGB(150, 210, 255),
 		weather = { Storm = true },
 	},
+	-- Rare wreck (GAME_BIBLE 23.4, launch "simple version"): never picked by roll (chance 0); rollRareWreck decides.
+	{
+		id = "mut_RareWreck",
+		displayName = "Rare",
+		multiplier = 4,
+		chance = 0,
+		color = Color3.fromRGB(212, 175, 55),
+		material = Enum.Material.Metal,
+		neon = true,
+		trimColor = Color3.fromRGB(255, 215, 90),
+		glint = true,
+		guaranteedRare = true,
+	},
 } :: { Mutation }
+
+Mutations.RARE_WRECK_ID = "mut_RareWreck"
+Mutations.RARE_WRECK_CHANCE = 1 / 40 -- of plain road wreck spawns (and respawns)
+Mutations.RARE_WRECK_TYPES = { CarWreck = true, PileupWreck = true } :: { [string]: boolean }
+Mutations.RARE_PARTS = { "ChromeTrim", "GoldWire", "VintageBadge" }
+
+-- Is this spawn a rare wreck? r in [0,1).
+function Mutations.rollRareWreck(kind: unknown, r: number): boolean
+	return typeof(kind) == "string"
+		and Mutations.RARE_WRECK_TYPES[kind] == true
+		and r < Mutations.RARE_WRECK_CHANCE
+end
 
 function Mutations.byId(id: string): Mutation?
 	for _, m in Mutations.LIST do

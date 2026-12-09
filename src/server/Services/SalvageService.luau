@@ -109,6 +109,9 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	SalvageService.devForceMutation = nil
 	local mutation = if forced
 		then Mutations.byId(forced)
+		elseif Mutations.rollRareWreck(kind, math.random()) then Mutations.byId(
+			Mutations.RARE_WRECK_ID
+		)
 		else Mutations.roll(
 			math.random(),
 			ScrapRushService.mutationMultiplier(),
@@ -122,6 +125,10 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 	local oldDrip = body and body:FindFirstChild("MutationDrip")
 	if oldDrip then
 		oldDrip:Destroy()
+	end
+	local oldGlint = body and body:FindFirstChild("MutationGlint")
+	if oldGlint then
+		oldGlint:Destroy()
 	end
 	local gui = body and body:FindFirstChildOfClass("BillboardGui")
 	local label = gui and gui:FindFirstChildOfClass("TextLabel")
@@ -170,6 +177,21 @@ function SalvageService.applyMutation(model: Model, forceId: string?)
 			drip.Transparency = NumberSequence.new(0.3)
 			drip.Parent = body
 		end
+		if mutation.glint then
+			local glint = Instance.new("ParticleEmitter")
+			glint.Name = "MutationGlint"
+			glint.Color = ColorSequence.new(Color3.fromRGB(255, 220, 110))
+			glint.LightEmission = 1
+			glint.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.6),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			glint.Lifetime = NumberRange.new(0.8, 1.4)
+			glint.Rate = 8
+			glint.Speed = NumberRange.new(1, 3)
+			glint.SpreadAngle = Vector2.new(180, 180)
+			glint.Parent = body
+		end
 		if mutation.neon then
 			local trim = Instance.new("Part")
 			trim.Name = "MutationTrim"
@@ -200,6 +222,12 @@ local function rollRewards(
 			local m = Materials[id]
 			return m ~= nil and m.rare == true
 		end)
+	end
+	-- A rare wreck always gives one rare part (GAME_BIBLE 23.4).
+	local mutation = if typeof(mutationId) == "string" then Mutations.byId(mutationId) else nil
+	if mutation and mutation.guaranteedRare then
+		local pick = Mutations.RARE_PARTS[math.random(1, #Mutations.RARE_PARTS)]
+		out[pick] = (out[pick] or 0) + 1
 	end
 	-- Rare finds: independent chance per entry, one unit each.
 	if def.rareChances then

@@ -206,20 +206,28 @@ while true do
 	local goal = player:GetAttribute("GuideTarget")
 	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
 	-- Wrecks: tagged salvage whose type is a wreck, nearest 30 within range.
-	local wrecks: { Vector3 } = {}
+	local wrecks: { { p: Vector3, rare: boolean } } = {}
 	for _, inst in CollectionService:GetTagged("Salvage") do
 		local kind = inst:GetAttribute("SalvageType")
 		if typeof(kind) == "string" and string.find(kind, "Wreck", 1, true) then
 			local p = positionOf(inst)
 			if p then
-				table.insert(wrecks, p)
+				table.insert(
+					wrecks,
+					{ p = p, rare = inst:GetAttribute("Mutation") == "mut_RareWreck" }
+				)
 			end
 		end
 	end
-	local near = Minimap.nearest(wrecks, function(p: Vector3)
-		return Vector3.new(p.X - from.X, 0, p.Z - from.Z).Magnitude
+	local near = Minimap.nearest(wrecks, function(w)
+		return Vector3.new(w.p.X - from.X, 0, w.p.Z - from.Z).Magnitude
 	end)
 	for i, icon in dots do
-		put(icon, from, near[i])
+		local w = near[i]
+		put(icon, from, if w then w.p else nil)
+		if w then
+			icon.BackgroundColor3 = if w.rare then GOLD else Color3.fromRGB(170, 170, 175)
+			icon.Size = if w.rare then UDim2.fromOffset(9, 9) else UDim2.fromOffset(6, 6)
+		end
 	end
 end

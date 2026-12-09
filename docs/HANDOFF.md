@@ -2127,3 +2127,14 @@ Built (owner asked for "2 and 3 and everything else"):
 VERIFIED: offline suite PASS (incl. test_codes), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: type LAUNCH in Settings (banner, paint unlocked), type it again (already used), the Stats
 panel fits on a phone with nine cards, the plate frame (set GROUP_ID to a group you are in to test).
+
+## 2026-12-09 ~13:00 CT planner (building): rare wrecks, simple version (GAME_BIBLE 23.4, launch "ship if ready")
+Built: 1 in 40 plain road wreck spawns and respawns (CarWreck, PileupWreck) become a Rare wreck: gold body, gold neon
+trim, gold sparkles, label "Rare <name> x4.0", loot x4 (common materials, through the existing mutation scaling)
+and one guaranteed rare part (Chrome Trim, Gold Wire or Vintage Badge) on the last step. Done as a mutation
+(Config/Mutations mut_RareWreck, chance 0 so the normal roll never picks it; Mutations.rollRareWreck decides first
+in SalvageService.applyMutation). Special wrecks (Night, Storm, Ghost, Radio) keep their own look. The minimap shows
+rare wrecks as bigger gold dots. Not a Codex entry yet (adding it would make the mutations group harder to finish).
+The server-wide announcement is Update 1 (UPDATE1_SPECS U8).
+VERIFIED: offline suite PASS (incl. test_rare_wreck), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: force one with DevSalvage/forceMutation "mut_RareWreck" and strip it (sparkles show, x4 pay).
