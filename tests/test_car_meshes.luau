@@ -18,5 +18,8 @@ check(y1 == y0 and z1 > -2 and z1 < 1, "meshed tow truck seats the driver under 
 local _, z2 = M.seat("TowTruck", false)
 check(z2 == M.SEAT_Z, "no mesh applied means the plain cab's seat")
 for _, entry in M.SEAT do
-	check(entry.y < 0 and entry.z > -1.7 and entry.z < 0.9, "every fitted seat is inside the cabin")
+	check(
+		entry.y < 0.5 and entry.z > -1.7 and entry.z < 0.9,
+		"every fitted seat is inside the cabin"
+	)
 end

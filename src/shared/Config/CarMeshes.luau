@@ -11,6 +11,8 @@ CarMeshes.IDS = {} :: { [string]: { [string]: string } }
 CarMeshes.SET_OF = {
 	TowTruck = "TowTruck",
 	Flatbed = "Flatbed",
+	Forklift = "Forklift",
+	UtilityTrailer = "UtilityTrailer",
 } :: { [string]: string }
 
 -- How each part looks: "paint" follows the player's paint, others are fixed.
@@ -112,6 +114,15 @@ CarMeshes.GEOMETRY = {
 		LampF = { size = { 6.80, 0.55, 0.28 }, center = { 0.00, 0.47, -5.94 } },
 		LampR = { size = { 7.00, 0.45, 0.28 }, center = { 0.00, 0.57, 5.84 } },
 		Trim = { size = { 8.44, 5.38, 12.65 }, center = { 0.00, 1.44, -0.12 } },
+	},
+	Forklift = {
+		Body = { size = { 7.40, 5.35, 11.50 }, center = { 0.00, 1.67, 0.15 } },
+		Trim = { size = { 5.48, 7.60, 13.40 }, center = { 0.00, 2.80, -4.90 } },
+	},
+	UtilityTrailer = {
+		Body = { size = { 8.30, 2.50, 8.00 }, center = { 0.00, 0.95, 0.00 } },
+		LampR = { size = { 5.80, 0.40, 0.15 }, center = { 0.00, 0.70, 4.03 } },
+		Trim = { size = { 7.00, 2.60, 8.90 }, center = { 0.00, -1.10, -2.95 } },
 	},
 	FlatbedLite = {
 		Beacon = { size = { 3.76, 0.86, 0.70 }, center = { 0.00, 4.48, -0.80 } },
@@ -318,6 +329,7 @@ CarMeshes.SEAT = {
 	CrawlerLite = { y = -0.7, z = -0.14 },
 	Trail = { y = -0.7, z = 0.2 },
 	TrailLite = { y = -0.7, z = 0.2 },
+	Forklift = { y = 0.3, z = 0.6 }, -- open frame with a cage: seat on the frame, head under the cage roof
 } :: { [string]: { y: number, z: number } }
 -- SEAT end
 
@@ -327,7 +339,7 @@ CarMeshes.SEAT_Z = -2.5 -- the plain block cab
 -- Seat position for a vehicle: the fitted one when its mesh set is known, the plain cab's otherwise.
 function CarMeshes.seat(vehicleId: string, meshed: boolean): (number, number)
 	local entry = if meshed then CarMeshes.SEAT[CarMeshes.SET_OF[vehicleId] or ""] else nil
-	return CarMeshes.SEAT_Y, if entry then entry.z else CarMeshes.SEAT_Z
+	return if entry then entry.y else CarMeshes.SEAT_Y, if entry then entry.z else CarMeshes.SEAT_Z
 end
 
 -- Parts to build for a vehicle: { { name, id, size, center } } or nil when there is nothing usable.
