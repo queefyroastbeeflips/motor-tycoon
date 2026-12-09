@@ -1940,3 +1940,10 @@ Built (docs/LAUNCH_SPECS.md L11):
 - tests/test_goal_backfill.luau extended (order, chain, backfill, pays once).
 VERIFIED: offline suite all PASS (Linux checkout), stylua clean, selene 0/0, rojo build OK.
 NOT verified in Studio: a fresh profile walking the first 8 steps (Gate 2 stranger test will cover it).
+
+## 2026-12-08 ~18:40 CT planner (building): daily streak pauses (bible decision 11)
+DailyService: a missed day no longer restarts the streak; the next claim continues from it. The toast now says
+"N days so far". Decision 14 (Crusher and Restoration Bench hidden until their flags) was already built in
+Config/Shops (needsParts, needsRestore), so nothing to do there.
+VERIFIED: offline suite PASS, stylua clean, selene 0/0. NOT verified in Studio: DevDaily with a skipped day keeps the
+streak.
