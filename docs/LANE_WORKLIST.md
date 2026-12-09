@@ -16,8 +16,10 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [~] Yield also on Storm, Ghost, Radio wrecks (ECONOMY_CHECK E1): BUILT, needs a Studio check
 - [~] Objective chain new order (LAUNCH_SPECS L11): BUILT 2026-12-08, needs the stranger test
 - [~] Daily streak pauses (BUILT 2026-12-08, DailyService); [x] Crusher/Bench hidden until flags (already built: Shops needsParts/needsRestore)
-- [ ] L1 combo, L2 FULL LOAD, L7 next-rung estimate and pin, L9 flip / Bring my truck / while-away, L3 truck feel,
-      L4 settings, L5 minimap, L6 badges, L8 dropped loot never lost, L10 arrival banner, lap timer, jump distance
+- [~] BUILT 2026-12-08, need a Studio check: L1 combo, L2 FULL LOAD (+ stamp), L9 Flip truck and Bring my truck,
+      L10 arrival banner (HANDOFF ~19:15, ~19:50, ~20:20)
+- [ ] Still to build: L7 next-rung estimate and pin, L9 while-away panel, L3 truck feel, L4 settings, L5 minimap,
+      L6 badges, L8 dropped loot never lost, L10 lap timer and jump distance
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),
