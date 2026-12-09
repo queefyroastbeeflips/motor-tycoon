@@ -2085,3 +2085,6 @@ VERIFIED: offline suite PASS (incl. test_headlights), types 0 new, stylua, selen
 NOT verified in Studio: which way is "front" on each truck (lamps use the chassis' -Z face; if the beams point
 backwards, flip the sign in Headlights.client lampsFor), lights on at dusk for everyone, L toggles, dust on the dirt
 road and none on asphalt.
+
+## planner 2026-12-09: Vehicle skins data (flag vehicleSkins, OFF)
+Config/VehicleSkins.luau holds the skin recipes (base, earned, crate, six Mythic), crate odds (54/28/12/4/1.5/0.5), pity (Rare by 10, Epic by 30, none for Mythic) and a pure `roll(r1, r2, pityRare, pityEpic)`. Nothing reads it yet. Test: tests/test_vehicle_skins. Build lane, when ready: the Vehicle crate in Rolls (PolicyService check, odds panel, every roll gives something, duplicates to Skin Scrap) and a garage preview. Not verified in Studio. Design: docs/DESIGN/VEHICLE_SKINS.md.

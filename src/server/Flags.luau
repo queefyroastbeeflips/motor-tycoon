@@ -29,6 +29,7 @@ local state: { [string]: boolean } = {
 	restore = false, -- V2-10: the Restoration Bench (needs physicalParts)
 	barnKeys = false, -- V2-15: garage keys and the locked garage in the hidden barn (needs physicalParts)
 	rolls = false, -- Gold Bolts and crates (docs/DESIGN/ROLLS_AUCTION_PREMIUM.md)
+	vehicleSkins = false, -- vehicle skin crate and garage preview (docs/DESIGN/VEHICLE_SKINS.md)
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
 	auction = false, -- the auction house on one server (AuctionService)
 	guide = true, -- the marker that points to the current goal (GuideService)
