@@ -29,6 +29,7 @@ RateLimit.LIMITS = {
 	BuildAction = { rate = 5, burst = 10 },
 	PlotAccess = { rate = 4, burst = 6 },
 	DeliverContract = { rate = 0.5, burst = 1 },
+	TruckHelp = { rate = 1, burst = 2 },
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60

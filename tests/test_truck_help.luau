@@ -1,0 +1,15 @@
+-- Flip truck and Bring my truck (LAUNCH_SPECS L9): the shared rules.
+local load = newServer({}, nil)
+local TruckHelp = load("TruckHelp")
+
+check(TruckHelp.isTipped(0.2), "on its side is tipped")
+check(TruckHelp.isTipped(-1), "upside down is tipped")
+check(not TruckHelp.isTipped(0.9), "a slope is not tipped")
+check(TruckHelp.cooldownLeft("flip", nil, 100) == 0, "never used: ready")
+check(TruckHelp.cooldownLeft("recall", 100, 110) == 35, "recall waits 45 s")
+check(TruckHelp.cooldownLeft("recall", 100, 146) == 0, "recall ready after 45 s")
+check(TruckHelp.cooldownLeft("flip", 100, 104) == 6, "flip waits 10 s")
+local x, z = TruckHelp.flatFacing(0, 0)
+check(x == 0 and z == -1, "straight up or down faces north")
+local a, b = TruckHelp.flatFacing(3, 4)
+check(math.abs(a - 0.6) < 1e-9 and math.abs(b - 0.8) < 1e-9, "facing is flattened and normalised")

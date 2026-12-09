@@ -18,6 +18,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | BuildAction | 5, 10 | flag building on; "place" or "remove"; piece id, cell, level and turn checked against Config/Build; own yard only, owner within 24 studs of it; cap, overlap, machines, materials checked | BuildService |
 | PlotAccess | 4, 6 | "set" or "clear"; user id and role types checked; only players here or already listed; own lists only | PermissionService |
 | Sprint | 5, 10 (releasing is never limited) | only `true` counts as held; stamina and speed are server side | SprintService |
+| TruckHelp | 1, 2 | only "flip" or "recall"; own truck, distance, tilt, speed and cooldowns (10 s / 45 s) are server side | TruckHelpService |
 | RollAction | 2, 4 | flag rolls on; "open" or "roll"; crate id a key of Config/Rolls; server checks PolicyService, Bolts and Stash room | RollService |
 | DeliverContract | 0.5, 1 | index integer 1-3; player within 30 studs of the Contract Board (Util/Range) | ContractService |
 

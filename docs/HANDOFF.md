@@ -1959,3 +1959,17 @@ Built:
 VERIFIED: offline suite PASS (Linux checkout), stylua, selene, rojo build.
 NOT verified in Studio: fill a pickup past 540/600 and sell (stamp and bonus); strip five crates fast (x2..x5).
 Not done from the specs yet: the combo sound pitch climb (AudioFx owns the ding) and reduced motion (needs L4 settings).
+
+## 2026-12-08 ~19:50 CT planner (building): Flip truck and Bring my truck (LAUNCH_SPECS L9, bible decision 13)
+Built:
+- Config/TruckHelp (rules, tested), server/Services/TruckHelpService (flag truckHelp, on), remote TruckHelp
+  ("flip" | "recall"; RateLimit 1/s burst 2; REMOTES.md updated), client/TruckHelp.client.luau (one button under the
+  daily chip, 130 x 44: "Bring truck", or "Flip truck" while your truck is tipped and within 30 studs).
+- Flip: own truck, within 30 studs, tipped more than 60 degrees, slower than 5 studs/s; set upright 3 studs up facing
+  the same way; 10 s cooldown. Recall: not while seated in it; lands 12 studs behind you on the ground below
+  (raycast, refuses with "No room here" if none), facing your way; 45 s cooldown. Both use VehicleService.teleport
+  (trailer comes along, speed guard rebaselines); the load stays.
+VERIFIED: offline suite PASS (incl. new test_truck_help), stylua, selene, rojo build.
+NOT verified in Studio: flip a truck on its side; recall from Pine Ridge with cargo; recall indoors (should refuse or
+land on the roof; tell the planner if it lands somewhere silly); the button does not cover anything on a phone.
+Not done from L9 yet: refusing recall during timed runs (no timing core yet) and the "while you were away" panel.
