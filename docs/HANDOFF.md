@@ -1991,3 +1991,10 @@ player attribute IncomePerMin every 10 s. The goal line's upgrade text now ends 
 VERIFIED: offline suite PASS (incl. test_income_rate), stylua, selene, rojo build.
 NOT verified in Studio: play 6+ minutes and read the goal line.
 Not done from L7 yet: pinning a goal (needs a save field and a remote).
+
+## 2026-12-08 ~21:10 CT planner (building): lost-and-found never auto-sells (LAUNCH_SPECS L8)
+PartStash.EXPIRE = false: parts in lost-and-found (stash full) now wait for their owner with no time limit instead of
+being sold at half value after 24 h. Set EXPIRE = true to bring the old rule back. Only matters once physical parts
+are on (Update 1). Test added to test_part_stash. VERIFIED: offline suite PASS, stylua, selene.
+Also checked: the "while you were away" message (machine jobs finished offline, convoy share) already exists as join
+toasts (MachineService, ConvoyService, PLANNER item OF), so LAUNCH_SPECS L9's third part is covered for launch.

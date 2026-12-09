@@ -75,3 +75,15 @@ D.storeOverride = old
 local s = D._loadProfile({ UserId = 1, Name = "old" })
 check(s.data.money == 42 and s.data.inventory.MixedScrap == 3, "old values kept")
 check(#s.data.stash == 0 and #s.data.lostFound == 0 and #s.data.worldParts == 0, "new lists added")
+
+-- LAUNCH_SPECS L8: lost-and-found waits for its owner; a part a year old is still there and nothing is sold.
+local kept = Types.defaultPlayerData()
+for _ = 1, Stash.CAP do
+	Stash.add(kept, { d = defId, r = 1, c = 1, v = 10 }, 0)
+end
+check(
+	Stash.add(kept, { d = defId, r = 1, c = 1, v = 10 }, 0) == "lost",
+	"a full stash sends it to lost and found"
+)
+local soldCount, soldMoney = Stash.expire(kept, 365 * 24 * 3600)
+check(soldCount == 0 and soldMoney == 0 and #kept.lostFound == 1, "lost and found never auto-sells")

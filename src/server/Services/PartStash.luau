@@ -4,7 +4,8 @@
 --                    is sold, despawns or is stored, so a leave, a shutdown or a crash (up to the last autosave)
 --                    loses nothing: whatever is still listed is put away on the next visit (settle).
 --   data.stash       stored parts, at most CAP
---   data.lostFound   what did not fit; after LOST_SECONDS it is sold at half value, never silently deleted
+--   data.lostFound   what did not fit; it waits there for its owner with no time limit (LAUNCH_SPECS L8, the never-
+--                    lose-progress pillar). EXPIRE = true brings back the old rule (sold at half value after a day).
 -- No function here yields, so a part can never be in two lists.
 
 local PartCatalog = require(game.ReplicatedStorage.Shared.Config.PartCatalog)
@@ -13,6 +14,7 @@ local Types = require(game.ReplicatedStorage.Shared.Types)
 local PartStash = {}
 
 PartStash.CAP = 60
+PartStash.EXPIRE = false -- LAUNCH_SPECS L8: lost-and-found never auto-sells
 PartStash.LOST_SECONDS = 24 * 60 * 60
 PartStash.LOST_RATE = 0.5
 
@@ -63,6 +65,9 @@ end
 -- Removes lost-and-found entries that are too old. Returns how many and what they are worth at half price.
 function PartStash.expire(data: Types.PlayerData, now: number): (number, number)
 	local count, money = 0, 0
+	if not PartStash.EXPIRE then
+		return count, money
+	end
 	for i = #data.lostFound, 1, -1 do
 		local entry = data.lostFound[i]
 		if now - (entry.t or now) >= PartStash.LOST_SECONDS then
