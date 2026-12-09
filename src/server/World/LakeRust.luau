@@ -313,6 +313,22 @@ function LakeRust.build(map: Instance)
 	)
 	if bell then
 		CollectionService:AddTag(bell, "ReedBell")
+		-- Same pickup convention as the other quest objects: tag QuestObject, Target = the quest step target, and a
+		-- disabled prompt for QuestService to switch on while the step is active.
+		bell:SetAttribute("Target", "ReedBell")
+		CollectionService:AddTag(bell, "QuestObject")
+		local glint = Instance.new("PointLight")
+		glint.Color = Color3.fromRGB(255, 214, 120)
+		glint.Range = 8
+		glint.Brightness = 0.8
+		glint.Parent = bell
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "QuestPickup"
+		prompt.ActionText = "Pick up"
+		prompt.ObjectText = "Reed's bell"
+		prompt.MaxActivationDistance = 8
+		prompt.Enabled = false
+		prompt.Parent = bell
 	end
 
 	-- Reeds along the north shore: thin sticks, cheap.
