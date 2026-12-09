@@ -33,6 +33,7 @@ local state: { [string]: boolean } = {
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
 	auction = false, -- the auction house on one server (AuctionService)
 	guide = true, -- the marker that points to the current goal (GuideService)
+	firstTips = true, -- GAME_BIBLE 22.9: first-time tips, once each (FirstTipService, Config/FirstTips)
 	headlights = true, -- LAUNCH_SPECS L3: truck headlights, auto at dusk (LightsService, Headlights.client)
 	timing = true, -- LAUNCH_SPECS L10: Speedway lap clock and Stunt Park jump distance (CheckpointService)
 	arrivalBanner = true, -- LAUNCH_SPECS L10: the region arrival banner (ArrivalService)

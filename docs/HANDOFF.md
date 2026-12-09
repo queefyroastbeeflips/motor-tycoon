@@ -2088,3 +2088,14 @@ road and none on asphalt.
 
 ## planner 2026-12-09: Vehicle skins data (flag vehicleSkins, OFF)
 Config/VehicleSkins.luau holds the skin recipes (base, earned, crate, six Mythic), crate odds (54/28/12/4/1.5/0.5), pity (Rare by 10, Epic by 30, none for Mythic) and a pure `roll(r1, r2, pityRare, pityEpic)`. Nothing reads it yet. Test: tests/test_vehicle_skins. Build lane, when ready: the Vehicle crate in Rolls (PolicyService check, odds panel, every roll gives something, duplicates to Skin Scrap) and a garage preview. Not verified in Studio. Design: docs/DESIGN/VEHICLE_SKINS.md.
+
+## 2026-12-09 ~01:10 CT planner (building): first-time tips (GAME_BIBLE 22.9, launch list "ship if ready")
+Built: Config/FirstTips (pure, tested: six tips in priority order, once each, none in the first 60 s of a session,
+at least 45 s between two). server/Services/FirstTipService (flag `firstTips`): once a second per player it checks
+the moments: a rare find (reported by CodexService), own truck in mud, bed 80%+ full, standing within 14 studs of one
+of your placed machines, night, tier 1+ (contracts). A shown tip is a "Tip: ..." toast and is saved in
+discoveries.tip_<id>, so it never comes back, even on another server. The settings panel now shows "First-time tips"
+(the `hints` key; off = no tips). Loading-screen tips already existed (Loading.client).
+VERIFIED: offline suite PASS (incl. test_first_tips), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: a fresh save sees the night and mud tips once and never again after rejoin.
+Note for the art/map lane: src/client/DustStorm.client.luau is untracked in the shared tree (not mine; left alone).
