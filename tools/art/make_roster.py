@@ -10,7 +10,7 @@ import bpy  # noqa: E402
 
 ROW1 = ["Hatchback", "Sedan", "Coupe", "Muscle", "Cruiser", "Supercar", "Roadster"]
 ROW2 = ["Wagon", "Van", "Pickup", "CrewCab", "Trail", "Crawler", "BoxTruck"]
-ROW3 = ["HotRod", "DuneBuggy", "UTV"]
+ROW3 = ["HotRod", "DuneBuggy", "UTV", "RallyWagon", "Lowrider"]
 
 
 def main(out, yaw=235.0):
@@ -20,7 +20,7 @@ def main(out, yaw=235.0):
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.55, 0.56), 0.5))
     for row, names in enumerate((ROW1, ROW2, ROW3)):
         for i, n in enumerate(names):
-            sk.car(n, (-44 + i * 17, 24 - row * 22, 0), yaw)
+            sk.car(n, (-44 + i * 15.5, 24 - row * 22, 0), yaw)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.2
     sun.rotation_euler = (0.9, 0.3, 0.6)

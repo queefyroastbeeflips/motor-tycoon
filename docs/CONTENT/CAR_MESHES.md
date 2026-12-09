@@ -106,3 +106,5 @@ Window pass (2026-12-08): side glass is larger on every road car (each window gr
 
 ## Headroom pass (planner 2026-12-08)
 Closed cars now have a roof at least 3.45 above the chassis centre (flat roof points only; hood and deck are untouched). The driver seat moved from y 1.3, z -2.5 (high, under the sloped windscreen) to y -0.7 with a per-car z under the flat roof (CarMeshes.SEAT, generated from the specs by update_car_meshes.py). Estimate: a seated head tops out about 3.0 above the chassis centre; QA 87 checks it in Studio. With the plain block cab only the lower seat applies.
+
+New bodies (2026-12-08): RallyWagon (blue, livery stripes, light bar, spare) and Lowrider (purple, long and low). Both sets exist (cars_narrow, cars_narrow_lite), geometry and seat entries are in CarMeshes. 19 road vehicles in total. A limousine was tried and dropped: the fixed 8 stud wheelbase makes the overhangs look wrong.

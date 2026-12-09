@@ -136,6 +136,22 @@ CARS = {
         top=[(-6.0, 1.2, 2.4), (-5.3, 1.9, 2.6), (-3.0, 2.1, 2.7), (-1.5, 2.2, 2.5), (1.0, 2.2, 2.5), (1.6, 1.75, 3.3), (5.9, 1.75, 3.3)],
         screen=(-3.0, -2.95), rear=(1.0, 1.05), windows=[(-0.6, -0.4)], color=(0.3, 0.5, 0.25), cage=True, bed=(1.7, 5.9),
     ),
+    # Rally wagon: estate with livery stripes, spare wheel and a roof light bar.
+    "RallyWagon": dict(
+        nt=3.3,
+        len=1.25,
+        lamp="round", spare=True, lightbar=True,
+        top=[(-6.0, 1.2, 2.3), (-5.3, 1.75, 2.55), (-3.0, 2.0, 2.65), (-1.6, 3.5, 2.4), (5.0, 3.55, 2.4), (5.9, 3.0, 2.5)],
+        screen=(-3.0, -1.6), rear=(5.0, 5.9), windows=[(-1.3, 0.8), (1.1, 3.0), (3.3, 4.7)], color=(0.1, 0.25, 0.65), stripe=(0.97, 0.97, 0.97), rack=True,
+    ),
+    # Lowrider: long, low three-box with chrome-ish round lamps and a stripe.
+    "Lowrider": dict(
+        nt=3.2,
+        len=1.6,
+        lamp="round",
+        top=[(-6.0, 0.9, 2.3), (-5.3, 1.4, 2.6), (-2.6, 1.7, 2.7), (-1.1, 2.9, 2.4), (2.2, 2.95, 2.4), (3.6, 1.7, 2.6), (5.6, 1.7, 2.7), (5.95, 1.3, 2.65)],
+        screen=(-2.6, -1.1), rear=(2.2, 3.6), windows=[(-0.9, 0.8), (1.0, 2.0)], color=(0.5, 0.1, 0.55), stripe=(0.9, 0.75, 0.2),
+    ),
     # Tow truck: cab, flat deck, A-frame boom (the game's hero vehicle).
     "TowTruck": dict(
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
