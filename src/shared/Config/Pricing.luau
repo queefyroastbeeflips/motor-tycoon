@@ -15,4 +15,17 @@ function Pricing.price(kind: string, basePrice: number, ownedCount: number): num
 	return math.floor(basePrice * (1 + Pricing.MACHINE_STEP * n) + 0.5)
 end
 
+-- FULL LOAD (docs/LAUNCH_SPECS.md L2): selling from a truck that is at least 90% full pays 5% more on what came off
+-- the truck. The haul is the hero, so a full bed is worth driving home.
+Pricing.FULL_LOAD_THRESHOLD = 0.9
+Pricing.FULL_LOAD_BONUS = 0.05
+
+-- The bonus for selling `truckValue` worth of the truck's load, given its weight and capacity at the moment of sale.
+function Pricing.fullLoadBonus(weight: number, capacity: number, truckValue: number): number
+	if capacity <= 0 or truckValue <= 0 or weight < capacity * Pricing.FULL_LOAD_THRESHOLD then
+		return 0
+	end
+	return math.floor(truckValue * Pricing.FULL_LOAD_BONUS + 1e-6)
+end
+
 return Pricing

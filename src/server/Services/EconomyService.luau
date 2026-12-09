@@ -43,4 +43,17 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 	return earned
 end
 
+-- A sale bonus paid by the game (FULL LOAD): counts as sale income and toward tiers, like the sale it rides on.
+function EconomyService.payBonus(player: Player, amount: number): boolean
+	local data = DataService.get(player)
+	if not data or amount <= 0 or amount ~= math.floor(amount) then
+		return false
+	end
+	Ledger.source(player, "sell", amount)
+	data.stats.totalEarned += amount
+	DataService.markDirty(player)
+	ProgressionService.check(player)
+	return true
+end
+
 return EconomyService

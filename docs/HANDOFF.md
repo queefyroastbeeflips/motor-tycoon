@@ -1947,3 +1947,15 @@ DailyService: a missed day no longer restarts the streak; the next claim continu
 Config/Shops (needsParts, needsRestore), so nothing to do there.
 VERIFIED: offline suite PASS, stylua clean, selene 0/0. NOT verified in Studio: DevDaily with a skipped day keeps the
 streak.
+
+## 2026-12-08 ~19:15 CT planner (building): FULL LOAD (L2) and the strip combo (L1)
+Built:
+- FULL LOAD: the dealer's "Sell all" measures the parked truck first; at 90%+ of capacity it pays 5% of the truck
+  load's raw value on top (Config/Pricing.fullLoadBonus, EconomyService.payBonus: Ledger kind "sell", counts toward
+  tiers). Toast "FULL LOAD! +5% bonus: +$N" and the player attribute FullLoadAt for the client stamp.
+- client/Combo.client.luau (new): "Combo xN" from 2 steps within 8 s, pop and colour climb to x10, fades after 8 s
+  idle; the red rubber-stamp "FULL LOAD!" when FullLoadAt changes. Display only.
+- tests/test_full_load.luau (new).
+VERIFIED: offline suite PASS (Linux checkout), stylua, selene, rojo build.
+NOT verified in Studio: fill a pickup past 540/600 and sell (stamp and bonus); strip five crates fast (x2..x5).
+Not done from the specs yet: the combo sound pitch climb (AudioFx owns the ding) and reduced motion (needs L4 settings).

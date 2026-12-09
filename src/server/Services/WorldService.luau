@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local Machines = require(ReplicatedStorage.Shared.Config.Machines)
 local Materials = require(ReplicatedStorage.Shared.Config.Materials)
+local Pricing = require(ReplicatedStorage.Shared.Config.Pricing)
 local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Roads = require(ReplicatedStorage.Shared.Config.Roads)
@@ -193,6 +194,23 @@ local function makeDealer(position: Vector3, parent: Instance)
 		if not data then
 			return
 		end
+		-- FULL LOAD (LAUNCH_SPECS L2): measured on the parked truck before anything is sold.
+		local truck = TruckStock.nearby(player)
+		local fullLoadBonus = 0
+		if truck then
+			local truckValue = 0
+			for materialId, qty in truck.cargo do
+				local def = Materials[materialId]
+				if def and def.rawValue > 0 then
+					truckValue += def.rawValue * qty
+				end
+			end
+			fullLoadBonus = Pricing.fullLoadBonus(
+				CargoService.weight(truck),
+				CargoService.capacity(truck),
+				truckValue
+			)
+		end
 		-- Snapshot keys first: sellAll mutates the inventory table.
 		local ids = {}
 		for materialId in Materials do
@@ -214,6 +232,10 @@ local function makeDealer(position: Vector3, parent: Instance)
 					string.format("Kept %d Mixed Scrap for your machine", keep)
 				)
 			end
+		end
+		if fullLoadBonus > 0 and EconomyService.payBonus(player, fullLoadBonus) then
+			NotifyService.send(player, string.format("FULL LOAD! +5%% bonus: +$%d", fullLoadBonus))
+			player:SetAttribute("FullLoadAt", os.clock()) -- the client stamps it (Combo.client)
 		end
 	end)
 end
