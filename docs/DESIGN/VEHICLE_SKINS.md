@@ -58,3 +58,6 @@ Pity: Rare or better by roll 10, Epic or better by roll 30. There is no pity for
 1. Art lane: skin recipe data in Config (colour, stripe colour, light colour, finish) and the preview in the garage.
 2. Build lane: Vehicle crate behind the existing `rolls` flag, reusing the Paint crate screen and odds panel.
 3. Later: skins tradeable on the auction house, seasonal skins, Guild liveries.
+
+## Preview
+`docs/CONTENT/art/skin_preview.jpg` shows ten of these skins on one car (made by `tools/art/skin_preview.py`). It is a concept render: gold and chrome look flatter than they will in game, because Roblox has its own lighting and no mirror reflections. The glow stripes (Aurora, Black Hole, Lava Flow, Galaxy) are the part to build as Neon in game.

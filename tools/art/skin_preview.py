@@ -1,0 +1,86 @@
+"""Garage preview of vehicle skins (docs/DESIGN/VEHICLE_SKINS.md, Config/VehicleSkins.luau) on one car, ten at a time.
+Usage: NARROW=1 LITE=1 python3 tools/art/skin_preview.py OUT.png [CarName]   (about 4 minutes on CPU)
+The recipes here are a quick copy of the data for the picture; the game reads Config/VehicleSkins."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import car_kit as ck  # noqa: E402
+import scene_kit as sk  # noqa: E402
+import bpy  # noqa: E402
+
+
+def c(r, g, b):
+    return (r / 255, g / 255, b / 255)
+
+
+# name, body colour, finish, stripe colour or None, effect colour or None
+SKINS = [
+    ("Sandstorm", c(196, 170, 120), "matte", None, None),
+    ("Hazard Orange", c(240, 130, 20), "gloss", c(30, 30, 32), None),
+    ("Racing Stripe", c(20, 60, 140), "gloss", c(235, 232, 220), None),
+    ("Chrome", c(205, 212, 220), "chrome", None, None),
+    ("Gold Hubcap", c(212, 175, 55), "metallic", None, None),
+    ("Solid Gold", c(235, 190, 60), "chrome", None, None),
+    ("Aurora", c(60, 200, 150), "shift", c(150, 90, 240), c(150, 90, 240)),
+    ("Black Hole", c(10, 8, 14), "matte", c(150, 70, 230), c(150, 70, 230)),
+    ("Lava Flow", c(48, 38, 36), "gloss", c(255, 110, 20), c(255, 110, 20)),
+    ("Galaxy", c(18, 24, 70), "gloss", c(235, 232, 220), c(120, 150, 255)),
+]
+
+
+def style(body_mat, finish, shift_to):
+    nodes, links = body_mat.node_tree.nodes, body_mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    base = tuple(bsdf.inputs["Base Color"].default_value)[:3]
+    rough, metal = {"gloss": (0.3, 0.1), "matte": (0.9, 0.0), "metallic": (0.3, 0.85), "chrome": (0.07, 1.0), "shift": (0.25, 0.6)}[finish]
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Metallic"].default_value = metal
+    if finish == "shift" and shift_to:  # colour changes with the viewing angle
+        lw = nodes.new("ShaderNodeLayerWeight")
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color = (*base, 1)
+        ramp.color_ramp.elements[1].color = (*shift_to, 1)
+        links.new(lw.outputs["Facing"], ramp.inputs[0])
+        links.new(ramp.outputs[0], bsdf.inputs["Base Color"])
+
+
+def glow(obj, colour, strength):
+    for mat in obj.data.materials:
+        bsdf = mat.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (*colour, 1)
+        bsdf.inputs["Emission Color"].default_value = (*colour, 1)
+        bsdf.inputs["Emission Strength"].default_value = strength
+
+
+def main(out, name="Sedan"):
+    ck.reset()
+    sk.sky(top=(0.55, 0.65, 0.8), mid=(0.8, 0.8, 0.82), horizon=(0.95, 0.9, 0.82))
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
+    bpy.context.object.data.materials.append(ck.material("floor", (0.45, 0.45, 0.47), 0.5))
+    for i, (label, colour, finish, stripe, effect) in enumerate(SKINS):
+        spec = ck.CARS[name]
+        spec["stripe"] = stripe or (0.9, 0.9, 0.9)
+        loc = (-30 + (i % 5) * 15, 8 - (i // 5) * 17, 0)
+        parts = sk.car(name, loc, 235.0, color=colour)
+        for p in parts:
+            low = p.name.lower()
+            if "body" in low and p.data.materials and "paint" in p.data.materials[0].name:
+                style(p.data.materials[0], finish, effect if finish == "shift" else None)
+            if "stripe" in low:
+                if stripe:
+                    glow(p, stripe, 3.0 if effect else 0.0)
+                else:
+                    p.hide_render = True
+            if label == "Black Hole" and "lampf" in low:
+                glow(p, c(170, 90, 240), 6.0)
+        ck.CARS[name].pop("stripe", None)
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 3.0
+    sun.rotation_euler = (0.9, 0.3, 0.6)
+    bpy.context.scene.collection.objects.link(sun)
+    sk.render(out, 2000, 1000, (0, -75, 36), (0, 0, 3), lens=34, samples=40)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "Sedan")
