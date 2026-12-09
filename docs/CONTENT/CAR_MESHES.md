@@ -101,3 +101,5 @@ Also added: `Crawler` (Mud Crawler, narrow body for the game's 4.4 width) in ass
 
 ## Proportion pass (planner 2026-12-08)
 Road cars are now about 10% longer and their cabins about 10% lower (Van, Trail, Crawler, UTV, DuneBuggy and BoxTruck keep their height). Wheelbase is unchanged, so overhangs grow and the game's wheels still line up. Both the full and lite narrow sets were regenerated and CarMeshes.GEOMETRY updated; import the new files, not older ones.
+
+Window pass (2026-12-08): side glass is larger on every road car (each window grows 0.3 per end, 0.4 pillar kept). Both narrow sets regenerated again.

@@ -330,10 +330,16 @@ def glass(car):
     bm = bmesh.new()
     top = car["top"]
     centre = Vector((0, 0, 1.0))
+    wins = sorted(car["windows"])
+    grown = []
+    for i, (a, b) in enumerate(wins):  # bigger side glass: grow each window, keeping a 0.4 pillar between neighbours
+        lo = wins[i - 1][1] + 0.4 if i else a - 0.45
+        hi = wins[i + 1][0] - 0.4 if i + 1 < len(wins) else b + 0.45
+        grown.append((max(min(a - 0.3, a), lo) if a - 0.3 < lo else a - 0.3, min(b + 0.3, hi) if b + 0.3 > hi else b + 0.3))
     for s in (-1, 1):
-        for z0, z1 in car["windows"]:
+        for z0, z1 in grown:
             pts = []
-            for z, t in ((z0, 0.1), (z1, 0.1), (z1 - 0.12, 0.9), (z0 + 0.12, 0.9)):
+            for z, t in ((z0, 0.06), (z1, 0.06), (z1 - 0.2, 0.93), (z0 + 0.2, 0.93)):
                 x, y = side_point(top, z, t)
                 pts.append((s * x, y + 0.12, z))
             quad_out(bm, pts, centre)
