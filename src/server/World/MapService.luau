@@ -48,6 +48,7 @@ local SalvageSpots = require(script.Parent.SalvageSpots)
 local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
 local ShowPads = require(script.Parent.ShowPads)
+local QuestObjects = require(script.Parent.QuestObjects)
 local RegionBeacons = require(script.Parent.RegionBeacons)
 local CliffRails = require(script.Parent.CliffRails)
 local RegionVariety = require(script.Parent.RegionVariety)
@@ -507,6 +508,10 @@ function MapService.start()
 	local padsOk, padsErr = pcall(ShowPads.build, map)
 	if not padsOk then
 		warn("[MapService] ShowPads failed: " .. tostring(padsErr))
+	end
+	local questOk, questErr = pcall(QuestObjects.build, map)
+	if not questOk then
+		warn("[MapService] QuestObjects failed: " .. tostring(questErr))
 	end
 	local beaconsOk, beaconsErr = pcall(RegionBeacons.build, map)
 	if not beaconsOk then

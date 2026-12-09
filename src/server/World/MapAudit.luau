@@ -25,6 +25,7 @@ local Yard = require(ReplicatedStorage.Shared.Config.Yard)
 local SalvageSpots = require(script.Parent.SalvageSpots)
 local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
+local QuestObjects = require(script.Parent.QuestObjects)
 local TownSquare = require(script.Parent.TownSquare)
 local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
 local StuntPark = require(script.Parent.StuntPark)
@@ -217,6 +218,20 @@ function MapAudit.anchors(): { Anchor }
 			)
 		end
 	end
+	-- Quest objects: the rusted car's site on the Slag Flats and a spot beside the jump weight (the weight itself
+	-- sits under a ramp, so the audit stands to its side).
+	add(
+		"Rusted car approach",
+		flat(QuestObjects.FLATS_CAR.X + 8, QuestObjects.FLATS_CAR.Z),
+		false,
+		offsets({ { 0, -4 }, { 0, 4 } })
+	)
+	add(
+		"Jump weight approach",
+		flat(QuestObjects.jumpSpot().X + 8, QuestObjects.jumpSpot().Z),
+		true,
+		offsets({ { 0, -2 }, { 0, 2 } })
+	)
 	for _, plinth in CollectionService:GetTagged("GarageBeacon") do
 		add(
 			"Beacon approach " .. tostring(plinth:GetAttribute("RegionId")),
