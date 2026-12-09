@@ -1,6 +1,7 @@
 --!strict
 -- DailyService: the daily streak. The first time a player joins on a new UTC day they get cash (Ledger kind
--- "daily"); come back the next day and the streak grows, miss a day and it restarts at 1 (the best is kept).
+-- "daily"); every day you come back the streak grows. Missing a day pauses it: the next claim carries on from where
+-- you were (bible decision 11: never punish a day away). The best is kept.
 -- A 7-day cycle: day 3 unlocks the Daily Teal paint, day 7 gives a gold licence plate.
 -- Saved as numbers in data.discoveries: daily_day (last paid day number), daily_streak, daily_best.
 -- daily_day is written BEFORE paying so a day can never pay twice. Cosmetics are discoveries daily_tint, daily_plate.
@@ -60,7 +61,7 @@ function DailyService.claim(player: Player): boolean
 		return false
 	end
 	local streak = getNum(data, "daily_streak")
-	streak = if last == now - 1 then streak + 1 else 1
+	streak += 1 -- a missed day pauses the streak, it never restarts it (bible decision 11)
 	setNum(data, "daily_day", now) -- first: never pay twice
 	setNum(data, "daily_streak", streak)
 	setNum(data, "daily_best", math.max(getNum(data, "daily_best"), streak))
@@ -85,7 +86,7 @@ function DailyService.claim(player: Player): boolean
 	publish(player, data)
 	NotifyService.send(
 		player,
-		string.format("Daily streak: day %d (%d in a row). +$%d.%s", day, streak, cash, extra)
+		string.format("Daily streak: day %d (%d days so far). +$%d.%s", day, streak, cash, extra)
 	)
 	if extra ~= "" then
 		task.defer(function()
