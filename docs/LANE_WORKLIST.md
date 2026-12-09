@@ -20,8 +20,9 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       L10 arrival banner (HANDOFF ~19:15, ~19:50, ~20:20)
 - [~] Also BUILT 2026-12-08: L7 time estimate on the goal line, L8 lost-and-found never auto-sells; L9 while-away
       already existed as join toasts
-- [~] L6 badges: BUILT 2026-12-08 (BadgeAwardService), waiting on Parker to create the badges and paste the ids
-- [ ] Still to build: L7 goal pin, L3 truck feel, L4 settings, L5 minimap, L10 lap timer and jump distance
+- [~] L6 badges: BUILT 2026-12-08 (BadgeAwardService, 25 of 29 hooked), waiting on Parker to create the badges and paste the ids
+- [~] L10 Speedway lap clock and Stunt Park jump distance: BUILT 2026-12-08 (CheckpointService, flag timing), need a Studio drive
+- [ ] Still to build: L7 goal pin, L3 truck feel, L4 settings, L5 minimap
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),

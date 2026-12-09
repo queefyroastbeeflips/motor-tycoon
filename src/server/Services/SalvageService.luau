@@ -34,6 +34,7 @@ local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: a
 
 local ToolLadder = require(game.ReplicatedStorage.Shared.Config.ToolLadder)
 local Badges = require(game.ReplicatedStorage.Shared.Config.Badges)
+local Combo = require(game.ReplicatedStorage.Shared.Config.Combo)
 local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RegionEconomy = require(game.ReplicatedStorage.Shared.Config.RegionEconomy)
 local Regions = require(game.ReplicatedStorage.Shared.Config.Regions)
@@ -64,7 +65,21 @@ function SalvageService.claimedByOther(player: Player, object: Instance): boolea
 	return true
 end
 
+-- The same strip combo the client draws (Config/Combo), kept here only for the Combo King badge.
+local combos: { [Player]: { count: number, at: number } } = {}
+
+local function countCombo(player: Player)
+	local now = os.clock()
+	local c = combos[player]
+	local count = Combo.nextCount(if c then c.count else 0, if c then c.at else nil, now)
+	combos[player] = { count = count, at = now }
+	if count >= Combo.CAP then
+		BadgeAwardService.award(player, "combo_king")
+	end
+end
+
 Players.PlayerRemoving:Connect(function(player: Player)
+	combos[player] = nil
 	for object, claim in claims do
 		if claim.userId == player.UserId then
 			claims[object] = nil
@@ -407,6 +422,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		end)
 	end
 	object:SetAttribute("Stage", stage) -- clients read this to show visual damage
+	countCombo(player)
 	-- Feedback for the acting player only (sound, particles, toast); one remote per accepted step.
 	Remotes.get("DismantleStep"):FireClient(player, {
 		object = object,

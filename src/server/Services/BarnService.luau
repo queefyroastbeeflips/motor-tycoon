@@ -16,6 +16,7 @@ local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local PlotService = require(script.Parent.PlotService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local BarnService = {}
@@ -316,6 +317,7 @@ function BarnService.start()
 					)
 					if flat.Magnitude <= Barn.DISCOVER_RADIUS then
 						data.discoveries["barn_found"] = true
+						BadgeAwardService.award(player, "barn_finder")
 						Ledger.source(player, "barn", Barn.DISCOVERY_REWARD)
 						DataService.markDirty(player)
 						NotifyService.send(

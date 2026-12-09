@@ -16,6 +16,7 @@ local DataService = require(script.Parent.DataService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local NotifyService = require(script.Parent.NotifyService)
 local CodexService = require(script.Parent.CodexService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local WeatherService = require(script.Parent.WeatherService)
 
 local BuriedCadillacService = {}
@@ -59,6 +60,7 @@ local function finishDig(player: Player)
 	if not data then
 		return
 	end
+	BadgeAwardService.award(player, "grave_digger")
 	if CodexService.discover(player, "BuriedCadillac") then
 		NotifyService.send(
 			player,

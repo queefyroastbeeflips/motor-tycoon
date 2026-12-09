@@ -24,6 +24,7 @@ local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local PartWorldService = require(script.Parent.PartWorldService)
 local VehicleService = require(script.Parent.VehicleService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local WreckClassService = require(script.Parent.WreckClassService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Flags = require(script.Parent.Parent.Flags)
@@ -265,6 +266,9 @@ local function intoBay(t: Tow, bay: BasePart, player: Player, crusher: boolean?)
 	t.awaySince = os.clock()
 	t.model:SetAttribute("BayOwner", player.UserId)
 	refreshPrompt(t)
+	if not crusher then
+		BadgeAwardService.award(player, "tow_pro")
+	end
 	NotifyService.send(
 		player,
 		if crusher

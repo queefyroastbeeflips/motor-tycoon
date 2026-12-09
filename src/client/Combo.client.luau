@@ -9,8 +9,11 @@ local TweenService = game:GetService("TweenService")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
-local COMBO_WINDOW = 8
-local COMBO_CAP = 10
+local ComboConfig =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Combo"))
+
+local COMBO_WINDOW = ComboConfig.WINDOW
+local COMBO_CAP = ComboConfig.CAP
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")

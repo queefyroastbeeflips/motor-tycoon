@@ -2010,3 +2010,18 @@ Barn Finder, Bookworm, Combo King, Sky High, Last Hauler.
 VERIFIED: offline suite PASS (incl. test_badges), stylua, selene, rojo build. With every id at 0 nothing is called.
 PARKER: create the badges in Creator Hub (Experience > Associated Items > Badges; names in DETAILS_BOOK 5), then
 paste each id into src/shared/Config/Badges.luau (or send the ids to any lane).
+
+## 2026-12-08 ~22:20 CT planner (building): lap clock and jump distance (LAUNCH_SPECS L10), more badge hooks
+Built: Config/LapRun (pure, tested: start in box 1, every box in order, a skipped box never finishes, a lap's finish
+starts the next lap, runs over 10 min are dropped), server/Services/CheckpointService (10 Hz, only while the player sits
+in their own truck; at launch only the Speedway lap from Config/TimeTrials; best lap saved in
+discoveries.best_lap_<route>; Stunt Park jump lanes: take-off = last spot in a launch box, landing = first ground hit
+0.3 s+ later, flat distance shown, best saved in discoveries.best_jump, Sky High badge at 150 studs), and
+client/LapTimer (clock at the top while a run is on, from the LapRoute and LapStart attributes). Flag `timing`.
+Never pays money. Also: Config/Combo (shared WINDOW 8 s, CAP 10; tested) so the server counts the same strip combo
+the client draws, and badges hooked: Combo King (x10), Tow Pro (first wreck into your Dismantle Bay), Grave Digger
+(Buried Cadillac), Barn Finder (hidden barn), Bookworm (any Codex group complete). Still not hooked: Lucky Find,
+Purple Haze, Gold Rush (Update 1 rarity), Last Hauler (Season 2).
+VERIFIED: offline suite PASS (incl. test_lap_run, test_combo), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: drive a full Speedway lap (clock shows, toast with time at the line), skip a checkpoint (no
+time), jump a Stunt Park ramp (distance toast). If the Speedway boxes are mis-sized the clock never starts.

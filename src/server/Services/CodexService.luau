@@ -14,6 +14,7 @@ local SalvageObjects = require(ReplicatedStorage.Shared.Config.SalvageObjects)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
+local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local CodexService = {}
@@ -87,6 +88,7 @@ function CodexService.discover(player: Player, id: string): boolean
 		if complete then
 			data.discoveries[group.milestoneKey] = true
 			Ledger.source(player, "codex", group.milestone)
+			BadgeAwardService.award(player, "bookworm")
 			NotifyService.send(
 				player,
 				string.format("Codex complete: %s! +$%d", group.title, group.milestone)
