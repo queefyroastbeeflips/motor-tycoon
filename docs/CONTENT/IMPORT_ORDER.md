@@ -16,3 +16,15 @@ Import assets/meshes/parts/part_Tyre.obj, part_Rim.obj and part_Brake.obj (Asset
 
 ## Lite or full? (planner 2026-12-08)
 Import the Lite files: `assets/meshes/cars_lite` (TowTruck and Flatbed, about 3k triangles each) and `assets/meshes/cars_narrow_lite` (the 17 road vehicles, about 2.5k each). CarMeshes.GEOMETRY already has them as TowTruckLite, FlatbedLite, SedanLite and so on. After importing, set `CarMeshes.SET_OF.TowTruck = "TowTruckLite"` and `CarMeshes.IDS.TowTruck = { Body = "rbxassetid://...", ... }`. The full sets (`cars`, `cars_narrow`) stay for close-up showcase use.
+
+## Launch vehicles: which files (planner 2026-12-09)
+Import in this order, from the folders named. SET_OF already points each vehicle at its set, so after importing only fill `CarMeshes.IDS.<VehicleId>`.
+| Vehicle id | Set | Folder, file prefix |
+|---|---|---|
+| StarterPickup | PickupGameLite | assets/meshes/cars_game_lite, Pickup_ |
+| HeavyPickup | CrewCabGameLite | assets/meshes/cars_game_lite, CrewCab_ |
+| Offroad4x4 | TrailGameLite | assets/meshes/cars_game_lite, Trail_ |
+| MudCrawler | CrawlerLite | assets/meshes/cars_narrow_lite, Crawler_ |
+| TowTruck, Flatbed | TowTruck, Flatbed | assets/meshes/cars (or cars_lite for the lighter ones: set SET_OF to TowTruckLite, FlatbedLite) |
+| Forklift, UtilityTrailer | same names | assets/meshes/work |
+The GameLite bodies are built for the game's 6-wide chassis (wheels at x +-3.9), so the code wheels line up with the arches. The other lite sets are narrower; use them only once `bodyWidth` is set per vehicle.

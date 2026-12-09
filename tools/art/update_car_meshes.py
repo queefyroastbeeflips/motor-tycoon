@@ -11,7 +11,7 @@ path = os.path.join(root, "src", "shared", "Config", "CarMeshes.luau")
 raw = open(path, newline="").read()
 crlf = "\r\n" in raw
 src = raw.replace("\r\n", "\n")
-SETS = [("cars", ""), ("work", ""), ("cars_lite", "Lite"), ("cars_narrow_lite", "Lite")]  # folder under assets/meshes, suffix on the set name
+SETS = [("cars", ""), ("work", ""), ("cars_lite", "Lite"), ("cars_narrow_lite", "Lite"), ("cars_game_lite", "GameLite")]  # folder under assets/meshes, suffix on the set name
 
 
 def one_set(folder, suffix):
@@ -45,6 +45,7 @@ for name, spec in ck.CARS.items():
     z = ck.seat_z(name, spec)
     rows.append("\t%s = { y = -0.7, z = %s }," % (name, z))
     rows.append("\t%sLite = { y = -0.7, z = %s }," % (name, z))
+    rows.append("\t%sGameLite = { y = -0.7, z = %s }," % (name, z))
 rows.append("\tForklift = { y = 0.3, z = 0.6 },  -- open frame with a cage: seat on the frame, head under the cage roof")
 seat = "CarMeshes.SEAT = {\n" + "\n".join(rows) + "\n} :: { [string]: { y: number, z: number } }\n"
 sa = src.index("CarMeshes.SEAT = {")

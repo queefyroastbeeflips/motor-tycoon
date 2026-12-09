@@ -685,7 +685,7 @@ OPEN_CARS = {"Roadster", "DuneBuggy", "UTV"}  # no roof to bump into
 
 def fitted(name, car):
     """The spec as it is really built: road cars longer and lower, closed cabins tall enough for a seated player."""
-    if os.environ.get("NARROW") and car.get("nt"):
+    if (os.environ.get("NARROW") or os.environ.get("GAMEWIDE")) and car.get("nt"):
         car = stretch(car, car.get("len", 1.25) * 1.1)  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
         if name not in TALL_BODIES:
             car = dict(car, top=[(z, 2.6 + (y - 2.6) * 0.9 if y > 2.6 else y, w) for z, y, w in car["top"]])  # lower, sleeker cabin
