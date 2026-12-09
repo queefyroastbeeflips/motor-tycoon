@@ -1,5 +1,5 @@
 --!strict
--- TruckHelp button (docs/LAUNCH_SPECS.md L9): one small button under the daily chip. It reads "Bring truck", or
+-- TruckHelp button (docs/LAUNCH_SPECS.md L9): one small button beside the Stats button. It reads "Bring truck", or
 -- "Flip truck" while your own truck is tipped over and you are near it. Display only: the server decides everything
 -- (TruckHelpService) and says why when it refuses.
 local Players = game:GetService("Players")
@@ -22,7 +22,7 @@ gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
 button.Name = "TruckHelpButton"
-button.Position = UDim2.fromOffset(12, 236) -- under the daily streak chip (DailyChip at y 205)
+button.Position = UDim2.fromOffset(130, 240) -- beside the Stats button (12, 240, 110 wide), not on top of it
 button.Size = UDim2.fromOffset(130, 44) -- 44 px minimum touch target (bible 26.2)
 button.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
 button.BackgroundTransparency = 0.08
@@ -34,6 +34,18 @@ button.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
+-- Short screens: Stats moves up to y 100, so this follows it.
+do
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local function layout()
+			button.Position =
+				UDim2.fromOffset(130, if camera.ViewportSize.Y < 500 then 100 else 240)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
 local edge = Instance.new("UIStroke")
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 edge.Color = Color3.fromRGB(255, 205, 60)

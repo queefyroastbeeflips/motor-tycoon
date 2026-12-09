@@ -31,6 +31,7 @@ RateLimit.LIMITS = {
 	DeliverContract = { rate = 0.5, burst = 1 },
 	TruckHelp = { rate = 1, burst = 2 },
 	PinGoal = { rate = 2, burst = 5 },
+	Settings = { rate = 2, burst = 10 }, -- 10 changes per 5 s (LAUNCH_SPECS L4)
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60

@@ -1,0 +1,40 @@
+-- Settings (LAUNCH_SPECS L4): only known keys, right types, ranges clamped; defaults per device.
+local load = newServer({}, nil)
+local Settings = load("Settings")
+
+local k, v = Settings.clean("sfxVolume", 0.42)
+check(k == "sfxVolume" and v == 0.4, "volume snapped to 0.05")
+k, v = Settings.clean("sfxVolume", 7)
+check(v == 1, "volume clamped to 1")
+k, v = Settings.clean("cameraSensitivity", 0.1)
+check(v == 0.5, "camera speed clamped to its own range")
+k, v = Settings.clean("sfxVolume", 0 / 0)
+check(k == nil and v == nil, "NaN refused")
+k, v = Settings.clean("reducedMotion", 1)
+check(k == nil, "a toggle needs a boolean")
+k, v = Settings.clean("reducedMotion", true)
+check(k == "reducedMotion" and v == true, "toggle accepted")
+k, v = Settings.clean("adminMode", true)
+check(k == nil, "unknown key refused")
+k, v = Settings.clean(5, true)
+check(k == nil, "non-string key refused")
+
+local pc = Settings.resolve({}, false)
+local phone = Settings.resolve(nil, true)
+check(
+	pc.sprintToggle == false and phone.sprintToggle == true,
+	"sprint toggle default differs by device"
+)
+check(pc.sfxVolume == 0.8 and pc.showNameplates == true, "defaults")
+local mine =
+	Settings.resolve({ sfxVolume = 0.3, showNameplates = false, junk = 1, hints = "no" }, false)
+check(mine.sfxVolume == 0.3 and mine.showNameplates == false, "saved values win")
+check(mine.hints == true and mine.junk == nil, "bad saved values fall back, unknown keys dropped")
+local shown = 0
+for _, def in Settings.DEFS do
+	check(def.default ~= nil, def.key .. " has a default")
+	if def.shown then
+		shown += 1
+	end
+end
+check(shown >= 4, "the panel has something to show")

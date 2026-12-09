@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
+local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -31,6 +32,9 @@ local COLORS = {
 }
 
 local function reducedMotion(): boolean
+	if Settings.get(player, "reducedMotion") == true then
+		return true
+	end
 	local ok, value = pcall(function()
 		return GuiService.ReducedMotionEnabled
 	end)

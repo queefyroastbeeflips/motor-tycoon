@@ -23,7 +23,9 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [~] L6 badges: BUILT 2026-12-08 (BadgeAwardService, 25 of 29 hooked), waiting on Parker to create the badges and paste the ids
 - [~] L10 Speedway lap clock and Stunt Park jump distance: BUILT 2026-12-08 (CheckpointService, flag timing), need a Studio drive
 - [~] L7 goal pin: BUILT 2026-12-08 (Config/Pin, remote PinGoal, save v14 pinnedGoal), need a Studio check
-- [ ] Still to build: L3 truck feel, L4 settings (save field already in v14), L5 minimap
+- [~] L4 settings panel: BUILT 2026-12-08 (Config/Settings, SettingsService, SettingsUi; 4 of 10 settings shown,
+      the rest wait for something that uses them), need a Studio check
+- [ ] Still to build: L3 truck feel (horn and squat need Parker), L5 minimap
 - [ ] Clean-up: Config/Vehicles stale prices (PLANNER)
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),

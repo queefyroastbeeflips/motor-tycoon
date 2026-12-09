@@ -10,6 +10,9 @@ local SoundService = game:GetService("SoundService")
 
 local Audio =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Audio"))
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -21,6 +24,12 @@ local group = Instance.new("SoundGroup")
 group.Name = "MotorTycoonSfx"
 group.Volume = 1
 group.Parent = SoundService
+-- Sound effects volume from the settings panel (LAUNCH_SPECS L4); the Sound button still mutes everything.
+local function applyVolume()
+	group.Volume = if muted then 0 else Settings.get(player, "sfxVolume") :: number
+end
+player:GetAttributeChangedSignal(Settings.ATTR .. "sfxVolume"):Connect(applyVolume)
+applyVolume()
 
 local function oneShot(id: string, volume: number, speed: number)
 	if id == "" or muted or playing >= Audio.MAX_ONE_SHOTS then
@@ -146,6 +155,6 @@ Instance.new("UICorner").Parent = button
 button.Activated:Connect(function()
 	muted = not muted
 	button.Text = if muted then "Sound: off" else "Sound: on"
-	group.Volume = if muted then 0 else 1
+	applyVolume()
 	player:SetAttribute("SfxMuted", muted)
 end)

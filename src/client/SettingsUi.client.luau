@@ -1,0 +1,237 @@
+--!strict
+-- Settings panel (docs/LAUNCH_SPECS.md L4). A "Settings" corner button opens a small panel with the settings that do
+-- something today (Config/Settings `shown`). Each change is shown at once (local attribute) and sent to the server,
+-- which checks it, saves it in the profile and sends it back as the same attribute, so it follows the player to every
+-- device. This script also applies the ones that have no other owner: other players' name tags (TitleTag).
+-- Sound effects volume is applied by AudioFx, reduced motion by Combo and Celebrate, sprint toggle by Sprint.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+)
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+local BODY = Color3.fromRGB(28, 32, 42)
+local ROW = Color3.fromRGB(46, 52, 66)
+local GOLD = Color3.fromRGB(255, 205, 60)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SettingsUi"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 6
+gui.Parent = playerGui
+
+local function round(parent: Instance, radius: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = parent
+end
+
+local button = Instance.new("TextButton")
+button.Name = "SettingsButton"
+button.Size = UDim2.fromOffset(110, 44)
+button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 16
+button.Text = "Settings"
+button.Parent = gui
+round(button, 8)
+-- Under the Sound button (y 292), same column; short screens follow the other corner buttons up.
+do
+	local camera = workspace.CurrentCamera
+	if camera then
+		local function layout()
+			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 256 else 344)
+		end
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		layout()
+	end
+end
+
+local panel = Instance.new("Frame")
+panel.Name = "SettingsPanel"
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.Size = UDim2.fromOffset(340, 64 + 52 * 6)
+panel.BackgroundColor3 = BODY
+panel.Visible = false
+panel.Parent = gui
+round(panel, 10)
+local edge = Instance.new("UIStroke")
+edge.Color = GOLD
+edge.Thickness = 1.5
+edge.Transparency = 0.3
+edge.Parent = panel
+local fit = Instance.new("UISizeConstraint")
+fit.MaxSize = Vector2.new(340, 9999)
+fit.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.Position = UDim2.fromOffset(14, 8)
+title.Size = UDim2.new(1, -70, 0, 36)
+title.BackgroundTransparency = 1
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.TextColor3 = GOLD
+title.Text = "Settings"
+title.Parent = panel
+
+local close = Instance.new("TextButton")
+close.AnchorPoint = Vector2.new(1, 0)
+close.Position = UDim2.new(1, -8, 0, 8)
+close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = ROW
+close.TextColor3 = Color3.new(1, 1, 1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+close.Text = "X"
+close.Parent = panel
+round(close, 8)
+
+local list = Instance.new("Frame")
+list.Position = UDim2.fromOffset(10, 58)
+list.Size = UDim2.new(1, -20, 1, -66)
+list.BackgroundTransparency = 1
+list.Parent = panel
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = list
+
+local function current(key: string): number | boolean
+	return Settings.get(player, key, isPhone)
+end
+
+local function change(key: string, value: number | boolean)
+	local cleanKey, cleanValue = Settings.clean(key, value)
+	if not cleanKey or cleanValue == nil then
+		return
+	end
+	player:SetAttribute(Settings.ATTR .. cleanKey, cleanValue) -- shown now; the server's copy follows
+	Remotes.get("Settings"):FireServer(cleanKey, cleanValue)
+end
+
+local function smallButton(parent: Instance, text: string, x: UDim2, width: number): TextButton
+	local b = Instance.new("TextButton")
+	b.AnchorPoint = Vector2.new(1, 0.5)
+	b.Position = x
+	b.Size = UDim2.fromOffset(width, 40)
+	b.BackgroundColor3 = Color3.fromRGB(70, 78, 96)
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 18
+	b.Text = text
+	b.Parent = parent
+	round(b, 8)
+	return b
+end
+
+local refreshers: { () -> () } = {}
+local shownCount = 0
+for order, def in Settings.DEFS do
+	if not def.shown then
+		continue
+	end
+	shownCount += 1
+	local row = Instance.new("Frame")
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, 0, 0, 44)
+	row.BackgroundColor3 = ROW
+	row.Parent = list
+	round(row, 8)
+	local name = Instance.new("TextLabel")
+	name.Position = UDim2.fromOffset(10, 0)
+	name.Size = UDim2.new(1, -150, 1, 0)
+	name.BackgroundTransparency = 1
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Font = Enum.Font.GothamMedium
+	name.TextSize = 16
+	name.TextColor3 = Color3.new(1, 1, 1)
+	name.Text = def.label
+	name.Parent = row
+	if def.kind == "toggle" then
+		local toggle = smallButton(row, "", UDim2.new(1, -4, 0.5, 0), 72)
+		local function refresh()
+			local on = current(def.key) == true
+			toggle.Text = if on then "On" else "Off"
+			toggle.BackgroundColor3 = if on
+				then Color3.fromRGB(50, 140, 80)
+				else Color3.fromRGB(85, 85, 90)
+		end
+		toggle.Activated:Connect(function()
+			change(def.key, not (current(def.key) == true))
+		end)
+		table.insert(refreshers, refresh)
+	else
+		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 40)
+		local value = Instance.new("TextLabel")
+		value.AnchorPoint = Vector2.new(1, 0.5)
+		value.Position = UDim2.new(1, -48, 0.5, 0)
+		value.Size = UDim2.fromOffset(52, 40)
+		value.BackgroundTransparency = 1
+		value.Font = Enum.Font.GothamBold
+		value.TextSize = 16
+		value.TextColor3 = GOLD
+		value.Parent = row
+		local minus = smallButton(row, "-", UDim2.new(1, -104, 0.5, 0), 40)
+		local isVolume = (def.max or 1) <= 1
+		local function refresh()
+			local v = current(def.key) :: number
+			value.Text = if isVolume
+				then string.format("%d%%", math.floor(v * 100 + 0.5))
+				else string.format("%.1fx", v)
+		end
+		plus.Activated:Connect(function()
+			change(def.key, (current(def.key) :: number) + Settings.STEP)
+		end)
+		minus.Activated:Connect(function()
+			change(def.key, (current(def.key) :: number) - Settings.STEP)
+		end)
+		table.insert(refreshers, refresh)
+	end
+end
+panel.Size = UDim2.fromOffset(340, 70 + 52 * shownCount)
+
+local function refreshAll()
+	for _, refresh in refreshers do
+		refresh()
+	end
+end
+
+button.Activated:Connect(function()
+	panel.Visible = not panel.Visible
+	refreshAll()
+end)
+close.Activated:Connect(function()
+	panel.Visible = false
+end)
+player.AttributeChanged:Connect(function(attr: string)
+	if string.sub(attr, 1, #Settings.ATTR) == Settings.ATTR and panel.Visible then
+		refreshAll()
+	end
+end)
+
+-- Other players' name tags (TitleService's TitleTag above the head).
+task.spawn(function()
+	while true do
+		local show = current("showNameplates") == true
+		for _, other in Players:GetPlayers() do
+			if other ~= player and other.Character then
+				local head = other.Character:FindFirstChild("Head")
+				local tag = head and head:FindFirstChild("TitleTag")
+				if tag and tag:IsA("BillboardGui") and tag.Enabled ~= show then
+					tag.Enabled = show
+				end
+			end
+		end
+		task.wait(1)
+	end
+end)

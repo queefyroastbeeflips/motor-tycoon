@@ -51,6 +51,7 @@ local function isCorner(d: Instance): boolean
 		or name == "CodexButton"
 		or name == "PaintButton"
 		or name == "MapButton"
+		or name == "SettingsButton"
 		or text == "Yard"
 		or string.sub(text, 1, 6) == "Sound:"
 		or string.sub(text, 1, 3) == "Map"
@@ -76,7 +77,7 @@ local grid = Instance.new("Frame")
 grid.Name = "MenuGrid"
 grid.BackgroundTransparency = 1
 grid.Position = UDim2.fromOffset(70, 104)
-grid.Size = UDim2.fromOffset(276, 92)
+grid.Size = UDim2.fromOffset(276, 140) -- three rows: six buttons plus Settings
 grid.Visible = false
 grid.Parent = gui
 local gridLayout = Instance.new("UIGridLayout")

@@ -28,6 +28,7 @@ local function isCorner(d: Instance): boolean
 		or name == "CodexButton"
 		or name == "PaintButton"
 		or name == "MapButton"
+		or name == "SettingsButton"
 		or text == "Yard"
 		or text == "Codex"
 		or text == "Paint"

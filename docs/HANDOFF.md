@@ -2039,3 +2039,20 @@ existing migrate fills the new defaults; test_permissions now expects 14.
 VERIFIED: offline suite PASS (incl. test_pin), types 0 new, stylua, selene, rojo build.
 NOT verified in Studio: pin the Flatbed at Ironworks, rejoin (still pinned), buy it (banner, pin gone). Check the
 shop rows still read well on a phone with the extra button.
+
+## 2026-12-08 ~23:40 CT planner (building): settings panel (LAUNCH_SPECS L4); Bring truck button moved
+Built: Config/Settings (pure, tested: the 10 keys of L4, Settings.clean checks key, type, range and snaps to 0.05;
+sprint toggle defaults on for phones), server/Services/SettingsService (remote Settings key/value or "reset",
+RateLimit 2/s burst 10 = 10 changes per 5 s, saved in data.settings from schema v14, mirrored to player attributes
+Setting_<key>), client/SettingsUi (a "Settings" corner button under Sound at (12, 344); panel with On/Off and -/+
+rows; joins the phone Menu grid, which is now 3 rows high).
+Shown and working: Sound effects volume (AudioFx group; the Sound button still mutes), Reduced motion (no combo pop,
+no banner slide or confetti; the Roblox reduced-motion option still counts too), Sprint key toggles (Shift press
+switches sprint), Other players' names (hides their TitleTag). Kept but hidden until something uses them: music and
+ambience volume (no music or ambient sounds yet), low graphics, hints, automatic headlights (L3), camera speed (a
+script cannot change the Roblox camera speed; players use the Roblox menu).
+FIX: the Bring truck / Flip truck button (L9) sat on top of the Stats button (both at y 236-240 on the left). It now
+sits beside Stats at (130, 240), or (130, 100) on short screens.
+VERIFIED: offline suite PASS (incl. test_settings), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: change the volume, rejoin (kept), turn names off with two players, Shift toggle, phone
+Menu grid with 7 buttons, the Settings button not hitting anything at y 344 on a 720p screen.

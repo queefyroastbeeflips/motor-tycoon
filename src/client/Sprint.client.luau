@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Movement = require(Shared:WaitForChild("Config"):WaitForChild("Movement"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 
 local player = Players.LocalPlayer
 local remote = Remotes.get("Sprint")
@@ -68,14 +69,15 @@ end)
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if input.KeyCode == Enum.KeyCode.LeftShift then
 		if not UserInputService:GetFocusedTextBox() then
-			set(true)
+			-- Settings "Sprint key toggles" (LAUNCH_SPECS L4): a press switches it instead of holding.
+			set(if Settings.get(player, "sprintToggle") == true then not down else true)
 		end
 	elseif input.KeyCode == Enum.KeyCode.ButtonL3 and not processed then
 		set(not down)
 	end
 end)
 UserInputService.InputEnded:Connect(function(input: InputObject)
-	if input.KeyCode == Enum.KeyCode.LeftShift then
+	if input.KeyCode == Enum.KeyCode.LeftShift and Settings.get(player, "sprintToggle") ~= true then
 		set(false)
 	end
 end)
