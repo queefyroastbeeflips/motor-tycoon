@@ -416,3 +416,5 @@ RegionGateways: Westfield gets an arch too (west highway, about -319, -84), and 
 - Update 1 props (CivicBoards.luau, SellPadCrane.luau): four leaderboard boards on the east edge of Town Square, Mayor Cho's Daily Jobs board by the Yard Office, Sell Pad crane mast with a clear lift path. MapAudit ALL PASS (431 checks); viewed in Studio.
 
 - Update 2.5 props (ShowPads.luau, RegionBeacons.luau): six numbered Car Show pads (tag ShowPad, attribute PadId) north of the fountain in Town Square; one Garage Beacon per region at its first road crossing (tag GarageBeacon, attributes RegionId, BeaconId, ViewX/ViewZ): Ironworks, Pine Ridge, Crusher Quarry, Old Smokey, Dustbowl, Bogwater. Westfield's beacon is the Starter Garage; the secret Whiteout Valley gets its own later. MapAudit ALL PASS (443 checks); viewed in Studio.
+
+- Salvage spots for Old Smokey (32) and the Dustbowl (32) added to SalvageSpots.ZONES; both reached their full count. MapAudit ALL PASS (509 checks). Still open for those two lines in the worklist: sign-off drive, toll bridge check, quest objects (GusWeights brass weights, PeteSlag molds), Dusty's neon letters, dry Ford route.

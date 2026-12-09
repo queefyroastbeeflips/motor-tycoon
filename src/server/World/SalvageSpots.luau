@@ -97,6 +97,8 @@ SalvageSpots.ZONES = {
 	regionZone("Ironworks", 35, 4503),
 	regionZone("PineRidge", 30, 4504),
 	regionZone("CrusherQuarry", 32, 4506, { 0, -48 }),
+	regionZone("OldSmokey", 32, 4507),
+	regionZone("Dustbowl", 32, 4508),
 	{
 		id = "LakeRust",
 		count = 20,
