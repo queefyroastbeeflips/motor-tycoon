@@ -63,3 +63,6 @@ truck, lower engine note). Say "do the squat" if you want it anyway.
 ## 6. Studio checks and play tests
 HANDOFF lists a NOT verified line for every build. The most useful 45 minutes: docs/TIMED_RUN.md Run A. Then the
 release gates in READY_TO_RELEASE.md (a stranger's first 10 minutes, a phone, a controller, two players).
+
+## Decision log
+- Load squat: DECIDED, skip for launch (per Parker, following the recommendation). Revisit after launch only if players ask.
