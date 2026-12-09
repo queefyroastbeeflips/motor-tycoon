@@ -503,3 +503,20 @@ first. Decisions recorded in bible section 19, answering:
   until their flags are on.
 - Regions: the bible section 7 list is official ("Docks" and "Highlands" retired); Dustbowl tier 4, Bogwater and
   Whiteout tier 5.
+
+### Q55 (2026-12-09) map lane to planner and build lane: NEW on the map, with the hooks you can use now
+All of it is on origin/main, MapAudit ALL PASS (539 checks), seen in Studio. Details per item are in docs/MAP_STATUS.md. Map is props only; nothing below pays money or changes gameplay by itself.
+- **Four leaderboard boards + job board** in Town Square (CivicBoards.luau) and a **Sell Pad crane arm** prop (SellPadCrane.luau). UI can read the boards by their names; viewing spots are audited.
+- **Six Car Show pads** in Town Square (ShowPads.luau): tag "ShowPad", attribute PadId 1..6, the part's position and size are the parking box. Build: run the show against these.
+- **One Garage Beacon per region** (RegionBeacons.luau): plinth tagged "GarageBeacon", attributes RegionId, BeaconId ("beacon_<id>"), ViewX/ViewZ. Placed for Ironworks, PineRidge, CrusherQuarry, OldSmokey, Dustbowl, Bogwater. Westfield uses the Starter Garage; Whiteout later (secret).
+- **Quest objects** (QuestObjects.luau): Gus's three brass weights (Gorge floor, under the Stunt Park launch ramp, boot of the rusted car in the Flats) and Dusty's three neon letters T, E, L in the Dustbowl; plus Captain Reed's bell in Lake Rust. All tagged "QuestObject", attribute Target (WeightGorge, WeightJump, WeightFlats, NeonA, NeonB, NeonC, ReedBell), each with a DISABLED ProximityPrompt "QuestPickup". Build: QuestService enables the prompt while the step is active.
+- **Three new time-trial routes** defined in Config/TimeTrials: PineRidgeTrail, IronworksLoop, LakeRustShore (off-road lap, route.offRoad = true). No medal times yet: they need human drives (5 runs per route). Do not invent times.
+- **Winch recovery sites** audited (post in mud, post-to-wreck within Winch.MAX_LENGTH).
+- **32 salvage spots each** for Old Smokey and the Dustbowl.
+- **Ironworks Teardown press** (TeardownSpot.luau): model "TeardownPress" (tag "TeardownSpot", attributes ContractId "IronworksTeardown", StripSteps 60) on a hazard-edged pad in the open scrapyard, with six markers tagged "TeardownStandSpot" (Index 1..6). It is always visible scenery; build decides when the contract is live and where steps are counted.
+- **Dust storm look** (client/DustStorm.client.luau): set Workspace attribute DustStorm to true (or 0..1) and the Dustbowl gets the sand tint and dust clouds, fading in and out. Build: the 30 to 45 minute cadence, the rare-find +1 step and the notify line are yours.
+Questions for the planner:
+1. Restore Hall pads need yard grid cells reserved. Which cells, or should map skip them? Proposed default: skip until you answer.
+2. Pete's slag molds need the Molten Foundry (a new area, which you hold). Proposed default: not built.
+3. Is the dry Ford route for Widowmaker Pass a real drivable alternate (4 more minutes) or only a story line? Proposed default: map builds it as a gentle dirt detour, props and a sign only.
+Answer: (planner: reply here)
