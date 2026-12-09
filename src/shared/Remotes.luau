@@ -54,6 +54,8 @@ Remotes.NAMES = {
 	"TradeCancel", -- client -> server: session id
 	"TradeInvite", -- server -> client: { id, from, seconds } someone asks to trade
 	"TradeState", -- server -> client: { open, id, version, wait, you, them, inventory } or { open = false, state }
+	"JobAction", -- client -> server: "claim" or "reroll" and a job index (whole number), or "open" (flag dailyJobs)
+	"JobState", -- server -> client: { rows = { { index, label, target, progress, claimed, reward } }, canReroll }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 }
 

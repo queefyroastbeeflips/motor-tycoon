@@ -11,6 +11,7 @@ local DataService = require(script.Parent.DataService)
 local TruckStock = require(script.Parent.TruckStock)
 local NotifyService = require(script.Parent.NotifyService)
 local EconomyService = require(script.Parent.EconomyService)
+local JobService = require(script.Parent.JobService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local CodexService = require(script.Parent.CodexService)
 local BundleService = require(script.Parent.BundleService)
@@ -123,6 +124,7 @@ function MachineService.startJob(
 		finishAt = os.time() + math.ceil(recipe.seconds * batches * (speed or 1)),
 	})
 	ObjectiveService.report(player, "process")
+	JobService.note(player, "process", nil, batches)
 	return true, nil
 end
 

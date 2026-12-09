@@ -10,6 +10,7 @@ local SalvageObjects = require(game.ReplicatedStorage.Shared.Config.SalvageObjec
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local CargoService = require(script.Parent.CargoService)
+local JobService = require(script.Parent.JobService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local PartRollService = require(script.Parent.PartRollService)
 local PartWorldService = require(script.Parent.PartWorldService)
@@ -468,6 +469,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			end
 		end
 		ObjectiveService.report(player, "salvage")
+		JobService.note(player, "strip", if typeof(typeId) == "string" then typeId else nil, 1)
 		local wreckBadge = Badges.WRECK[typeId :: string]
 		if wreckBadge then
 			BadgeAwardService.award(player, wreckBadge)

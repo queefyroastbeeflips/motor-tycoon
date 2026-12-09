@@ -54,7 +54,7 @@ local PartCatalog = load("PartCatalog")
 local Types = load("Types")
 
 check(Types.defaultPlayerData().rarityPity ~= nil, "new saves start with an empty pity table")
-check(Types.SCHEMA_VERSION == 15, "schema v15")
+check(Types.SCHEMA_VERSION >= 15, "schema v15 or later")
 
 local function wreck()
 	return { Destroying = { Connect = function() end } }

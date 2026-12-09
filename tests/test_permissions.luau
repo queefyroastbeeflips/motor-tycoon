@@ -194,4 +194,4 @@ local migrated = DS("DataService").migrate({
 	plot = { placed = {} },
 })
 check(#migrated.permissions.allow == 0 and #migrated.permissions.deny == 0, "old save migrates")
-check(migrated.money == 5 and migrated.schemaVersion == 15, "nothing else lost")
+check(migrated.money == 5 and migrated.schemaVersion == 16, "nothing else lost")

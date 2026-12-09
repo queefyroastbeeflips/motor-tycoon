@@ -32,8 +32,9 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | TradeLock | 2, 4 | session id as above; boolean only (true locks, false takes the lock back and counts as a change) | TradeService |
 | TradeConfirm | 2, 4 | session id as above; version a number that must equal the session version; both locked; at least 3 s since the last change | TradeService |
 | TradeCancel | 2, 4 | session id as above | TradeService |
+| JobAction | 2, 4 | flag dailyJobs; action is exactly "claim", "reroll" or "open"; index a whole number naming one of the player's own three jobs; claim only pays a finished, unclaimed job (marked claimed before the pay), reroll only an untouched job and once a day | JobService |
 
-Server to client only (no handler): TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
+Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
 
 ## ProximityPrompts
 

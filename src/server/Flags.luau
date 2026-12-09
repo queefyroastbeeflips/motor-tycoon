@@ -32,6 +32,7 @@ local state: { [string]: boolean } = {
 	vehicleSkins = false, -- vehicle skin crate and garage preview (docs/DESIGN/VEHICLE_SKINS.md)
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
 	auction = false, -- the auction house on one server (AuctionService)
+	dailyJobs = false, -- U5: Mayor Cho's daily jobs (JobService, Config/Jobs); needs the board UI before it goes on
 	trading = false, -- player to player trading, no coins (TradeService, docs/TRADING_SPEC.md); OFF until the two-account Studio test passes
 	guide = true, -- the marker that points to the current goal (GuideService)
 	firstTips = true, -- GAME_BIBLE 22.9: first-time tips, once each (FirstTipService, Config/FirstTips)

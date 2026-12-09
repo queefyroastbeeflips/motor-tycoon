@@ -92,12 +92,17 @@ export type PlayerData = {
 	auctionDue: number, -- coins from sales, waiting to be collected (v13)
 	pinnedGoal: string?, -- the shop item the player is saving for (v14, LAUNCH_SPECS L7)
 	settings: { [string]: any }, -- only the settings the player changed (v14, Config/Settings, LAUNCH_SPECS L4)
+	jobs: {
+		day: number,
+		list: { { id: string, target: number, progress: number, claimed: boolean } },
+		rerolled: boolean,
+	}, -- daily jobs (v16, U5)
 	rarityPity: { [string]: number }, -- parts rolled since a Rare or better, per wreck source tier (v15, UPDATE1_SPECS U2)
 	trade: TradeRecord?, -- trading counters and cooldowns, made on first use by Config/Trade.ensure (flag trading); no migration needed
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 15 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction, v14 pin and settings, v15 saved part pity
+Types.SCHEMA_VERSION = 16 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction, v14 pin and settings, v15 saved part pity, v16 daily jobs
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -132,6 +137,7 @@ function Types.defaultPlayerData(): PlayerData
 		auctionDue = 0,
 		settings = {},
 		rarityPity = {},
+		jobs = { day = 0, list = {}, rerolled = false },
 		permissions = { allow = {}, deny = {} },
 	}
 end
