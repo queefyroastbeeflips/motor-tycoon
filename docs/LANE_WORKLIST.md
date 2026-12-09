@@ -97,7 +97,7 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [ ] Weekly drop after Update 2: ReedBell quest (Ledger page 4)
 **Map**
 - [ ] Winch posts and recovery sites check (done, audited); road shoulders for happenings (spawn rules in B3; waits for HappeningService); Captain Reed's sunken
-      wreck and bell for ReedBell
+      wreck and bell for ReedBell (both done in LakeRust.luau)
 **Art**
 - [ ] Heavy Wrecker (or the roster's tow pick) mesh; flare and its sky trail; happening props (broken-down NPC car,
       runaway tire, spilled scrap); Mentor wrench badge
@@ -108,7 +108,8 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
       quests TessaRig and DustyNeon; Pass Rig part; Dustbowl open (S1); Catalytic Converters; Heavy Trailer
 - [ ] Two weeks in: the Ironworks Teardown (S7)
 **Map**
-- [ ] Dustbowl sign-off and 32 salvage spots; Dusty's three lost neon letters placed; the dry Ford route; Teardown spot (done: TeardownSpot.luau);`n      dust storm look (done: DustStorm.client.luau; the server weather trigger stays with build)
+- [ ] Dustbowl sign-off and 32 salvage spots; Dusty's three lost neon letters placed; the dry Ford route; Teardown spot (done: TeardownSpot.luau);
+      dust storm look (done: DustStorm.client.luau; the server weather trigger stays with build)
 **Art**
 - [ ] Rollback Wrecker, Dump Truck, Dune Buggy, Heavy Trailer, the Sunchaser and the Pass Starter (retro pickup)
 - [ ] Every Season 1 pass cosmetic (SEASON1_SPECS S2 table); Yard Crew models and uniforms; storage shed
