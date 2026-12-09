@@ -713,6 +713,32 @@ def seat_z(name, car):
     return round(z, 2)
 
 
+TWO_TONE = {"Hatchback", "Wagon", "Sedan", "RallyWagon", "Lowrider", "Trail", "Coupe", "Cruiser"}  # roof panel is its own part (Roof)
+
+
+def split_roof(body_obj, name):
+    """Moves the upward-facing faces near the top of the body into a new Roof object (a two-tone roof)."""
+    top = max(v.co.z for v in body_obj.data.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(body_obj.data)
+    bm.faces.ensure_lookup_table()
+    roof_faces = [f for f in bm.faces if f.normal.z > 0.6 and f.calc_center_median().z > top - 0.3]
+    if not roof_faces:
+        bm.free()
+        return None
+    keep = bmesh.new()
+    keep.from_mesh(body_obj.data)
+    keep.faces.ensure_lookup_table()
+    idx = {f.index for f in roof_faces}
+    bmesh.ops.delete(keep, geom=[f for f in keep.faces if f.index in idx], context="FACES")  # body without the roof
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in idx], context="FACES")  # roof alone
+    keep.to_mesh(body_obj.data)
+    keep.free()
+    roof = new_obj(f"{name}_Roof", bm)
+    roof.data.materials.append(material("roof", (0.9, 0.88, 0.8), 0.45, 0.1))
+    return roof
+
+
 def build_car(name, car, clear=True):
     if clear:
         reset()
@@ -748,6 +774,10 @@ def build_car(name, car, clear=True):
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.join()
         objs[key] = obj
+    if name in TWO_TONE and "Body" in objs and not os.environ.get("NOTWOTONE"):
+        roof = split_roof(objs["Body"], name)
+        if roof:
+            objs["Roof"] = roof
     return objs
 
 

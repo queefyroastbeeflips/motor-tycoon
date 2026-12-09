@@ -30,6 +30,7 @@ CarMeshes.LOOK =
 		LampR = { kind = "fixed", color = { 230, 30, 30 }, neon = true },
 		Boom = { kind = "fixed", color = { 242, 184, 20 } },
 		Stripe = { kind = "fixed", color = { 240, 240, 240 } },
+		Roof = { kind = "fixed", color = { 230, 225, 205 } }, -- two-tone roof panel
 		Beacon = { kind = "fixed", color = { 255, 158, 14 }, neon = true },
 	} :: { [string]: { kind: string, color: { number }?, transparency: number?, neon: boolean? } }
 
@@ -158,6 +159,7 @@ CarMeshes.GEOMETRY = {
 		Glass = { size = { 6.25, 1.59, 9.56 }, center = { 0.00, 2.56, 0.96 } },
 		LampF = { size = { 5.00, 0.55, 0.28 }, center = { 0.00, 0.47, -8.19 } },
 		LampR = { size = { 5.20, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
+		Roof = { size = { 5.38, 0.48, 4.37 }, center = { 0.00, 3.21, 0.50 } },
 		Trim = { size = { 6.80, 6.04, 17.56 }, center = { 0.00, 1.77, 0.08 } },
 	},
 	CrawlerLite = {
@@ -179,6 +181,7 @@ CarMeshes.GEOMETRY = {
 		Glass = { size = { 6.85, 1.67, 10.50 }, center = { 0.00, 2.60, 0.99 } },
 		LampF = { size = { 5.24, 0.80, 0.27 }, center = { 0.00, 0.55, -9.88 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 9.76 } },
+		Roof = { size = { 6.05, 0.38, 7.47 }, center = { 0.00, 3.26, 1.05 } },
 		Stripe = { size = { 7.22, 0.30, 4.60 }, center = { 0.00, 0.40, 0.00 } },
 		Trim = { size = { 7.40, 5.91, 20.92 }, center = { 0.00, 1.71, 0.11 } },
 	},
@@ -194,6 +197,7 @@ CarMeshes.GEOMETRY = {
 		Glass = { size = { 6.45, 1.67, 9.86 }, center = { 0.00, 2.60, 1.33 } },
 		LampF = { size = { 5.20, 0.55, 0.28 }, center = { 0.00, 0.47, -7.08 } },
 		LampR = { size = { 5.40, 0.45, 0.28 }, center = { 0.00, 0.57, 7.08 } },
+		Roof = { size = { 5.65, 0.39, 8.14 }, center = { 0.00, 3.26, 1.80 } },
 		Trim = { size = { 7.00, 6.05, 15.48 }, center = { 0.00, 1.78, 0.15 } },
 	},
 	HotRodLite = {
@@ -209,6 +213,7 @@ CarMeshes.GEOMETRY = {
 		Glass = { size = { 6.65, 1.67, 10.85 }, center = { 0.00, 2.60, 0.88 } },
 		LampF = { size = { 5.04, 0.80, 0.27 }, center = { 0.00, 0.55, -10.54 } },
 		LampR = { size = { 5.60, 0.45, 0.28 }, center = { 0.00, 0.57, 10.41 } },
+		Roof = { size = { 5.85, 0.44, 7.08 }, center = { 0.00, 3.23, 0.95 } },
 		Stripe = { size = { 1.54, 2.35, 20.50 }, center = { 0.00, 2.34, 0.19 } },
 		Trim = { size = { 7.20, 5.89, 22.23 }, center = { 0.00, 1.70, 0.11 } },
 	},
@@ -228,10 +233,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.60, 3.40, 17.81 }, center = { 0.00, 0.45, -0.04 } },
 	},
 	RallyWagonLite = {
-		Body = { size = { 7.00, 4.70, 16.36 }, center = { 0.00, 1.10, -0.07 } },
+		Body = { size = { 7.00, 4.66, 16.36 }, center = { 0.00, 1.08, -0.07 } },
 		Glass = { size = { 6.84, 1.67, 12.18 }, center = { 0.00, 2.60, 1.99 } },
 		LampF = { size = { 5.24, 2.39, 4.59 }, center = { 0.00, 1.35, -6.07 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
+		Roof = { size = { 5.76, 0.41, 10.48 }, center = { 0.00, 3.25, 2.56 } },
 		Stripe = { size = { 1.54, 1.97, 15.50 }, center = { 0.00, 2.53, 0.00 } },
 		Trim = { size = { 7.40, 5.33, 17.56 }, center = { 0.00, 1.41, 0.08 } },
 	},
@@ -243,10 +249,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.00, 4.75, 18.29 }, center = { 0.00, 1.12, 0.11 } },
 	},
 	SedanLite = {
-		Body = { size = { 6.80, 4.70, 17.75 }, center = { 0.00, 1.10, -0.04 } },
+		Body = { size = { 6.80, 4.67, 17.75 }, center = { 0.00, 1.09, -0.04 } },
 		Glass = { size = { 6.64, 1.67, 8.85 }, center = { 0.00, 2.60, 0.59 } },
 		LampF = { size = { 5.40, 0.55, 0.28 }, center = { 0.00, 0.47, -8.85 } },
 		LampR = { size = { 5.60, 0.45, 0.28 }, center = { 0.00, 0.57, 8.78 } },
+		Roof = { size = { 5.62, 0.40, 5.57 }, center = { 0.00, 3.25, 0.71 } },
 		Trim = { size = { 7.20, 5.95, 18.95 }, center = { 0.00, 1.73, 0.11 } },
 	},
 	SupercarLite = {
@@ -258,10 +265,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.20, 5.99, 19.60 }, center = { 0.00, 1.75, 0.11 } },
 	},
 	TrailLite = {
-		Body = { size = { 7.20, 5.22, 16.36 }, center = { 0.00, 1.36, -0.07 } },
+		Body = { size = { 7.20, 5.21, 16.36 }, center = { 0.00, 1.36, -0.07 } },
 		Glass = { size = { 7.06, 2.18, 12.45 }, center = { 0.00, 2.88, 1.86 } },
 		LampF = { size = { 5.44, 0.80, 0.27 }, center = { 0.00, 0.55, -8.23 } },
 		LampR = { size = { 6.00, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
+		Roof = { size = { 6.31, 0.42, 11.89 }, center = { 0.00, 3.77, 2.00 } },
 		Trim = { size = { 7.60, 5.97, 17.81 }, center = { 0.00, 1.73, -0.04 } },
 	},
 	UTVLite = {
@@ -279,10 +287,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.40, 6.12, 15.86 }, center = { 0.00, 1.81, 0.09 } },
 	},
 	WagonLite = {
-		Body = { size = { 7.00, 4.70, 17.02 }, center = { 0.00, 1.10, -0.07 } },
+		Body = { size = { 7.00, 4.67, 17.02 }, center = { 0.00, 1.09, -0.07 } },
 		Glass = { size = { 6.84, 1.67, 12.67 }, center = { 0.00, 2.60, 2.07 } },
 		LampF = { size = { 5.60, 0.55, 0.28 }, center = { 0.00, 0.47, -8.52 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 8.38 } },
+		Roof = { size = { 5.78, 0.40, 10.98 }, center = { 0.00, 3.25, 2.70 } },
 		Trim = { size = { 7.40, 5.12, 18.22 }, center = { 0.00, 1.31, 0.08 } },
 	},
 	CrewCabGameLite = {
@@ -300,10 +309,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 8.60, 3.40, 17.81 }, center = { 0.00, 0.45, -0.04 } },
 	},
 	TrailGameLite = {
-		Body = { size = { 8.20, 5.22, 16.36 }, center = { 0.00, 1.36, -0.07 } },
+		Body = { size = { 8.20, 5.21, 16.36 }, center = { 0.00, 1.36, -0.07 } },
 		Glass = { size = { 8.00, 2.18, 12.45 }, center = { 0.00, 2.88, 1.86 } },
 		LampF = { size = { 6.44, 0.80, 0.27 }, center = { 0.00, 0.55, -8.23 } },
 		LampR = { size = { 7.00, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
+		Roof = { size = { 6.38, 0.44, 11.91 }, center = { 0.00, 3.76, 1.99 } },
 		Trim = { size = { 8.60, 5.97, 17.81 }, center = { 0.00, 1.73, -0.04 } },
 	},
 } :: { [string]: { [string]: { size: { number }, center: { number } } } }

@@ -111,3 +111,5 @@ New bodies (2026-12-08): RallyWagon (blue, livery stripes, light bar, spare) and
 
 ## Work vehicles (planner 2026-12-08, from the bible launch roster)
 `tools/art/work_kit.py` builds the Forklift (on the normal 4-wheel chassis, cage and mast, about 350 triangles) and the Utility Trailer (deck frame, A-frame drawbar, jack, tail lights as LampR, about 350 triangles). Files are in `assets/meshes/work`; previews `docs/CONTENT/art/work_*.png`. CarMeshes has SET_OF, GEOMETRY and (Forklift) SEAT entries. The game builds the wheels, and the Forklift and Trailer are not driveable or meshed in code yet, so this only prepares the art. Import these two next to the Tow Truck.
+
+Two-tone roofs (2026-12-09): Hatchback, Sedan, Coupe, Cruiser, Wagon, Trail, RallyWagon and Lowrider have a separate Roof part (cream, fixed colour in LOOK). Import it with the rest of the car. Sets regenerated: cars_narrow, cars_narrow_lite and cars_game_lite (Trail). Switch off with NOTWOTONE=1 when building.
