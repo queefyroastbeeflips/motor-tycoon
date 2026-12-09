@@ -198,6 +198,45 @@ for order, def in Settings.DEFS do
 		table.insert(refreshers, refresh)
 	end
 end
+-- Codes (DETAILS_BOOK 13): type a code, the server checks it and answers with a toast.
+do
+	local row = Instance.new("Frame")
+	row.LayoutOrder = 1000
+	row.Size = UDim2.new(1, 0, 0, 44)
+	row.BackgroundColor3 = ROW
+	row.Parent = list
+	round(row, 8)
+	local box = Instance.new("TextBox")
+	box.Name = "CodeBox"
+	box.Position = UDim2.fromOffset(8, 4)
+	box.Size = UDim2.new(1, -100, 1, -8)
+	box.BackgroundColor3 = BODY
+	box.TextColor3 = Color3.new(1, 1, 1)
+	box.PlaceholderText = "Enter a code"
+	box.PlaceholderColor3 = Color3.fromRGB(150, 155, 165)
+	box.Font = Enum.Font.GothamMedium
+	box.TextSize = 16
+	box.Text = ""
+	box.ClearTextOnFocus = false
+	box.Parent = row
+	round(box, 6)
+	local redeem = smallButton(row, "Redeem", UDim2.new(1, -4, 0.5, 0), 84)
+	redeem.TextSize = 15
+	local function send()
+		local text = box.Text
+		if #text > 0 and #text <= 40 then
+			Remotes.get("RedeemCode"):FireServer(text)
+			box.Text = ""
+		end
+	end
+	redeem.Activated:Connect(send)
+	box.FocusLost:Connect(function(enter: boolean)
+		if enter then
+			send()
+		end
+	end)
+	shownCount += 1
+end
 panel.Size = UDim2.fromOffset(340, 70 + 52 * shownCount)
 
 local function refreshAll()

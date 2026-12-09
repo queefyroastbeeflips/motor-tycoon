@@ -29,7 +29,9 @@ Rule of thumb: map and art work for a release should be ready one release ahead,
 - [~] L3 headlights (auto at dusk, L / ButtonY / Lights button), dust and mud spray, lower engine note with a full
       bed: BUILT 2026-12-09 (flag headlights), need a Studio check
 - [~] First-time tips (bible 22.9, 6 tips once each, setting "First-time tips"): BUILT 2026-12-09 (flag firstTips)
-- [ ] L3 horn (needs an approved horn sound in Config/Audio) and load squat (the trucks have no springs): Parker
+- [~] Codes (Settings > Codes; LAUNCH, SCRAPPY), Crew Member plate frame (needs GROUP_ID), V8 Monster engine (T4),
+      personal bests on the Stats panel (lap, jump, biggest sale), horn (code ready, needs a sound): BUILT 2026-12-09
+- [ ] Parker: docs/OWNER_SETUP.md (badge ids, group id, horn sound id, squat decision; recommended: no squat at launch)
 - [x] Clean-up: Config/Vehicles stale prices (PLANNER): matched to Shops 2026-12-09, test_vehicle_prices keeps them so
 **Map**
 - [x] Salvage spots in Westfield (45 incl. the field's 18), Open Country (30), Ironworks (35), Pine Ridge (30),

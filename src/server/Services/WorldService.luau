@@ -222,6 +222,7 @@ local function makeDealer(position: Vector3, parent: Instance)
 		-- While the goal is "run scrap through your machine", Sell all must not sell the scrap that goal needs.
 		local done = data.tutorial.done
 		local reserve = if done.place_machine and not done.process then 10 else 0
+		local moneyBefore = data.money
 		for _, materialId in ids do
 			local keep = if materialId == "MixedScrap"
 				then math.min(reserve, TruckStock.count(player, data, materialId))
@@ -238,6 +239,12 @@ local function makeDealer(position: Vector3, parent: Instance)
 			NotifyService.send(player, string.format("FULL LOAD! +5%% bonus: +$%d", fullLoadBonus))
 			player:SetAttribute("FullLoadAt", os.clock()) -- the client stamps it (Combo.client)
 			BadgeAwardService.award(player, "full_load")
+		end
+		-- Personal best: the biggest single Sell all (Stats panel).
+		local sale = data.money - moneyBefore
+		local best = (data.discoveries :: any).best_sale
+		if sale > 0 and (typeof(best) ~= "number" or sale > best) then
+			(data.discoveries :: any).best_sale = sale
 		end
 	end)
 end

@@ -12,6 +12,7 @@ Audio.IDS = {
 	toggle = "rbxassetid://101600514617108",
 	celebrate = "rbxassetid://139913402154578", -- first sale banner
 	impact = "rbxassetid://87396909371715", -- hard collision thud
+	horn = "", -- truck horn (LAUNCH_SPECS L3): PARKER, paste an approved horn sound id here; "" = no horn yet
 } :: { [string]: string }
 
 Audio.ENGINE = {
@@ -21,6 +22,9 @@ Audio.ENGINE = {
 	topVolume = 0.35,
 	smoothing = 6, -- higher follows speed faster
 }
+
+Audio.HORN_RANGE = 120 -- studs; everyone this close hears your horn
+Audio.HORN_VOLUME = 0.8
 
 Audio.MAX_ONE_SHOTS = 6 -- UI and impact sounds playing at once; extras are dropped
 Audio.IMPACT_SPEED_DROP = 18 -- studs/s lost in one frame-ish step that counts as a crash

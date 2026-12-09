@@ -18,6 +18,8 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | BuildAction | 5, 10 | flag building on; "place" or "remove"; piece id, cell, level and turn checked against Config/Build; own yard only, owner within 24 studs of it; cap, overlap, machines, materials checked | BuildService |
 | PlotAccess | 4, 6 | "set" or "clear"; user id and role types checked; only players here or already listed; own lists only | PermissionService |
 | Sprint | 5, 10 (releasing is never limited) | only `true` counts as held; stamina and speed are server side | SprintService |
+| Horn | 1.6, 1 | no payload; ignored unless Audio.IDS.horn is set; the player must sit in the driver's seat of their own spawned truck | HornService |
+| RedeemCode | 0.5, 3 | a string; Config/Codes.check tidies it (letters and digits, upper case), refuses unknown, used and expired codes | CodeService |
 | Lights | 2, 4 | only a boolean; the player's own spawned vehicle (VehicleService.get); sets its Lights attribute and manual mode | LightsService |
 | Settings | 2, 10 | key a Config/Settings key (or "reset"); value the right type, numbers finite, clamped and snapped (Settings.clean) | SettingsService |
 | PinGoal | 2, 5 | itemId a string up to 64 chars ("" clears); Config/Pin checks a shop sells it and the player does not own a one-off | ObjectiveService |

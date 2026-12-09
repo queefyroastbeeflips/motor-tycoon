@@ -147,6 +147,11 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 	end
 	if input.KeyCode == Enum.KeyCode.L or input.KeyCode == Enum.KeyCode.ButtonY then
 		toggle()
+	elseif input.KeyCode == Enum.KeyCode.H or input.KeyCode == Enum.KeyCode.ButtonX then
+		-- Horn (LAUNCH_SPECS L3): the server plays it for everyone near; only while it has a horn sound.
+		if ReplicatedStorage:GetAttribute("HornActive") == true and myDrivenVehicle() then
+			Remotes.get("Horn"):FireServer()
+		end
 	end
 end)
 
@@ -171,6 +176,16 @@ local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(0, 10)
 round.Parent = button
 button.Activated:Connect(toggle)
+local horn = button:Clone()
+horn.Name = "HornButton"
+horn.Text = "Horn"
+horn.Position = UDim2.new(1, -100, 1, -230) -- left of Lights
+horn.Parent = gui
+horn.Activated:Connect(function()
+	if myDrivenVehicle() then
+		Remotes.get("Horn"):FireServer()
+	end
+end)
 
 -- Dust behind your own truck -------------------------------------------------------------------------------
 local dust: ParticleEmitter? = nil
@@ -214,6 +229,9 @@ while true do
 	button.Visible = model ~= nil
 		and UserInputService.TouchEnabled
 		and ReplicatedStorage:GetAttribute("HeadlightsActive") == true
+	horn.Visible = model ~= nil
+		and UserInputService.TouchEnabled
+		and ReplicatedStorage:GetAttribute("HornActive") == true
 	if dust and (not model or not dust:IsDescendantOf(model)) then
 		dust.Rate = 0
 		dust = nil

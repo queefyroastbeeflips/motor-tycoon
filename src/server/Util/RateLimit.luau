@@ -33,6 +33,8 @@ RateLimit.LIMITS = {
 	PinGoal = { rate = 2, burst = 5 },
 	Settings = { rate = 2, burst = 10 }, -- 10 changes per 5 s (LAUNCH_SPECS L4)
 	Lights = { rate = 2, burst = 4 },
+	Horn = { rate = 1.6, burst = 1 }, -- one honk per 0.6 s
+	RedeemCode = { rate = 0.5, burst = 3 }, -- tight: codes must not be guessable by brute force
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60

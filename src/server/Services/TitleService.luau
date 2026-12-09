@@ -100,6 +100,9 @@ function TitleService.state(player: Player): any?
 		contracts = stats.contractsDone or 0,
 		codex = Titles.codexEntries(src),
 		bestStreak = (data.discoveries :: any)["daily_best"] or 0,
+		bestLap = (data.discoveries :: any)["best_lap_SpeedwayLap"], -- personal bests (bible 22.11)
+		bestJump = (data.discoveries :: any)["best_jump"],
+		bestSale = (data.discoveries :: any)["best_sale"],
 		tier = tierOf(data),
 		session = math.floor(os.clock() - (joinedAt[player] or os.clock())),
 	}

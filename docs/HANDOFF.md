@@ -2106,3 +2106,24 @@ Note for the art/map lane: src/client/DustStorm.client.luau is untracked in the 
 - Parts per car: Body, Glass, Trim, LampF, LampR, plus Roof (two-tone cars), Stripe, Boom, Beacon where the car has them. LOOK has a colour for each.
 - Full (non-lite) narrow set still has the old rectangular headlamps; regenerate with `NARROW=1 python3 tools/art/car_kit.py OUT` when the full set is wanted.
 - Open: Studio import and QA 67, 79-87; skins crate (flag vehicleSkins, data only); Monster Truck needs bigger wheel meshes first.
+
+## 2026-12-09 ~12:30 CT planner (building): codes, group plate frame, horn, V8 engine, personal bests, OWNER_SETUP
+Built (owner asked for "2 and 3 and everything else"):
+- Codes (DETAILS_BOOK 13): Config/Codes (pure, tested: tidy typing, once per player, end dates, coin rewards under
+  1,000), server/Services/CodeService (remote RedeemCode, RateLimit 0.5/s burst 3 against guessing; Ledger kind
+  "code"), a Codes row (text box + Redeem) at the bottom of the Settings panel. Launch codes: LAUNCH (new paint
+  "Launch Silver", appended at the END of Config/Paint) and SCRAPPY ($500).
+- Group perk: Config/Community.GROUP_ID (0 until Parker makes the group); members get a gold frame round their
+  truck plate (VehicleService applyPlateFrame, also used by refreshPlate; a code can give a blue frame via
+  discoveries.plate_code later).
+- Horn (L3): server/Services/HornService + remote Horn (RateLimit one per 0.6 s, driver of own truck only, 3D sound
+  for everyone in 120 studs), H key / ButtonX / a Horn button on phones beside Lights. Stays off until
+  Config/Audio IDS.horn is set (no approved sound yet).
+- Parts: V8 Monster engine (tier 4, +35%, $90,000, DETAILS_BOOK 7 target). Apex blurb reworded (no longer "fastest").
+- Personal bests (launch "ship if ready"): biggest single Sell all saved as discoveries.best_sale (WorldService);
+  Stats panel has three more cards: Best Speedway lap, Longest jump, Biggest sale (panel 66 px taller).
+- docs/OWNER_SETUP.md: one checklist for Parker (25 badge names and descriptions ready to paste, group id, codes,
+  horn id, the squat decision with the recommendation to skip it at launch, the Studio checks).
+VERIFIED: offline suite PASS (incl. test_codes), types 0 new, stylua, selene, rojo build.
+NOT verified in Studio: type LAUNCH in Settings (banner, paint unlocked), type it again (already used), the Stats
+panel fits on a phone with nine cards, the plate frame (set GROUP_ID to a group you are in to test).

@@ -42,6 +42,12 @@ Paint.COLORS = {
 	{ name = "Matte Olive", color = Color3.fromRGB(94, 104, 60), requiresItem = "paint_olive" },
 	{ name = "Candy Apple", color = Color3.fromRGB(215, 10, 55), requiresItem = "paint_candy" },
 	{ name = "Chrome", color = Color3.fromRGB(205, 212, 220), requiresItem = "paint_chrome" },
+	-- Code reward (Config/Codes LAUNCH).
+	{
+		name = "Launch Silver",
+		color = Color3.fromRGB(176, 184, 196),
+		requiresDiscovery = "code_LAUNCH",
+	},
 } :: {
 	{
 		name: string,

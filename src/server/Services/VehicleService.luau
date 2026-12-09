@@ -24,6 +24,7 @@ local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Mat
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
+local Community = require(game:GetService("ReplicatedStorage").Shared.Config.Community)
 local CarMeshes = require(game:GetService("ReplicatedStorage").Shared.Config.CarMeshes)
 local WheelMeshes = require(game:GetService("ReplicatedStorage").Shared.Config.WheelMeshes)
 local Permissions = require(game:GetService("ReplicatedStorage").Shared.Config.Permissions)
@@ -390,13 +391,56 @@ function VehicleService.refreshTrophies(player: Player)
 	end
 end
 
--- Gold plate (7-day daily streak reward) applied to a truck that is already out.
+-- Plate frame (DETAILS_BOOK 13): the Crew Member frame for group members, or a frame a code gave.
+local function applyPlateFrame(player: Player, plate: BasePart)
+	local plateGui = plate:FindFirstChild("PlateGui")
+	if not plateGui then
+		return
+	end
+	local data = DataService.get(player)
+	local color: Color3? = nil
+	if typeof(player) == "Instance" and player:GetAttribute("CrewMember") == true then
+		color = Community.CREW_FRAME
+	elseif data and data.discoveries["plate_code"] then
+		color = Community.CODE_FRAME
+	end
+	local frame = plateGui:FindFirstChild("PlateFrame")
+	if not color then
+		if frame then
+			frame:Destroy()
+		end
+		return
+	end
+	if not frame then
+		local f = Instance.new("Frame")
+		f.Name = "PlateFrame"
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromScale(0.5, 0.5)
+		f.Size = UDim2.new(1, -10, 1, -10) -- the stroke draws outside the frame, so keep it inside the plate
+		f.BackgroundTransparency = 1
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 5
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = f
+		f.Parent = plateGui
+		frame = f
+	end
+	local stroke = (frame :: Instance):FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = color
+	end
+end
+
+-- Gold plate (7-day daily streak reward) and plate frame, applied to a truck that is already out.
 function VehicleService.refreshPlate(player: Player)
 	local v = vehicles[player]
 	local data = DataService.get(player)
 	local plate = if v then v.model:FindFirstChild("Plate") else nil
 	if plate and plate:IsA("BasePart") and data and data.discoveries["daily_plate"] then
 		plate.Color = Color3.fromRGB(212, 175, 55)
+	end
+	if plate and plate:IsA("BasePart") then
+		applyPlateFrame(player, plate)
 	end
 end
 
@@ -579,6 +623,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	if plateData and plateData.discoveries["daily_plate"] then
 		plate.Color = Color3.fromRGB(212, 175, 55) -- 7-day streak reward
 	end
+	applyPlateFrame(player, plate)
 
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "DriverSeat"

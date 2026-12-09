@@ -90,6 +90,7 @@ Ledger.KINDS = {
 	decor = "Shop",
 	daily = "TimedReward",
 	rumor = "TimedReward",
+	code = "TimedReward", -- Config/Codes coin rewards (small, once per player)
 } :: { [string]: string }
 
 Ledger.FUNNEL = { "spawn", "first_dismantle", "first_sell", "first_purchase", "first_contract" }

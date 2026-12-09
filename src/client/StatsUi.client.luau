@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local LapRun =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -42,7 +44,7 @@ buttonCorner.Parent = button
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-frame.Size = UDim2.fromOffset(460, 420)
+frame.Size = UDim2.fromOffset(460, 486)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
 -- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
@@ -97,14 +99,14 @@ close.TextSize = 22
 close.Text = "X"
 close.Parent = frame
 
--- This session's time sits in the title row; the numbers are six cards below it.
+-- This session's time sits in the title row; the numbers are nine cards below it (the last row: personal bests).
 local stats = text(frame, UDim2.fromOffset(150, 20), UDim2.new(1, -200, 0, 14), 14, false)
 stats.TextXAlignment = Enum.TextXAlignment.Right
 stats.TextColor3 = Color3.fromRGB(160, 166, 178)
 
 local cards = Instance.new("Frame")
 cards.Position = UDim2.fromOffset(14, 46)
-cards.Size = UDim2.new(1, -28, 0, 130)
+cards.Size = UDim2.new(1, -28, 0, 196)
 cards.BackgroundTransparency = 1
 cards.Parent = frame
 local cardGrid = Instance.new("UIGridLayout")
@@ -114,7 +116,17 @@ cardGrid.SortOrder = Enum.SortOrder.LayoutOrder
 cardGrid.Parent = cards
 local cardValues: { TextLabel } = {}
 for index, caption in
-	{ "Total earned", "Wrecks stripped", "Contracts done", "Codex entries", "Tier", "Best streak" }
+	{
+		"Total earned",
+		"Wrecks stripped",
+		"Contracts done",
+		"Codex entries",
+		"Tier",
+		"Best streak",
+		"Best Speedway lap",
+		"Longest jump",
+		"Biggest sale",
+	}
 do
 	local card = Instance.new("Frame")
 	card.LayoutOrder = index
@@ -149,8 +161,8 @@ do
 end
 
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(14, 184)
-list.Size = UDim2.new(1, -28, 1, -198)
+list.Position = UDim2.fromOffset(14, 250)
+list.Size = UDim2.new(1, -28, 1, -264)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 6
@@ -187,6 +199,11 @@ local function render(state: any)
 		tostring(state.codex),
 		tostring(state.tier),
 		tostring(state.bestStreak),
+		if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
+		if typeof(state.bestJump) == "number"
+			then string.format("%d studs", state.bestJump)
+			else "-",
+		if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
 	}
 	for index, value in cardValues do
 		value.Text = numbers[index]
