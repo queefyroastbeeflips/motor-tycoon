@@ -1973,3 +1973,12 @@ VERIFIED: offline suite PASS (incl. new test_truck_help), stylua, selene, rojo b
 NOT verified in Studio: flip a truck on its side; recall from Pine Ridge with cargo; recall indoors (should refuse or
 land on the roof; tell the planner if it lands somewhere silly); the button does not cover anything on a phone.
 Not done from L9 yet: refusing recall during timed runs (no timing core yet) and the "while you were away" panel.
+
+## 2026-12-08 ~20:20 CT planner (building): region arrival banner (LAUNCH_SPECS L10, bible decision 6c)
+Built: Config/Arrival (place at a position: a region, Lake Rust circle, else open country; pure placeFor tested),
+server/Services/ArrivalService (flag arrivalBanner, on): once a second per player; the first entry into a place shows
+the Celebrate banner with the map lane's RegionTaglines (name, tagline, "rich in"), saves discoveries visited_<id>;
+later entries show a small name toast, at most one per 20 s. The place you spawn in is marked quietly. Pays nothing.
+VERIFIED: offline suite PASS (incl. test_arrival), stylua, selene, rojo build.
+NOT verified in Studio: drive Westfield -> Ironworks (banner once), back and forth (toast, not spam).
+Not done from L10 yet: Speedway and Stunt Park as banner places (no outline in config), lap timer, jump distance.
