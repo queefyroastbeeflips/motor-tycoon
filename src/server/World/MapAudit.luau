@@ -26,6 +26,7 @@ local SalvageSpots = require(script.Parent.SalvageSpots)
 local CivicBoards = require(script.Parent.CivicBoards)
 local SellPadCrane = require(script.Parent.SellPadCrane)
 local QuestObjects = require(script.Parent.QuestObjects)
+local Winch = require(ReplicatedStorage.Shared.Config.Winch)
 local TownSquare = require(script.Parent.TownSquare)
 local RegionTaglines = require(ReplicatedStorage.Shared.Config.RegionTaglines)
 local StuntPark = require(script.Parent.StuntPark)
@@ -232,6 +233,15 @@ function MapAudit.anchors(): { Anchor }
 		true,
 		offsets({ { 0, -2 }, { 0, 2 } })
 	)
+	-- Winch posts: the person working the drum stands on bare ground (the mud patch audit covers the trucks).
+	for _, site in Winch.SITES do
+		add(
+			"Winch post " .. site.id,
+			flat(site.postX, site.postZ),
+			false,
+			offsets({ { -2, -2 }, { 2, 2 } })
+		)
+	end
 	for _, neon in QuestObjects.NEON do
 		add(
 			"Neon letter " .. neon.letter .. " site",
@@ -709,6 +719,30 @@ local function checkTimingAndTaglines(record: (string, Vector3, { string }) -> (
 	record("Stunt jump zones match the park", Vector3.zero, laneReasons)
 end
 
+-- Winch recovery sites (Config/Winch, UPDATE25_AND_3_SPECS B1): the stuck truck must start inside its mud patch, the
+-- post must stand on the patch edge (at most 1 stud inside it, so the drum is workable on foot), and the cable must
+-- reach (at most MAX_LENGTH minus 5 between post and truck).
+local function checkWinchSites(record: (string, Vector3, { string }) -> ())
+	for _, site in Winch.SITES do
+		local reasons: { string } = {}
+		local wreck = Vector3.new(site.wreckX, 0, site.wreckZ)
+		local post = Vector3.new(site.postX, 0, site.postZ)
+		if not Terrain.inMud(wreck.X, wreck.Z) then
+			table.insert(reasons, "the stuck truck starts outside every mud patch")
+		end
+		if
+			Terrain.inMud(post.X, post.Z)
+			and Terrain.inMud(post.X + (if post.X > wreck.X then 1 else -1), post.Z)
+		then
+			table.insert(reasons, "the post stands more than 1 stud inside the mud")
+		end
+		if (post - wreck).Magnitude > Winch.MAX_LENGTH - 5 then
+			table.insert(reasons, "the post is too far for the cable")
+		end
+		record("Winch site " .. site.id, post, reasons)
+	end
+end
+
 -- The Sell Pad lift path (UPDATE1_SPECS U3): a ray dropped from just under the crane boom (y 17) over the pad centre
 -- and its four corners must reach the ground without touching anything, so the magnet can lift parts out of a bed.
 local function checkSellPadLiftPath(map: Instance?, record: (string, Vector3, { string }) -> ())
@@ -914,6 +948,7 @@ function MapAudit.run(verbose: boolean?): { passed: number, failed: number, resu
 	checkRegionLoot(record)
 	checkSalvageSpots(record)
 	checkSellPadLiftPath(map, record)
+	checkWinchSites(record)
 	checkTimingAndTaglines(record)
 
 	-- Budgets.
