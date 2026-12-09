@@ -2157,3 +2157,9 @@ audit and money audit greps. The tests prove logic only.
 NOT verified in Studio: two real players (invite, offer, lock, confirm, commit, cancel by distance), the window on phone and
 gamepad, the "Trade" prompt, a vehicle on the road being put away when offered, paint coming off when a skin is offered.
 Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn sound id (OWNER_SETUP 4), the Studio checks.
+
+
+## 2026-12-09 (evening) Update 1 progress
+- DONE U2: part rarity pity is saved per wreck source tier (PlayerData.rarityPity, schema v15). Offline test: tests/test_rarity_pity.luau. VERIFIED offline only; NOT verified in Studio.
+- DONE U6: Config/Regions.OPEN + Regions.areaOpen. The frontier flag is the master switch; only Crusher Quarry opens (barriers, plates, spawner, map screen all read the list). Still needs the map lane sign-off (MapAudit, MapDrive) before the flag is turned on.
+- NOT built yet: U1 turn-on tests (need Studio), U3 Sell Pad show, U4 crusher cinematic, U5 daily jobs, U7 leaderboards, U8 rare wreck announcements, U9 telemetry, Brass for the Quarry.
