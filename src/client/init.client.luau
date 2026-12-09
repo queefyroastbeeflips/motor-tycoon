@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Config = Shared:WaitForChild("Config")
 local Shops = require(Config:WaitForChild("Shops"))
+local IncomeRate = require(Config:WaitForChild("IncomeRate"))
 local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
 local Tools = require(Config:WaitForChild("Tools"))
@@ -521,11 +522,15 @@ local function goalProgress(): string
 	if goalId == "upgrade" and upgrade then
 		local earned = player:GetAttribute("TotalEarned")
 		local made = if typeof(earned) == "number" then earned else 0
+		local rate = player:GetAttribute("IncomePerMin")
+		local perMinute = if typeof(rate) == "number" then rate else nil
 		if upgrade.needEarned then
+			local eta = IncomeRate.describe(upgrade.needEarned - made, perMinute)
 			return string.format(
-				"  [earn %s / %s to unlock]",
+				"  [earn %s / %s to unlock%s]",
 				formatMoney(made),
-				formatMoney(upgrade.needEarned)
+				formatMoney(upgrade.needEarned),
+				if eta then ", " .. eta else ""
 			)
 		end
 		local stats = player:FindFirstChild("leaderstats")
@@ -534,10 +539,12 @@ local function goalProgress(): string
 			if money.Value >= upgrade.price then
 				return "  [you can afford it!]"
 			end
+			local eta = IncomeRate.describe(upgrade.price - money.Value, perMinute)
 			return string.format(
-				"  [%s / %s]",
+				"  [%s / %s%s]",
 				formatMoney(money.Value),
-				formatMoney(upgrade.price)
+				formatMoney(upgrade.price),
+				if eta then ", " .. eta else ""
 			)
 		end
 	elseif saving then

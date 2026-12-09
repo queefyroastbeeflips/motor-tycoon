@@ -16,11 +16,30 @@ local ServerStorage = game:GetService("ServerStorage")
 local EconomyLimits = require(game.ReplicatedStorage.Shared.Config.EconomyLimits)
 local DataService = require(script.Parent.DataService)
 local Pace = require(game.ReplicatedStorage.Shared.Config.Pace)
+local IncomeRate = require(game.ReplicatedStorage.Shared.Config.IncomeRate)
 
 local Ledger = {}
 
 -- Coins per minute per loop for each player here (V2-16). Studio: DevLedger(player, "pace").
 local pace: { [Player]: Pace.State } = {}
+
+-- Earning over the last half hour, for the goal line's time estimate (LAUNCH_SPECS L7).
+local income: { [Player]: IncomeRate.State } = {}
+
+local function incomeOf(player: Player): IncomeRate.State
+	local state = income[player]
+	if not state then
+		state = IncomeRate.new(os.clock())
+		income[player] = state
+	end
+	return state
+end
+
+-- Coins per minute this player earns by playing (nil while there is too little play to say).
+function Ledger.incomePerMinute(player: Player): number?
+	local state = income[player]
+	return if state then IncomeRate.perMinute(state, os.clock()) else nil
+end
 
 local function paceOf(player: Player): Pace.State
 	local state = pace[player]
@@ -198,6 +217,7 @@ function Ledger.source(player: Player, kind: string, amount: number): boolean
 	s.shadow = (s.shadow :: number) + amount
 	s.totals[kind] = (s.totals[kind] or 0) + amount
 	Pace.earn(paceOf(player), kind, amount, os.clock())
+	IncomeRate.add(incomeOf(player), kind, amount, os.clock())
 	logEconomy(player, Enum.AnalyticsEconomyFlowType.Source, kind, amount, data.money)
 	check(player, s, kind, amount)
 	return true
@@ -278,6 +298,7 @@ function Ledger.start()
 				local data = DataService.get(player)
 				if data then
 					paceOf(player) -- the clock starts when the profile is ready
+					incomeOf(player)
 					session(player).shadow = data.money
 					Ledger.funnel(player, 1)
 					return
@@ -294,6 +315,17 @@ function Ledger.start()
 		logPace(player)
 		sessions[player] = nil
 		pace[player] = nil
+		income[player] = nil
+	end)
+	-- The client works out "about 25 min" from this (IncomeRate.describe); nil attribute = no estimate yet.
+	task.spawn(function()
+		while true do
+			task.wait(IncomeRate.PUBLISH_SECONDS)
+			for player in income do
+				local rate = Ledger.incomePerMinute(player)
+				player:SetAttribute("IncomePerMin", if rate then math.floor(rate + 0.5) else nil)
+			end
+		end
 	end)
 
 	if IS_STUDIO then

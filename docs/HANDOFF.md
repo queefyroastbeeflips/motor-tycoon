@@ -1982,3 +1982,12 @@ later entries show a small name toast, at most one per 20 s. The place you spawn
 VERIFIED: offline suite PASS (incl. test_arrival), stylua, selene, rojo build.
 NOT verified in Studio: drive Westfield -> Ironworks (banner once), back and forth (toast, not spam).
 Not done from L10 yet: Speedway and Stunt Park as banner places (no outline in config), lap timer, jump distance.
+
+## 2026-12-08 ~20:50 CT planner (building): time-to-next-goal estimate (LAUNCH_SPECS L7, first half)
+Built: Config/IncomeRate (pure, tested): 30 one-minute buckets of earning from sell, partsale, contract, restore and
+recovery (bonuses never count), no estimate under 5 minutes of play. Ledger keeps one per player and publishes the
+player attribute IncomePerMin every 10 s. The goal line's upgrade text now ends with the estimate:
+"[$1,200 / $2,500, about 6 min]" or "[earn $40,000 / $60,000 to unlock, about 1.5 h]".
+VERIFIED: offline suite PASS (incl. test_income_rate), stylua, selene, rojo build.
+NOT verified in Studio: play 6+ minutes and read the goal line.
+Not done from L7 yet: pinning a goal (needs a save field and a remote).
