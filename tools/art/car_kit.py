@@ -627,8 +627,11 @@ def lamps(car, front):
     for s in (-1, 1):
         if front and car.get("lamp") == "round":
             cyl_z(bm, s * (HW - 1.3), 0.55, 0.42, zf - 0.12, zf + 0.15, 10)
-        elif front:
-            box(bm, s * (HW - 1.4) - 0.7, s * (HW - 1.4) + 0.7, 0.2, 0.75, zf - 0.08, zf + 0.2)
+        elif front:  # wider lamp plus a thin daytime strip running toward the grille
+            x0 = s * (HW - 1.4)
+            box(bm, x0 - 0.85, x0 + 0.85, 0.3, 0.8, zf - 0.08, zf + 0.2)
+            inner = x0 - s * 0.85
+            box(bm, min(inner, inner - s * 1.1), max(inner, inner - s * 1.1), 0.14, 0.3, zf - 0.06, zf + 0.2)
         else:
             box(bm, s * (HW - 1.4) - 0.8, s * (HW - 1.4) + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
     if front and car.get("lightbar"):
