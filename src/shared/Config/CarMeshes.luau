@@ -139,11 +139,11 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 8.60, 8.95, 13.35 }, center = { 0.00, 3.23, -0.02 } },
 	},
 	CoupeLite = {
-		Body = { size = { 6.40, 4.14, 16.36 }, center = { 0.00, 0.82, -0.07 } },
-		Glass = { size = { 6.25, 1.09, 9.56 }, center = { 0.00, 2.28, 0.96 } },
+		Body = { size = { 6.40, 4.70, 16.36 }, center = { 0.00, 1.10, -0.07 } },
+		Glass = { size = { 6.25, 1.59, 9.56 }, center = { 0.00, 2.56, 0.96 } },
 		LampF = { size = { 5.00, 0.55, 0.28 }, center = { 0.00, 0.47, -8.19 } },
 		LampR = { size = { 5.20, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
-		Trim = { size = { 6.80, 5.51, 17.56 }, center = { 0.00, 1.50, 0.08 } },
+		Trim = { size = { 6.80, 6.04, 17.56 }, center = { 0.00, 1.77, 0.08 } },
 	},
 	CrawlerLite = {
 		Body = { size = { 6.60, 5.42, 16.36 }, center = { 0.00, 1.46, -0.07 } },
@@ -160,12 +160,12 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.60, 3.40, 17.81 }, center = { 0.00, 0.45, -0.04 } },
 	},
 	CruiserLite = {
-		Body = { size = { 7.00, 4.24, 20.05 }, center = { 0.00, 0.87, 0.12 } },
-		Glass = { size = { 6.85, 1.27, 10.50 }, center = { 0.00, 2.38, 0.99 } },
+		Body = { size = { 7.00, 4.70, 20.05 }, center = { 0.00, 1.10, 0.12 } },
+		Glass = { size = { 6.85, 1.67, 10.50 }, center = { 0.00, 2.60, 0.99 } },
 		LampF = { size = { 5.24, 0.80, 0.27 }, center = { 0.00, 0.55, -9.88 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 9.76 } },
 		Stripe = { size = { 7.22, 0.30, 4.60 }, center = { 0.00, 0.40, 0.00 } },
-		Trim = { size = { 7.40, 5.55, 20.92 }, center = { 0.00, 1.53, 0.11 } },
+		Trim = { size = { 7.40, 5.91, 20.92 }, center = { 0.00, 1.71, 0.11 } },
 	},
 	DuneBuggyLite = {
 		Body = { size = { 7.00, 3.15, 14.40 }, center = { 0.00, 0.32, -0.06 } },
@@ -175,27 +175,27 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.40, 5.67, 15.85 }, center = { 0.00, 1.58, -0.04 } },
 	},
 	HatchbackLite = {
-		Body = { size = { 6.60, 4.64, 14.28 }, center = { 0.00, 1.07, 0.00 } },
-		Glass = { size = { 6.45, 1.61, 9.86 }, center = { 0.00, 2.56, 1.33 } },
+		Body = { size = { 6.60, 4.70, 14.28 }, center = { 0.00, 1.10, 0.00 } },
+		Glass = { size = { 6.45, 1.67, 9.86 }, center = { 0.00, 2.60, 1.33 } },
 		LampF = { size = { 5.20, 0.55, 0.28 }, center = { 0.00, 0.47, -7.08 } },
 		LampR = { size = { 5.40, 0.45, 0.28 }, center = { 0.00, 0.57, 7.08 } },
-		Trim = { size = { 7.00, 6.01, 15.48 }, center = { 0.00, 1.76, 0.15 } },
+		Trim = { size = { 7.00, 6.05, 15.48 }, center = { 0.00, 1.78, 0.15 } },
 	},
 	HotRodLite = {
-		Body = { size = { 6.40, 4.21, 15.77 }, center = { 0.00, 0.85, -0.03 } },
-		Glass = { size = { 6.26, 1.17, 5.48 }, center = { 0.00, 2.33, 0.13 } },
+		Body = { size = { 6.40, 4.70, 15.77 }, center = { 0.00, 1.10, -0.03 } },
+		Glass = { size = { 6.26, 1.57, 5.48 }, center = { 0.00, 2.56, 0.13 } },
 		LampF = { size = { 5.00, 0.55, 0.28 }, center = { 0.00, 0.47, -7.86 } },
 		LampR = { size = { 5.20, 0.45, 0.28 }, center = { 0.00, 0.57, 7.79 } },
-		Stripe = { size = { 1.54, 1.38, 15.00 }, center = { 0.00, 2.33, 0.08 } },
-		Trim = { size = { 7.20, 5.59, 16.97 }, center = { 0.00, 1.55, 0.12 } },
+		Stripe = { size = { 1.54, 1.87, 15.00 }, center = { 0.00, 2.57, 0.08 } },
+		Trim = { size = { 7.20, 6.02, 16.97 }, center = { 0.00, 1.76, 0.12 } },
 	},
 	MuscleLite = {
-		Body = { size = { 6.80, 4.44, 17.75 }, center = { 0.00, 0.97, -0.04 } },
-		Glass = { size = { 6.65, 1.39, 9.44 }, center = { 0.00, 2.46, 2.08 } },
+		Body = { size = { 6.80, 4.70, 17.75 }, center = { 0.00, 1.10, -0.04 } },
+		Glass = { size = { 6.65, 1.62, 9.44 }, center = { 0.00, 2.58, 2.08 } },
 		LampF = { size = { 5.40, 0.55, 0.28 }, center = { 0.00, 0.47, -8.85 } },
 		LampR = { size = { 5.60, 0.45, 0.28 }, center = { 0.00, 0.57, 8.78 } },
-		Stripe = { size = { 1.54, 1.49, 17.00 }, center = { 0.00, 2.50, 0.09 } },
-		Trim = { size = { 7.20, 5.83, 18.95 }, center = { 0.00, 1.67, 0.11 } },
+		Stripe = { size = { 1.54, 1.76, 17.00 }, center = { 0.00, 2.63, 0.09 } },
+		Trim = { size = { 7.20, 6.07, 18.95 }, center = { 0.00, 1.79, 0.11 } },
 	},
 	PickupLite = {
 		Body = { size = { 7.20, 5.02, 16.36 }, center = { 0.00, 1.26, -0.07 } },
@@ -212,19 +212,19 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.00, 4.75, 18.29 }, center = { 0.00, 1.12, 0.11 } },
 	},
 	SedanLite = {
-		Body = { size = { 6.80, 4.60, 17.75 }, center = { 0.00, 1.05, -0.04 } },
-		Glass = { size = { 6.64, 1.58, 8.85 }, center = { 0.00, 2.55, 0.59 } },
+		Body = { size = { 6.80, 4.70, 17.75 }, center = { 0.00, 1.10, -0.04 } },
+		Glass = { size = { 6.64, 1.67, 8.85 }, center = { 0.00, 2.60, 0.59 } },
 		LampF = { size = { 5.40, 0.55, 0.28 }, center = { 0.00, 0.47, -8.85 } },
 		LampR = { size = { 5.60, 0.45, 0.28 }, center = { 0.00, 0.57, 8.78 } },
-		Trim = { size = { 7.20, 5.88, 18.95 }, center = { 0.00, 1.69, 0.11 } },
+		Trim = { size = { 7.20, 5.95, 18.95 }, center = { 0.00, 1.73, 0.11 } },
 	},
 	SupercarLite = {
-		Body = { size = { 6.80, 4.24, 18.40 }, center = { 0.00, 0.87, -0.04 } },
-		Glass = { size = { 6.67, 0.97, 10.10 }, center = { 0.00, 2.21, 0.15 } },
+		Body = { size = { 6.80, 4.70, 18.40 }, center = { 0.00, 1.10, -0.04 } },
+		Glass = { size = { 6.67, 1.54, 10.10 }, center = { 0.00, 2.54, 0.15 } },
 		LampF = { size = { 5.40, 0.55, 0.28 }, center = { 0.00, 0.47, -9.18 } },
 		LampR = { size = { 5.60, 0.45, 0.28 }, center = { 0.00, 0.57, 9.10 } },
-		Stripe = { size = { 1.54, 1.55, 17.50 }, center = { 0.00, 2.01, 0.01 } },
-		Trim = { size = { 7.20, 5.37, 19.60 }, center = { 0.00, 1.44, 0.11 } },
+		Stripe = { size = { 1.54, 2.28, 17.50 }, center = { 0.00, 2.37, 0.01 } },
+		Trim = { size = { 7.20, 5.99, 19.60 }, center = { 0.00, 1.75, 0.11 } },
 	},
 	TrailLite = {
 		Body = { size = { 7.20, 5.22, 16.36 }, center = { 0.00, 1.36, -0.07 } },
@@ -248,13 +248,67 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.40, 6.12, 15.86 }, center = { 0.00, 1.81, 0.09 } },
 	},
 	WagonLite = {
-		Body = { size = { 7.00, 4.69, 17.02 }, center = { 0.00, 1.10, -0.07 } },
+		Body = { size = { 7.00, 4.70, 17.02 }, center = { 0.00, 1.10, -0.07 } },
 		Glass = { size = { 6.84, 1.67, 12.67 }, center = { 0.00, 2.60, 2.07 } },
 		LampF = { size = { 5.60, 0.55, 0.28 }, center = { 0.00, 0.47, -8.52 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 8.38 } },
-		Trim = { size = { 7.40, 5.10, 18.22 }, center = { 0.00, 1.30, 0.08 } },
+		Trim = { size = { 7.40, 5.12, 18.22 }, center = { 0.00, 1.31, 0.08 } },
 	},
 } :: { [string]: { [string]: { size: { number }, center: { number } } } }
+
+-- Where the driver sits in each body (chassis frame): under the flat roof, low enough that a head does not poke out.
+-- Generated by tools/art/update_car_meshes.py from the car specs.
+-- SEAT begin
+CarMeshes.SEAT = {
+	Hatchback = { y = -0.7, z = 0.2 },
+	HatchbackLite = { y = -0.7, z = 0.2 },
+	Sedan = { y = -0.7, z = 0.2 },
+	SedanLite = { y = -0.7, z = 0.2 },
+	Coupe = { y = -0.7, z = 0.2 },
+	CoupeLite = { y = -0.7, z = 0.2 },
+	Muscle = { y = -0.7, z = 0.5 },
+	MuscleLite = { y = -0.7, z = 0.5 },
+	Wagon = { y = -0.7, z = 0.2 },
+	WagonLite = { y = -0.7, z = 0.2 },
+	Van = { y = -0.7, z = 0.2 },
+	VanLite = { y = -0.7, z = 0.2 },
+	Pickup = { y = -0.7, z = -0.89 },
+	PickupLite = { y = -0.7, z = -0.89 },
+	Cruiser = { y = -0.7, z = 0.2 },
+	CruiserLite = { y = -0.7, z = 0.2 },
+	Supercar = { y = -0.7, z = -0.31 },
+	SupercarLite = { y = -0.7, z = -0.31 },
+	Roadster = { y = -0.7, z = -0.5 },
+	RoadsterLite = { y = -0.7, z = -0.5 },
+	BoxTruck = { y = -0.7, z = -1.6 },
+	BoxTruckLite = { y = -0.7, z = -1.6 },
+	CrewCab = { y = -0.7, z = 0.0 },
+	CrewCabLite = { y = -0.7, z = 0.0 },
+	HotRod = { y = -0.7, z = -0.59 },
+	HotRodLite = { y = -0.7, z = -0.59 },
+	DuneBuggy = { y = -0.7, z = -0.5 },
+	DuneBuggyLite = { y = -0.7, z = -0.5 },
+	UTV = { y = -0.7, z = -0.5 },
+	UTVLite = { y = -0.7, z = -0.5 },
+	TowTruck = { y = -0.7, z = -1.0 },
+	TowTruckLite = { y = -0.7, z = -1.0 },
+	Flatbed = { y = -0.7, z = -0.8 },
+	FlatbedLite = { y = -0.7, z = -0.8 },
+	Crawler = { y = -0.7, z = -0.14 },
+	CrawlerLite = { y = -0.7, z = -0.14 },
+	Trail = { y = -0.7, z = 0.2 },
+	TrailLite = { y = -0.7, z = 0.2 },
+} :: { [string]: { y: number, z: number } }
+-- SEAT end
+
+CarMeshes.SEAT_Y = -0.7 -- seat centre height; the seat top is then -0.2, a seated head tops out near 3.0
+CarMeshes.SEAT_Z = -2.5 -- the plain block cab
+
+-- Seat position for a vehicle: the fitted one when its mesh set is known, the plain cab's otherwise.
+function CarMeshes.seat(vehicleId: string, meshed: boolean): (number, number)
+	local entry = if meshed then CarMeshes.SEAT[CarMeshes.SET_OF[vehicleId] or ""] else nil
+	return CarMeshes.SEAT_Y, if entry then entry.z else CarMeshes.SEAT_Z
+end
 
 -- Parts to build for a vehicle: { { name, id, size, center } } or nil when there is nothing usable.
 function CarMeshes.parts(

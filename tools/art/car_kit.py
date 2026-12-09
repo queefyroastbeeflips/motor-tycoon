@@ -663,14 +663,45 @@ def reset():
 TALL_BODIES = {"Van", "Trail", "Crawler", "UTV", "DuneBuggy", "BoxTruck"}  # keep their height; everything else gets a lower cabin
 
 
-def build_car(name, car, clear=True):
-    if clear:
-        reset()
-    set_track(car.get("nt", 3.9) if os.environ.get("NARROW") else 3.9)
+MIN_ROOF = 3.45  # a seated player's head tops out about 3.0 above the chassis centre when the seat is at SEAT_Y; keep the roof above it
+OPEN_CARS = {"Roadster", "DuneBuggy", "UTV"}  # no roof to bump into
+
+
+def fitted(name, car):
+    """The spec as it is really built: road cars longer and lower, closed cabins tall enough for a seated player."""
     if os.environ.get("NARROW") and car.get("nt"):
         car = stretch(car, car.get("len", 1.25) * 1.1)  # road cars: longer overhangs, closer to real proportions (wheelbase stays 8)
         if name not in TALL_BODIES:
             car = dict(car, top=[(z, 2.6 + (y - 2.6) * 0.9 if y > 2.6 else y, w) for z, y, w in car["top"]])  # lower, sleeker cabin
+    if name not in OPEN_CARS:
+        ymax = max(y for _, y, _ in car["top"])
+        car = dict(car, top=[(z, max(y, MIN_ROOF) if y >= 0.92 * ymax else y, w) for z, y, w in car["top"]])  # only the flat roof, not hood or deck points
+    return car
+
+
+def seat_z(name, car):
+    """Where the driver sits (game z, front is negative): the middle of the flat roof, so the head is under it."""
+    if name in OPEN_CARS:
+        return -0.5
+    if name == "BoxTruck":
+        return -1.6  # the cab, not the box behind it
+    top = fitted(name, car)["top"]
+    ymax = max(y for _, y, _ in top)
+    flat = [z for z, y, _ in top if y >= 0.9 * ymax]  # the roof: every point near the top
+    lo, hi = min(flat), max(flat)
+    z = min((lo + hi) / 2, 0.2)  # head about 0.8 each way: stay inside the flat roof if it is long enough
+    if hi - lo >= 1.6:
+        z = max(lo + 0.8, min(hi - 0.8, z))
+    else:
+        z = (lo + hi) / 2
+    return round(z, 2)
+
+
+def build_car(name, car, clear=True):
+    if clear:
+        reset()
+    set_track(car.get("nt", 3.9) if os.environ.get("NARROW") else 3.9)
+    car = fitted(name, car)
     if not os.environ.get("NOSMOOTH"):
         car = dict(car, top=chaikin(car["top"]))
     parts = {

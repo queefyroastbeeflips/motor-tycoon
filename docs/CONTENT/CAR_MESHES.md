@@ -103,3 +103,6 @@ Also added: `Crawler` (Mud Crawler, narrow body for the game's 4.4 width) in ass
 Road cars are now about 10% longer and their cabins about 10% lower (Van, Trail, Crawler, UTV, DuneBuggy and BoxTruck keep their height). Wheelbase is unchanged, so overhangs grow and the game's wheels still line up. Both the full and lite narrow sets were regenerated and CarMeshes.GEOMETRY updated; import the new files, not older ones.
 
 Window pass (2026-12-08): side glass is larger on every road car (each window grows 0.3 per end, 0.4 pillar kept). Both narrow sets regenerated again.
+
+## Headroom pass (planner 2026-12-08)
+Closed cars now have a roof at least 3.45 above the chassis centre (flat roof points only; hood and deck are untouched). The driver seat moved from y 1.3, z -2.5 (high, under the sloped windscreen) to y -0.7 with a per-car z under the flat roof (CarMeshes.SEAT, generated from the specs by update_car_meshes.py). Estimate: a seated head tops out about 3.0 above the chassis centre; QA 87 checks it in Studio. With the plain block cab only the lower seat applies.

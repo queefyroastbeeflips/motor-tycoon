@@ -34,5 +34,20 @@ geom = "\n".join(lines[: end + 1]).replace("local GEOMETRY = {", "CarMeshes.GEOM
 a = src.index("CarMeshes.GEOMETRY = {")
 b = src.index("} :: { [string]: { [string]: { size")
 src = src[:a] + geom + src[b + 1 :]
+
+# Seat table from the car specs (needs bpy, which car_kit imports).
+os.environ["NARROW"] = "1"
+sys.path.insert(0, os.path.dirname(__file__))
+import car_kit as ck  # noqa: E402
+
+rows = []
+for name, spec in ck.CARS.items():
+    z = ck.seat_z(name, spec)
+    rows.append("\t%s = { y = -0.7, z = %s }," % (name, z))
+    rows.append("\t%sLite = { y = -0.7, z = %s }," % (name, z))
+seat = "CarMeshes.SEAT = {\n" + "\n".join(rows) + "\n} :: { [string]: { y: number, z: number } }\n"
+sa = src.index("CarMeshes.SEAT = {")
+sb = src.index("-- SEAT end")
+src = src[:sa] + seat + src[sb:]
 open(path, "w", newline="").write(src.replace("\n", "\r\n") if crlf else src)
-print("GEOMETRY updated")
+print("GEOMETRY and SEAT updated")

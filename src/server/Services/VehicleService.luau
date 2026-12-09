@@ -89,13 +89,18 @@ end
 
 -- C-2: swaps the plain Cab and Bed for the imported car meshes when the flag is on and the ids exist.
 -- Any failure (asset not loadable, no permission) leaves the plain body exactly as it was.
-local function applyMeshes(model: Model, chassis: BasePart, vehicleId: string, paint: Color3)
+local function applyMeshes(
+	model: Model,
+	chassis: BasePart,
+	vehicleId: string,
+	paint: Color3
+): boolean
 	if not Flags.enabled("carMeshes") then
-		return
+		return false
 	end
 	local list = CarMeshes.parts(vehicleId)
 	if not list then
-		return
+		return false
 	end
 	local built: { MeshPart } = {}
 	local ok = pcall(function()
@@ -126,7 +131,7 @@ local function applyMeshes(model: Model, chassis: BasePart, vehicleId: string, p
 		for _, mesh in built do
 			mesh:Destroy()
 		end
-		return
+		return false
 	end
 	for _, mesh in built do
 		local w = Instance.new("WeldConstraint")
@@ -140,6 +145,7 @@ local function applyMeshes(model: Model, chassis: BasePart, vehicleId: string, p
 			plain.Transparency = 1
 		end
 	end
+	return true
 end
 
 local function recolorBody(model: Instance, color: Color3)
@@ -505,7 +511,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	)
 	bed.Massless = true
 	weld(chassis, bed)
-	applyMeshes(model, chassis, id, colors.cab)
+	local meshed = applyMeshes(model, chassis, id, colors.cab)
 	if kind == "tow" then
 		-- Rear boom with a hook point (W2 hooks wrecks here) and a beacon.
 		local boom = newPart(
@@ -577,7 +583,8 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "DriverSeat"
 	seat.Size = Vector3.new(2, 1, 2)
-	seat.CFrame = base * CFrame.new(0, 1.3, -2.5)
+	local seatY, seatZ = CarMeshes.seat(id, meshed) -- low and under the roof, so a seated head stays inside the body
+	seat.CFrame = base * CFrame.new(0, seatY, seatZ)
 	seat.MaxSpeed = 0 -- we drive with constraints, not the seat's built-in movers
 	seat.Torque = 0
 	seat.TurnSpeed = 0
