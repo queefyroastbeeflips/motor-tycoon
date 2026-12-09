@@ -121,12 +121,62 @@ local function rustedCar(parent: Instance, at: Vector3)
 	lid.CanCollide = false
 end
 
+-- DustyNeon: the three lost letters of the motel sign, scattered round the Dustbowl ghost town (Dusty's quest,
+-- SEASON1_SPECS). Each is a glowing slab leaning on the ground; tag "QuestObject", Target NeonA / NeonB / NeonC.
+QuestObjects.NEON = {
+	{ target = "NeonA", letter = "T", at = Vector3.new(-2200, 0, 452) }, -- behind the jail
+	{ target = "NeonB", letter = "E", at = Vector3.new(-2145, 0, 348) }, -- behind the barber
+	{ target = "NeonC", letter = "L", at = Vector3.new(-1992, 0, 470) }, -- at the windmill's foot
+}
+
+local function neonLetter(parent: Instance, target: string, letter: string, at: Vector3)
+	local slab = Props.part(
+		parent,
+		"NeonLetter",
+		Vector3.new(2.6, 3.4, 0.5),
+		CFrame.new(at + Vector3.new(0, 1.55, 0)) * CFrame.Angles(math.rad(-14), math.rad(25), 0),
+		Color3.fromRGB(255, 90, 140),
+		{ collide = false, query = true, shadow = false, material = Enum.Material.Neon }
+	)
+	local face = Instance.new("SurfaceGui")
+	face.Face = Enum.NormalId.Front
+	face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	face.PixelsPerStud = 50
+	face.LightInfluence = 0
+	face.Parent = slab
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 1
+	text.Text = letter
+	text.Font = Enum.Font.GothamBlack
+	text.TextScaled = true
+	text.TextColor3 = Color3.fromRGB(60, 10, 30)
+	text.Parent = face
+	slab:SetAttribute("Target", target)
+	CollectionService:AddTag(slab, "QuestObject")
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromRGB(255, 110, 160)
+	glow.Range = 10
+	glow.Brightness = 1
+	glow.Parent = slab
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "QuestPickup"
+	prompt.ActionText = "Pick up"
+	prompt.ObjectText = "Neon letter"
+	prompt.MaxActivationDistance = 8
+	prompt.Enabled = false
+	prompt.Parent = slab
+end
+
 function QuestObjects.build(map: Instance)
 	local props = map:FindFirstChild("Props") :: Instance
 	local folder = Instance.new("Folder")
 	folder.Name = "QuestObjects"
 	folder.Parent = props
 
+	for _, neon in QuestObjects.NEON do
+		neonLetter(folder, neon.target, neon.letter, neon.at)
+	end
 	weight(folder, "WeightGorge", QuestObjects.GORGE)
 	weight(folder, "WeightJump", QuestObjects.jumpSpot())
 	if Kit.free("rusted car", QuestObjects.FLATS_CAR, 24) then

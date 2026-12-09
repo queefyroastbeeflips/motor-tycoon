@@ -232,6 +232,14 @@ function MapAudit.anchors(): { Anchor }
 		true,
 		offsets({ { 0, -2 }, { 0, 2 } })
 	)
+	for _, neon in QuestObjects.NEON do
+		add(
+			"Neon letter " .. neon.letter .. " site",
+			flat(neon.at.X, neon.at.Z - 4),
+			false,
+			offsets({ { -2, 0 }, { 2, 0 } })
+		)
+	end
 	-- Off-road time trial boxes (the Lake Rust shore lap) must sit on bare, flat ground.
 	for _, route in TimeTrials.routes do
 		if route.offRoad == true then
