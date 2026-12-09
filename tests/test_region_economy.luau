@@ -171,3 +171,18 @@ check(
 	c4lo == Contracts.CONVOY_MIN_WEIGHT * 16 and c4hi == Contracts.CONVOY_MAX_WEIGHT * 16,
 	"average 3.6 rounds to tier 4"
 )
+
+-- U6: the frontier flag is the master switch, Regions.OPEN picks the areas (Update 1: only the Quarry).
+check(Regions.areaOpen("CrusherQuarry", true), "flag on: the Quarry opens")
+check(not Regions.areaOpen("CrusherQuarry", false), "flag off: the Quarry stays closed")
+check(not Regions.areaOpen("OldSmokey", true), "flag on: Old Smokey is not on the open list yet")
+check(
+	not Regions.areaOpen("Dustbowl", true) and not Regions.areaOpen("Bogwater", true),
+	"Dustbowl and Bogwater stay closed"
+)
+check(Regions.areaOpen("Westfield", false), "a launch region is always open")
+check(
+	RegionEconomy.spotOpen("CrusherQuarry", true) and not RegionEconomy.spotOpen("OldSmokey", true),
+	"spawner follows the list"
+)
+check(RegionEconomy.spotOpen("Westfield", false), "launch spots never wait")

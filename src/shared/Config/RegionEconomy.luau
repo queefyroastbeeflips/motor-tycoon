@@ -5,6 +5,8 @@
 -- the tool yield for wrecks. The region is where the object spawned (attribute SpawnRegion), so a wreck towed home
 -- keeps its region's value. Starting values come from tools/planner/pace_model.py; tune with the [Pace] log.
 
+local Regions = require(script.Parent.Regions)
+
 local RegionEconomy = {}
 
 -- Region ids match Config/Regions; "Wilderness" is open country (Lake Rust and the roads between regions).
@@ -97,7 +99,10 @@ end
 
 -- Whether a spot's region is open to players (frontier areas need the frontier open).
 function RegionEconomy.spotOpen(region: string, frontierOpen: boolean): boolean
-	return frontierOpen or not RegionEconomy.FRONTIER[region]
+	if not RegionEconomy.FRONTIER[region] then
+		return true
+	end
+	return Regions.areaOpen(region, frontierOpen)
 end
 
 function RegionEconomy.richness(regionId: string?): number

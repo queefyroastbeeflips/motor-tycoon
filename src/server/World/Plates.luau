@@ -8,6 +8,9 @@
 local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local Kit = require(script.Parent.Kit)
 local Props = require(script.Parent.Props)
 
@@ -283,9 +286,19 @@ local FRONTIER_REGIONS = {
 	["The Rim"] = true,
 }
 
-function Plates.setFrontierOpen(open: boolean)
+-- Plate region names that belong to a Config/Regions area (UPDATE1_SPECS U6). Anything not listed stays hidden.
+local AREA_OF = {
+	["Crusher Quarry"] = "CrusherQuarry",
+	["Old Smokey"] = "OldSmokey",
+	Dustbowl = "Dustbowl",
+	Bogwater = "Bogwater",
+}
+
+function Plates.setFrontierOpen(frontierOn: boolean)
 	for _, entry in built do
 		if FRONTIER_REGIONS[entry.region] then
+			local area = AREA_OF[entry.region]
+			local open = frontierOn and area ~= nil and Regions.areaOpen(area, true)
 			entry.part.Transparency = if open then 0 else 1
 			entry.part.CanTouch = open
 			entry.part.CanQuery = open

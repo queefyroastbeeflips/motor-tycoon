@@ -166,6 +166,26 @@ function Regions.get(id: string): Region?
 	return nil
 end
 
+-- UPDATE1_SPECS U6: which unfinished areas may open when the server flag "frontier" is on. The flag is the master
+-- switch (off = every area here stays closed); this list says which areas it opens. Update 1 opens only the Quarry.
+-- Old Smokey opens in Update 2, the Dustbowl in Season 1. Whiteout Valley is secret and never opens through this.
+Regions.OPEN = {
+	CrusherQuarry = true,
+	OldSmokey = false,
+	Dustbowl = false,
+	Bogwater = false,
+	WhiteoutValley = false,
+} :: { [string]: boolean }
+
+-- True when the area is open to players. Areas not in the frontier list (the launch regions) are always open.
+function Regions.areaOpen(id: string, frontierOn: boolean): boolean
+	local listed = Regions.OPEN[id]
+	if listed == nil then
+		return true
+	end
+	return frontierOn and listed
+end
+
 function Regions.inMap(x: number, z: number, margin: number?): boolean
 	local m = margin or 0
 	local map = Regions.MAP

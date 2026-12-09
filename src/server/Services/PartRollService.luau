@@ -3,7 +3,8 @@
 -- Pay stays as materials. A wreck whose parts roll better than average pays proportionally more of the non-rare
 -- materials, and a poor one less, so the long-run average matches the old pay.
 -- The roll is kept per wreck until it is paid out, so a refused last step (full hands) cannot be used to re-roll.
--- NOT built yet: pity is per server visit (not saved), and no physical parts exist.
+-- Pity is saved per player and source tier (PlayerData.rarityPity, schema v15, UPDATE1_SPECS U2), so leaving and rejoining
+-- keeps it. Counted in rolled parts, as before.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -13,6 +14,7 @@ local PartRoutes = require(game.ReplicatedStorage.Shared.Config.PartRoutes)
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
 local Materials = require(game.ReplicatedStorage.Shared.Config.Materials)
 local Flags = require(script.Parent.Parent.Flags)
+local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
 local WeatherService = require(script.Parent.WeatherService)
 local WreckClassService = require(script.Parent.WreckClassService)
@@ -28,7 +30,7 @@ export type Roll = { defId: string, rarity: number, condition: number }
 export type Result = { rolls: { Roll }, factor: number, tier: string, pity: number }
 
 local rng = Random.new()
-local pity: { [Player]: number } = {}
+local pity: { [Player]: number } = {} -- only used when the player has no save loaded
 local pending: { [Instance]: Result } = {}
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -57,7 +59,8 @@ function PartRollService.roll(player: Player, object: Instance, typeId: string):
 	if kept then
 		return kept
 	end
-	local count = pity[player] or 0
+	local data: any = DataService.get(player)
+	local count = if data and data.rarityPity then data.rarityPity[tier] or 0 else pity[player] or 0
 	local rain = WeatherService.get() ~= "Clear"
 	local rolls: { Roll } = {}
 	local value, expected = 0, 0
@@ -102,11 +105,19 @@ end
 function PartRollService.commit(player: Player, object: Instance, result: Result)
 	pending[object] = nil
 	-- Counted from the committing player's own streak, in case someone else made the first (refused) attempt.
-	local count = pity[player] or 0
+	local data: any = DataService.get(player)
+	local count = if data and data.rarityPity
+		then data.rarityPity[result.tier] or 0
+		else pity[player] or 0
 	for _, roll in result.rolls do
 		count = PartCatalog.nextPity(count, roll.rarity)
 	end
-	pity[player] = count
+	if data and data.rarityPity then
+		data.rarityPity[result.tier] = count
+		DataService.markDirty(player)
+	else
+		pity[player] = count
+	end
 	-- V2-2: the read-only route panel. Every number is worked out here; the client only displays it.
 	local rows = {}
 	for _, roll in result.rolls do

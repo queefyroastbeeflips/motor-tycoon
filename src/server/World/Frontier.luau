@@ -1,5 +1,6 @@
 --!strict
--- Frontier (map lane, Q26): one server flag, Flags "frontier", decides whether the unfinished frontier is open.
+-- Frontier (map lane, Q26): the server flag "frontier" is the master switch; Config/Regions.OPEN (U6) picks which areas it
+-- opens (Update 1: only the Crusher Quarry), so the other barriers stay up even with the flag on.
 -- Off (the release default): a "road closed" barrier stands across the first road into every area that has not passed
 -- its gates (drive test, by eye, phone, Q25), and the plates in those areas are hidden. On: barriers and plates go away.
 -- The secret Cold Road gets an invisible wall, so it does not give the Whiteout Valley away.
@@ -10,19 +11,20 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Flags = require(script.Parent.Parent.Flags)
 local Kit = require(script.Parent.Kit)
 local Plates = require(script.Parent.Plates)
+local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 
 local Frontier = {}
 
-type Gate = { road: string, label: string?, along: number }
+type Gate = { road: string, area: string, label: string?, along: number }
 
 -- The first road into each area, and how far along it the barrier stands.
 local GATES: { Gate } = {
-	{ road = "QuarryRoad", label = "CRUSHER QUARRY", along = 40 },
-	{ road = "FlatsRoad", label = "RUSTY MILE + OLD SMOKEY", along = 40 },
-	{ road = "SaltRoad", label = "THE DUSTBOWL", along = 40 },
-	{ road = "BogRoad", label = "BOGWATER", along = 40 },
-	{ road = "ColdRoad", label = nil, along = 40 },
+	{ road = "QuarryRoad", area = "CrusherQuarry", label = "CRUSHER QUARRY", along = 40 },
+	{ road = "FlatsRoad", area = "OldSmokey", label = "RUSTY MILE + OLD SMOKEY", along = 40 },
+	{ road = "SaltRoad", area = "Dustbowl", label = "THE DUSTBOWL", along = 40 },
+	{ road = "BogRoad", area = "Bogwater", label = "BOGWATER", along = 40 },
+	{ road = "ColdRoad", area = "WhiteoutValley", label = nil, along = 40 },
 }
 
 local WING = 60 -- studs of fence each side of the board
@@ -105,18 +107,18 @@ end
 
 function Frontier.build(map: Instance)
 	local folder = Kit.folder(map, "Frontier")
-	local barriers: { Model } = {}
+	local barriers: { { model: Model, area: string } } = {}
 	for _, gate in GATES do
 		local model = buildBarrier(folder, gate)
 		if model then
-			table.insert(barriers, model)
+			table.insert(barriers, { model = model, area = gate.area })
 		end
 	end
 
 	local isOpen = Flags.enabled("frontier")
 	local function apply(open: boolean)
-		for _, model in barriers do
-			model.Parent = if open then nil else folder
+		for _, barrier in barriers do
+			barrier.model.Parent = if Regions.areaOpen(barrier.area, open) then nil else folder
 		end
 		Plates.setFrontierOpen(open)
 		workspace:SetAttribute("FrontierOpen", open) -- the map screen reads this

@@ -65,29 +65,39 @@ local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
 
 -- Q26: while the server flag "frontier" is off (workspace attribute FrontierOpen, set by World/Frontier), the areas
 -- behind the closed roads stay off the map: no ground patch, no road line, no name.
-local FRONTIER_ROADS = {
-	QuarryRoad = true,
-	FlatsRoad = true,
-	TollBridge = true,
-	SmokeyRoad = true,
-	SaltRoad = true,
-	WidowmakerPass = true,
-	DustMain = true,
-	BogRoad = true,
-	BogEast = true,
-	BogNorth = true,
-	BogPier = true,
+-- UPDATE1_SPECS U6: each hidden road, region and place belongs to an area; Config/Regions.areaOpen says whether that area
+-- is open (the flag is the master switch, Regions.OPEN picks the areas). Update 1 shows only the Crusher Quarry.
+local FRONTIER_ROADS: { [string]: string } = {
+	QuarryRoad = "CrusherQuarry",
+	FlatsRoad = "OldSmokey",
+	TollBridge = "OldSmokey",
+	SmokeyRoad = "OldSmokey",
+	SaltRoad = "Dustbowl",
+	WidowmakerPass = "OldSmokey",
+	DustMain = "Dustbowl",
+	BogRoad = "Bogwater",
+	BogEast = "Bogwater",
+	BogNorth = "Bogwater",
+	BogPier = "Bogwater",
 }
-local FRONTIER_REGIONS =
-	{ CrusherQuarry = true, OldSmokey = true, Dustbowl = true, Bogwater = true }
-local FRONTIER_PLACES = {
-	["Crusher Quarry"] = true,
-	["Rusty Mile Bridge"] = true,
-	["Old Smokey"] = true,
-	["Widowmaker Pass"] = true,
-	Dustbowl = true,
-	Bogwater = true,
+local FRONTIER_REGIONS: { [string]: string } = {
+	CrusherQuarry = "CrusherQuarry",
+	OldSmokey = "OldSmokey",
+	Dustbowl = "Dustbowl",
+	Bogwater = "Bogwater",
 }
+local FRONTIER_PLACES: { [string]: string } = {
+	["Crusher Quarry"] = "CrusherQuarry",
+	["Rusty Mile Bridge"] = "OldSmokey",
+	["Old Smokey"] = "OldSmokey",
+	["Widowmaker Pass"] = "OldSmokey",
+	Dustbowl = "Dustbowl",
+	Bogwater = "Bogwater",
+}
+
+local function hidden(area: string?, frontierOn: boolean): boolean
+	return area ~= nil and not Regions.areaOpen(area, frontierOn)
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MapScreen"
@@ -200,7 +210,7 @@ local function build()
 		end
 	end
 	for _, region in Regions.list do
-		if region.secret or (not open and FRONTIER_REGIONS[region.id]) then
+		if region.secret or hidden(FRONTIER_REGIONS[region.id], open) then
 			continue
 		end
 		local f = Instance.new("Frame")
@@ -215,7 +225,7 @@ local function build()
 		f.Parent = canvas
 	end
 	for _, road in Roads.list do
-		if road.secret or (not open and FRONTIER_ROADS[road.id]) then
+		if road.secret or hidden(FRONTIER_ROADS[road.id], open) then
 			continue
 		end
 		local points = Roads.polyline(road)
@@ -234,7 +244,7 @@ local function build()
 	end
 	local items = {}
 	for _, place in PLACES do
-		if open or not FRONTIER_PLACES[place.name] then
+		if not hidden(FRONTIER_PLACES[place.name], open) then
 			local at = toCanvas(place.x, place.z)
 			table.insert(items, {
 				name = place.name,
