@@ -232,6 +232,19 @@ function MapAudit.anchors(): { Anchor }
 		true,
 		offsets({ { 0, -2 }, { 0, 2 } })
 	)
+	-- Off-road time trial boxes (the Lake Rust shore lap) must sit on bare, flat ground.
+	for _, route in TimeTrials.routes do
+		if route.offRoad == true then
+			for index, box in route.boxes do
+				add(
+					route.id .. " box " .. index,
+					flat(box.center.X, box.center.Z),
+					true,
+					offsets({ { -3, -3 }, { 3, 3 } })
+				)
+			end
+		end
+	end
 	for _, plinth in CollectionService:GetTagged("GarageBeacon") do
 		add(
 			"Beacon approach " .. tostring(plinth:GetAttribute("RegionId")),
@@ -641,7 +654,7 @@ local function checkTimingAndTaglines(record: (string, Vector3, { string }) -> (
 		end
 		for _, box in boxes do
 			local clearance = RoadsConfig.clearance(Vector3.new(box.center.X, 0, box.center.Z))
-			if clearance > 1 then
+			if clearance > 1 and route.offRoad ~= true then
 				table.insert(
 					reasons,
 					string.format("%s is %.1f studs off the road", box.name, clearance)

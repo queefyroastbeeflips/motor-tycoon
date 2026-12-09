@@ -21,6 +21,7 @@ export type Route = {
 	id: string,
 	name: string,
 	kind: string, -- "lap" (last box = first box) or "point" (separate start and finish)
+	offRoad: boolean?, -- true for a route across open ground (MapAudit skips the on-road check)
 	boxes: { Box },
 }
 
@@ -49,7 +50,79 @@ end
 local START = speedwayBox("Start", 90)
 local FINISH = speedwayBox("Finish", 90)
 
+-- A checkpoint box at (x, z) facing the direction of travel towards (toX, toZ). 16 long, 16 high, 34 across.
+local function legBox(name: string, x: number, z: number, toX: number, toZ: number): Box
+	return {
+		name = name,
+		center = Vector3.new(x, 8, z),
+		yaw = math.atan2(toZ - z, toX - x),
+		size = Vector3.new(16, 16, 34),
+	}
+end
+
+-- Lake Rust Shore: an off-road lap round the lake at radius 135 (the lake is radius 90 and its shore props stop at
+-- 112), counter-clockwise from the west shore, where LakeRoad arrives.
+TimeTrials.LAKE_CENTER = Vector3.new(-260, 0, 780)
+TimeTrials.LAKE_RING = 135
+local function shoreBox(name: string, degrees: number): Box
+	local a = math.rad(degrees)
+	local c = TimeTrials.LAKE_CENTER
+	return {
+		name = name,
+		center = Vector3.new(
+			c.X + TimeTrials.LAKE_RING * math.cos(a),
+			8,
+			c.Z + TimeTrials.LAKE_RING * math.sin(a)
+		),
+		yaw = math.atan2(math.cos(a), -math.sin(a)),
+		size = Vector3.new(16, 16, 34),
+	}
+end
+
 TimeTrials.routes = {
+	PineRidgeTrail = {
+		id = "PineRidgeTrail",
+		name = "Pine Ridge Trail",
+		kind = "point",
+		boxes = {
+			legBox("Start", -720, 1150, -808, 1252),
+			legBox("Lumber camp", -896, 1372, -958, 1500),
+			legBox("Ridge bend", -1040, 1612, -1118, 1716),
+			legBox("Finish", -1118, 1716, -1160, 1770),
+		},
+	},
+	IronworksLoop = {
+		id = "IronworksLoop",
+		name = "Ironworks Loop",
+		kind = "lap",
+		boxes = {
+			legBox("Start", 880, 1120, 880, 1420),
+			legBox("Dock corner", 880, 1420, 760, 1420),
+			legBox("Dock Road", 760, 1420, 640, 1420),
+			legBox("Connector", 564, 1370, 568, 1292),
+			legBox("Low bend", 570, 1290, 700, 1170),
+			legBox("Highway", 700, 1170, 780, 1020),
+			legBox("South gate", 780, 1020, 880, 1050),
+			legBox("Finish", 880, 1120, 880, 1420),
+		},
+	},
+	LakeRustShore = {
+		id = "LakeRustShore",
+		name = "Lake Rust Shore",
+		kind = "lap",
+		offRoad = true,
+		boxes = {
+			shoreBox("Start", 180),
+			shoreBox("South shore", 225),
+			shoreBox("South turn", 270),
+			shoreBox("East shore", 315),
+			shoreBox("East turn", 360),
+			shoreBox("North shore", 45),
+			shoreBox("North turn", 90),
+			shoreBox("North-west shore", 135),
+			shoreBox("Finish", 180),
+		},
+	},
 	SpeedwayLap = {
 		id = "SpeedwayLap",
 		name = "Salvage Speedway lap",
