@@ -349,15 +349,14 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	local needed = steps
 	local profile = DataService.get(player)
 	local tool = if profile then ToolLadder.best(profile.unlocks) else ToolLadder.best({})
-	if
-		tool.stepsOff > 0
+	local usesCuttingTool = tool.stepsOff > 0
 		and (
 			typeId == "CarWreck"
 			or typeId == "PileupWreck"
 			or typeId == "NightWreck"
 			or typeId == "Appliance"
 		)
-	then
+	if usesCuttingTool then
 		needed = ToolLadder.steps(tool, steps)
 	end
 	local stage = (stageByObject[object] or 0) + 1
@@ -480,7 +479,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if data and data.stats.salvageDismantled >= 3 then
 			ObjectiveService.report(player, "strip_more")
 		end
-		if tool.id ~= "" then
+		if usesCuttingTool then
 			ObjectiveService.report(player, "use_torch")
 		end
 		Ledger.funnel(player, 2)

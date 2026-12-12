@@ -3,7 +3,6 @@
 
 local Services = script.Services
 local Remotes = require(game.ReplicatedStorage.Shared.Remotes)
-local ToolLadder = require(game.ReplicatedStorage.Shared.Config.ToolLadder)
 
 local DataService = require(Services.DataService)
 local ShopService = require(Services.ShopService)
@@ -122,13 +121,6 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_press")
 			elseif itemId == "HeavyPickup" or itemId == "Offroad4x4" or itemId == "Flatbed" then
 				ObjectiveService.report(player, "buy_big_truck")
-			elseif
-				itemId == "CuttingTorch"
-				or itemId == "HandCart"
-				or itemId == "MetalDetector"
-				or ToolLadder.isRung(itemId)
-			then
-				ObjectiveService.report(player, "buy_tool")
 			end
 		else
 			NotifyService.send(player, PURCHASE_TEXT[result.reason or ""] or "Purchase failed")

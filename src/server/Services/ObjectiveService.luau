@@ -10,6 +10,7 @@ local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Pin = require(ReplicatedStorage.Shared.Config.Pin)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
+local ToolLadder = require(ReplicatedStorage.Shared.Config.ToolLadder)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
@@ -116,9 +117,6 @@ local OWNED_GOALS: { [string]: string } = {
 	HeavyPickup = "buy_big_truck",
 	Offroad4x4 = "buy_big_truck",
 	Flatbed = "buy_big_truck",
-	CuttingTorch = "buy_tool",
-	HandCart = "buy_tool",
-	MetalDetector = "buy_tool",
 }
 
 -- A save can own things from before their goal existed. Shops do not sell most of them twice, so that goal could
@@ -140,6 +138,10 @@ function ObjectiveService.backfill(player: Player)
 		if data.unlocks["owned_" .. itemId] then
 			mark(goal)
 		end
+	end
+	local hasCuttingTool = ToolLadder.best(data.unlocks).id ~= ""
+	if hasCuttingTool then
+		mark("buy_tool")
 	end
 	for _, placed in data.plot.placed do
 		mark("buy_machine")
@@ -166,7 +168,7 @@ function ObjectiveService.backfill(player: Player)
 	if done.haul and done.sell then
 		mark("sell_load")
 	end
-	if done.buy_tool and (data.stats.salvageDismantled or 0) >= 10 then
+	if hasCuttingTool and (data.stats.salvageDismantled or 0) >= 10 then
 		mark("use_torch")
 	end
 	if changed then
@@ -210,7 +212,13 @@ end
 -- Called after every successful purchase: buying the pinned item clears the pin with a cheer.
 function ObjectiveService.onPurchased(player: Player, itemId: string)
 	local data = DataService.get(player)
-	if not data or data.pinnedGoal ~= itemId then
+	if not data then
+		return
+	end
+	if ToolLadder.isRung(itemId) then
+		ObjectiveService.report(player, "buy_tool")
+	end
+	if data.pinnedGoal ~= itemId then
 		return
 	end
 	data.pinnedGoal = nil

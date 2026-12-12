@@ -2,7 +2,17 @@
 -- Where the goal marker should point (flag guide). Pure choice of a place for the current objective; GuideService
 -- finds it in the world and the client only draws it.
 
+local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
+
 local Guide = {}
+
+local torchPrice = math.huge
+for _, item in Shops.MillersHardware.items do
+	if item.itemId == "CuttingTorch" then
+		torchPrice = item.price
+		break
+	end
+end
 
 -- Carrying at least this share of the limit while saving up: go and sell before gathering more.
 Guide.FULL_SHARE = 0.5
@@ -17,11 +27,11 @@ local FIXED: { [string]: string } = {
 	buy_press = "IronworksEquipment",
 	buy_big_truck = "WestfieldMotors",
 	first_contract = "ContractBoard",
-	buy_tool = "MillersHardware",
 }
 
 Guide.NAMES = {
 	Crate = "Crate",
+	Appliance = "Old appliance",
 	Wreck = "Car wreck",
 	Yard = "Your yard",
 	Machine = "Your machine",
@@ -53,8 +63,19 @@ function Guide.pick(
 	if goal == nil then
 		return nil
 	end
-	if goal == "salvage" or goal == "strip_more" or goal == "use_torch" then
+	if goal == "salvage" or goal == "strip_more" then
 		return "Crate"
+	end
+	if goal == "use_torch" then
+		return "Appliance"
+	end
+	if goal == "buy_tool" then
+		if money >= torchPrice then
+			return "MillersHardware"
+		end
+		return if limit > 0 and carry >= limit * Guide.FULL_SHARE
+			then "LocalScrapDealer"
+			else "Crate"
 	end
 	if goal == "buy_machine" then
 		if money >= machinePrice then

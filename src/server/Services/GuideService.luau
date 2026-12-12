@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Guide = require(ReplicatedStorage.Shared.Config.Guide)
 local Pin = require(ReplicatedStorage.Shared.Config.Pin)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
+local ToolLadder = require(ReplicatedStorage.Shared.Config.ToolLadder)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Shops = require(ReplicatedStorage.Shared.Config.Shops)
 local DataService = require(script.Parent.DataService)
@@ -63,6 +64,8 @@ end
 local function find(player: Player, place: string, from: Vector3): Vector3?
 	if place == "Crate" then
 		return nearestSalvage(from, CRATES)
+	elseif place == "Appliance" then
+		return nearestSalvage(from, { Appliance = true })
 	elseif place == "Wreck" then
 		return nearestSalvage(from, { CarWreck = true })
 	end
@@ -94,6 +97,10 @@ local function update(player: Player)
 		local limit = player:GetAttribute("CarryLimit")
 		local scrap = data.inventory.MixedScrap or 0
 		local goal = goalOf(data.tutorial.done)
+		-- Older saves could complete the purchase step with a Hand Cart or Metal Detector.
+		if goal == "use_torch" and ToolLadder.best(data.unlocks).id == "" then
+			goal = "buy_tool"
+		end
 		local rung = if goal == nil then (Pin.current(data.pinnedGoal, data.unlocks)) else nil
 		place = Guide.pick(
 			if rung then "upgrade" else goal,

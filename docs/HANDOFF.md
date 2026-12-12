@@ -2188,3 +2188,14 @@ road network before spawning. The events keep their eight crates and three wreck
 Offline checks passed against the current road geometry, including clearance for every salvage
 slot and the truck. Parker owns the Studio check. Trigger both events separately and drive past
 each, ideally with a trailer. A MapDrive result of ASSISTED means something still blocked the route.
+
+### First cutting-tool objectives
+
+Buying a Hand Cart or Metal Detector no longer completes the cutting-tool purchase step. The guide
+points to salvage or the dealer while saving for a torch, then to Miller's once the player can afford
+it. For the use step it points to an appliance, and only salvage that uses the cutting tool counts.
+Existing rewards stay recorded. A returning player who completed the purchase step without a cutting
+tool gets directions to buy one if their use step is still open.
+
+All 63 offline tests passed, including the guide and returning-save cases. Type checks, Selene and
+Rojo build passed. The fresh-player timing on a real device is still open.

@@ -18,7 +18,7 @@ local Objectives: { Objective } = {
 	{ id = "haul", text = "Drive to a Car Wreck and strip it into your truck", reward = 150 },
 	{ id = "sell_load", text = "Sell your load at the Scrap Dealer", reward = 50 },
 	{ id = "buy_tool", text = "Buy a Cutting Torch at Miller's Hardware ($150)", reward = 50 },
-	{ id = "use_torch", text = "Strip something with your torch", reward = 25 },
+	{ id = "use_torch", text = "Get a cutting tool and strip an appliance or wreck", reward = 25 },
 	{
 		id = "buy_machine",
 		text = "Buy a Sorting Conveyor at Ironworks Equipment ($400)",

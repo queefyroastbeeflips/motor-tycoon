@@ -16,3 +16,7 @@ check(Guide.pick("buy_machine", 100, 400, 40, 60, 20) == "LocalScrapDealer", "sa
 check(Guide.pick("buy_machine", 400, 400, 40, 60, 20) == "IronworksEquipment", "enough money: buy")
 check(Guide.pick("process", 0, 400, 0, 60, 4) == "Crate", "not enough scrap: gather")
 check(Guide.pick("process", 0, 400, 20, 60, 10) == "Machine", "enough scrap: go to the machine")
+check(Guide.pick("buy_tool", 149, 400, 10, 60, 0) == "Crate", "torch goal: gather first")
+check(Guide.pick("buy_tool", 149, 400, 40, 60, 0) == "LocalScrapDealer", "torch goal: sell first")
+check(Guide.pick("buy_tool", 150, 400, 40, 60, 0) == "MillersHardware", "can afford the torch")
+check(Guide.pick("use_torch", 0, 400, 0, 60, 0) == "Appliance", "practice on real tool salvage")

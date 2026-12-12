@@ -56,9 +56,28 @@ data.stats.salvageDismantled = 12
 data.tutorial.done.haul = true
 data.tutorial.done.sell = true
 data.tutorial.done.buy_tool = true
+data.unlocks.owned_CuttingTorch = true
 Objective.backfill(player)
 local d2 = data.tutorial.done
 check(d2.strip_more and d2.sell_load and d2.use_torch, "old save past the L11 steps")
+
+data = {
+	tutorial = { done = {} },
+	unlocks = { owned_HandCart = true, owned_MetalDetector = true },
+	inventory = {},
+	plot = { placed = {} },
+	stats = { salvageDismantled = 10 },
+}
+Objective.backfill(player)
+Objective.onPurchased(player, "HandCart")
+Objective.onPurchased(player, "MetalDetector")
+check(not data.tutorial.done.buy_tool, "non-cutting tools do not satisfy the purchase goal")
+data.tutorial.done.buy_tool = true
+Objective.backfill(player)
+check(not data.tutorial.done.use_torch, "legacy non-cutting purchase does not satisfy the use goal")
+data.tutorial.done.buy_tool = nil
+Objective.onPurchased(player, "PlasmaCutter")
+check(data.tutorial.done.buy_tool, "better cutting tools also satisfy the torch purchase goal")
 
 -- A sale after the first haul finishes "sell your load", once, with its reward.
 data = {
