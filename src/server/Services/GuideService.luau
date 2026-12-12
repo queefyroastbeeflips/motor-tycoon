@@ -16,6 +16,8 @@ local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Shops = require(ReplicatedStorage.Shared.Config.Shops)
 local DataService = require(script.Parent.DataService)
 local Flags = require(script.Parent.Parent.Flags)
+local VehicleService = require(script.Parent.VehicleService)
+local TruckStock = require(script.Parent.TruckStock)
 
 local GuideService = {}
 
@@ -64,6 +66,12 @@ end
 local function find(player: Player, place: string, from: Vector3): Vector3?
 	if place == "Crate" then
 		return nearestSalvage(from, CRATES)
+	elseif place == "MetalCrate" then
+		return nearestSalvage(from, { MetalCrate = true })
+			or nearestSalvage(from, { ElectricalCabinet = true })
+	elseif place == "Truck" then
+		local vehicle = VehicleService.get(player)
+		return if vehicle then vehicle.seat.Position else nil
 	elseif place == "Appliance" then
 		return nearestSalvage(from, { Appliance = true })
 	elseif place == "Wreck" then
@@ -92,7 +100,7 @@ local function update(player: Player)
 	local data = DataService.get(player)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local place: string? = nil
-	if Flags.enabled("guide") and data and root then
+	if Flags.enabled("guide") and data and root and root:IsA("BasePart") then
 		local carry = player:GetAttribute("CarryWeight")
 		local limit = player:GetAttribute("CarryLimit")
 		local scrap = data.inventory.MixedScrap or 0
@@ -102,6 +110,10 @@ local function update(player: Player)
 			goal = "buy_tool"
 		end
 		local rung = if goal == nil then (Pin.current(data.pinnedGoal, data.unlocks)) else nil
+		local vehicle = if goal == "process" then VehicleService.get(player) else nil
+		local occupant = if vehicle then vehicle.seat.Occupant else nil
+		local machine = if vehicle then find(player, "Machine", root.Position) else nil
+		local chassis = if vehicle then vehicle.model.PrimaryPart else nil
 		place = Guide.pick(
 			if rung then "upgrade" else goal,
 			data.money,
@@ -111,7 +123,18 @@ local function update(player: Player)
 			scrap,
 			if rung then rung.shop else nil,
 			if rung then rung.price else nil,
-			if rung then rung.tier > Tiers.of(data.unlocks) else nil
+			if rung then rung.tier > Tiers.of(data.unlocks) else nil,
+			if vehicle
+				then {
+					scrap = vehicle.cargo.MixedScrap or 0,
+					readyForMachine = (occupant ~= nil and occupant.Parent == player.Character)
+						or (
+							machine ~= nil
+							and chassis ~= nil
+							and (machine - chassis.Position).Magnitude <= TruckStock.REACH
+						),
+				}
+				else nil
 		)
 	end
 	local position: Vector3? = nil

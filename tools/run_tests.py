@@ -6,9 +6,10 @@
 
 Setup: bash tools/setup_tools.sh, then python3 tools/run_tests.py. Tools are looked up in .tools, LUAU_DIR, then PATH.
 --require-types fails if the type checker is missing (CI). --update-baseline accepts the current messages.
+--test test_guide.luau runs just that logic test, without the full compile and type checks.
 Tests use fake Roblox services, so they prove logic only, never that something works in a real server.
 """
-import glob, os, pathlib, re, shutil, subprocess, sys, tempfile
+import argparse, glob, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -96,15 +97,25 @@ def type_check(update, required):
 
 
 def main():
-    luau, compiler = tool("luau"), tool("luau-compile")
+    tests = sorted(ROOT.glob("tests/test_*.luau"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--test", action="append", choices=[test.name for test in tests])
+    parser.add_argument("--require-types", action="store_true")
+    parser.add_argument("--update-baseline", action="store_true")
+    args = parser.parse_args()
+    if args.test and (args.require_types or args.update_baseline):
+        parser.error("--test runs logic only and cannot be combined with type-check options")
+    luau = tool("luau")
     sources = sorted(ROOT.glob("src/**/*.luau"))
     broken = 0
-    for f in sources:
-        r = subprocess.run([compiler, "--null", str(f)], capture_output=True, text=True)
-        if r.returncode:
-            broken += 1
-            print("COMPILE FAIL", f.relative_to(ROOT), r.stdout + r.stderr)
-    print(f"compile: {len(sources) - broken} ok, {broken} failed")
+    if not args.test:
+        compiler = tool("luau-compile")
+        for f in sources:
+            r = subprocess.run([compiler, "--null", str(f)], capture_output=True, text=True)
+            if r.returncode:
+                broken += 1
+                print("COMPILE FAIL", f.relative_to(ROOT), r.stdout + r.stderr)
+        print(f"compile: {len(sources) - broken} ok, {broken} failed")
 
     # The CLI cannot read files, so every module is wrapped in a function and glued in front of each test.
     modules = []
@@ -116,12 +127,16 @@ def main():
         modules.append(f'SOURCES["{f.stem}"] = function(require, game, script)\n{body}\nend\n')
     prelude = "local SOURCES = {}\n" + "".join(modules) + (ROOT / "tests/harness.luau").read_text()
 
-    loops = require_cycles(ROOT)
-    for loop in loops:
-        print("REQUIRE CYCLE", loop)
-    print(f"require cycles: {len(loops)}")
-    failed = broken + len(loops) + type_check("--update-baseline" in sys.argv, "--require-types" in sys.argv)
-    for test in sorted(ROOT.glob("tests/test_*.luau")):
+    failed = broken
+    if args.test:
+        tests = [test for test in tests if test.name in args.test]
+    else:
+        loops = require_cycles(ROOT)
+        for loop in loops:
+            print("REQUIRE CYCLE", loop)
+        print(f"require cycles: {len(loops)}")
+        failed += len(loops) + type_check(args.update_baseline, args.require_types)
+    for test in tests:
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / test.name
             path.write_text(prelude + test.read_text(), encoding="utf-8")

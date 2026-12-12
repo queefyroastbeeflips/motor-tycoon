@@ -25,7 +25,7 @@ local Objectives: { Objective } = {
 		reward = 0,
 	},
 	{ id = "place_machine", text = "Place it in your yard: press Yard, then Place", reward = 50 },
-	{ id = "process", text = "Run 10 Mixed Scrap through it", reward = 50 },
+	{ id = "process", text = "Run 10 Mixed Scrap in your Sorting Conveyor", reward = 50 },
 	{ id = "reach_tier1", text = "Earn $1,500 in sales to reach Tier 1", reward = 100 },
 	-- Career goals after the tutorial (also completed by game events, in any order).
 	{ id = "first_contract", text = "Deliver a contract from the Contract Board", reward = 100 },

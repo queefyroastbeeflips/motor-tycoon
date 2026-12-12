@@ -2199,3 +2199,10 @@ tool gets directions to buy one if their use step is still open.
 
 All 63 offline tests passed, including the guide and returning-save cases. Type checks, Selene and
 Rojo build passed. The fresh-player timing on a real device is still open.
+
+### Sorting Conveyor guidance
+
+The processing objective points to salvage that drops Mixed Scrap. If the player has enough scrap
+between their hands and truck, it points to the truck first, then the conveyor once they are driving
+or the truck is parked within processing range. The guide reads the required quantity from the recipe.
+Focused guide and upgrade tests passed, and the changed Luau passed lint and compilation checks.

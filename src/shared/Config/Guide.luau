@@ -3,6 +3,7 @@
 -- finds it in the world and the client only draws it.
 
 local Shops = require(game.ReplicatedStorage.Shared.Config.Shops)
+local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
 
 local Guide = {}
 
@@ -31,10 +32,12 @@ local FIXED: { [string]: string } = {
 
 Guide.NAMES = {
 	Crate = "Crate",
+	MetalCrate = "Mixed Scrap source",
 	Appliance = "Old appliance",
 	Wreck = "Car wreck",
 	Yard = "Your yard",
 	Machine = "Your machine",
+	Truck = "Your truck has Mixed Scrap",
 	LocalScrapDealer = "Scrap dealer",
 	StarterGarage = "Starter Garage",
 	IronworksEquipment = "Ironworks",
@@ -45,7 +48,7 @@ Guide.NAMES = {
 } :: { [string]: string }
 
 -- Scrap needed before the "process" goal can be done at the yard.
-Guide.SCRAP_NEEDED = 10
+Guide.SCRAP_NEEDED = Machines.SortingConveyor.recipes[1].inputQty
 
 -- nil means no marker: the goal has no single place.
 -- machinePrice is the price of the first machine; carry and limit are the carried weight and its cap.
@@ -58,7 +61,8 @@ function Guide.pick(
 	scrap: number,
 	upgradeShop: string?, -- goal "upgrade": the shop selling the next rung
 	upgradePrice: number?,
-	upgradeLocked: boolean? -- the tier is not reached yet
+	upgradeLocked: boolean?, -- the tier is not reached yet
+	processTruck: { scrap: number, readyForMachine: boolean }?
 ): string?
 	if goal == nil then
 		return nil
@@ -101,7 +105,13 @@ function Guide.pick(
 			else "Crate"
 	end
 	if goal == "process" then
-		return if scrap >= Guide.SCRAP_NEEDED then "Machine" else "Crate"
+		if scrap >= Guide.SCRAP_NEEDED then
+			return "Machine"
+		end
+		if processTruck and scrap + processTruck.scrap >= Guide.SCRAP_NEEDED then
+			return if processTruck.readyForMachine then "Machine" else "Truck"
+		end
+		return "MetalCrate"
 	end
 	return FIXED[goal]
 end
