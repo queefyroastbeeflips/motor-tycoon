@@ -2,7 +2,6 @@
 -- Joyful-moment banner: a big title, a line of text, falling confetti and a rising chime. Skips the confetti when the
 -- player asked for reduced motion (GuiService.ReducedMotionEnabled). Display only.
 local Debris = game:GetService("Debris")
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -11,7 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
-local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -30,16 +29,6 @@ local COLORS = {
 	Color3.fromRGB(255, 110, 110),
 	Color3.fromRGB(200, 120, 255),
 }
-
-local function reducedMotion(): boolean
-	if Settings.get(player, "reducedMotion") == true then
-		return true
-	end
-	local ok, value = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and value == true
-end
 
 local function chime()
 	if player:GetAttribute("SfxMuted") == true or Audio.IDS.celebrate == "" then
@@ -113,7 +102,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.Parent = banner
 
 	chime()
-	local reduced = reducedMotion()
+	local reduced = UiKit.reducedMotion()
 	if reduced then
 		banner.Position = UDim2.new(0.5, 0, 0, 170)
 	else

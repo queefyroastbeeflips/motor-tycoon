@@ -3,6 +3,7 @@
 -- capped button text and press feedback). It only adds decoration; positions, sizes and colours stay as built.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -48,7 +49,11 @@ local function press(button: GuiButton)
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
 	local function to(value: number)
-		TweenService:Create(scale, QUICK, { Scale = value }):Play()
+		if UiKit.reducedMotion() then
+			scale.Scale = 1
+		else
+			TweenService:Create(scale, QUICK, { Scale = value }):Play()
+		end
 	end
 	button.MouseEnter:Connect(function()
 		to(1.04)
@@ -74,7 +79,7 @@ local function pop(panel: GuiObject)
 	scale.Name = "PanelPop"
 	scale.Parent = panel
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
-		if panel.Visible then
+		if panel.Visible and not UiKit.reducedMotion() then
 			scale.Scale = 0.92
 			TweenService:Create(scale, POP, { Scale = 1 }):Play()
 		end

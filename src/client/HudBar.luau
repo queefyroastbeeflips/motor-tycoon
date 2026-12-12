@@ -3,6 +3,7 @@
 -- "nearly full" is seen without reading. A short line above it takes weather, rush and detector notes. Display only.
 
 local TweenService = game:GetService("TweenService")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local HudBar = {}
 
@@ -64,8 +65,9 @@ local function commas(n: number): string
 end
 
 local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local SNAP = TweenInfo.new(0)
 
-local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
+local function meter(fill: Frame, label: TextLabel, name: string, load: Load, reduced: boolean)
 	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
 	local colour = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
 	-- The HUD refreshes for timers even when cargo is unchanged. Only animate a changed fill.
@@ -74,9 +76,11 @@ local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
 		if share > 0 then
 			fill.Visible = true
 		end
-		TweenService
-			:Create(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
-			:Play()
+		TweenService:Create(
+			fill,
+			if reduced then SNAP else SMOOTH,
+			{ Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour }
+		):Play()
 		if share <= 0 then
 			task.delay(0.36, function()
 				if fill:GetAttribute("LoadShare") == 0 then
@@ -137,7 +141,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 			note:Destroy()
 		end)
 	end
-	local function setMoney(target: number)
+	local function setMoney(target: number, reduced: boolean)
 		if shown == nil then
 			shown = target
 			counter.Value = target
@@ -149,6 +153,11 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 		local change = target - shown
 		shown = target
+		if reduced then
+			TweenService:Create(counter, SNAP, { Value = target }):Play()
+			moneyText.TextColor3 = GOLD
+			return
+		end
 		local span = math.clamp(math.abs(change) / 400, 0.3, 0.9)
 		TweenService:Create(counter, TweenInfo.new(span, Enum.EasingStyle.Quad), { Value = target })
 			:Play()
@@ -180,9 +189,10 @@ function HudBar.build(frame: Frame): (State) -> ()
 	round(extra, 7)
 
 	return function(state: State)
+		local reduced = UiKit.reducedMotion()
 		money.Visible = state.money ~= nil
 		if state.money then
-			setMoney(state.money)
+			setMoney(state.money, reduced)
 		else
 			shown = nil
 			moneyText.Text = ""
@@ -193,9 +203,9 @@ function HudBar.build(frame: Frame): (State) -> ()
 		truck.Visible = hasTruck
 		truck.Position = UDim2.new(0.55, 0, 0, 4)
 		truck.Size = UDim2.new(0.45, -4, 1, -8)
-		meter(carryFill, carryText, "Carry", state.carry)
+		meter(carryFill, carryText, "Carry", state.carry, reduced)
 		if state.truck then
-			meter(truckFill, truckText, "Truck", state.truck)
+			meter(truckFill, truckText, "Truck", state.truck, reduced)
 		end
 		extra.Visible = state.extra ~= ""
 		extra.Text = state.extra

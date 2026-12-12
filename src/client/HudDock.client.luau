@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local entries: { [string]: { [string]: number } } = {
@@ -97,7 +98,7 @@ local function setOpen(open: boolean)
 	local selected = GuiService.SelectedObject
 	if not open and selected and selected:IsDescendantOf(panel) then
 		GuiService.SelectedObject = nil
-	elseif open and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
+	elseif open and UiKit.inputMode() == "gamepad" then
 		local first: TextButton? = nil
 		for _, child in panel:GetChildren() do
 			if

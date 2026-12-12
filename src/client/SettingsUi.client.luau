@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -48,7 +49,7 @@ local panel = Instance.new("Frame")
 panel.Name = "SettingsPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(340, 64 + 52 * 6)
+panel.Size = UDim2.new(0.94, 0, 0.88, -10)
 panel.BackgroundColor3 = BODY
 panel.Visible = false
 panel.Parent = gui
@@ -59,7 +60,7 @@ edge.Thickness = 1.5
 edge.Transparency = 0.3
 edge.Parent = panel
 local fit = Instance.new("UISizeConstraint")
-fit.MaxSize = Vector2.new(340, 9999)
+fit.MaxSize = Vector2.new(408, 580)
 fit.Parent = panel
 
 local title = Instance.new("TextLabel")
@@ -73,22 +74,21 @@ title.TextColor3 = GOLD
 title.Text = "Settings"
 title.Parent = panel
 
-local close = Instance.new("TextButton")
-close.AnchorPoint = Vector2.new(1, 0)
-close.Position = UDim2.new(1, -8, 0, 8)
-close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = ROW
-close.TextColor3 = Color3.new(1, 1, 1)
-close.Font = Enum.Font.GothamBold
-close.TextSize = 18
-close.Text = "X"
-close.Parent = panel
-round(close, 8)
+local close = UiKit.addCloseButton(panel)
+UiKit.closeOnB(panel)
+UiKit.focusOnOpen(panel, function()
+	return close
+end)
 
-local list = Instance.new("Frame")
+local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(10, 58)
 list.Size = UDim2.new(1, -20, 1, -66)
 list.BackgroundTransparency = 1
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.CanvasSize = UDim2.new()
+list.ScrollingDirection = Enum.ScrollingDirection.Y
+list.ScrollBarThickness = 5
+list.Selectable = false
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
@@ -112,7 +112,7 @@ local function smallButton(parent: Instance, text: string, x: UDim2, width: numb
 	local b = Instance.new("TextButton")
 	b.AnchorPoint = Vector2.new(1, 0.5)
 	b.Position = x
-	b.Size = UDim2.fromOffset(width, 40)
+	b.Size = UDim2.fromOffset(width, 44)
 	b.BackgroundColor3 = Color3.fromRGB(70, 78, 96)
 	b.TextColor3 = Color3.new(1, 1, 1)
 	b.Font = Enum.Font.GothamBold
@@ -124,25 +124,24 @@ local function smallButton(parent: Instance, text: string, x: UDim2, width: numb
 end
 
 local refreshers: { () -> () } = {}
-local shownCount = 0
 for order, def in Settings.DEFS do
 	if not def.shown then
 		continue
 	end
-	shownCount += 1
 	local row = Instance.new("Frame")
 	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, 44)
+	row.Size = UDim2.new(1, -6, 0, 52)
 	row.BackgroundColor3 = ROW
 	row.Parent = list
 	round(row, 8)
 	local name = Instance.new("TextLabel")
 	name.Position = UDim2.fromOffset(10, 0)
-	name.Size = UDim2.new(1, -150, 1, 0)
+	name.Size = UDim2.new(1, if def.kind == "toggle" then -92 else -164, 1, 0)
 	name.BackgroundTransparency = 1
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Font = Enum.Font.GothamMedium
-	name.TextSize = 16
+	name.TextSize = 15
+	name.TextWrapped = true
 	name.TextColor3 = Color3.new(1, 1, 1)
 	name.Text = def.label
 	name.Parent = row
@@ -160,17 +159,17 @@ for order, def in Settings.DEFS do
 		end)
 		table.insert(refreshers, refresh)
 	else
-		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 40)
+		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 44)
 		local value = Instance.new("TextLabel")
 		value.AnchorPoint = Vector2.new(1, 0.5)
-		value.Position = UDim2.new(1, -48, 0.5, 0)
-		value.Size = UDim2.fromOffset(52, 40)
+		value.Position = UDim2.new(1, -52, 0.5, 0)
+		value.Size = UDim2.fromOffset(48, 44)
 		value.BackgroundTransparency = 1
 		value.Font = Enum.Font.GothamBold
 		value.TextSize = 16
 		value.TextColor3 = GOLD
 		value.Parent = row
-		local minus = smallButton(row, "-", UDim2.new(1, -104, 0.5, 0), 40)
+		local minus = smallButton(row, "-", UDim2.new(1, -104, 0.5, 0), 44)
 		local isVolume = (def.max or 1) <= 1
 		local function refresh()
 			local v = current(def.key) :: number
@@ -191,7 +190,7 @@ end
 do
 	local row = Instance.new("Frame")
 	row.LayoutOrder = 1000
-	row.Size = UDim2.new(1, 0, 0, 44)
+	row.Size = UDim2.new(1, -6, 0, 52)
 	row.BackgroundColor3 = ROW
 	row.Parent = list
 	round(row, 8)
@@ -224,9 +223,12 @@ do
 			send()
 		end
 	end)
-	shownCount += 1
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not panel.Visible and box:IsFocused() then
+			box:ReleaseFocus(false)
+		end
+	end)
 end
-panel.Size = UDim2.fromOffset(340, 70 + 52 * shownCount)
 
 local function refreshAll()
 	for _, refresh in refreshers do
@@ -237,9 +239,6 @@ end
 button.Activated:Connect(function()
 	panel.Visible = not panel.Visible
 	refreshAll()
-end)
-close.Activated:Connect(function()
-	panel.Visible = false
 end)
 player.AttributeChanged:Connect(function(attr: string)
 	if string.sub(attr, 1, #Settings.ATTR) == Settings.ATTR and panel.Visible then

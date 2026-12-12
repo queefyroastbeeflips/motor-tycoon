@@ -7,11 +7,38 @@
 --   UiKit.textScale()              GuiService.PreferredTextSize as a multiplier (1 normal)
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local UiKit = {}
 
 local MIN_TOUCH = 44
+
+function UiKit.inputMode(): "touch" | "gamepad" | "keyboard"
+	local last = UserInputService:GetLastInputType()
+	if string.sub(last.Name, 1, 7) == "Gamepad" then
+		return "gamepad"
+	elseif last == Enum.UserInputType.Touch then
+		return "touch"
+	elseif not UserInputService.KeyboardEnabled and not UserInputService.MouseEnabled then
+		if UserInputService.GamepadEnabled then
+			return "gamepad"
+		elseif UserInputService.TouchEnabled then
+			return "touch"
+		end
+	end
+	return "keyboard"
+end
+
+function UiKit.reducedMotion(): boolean
+	if Players.LocalPlayer:GetAttribute("Setting_reducedMotion") == true then
+		return true
+	end
+	local ok, preferred = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and preferred == true
+end
 
 -- "$1,250": money with thousands commas, so big prices read at a glance.
 function UiKit.money(amount: number): string
@@ -83,23 +110,30 @@ function UiKit.addCloseButton(frame: GuiObject): TextButton
 end
 
 function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
+	local function focus(onlyIfEmpty: boolean)
+		if not frame.Parent or not frame.Visible or UiKit.inputMode() ~= "gamepad" then
+			return
+		end
+		if onlyIfEmpty and GuiService.SelectedObject then
+			return
+		end
+		local target = pick()
+		if target and target:IsDescendantOf(frame) and target.Visible then
+			GuiService.SelectedObject = target
+		end
+	end
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if frame.Visible then
-			task.defer(function()
-				if
-					frame.Parent
-					and frame.Visible
-					and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
-				then
-					local target = pick()
-					if target and target:IsDescendantOf(frame) and target.Visible then
-						GuiService.SelectedObject = target
-					end
-				end
-			end)
+			task.defer(focus, false)
 		elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame) then
 			GuiService.SelectedObject = nil
 		end
+	end)
+	local inputChanged = UserInputService.LastInputTypeChanged:Connect(function()
+		focus(true)
+	end)
+	frame.Destroying:Once(function()
+		inputChanged:Disconnect()
 	end)
 end
 
@@ -120,6 +154,9 @@ function UiKit.closeOnB(frame: GuiObject)
 			end, false, Enum.ContextActionPriority.High.Value + 1, Enum.KeyCode.ButtonB)
 		end
 	end)
+	frame.Destroying:Once(function()
+		ContextActionService:UnbindAction(name)
+	end)
 end
 
 function UiKit.textScale(): number
@@ -130,10 +167,10 @@ function UiKit.textScale(): number
 		return 1
 	end
 	local name = tostring(size)
-	if name:find("Large") then
-		return 1.2
-	elseif name:find("Larger") or name:find("Largest") then
+	if name:find("Larger") or name:find("Largest") then
 		return 1.4
+	elseif name:find("Large") then
+		return 1.2
 	end
 	return 1
 end

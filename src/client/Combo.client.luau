@@ -8,9 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
-local Settings = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
-)
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local ComboConfig =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Combo"))
@@ -82,7 +80,7 @@ local announcedTen = false
 local fadeToken = 0
 
 local function pop(scale: UIScale, from: number, seconds: number)
-	if Settings.get(player, "reducedMotion") == true then
+	if UiKit.reducedMotion() then
 		scale.Scale = 1
 		return
 	end

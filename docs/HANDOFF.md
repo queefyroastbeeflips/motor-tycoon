@@ -2257,3 +2257,15 @@ lookup uses the owner-tagged truck.
 Changed clients passed lint and compilation, and Rojo built. Studio checks still open: all eight
 menu entries, controller View and B, phone rotation with the menu open, and balance and cargo
 feedback during a haul.
+
+### Settings, input switching and reduced motion
+
+Settings now scrolls on short screens so the last options and code redemption remain reachable.
+The panel has controller focus and a B exit. Welcome and driving hints follow the active input
+device, including when a controller is used on a machine with a keyboard attached. The in-game
+and Roblox reduced-motion preferences now also apply to panel and button animation, wallet and
+cargo changes, and combo effects.
+
+Focused settings and redemption tests passed. Changed clients passed compilation, lint and
+type checks, and Rojo built. On a device, check the bottom Settings row in landscape and switch
+from keyboard to controller with the panel open.
