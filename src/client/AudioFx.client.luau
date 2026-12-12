@@ -142,7 +142,7 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
-button.Position = UDim2.fromOffset(12, 292)
+button.Name = "SoundButton"
 button.Size = UDim2.fromOffset(110, 44)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
@@ -150,17 +150,6 @@ button.Font = Enum.Font.GothamBold
 button.TextSize = 16
 button.Text = "Sound: on"
 button.Parent = gui
--- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
-do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 152 else 292)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
-end
 Instance.new("UICorner").Parent = button
 button.Activated:Connect(function()
 	muted = not muted

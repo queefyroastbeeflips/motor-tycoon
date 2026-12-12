@@ -43,17 +43,6 @@ button.TextSize = 16
 button.Text = "Settings"
 button.Parent = gui
 round(button, 8)
--- Under the Sound button (y 292), same column; short screens follow the other corner buttons up.
-do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 256 else 344)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
-end
 
 local panel = Instance.new("Frame")
 panel.Name = "SettingsPanel"

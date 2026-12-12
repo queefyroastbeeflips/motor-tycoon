@@ -1,9 +1,8 @@
 --!strict
--- Starter: the first minute. A short welcome card for a brand new player, "+$" pops when money goes up, and the
+-- Starter: the first minute. A short welcome card for a brand new player, and the
 -- extra side chip stays out of the way until the first truck. Display only.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
@@ -149,46 +148,6 @@ task.spawn(function()
 	end
 end)
 
-local function pop(amount: number)
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.new(0.5, 0, 1, -110)
-	label.Size = UDim2.fromOffset(200, 36)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBlack
-	label.TextSize = 30
-	label.TextColor3 = Color3.fromRGB(120, 235, 130)
-	label.TextStrokeTransparency = 0.3
-	label.Text = "+$" .. amount
-	label.Parent = gui
-	local rise = TweenService:Create(
-		label,
-		TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Position = UDim2.new(0.5, 0, 1, -180), TextTransparency = 1, TextStrokeTransparency = 1 }
-	)
-	rise.Completed:Connect(function()
-		label:Destroy()
-	end)
-	rise:Play()
-end
-
-task.spawn(function()
-	local money = player:WaitForChild("leaderstats", 30)
-	money = money and money:WaitForChild("Money", 30)
-	if not money or not money:IsA("IntValue") then
-		return
-	end
-	local value = money :: IntValue
-	task.wait(3) -- the saved balance arriving is not a payment
-	local last = value.Value
-	value.Changed:Connect(function(now: number)
-		if now > last then
-			pop(now - last)
-		end
-		last = now
-	end)
-end)
-
 -- "Explored 0/9" means nothing yet to someone who has not got a truck.
 task.spawn(function()
 	while true do
@@ -200,13 +159,7 @@ task.spawn(function()
 	end
 end)
 
--- On a phone the button block sits over the middle of the view, right where the first prompts appear. Until the first
--- truck, keep only what the opening needs (Stats, Sound and Yard).
-local LATER = {
-	{ "MotorTycoonUI", "CodexButton" },
-	{ "MotorTycoonUI", "PaintButton" },
-	{ "MapScreen", "MapButton" },
-}
+-- Keep the utility chips away from the touch driving controls.
 task.spawn(function()
 	while true do
 		local camera = workspace.CurrentCamera
@@ -219,14 +172,6 @@ task.spawn(function()
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local seat = humanoid and humanoid.SeatPart
 		local driving = seat ~= nil and seat:IsA("VehicleSeat")
-		for _, entry in LATER do
-			local screen = playerGui:FindFirstChild(entry[1])
-			local button = screen and screen:FindFirstChild(entry[2])
-			if button and button:IsA("GuiButton") then
-				local parked = entry[2] == "MapButton" or not (compact and driving) -- the map stays
-				button.Visible = not hide and parked
-			end
-		end
 		local daily = playerGui:FindFirstChild("DailyChip")
 		if daily and daily:IsA("ScreenGui") then
 			daily.Enabled = not hide and not (compact and driving)
@@ -283,16 +228,15 @@ if player.Character then
 	task.spawn(watchSeat, player.Character)
 end
 
--- "?" brings the instructions back at any time; pressing it again puts them away.
+-- The menu can bring the instructions back at any time.
 local help = Instance.new("TextButton")
 help.Name = "HelpButton"
-help.Position = UDim2.fromOffset(12, 52)
-help.Size = UDim2.fromOffset(44, 44)
+help.Size = UDim2.fromOffset(84, 44)
 help.BackgroundColor3 = Color3.fromRGB(45, 60, 95)
 help.Font = Enum.Font.GothamBlack
-help.TextSize = 24
+help.TextSize = 15
 help.TextColor3 = Color3.new(1, 1, 1)
-help.Text = "?"
+help.Text = "How to play"
 help.Parent = gui
 Instance.new("UICorner").Parent = help
 help.Activated:Connect(function()

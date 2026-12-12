@@ -2242,3 +2242,18 @@ does not jump into a panel that already closed.
 The map size and label tests passed, changed clients compiled, and Rojo built the release
 candidate. Still open in Studio: rotate the device with the map open, reach the final Codex
 tab and Paint swatch on touch, and open and close these four panels with a controller.
+
+### HUD and navigation cleanup
+
+Yard, Map, Codex, Paint, Stats, Sound, Settings and How to play share one menu. Open it by tapping
+Menu, pressing Tab on keyboard, or pressing the controller View button. Touch puts the menu below
+the goal line, away from the thumbstick. The minimap still opens the map directly, and truck and
+driving controls remain on the HUD. The dock registers buttons as their screens load.
+
+Removed the second floating earnings animation. The balance chip remains the source of cash
+feedback. Carry and cargo meters only start a new animation when the fill changes, and cargo
+lookup uses the owner-tagged truck.
+
+Changed clients passed lint and compilation, and Rojo built. Studio checks still open: all eight
+menu entries, controller View and B, phone rotation with the menu open, and balance and cargo
+feedback during a haul.

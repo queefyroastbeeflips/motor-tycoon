@@ -68,19 +68,22 @@ local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.O
 local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
 	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
 	local colour = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
-	if share > 0 then
-		fill.Visible = true
-	end
-	-- Ease to the new level and colour instead of snapping, so loading a crate reads as a filling bar.
-	TweenService
-		:Create(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
-		:Play()
-	if share <= 0 then
-		task.delay(0.36, function()
-			if fill.Size.X.Scale <= 0.001 then
-				fill.Visible = false
-			end
-		end)
+	-- The HUD refreshes for timers even when cargo is unchanged. Only animate a changed fill.
+	if fill:GetAttribute("LoadShare") ~= share then
+		fill:SetAttribute("LoadShare", share)
+		if share > 0 then
+			fill.Visible = true
+		end
+		TweenService
+			:Create(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
+			:Play()
+		if share <= 0 then
+			task.delay(0.36, function()
+				if fill:GetAttribute("LoadShare") == 0 then
+					fill.Visible = false
+				end
+			end)
+		end
 	end
 	label.Text = string.format("%s %d/%d%s", name, load.used, load.limit, load.note or "")
 end

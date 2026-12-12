@@ -17,8 +17,8 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
+button.Name = "StatsButton"
 button.AnchorPoint = Vector2.new(0, 0)
-button.Position = UDim2.fromOffset(12, 240)
 button.Size = UDim2.fromOffset(110, 44)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
@@ -26,17 +26,6 @@ button.Font = Enum.Font.GothamBold
 button.TextSize = 18
 button.Text = "Stats"
 button.Parent = gui
--- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
-do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 100 else 240)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
-end
 local buttonCorner = Instance.new("UICorner")
 buttonCorner.CornerRadius = UDim.new(0, 8)
 buttonCorner.Parent = button

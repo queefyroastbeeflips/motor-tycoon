@@ -109,8 +109,6 @@ gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
 button.Name = "MapButton"
-button.AnchorPoint = Vector2.new(0, 1)
-button.Position = UDim2.new(0, 370, 1, -10) -- fourth in the bottom row (Yard, Codex, Paint, Map)
 button.Size = UDim2.fromOffset(110, 48)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
 button.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -119,18 +117,6 @@ button.TextSize = 18
 button.Text = if game:GetService("UserInputService").KeyboardEnabled then "Map (M)" else "Map"
 Instance.new("UICorner").Parent = button
 button.Parent = gui
-
--- Q32: on a short touch screen this joins the button block beside Stats and Sound, away from the thumbstick.
-local function layoutButton()
-	local compact = game:GetService("UserInputService").TouchEnabled and camera.ViewportSize.Y < 500
-	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	button.Position = if compact then UDim2.fromOffset(186, 152) else UDim2.new(0, 370, 1, -10)
-	button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
-end
-game:GetService("Workspace").CurrentCamera
-	:GetPropertyChangedSignal("ViewportSize")
-	:Connect(layoutButton)
-layoutButton()
 
 local panel = Instance.new("Frame")
 panel.Name = "MapPanel"

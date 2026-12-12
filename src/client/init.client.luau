@@ -4,6 +4,7 @@
 -- Buttons are large (touch friendly). Input stays on ProximityPrompts: keyboard keys, matching gamepad buttons
 -- (set in server Util/RateLimit) and tap on mobile.
 
+local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -25,6 +26,7 @@ local Yard = require(Config:WaitForChild("Yard"))
 local Build = require(Config:WaitForChild("Build"))
 local Pricing = require(Config:WaitForChild("Pricing"))
 local Objectives = require(Config:WaitForChild("Objectives"))
+local TruckHelpConfig = require(Config:WaitForChild("TruckHelp"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -442,11 +444,10 @@ task.spawn(function()
 		local money = stats and stats:FindFirstChild("Money")
 		-- Any of the player's vehicles (StarterPickup_, HeavyPickup_, Offroad4x4_ ...) has CargoCapacity.
 		local truck: Instance? = nil
-		local suffix = "_" .. player.Name
-		for _, child in Workspace:GetChildren() do
+		for _, child in CollectionService:GetTagged(TruckHelpConfig.TRUCK_TAG) do
 			if
 				child:IsA("Model")
-				and child.Name:sub(-#suffix) == suffix
+				and child:GetAttribute("OwnerUserId") == player.UserId
 				and child:GetAttribute("CargoCapacity") ~= nil
 			then
 				truck = child
@@ -1856,7 +1857,7 @@ do
 	-- Narrow screens: the centred HUD line would cover the Codex, Paint and Map buttons, so lift it above that row.
 	local camera = Workspace.CurrentCamera
 	local function layoutBottom()
-		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
+		local narrow = UserInputService.TouchEnabled or camera.ViewportSize.X < 760
 		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 30) else UDim2.fromOffset(560, 40)
 		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
 		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
@@ -1880,13 +1881,6 @@ do
 		objective.TextSize = 14
 		objective.TextWrapped = true
 		objective.TextTruncate = Enum.TextTruncate.AtEnd
-		for i, button in { yardButton, codexButton, paintButton } do
-			button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-			button.Position = if compact
-				then UDim2.fromOffset(if i == 2 then 186 else 106, if i == 3 then 152 else 100)
-				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
-			button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
-		end
 		for panel, max in
 			{
 				[shopFrame :: GuiObject] = Vector2.new(380, 360),
