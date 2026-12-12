@@ -32,13 +32,17 @@ local function seatedIn(player: Player, model: Model): boolean
 	return seat ~= nil and seat:IsDescendantOf(model)
 end
 
--- Ground height under a point, ignoring the player and their truck. nil when there is nothing below.
-local function groundAt(point: Vector3, ignore: { Instance }): Vector3?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = ignore
-	local hit = Workspace:Raycast(point + Vector3.new(0, 60, 0), Vector3.new(0, -160, 0), params)
-	return if hit then hit.Position else nil
+-- Test where the full truck or trailer would land, including the offset from its model pivot.
+local function fits(model: Model, target: CFrame, params: OverlapParams): boolean
+	local bounds, size = model:GetBoundingBox()
+	local posed = target * model:GetPivot():ToObjectSpace(bounds)
+	for _, part in Workspace:GetPartBoundsInBox(posed, size, params) do
+		local ancestor = part:FindFirstAncestorOfClass("Model")
+		if part.CanCollide or (ancestor and ancestor:FindFirstChildOfClass("Humanoid")) then
+			return false
+		end
+	end
+	return true
 end
 
 local function flip(player: Player, vehicle: any): string
@@ -63,7 +67,7 @@ local function flip(player: Player, vehicle: any): string
 	return "Flipped!"
 end
 
-local function recall(player: Player, vehicle: any): string
+local function recall(player: Player, vehicle: VehicleService.Vehicle): string
 	local root = rootOf(player)
 	if not root then
 		return "Try again in a moment."
@@ -71,23 +75,69 @@ local function recall(player: Player, vehicle: any): string
 	if seatedIn(player, vehicle.model) then
 		return "You are already in your truck."
 	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.FloorMaterial == Enum.Material.Air then
+		return "Stand on open ground to bring your truck."
+	end
 	local ignore: { Instance } = { vehicle.model }
-	if player.Character then
-		table.insert(ignore, player.Character)
+	local trailer: Model? = if vehicle.hitched then vehicle.trailer else nil
+	if trailer then
+		table.insert(ignore, trailer)
 	end
-	if vehicle.trailer then
-		table.insert(ignore, vehicle.trailer)
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Exclude
+	overlap.FilterDescendantsInstances = ignore
+	local ray = RaycastParams.new()
+	ray.FilterType = Enum.RaycastFilterType.Exclude
+	ray.RespectCanCollide = true
+	local groundIgnore = table.clone(ignore)
+	if character then
+		table.insert(groundIgnore, character)
 	end
+	ray.FilterDescendantsInstances = groundIgnore
 	local look = root.CFrame.LookVector
 	local x, z = TruckHelp.flatFacing(look.X, look.Z)
-	local behind = root.Position - Vector3.new(x, 0, z) * TruckHelp.RECALL_BEHIND
-	local ground = groundAt(behind, ignore)
-	if not ground then
-		return "No room here. Try open ground."
+	local facing = Vector3.new(x, 0, z)
+	local side = Vector3.new(-z, 0, x)
+	for _, direction in { -facing, side, -side, facing } do
+		local point = root.Position + direction * TruckHelp.RECALL_DISTANCE
+		local ground = Workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -28, 0), ray)
+		if
+			not ground
+			or not TruckHelp.isRecallGround(ground.Position.Y - root.Position.Y, ground.Normal.Y)
+		then
+			continue
+		end
+		local at = ground.Position + Vector3.new(0, TruckHelp.LIFT, 0)
+		-- Face back toward the player so a hitched trailer lands farther away, never through them.
+		local target = CFrame.lookAt(at, at - direction)
+		if not fits(vehicle.model, target, overlap) then
+			continue
+		end
+		if trailer then
+			local trailerTarget = VehicleService.hitchedTrailerPivot(target)
+			local support = Workspace:Raycast(
+				Vector3.new(trailerTarget.X, ground.Position.Y + 12, trailerTarget.Z),
+				Vector3.new(0, -28, 0),
+				ray
+			)
+			if
+				not support
+				or not TruckHelp.isRecallGround(
+					support.Position.Y - ground.Position.Y,
+					support.Normal.Y
+				)
+				or not fits(trailer, trailerTarget, overlap)
+			then
+				continue
+			end
+		end
+		if VehicleService.teleport(player, target) then
+			return "Your truck is here."
+		end
 	end
-	local at = ground + Vector3.new(0, TruckHelp.LIFT, 0)
-	VehicleService.teleport(player, CFrame.lookAt(at, at + Vector3.new(x, 0, z)))
-	return "Your truck is here."
+	return "No room here. Try open ground."
 end
 
 function TruckHelpService.handle(player: Player, action: unknown)
@@ -100,6 +150,15 @@ function TruckHelpService.handle(player: Player, action: unknown)
 	local vehicle = VehicleService.get(player)
 	if not vehicle then
 		NotifyService.send(player, "Get a truck at the Starter Garage first.")
+		return
+	end
+	local towLoad = vehicle.model:GetAttribute("TowLoad")
+	if typeof(towLoad) == "number" and towLoad > 0 then
+		NotifyService.send(player, "Unhook the wreck before moving the truck.")
+		return
+	end
+	if vehicle.model:GetAttribute("Winching") == true then
+		NotifyService.send(player, "Release the winch before moving the truck.")
 		return
 	end
 	local uses = lastUse[player]

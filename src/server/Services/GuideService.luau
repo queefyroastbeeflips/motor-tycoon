@@ -14,6 +14,7 @@ local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
 local ToolLadder = require(ReplicatedStorage.Shared.Config.ToolLadder)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Shops = require(ReplicatedStorage.Shared.Config.Shops)
+local Materials = require(ReplicatedStorage.Shared.Config.Materials)
 local DataService = require(script.Parent.DataService)
 local Flags = require(script.Parent.Parent.Flags)
 local VehicleService = require(script.Parent.VehicleService)
@@ -105,6 +106,23 @@ local function update(player: Player)
 		local limit = player:GetAttribute("CarryLimit")
 		local scrap = data.inventory.MixedScrap or 0
 		local goal = goalOf(data.tutorial.done)
+		local needsTruck = goal == "haul" or goal == "sell_load"
+		local vehicle = if needsTruck or goal == "process" then VehicleService.get(player) else nil
+		if needsTruck and not vehicle then
+			goal = "get_pickup"
+		elseif goal == "sell_load" and vehicle and not Flags.enabled("physicalParts") then
+			local hasSaleCargo = false
+			for materialId, qty in vehicle.cargo do
+				local material = Materials[materialId]
+				if qty > 0 and material and material.rawValue > 0 then
+					hasSaleCargo = true
+					break
+				end
+			end
+			if not hasSaleCargo then
+				goal = "haul"
+			end
+		end
 		-- Older saves could complete the purchase step with a Hand Cart or Metal Detector.
 		if goal == "use_torch" and ToolLadder.best(data.unlocks).id == "" then
 			goal = "buy_tool"
@@ -125,10 +143,10 @@ local function update(player: Player)
 			end
 		end
 		local rung = if goal == nil then (Pin.current(data.pinnedGoal, data.unlocks)) else nil
-		local vehicle = if goal == "process" then VehicleService.get(player) else nil
-		local occupant = if vehicle then vehicle.seat.Occupant else nil
-		local machine = if vehicle then find(player, "Machine", root.Position) else nil
-		local chassis = if vehicle then vehicle.model.PrimaryPart else nil
+		local processVehicle = if goal == "process" then vehicle else nil
+		local occupant = if processVehicle then processVehicle.seat.Occupant else nil
+		local machine = if processVehicle then find(player, "Machine", root.Position) else nil
+		local chassis = if processVehicle then processVehicle.model.PrimaryPart else nil
 		place = Guide.pick(
 			if rung then "upgrade" else goal,
 			data.money,
@@ -139,9 +157,9 @@ local function update(player: Player)
 			if rung then rung.shop else nil,
 			if rung then rung.price else nil,
 			if rung then rung.tier > Tiers.of(data.unlocks) else nil,
-			if vehicle
+			if processVehicle
 				then {
-					scrap = vehicle.cargo.MixedScrap or 0,
+					scrap = processVehicle.cargo.MixedScrap or 0,
 					readyForMachine = (occupant ~= nil and occupant.Parent == player.Character)
 						or (
 							machine ~= nil

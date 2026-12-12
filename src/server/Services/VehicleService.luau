@@ -9,6 +9,7 @@
 -- driving it in Studio. Direction signs are constants below in case a wheel spins backwards.
 -- The server must still validate anything valuable (cargo, money); never trust vehicle physics.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -22,6 +23,7 @@ local NotifyService = require(script.Parent.NotifyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Materials = require(game:GetService("ReplicatedStorage").Shared.Config.Materials)
+local TruckHelp = require(game:GetService("ReplicatedStorage").Shared.Config.TruckHelp)
 local Vehicles = require(game:GetService("ReplicatedStorage").Shared.Config.Vehicles)
 local Terrain = require(game:GetService("ReplicatedStorage").Shared.Config.Terrain)
 local Paint = require(game:GetService("ReplicatedStorage").Shared.Config.Paint)
@@ -525,6 +527,7 @@ function VehicleService.spawnPickup(player: Player, groundCFrame: CFrame, vehicl
 	model.Name = id .. "_" .. player.Name
 	model:SetAttribute("OwnerUserId", player.UserId)
 	model:SetAttribute("VehicleType", id)
+	CollectionService:AddTag(model, TruckHelp.TRUCK_TAG)
 
 	local def = Vehicles[id] or Vehicles.StarterPickup
 	local kind = def.bodyKind
@@ -961,6 +964,10 @@ end
 
 -- Server-side move of a player's vehicle that the speed guard will not undo. Any future server code that
 -- teleports a vehicle (garage recall, yard teleport) must use this instead of PivotTo.
+function VehicleService.hitchedTrailerPivot(truckPivot: CFrame): CFrame
+	return truckPivot * CFrame.new(0, -0.2, 13.5)
+end
+
 function VehicleService.teleport(player: Player, cf: CFrame): boolean
 	local v = vehicles[player]
 	if not v then
@@ -971,7 +978,7 @@ function VehicleService.teleport(player: Player, cf: CFrame): boolean
 	-- behind the truck (as re-hitching does); its old relative pose can be twisted after a fall into the gorge.
 	local trailer = if v.hitched then v.trailer else nil
 	if trailer then
-		trailer:PivotTo(cf * CFrame.new(0, -0.2, 13.5))
+		trailer:PivotTo(VehicleService.hitchedTrailerPivot(cf))
 	end
 	local moved: { Model } = { v.model }
 	if trailer then
@@ -1102,6 +1109,10 @@ function VehicleService.start()
 
 	RunService.Heartbeat:Connect(function()
 		for _, v in vehicles do
+			if not v.model.Parent or not v.seat.Parent then
+				VehicleService.despawn(v.owner)
+				continue
+			end
 			local throttle = v.seat.ThrottleFloat
 			local steer = v.seat.SteerFloat
 			local o = v.devOverride

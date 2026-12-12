@@ -405,7 +405,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		if not asParts or next(rewards) ~= nil then
-			local firstHaul = mainWreck and profile ~= nil and not profile.tutorial.done.haul
+			local firstHaul = mainWreck and profile ~= nil and not profile.tutorial.done.sell_load
 			local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards, firstHaul)
 			if not placed then
 				return false

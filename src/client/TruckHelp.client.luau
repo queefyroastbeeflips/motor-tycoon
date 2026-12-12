@@ -2,6 +2,7 @@
 -- TruckHelp button (docs/LAUNCH_SPECS.md L9): one small button beside the Stats button. It reads "Bring truck", or
 -- "Flip truck" while your own truck is tipped over and you are near it. Display only: the server decides everything
 -- (TruckHelpService) and says why when it refuses.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -55,11 +56,10 @@ edge.Parent = button
 local mode = "recall"
 
 local function ownTruck(): Model?
-	for _, child in Workspace:GetChildren() do
+	for _, child in CollectionService:GetTagged(TruckHelp.TRUCK_TAG) do
 		if
 			child:IsA("Model")
 			and child:GetAttribute("OwnerUserId") == player.UserId
-			and child:GetAttribute("VehicleType") ~= nil
 			and child.PrimaryPart
 		then
 			return child

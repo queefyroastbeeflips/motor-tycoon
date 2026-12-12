@@ -2218,3 +2218,15 @@ Focused guide and upgrade tests passed, and the changed Luau passed lint and com
 
 Focused haul, Full Load, backfill and machine job tests passed. The first-haul drive and sale still
 need the normal Studio walkthrough.
+
+### Truck recall and haul recovery
+
+Bring Truck tries four spots around the player. It checks ground slope and height, truck and trailer
+clearance, and ground under the trailer before moving. It refuses while a wreck is hooked or a winch
+is active. The HUD identifies the player's truck from its tag, so it cannot use the trailer's tilt.
+The server removes a destroyed truck from its registry while keeping its saved cargo.
+
+For the first haul and sale, the guide points back to the Starter Garage if the truck is missing.
+If the bed is empty, it points to another wreck and prefers loading loot into the truck until the
+first cargo sale is recorded. Four targeted tests and the Rojo build passed. The Studio check is
+recalling with a loaded trailer beside a wall and at a ledge, then completing the first cargo sale.
