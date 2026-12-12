@@ -269,6 +269,7 @@ local function stop()
 		return
 	end
 	building = false
+	player:SetAttribute("BuildingYard", false)
 	ContextActionService:UnbindAction("MotorBuild")
 	ProximityPromptService.Enabled = true
 	bar.Visible = false
@@ -308,6 +309,7 @@ local function start()
 		return
 	end
 	building = true
+	player:SetAttribute("BuildingYard", true)
 	touchPoint = nil
 	ProximityPromptService.Enabled = false
 	GuiService.SelectedObject = nil

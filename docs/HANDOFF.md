@@ -2284,3 +2284,13 @@ from keyboard to controller with the panel open.
 Seven targeted tests passed. Changed files passed lint and type checks, and Rojo built.
 Runtime checks still open: rapid notices, focus and scroll during a purchase or contract refresh,
 and a published TEST-place disconnect or shutdown followed by an immediate rejoin.
+
+### Yard placement controls
+
+Keyboard, touch and controller use the same valid-preview check. Aim outside the pad now hides
+the ghost instead of snapping it onto an edge. Placement waits for a matching server response,
+so a rejected placement keeps the preview open for another try. The touch toolbar fits narrow
+screens, and the dock stays hidden during placement so its menu cannot intercept controls.
+
+The targeted yard geometry and build tests passed, and Rojo built. The remaining device check is
+placing a Sorting Conveyor by each input method, then retrying after a server rejection.

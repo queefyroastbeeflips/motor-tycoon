@@ -689,32 +689,44 @@ function PlotService.start()
 		end
 	end)
 
-	Remotes.get("PlaceMachine").OnServerEvent
-		:Connect(
-			function(player: Player, machineId: unknown, cx: unknown, cz: unknown, rot: unknown)
-				if not RateLimit.allow(player, "PlaceMachine") then
-					return
-				end
-				local id = Validate.key(machineId, Machines)
-				local x = Validate.number(cx, 0, 64, true)
-				local z = Validate.number(cz, 0, 64, true)
-				local r = Validate.number(rot, 0, 3, true)
-				if not (id and x and z and r) then
-					return
-				end
-				local ok, reason = PlotService.place(player, id, x, z, r)
-				if not ok then
-					local text = ({
-						bad_args = "Invalid placement",
-						no_plot = "Your yard is not ready yet",
-						not_owned = "You don't have that machine",
-						out_of_bounds = "That doesn't fit inside your yard",
-						overlap = "Something is already there",
-					})[reason or ""] or "Can't place that"
-					NotifyService.send(player, text)
-				end
-			end
+	Remotes.get("PlaceMachine").OnServerEvent:Connect(
+		function(
+			player: Player,
+			machineId: unknown,
+			cx: unknown,
+			cz: unknown,
+			rot: unknown,
+			requestId: unknown
 		)
+			if not RateLimit.allow(player, "PlaceMachine") then
+				return
+			end
+			local request = Validate.number(requestId, 1, 2147483647, true)
+			if not request then
+				return
+			end
+			local id = Validate.key(machineId, Machines)
+			local x = Validate.number(cx, 0, 64, true)
+			local z = Validate.number(cz, 0, 64, true)
+			local r = Validate.number(rot, 0, 3, true)
+			if not (id and x and z and r) then
+				Remotes.get("PlaceMachineResult"):FireClient(player, request, false)
+				return
+			end
+			local ok, reason = PlotService.place(player, id, x, z, r)
+			Remotes.get("PlaceMachineResult"):FireClient(player, request, ok)
+			if not ok then
+				local text = ({
+					bad_args = "Invalid placement",
+					no_plot = "Your yard is not ready yet",
+					not_owned = "You don't have that machine",
+					out_of_bounds = "That doesn't fit inside your yard",
+					overlap = "Something is already there",
+				})[reason or ""] or "Can't place that"
+				NotifyService.send(player, text)
+			end
+		end
+	)
 	Remotes.get("RequestYard").OnServerEvent:Connect(function(player: Player)
 		if not RateLimit.allow(player, "RequestYard") then
 			return

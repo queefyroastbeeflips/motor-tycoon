@@ -8,7 +8,8 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 local entries: { [string]: { [string]: number } } = {
 	MotorTycoonUI = { YardButton = 1, CodexButton = 3, PaintButton = 4 },
 	MapScreen = { MapButton = 2 },
@@ -92,6 +93,7 @@ local function layout()
 end
 
 local function setOpen(open: boolean)
+	open = open and menu.Visible
 	panel.Visible = open
 	menu.Text = if open then "Close" else "Menu"
 	gui.DisplayOrder = if open then 8 else 0
@@ -113,12 +115,23 @@ local function setOpen(open: boolean)
 	end
 end
 
+local function updatePlacement()
+	menu.Visible = player:GetAttribute("PlacingMachine") ~= true
+		and player:GetAttribute("BuildingYard") ~= true
+	if not menu.Visible then
+		setOpen(false)
+	end
+end
+player:GetAttributeChangedSignal("PlacingMachine"):Connect(updatePlacement)
+player:GetAttributeChangedSignal("BuildingYard"):Connect(updatePlacement)
+updatePlacement()
+
 menu.Activated:Connect(function()
 	setOpen(not panel.Visible)
 end)
 
 ContextActionService:BindActionAtPriority("MotorHudMenu", function(_, state)
-	if UserInputService:GetFocusedTextBox() then
+	if not menu.Visible or UserInputService:GetFocusedTextBox() then
 		return Enum.ContextActionResult.Pass
 	end
 	if state == Enum.UserInputState.Begin then

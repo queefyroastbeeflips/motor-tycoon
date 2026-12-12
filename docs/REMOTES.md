@@ -11,7 +11,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | Remote | Limit (rate/s, burst) | Validation before the service sees it | Handler |
 |---|---|---|---|
 | Purchase | 2, 4 | shopId and itemId must be strings up to 64 chars; player within 30 studs of that shop stand (Util/Range); ShopService checks shop, stock, money | init.server.luau |
-| PlaceMachine | 5, 10 | machineId a key of Config/Machines; cx, cz integers 0-64; rot integer 0-3; PlotService checks bounds, overlap, ownership | PlotService |
+| PlaceMachine | 5, 10 | machineId a key of Config/Machines; cx, cz integers 0-64; rot integer 0-3; positive integer request id echoed in PlaceMachineResult; PlotService checks bounds, overlap, ownership | PlotService |
 | RequestYard | 10, 10 | no arguments | PlotService |
 | RequestCodex | 10, 10 | no arguments | CodexService |
 | SetPaint | 10, 10 (plus the older 0.5 s gap) | index checked in VehicleService.setPaint (integer, existing colour, unlock rules) | VehicleService |
@@ -34,7 +34,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | TradeCancel | 2, 4 | session id as above | TradeService |
 | JobAction | 2, 4 | flag dailyJobs; action is exactly "claim", "reroll" or "open"; index a whole number naming one of the player's own three jobs; claim only pays a finished, unclaimed job (marked claimed before the pay), reroll only an untouched job and once a day | JobService |
 
-Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
+Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, PlaceMachineResult, Objective, ContractState, CodexState, DismantleStep.
 
 ## ProximityPrompts
 

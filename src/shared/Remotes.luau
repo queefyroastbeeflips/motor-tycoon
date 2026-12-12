@@ -13,7 +13,8 @@ Remotes.NAMES = {
 	"Purchase", -- client -> server: shop id, item id (only within 30 studs of that shop stand)
 	"Notify",
 	"OpenShop",
-	"PlaceMachine", -- client -> server: machineId, cx, cz, rot
+	"PlaceMachine", -- client -> server: machineId, cx, cz, rot, requestId
+	"PlaceMachineResult", -- server -> client: requestId, accepted
 	"YardState", -- server -> client: { unplaced = { [machineId] = count } }
 	"RequestYard", -- client -> server: ask for a YardState refresh
 	"Objective", -- server -> client: { index, total, text? } current onboarding objective

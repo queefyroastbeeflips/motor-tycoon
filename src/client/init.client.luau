@@ -48,7 +48,8 @@ local function panelLook(panel: Frame)
 	edge.Parent = panel
 end
 
-local formatMoney = require(script:WaitForChild("UiKit")).money
+local UiKit = require(script:WaitForChild("UiKit"))
+local formatMoney = UiKit.money
 
 -- Shop menu -------------------------------------------------------------------------------------
 local shopFrame = Instance.new("Frame")
@@ -658,10 +659,13 @@ yardLayout.Parent = yardList
 local placeBar = Instance.new("Frame")
 placeBar.AnchorPoint = Vector2.new(0.5, 1)
 placeBar.Position = UDim2.new(0.5, 0, 1, -48)
-placeBar.Size = UDim2.fromOffset(320, 52)
+placeBar.Size = UDim2.new(0.9, 0, 0, 52)
 placeBar.BackgroundTransparency = 1
 placeBar.Visible = false
 placeBar.Parent = gui
+local placeLimit = Instance.new("UISizeConstraint")
+placeLimit.MaxSize = Vector2.new(320, 52)
+placeLimit.Parent = placeBar
 -- Placement input (planner Q28): where a tap put the ghost; nil means screen centre.
 local touchPoint: Vector2? = nil
 local placeHint = Instance.new("TextLabel")
@@ -675,10 +679,10 @@ placeHint.Font = Enum.Font.Gotham
 placeHint.Text = "Click/tap to place  |  R rotate  |  Esc cancel"
 placeHint.Parent = placeBar
 
-local function barButton(text: string, x: number, color: Color3): TextButton
+local function barButton(text: string, column: number, color: Color3): TextButton
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.fromOffset(100, 48)
-	b.Position = UDim2.fromOffset(x, 0)
+	b.Size = UDim2.new(1 / 3, -6, 0, 48)
+	b.Position = UDim2.new(column / 3, 3, 0, 0)
 	b.BackgroundColor3 = color
 	b.Text = text
 	b.TextColor3 = Color3.new(1, 1, 1)
@@ -688,27 +692,25 @@ local function barButton(text: string, x: number, color: Color3): TextButton
 	return b
 end
 local rotateButton = barButton("Rotate", 0, Color3.fromRGB(70, 90, 160))
-local cancelButton = barButton("Cancel", 220, Color3.fromRGB(150, 50, 50))
-local confirmButton = barButton("Place", 110, Color3.fromRGB(50, 140, 80))
+local cancelButton = barButton("Cancel", 2, Color3.fromRGB(150, 50, 50))
+local confirmButton = barButton("Place", 1, Color3.fromRGB(50, 140, 80))
 
 local function myPlot(): Model?
 	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
 	return if plot and plot:IsA("Model") then plot else nil
 end
 
-local function inputMode(): string
-	local last = UserInputService:GetLastInputType()
-	if last == Enum.UserInputType.Touch then
-		return "touch"
-	elseif string.sub(last.Name, 1, 7) == "Gamepad" then
-		return "gamepad"
-	end
-	return "mouse"
-end
+local placeRequestId = 0
+local pendingPlacement: number? = nil
+local priorPromptEnabled: boolean? = nil
 
 local function stopPlacing()
 	ContextActionService:UnbindAction("MotorPlacement")
-	ProximityPromptService.Enabled = true
+	if priorPromptEnabled ~= nil then
+		ProximityPromptService.Enabled = priorPromptEnabled
+		priorPromptEnabled = nil
+	end
+	pendingPlacement = nil
 	player:SetAttribute("PlacingMachine", false)
 	placing = nil
 	placeBar.Visible = false
@@ -720,31 +722,63 @@ end
 
 local function rotatePlacing()
 	local p = placing
-	if not p then
+	if not p or pendingPlacement then
 		return
 	end
 	local def = Machines[p.machineId]
 	p.rot = (p.rot + 1) % 4
 	p.w, p.d = Yard.footprint(def.footprint, p.rot)
+	if ghost then
+		ghost:SetAttribute("Valid", false)
+	end
 end
 
 local function confirmPlacing()
 	local p = placing
 	local plot = myPlot()
 	-- A red ghost stays put so the player can move it instead of losing placement mode.
-	if not p or not plot or not ghost or ghost:GetAttribute("Valid") ~= true then
+	if
+		pendingPlacement
+		or not p
+		or not plot
+		or not ghost
+		or ghost:GetAttribute("Valid") ~= true
+	then
 		return
 	end
-	Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot)
-	stopPlacing()
+	placeRequestId += 1
+	local request = placeRequestId
+	pendingPlacement = request
+	Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot, request)
+	task.delay(4, function()
+		if pendingPlacement == request then
+			pendingPlacement = nil
+		end
+	end)
 end
 confirmButton.Activated:Connect(confirmPlacing)
+player.CharacterRemoving:Connect(function()
+	if placing then
+		stopPlacing()
+	end
+end)
+Remotes.get("PlaceMachineResult").OnClientEvent
+	:Connect(function(request: unknown, accepted: unknown)
+		if pendingPlacement == nil or pendingPlacement ~= request then
+			return
+		end
+		pendingPlacement = nil
+		if accepted == true then
+			stopPlacing()
+		end
+	end)
 
 -- Called when placement starts. On a controller A, B and R1 belong to placement until it ends, and prompts are hidden so
 -- a nearby machine cannot take the same button (or a stray tap).
 local function beginPlacing()
 	touchPoint = nil
 	player:SetAttribute("PlacingMachine", true)
+	priorPromptEnabled = ProximityPromptService.Enabled
 	ProximityPromptService.Enabled = false
 	GuiService.SelectedObject = nil
 	ContextActionService:BindActionAtPriority(
@@ -805,7 +839,7 @@ local function refreshYardList()
 		place.TextScaled = true
 		place.Parent = row
 		place.Activated:Connect(function()
-			if not def or not myPlot() then
+			if not def or not myPlot() or player:GetAttribute("BuildingYard") == true then
 				return
 			end
 			stopPlacing()
@@ -884,9 +918,16 @@ local function takenCells(plot: Model): { [string]: boolean }
 		if machineId then
 			local cx, cz = inst:GetAttribute("Cx"), inst:GetAttribute("Cz")
 			local w, d = inst:GetAttribute("W"), inst:GetAttribute("D")
-			for x = cx, cx + w - 1 do
-				for z = cz, cz + d - 1 do
-					cells[x .. "," .. z] = true
+			if
+				typeof(cx) == "number"
+				and typeof(cz) == "number"
+				and typeof(w) == "number"
+				and typeof(d) == "number"
+			then
+				for x = cx, cx + w - 1 do
+					for z = cz, cz + d - 1 do
+						cells[x .. "," .. z] = true
+					end
 				end
 			end
 		end
@@ -925,6 +966,11 @@ local function placementValid(
 	return true
 end
 
+local function hidePlacementGhost(part: Part)
+	part:SetAttribute("Valid", false)
+	part.Transparency = 1
+end
+
 RunService.RenderStepped:Connect(function()
 	local p = placing
 	local plot = myPlot()
@@ -936,10 +982,14 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local camera = Workspace.CurrentCamera
-	local origin = plot:GetAttribute("Origin") :: Vector3
-	local mode = inputMode()
+	local origin = plot:GetAttribute("Origin")
+	if not camera or typeof(origin) ~= "Vector3" then
+		hidePlacementGhost(ghost)
+		return
+	end
+	local mode = UiKit.inputMode()
 	local ray
-	if mode == "mouse" then
+	if mode == "keyboard" then
 		local mouse = UserInputService:GetMouseLocation()
 		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
 	elseif mode == "touch" and touchPoint then
@@ -948,7 +998,8 @@ RunService.RenderStepped:Connect(function()
 		local size = camera.ViewportSize
 		ray = camera:ViewportPointToRay(size.X / 2, size.Y / 2)
 	end
-	confirmButton.Visible = mode ~= "mouse"
+	confirmButton.Visible = mode == "touch"
+	confirmButton.Text = if pendingPlacement then "Placing…" else "Place"
 	placeHint.Text = if mode == "touch"
 		then "Tap the yard to move it, then press Place"
 		elseif mode == "gamepad" then "Aim with the camera  |  A place  |  R1 rotate  |  B cancel"
@@ -963,55 +1014,63 @@ RunService.RenderStepped:Connect(function()
 		local at = root.Position - origin
 		outside = at.X < -8 or at.Z < -8 or at.X > span + 8 or at.Z > span + 8
 	end
-	if outside then
+	if pendingPlacement then
+		placeHint.Text = "Waiting for placement"
+	elseif outside then
 		placeHint.Text = "Walk onto your yard first - the green box goes there"
 	end
 	placeHint.TextColor3 = if outside then Color3.fromRGB(255, 210, 70) else Color3.new(1, 1, 1)
 	placeHint.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
 	placeHint.BackgroundTransparency = if outside then 0.15 else 1
-	placeHint.Size = UDim2.new(1, 120, 0, 26)
-	placeHint.Position = UDim2.fromOffset(-60, -30)
+	placeHint.Size = UDim2.new(1, 0, 0, 30)
+	placeHint.Position = UDim2.fromOffset(0, -32)
+	placeHint.TextWrapped = true
 	if math.abs(ray.Direction.Y) < 1e-4 then
+		hidePlacementGhost(ghost)
 		return
 	end
 	local t = (origin.Y + 0.4 - ray.Origin.Y) / ray.Direction.Y
 	if t < 0 then
+		hidePlacementGhost(ghost)
 		return
 	end
 	local hit = ray.Origin + ray.Direction * t
-	local rawX = (hit.X - origin.X) / Yard.CELL - p.w / 2
-	local rawZ = (hit.Z - origin.Z) / Yard.CELL - p.d / 2
 	local cellsAttr = plot:GetAttribute("Cells")
 	local limit = if typeof(cellsAttr) == "number" then cellsAttr else Yard.CELLS
-	p.cx = math.clamp(math.floor(rawX + 0.5), 0, limit - p.w)
-	p.cz = math.clamp(math.floor(rawZ + 0.5), 0, limit - p.d)
+	local cx = Yard.snapCell(hit.X - origin.X, p.w, limit)
+	local cz = Yard.snapCell(hit.Z - origin.Z, p.d, limit)
+	if cx == nil or cz == nil then
+		hidePlacementGhost(ghost)
+		return
+	end
+	p.cx, p.cz = cx, cz
 	local center = Yard.cellCenter(origin, p.cx, p.cz, p.w, p.d)
 	ghost.Size = Vector3.new(p.w * Yard.CELL - 0.4, 5, p.d * Yard.CELL - 0.4)
 	ghost.Position = center + Vector3.new(0, 2.7, 0)
-	local valid = placementValid(plot, p)
+	ghost.Transparency = 0.5
+	local valid = not outside and placementValid(plot, p)
 	ghost:SetAttribute("Valid", valid)
 	ghost.Color = if valid then Color3.fromRGB(80, 220, 120) else Color3.fromRGB(230, 70, 70)
 end)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	local p = placing
-	if not p then
+	if not p or processed then
 		return
 	end
 	if input.KeyCode == Enum.KeyCode.R then
 		rotatePlacing()
 	elseif input.KeyCode == Enum.KeyCode.Escape then
 		stopPlacing()
-	elseif not processed and input.UserInputType == Enum.UserInputType.MouseButton1 then
-		Remotes.get("PlaceMachine"):FireServer(p.machineId, p.cx, p.cz, p.rot)
-		stopPlacing()
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		confirmPlacing()
 	end
 end)
 
 -- Touch: a tap moves the ghost; a drag is the camera and moves nothing. Only the Place button confirms.
 local touchStarts: { [InputObject]: Vector3 } = {}
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if input.UserInputType == Enum.UserInputType.Touch and not processed then
+	if placing and input.UserInputType == Enum.UserInputType.Touch and not processed then
 		touchStarts[input] = input.Position
 	end
 end)
@@ -1696,7 +1755,6 @@ end)
 
 -- Phone and controller pass for the panels built in this file (planner Q29). In its own block to save registers.
 do
-	local UiKit = require(script:WaitForChild("UiKit"))
 	UiKit.fit(shopFrame, 380, 360)
 	UiKit.fit(contractFrame, 420, 330)
 	UiKit.fit(codexFrame, 380, 330)

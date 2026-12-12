@@ -36,6 +36,15 @@ function Yard.footprint(footprint: Vector2, rot: number): (number, number)
 	return footprint.Y, footprint.X
 end
 
+-- Snap an aim point on the yard to a footprint's minimum cell along one axis.
+-- A point outside the pad is not a placement target, even if it could be clamped onto the edge.
+function Yard.snapCell(offset: number, span: number, cells: number): number?
+	if offset < 0 or offset > cells * Yard.CELL or span > cells then
+		return nil
+	end
+	return math.clamp(math.floor(offset / Yard.CELL - span / 2 + 0.5), 0, cells - span)
+end
+
 -- World position of the center of a footprint placed at cell (cx, cz), given the plot origin.
 function Yard.cellCenter(origin: Vector3, cx: number, cz: number, w: number, d: number): Vector3
 	return origin + Vector3.new((cx + w / 2) * Yard.CELL, 0, (cz + d / 2) * Yard.CELL)
