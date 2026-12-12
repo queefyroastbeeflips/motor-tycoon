@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Events = require(ReplicatedStorage.Shared.Config.Events)
+local EventSites = require(ReplicatedStorage.Shared.Config.EventSites)
+local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local CollectionService = game:GetService("CollectionService")
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
@@ -19,10 +21,9 @@ local WorldService = require(script.Parent.WorldService)
 local EventService = {}
 
 local FIRST_EVENT_DELAY = if RunService:IsStudio() then 45 else 120
-local SPILL_CENTER = Vector3.new(110, 0, -84) -- "Ironworks gate" east of town
-local SPILL_CRATES = 8
-local PILEUP_CENTER = Vector3.new(-110, 0, -84) -- "the highway" west of town
-local PILEUP_WRECKS = 3
+local SPILL_CENTER = EventSites.cargoSpill
+local PILEUP_CENTER = EventSites.highwayPileup
+local SPILL_TRUCK_SIZE = Vector3.new(7, 5, 16)
 local ROTATION = { "CargoSpill", "HighwayPileup" }
 
 local active: string? = nil
@@ -51,34 +52,29 @@ end
 
 local function spawnHighwayPileup(folder: Folder)
 	addBeacon(folder, PILEUP_CENTER, Color3.fromRGB(255, 90, 60))
-	for i = 1, PILEUP_WRECKS do
-		local angle = (i / PILEUP_WRECKS) * math.pi * 2 + math.random() * 0.5
-		local radius = 10 + math.random() * 8
-		local pos = PILEUP_CENTER
-			+ Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-		WorldService.spawnSalvage("PileupWreck", pos, folder)
+	for _, offset in EventSites.wreckOffsets do
+		WorldService.spawnSalvage("PileupWreck", PILEUP_CENTER + offset, folder)
 	end
 end
 
 local function spawnCargoSpill(folder: Folder)
-	-- Jackknifed truck prop (static, decorative).
-	local prop = Instance.new("Part")
-	prop.Name = "JackknifedTruck"
-	prop.Anchored = true
-	prop.Size = Vector3.new(7, 5, 16)
-	prop.Color = Color3.fromRGB(150, 60, 50)
-	prop.CFrame = CFrame.new(SPILL_CENTER + Vector3.new(0, 2.5, 0))
-		* CFrame.Angles(0, math.rad(35), 0)
-	prop.Parent = folder
+	-- A radius around the footprint covers every rotation if the road layout changes.
+	local radius = Vector3.new(SPILL_TRUCK_SIZE.X, 0, SPILL_TRUCK_SIZE.Z).Magnitude / 2
+	if not Roads.inCorridor(SPILL_CENTER, radius + 2) then
+		local prop = Instance.new("Part")
+		prop.Name = "JackknifedTruck"
+		prop.Anchored = true
+		prop.Size = SPILL_TRUCK_SIZE
+		prop.Color = Color3.fromRGB(150, 60, 50)
+		prop.CFrame = CFrame.new(SPILL_CENTER + Vector3.new(0, 2.5, 0))
+			* CFrame.Angles(0, math.rad(35), 0)
+		prop.Parent = folder
+	end
 
 	addBeacon(folder, SPILL_CENTER, Color3.fromRGB(255, 200, 60))
 
-	for i = 1, SPILL_CRATES do
-		local angle = (i / SPILL_CRATES) * math.pi * 2 + math.random() * 0.4
-		local radius = 12 + math.random() * 12
-		local pos = SPILL_CENTER
-			+ Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-		WorldService.spawnSalvage("SpillCrate", pos, folder)
+	for _, offset in EventSites.crateOffsets do
+		WorldService.spawnSalvage("SpillCrate", SPILL_CENTER + offset, folder)
 	end
 end
 

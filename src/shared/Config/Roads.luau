@@ -163,7 +163,7 @@ local WOOD_COLOR = Color3.fromRGB(110, 80, 52)
 local SNOW_ROAD = Color3.fromRGB(205, 210, 218)
 
 -- Main Street runs east-west at z = -84: north of the player yards (pads end at z -96), south of the hubs.
--- It passes 14 studs from the Cargo Spill and Highway Pileup anchors at (+-110, -70).
+-- Cargo Spill and Highway Pileup use north-shoulder sites in Config/EventSites.
 Roads.list = {
 	{
 		id = "MainStreet",

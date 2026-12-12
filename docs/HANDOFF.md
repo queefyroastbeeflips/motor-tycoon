@@ -2178,3 +2178,13 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
   no new type diagnostics, Selene is clean, and Rojo builds the candidate.
 - Pending runtime checks: an idle profile and fast rejoin in a published TEST server, shutdown with cargo, a
   normal drive and route run in the TEST place, and the first-session walkthrough on phone and controller.
+
+### Roadside event layouts
+
+Moved the Cargo Spill truck and crates and the Highway Pileup wrecks to marked spots on the north
+shoulder of Main Street. The decorative truck also checks its full rotated footprint against the
+road network before spawning. The events keep their eight crates and three wrecks.
+
+Offline checks passed against the current road geometry, including clearance for every salvage
+slot and the truck. Parker owns the Studio check. Trigger both events separately and drive past
+each, ideally with a trailer. A MapDrive result of ASSISTED means something still blocked the route.

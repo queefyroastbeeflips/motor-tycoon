@@ -7,15 +7,15 @@ finish its Studio audits (MapAudit, MapDrive, performance) before Gate 4.
 
 ## Release schedule and work order (2026-12-11)
 
-**Target:** January 9, 2027 invited playtest, January 23 public release at 2 p.m. Central.
-**Fallback:** February 6 at 2 p.m. Central if a gate fails or the playtest lacks enough evidence.
+**Accelerated target:** December 23, 2026 invited playtest, January 9, 2027 public release at 2 p.m. Central.
+**Fallback:** January 23 at 2 p.m. Central if a gate fails or the playtest lacks enough evidence.
 
 | Window | Work | Evidence needed |
 | --- | --- | --- |
-| Dec 11–20 | Save reliability and driving | Published TEST server shutdown and fast rejoin preserve progress. Starter pickup drives empty and loaded. Launch routes pass without disabling collisions. |
-| Dec 21–Jan 8 | First-session pacing, economy, controls, map and art | Fresh-player first sale in 5 min and first purchase in 8 min. Four-player salvage keeps up. Core loop works on phone and controller. Store art and Creator Hub setup ready. |
-| Jan 9–22 | Invited playtest and fixes | Review saves, wallet changes, first-sale funnel and repeat sessions. Retest fixes on the candidate. |
-| Jan 23 | Public release and Scrap Rush | All gates below pass. Move to the fallback date if evidence is incomplete. |
+| Dec 11–18 | Save reliability and driving | Published TEST server shutdown and fast rejoin preserve progress. Starter pickup drives empty and loaded. Launch routes pass without disabling collisions. |
+| Dec 15–22 | First-session pacing, economy, controls, map and art | Fresh-player first sale in 5 min and first purchase in 8 min. Four-player salvage keeps up. Core loop works on phone and controller. Store art and Creator Hub setup ready. |
+| Dec 23–Jan 8 | Invited playtest and fixes | Review saves, wallet changes, first-sale funnel and repeat sessions. Retest fixes on the candidate. |
+| Jan 9 | Public release and Scrap Rush | All gates below pass. Move to the fallback date if evidence is incomplete. |
 
 Record what was played, the build or commit tested, the device and the result in the relevant QA or timed
 run notes. Keep Update 1 and trading changes separate from the launch build.
