@@ -12,11 +12,13 @@ local Workspace = game:GetService("Workspace")
 
 local Minimap =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Minimap"))
+local TruckHelp = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("TruckHelp")
+)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local SIZE = if isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+local diameter = Minimap.SIZE_PHONE
 local GOLD = Color3.fromRGB(255, 205, 60)
 
 local gui = Instance.new("ScreenGui")
@@ -30,7 +32,7 @@ ring.Text = ""
 ring.AutoButtonColor = false
 ring.AnchorPoint = Vector2.new(1, 0)
 ring.Position = UDim2.new(1, -14, 0, 14)
-ring.Size = UDim2.fromOffset(SIZE, SIZE)
+ring.Size = UDim2.fromOffset(diameter, diameter)
 ring.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
 ring.BackgroundTransparency = 0.15
 ring.ClipsDescendants = true
@@ -109,7 +111,7 @@ local function put(icon: GuiObject, from: Vector3, at: Vector3?)
 		icon.Visible = false
 		return
 	end
-	local x, y = Minimap.place(at.X - from.X, at.Z - from.Z, SIZE)
+	local x, y = Minimap.place(at.X - from.X, at.Z - from.Z, diameter)
 	icon.Position = UDim2.new(0.5, x, 0.5, y)
 	icon.Visible = true
 end
@@ -124,13 +126,8 @@ local function positionOf(inst: Instance?): Vector3?
 end
 
 local function ownTruck(): Model?
-	for _, child in Workspace:GetChildren() do
-		if
-			child:IsA("Model")
-			and child:GetAttribute("OwnerUserId") == player.UserId
-			and child:GetAttribute("VehicleType") ~= nil
-			and child:GetAttribute("VehicleType") ~= "UtilityTrailer"
-		then
+	for _, child in CollectionService:GetTagged(TruckHelp.TRUCK_TAG) do
+		if child:IsA("Model") and child:GetAttribute("OwnerUserId") == player.UserId then
 			return child
 		end
 	end
@@ -159,16 +156,12 @@ local function bigPanelOpen(): boolean
 	return false
 end
 
--- The Explored chip (HudDock puts it top right) moves under the map.
+-- Keep the explored count under the minimap, even after a resize.
 local function moveChip()
-	for _, screen in playerGui:GetChildren() do
-		local chip = screen:IsA("ScreenGui") and screen:FindFirstChild("ExploredLabel")
-		if chip and chip:IsA("GuiObject") then
-			local want = UDim2.new(1, -14, 0, 14 + SIZE + 8)
-			if chip.Position ~= want then
-				chip.Position = want
-			end
-		end
+	local screen = playerGui:FindFirstChild("ExploreHud")
+	local chip = screen and screen:FindFirstChild("ExploredLabel")
+	if chip and chip:IsA("GuiObject") then
+		chip.Position = UDim2.new(1, -14, 0, 14 + diameter + 8)
 	end
 end
 
@@ -180,13 +173,18 @@ ring.Activated:Connect(function()
 	end
 end)
 
-local steps = 0
 while true do
 	task.wait(Minimap.STEP)
-	steps += 1
-	if steps % 5 == 0 then
-		moveChip()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local view = camera.ViewportSize
+		local size = Minimap.diameter(view.X, view.Y, UserInputService.TouchEnabled)
+		if size ~= diameter then
+			diameter = size
+			ring.Size = UDim2.fromOffset(size, size)
+		end
 	end
+	moveChip()
 	ring.Visible = not bigPanelOpen()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -194,7 +192,6 @@ while true do
 		continue
 	end
 	local from = root.Position
-	local camera = Workspace.CurrentCamera
 	if camera then
 		local look = camera.CFrame.LookVector
 		you.Rotation = Minimap.heading(look.X, look.Z)
@@ -209,7 +206,11 @@ while true do
 	local wrecks: { { p: Vector3, rare: boolean } } = {}
 	for _, inst in CollectionService:GetTagged("Salvage") do
 		local kind = inst:GetAttribute("SalvageType")
-		if typeof(kind) == "string" and string.find(kind, "Wreck", 1, true) then
+		if
+			typeof(kind) == "string"
+			and string.find(kind, "Wreck", 1, true)
+			and inst:GetAttribute("Depleted") ~= true
+		then
 			local p = positionOf(inst)
 			if p then
 				table.insert(

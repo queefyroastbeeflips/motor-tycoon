@@ -21,9 +21,16 @@ local Validate = require(script.Parent.Parent.Util.Validate)
 
 local ContractService = {}
 
-export type Contract = { material: string, qty: number, reward: number, expiresAt: number }
+export type Contract = {
+	id: number,
+	material: string,
+	qty: number,
+	reward: number,
+	expiresAt: number,
+}
 
 local active: { [Player]: { Contract } } = {}
+local lastId = 0
 
 local function tierOf(data: any): number
 	return require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(data.unlocks)
@@ -35,7 +42,9 @@ local function roll(tier: number): Contract
 	local def = Materials[materialId]
 	local lo, hi = Contracts.qtyRange(def.weight, tier)
 	local qty = math.random(lo, hi)
+	lastId += 1
 	return {
+		id = lastId,
 		material = materialId,
 		qty = qty,
 		reward = Contracts.reward(def.rawValue, def.weight, qty, tier),
@@ -52,6 +61,7 @@ local function pushState(player: Player, open: boolean)
 	local out = {}
 	for _, c in list do
 		table.insert(out, {
+			id = c.id,
 			materialId = c.material,
 			qty = c.qty,
 			reward = c.reward,
@@ -90,14 +100,26 @@ function ContractService.open(player: Player)
 	end
 end
 
-function ContractService.deliver(player: Player, index: unknown): (boolean, string?)
+function ContractService.deliver(player: Player, id: unknown): (boolean, string?)
 	local data = DataService.get(player)
 	local list = active[player]
 	if not data or not list then
 		return false, "no_profile"
 	end
-	if typeof(index) ~= "number" or index ~= math.floor(index) or index < 1 or index > #list then
+	local contractId = Validate.number(id, 1, 2147483647, true)
+	if not contractId then
 		return false, "bad_args"
+	end
+	local index: number? = nil
+	for i, offer in list do
+		if offer.id == contractId then
+			index = i
+			break
+		end
+	end
+	if not index then
+		pushState(player, false)
+		return false, "changed"
 	end
 	local contract = list[index]
 	if contract.expiresAt <= os.time() then
@@ -124,6 +146,7 @@ end
 
 local DELIVER_TEXT = {
 	expired = "That contract expired",
+	changed = "That contract is no longer on the board",
 	missing_materials = "Not enough in your hands and your parked truck",
 	bad_args = "Invalid contract",
 	no_profile = "Your data is still loading",
@@ -163,19 +186,15 @@ function ContractService.start()
 		end
 	end)
 
-	Remotes.get("DeliverContract").OnServerEvent:Connect(function(player: Player, index: unknown)
+	Remotes.get("DeliverContract").OnServerEvent:Connect(function(player: Player, id: unknown)
 		if not RateLimit.allow(player, "DeliverContract") then
-			return
-		end
-		local i = Validate.number(index, 1, 3, true)
-		if not i then
 			return
 		end
 		if not Range.near(player, Range.BOARD_TAG) then
 			NotifyService.send(player, DELIVER_TEXT.too_far)
 			return
 		end
-		local ok, reason = ContractService.deliver(player, i)
+		local ok, reason = ContractService.deliver(player, id)
 		if not ok then
 			NotifyService.send(player, DELIVER_TEXT[reason or ""] or "Can't deliver that")
 		end

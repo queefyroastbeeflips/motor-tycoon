@@ -34,6 +34,8 @@ type Session = {
 	data: Types.PlayerData,
 	dirty: boolean,
 	released: boolean,
+	closing: boolean?,
+	lostLock: boolean?,
 	lastSavedAt: number?,
 	ephemeral: boolean?, -- true when running in an unpublished place: nothing is saved
 }
@@ -271,7 +273,10 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 				.. "; not saving from this server"
 		)
 		session.released = true
-		(session :: any).lostLock = true
+		session.lostLock = true
+		return false
+	end
+	if not release and session.released then
 		return false
 	end
 	if ok then
@@ -285,6 +290,7 @@ end
 
 local function autosaveDue(session: Session, now: number): boolean
 	return not session.released
+		and not session.closing
 		and not session.ephemeral
 		and (session.dirty or now - (session.lastSavedAt or 0) >= LOCK_REFRESH_INTERVAL)
 end
@@ -297,7 +303,7 @@ local function releaseSession(player: Player, session: Session)
 	local ok = saveProfile(player, session, true) -- never throws: every store call is inside retry's pcall
 	releasing[k] = nil
 	-- saveProfile returns false both for an outage and for a lost lock; only an outage leaves it dirty and ours.
-	if not ok and not (session :: any).lostLock then
+	if not ok and not session.lostLock then
 		warn("[DataService] release save failed for " .. k .. "; keeping it and retrying")
 		unsaved[k] = session
 	end
@@ -313,7 +319,7 @@ local function retryUnsaved(k: string)
 	local fakePlayer = { UserId = tonumber(string.match(k, "%d+$")) } :: any
 	local ok = saveProfile(fakePlayer, session, true)
 	releasing[k] = nil
-	if ok or (session :: any).lostLock then
+	if ok or session.lostLock then
 		unsaved[k] = nil
 	end
 end
@@ -406,11 +412,20 @@ end
 
 local function onPlayerRemoving(player: Player)
 	local session = sessions[player]
-	if not session or session.released then
+	if not session or session.closing then
 		return
 	end
+	-- Hooks can yield (for example, waiting for a sale). Claim this release before the
+	-- hooks so shutdown cannot enter them again and a same-server rejoin waits for the write.
+	session.closing = true
+	local k = key(player)
+	releasing[k] = true
 	DataService.runBeforeRelease(player)
-	releaseSession(player, session)
+	if session.lostLock then
+		releasing[k] = nil
+	else
+		releaseSession(player, session)
+	end
 	sessions[player] = nil
 end
 

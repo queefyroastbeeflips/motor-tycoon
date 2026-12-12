@@ -17,8 +17,8 @@ Remotes.NAMES = {
 	"YardState", -- server -> client: { unplaced = { [machineId] = count } }
 	"RequestYard", -- client -> server: ask for a YardState refresh
 	"Objective", -- server -> client: { index, total, text? } current onboarding objective
-	"ContractState", -- server -> client: { open: boolean, contracts: { {materialId, qty, reward, secondsLeft} } }
-	"DeliverContract", -- client -> server: contract index (1..3)
+	"ContractState", -- server -> client: { open: boolean, contracts: { {id, materialId, qty, reward, secondsLeft} } }
+	"DeliverContract", -- client -> server: server-issued contract id
 	"CodexState", -- server -> client: { found = { [id] = bool }, paid = { [groupKey] = bool } }
 	"RequestCodex", -- client -> server: ask for a CodexState refresh
 	"SetPaint", -- client -> server: paint color index 1..6 for the player's truck

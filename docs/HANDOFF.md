@@ -2269,3 +2269,18 @@ cargo changes, and combo effects.
 Focused settings and redemption tests passed. Changed clients passed compilation, lint and
 type checks, and Rojo built. On a device, check the bottom Settings row in landscape and switch
 from keyboard to controller with the panel open.
+
+### Notifications, shops, contracts and save release
+
+- Notifications queue briefly, suppress duplicates, and honor Reduced Motion. Full Load uses
+  the reward color. The minimap resizes for smaller screens, finds the tagged truck, and removes
+  depleted wrecks.
+- Shops update price, affordability, ownership and pins in place. Contract countdowns update
+  without rebuilding rows. Delivery uses a server-issued order ID so an expiry cannot turn a
+  delayed tap into a different delivery.
+- Disconnect and shutdown now share one save release. A same-server rejoin waits even while
+  a cleanup hook is yielding.
+
+Seven targeted tests passed. Changed files passed lint and type checks, and Rojo built.
+Runtime checks still open: rapid notices, focus and scroll during a purchase or contract refresh,
+and a published TEST-place disconnect or shutdown followed by an immediate rejoin.

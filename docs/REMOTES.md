@@ -25,7 +25,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | PinGoal | 2, 5 | itemId a string up to 64 chars ("" clears); Config/Pin checks a shop sells it and the player does not own a one-off | ObjectiveService |
 | TruckHelp | 1, 2 | only "flip" or "recall"; own truck, distance, tilt, speed and cooldowns (10 s / 45 s) are server side | TruckHelpService |
 | RollAction | 2, 4 | flag rolls on; "open" or "roll"; crate id a key of Config/Rolls; server checks PolicyService, Bolts and Stash room | RollService |
-| DeliverContract | 0.5, 1 | index integer 1-3; player within 30 studs of the Contract Board (Util/Range) | ContractService |
+| DeliverContract | 0.5, 1 | server-issued integer contract id must be active for this player; player within 30 studs of the Contract Board (Util/Range) | ContractService |
 | TradeRequest | 0.5, 2 | flag trading; user id a whole number; target in this server, not the asker; both loaded, past the tutorial and the 1 hour play gate, under 20 trades today, not in a trade, not on cooldown, `allowTrades` on; both alive and within 40 studs | TradeService |
 | TradeReply | 2, 4 | flag trading; request id a string matching the open invite for this player; accept only counts as `true`; both still within 40 studs | TradeService |
 | TradeOffer | 4, 8 | session id a string (up to 64) of a session this player is in; list of `{ kind, id }` (kind item, part, skin or vehicle; id a string up to 64), at most 8, no repeats; any coins, money, cash, price, robux, bolts or gold field anywhere refuses the whole offer, other unknown fields are ignored; every id must be owned and tradeable (Config/Trade.validateOffer) | TradeService |

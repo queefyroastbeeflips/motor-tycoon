@@ -544,7 +544,8 @@ local function setupStats(player: Player)
 				items.Value = total
 				player:SetAttribute("CarryWeight", CargoService.carriedWeight(data))
 				player:SetAttribute("CarryLimit", CargoService.carryLimit(player))
-				player:SetAttribute("TruckInReach", TruckStock.nearby(player) ~= nil)
+				local nearbyTruck = TruckStock.nearby(player)
+				player:SetAttribute("TruckInReach", nearbyTruck ~= nil)
 				-- Shop UI state: current tier and which one-off items are owned.
 				local tier = require(game:GetService("ReplicatedStorage").Shared.Config.Tiers).of(
 					data.unlocks
@@ -553,19 +554,18 @@ local function setupStats(player: Player)
 				player:SetAttribute("TotalEarned", data.stats.totalEarned)
 				-- Inventory counts for UI (contract board shows "you have N").
 				for materialId in Materials do
-					player:SetAttribute(
-						"Inv_" .. materialId,
-						TruckStock.count(player, data, materialId)
-					)
+					local carried = data.inventory[materialId] or 0
+					local loaded = if nearbyTruck then nearbyTruck.cargo[materialId] or 0 else 0
+					player:SetAttribute("Inv_" .. materialId, carried + loaded)
 				end
 				-- Machines owned (unplaced + placed) drive the scaled shop price on the client.
+				local placedCounts: { [string]: number } = {}
+				for _, placed in data.plot.placed do
+					placedCounts[placed.machineId] = (placedCounts[placed.machineId] or 0) + 1
+				end
 				for machineId in Machines do
-					local count = data.inventory["machine_" .. machineId] or 0
-					for _, placed in data.plot.placed do
-						if placed.machineId == machineId then
-							count += 1
-						end
-					end
+					local count = (data.inventory["machine_" .. machineId] or 0)
+						+ (placedCounts[machineId] or 0)
 					player:SetAttribute("MachineCount_" .. machineId, count)
 				end
 				for key, owned in data.unlocks do

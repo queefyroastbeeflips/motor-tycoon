@@ -10,6 +10,13 @@ Minimap.MAX_DOTS = 30
 Minimap.STEP = 0.2 -- seconds between updates (5 a second)
 Minimap.RIM = 7 -- pixels: things beyond the range (yard, dealer, goal, truck) sit this far inside the rim
 
+function Minimap.diameter(width: number, height: number, touch: boolean): number
+	if touch or width < 700 or height < 500 then
+		return Minimap.SIZE_PHONE
+	end
+	return Minimap.SIZE_PC
+end
+
 -- Where a point dx, dz studs from the player goes, in pixels from the centre (+x right, +y down), for a circle of
 -- `size` pixels. Points outside the range are pulled onto the rim (`onRim` = true) so a far goal still shows its
 -- direction.

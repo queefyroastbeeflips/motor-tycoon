@@ -174,9 +174,13 @@ check(Convoy.contribute(player) == 5, "parked truck contributes")
 -- Contract from the truck.
 local Contracts = load("ContractService")
 Contracts.devReroll(player)
-local contract = Contracts.devList(player)[1]
-check(contract, "a contract was rolled")
+local first, contract = Contracts.devList(player)[1], Contracts.devList(player)[2]
+check(first and contract, "contracts were rolled")
+Contracts.devExpire(player, 1)
+Contracts.open(player)
 data.inventory = {}
 truck.cargo = { [contract.material] = contract.qty + 2 }
-check(Contracts.deliver(player, 1), "contract delivers from the truck")
+check(not Contracts.deliver(player, first.id), "removed order cannot deliver a replacement")
+check(truck.cargo[contract.material] == contract.qty + 2, "stale order leaves truck stock alone")
+check(Contracts.deliver(player, contract.id), "contract delivers by id even when its row moves")
 check(truck.cargo[contract.material] == 2, "took exactly the order")

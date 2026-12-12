@@ -1,5 +1,5 @@
 --!strict
--- Client entry point: toast notifications and the shop menu.
+-- Client entry point for the HUD, shop, contracts and yard controls.
 -- All state-changing actions go to the server through remotes; the server validates everything.
 -- Buttons are large (touch friendly). Input stays on ProximityPrompts: keyboard keys, matching gamepad buttons
 -- (set in server Util/RateLimit) and tap on mobile.
@@ -48,109 +48,7 @@ local function panelLook(panel: Frame)
 	edge.Parent = panel
 end
 
--- Toast ---------------------------------------------------------------------------------------
-local toast = Instance.new("TextLabel")
-toast.AnchorPoint = Vector2.new(0.5, 0)
-toast.Position = UDim2.new(0.5, 0, 0, 12)
-toast.Size = UDim2.new(0.6, 0, 0, 44)
-toast.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-toast.BackgroundTransparency = 0.08
-toast.TextColor3 = Color3.new(1, 1, 1)
-toast.TextScaled = true
-toast.Font = Enum.Font.GothamMedium
-toast.Visible = false
-toast.Parent = gui
-local toastCorner = Instance.new("UICorner")
-toastCorner.CornerRadius = UDim.new(0, 8)
-toastCorner.Parent = toast
-do
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = Color3.fromRGB(235, 240, 255)
-	edge.Transparency = 0.5
-	edge.Thickness = 1.5
-	edge.Parent = toast
-	local air = Instance.new("UIPadding")
-	air.PaddingTop = UDim.new(0, 6)
-	air.PaddingBottom = UDim.new(0, 6)
-	air.PaddingLeft = UDim.new(0, 12)
-	air.PaddingRight = UDim.new(0, 12)
-	air.Parent = toast
-end
-
-local toastLimit = Instance.new("UITextSizeConstraint")
-toastLimit.MaxTextSize = 20
-toastLimit.MinTextSize = 11
-toastLimit.Parent = toast
-local TweenService = game:GetService("TweenService")
-local TOAST_REST = UDim2.new(0.5, 0, 0, 12)
-local TOAST_HIGH = UDim2.new(0.5, 0, 0, -6)
 local formatMoney = require(script:WaitForChild("UiKit")).money
-
-local toastToken = 0
-Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
-	if typeof(text) ~= "string" then
-		return
-	end
-	toastToken += 1
-	local mine = toastToken
-	toast.Text = text
-	-- Edge colour says the mood at a glance: green for money and wins, red for "no", plain otherwise.
-	local lower = string.lower(text)
-	local tone = Color3.fromRGB(235, 240, 255)
-	if
-		string.find(lower, "not enough", 1, true)
-		or string.find(lower, "can't", 1, true)
-		or string.find(lower, "cannot", 1, true)
-		or string.find(lower, "full", 1, true)
-		or string.find(lower, "too ", 1, true)
-		or string.find(lower, "failed", 1, true)
-		or string.find(lower, "expired", 1, true)
-	then
-		tone = Color3.fromRGB(255, 110, 100)
-	elseif
-		string.find(text, "+$", 1, true)
-		or string.find(lower, "sold", 1, true)
-		or string.find(lower, "unlocked", 1, true)
-		or string.find(lower, "complete", 1, true)
-		or string.find(lower, "delivered", 1, true)
-		or string.find(lower, "bought", 1, true)
-		or string.find(lower, "paid", 1, true)
-	then
-		tone = Color3.fromRGB(120, 235, 150)
-	end
-	local toastEdge = toast:FindFirstChildOfClass("UIStroke")
-	if toastEdge then
-		toastEdge.Color = tone
-		toastEdge.Transparency = if tone == Color3.fromRGB(235, 240, 255) then 0.5 else 0.1
-	end
-	toast.Position = TOAST_HIGH
-	toast.BackgroundTransparency = 1
-	toast.TextTransparency = 1
-	toast.Visible = true
-	local fadeIn = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(toast, fadeIn, {
-		Position = TOAST_REST,
-		BackgroundTransparency = 0.08,
-		TextTransparency = 0,
-	}):Play()
-	task.delay(3, function()
-		if toastToken ~= mine then
-			return
-		end
-		local fadeOut = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		local tween = TweenService:Create(toast, fadeOut, {
-			BackgroundTransparency = 1,
-			TextTransparency = 1,
-		})
-		tween.Completed:Connect(function()
-			if toastToken == mine then
-				toast.Visible = false
-			end
-		end)
-		tween:Play()
-	end)
-end)
 
 -- Shop menu -------------------------------------------------------------------------------------
 local shopFrame = Instance.new("Frame")
@@ -228,16 +126,15 @@ local function displayName(itemId: string): string
 	return itemId
 end
 
-local currentShop: string? = nil
+local refreshShop: () -> () = function() end
 
 local function renderShop(shopId: string)
 	local shop = Shops[shopId]
 	if not shop then
 		return
 	end
-	local tierValue = player:GetAttribute("Tier")
-	local tier = if typeof(tierValue) == "number" then tierValue else 0
-	title.Text = string.format("%s  -  Tier %d", shop.displayName, tier)
+	local refreshRows: { (number, number?) -> () } = {}
+	list.CanvasPosition = Vector2.zero
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -258,18 +155,6 @@ local function renderShop(shopId: string)
 		local owned = item.kind ~= "Machine"
 			and player:GetAttribute("Owned_" .. item.itemId) == true
 		local needTier = if item.stock == "Restricted" then (item.unlockTier or 0) else 0
-		local locked = tier < needTier
-		local ownedCount = player:GetAttribute("MachineCount_" .. item.itemId)
-		local price = Pricing.price(
-			item.kind,
-			item.price,
-			if typeof(ownedCount) == "number" then ownedCount else 0
-		)
-		local stats = player:FindFirstChild("leaderstats")
-		local money = stats and stats:FindFirstChild("Money")
-		local short = if money and money:IsA("IntValue")
-			then math.max(0, price - money.Value)
-			else 0
 		local toolInfo = Tools[item.itemId]
 
 		local row = Instance.new("Frame")
@@ -282,15 +167,12 @@ local function renderShop(shopId: string)
 		local rowRound = Instance.new("UICorner")
 		rowRound.CornerRadius = UDim.new(0, 8)
 		rowRound.Parent = row
-		if owned then
-			row.BackgroundColor3 = Color3.fromRGB(36, 40, 50)
-		end
 
 		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
 			local label = Instance.new("TextLabel")
 			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -176, 0, height)
+			label.Size = UDim2.new(1, -152, 0, height)
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextColor3 = Color3.new(1, 1, 1)
@@ -305,54 +187,28 @@ local function renderShop(shopId: string)
 		line(6, 22, 18, Enum.Font.GothamBold).Text = displayName(item.itemId)
 		local detail = line(30, 18, 15, Enum.Font.GothamMedium)
 		detail.TextColor3 = Color3.fromRGB(255, 205, 60)
-		detail.Text = if owned
-			then "Yours already"
-			elseif locked then string.format(
-				"%s  -  needs Tier %d",
-				formatMoney(price),
-				needTier
-			)
-			else formatMoney(price)
 		if toolInfo then
 			local blurb = line(48, 16, 13, Enum.Font.Gotham)
 			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
 			blurb.Text = toolInfo.blurb
 		end
 		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
-		if not owned then
+		local pin = Instance.new("TextButton")
+		pin.Name = "Pin"
+		pin.AnchorPoint = Vector2.new(1, 0.5)
+		pin.Size = UDim2.fromOffset(44, 44)
+		pin.Position = UDim2.new(1, -92, 0.5, 0)
+		pin.TextSize = 13
+		pin.Font = Enum.Font.GothamBold
+		pin.Parent = row
+		Instance.new("UICorner").Parent = pin
+		pin.Activated:Connect(function()
 			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
-			local pin = Instance.new("TextButton")
-			pin.Name = "Pin"
-			pin.AnchorPoint = Vector2.new(1, 0.5)
-			pin.Size = UDim2.fromOffset(44, 44)
-			pin.Position = UDim2.new(1, -118, 0.5, 0)
-			pin.Text = if isPinned then "Pinned" else "Pin"
-			pin.TextScaled = true
-			pin.Font = Enum.Font.GothamBold
-			pin.TextColor3 = if isPinned then Color3.fromRGB(24, 28, 36) else Color3.new(1, 1, 1)
-			pin.BackgroundColor3 = if isPinned
-				then Color3.fromRGB(255, 205, 60)
-				else Color3.fromRGB(70, 78, 96)
-			pin.Parent = row
-			local pinRound = Instance.new("UICorner")
-			pinRound.CornerRadius = UDim.new(0, 8)
-			pinRound.Parent = pin
-			local pinPad = Instance.new("UIPadding")
-			pinPad.PaddingLeft = UDim.new(0, 4)
-			pinPad.PaddingRight = UDim.new(0, 4)
-			pinPad.Parent = pin
-			pin.Activated:Connect(function()
-				Remotes.get("PinGoal"):FireServer(if isPinned then "" else item.itemId)
-				task.delay(0.5, function()
-					if shopFrame.Visible and currentShop == shopId then
-						renderShop(shopId)
-					end
-				end)
-			end)
-		end
+			Remotes.get("PinGoal"):FireServer(if isPinned then "" else item.itemId)
+		end)
 		local buy = Instance.new("TextButton")
 		buy.AnchorPoint = Vector2.new(1, 0.5)
-		buy.Size = UDim2.fromOffset(104, 44)
+		buy.Size = UDim2.fromOffset(78, 44)
 		buy.Position = UDim2.new(1, -8, 0.5, 0)
 		buy.TextColor3 = Color3.new(1, 1, 1)
 		buy.TextScaled = true
@@ -364,26 +220,56 @@ local function renderShop(shopId: string)
 		local size = Instance.new("UITextSizeConstraint")
 		size.MaxTextSize = 18
 		size.Parent = buy
-		if owned or locked then
-			buy.Text = if owned then "Owned" else "Locked"
-			buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-			buy.AutoButtonColor = false
-		else
-			-- Dim, with what is missing, but still pressable: the server has the real balance.
+		local canBuy = false
+		buy.Activated:Connect(function()
+			if canBuy then
+				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
+			end
+		end)
+		table.insert(refreshRows, function(tier, balance)
+			local nowOwned = item.kind ~= "Machine"
+				and player:GetAttribute("Owned_" .. item.itemId) == true
+			local locked = tier < needTier
+			local ownedCount = player:GetAttribute("MachineCount_" .. item.itemId)
+			local price = Pricing.price(
+				item.kind,
+				item.price,
+				if typeof(ownedCount) == "number" then ownedCount else 0
+			)
+			local short = if balance then math.max(0, price - balance) else 0
+			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
+			canBuy = not nowOwned and not locked and balance ~= nil
+			if
+				(GuiService.SelectedObject == pin and nowOwned)
+				or (GuiService.SelectedObject == buy and not canBuy)
+			then
+				GuiService.SelectedObject = if not nowOwned then pin else closeButton
+			end
+			row.BackgroundColor3 = if nowOwned
+				then Color3.fromRGB(36, 40, 50)
+				else Color3.fromRGB(46, 52, 66)
+			pin.Visible = not nowOwned
+			pin.Text = if isPinned then "Pinned" else "Pin"
+			pin.TextColor3 = if isPinned then Color3.fromRGB(24, 28, 36) else Color3.new(1, 1, 1)
+			pin.BackgroundColor3 = if isPinned
+				then Color3.fromRGB(255, 205, 60)
+				else Color3.fromRGB(70, 78, 96)
+			detail.Text = if nowOwned
+				then "Yours already"
+				elseif locked then string.format("%s · Tier %d", formatMoney(price), needTier)
+				else formatMoney(price)
+			buy.Selectable = canBuy
+			buy.AutoButtonColor = canBuy
+			if not canBuy then
+				buy.Text = if nowOwned then "Owned" elseif locked then "Locked" else "Loading"
+				buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+				return
+			end
 			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"
 			buy.BackgroundColor3 = if short > 0
 				then Color3.fromRGB(96, 80, 54)
 				else Color3.fromRGB(50, 140, 80)
-			buy.Activated:Connect(function()
-				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
-				-- Refresh after the server has had time to apply the purchase and update attributes.
-				task.delay(1, function()
-					if shopFrame.Visible and currentShop == shopId then
-						renderShop(shopId)
-					end
-				end)
-			end)
-		end
+		end)
 	end
 	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
 	local rumor = require(Config:WaitForChild("Rumors")).forShop(shopId, os.time())
@@ -408,12 +294,23 @@ local function renderShop(shopId: string)
 		rumorLimit.MaxTextSize = 14
 		rumorLimit.Parent = rumorText
 	end
+	refreshShop = function()
+		local tierValue = player:GetAttribute("Tier")
+		local tier = if typeof(tierValue) == "number" then tierValue else 0
+		local stats = player:FindFirstChild("leaderstats")
+		local money = stats and stats:FindFirstChild("Money")
+		local balance = if money and money:IsA("IntValue") then money.Value else nil
+		title.Text = string.format("%s · Tier %d", shop.displayName, tier)
+		for _, refresh in refreshRows do
+			refresh(tier, balance)
+		end
+	end
+	refreshShop()
 end
 local function openShop(shopId: string)
 	if not Shops[shopId] then
 		return
 	end
-	currentShop = shopId
 	renderShop(shopId)
 	shopFrame.Visible = true
 end
@@ -423,6 +320,40 @@ Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)
 		openShop(shopId)
 	end
 end)
+
+do
+	local queued = false
+	local function updateShop()
+		if not shopFrame.Visible or queued then
+			return
+		end
+		queued = true
+		task.defer(function()
+			queued = false
+			if shopFrame.Visible then
+				refreshShop()
+			end
+		end)
+	end
+	player.AttributeChanged:Connect(function(name: string)
+		if
+			name == "Tier"
+			or name == "PinnedGoal"
+			or string.sub(name, 1, 6) == "Owned_"
+			or string.sub(name, 1, 13) == "MachineCount_"
+		then
+			updateShop()
+		end
+	end)
+	task.spawn(function()
+		local stats = player:WaitForChild("leaderstats", 30)
+		local money = stats and stats:WaitForChild("Money", 15)
+		if money and money:IsA("IntValue") then
+			money.Changed:Connect(updateShop)
+			updateShop()
+		end
+	end)
+end
 
 -- HUD: carry / truck weight -----------------------------------------------------------------
 local hud = Instance.new("Frame")
@@ -1155,8 +1086,15 @@ local contractLayout = Instance.new("UIListLayout")
 contractLayout.Padding = UDim.new(0, 8)
 contractLayout.Parent = contractList
 
-type ContractRow = { materialId: string, qty: number, reward: number, secondsLeft: number }
+type ContractRow = {
+	id: number,
+	materialId: string,
+	qty: number,
+	reward: number,
+	secondsLeft: number,
+}
 local contractRows: { ContractRow } = {}
+local contractRefreshers: { () -> () } = {}
 local contractStamp = 0 -- os.clock() when the rows arrived, for the local countdown
 
 local function formatTime(seconds: number): string
@@ -1164,6 +1102,7 @@ local function formatTime(seconds: number): string
 end
 
 local function renderContracts()
+	table.clear(contractRefreshers)
 	local selected = GuiService.SelectedObject
 	local keep = if selected and selected:IsDescendantOf(contractList) then selected.Name else nil
 	for _, child in contractList:GetChildren() do
@@ -1171,13 +1110,8 @@ local function renderContracts()
 			child:Destroy()
 		end
 	end
-	local elapsed = math.floor(os.clock() - contractStamp)
-	for index, row in contractRows do
+	for _, row in contractRows do
 		local def = Materials[row.materialId]
-		local have = player:GetAttribute("Inv_" .. row.materialId)
-		local haveNumber = if typeof(have) == "number" then have else 0
-		local canDeliver = haveNumber >= row.qty
-		local left = math.max(0, row.secondsLeft - elapsed)
 
 		local frame = Instance.new("Frame")
 		frame.Size = UDim2.new(1, -6, 0, 78)
@@ -1207,27 +1141,15 @@ local function renderContracts()
 			string.format("%d x %s", row.qty, if def then def.displayName else row.materialId)
 		local pay = line(32, 20, 17, Enum.Font.GothamBlack)
 		pay.TextColor3 = Color3.fromRGB(255, 205, 60)
-		pay.Text = "$" .. row.reward
+		pay.Text = formatMoney(row.reward)
 		local sub = line(55, 16, 13, Enum.Font.Gotham)
-		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
-		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
-		if left <= 0 then
-			sub.Text = string.format("You have %d  |  expired", haveNumber)
-			sub.TextColor3 = Color3.fromRGB(220, 110, 110)
-		elseif left < 60 then
-			sub.TextColor3 = Color3.fromRGB(240, 170, 90)
-		end
 		local deliver = Instance.new("TextButton")
 		deliver.Size = UDim2.fromOffset(110, 56)
 		deliver.Position = UDim2.new(1, -118, 0, 11)
 		deliver.TextColor3 = Color3.new(1, 1, 1)
 		deliver.TextScaled = true
-		deliver.Text = if left <= 0
-			then "Expired"
-			elseif canDeliver then "Deliver"
-			else string.format("Need %d", row.qty - haveNumber)
 		deliver.Font = Enum.Font.GothamBold
-		deliver.Name = "Deliver" .. index
+		deliver.Name = "Deliver" .. row.id
 		deliver.Parent = frame
 		local deliverRound = Instance.new("UICorner")
 		deliverRound.CornerRadius = UDim.new(0, 8)
@@ -1235,17 +1157,39 @@ local function renderContracts()
 		local deliverLimit = Instance.new("UITextSizeConstraint")
 		deliverLimit.MaxTextSize = 20
 		deliverLimit.Parent = deliver
+		local canDeliver = false
+		local function refresh()
+			local have = player:GetAttribute("Inv_" .. row.materialId)
+			local haveNumber = if typeof(have) == "number" then have else 0
+			local left = math.max(0, row.secondsLeft - math.floor(os.clock() - contractStamp))
+			canDeliver = left > 0 and haveNumber >= row.qty
+			sub.Text = string.format(
+				"You have %d · %s",
+				haveNumber,
+				if left <= 0 then "Expired" else formatTime(left) .. " left"
+			)
+			sub.TextColor3 = if left <= 0
+				then Color3.fromRGB(220, 110, 110)
+				elseif left < 60 then Color3.fromRGB(240, 170, 90)
+				else Color3.fromRGB(170, 175, 190)
+			deliver.Text = if left <= 0
+				then "Expired"
+				elseif canDeliver then "Deliver"
+				else string.format("Need %d", row.qty - haveNumber)
+			deliver.BackgroundColor3 = if canDeliver
+				then Color3.fromRGB(50, 140, 80)
+				else Color3.fromRGB(85, 85, 90)
+			deliver.AutoButtonColor = canDeliver
+		end
+		table.insert(contractRefreshers, refresh)
+		refresh()
+		deliver.Activated:Connect(function()
+			if canDeliver then
+				Remotes.get("DeliverContract"):FireServer(row.id)
+			end
+		end)
 		if keep == deliver.Name then
 			GuiService.SelectedObject = deliver
-		end
-		if canDeliver and left > 0 then
-			deliver.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
-			deliver.Activated:Connect(function()
-				Remotes.get("DeliverContract"):FireServer(index)
-			end)
-		else
-			deliver.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-			deliver.AutoButtonColor = false
 		end
 	end
 end
@@ -1273,7 +1217,9 @@ task.spawn(function()
 	while true do
 		task.wait(1)
 		if contractFrame.Visible then
-			renderContracts()
+			for _, refresh in contractRefreshers do
+				refresh()
+			end
 		end
 	end
 end)
@@ -1777,7 +1723,7 @@ do
 		local first: GuiObject? = nil
 		local firstOrder = math.huge
 		for _, d in frame:GetDescendants() do
-			if d:IsA("TextButton") and d.Visible then
+			if d:IsA("TextButton") and d.Visible and d.Selectable then
 				if d.Text == "X" then
 					close = d
 				else

@@ -2,6 +2,10 @@
 local load = newServer({}, nil)
 local Minimap = load("Minimap")
 
+check(Minimap.diameter(1920, 1080, false) == Minimap.SIZE_PC, "roomy desktop uses the large map")
+check(Minimap.diameter(390, 844, false) == Minimap.SIZE_PHONE, "narrow windows use the compact map")
+check(Minimap.diameter(1200, 900, true) == Minimap.SIZE_PHONE, "touch retains room for gameplay")
+
 local x, y, rim = Minimap.place(0, 0, 170)
 check(x == 0 and y == 0 and not rim, "the player is the centre")
 x, y, rim = Minimap.place(0, 150, 170)
