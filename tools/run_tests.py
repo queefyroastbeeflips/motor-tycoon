@@ -73,6 +73,10 @@ def type_check(update, required):
                            cwd=ROOT, capture_output=True, text=True, timeout=600)
     found = set()
     for line in (r.stdout + r.stderr).splitlines():
+        # The Windows analyzer prints backslashes in paths. The baseline uses slashes.
+        path, separator, diagnostic = line.partition(" [game/")
+        if separator:
+            line = path.replace("\\", "/") + separator + diagnostic
         m = re.match(r"(?:.*?/)?(src/[^ ]+) \[[^\]]*\]\(\d+,\d+\): (.*)", line)
         # The cycle notice names whichever modules were visited first, so it is not stable.
         if m and "Cyclic dependencies" not in m.group(2):

@@ -2166,3 +2166,15 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 
 - DONE U5 (server side, flag dailyJobs OFF): Config/Jobs (pool, pick by UTC day + user id, tier scale, claim, one reroll, day-change auto-claim), JobService, remote JobAction (rate limited, row in REMOTES.md), save field jobs (schema v16), pay is Ledger kind daily. Wired events: strip (Appliance, MetalCrate, CarWreck/PileupWreck), machine batches, units sold. Offline tests: tests/test_jobs.luau, tests/test_job_service.luau.
 - U5 NOT built: the board outside the Yard Office and the Jobs tab (client), pass XP (does not exist), and the unwired jobs listed in Config/Jobs (copper wire, full load, contract, convoy, tow, rare, region, storm strip, night strip, combo, jump, lap, bundle, drive 2 miles). 'Sell 500 kg' counts units sold, check that a unit is a kg. minTier values per job are my guess, tune them.
+
+## 2026-12-11 - Release candidate work on codex/release-polish
+
+- Save locks now renew for idle sessions, and changes made during a yielding save stay queued for autosave.
+- The welcome card follows the actual starter progression and fits both screen dimensions. The first objective
+  tells players to use the displayed prompt on keyboard, touch or controller.
+- DevMapDrive distinguishes an assisted finish from a clean pass and logs motor and assembly state at a stall.
+  The reported pickup stall still needs to be reproduced in Motor Tycoon TEST.
+- Verified offline: all 61 tests pass, including idle-lock renewal and changes during a save. Luau reports
+  no new type diagnostics, Selene is clean, and Rojo builds the candidate.
+- Pending runtime checks: an idle profile and fast rejoin in a published TEST server, shutdown with cargo, a
+  normal drive and route run in the TEST place, and the first-session walkthrough on phone and controller.

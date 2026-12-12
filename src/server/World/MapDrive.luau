@@ -9,7 +9,8 @@
 --   game.ServerStorage.DevMapDrive:Fire(player, 120, "GateFeeder,IronworksAvenue") -- a chain of roads by id
 -- A road list starts at the first road's start (the truck spawns there); each road is turned around when needed so it
 -- starts where the previous one ended, and a gap over 25 studs between roads is reported.
--- The result is also written to Workspace attribute MapDriveResult.
+-- The result is also written to Workspace attribute MapDriveResult. An assisted finish does not
+-- qualify as a pass because the bot had to disable collisions to get through.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -178,6 +179,7 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 		return
 	end
 	running = true
+	Workspace:SetAttribute("MapDriveResult", "RUNNING: " .. routeName)
 	local timeout = timeoutSeconds or (MapBudget.MAX_LOOP_SECONDS + 60)
 
 	-- Put a fresh starter pickup at the start, facing along the road.
@@ -188,6 +190,7 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 	local vehicle = VehicleService.get(player)
 	if not vehicle then
 		warn("[MapDrive] vehicle did not spawn")
+		Workspace:SetAttribute("MapDriveResult", "FAIL: vehicle did not spawn")
 		running = false
 		return
 	end
@@ -267,6 +270,18 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 				-- Event wreckage on the road, not a map fault: drive through it and keep going.
 				lastProgressTime = os.clock()
 			else
+				local motor = v.motors[1]
+				local root = v.seat.AssemblyRootPart
+				warn(
+					string.format(
+						"[MapDrive] stall: speed %.1f studs/s, commanded wheel speed %.1f rad/s, motor active %s, root anchored %s, driver seated %s",
+						v.seat.AssemblyLinearVelocity.Magnitude,
+						if motor then motor.AngularVelocity else 0,
+						tostring(if motor then motor.Active else false),
+						tostring(if root then root.Anchored else false),
+						tostring(v.seat.Occupant ~= nil)
+					)
+				)
 				outcome = string.format(
 					"STUCK at (%.0f, %.0f) route point %d of %d",
 					pos.X,
@@ -312,9 +327,16 @@ function MapDrive.run(player: Player, timeoutSeconds: number?, roadList: string?
 		end
 	end
 	local elapsed = os.clock() - t0
-	local verdict = if outcome == "FINISHED"
-		then (if elapsed <= MapBudget.MAX_LOOP_SECONDS then "PASS" else "FAIL (too slow)")
-		else "FAIL"
+	local verdict = "FAIL"
+	if outcome == "FINISHED" then
+		if ghostedCount > 0 then
+			verdict = "ASSISTED"
+		elseif elapsed <= MapBudget.MAX_LOOP_SECONDS then
+			verdict = "PASS"
+		else
+			verdict = "FAIL (too slow)"
+		end
+	end
 	local message = string.format(
 		"[%s] %s: %s in %.1f s, %.0f studs travelled (target under %d s)",
 		routeName,

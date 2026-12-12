@@ -5,6 +5,21 @@ Owner said: it is not ready to play publicly, do whatever makes it ready quickes
 for the build lane until Gates 1 to 4 are green, except bug fixes found by these tests. The map lane keeps building the map but must
 finish its Studio audits (MapAudit, MapDrive, performance) before Gate 4.
 
+## Release schedule and work order (2026-12-11)
+
+**Target:** January 9, 2027 invited playtest, January 23 public release at 2 p.m. Central.
+**Fallback:** February 6 at 2 p.m. Central if a gate fails or the playtest lacks enough evidence.
+
+| Window | Work | Evidence needed |
+| --- | --- | --- |
+| Dec 11–20 | Save reliability and driving | Published TEST server shutdown and fast rejoin preserve progress. Starter pickup drives empty and loaded. Launch routes pass without disabling collisions. |
+| Dec 21–Jan 8 | First-session pacing, economy, controls, map and art | Fresh-player first sale in 5 min and first purchase in 8 min. Four-player salvage keeps up. Core loop works on phone and controller. Store art and Creator Hub setup ready. |
+| Jan 9–22 | Invited playtest and fixes | Review saves, wallet changes, first-sale funnel and repeat sessions. Retest fixes on the candidate. |
+| Jan 23 | Public release and Scrap Rush | All gates below pass. Move to the fallback date if evidence is incomplete. |
+
+Record what was played, the build or commit tested, the device and the result in the relevant QA or timed
+run notes. Keep Update 1 and trading changes separate from the launch build.
+
 ## Gate 1: nothing loses a player's progress (build lane, needs the TEST place, now available)
 - [ ] (2026-12-03 planner: QA 32, 33, 34, 38 VERIFIED in Studio TEST place by build lane, one player; 35 Stop-save and 36 simulated also verified; still needs real published server and real client rejoin, QA 37 analytics) QA_CHECKLIST 32 to 38: rejoin keeps money, vehicles, tools, paint, codex, yard, titles, daily, hp. Old save migrates.
 - [ ] QA 35 and 36: real server shutdown and fast rejoin never produce an empty profile. Data-lock wait-and-retry BUILT and VERIFIED in Studio (lock freed after 3 s no longer kicks). Real server shutdown and fast rejoin (QA 35, 36) still need the TEST place.

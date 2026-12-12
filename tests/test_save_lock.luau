@@ -45,6 +45,26 @@ sa.data.money = 700
 check(B._loadProfile(player) == nil, "second server is refused while locked")
 check(A._saveProfile(player, sa, false) and saved.Player_9.data.money == 700, "holder can save")
 
+-- An idle session needs a renewal before the stale-lock timeout, even with no changes to save.
+check(not A._autosaveDue(sa, sa.lastSavedAt), "fresh clean session does not need a write")
+check(A._autosaveDue(sa, sa.lastSavedAt + 240), "idle lock gets renewed")
+saved.Player_9.lockTime = os.time() - 240
+check(A._saveProfile(player, sa, false), "holder renews the idle lock")
+check(os.time() - saved.Player_9.lockTime < 10, "renewal refreshes the stored lock time")
+check(B._loadProfile(player) == nil, "another server cannot take the renewed lock")
+
+-- Simulate a change after the transform ran but before the store call returned.
+A.storeOverride = {
+	UpdateAsync = function(_, k, f)
+		local result = store:UpdateAsync(k, f)
+		sa.data.money = 710
+		sa.dirty = true
+		return result
+	end,
+}
+check(A._saveProfile(player, sa, false) and sa.dirty, "a change during a save stays dirty")
+A.storeOverride = store
+
 -- A dies; ten minutes later the lock is stale and B may take it.
 saved.Player_9.lockTime = os.time() - 601
 local sb = B._loadProfile(player)

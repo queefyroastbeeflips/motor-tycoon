@@ -11,7 +11,7 @@ export type Objective = {
 local Objectives: { Objective } = {
 	-- The first 15 minutes (docs/LAUNCH_SPECS.md L11, script in docs/DETAILS_BOOK.md section 1): the pickup by step 4,
 	-- the Cutting Torch as the first purchase. Ids that existed before keep their names so saved progress stays valid.
-	{ id = "salvage", text = "Hold E on a crate to strip it", reward = 25 },
+	{ id = "salvage", text = "Hold the strip prompt on a crate", reward = 25 },
 	{ id = "strip_more", text = "Strip two more things", reward = 25 },
 	{ id = "sell", text = "Sell your scrap at the Scrap Dealer", reward = 75 },
 	{ id = "get_pickup", text = "Get your free pickup at the Starter Garage", reward = 0 },

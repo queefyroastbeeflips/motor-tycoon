@@ -20,6 +20,7 @@ local Types = require(game.ReplicatedStorage.Shared.Types)
 local STORE_NAME = if RunService:IsStudio() then "PlayerData_v1_TEST" else "PlayerData_v1"
 local LOCK_TIMEOUT = 600 -- seconds before a stale lock may be stolen
 local AUTOSAVE_INTERVAL = 60
+local LOCK_REFRESH_INTERVAL = 240 -- renew even idle profiles, leaving room for retries before expiry
 local BIND_TO_CLOSE_BUDGET = 25 -- seconds; Roblox gives BindToClose 30 s in total
 
 type Record = {
@@ -33,6 +34,7 @@ type Session = {
 	data: Types.PlayerData,
 	dirty: boolean,
 	released: boolean,
+	lastSavedAt: number?,
 	ephemeral: boolean?, -- true when running in an unpublished place: nothing is saved
 }
 
@@ -196,7 +198,7 @@ local function loadProfile(player: Player): Session?
 	if not ok or locked or acquired == nil then
 		return nil
 	end
-	return { data = acquired, dirty = false, released = false }
+	return { data = acquired, dirty = false, released = false, lastSavedAt = os.time() }
 end
 
 -- Materials held outside the inventory (truck cargo, bundle crates) live only in memory. Providers report them so an
@@ -233,6 +235,8 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 	if session.ephemeral then
 		return true
 	end
+	-- A mutation while UpdateAsync is yielding must remain dirty for the next autosave.
+	session.dirty = false
 	local lostLock = false
 	local ok = retry(function()
 		getStore():UpdateAsync(key(player), function(old: Record?): Record?
@@ -271,10 +275,18 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 		return false
 	end
 	if ok then
-		session.dirty = false
+		session.lastSavedAt = os.time()
+	else
+		session.dirty = true
 	end
 	-- On failure the profile stays in memory and dirty, so the next autosave tries again.
 	return ok
+end
+
+local function autosaveDue(session: Session, now: number): boolean
+	return not session.released
+		and not session.ephemeral
+		and (session.dirty or now - (session.lastSavedAt or 0) >= LOCK_REFRESH_INTERVAL)
 end
 
 -- Final save of a leaving player's profile. If every retry fails, keep it in `unsaved`.
@@ -309,6 +321,7 @@ end
 -- Exposed for the Studio DevData hook only.
 DataService._loadProfile = loadProfile
 DataService._saveProfile = saveProfile
+DataService._autosaveDue = autosaveDue
 
 function DataService.get(player: Player): Types.PlayerData?
 	local s = sessions[player]
@@ -411,8 +424,9 @@ function DataService.start()
 	task.spawn(function()
 		while true do
 			task.wait(AUTOSAVE_INTERVAL)
+			local now = os.time()
 			for player, session in sessions do
-				if session.dirty and not session.released then
+				if autosaveDue(session, now) then
 					task.spawn(saveProfile, player, session, false)
 				end
 			end

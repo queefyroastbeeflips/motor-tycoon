@@ -62,8 +62,10 @@ local function welcome(again: boolean?)
 	local camera = workspace.CurrentCamera
 	if camera then
 		local function fit()
-			local height = camera.ViewportSize.Y
-			scale.Scale = if height > 100 then math.clamp((height - 90) / 264, 0.6, 1) else 1
+			local view = camera.ViewportSize
+			if view.X > 100 and view.Y > 100 then
+				scale.Scale = math.min(1, (view.X - 24) / 420, (view.Y - 88) / 264)
+			end
 		end
 		fit()
 		local watching = camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
@@ -79,13 +81,13 @@ local function welcome(again: boolean?)
 	local steps: { string } = if again
 		then {
 			"1.  Take things apart, then sell at the Scrap Dealer",
-			"2.  Buy machines, then place them with the Yard button",
-			"3.  Free truck at the Starter Garage (again if stuck)",
+			"2.  Claim your free pickup at the Starter Garage",
+			"3.  Buy a torch, then build up your yard",
 		}
 		else {
-			"1.  Take apart the crate in front of you (two holds)",
-			"2.  Sell the materials at the Local Scrap Dealer",
-			"3.  Buy machines and put them in your yard",
+			"1.  Strip a crate and follow the goals",
+			"2.  Sell your scrap at the Local Scrap Dealer",
+			"3.  Claim your free pickup at the Starter Garage",
 		}
 	for index, step in ipairs(steps) do
 		local line = text(card, step, 70 + index * 24, 22, 15)
@@ -94,8 +96,8 @@ local function welcome(again: boolean?)
 	text(
 		card,
 		if touch
-			then "Hold the on-screen button to take things apart. Follow the yellow marker."
-			else "Hold E to take things apart. Hold Shift to sprint. Follow the yellow marker.",
+			then "Hold the prompt to strip scrap. Follow the yellow marker."
+			else "Hold the button shown on the wreck. Follow the yellow marker.",
 		170,
 		36,
 		13
@@ -125,7 +127,10 @@ local function welcome(again: boolean?)
 	end
 	go.Activated:Connect(close)
 	-- Someone who just starts playing should not have it in the way.
-	player:GetAttributeChangedSignal("GoalIndex"):Connect(close)
+	local goalChanged = player:GetAttributeChangedSignal("GoalIndex"):Connect(close)
+	card.Destroying:Once(function()
+		goalChanged:Disconnect()
+	end)
 	if UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then
 		GuiService.SelectedObject = go
 	end
