@@ -64,14 +64,38 @@ function UiKit.enforce(gui: Instance)
 	gui.DescendantAdded:Connect(fix)
 end
 
+function UiKit.addCloseButton(frame: GuiObject): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = "Close"
+	button.Size = UDim2.fromOffset(44, 44)
+	button.Position = UDim2.new(1, -50, 0, 4)
+	button.BackgroundColor3 = Color3.fromRGB(115, 48, 48)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 20
+	button.Text = "X"
+	button.Parent = frame
+	Instance.new("UICorner").Parent = button
+	button.Activated:Connect(function()
+		frame.Visible = false
+	end)
+	return button
+end
+
 function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not UserInputService.GamepadEnabled then
-			return
-		end
 		if frame.Visible then
 			task.defer(function()
-				GuiService.SelectedObject = pick()
+				if
+					frame.Parent
+					and frame.Visible
+					and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+				then
+					local target = pick()
+					if target and target:IsDescendantOf(frame) and target.Visible then
+						GuiService.SelectedObject = target
+					end
+				end
 			end)
 		elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame) then
 			GuiService.SelectedObject = nil
@@ -87,7 +111,7 @@ function UiKit.closeOnB(frame: GuiObject)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not frame.Visible then
 			ContextActionService:UnbindAction(name)
-		elseif UserInputService.GamepadEnabled then
+		else
 			ContextActionService:BindActionAtPriority(name, function(_, state: Enum.UserInputState)
 				if state == Enum.UserInputState.Begin then
 					frame.Visible = false

@@ -77,12 +77,13 @@ local grid = Instance.new("Frame")
 grid.Name = "MenuGrid"
 grid.BackgroundTransparency = 1
 grid.Position = UDim2.fromOffset(70, 104)
-grid.Size = UDim2.fromOffset(276, 140) -- three rows: six buttons plus Settings
+grid.Size = UDim2.fromOffset(276, 144)
 grid.Visible = false
 grid.Parent = gui
 local gridLayout = Instance.new("UIGridLayout")
-gridLayout.CellSize = UDim2.fromOffset(88, 42)
+gridLayout.CellSize = UDim2.new(1 / 3, -5, 0, 44)
 gridLayout.CellPadding = UDim2.fromOffset(6, 6)
+gridLayout.FillDirectionMaxCells = 3
 gridLayout.SortOrder = Enum.SortOrder.Name
 gridLayout.Parent = grid
 
@@ -92,6 +93,14 @@ local function apply()
 	menu.Text = if collapsed then "Menu" else "Close"
 	grid.Visible = isCompact and not collapsed
 	if isCompact then
+		local camera = workspace.CurrentCamera
+		if camera then
+			local width = math.clamp(camera.ViewportSize.X - 24, 144, 276)
+			local left = math.clamp(camera.ViewportSize.X - width - 12, 12, 70)
+			menu.Position = UDim2.fromOffset(left, 56)
+			grid.Position = UDim2.fromOffset(left, 104)
+			grid.Size = UDim2.fromOffset(width, 144)
+		end
 		local target: Instance = if collapsed then stash else grid
 		for _, screen in playerGui:GetChildren() do
 			if screen:IsA("ScreenGui") and screen ~= gui and screen ~= stash then

@@ -23,6 +23,11 @@ export type Placed = {
 
 local MapLabels = {}
 
+-- Leave room for the panel margins, close button and device safe area.
+function MapLabels.canvasSize(width: number, height: number): number
+	return math.max(1, math.floor(math.min(560, width - 48, height * 0.8 - 68)))
+end
+
 local GAP = 2 -- empty pixels kept between two labels
 local CHAR_WIDTH = 0.62 -- average width of one bold letter, as a share of the text size
 local SIDE_PADDING = 6

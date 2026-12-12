@@ -2230,3 +2230,15 @@ For the first haul and sale, the guide points back to the Starter Garage if the 
 If the bed is empty, it points to another wreck and prefers loading loot into the truck until the
 first cargo sale is recorded. Four targeted tests and the Rojo build passed. The Studio check is
 recalling with a loaded trailer beside a wall and at a ledge, then completing the first cargo sale.
+
+### Compact menus and controller exits
+
+Map, Codex, Paint and Yard now have their own 44-pixel close buttons and respond to controller B.
+The map recomputes its canvas and labels after a rotation or resize. The compact menu keeps its
+grid within narrow screens, Codex tabs scroll horizontally, and Paint swatches scroll so later
+colors such as Launch Silver remain reachable. Controller focus follows the last input and
+does not jump into a panel that already closed.
+
+The map size and label tests passed, changed clients compiled, and Rojo built the release
+candidate. Still open in Studio: rotate the device with the map open, reach the final Codex
+tab and Paint swatch on touch, and open and close these four panels with a controller.

@@ -2,6 +2,10 @@
 local load = newServer({}, nil)
 local MapLabels = load("MapLabels")
 
+check(MapLabels.canvasSize(320, 640) + 24 < 320, "portrait map fits the viewport width")
+check(MapLabels.canvasSize(740, 360) + 68 <= 360 * 0.8, "landscape map fits with its close button")
+check(MapLabels.canvasSize(1920, 1080) == 560, "desktop map size stays capped")
+
 local function noOverlap(placed)
 	for i = 1, #placed do
 		for j = i + 1, #placed do

@@ -698,18 +698,18 @@ local ypCorner = Instance.new("UICorner")
 ypCorner.CornerRadius = UDim.new(0, 10)
 ypCorner.Parent = yardPanel
 local yardList = Instance.new("ScrollingFrame")
-yardList.Position = UDim2.fromOffset(8, 34)
-yardList.Size = UDim2.new(1, -16, 1, -42)
+yardList.Position = UDim2.fromOffset(8, 54)
+yardList.Size = UDim2.new(1, -16, 1, -62)
 do
 	local yardTitle = Instance.new("TextLabel")
 	yardTitle.Name = "YardTitle"
-	yardTitle.Position = UDim2.fromOffset(12, 6)
-	yardTitle.Size = UDim2.new(1, -24, 0, 24)
+	yardTitle.Position = UDim2.fromOffset(12, 4)
+	yardTitle.Size = UDim2.new(1, -68, 0, 44)
 	yardTitle.BackgroundTransparency = 1
 	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
 	yardTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
 	yardTitle.Font = Enum.Font.GothamBold
-	yardTitle.TextScaled = true
+	yardTitle.TextSize = 18
 	yardTitle.Text = "Your machines"
 	yardTitle.Parent = yardPanel
 end
@@ -1306,8 +1306,8 @@ panelLook(codexFrame)
 Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
-codexScroll.Position = UDim2.fromOffset(8, 50) -- the tab row sits above the grid
-codexScroll.Size = UDim2.new(1, -16, 1, -96) -- the flavor line sits below the grid
+codexScroll.Position = UDim2.fromOffset(8, 104)
+codexScroll.Size = UDim2.new(1, -16, 1, -150) -- the flavor line sits below the grid
 codexScroll.BackgroundTransparency = 1
 codexScroll.ScrollBarThickness = 6
 codexScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1320,7 +1320,7 @@ codexLayout.Parent = codexScroll
 
 -- Tabs: one per group plus "All", so a long Codex is read a page at a time. renderCodex skips the groups the tab hides.
 local codexTab = "all"
--- Short names so eight tabs stay readable in a 380 px panel.
+-- Short labels keep the horizontal tab strip compact.
 local CODEX_TAB_NAMES: { [string]: string } = {
 	common = "Mats",
 	salvage = "Finds",
@@ -1330,11 +1330,16 @@ local CODEX_TAB_NAMES: { [string]: string } = {
 	secrets = "Secret",
 	places = "Places",
 }
-local codexTabRow = Instance.new("Frame")
+local codexTabRow = Instance.new("ScrollingFrame")
 codexTabRow.Name = "CodexTabs"
-codexTabRow.Position = UDim2.fromOffset(8, 6)
-codexTabRow.Size = UDim2.new(1, -16, 0, 40)
+codexTabRow.Position = UDim2.fromOffset(8, 52)
+codexTabRow.Size = UDim2.new(1, -16, 0, 49)
 codexTabRow.BackgroundTransparency = 1
+codexTabRow.AutomaticCanvasSize = Enum.AutomaticSize.X
+codexTabRow.CanvasSize = UDim2.new()
+codexTabRow.ScrollingDirection = Enum.ScrollingDirection.X
+codexTabRow.ScrollBarThickness = 4
+codexTabRow.Selectable = false
 codexTabRow.Parent = codexFrame
 local codexTabLayout = Instance.new("UIListLayout")
 codexTabLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -1352,7 +1357,7 @@ do
 		local b = Instance.new("TextButton")
 		b.Name = "Tab_" .. tab.key
 		b.LayoutOrder = order
-		b.Size = UDim2.new(1 / #tabs, -4, 1, 0)
+		b.Size = UDim2.fromOffset(58, 44)
 		b.BackgroundColor3 = Color3.fromRGB(55, 55, 62)
 		b.TextColor3 = Color3.new(1, 1, 1)
 		b.TextScaled = true
@@ -1678,45 +1683,64 @@ local paintFrame = Instance.new("Frame")
 paintFrame.Name = "PaintPanel"
 paintFrame.AnchorPoint = Vector2.new(0, 1)
 paintFrame.Position = UDim2.new(0, 250, 1, -64)
-paintFrame.Size = UDim2.fromOffset(408, 138) -- ten colours: two rows of five
+paintFrame.Size = UDim2.fromOffset(408, 258)
 paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
 paintFrame.Visible = false
 paintFrame.Parent = gui
 panelLook(paintFrame)
 Instance.new("UICorner").Parent = paintFrame
 local paintTitle = Instance.new("TextLabel")
-paintTitle.Size = UDim2.new(1, -16, 0, 24)
-paintTitle.Position = UDim2.fromOffset(8, 6)
+paintTitle.Size = UDim2.new(1, -68, 0, 44)
+paintTitle.Position = UDim2.fromOffset(12, 4)
 paintTitle.BackgroundTransparency = 1
 paintTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
 paintTitle.Font = Enum.Font.GothamBold
 paintTitle.TextScaled = true
+paintTitle.TextXAlignment = Enum.TextXAlignment.Left
 paintTitle.Text = "Truck paint (applies live)"
 paintTitle.Parent = paintFrame
-for i, entry in PaintConfig.COLORS do
-	local swatch = Instance.new("TextButton")
-	swatch.Name = "Swatch" .. i
-	swatch.Size = UDim2.fromOffset(72, 44)
-	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 5) * 80, 36 + math.floor((i - 1) / 5) * 50)
-	swatch.BackgroundColor3 = entry.color
-	swatch.Text = if entry.requiresEntries
-		then "Codex " .. entry.requiresEntries
-		elseif entry.requiresDiscovery == "rush_orange" then "Rush"
-		elseif entry.requiresDiscovery then "???"
-		elseif entry.requiresItem then "Crate"
-		else ""
-	swatch.TextScaled = true
-	swatch.Parent = paintFrame
-	Instance.new("UICorner").Parent = swatch
-	swatch.Activated:Connect(function()
-		Remotes.get("SetPaint"):FireServer(i)
-	end)
-	if entry.requiresItem then -- crate colours show only while rolls are on
-		local function show()
-			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
+do
+	local palette = Instance.new("ScrollingFrame")
+	palette.Name = "PaintPalette"
+	palette.Position = UDim2.fromOffset(8, 54)
+	palette.Size = UDim2.new(1, -16, 1, -62)
+	palette.BackgroundTransparency = 1
+	palette.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	palette.CanvasSize = UDim2.new()
+	palette.ScrollingDirection = Enum.ScrollingDirection.Y
+	palette.ScrollBarThickness = 5
+	palette.Selectable = false
+	palette.Parent = paintFrame
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.25, -8, 0, 44)
+	grid.CellPadding = UDim2.fromOffset(6, 6)
+	grid.FillDirectionMaxCells = 4
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = palette
+	for i, entry in PaintConfig.COLORS do
+		local swatch = Instance.new("TextButton")
+		swatch.Name = "Swatch" .. i
+		swatch.LayoutOrder = i
+		swatch.BackgroundColor3 = entry.color
+		swatch.Text = if entry.requiresEntries
+			then "Codex " .. entry.requiresEntries
+			elseif entry.requiresDiscovery == "rush_orange" then "Rush"
+			elseif entry.requiresDiscovery then "???"
+			elseif entry.requiresItem then "Crate"
+			else ""
+		swatch.TextScaled = true
+		swatch.Parent = palette
+		Instance.new("UICorner").Parent = swatch
+		swatch.Activated:Connect(function()
+			Remotes.get("SetPaint"):FireServer(i)
+		end)
+		if entry.requiresItem then -- crate colours show only while rolls are on
+			local function show()
+				swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
+			end
+			ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(show)
+			show()
 		end
-		ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(show)
-		show()
 	end
 end
 paintButton.Activated:Connect(function()
@@ -1729,6 +1753,22 @@ do
 	UiKit.fit(shopFrame, 380, 360)
 	UiKit.fit(contractFrame, 420, 330)
 	UiKit.fit(codexFrame, 380, 330)
+	UiKit.fit(paintFrame, 408, 258)
+	UiKit.addCloseButton(codexFrame)
+	UiKit.addCloseButton(paintFrame)
+	UiKit.addCloseButton(yardPanel)
+	do
+		local codexTitle = Instance.new("TextLabel")
+		codexTitle.Position = UDim2.fromOffset(12, 4)
+		codexTitle.Size = UDim2.new(1, -68, 0, 44)
+		codexTitle.BackgroundTransparency = 1
+		codexTitle.Font = Enum.Font.GothamBold
+		codexTitle.TextSize = 18
+		codexTitle.TextXAlignment = Enum.TextXAlignment.Left
+		codexTitle.TextColor3 = Color3.new(1, 1, 1)
+		codexTitle.Text = "Salvage Codex"
+		codexTitle.Parent = codexFrame
+	end
 
 	local function firstButton(frame: GuiObject): GuiObject?
 		-- Prefer an action button over the red close button.
@@ -1754,7 +1794,7 @@ do
 		return first or close
 	end
 
-	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel }
+	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel, paintFrame }
 	local function closeOpen(_name: string, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
 			for _, panel in panels do
@@ -1847,21 +1887,13 @@ do
 				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
 			button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
 		end
-		yardPanel.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
-		-- On desktop it starts right of the Stats / Sound column so a short window cannot cover those buttons.
-		yardPanel.Position = if compact
-			then UDim2.fromOffset(270, 100)
-			else UDim2.new(0, 132, 1, -64)
-		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -108) else UDim2.fromOffset(300, 220)
-		paintFrame.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
-		paintFrame.Position = if compact
-			then UDim2.fromOffset(270, 100)
-			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{
 				[shopFrame :: GuiObject] = Vector2.new(380, 360),
 				[contractFrame :: GuiObject] = Vector2.new(420, 330),
 				[codexFrame :: GuiObject] = Vector2.new(380, 380),
+				[paintFrame :: GuiObject] = Vector2.new(408, 258),
+				[yardPanel :: GuiObject] = Vector2.new(320, 280),
 			}
 		do
 			UiKit.fit(panel, max.X, max.Y)

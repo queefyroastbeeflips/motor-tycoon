@@ -13,14 +13,17 @@ local config = shared:WaitForChild("Config")
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- Square map in pixels: up to 560, but never taller than 80 percent of the screen so a phone in landscape fits it.
 local camera = game:GetService("Workspace").CurrentCamera
-local viewportHeight = if camera then camera.ViewportSize.Y else 720
-local MAP_SIZE = math.clamp(math.floor(viewportHeight * 0.8) - 24, 240, 560)
+local viewport = camera.ViewportSize
+local mapSize = if viewport.X > 100 and viewport.Y > 100
+	then MapLabels.canvasSize(viewport.X, viewport.Y)
+	else MapLabels.canvasSize(800, 720)
 local PLACES = {
 	{ name = "Westfield", x = 0, z = -170 },
 	{ name = "Town Square", x = 170, z = 80 },
@@ -61,7 +64,6 @@ local PLACE_PRIORITY: { [string]: number } = {
 	["Ridge Sawmill"] = 5,
 }
 -- Text shrinks with the map so a small phone still shows most names (9 on the smallest map, 13 on the largest).
-local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
 
 -- Q26: while the server flag "frontier" is off (workspace attribute FrontierOpen, set by World/Frontier), the areas
 -- behind the closed roads stay off the map: no ground patch, no road line, no name.
@@ -134,22 +136,26 @@ local panel = Instance.new("Frame")
 panel.Name = "MapPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(MAP_SIZE + 24, MAP_SIZE + 24)
+panel.Size = UDim2.fromOffset(mapSize + 24, mapSize + 68)
 panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
 panel.BackgroundTransparency = 0.05
 panel.Visible = false
-require(script.Parent:WaitForChild("UiKit")).closeOnB(panel)
+UiKit.closeOnB(panel)
 -- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 1 else 0
 end)
 Instance.new("UICorner").Parent = panel
 panel.Parent = gui
+local close = UiKit.addCloseButton(panel)
+UiKit.focusOnOpen(panel, function()
+	return close
+end)
 
 local canvas = Instance.new("Frame")
 canvas.Name = "Canvas"
-canvas.Position = UDim2.fromOffset(12, 12)
-canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
+canvas.Position = UDim2.fromOffset(12, 56)
+canvas.Size = UDim2.fromOffset(mapSize, mapSize)
 canvas.BackgroundColor3 = Color3.fromRGB(104, 122, 86)
 canvas.ClipsDescendants = true
 canvas.Parent = panel
@@ -157,7 +163,7 @@ canvas.Parent = panel
 local MAP = Regions.MAP
 local width = MAP.maxX - MAP.minX
 local depth = MAP.maxZ - MAP.minZ
-local scale = MAP_SIZE / math.max(width, depth)
+local scale = mapSize / math.max(width, depth)
 
 -- World (x, z) to canvas pixels: +X to the right, +Z up the screen.
 local function toCanvas(x: number, z: number): Vector2
@@ -256,7 +262,8 @@ local function build()
 	end
 	local blank = toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z)
 	table.insert(items, { name = "?", x = blank.X, y = blank.Y, priority = 100, size = 26 })
-	for _, placed in MapLabels.layout(items, TEXT_SIZE, MAP_SIZE, MAP_SIZE) do
+	local textSize = math.clamp(math.floor(mapSize / 40), 9, 13)
+	for _, placed in MapLabels.layout(items, textSize, mapSize, mapSize) do
 		label(
 			placed.name,
 			Vector2.new(placed.x, placed.y),
@@ -277,13 +284,13 @@ Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
-title.Position = UDim2.fromOffset(12, 2)
-title.Size = UDim2.fromOffset(300, 12)
-title.Font = Enum.Font.Gotham
-title.TextSize = 10
+title.Position = UDim2.fromOffset(12, 4)
+title.Size = UDim2.new(1, -68, 0, 44)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextColor3 = Color3.fromRGB(200, 200, 200)
-title.Text = "Press M to close"
+title.Text = "County map"
 title.Parent = panel
 
 local function updateDot()
@@ -291,12 +298,35 @@ local function updateDot()
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
 		local position = toCanvas(root.Position.X, root.Position.Z)
-		dot.Position = UDim2.fromOffset(
-			math.clamp(position.X, 0, MAP_SIZE),
-			math.clamp(position.Y, 0, MAP_SIZE)
-		)
+		dot.Position =
+			UDim2.fromOffset(math.clamp(position.X, 0, mapSize), math.clamp(position.Y, 0, mapSize))
 	end
 end
+
+local resizeQueued = false
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+	if resizeQueued then
+		return
+	end
+	resizeQueued = true
+	task.delay(0.15, function()
+		resizeQueued = false
+		local view = camera.ViewportSize
+		local size = MapLabels.canvasSize(view.X, view.Y)
+		if size == mapSize then
+			return
+		end
+		mapSize = size
+		scale = mapSize / math.max(width, depth)
+		panel.Size = UDim2.fromOffset(mapSize + 24, mapSize + 68)
+		canvas.Size = UDim2.fromOffset(mapSize, mapSize)
+		built = false
+		if panel.Visible then
+			build()
+			updateDot()
+		end
+	end)
+end)
 
 local function toggle()
 	panel.Visible = not panel.Visible
