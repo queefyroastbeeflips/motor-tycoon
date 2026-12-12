@@ -22,27 +22,29 @@ function EconomyService.addMaterial(player: Player, materialId: string, amount: 
 	return true
 end
 
--- Sells everything of one material, hands and parked truck, at its raw value. Returns coins earned.
+-- Sells one material from hands and the parked truck. Returns coins earned and the base value sold from the truck.
 -- keep: units to hold back (the dealer keeps the scrap a new player's first machine run needs).
-function EconomyService.sellAll(player: Player, materialId: string, keep: number?): number
+function EconomyService.sellAll(player: Player, materialId: string, keep: number?): (number, number)
 	local data = DataService.get(player)
 	local def = Materials[materialId]
 	if not data or not def or def.rawValue <= 0 then -- the dealer does not take (or destroy) worthless trophies
-		return 0
+		return 0, 0
 	end
 	local qty = TruckStock.count(player, data, materialId) - (keep or 0)
+	local fromHands = data.inventory[materialId] or 0
 	if qty <= 0 or not TruckStock.take(player, data, materialId, qty) then
-		return 0
+		return 0, 0
 	end
+	local truckValue = math.max(0, qty - fromHands) * def.rawValue
 	local earned = math.floor(qty * def.rawValue * FriendsService.multiplier(player) + 1e-6)
 	Ledger.source(player, "sell", earned)
 	Ledger.funnel(player, 3)
 	data.stats.totalEarned += earned
 	DataService.markDirty(player)
-	ObjectiveService.report(player, "sell")
+	ObjectiveService.report(player, "sell", truckValue > 0)
 	JobService.note(player, "sell_kg", nil, qty)
 	ProgressionService.check(player)
-	return earned
+	return earned, truckValue
 end
 
 -- A sale bonus paid by the game (FULL LOAD): counts as sale income and toward tiers, like the sale it rides on.

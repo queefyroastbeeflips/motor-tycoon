@@ -2,6 +2,7 @@
 -- a machine, a contract and the convoy.
 local data
 local crates = {}
+local processGoals = 0
 local player = { UserId = 1, SetAttribute = function() end }
 local rootPos = { x = 0 }
 local function at(x)
@@ -24,7 +25,13 @@ local load = newServer({
 		markDirty = function() end,
 		onBeforeRelease = function() end,
 	},
-	ObjectiveService = { report = function() end },
+	ObjectiveService = {
+		report = function(_, eventId)
+			if eventId == "process" then
+				processGoals += 1
+			end
+		end,
+	},
 	ProgressionService = { check = function() end },
 	NotifyService = { send = function() end },
 	CodexService = { discover = function() end },
@@ -116,6 +123,7 @@ data = {
 }
 truck.cargo.MixedScrap = 40
 check(M.startJob(player, "SortingConveyor", 1, 4, 1, nil), "conveyor runs on truck scrap")
+check(processGoals == 1, "running a placed conveyor counts toward the tutorial")
 check(truck.cargo.MixedScrap == nil, "scrap came off the truck")
 deliverDue()
 local sheets = Machines.SortingConveyor.recipes[1].outputQty * 4
@@ -130,6 +138,7 @@ check(crates.SteelBundle == sheets // 4 and #data.pendingJobs == 0, "bundles arr
 -- Press already busy: the chain is skipped and nothing is lost.
 data.inventory = { SteelSheet = 4, MixedScrap = 20 }
 check(M.startJob(player, "MetalPress", 1, 1, 2, nil), "press busy")
+check(processGoals == 1, "running a press does not count toward the conveyor tutorial")
 check(M.startJob(player, "SortingConveyor", 1, 2, 1, nil), "conveyor starts")
 data.pendingJobs[1].finishAt = os.time() + 999 -- the press job
 local pressJob = data.pendingJobs[1]

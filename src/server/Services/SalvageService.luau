@@ -360,6 +360,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		needed = ToolLadder.steps(tool, steps)
 	end
 	local stage = (stageByObject[object] or 0) + 1
+	local mainWreck = typeId == "CarWreck" or typeId == "PileupWreck"
 	local toCargo = false
 	local lootTally: { [string]: number }? = nil
 	if stage >= needed then
@@ -404,7 +405,8 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		lootTally = rewards
 		-- All or nothing: if the loot cannot be carried or loaded, the last step does not happen.
 		if not asParts or next(rewards) ~= nil then
-			local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards)
+			local firstHaul = mainWreck and profile ~= nil and not profile.tutorial.done.haul
+			local placed, loadedIntoTruck = CargoService.placeRewards(player, rewards, firstHaul)
 			if not placed then
 				return false
 			end
@@ -487,7 +489,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 		if typeof(eventId) == "string" then
 			EventParticipation.record(eventId, player)
 		end
-		if toCargo and (typeId == "CarWreck" or typeId == "PileupWreck") then
+		if toCargo and mainWreck then
 			ObjectiveService.report(player, "haul")
 		end
 		claims[object] = nil

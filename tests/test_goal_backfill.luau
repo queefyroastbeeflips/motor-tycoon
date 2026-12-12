@@ -33,9 +33,18 @@ data.plot.placed = { { machineId = "MetalPress" } }
 Objective.backfill(player)
 local done = data.tutorial.done
 check(
-	done.buy_trailer and done.buy_press and done.buy_machine and done.place_machine,
-	"owned goals done"
+	done.buy_trailer and done.buy_press and not done.buy_machine and not done.place_machine,
+	"an unrelated machine does not satisfy the conveyor goals"
 )
+data.inventory.machine_SortingConveyor = 1
+Objective.backfill(player)
+check(
+	done.buy_machine and not done.place_machine,
+	"an unplaced conveyor satisfies only the purchase"
+)
+table.insert(data.plot.placed, { machineId = "SortingConveyor" })
+Objective.backfill(player)
+check(done.place_machine, "a placed conveyor satisfies the placement")
 check(not done.buy_big_truck and not done.buy_tool and not done.salvage, "nothing else done")
 check(not done.reach_tier1 and not done.first_contract, "no progress, no mark")
 data.unlocks.tier_1 = true
@@ -59,7 +68,8 @@ data.tutorial.done.buy_tool = true
 data.unlocks.owned_CuttingTorch = true
 Objective.backfill(player)
 local d2 = data.tutorial.done
-check(d2.strip_more and d2.sell_load and d2.use_torch, "old save past the L11 steps")
+check(d2.strip_more and d2.use_torch, "old save past the salvage steps")
+check(not d2.sell_load, "independent first haul and first sale do not prove a truck sale")
 
 data = {
 	tutorial = { done = {} },
@@ -79,7 +89,7 @@ data.tutorial.done.buy_tool = nil
 Objective.onPurchased(player, "PlasmaCutter")
 check(data.tutorial.done.buy_tool, "better cutting tools also satisfy the torch purchase goal")
 
--- A sale after the first haul finishes "sell your load", once, with its reward.
+-- A truck sale after the first haul finishes "sell your load", once, with its reward.
 data = {
 	tutorial = { done = { haul = true, sell = true } },
 	unlocks = {},
@@ -90,10 +100,15 @@ data = {
 local before = paid
 Objective.report(player, "sell")
 check(
+	not data.tutorial.done.sell_load and paid == before,
+	"a sale from hands cannot finish the haul"
+)
+Objective.report(player, "sell", true)
+check(
 	data.tutorial.done.sell_load == true and paid == before + 1,
 	"sale after the haul pays sell_load"
 )
-Objective.report(player, "sell")
+Objective.report(player, "sell", true)
 check(paid == before + 1, "sell_load pays once")
 
 -- The order: pickup by step 4, the torch as the first purchase.

@@ -109,8 +109,39 @@ check(
 )
 truck.cargo.SpectralChrome = nil
 
+data.inventory.MixedScrap, truck.cargo.MixedScrap = 4, 8
+local sold, truckValue = Economy.sellAll(player, "MixedScrap", 10)
+check(
+	sold == 2 * Materials.MixedScrap.rawValue and truckValue == 0,
+	"reserved truck scrap earns no truck bonus"
+)
+check(truck.cargo.MixedScrap == 8, "the reserved scrap stays in the truck")
+sold, truckValue = Economy.sellAll(player, "MixedScrap")
+check(
+	sold == 10 * Materials.MixedScrap.rawValue and truckValue == 8 * Materials.MixedScrap.rawValue,
+	"only material actually sold from the truck counts toward its bonus"
+)
+
 -- Unload fills the hands to the limit and no further.
 local Cargo = load("CargoService")
+truck.model.PrimaryPart.Position = at(5)
+local placed, toTruck = Cargo.placeRewards(player, { MixedScrap = 2 }, true)
+check(
+	placed and toTruck and truck.cargo.MixedScrap == 2,
+	"the first haul can load small wreck loot"
+)
+placed, toTruck = Cargo.placeRewards(player, { MixedScrap = 2 })
+check(
+	placed and not toTruck and data.inventory.MixedScrap == 2,
+	"normal light loot still goes to hands"
+)
+truck.model.PrimaryPart.Position = at(200)
+placed, toTruck = Cargo.placeRewards(player, { MixedScrap = 2 }, true)
+check(
+	placed and not toTruck and data.inventory.MixedScrap == 4,
+	"a distant truck falls back to hands"
+)
+data.inventory.MixedScrap, truck.cargo.MixedScrap = nil, nil
 truck.model.PrimaryPart.Position = at(5)
 truck.cargo.SteelSheet, truck.cargo.CopperWire = 100, 100
 local limit = Cargo.carryLimit(player)

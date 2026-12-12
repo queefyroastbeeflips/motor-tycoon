@@ -10,7 +10,6 @@ local MachineService = require(Services.MachineService)
 local NotifyService = require(Services.NotifyService)
 local PlotService = require(Services.PlotService)
 local ObjectiveService = require(Services.ObjectiveService)
-local Machines = require(game.ReplicatedStorage.Shared.Config.Machines)
 local RateLimit = require(script.Util.RateLimit)
 local Range = require(script.Util.Range)
 
@@ -112,9 +111,6 @@ Remotes.get("Purchase").OnServerEvent
 			PlotService.sendState(player)
 			ObjectiveService.onPurchased(player, itemId :: string)
 			ObjectiveService.sendState(player)
-			if typeof(itemId) == "string" and Machines[itemId] then
-				ObjectiveService.report(player, "buy_machine")
-			end
 			if itemId == "UtilityTrailer" then
 				ObjectiveService.report(player, "buy_trailer")
 			elseif itemId == "MetalPress" then

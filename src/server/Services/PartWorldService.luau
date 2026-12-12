@@ -537,14 +537,16 @@ function PartWorldService.sell(player: Player): number
 	end
 	confirming[player] = nil
 	-- Remove first, pay second, with no yield between: a part cannot be sold twice.
+	local soldFromTruck = false
 	for _, record in list do
+		soldFromTruck = soldFromTruck or record.state == "bed"
 		remove(record)
 	end
 	Ledger.source(player, "partsale", total)
 	Ledger.funnel(player, 3)
 	data.stats.totalEarned += total
 	DataService.markDirty(player)
-	ObjectiveService.report(player, "sell")
+	ObjectiveService.report(player, "sell", soldFromTruck)
 	ProgressionService.check(player)
 	NotifyService.send(player, string.format("Sold %d parts for $%d", #list, total))
 	return total

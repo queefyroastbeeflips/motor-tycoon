@@ -72,13 +72,13 @@ function ObjectiveService.sendState(player: Player)
 	end
 end
 
-function ObjectiveService.report(player: Player, eventId: string)
+function ObjectiveService.report(player: Player, eventId: string, soldFromTruck: boolean?)
 	local data = DataService.get(player)
 	if not data then
 		return
 	end
-	-- A sale after the first truck haul is the "sell your load" step (LAUNCH_SPECS L11).
-	if eventId == "sell" and data.tutorial.done.haul and not data.tutorial.done.sell_load then
+	-- The first haul and an actual sale from the truck complete "sell your load".
+	if eventId == "sell" and soldFromTruck and data.tutorial.done.haul then
 		ObjectiveService.report(player, "sell_load")
 	end
 	if data.tutorial.done[eventId] then
@@ -144,15 +144,19 @@ function ObjectiveService.backfill(player: Player)
 		mark("buy_tool")
 	end
 	for _, placed in data.plot.placed do
-		mark("buy_machine")
-		mark("place_machine")
+		if placed.machineId == "SortingConveyor" then
+			mark("buy_machine")
+			mark("place_machine")
+		end
 		if placed.machineId == "MetalPress" then
 			mark("buy_press")
 		end
 	end
 	if (data.inventory.machine_MetalPress or 0) > 0 then
-		mark("buy_machine")
 		mark("buy_press")
+	end
+	if (data.inventory.machine_SortingConveyor or 0) > 0 then
+		mark("buy_machine")
 	end
 	-- Progress that was already made reports nothing a second time.
 	if data.unlocks.tier_1 then
@@ -164,9 +168,6 @@ function ObjectiveService.backfill(player: Player)
 	-- Steps added in the L11 reorder (2026-12-08): an older save that is past them is not sent back.
 	if (data.stats.salvageDismantled or 0) >= 3 then
 		mark("strip_more")
-	end
-	if done.haul and done.sell then
-		mark("sell_load")
 	end
 	if hasCuttingTool and (data.stats.salvageDismantled or 0) >= 10 then
 		mark("use_torch")
@@ -217,6 +218,8 @@ function ObjectiveService.onPurchased(player: Player, itemId: string)
 	end
 	if ToolLadder.isRung(itemId) then
 		ObjectiveService.report(player, "buy_tool")
+	elseif itemId == "SortingConveyor" then
+		ObjectiveService.report(player, "buy_machine")
 	end
 	if data.pinnedGoal ~= itemId then
 		return

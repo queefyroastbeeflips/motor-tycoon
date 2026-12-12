@@ -2206,3 +2206,15 @@ The processing objective points to salvage that drops Mixed Scrap. If the player
 between their hands and truck, it points to the truck first, then the conveyor once they are driving
 or the truck is parked within processing range. The guide reads the required quantity from the recipe.
 Focused guide and upgrade tests passed, and the changed Luau passed lint and compilation checks.
+
+### First haul, Scrap Dealer and conveyor goals
+
+- First Car Wreck or Pileup Wreck loot prefers the nearby owned truck when it fits. A sale from the
+  truck completes the sale objective after that haul. A backpack-only sale still counts as a normal sale.
+- Full Load uses the original load weight and the value actually sold from the truck. Scrap reserved
+  for the conveyor earns no bonus until sold. Best sale counts the dealer payout and Full Load bonus.
+- The first machine goals track a Sorting Conveyor purchase, placement and yard job. The guide routes
+  older saves to buy or place a missing conveyor without clearing earned progress.
+
+Focused haul, Full Load, backfill and machine job tests passed. The first-haul drive and sale still
+need the normal Studio walkthrough.

@@ -313,7 +313,9 @@ function PlotService.place(
 	buildMachineModel(player, state, placed)
 	PlotService.refreshLinks(player)
 	PlotService.sendState(player)
-	ObjectiveService.report(player, "place_machine")
+	if machineId == "SortingConveyor" then
+		ObjectiveService.report(player, "place_machine")
+	end
 	return true, nil
 end
 

@@ -109,6 +109,21 @@ local function update(player: Player)
 		if goal == "use_torch" and ToolLadder.best(data.unlocks).id == "" then
 			goal = "buy_tool"
 		end
+		-- Recover if an older save advanced with a different machine, or the conveyor was picked up.
+		if goal == "place_machine" or goal == "process" then
+			local hasPlacedConveyor = false
+			for _, placed in data.plot.placed do
+				if placed.machineId == "SortingConveyor" then
+					hasPlacedConveyor = true
+					break
+				end
+			end
+			if not hasPlacedConveyor then
+				goal = if (data.inventory.machine_SortingConveyor or 0) > 0
+					then "place_machine"
+					else "buy_machine"
+			end
+		end
 		local rung = if goal == nil then (Pin.current(data.pinnedGoal, data.unlocks)) else nil
 		local vehicle = if goal == "process" then VehicleService.get(player) else nil
 		local occupant = if vehicle then vehicle.seat.Occupant else nil

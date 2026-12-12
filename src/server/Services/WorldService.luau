@@ -198,21 +198,8 @@ local function makeDealer(position: Vector3, parent: Instance)
 		end
 		-- FULL LOAD (LAUNCH_SPECS L2): measured on the parked truck before anything is sold.
 		local truck = TruckStock.nearby(player)
-		local fullLoadBonus = 0
-		if truck then
-			local truckValue = 0
-			for materialId, qty in truck.cargo do
-				local def = Materials[materialId]
-				if def and def.rawValue > 0 then
-					truckValue += def.rawValue * qty
-				end
-			end
-			fullLoadBonus = Pricing.fullLoadBonus(
-				CargoService.weight(truck),
-				CargoService.capacity(truck),
-				truckValue
-			)
-		end
+		local truckWeight = if truck then CargoService.weight(truck) else 0
+		local truckCapacity = if truck then CargoService.capacity(truck) else 0
 		-- Snapshot keys first: sellAll mutates the inventory table.
 		local ids = {}
 		for materialId in Materials do
@@ -222,13 +209,19 @@ local function makeDealer(position: Vector3, parent: Instance)
 		end
 		-- While the goal is "run scrap through your machine", Sell all must not sell the scrap that goal needs.
 		local done = data.tutorial.done
-		local reserve = if done.place_machine and not done.process then 10 else 0
-		local moneyBefore = data.money
+		local reserve = if done.sell_load
+				and done.place_machine
+				and not done.process
+			then Machines.SortingConveyor.recipes[1].inputQty
+			else 0
+		local sale, truckValue = 0, 0
 		for _, materialId in ids do
 			local keep = if materialId == "MixedScrap"
 				then math.min(reserve, TruckStock.count(player, data, materialId))
 				else 0
-			EconomyService.sellAll(player, materialId, keep)
+			local earned, truckSale = EconomyService.sellAll(player, materialId, keep)
+			sale += earned
+			truckValue += truckSale
 			if keep > 0 then
 				NotifyService.send(
 					player,
@@ -236,16 +229,18 @@ local function makeDealer(position: Vector3, parent: Instance)
 				)
 			end
 		end
+		local fullLoadBonus = Pricing.fullLoadBonus(truckWeight, truckCapacity, truckValue)
 		if fullLoadBonus > 0 and EconomyService.payBonus(player, fullLoadBonus) then
+			sale += fullLoadBonus
 			NotifyService.send(player, string.format("FULL LOAD! +5%% bonus: +$%d", fullLoadBonus))
 			player:SetAttribute("FullLoadAt", os.clock()) -- the client stamps it (Combo.client)
 			BadgeAwardService.award(player, "full_load")
 		end
 		-- Personal best: the biggest single Sell all (Stats panel).
-		local sale = data.money - moneyBefore
 		local best = (data.discoveries :: any).best_sale
 		if sale > 0 and (typeof(best) ~= "number" or sale > best) then
 			(data.discoveries :: any).best_sale = sale
+			DataService.markDirty(player)
 		end
 	end)
 end

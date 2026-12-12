@@ -205,28 +205,30 @@ end
 
 -- Routes salvage rewards: into the inventory if the player can carry them, otherwise into the
 -- pickup if it is close with room, otherwise refuses (all or nothing) and tells the player why.
+-- The first haul can prefer a nearby truck so small wreck rolls still teach loading and selling cargo.
 function CargoService.placeRewards(
 	player: Player,
-	rewards: { [string]: number }
+	rewards: { [string]: number },
+	preferTruck: boolean?
 ): (boolean, boolean)
 	local data = DataService.get(player)
 	if not data then
 		return false, false
 	end
 	local incoming = weightOf(rewards)
-	if weightOf(data.inventory) + incoming <= CargoService.carryLimit(player) then
+	local handsFit = weightOf(data.inventory) + incoming <= CargoService.carryLimit(player)
+	local vehicle = if preferTruck or not handsFit then VehicleService.get(player) else nil
+	local truckFits = vehicle ~= nil
+		and inRange(player, vehicle)
+		and CargoService.weight(vehicle) + incoming <= CargoService.capacity(vehicle)
+	if handsFit and not (preferTruck and truckFits) then
 		for materialId, qty in rewards do
 			data.inventory[materialId] = (data.inventory[materialId] or 0) + qty
 		end
 		DataService.markDirty(player)
 		return true, false
 	end
-	local vehicle = VehicleService.get(player)
-	if
-		vehicle
-		and inRange(player, vehicle)
-		and CargoService.weight(vehicle) + incoming <= CargoService.capacity(vehicle)
-	then
+	if vehicle and truckFits then
 		for materialId, qty in rewards do
 			vehicle.cargo[materialId] = (vehicle.cargo[materialId] or 0) + qty
 		end

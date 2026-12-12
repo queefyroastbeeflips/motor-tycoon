@@ -123,7 +123,9 @@ function MachineService.startJob(
 		machineUid = machineUid,
 		finishAt = os.time() + math.ceil(recipe.seconds * batches * (speed or 1)),
 	})
-	ObjectiveService.report(player, "process")
+	if machineId == "SortingConveyor" and machineUid then
+		ObjectiveService.report(player, "process")
+	end
 	JobService.note(player, "process", nil, batches)
 	return true, nil
 end
