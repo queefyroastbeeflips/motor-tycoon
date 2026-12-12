@@ -38,12 +38,20 @@ DataService.start()
 
 local player = {
 	UserId = 31,
+	Parent = players,
+	SetAttribute = function(self, key, value)
+		self[key] = value
+	end,
+	Kick = function(self)
+		self.kicked = true
+	end,
 	IsDescendantOf = function(_, parent)
 		return parent == players
 	end,
 }
 added:Fire(player)
 check(DataService.get(player) ~= nil, "initial save loaded")
+check(player.SaveStatus == "ready", "the client is told when the save is ready")
 
 local hooks = 0
 DataService.onBeforeRelease(function(who)
@@ -63,3 +71,12 @@ check(coroutine.resume(leaving) and coroutine.status(leaving) == "dead", "releas
 check(releaseWrites == 1 and DataService.get(player) == nil, "saved once and retired the session")
 local rejoined = DataService._loadProfile(player)
 check(rejoined and rejoined.data.money == 430, "fast rejoin gets the final state")
+
+added:Fire(player)
+store.Player_31.lockJobId = "another-server"
+check(not DataService.saveNow(player), "another server's save cannot be overwritten")
+check(
+	player.SaveStatus == "unavailable" and player.kicked,
+	"loss of the save lock ends the session"
+)
+check(DataService.get(player) == nil, "gameplay cannot use a profile after losing the lock")

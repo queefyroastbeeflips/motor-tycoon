@@ -5,6 +5,7 @@
 -- removes it.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local MIN_SECONDS = 2.5 -- long enough to read one tip
 local MAX_SECONDS = 20 -- never trap a player behind the screen
@@ -22,7 +23,7 @@ local TIPS = {
 	"Fill your Codex for bonuses. Rare finds pay the most.",
 	"Convoy orders pay by weight delivered. Bring friends or bring a big truck.",
 	"Come back every day. Streaks pay.",
-	"Hold E to cut. The torch makes it faster.",
+	"Hold the strip prompt on a wreck. The right tool makes cutting faster.",
 	"Some things only show up when the weather cooperates.",
 }
 
@@ -40,23 +41,27 @@ local background = Instance.new("Frame")
 background.Size = UDim2.fromScale(1, 1)
 background.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
 background.BorderSizePixel = 0
+background.Active = true
 background.Parent = gui
 
 local title = Instance.new("TextLabel")
 title.AnchorPoint = Vector2.new(0.5, 0.5)
 title.Position = UDim2.fromScale(0.5, 0.4)
-title.Size = UDim2.fromOffset(600, 60)
+title.Size = UDim2.new(0.92, 0, 0, 54)
 title.BackgroundTransparency = 1
 title.Font = Enum.Font.GothamBlack
-title.TextSize = 44
+title.TextScaled = true
 title.TextColor3 = Color3.fromRGB(255, 205, 60)
 title.Text = "MOTOR TYCOON"
 title.Parent = background
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MaxTextSize = 44
+titleLimit.Parent = title
 
 local subtitle = Instance.new("TextLabel")
 subtitle.AnchorPoint = Vector2.new(0.5, 0.5)
 subtitle.Position = UDim2.new(0.5, 0, 0.4, 44)
-subtitle.Size = UDim2.fromOffset(600, 24)
+subtitle.Size = UDim2.new(0.9, 0, 0, 24)
 subtitle.BackgroundTransparency = 1
 subtitle.Font = Enum.Font.GothamMedium
 subtitle.TextSize = 18
@@ -82,12 +87,13 @@ tipLimit.Parent = tip
 local status = Instance.new("TextLabel")
 status.AnchorPoint = Vector2.new(0.5, 1)
 status.Position = UDim2.new(0.5, 0, 1, -24)
-status.Size = UDim2.fromOffset(400, 22)
+status.Size = UDim2.new(0.9, 0, 0, 44)
 status.BackgroundTransparency = 1
 status.Font = Enum.Font.GothamMedium
 status.TextSize = 16
 status.TextColor3 = Color3.fromRGB(150, 155, 165)
-status.Text = "Loading..."
+status.TextWrapped = true
+status.Text = "Loading your save…"
 status.Parent = background
 
 -- A random first tip so repeat visits differ, then walk the list.
@@ -104,16 +110,29 @@ task.spawn(function()
 end)
 
 local function ready(): boolean
-	return game:IsLoaded() and player.Character ~= nil
+	return game:IsLoaded()
+		and player.Character ~= nil
+		and player:GetAttribute("SaveStatus") == "ready"
 end
 
 while os.clock() - started < MAX_SECONDS do
+	local state = player:GetAttribute("SaveStatus")
+	status.Text = if state == "retrying"
+		then "Waiting for your save. This can take a moment after a quick rejoin."
+		elseif state == "unavailable" then "Couldn't load your save safely."
+		elseif state == "ready" then "Getting Westfield ready…"
+		else "Loading your save…"
 	if os.clock() - started >= MIN_SECONDS and ready() then
 		break
 	end
 	task.wait(0.1)
 end
 closed = true
+
+if UiKit.reducedMotion() then
+	gui:Destroy()
+	return
+end
 
 local info = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 TweenService:Create(background, info, { BackgroundTransparency = 1 }):Play()

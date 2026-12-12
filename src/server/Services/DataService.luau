@@ -274,6 +274,16 @@ function saveProfile(player: Player, session: Session, release: boolean): boolea
 		)
 		session.released = true
 		session.lostLock = true
+		if sessions[player] == session and player.Parent and not session.closing then
+			player:SetAttribute("SaveStatus", "unavailable")
+			task.defer(function()
+				if sessions[player] == session and player.Parent then
+					player:Kick(
+						"This server lost access to your save. Please rejoin to continue safely."
+					)
+				end
+			end)
+		end
 		return false
 	end
 	if not release and session.released then
@@ -331,7 +341,8 @@ DataService._autosaveDue = autosaveDue
 
 function DataService.get(player: Player): Types.PlayerData?
 	local s = sessions[player]
-	return s and s.data or nil
+	-- Cleanup hooks may still need the retiring session to remove its world objects.
+	return if s and (not s.lostLock or s.closing) then s.data else nil
 end
 
 function DataService.markDirty(player: Player)
@@ -346,11 +357,14 @@ end
 DataService.LOAD_ATTEMPTS = 6
 DataService.LOAD_WAIT = 5 -- seconds between attempts (6 attempts is about 25 s of waiting)
 
-local function loadWithRetry(player: Player, present: () -> boolean): Session?
+local function loadWithRetry(player: Player, present: () -> boolean, onRetry: (() -> ())?): Session?
 	local session = loadProfile(player)
 	local attempt = 1
 	while not session and attempt < DataService.LOAD_ATTEMPTS and present() do
 		attempt += 1
+		if onRetry then
+			onRetry()
+		end
 		warn(
 			string.format(
 				"[DataService] save for %s is locked or unreachable, retry %d of %d",
@@ -368,11 +382,15 @@ local function loadWithRetry(player: Player, present: () -> boolean): Session?
 end
 
 local function onPlayerAdded(player: Player)
+	player:SetAttribute("SaveStatus", "loading")
 	local session = loadWithRetry(player, function()
 		return player:IsDescendantOf(Players)
+	end, function()
+		player:SetAttribute("SaveStatus", "retrying")
 	end)
 	if not session then
 		if player:IsDescendantOf(Players) then
+			player:SetAttribute("SaveStatus", "unavailable")
 			player:Kick("Could not load your save safely. Please rejoin in a moment.")
 		end
 		return
@@ -382,6 +400,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	sessions[player] = session
+	player:SetAttribute("SaveStatus", "ready")
 end
 
 -- Writes this player's profile now and says whether it landed (trades need to know before they go on).

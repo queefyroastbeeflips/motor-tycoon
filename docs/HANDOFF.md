@@ -2294,3 +2294,13 @@ screens, and the dock stays hidden during placement so its menu cannot intercept
 
 The targeted yard geometry and build tests passed, and Rojo built. The remaining device check is
 placing a Sorting Conveyor by each input method, then retrying after a server rejection.
+
+### Save status on join and recovery
+
+The loading screen now waits for the saved profile as well as the character. It explains when a
+quick rejoin is waiting for the save, stays within its 20-second display limit, and honors Reduced
+Motion. If a running server loses its save lock, it stops exposing that profile to gameplay and
+asks the player to rejoin. Cleanup can still retire the session's world objects.
+
+Focused save lock, release and snapshot tests passed. Changed files passed lint and Rojo built.
+The published TEST-place fast rejoin and loading-screen layout remain open for Studio verification.
