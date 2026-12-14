@@ -37,6 +37,8 @@ PALETTE = {
     "WindowGlass":    (0.48, 0.70, 0.80, 0.16, 0.12),
     "SignBoard":      (0.15, 0.17, 0.21, 0.56, 0.20),
     "DarkRubber":     (0.09, 0.09, 0.10, 0.88, 0.00),
+    "WarmLamp":       (0.98, 0.90, 0.62, 0.15, 0.00),
+    "ScreenGlow":     (0.22, 0.86, 0.62, 0.18, 0.00),
 }
 
 
@@ -153,6 +155,23 @@ def build_industrial_buyer_office(col):
     for tx in (-14.5, 14.5):
         b.box(tx - 2.2, tx + 2.2, y_fl, 3.2, -3.5, 2.5, "IndustrialGray")
         b.box(tx - 1.4, tx + 1.4, 3.2, 4.0, -2.5, 1.5, "RustAccent")
+        b.box(tx - 1.0, tx + 1.0, 4.0, 4.5, -1.8, 0.8, "BareMetal")  # stacked ingot bar
+
+    # Polish Pass B: Canopy floodlights, entry bollards, roof ducts, POS monitors, vault wheel & ceiling lights
+    for lx in (-5.0, 0.0, 5.0):
+        b.box(lx - 0.9, lx + 0.9, 10.0, 10.22, -D - 3.6, -D - 2.6, "WarmLamp")
+    for bx in (-6.2, 6.2):
+        b.box(bx - 0.3, bx + 0.3, y_fl, 3.4, -D - 2.6, -D - 2.0, "SafetyOrange")
+    for sx in (-10.0, 0.0, 10.0):
+        b.box(sx - 0.25, sx + 0.25, 12.6, 15.4, -D - 0.25, -D, "DarkSteel")
+    b.box(-7.0, 7.0, H + 1.4, H + 2.4, 5.2, 6.4, "DarkSteel")  # roof HVAC manifold duct
+    for mx in (-4.5, 4.5):
+        b.box(mx - 1.1, mx + 1.1, 4.5, 6.2, 4.4, 4.8, "DarkSteel")
+        b.box(mx - 0.9, mx + 0.9, 4.7, 6.0, 4.3, 4.5, "ScreenGlow")
+    b.box(-0.5, 0.5, 4.1, 5.1, D - T - 1.15, D - T - 0.85, "HazardYellow")  # vault wheel
+    b.box(3.8, 4.6, 4.8, 5.8, D - T - 0.3, D - T, "ScreenGlow")             # vault keypad
+    for lz in (-5.0, 3.0):
+        b.box(-10.0, 10.0, H - 0.45, H - 0.1, lz - 0.5, lz + 0.5, "WarmLamp")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_IndustrialBuyerOffice_Col")
@@ -207,6 +226,19 @@ def build_ironworks_gatehouse(col):
     b.box(bx0 - 1.3, bx1 + 1.3, bH + 0.6, bH + 1.0, bz0 - 1.6, bz0 - 1.3, "HazardYellow")
     b.box(bx0 + T + 0.2, bx0 + T + 2.6, y_fl, 3.6, -4.5, 4.5, "DarkSteel")
     b.box(bx0 + T + 0.3, bx0 + T + 2.4, 3.6, 4.4, -2.5, 2.5, "BareMetal")
+
+    # Polish Pass B: Gantry downlights, warning beacon, roof AC/antenna, booth bollards & security monitor
+    for lx in (-11.0, -1.0):
+        b.box(lx - 1.4, lx + 1.4, 15.5, 15.85, -0.8, 0.8, "WarmLamp")
+    b.box(4.8, 6.2, 18.0, 19.2, -0.7, 0.7, "SafetyOrange")
+    b.box(5.0, 6.0, 19.2, 19.8, -0.5, 0.5, "WarmLamp")
+    b.box(14.0, 17.5, bH + 0.6, bH + 2.4, 1.5, 4.8, "BareMetal")            # booth rooftop AC
+    b.box(17.6, 17.9, bH + 0.6, bH + 5.2, 5.2, 5.5, "BareMetal")            # comms mast
+    for bz in (-7.6, 7.6):
+        b.box(6.4, 7.0, y_fl, 3.2, bz - 0.3, bz + 0.3, "HazardYellow")
+    b.box(bx0 + T + 0.5, bx0 + T + 1.6, 4.4, 5.8, -1.4, 1.4, "DarkSteel")
+    b.box(bx0 + T + 1.5, bx0 + T + 1.7, 4.6, 5.6, -1.1, 1.1, "ScreenGlow")
+    b.box(11.0, 15.0, bH - 0.5, bH - 0.15, -1.5, 1.5, "WarmLamp")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_IronworksGateHouse_Col")
@@ -264,6 +296,21 @@ def build_ironworks_warehouse(col):
             b.box(rx - 3.2, rx + 3.2, ry, ry + 0.35, -5.2, 9.2, "SafetyOrange")
     b.box(-5.5, 5.5, y_dock, y_dock + 3.6, D - T - 4.2, D - T - 2.0, "DarkSteel")
     b.box(-5.7, 5.7, y_dock + 3.6, y_dock + 3.9, D - T - 4.4, D - T - 1.8, "BareMetal")
+
+    # Polish Pass B: Dock handrails, bay floodlights, stocked rack pallets, dispatch monitor & ceiling lights
+    b.box(-23.6, -23.3, 0.8, y_dock + 2.8, -D - 8.2, -D - 4.5, "HazardYellow")
+    b.box(-18.7, -18.4, 0.8, y_dock + 2.8, -D - 8.2, -D - 4.5, "HazardYellow")
+    for bay_x in (-16.0, 0.0, 16.0):
+        b.box(bay_x - 1.8, bay_x + 1.8, y_dock + 11.4, y_dock + 11.8, -D - 1.2, -D - 0.4, "WarmLamp")
+    for rx in (-17.5, 17.5):
+        for ry in (y_dock + 3.35, y_dock + 6.55):
+            for rz in (-3.0, 4.0):
+                b.box(rx - 2.4, rx + 2.4, ry, ry + 2.0, rz - 2.0, rz + 2.0, "RustAccent")
+                b.box(rx - 2.5, rx + 2.5, ry, ry + 0.3, rz - 2.1, rz + 2.1, "BareMetal")
+    b.box(-1.6, 1.6, y_dock + 3.9, y_dock + 5.6, D - T - 3.3, D - T - 2.9, "DarkSteel")
+    b.box(-1.4, 1.4, y_dock + 4.1, y_dock + 5.4, D - T - 3.4, D - T - 3.2, "ScreenGlow")
+    for lz in (-6.0, 4.0):
+        b.box(-14.0, 14.0, H - 0.5, H - 0.1, lz - 0.6, lz + 0.6, "WarmLamp")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_IronworksWarehouse_Col")

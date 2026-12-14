@@ -34,6 +34,7 @@ PALETTE = {
     "MossGreen":      (0.27, 0.40, 0.24, 0.82, 0.00),
     "CanvasTarp":     (0.64, 0.58, 0.42, 0.86, 0.00),
     "LanternGlow":    (0.96, 0.76, 0.24, 0.20, 0.00),
+    "WarmLamp":       (0.98, 0.86, 0.52, 0.15, 0.00),
     "SignBoard":      (0.17, 0.18, 0.20, 0.64, 0.15),
     "StoneGray":      (0.44, 0.45, 0.46, 0.86, 0.00),
 }
@@ -155,6 +156,19 @@ def build_pine_ridge_sawmill(col):
     b.box(-6.2, 7.6, 2.4, 2.8, -1.8, 1.8, "BareMetal")
     b.box(-1.5, 2.5, 2.8, 6.2, -1.6, 1.6, "RustTin")
     b.box(9.0, 14.2, y_fl, 3.6, 3.5, 10.5, "FreshPine")
+
+    # Polish Pass B: Log rollers, saw blade disc, stacked lumber planks, exhaust duct & mill lamps
+    for rz in (-5.0, 0.0, 5.0):
+        b.box(-17.4, -8.2, y_fl, y_fl + 0.45, rz - 0.35, rz + 0.35, "BareMetal")
+    b.box(0.35, 0.65, 2.2, 5.2, -2.2, 2.2, "BareMetal")                     # circular saw blade
+    for py in (3.65, 4.15, 4.65):
+        b.box(9.4, 13.8, py, py + 0.38, 4.0, 9.8, "SawmillTimber")          # stacked cut planks
+    b.box(2.5, 16.2, 5.8, 7.2, 4.8, 6.0, "BareMetal")                       # sawdust exhaust pipe
+    for lx in (-1.0, 11.5):
+        b.box(lx - 1.0, lx + 1.0, 11.4, 11.8, -13.6, -13.0, "DarkSteel")
+        b.box(lx - 0.8, lx + 0.8, 11.2, 11.45, -13.5, -13.1, "WarmLamp")
+    for lz in (-4.0, 5.0):
+        b.box(-2.0, 8.0, H - 0.6, H - 0.2, lz - 0.4, lz + 0.4, "WarmLamp")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_PineRidgeSawmill_Col")
@@ -203,6 +217,15 @@ def build_abandoned_garage_row(col):
     for dx in (-17.5, -15.2, 16.5):
         b.box(dx - 0.9, dx + 0.9, y_fl, 3.3, 1.5, 3.3, "RustTin")
     b.box(-3.5, 3.5, y_fl, 2.2, D - T - 2.4, D - T - 0.2, "DarkSteel")
+
+    # Polish Pass B: Roof vent pipe, bay work-lamp hoods, workbench toolboxes & outdoor spare crate
+    b.box(12.0, 13.4, H + 0.4, H + 3.2, 3.5, 4.9, "BareMetal")
+    for bx in (-14.0, 0.0, 14.0):
+        b.box(bx - 1.2, bx + 1.2, 9.8, 10.2, -D - 1.0, -D - 0.2, "DarkSteel")
+        b.box(bx - 0.9, bx + 0.9, 9.65, 9.85, -D - 0.9, -D - 0.3, "WarmLamp")
+    b.box(-17.5, -14.5, 3.4, 4.8, D - T - 2.2, D - T - 0.8, "RustTin")
+    b.box(14.0, 17.2, 3.4, 4.8, D - T - 2.2, D - T - 0.8, "DarkSteel")
+    b.box(-W - 2.6, -W - 0.2, y_fl, 2.8, 2.0, 4.6, "SawmillTimber")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_AbandonedGarageRow_Col")
@@ -251,6 +274,15 @@ def build_hidden_merchant_stand(col):
         b.box(-6.6, 6.6, sy, sy + 0.25, 5.1, 6.5, "FreshPine")
     b.box(3.2, 6.8, y_fl, 2.6, 0.2, 3.0, "SawmillTimber")
     b.box(3.1, 6.9, 2.4, 2.8, 0.1, 3.1, "LanternGlow")
+
+    # Polish Pass B: Iron lantern cage, counter tabletop lantern, stocked curio boxes & interior lamp
+    b.box(7.9, 9.3, 9.6, 9.85, -8.6, -7.2, "DarkSteel")                     # lantern cap
+    b.box(7.9, 9.3, 8.0, 8.2,  -8.6, -7.2, "DarkSteel")                     # lantern base
+    b.box(-4.8, -4.0, 3.8, 4.8, -5.0, -4.2, "LanternGlow")                  # counter lantern
+    b.box(-4.9, -3.9, 4.8, 5.0, -5.1, -4.1, "DarkSteel")
+    for sx, sy, mk in ((-5.0, 2.85, "BareMetal"), (-1.0, 2.85, "RustTin"), (3.0, 5.25, "BareMetal"), (-3.0, 5.25, "WeatheredWood")):
+        b.box(sx - 1.1, sx + 1.1, sy, sy + 1.5, 5.2, 6.4, mk)
+    b.box(-2.5, 2.5, 9.8, 10.2, 1.5, 2.5, "WarmLamp")
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_HiddenMerchantStand_Col")

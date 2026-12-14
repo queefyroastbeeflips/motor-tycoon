@@ -43,6 +43,8 @@ PALETTE = {
     "HazardYellow":   (0.90, 0.73, 0.16, 0.48, 0.10),
     "SignBoard":      (0.16, 0.18, 0.22, 0.58, 0.20),
     "RustMetal":      (0.54, 0.29, 0.18, 0.78, 0.35),
+    "WarmLamp":       (0.98, 0.88, 0.54, 0.15, 0.00),
+    "ScreenGlow":     (0.22, 0.86, 0.62, 0.18, 0.00),
 }
 
 
@@ -209,6 +211,28 @@ def build_millers_hardware(col):
     for sy in (2.4, 4.5, 6.6):
         b.box(-W + T + 0.3, -W + T + 2.3, sy, sy + 0.22, -5.3, 5.3, "LightWood")
 
+    # POLISH PASS A DETAILS: Wall sconces, porch crates, ceiling lights, POS monitor & shelf stock
+    for lx in (-5.2, 5.2):
+        b.box(lx - 0.35, lx + 0.35, 8.4, 9.2, -D - 0.75, -D, "DarkTrim")
+        b.box(lx - 0.25, lx + 0.25, 8.0, 8.45, -D - 0.65, -D - 0.15, "WarmLamp")
+    # Hanging signboard iron brackets
+    for bx in (-11.0, 0.0, 11.0):
+        b.box(bx - 0.22, bx + 0.22, H + 3.9, H + 4.5, -D - 0.85, -D - 0.1, "DarkTrim")
+    # Porch supply crate & lumber stack beside left display window (clear of doorway)
+    b.box(-14.2, -11.4, y_fl + 0.12, 2.8, -D - 4.4, -D - 1.6, "WarmWood")
+    b.box(-13.8, -11.8, 2.8, 4.5, -D - 4.0, -D - 2.0, "LightWood")
+    # Rooftop HVAC unit & duct pipe
+    b.box(6.0, 11.0, H + 1.8, H + 3.9, 2.5, 6.8, "BareMetal")
+    b.box(6.3, 10.7, H + 3.9, H + 4.3, 2.8, 6.5, "DarkTrim")
+    # Interior ceiling light strips + POS monitor + stocked shelf toolboxes
+    for lz in (-4.5, 3.5):
+        b.box(-7.0, 7.0, H - 0.8, H - 0.45, lz - 0.4, lz + 0.4, "DarkTrim")
+        b.box(-6.6, 6.6, H - 0.92, H - 0.78, lz - 0.28, lz + 0.28, "WarmLamp")
+    b.box(9.0, 10.4, 4.6, 5.4, 2.9, 3.1, "ScreenGlow")
+    for sx in (-11.4, -9.2, -4.4, -2.2):
+        b.box(sx - 0.7, sx + 0.7, 2.85, 3.8, D - T - 1.8, D - T - 0.6, "SafetyOrange")
+        b.box(sx - 0.5, sx + 0.5, 5.05, 6.0, D - T - 1.7, D - T - 0.7, "BareMetal")
+
     obj = b.build(col)
 
     # HOLLOW WALKABLE COLLISION PROXY (floor, roof, 3 walls, split front wall leaving 8x9.5 doorway open)
@@ -306,6 +330,24 @@ def build_ironworks_equipment(col):
         b.box(-14.2, -8.2, y_fl, 1.4, pz - 2.6, pz + 2.6, "DarkTrim")
         b.box(-14.4, -8.0, 1.2, 1.45, pz - 2.7, pz + 2.7, "SafetyOrange")
 
+    # POLISH PASS A DETAILS: Industrial bay floodlights, side electrical conduit, high-bay lamps & display props
+    for lx in (-7.2, 0.0, 7.2):
+        b.box(lx - 0.6, lx + 0.6, 12.2, 12.7, -D - 3.2, -D - 2.2, "DarkTrim")
+        b.box(lx - 0.45, lx + 0.45, 12.05, 12.25, -D - 3.05, -D - 2.35, "WarmLamp")
+    # Side exterior power junction box & conduit pipe
+    b.box(W, W + 0.7, 3.5, 6.8, -4.0, -1.2, "DarkTrim")
+    b.box(W, W + 0.4, 6.8, H - 1.0, -2.8, -2.4, "BareMetal")
+    # Interior high-bay ceiling lights & sales desk monitor
+    for lz in (-5.0, 5.0):
+        b.box(-4.0, 4.0, H + 1.8, H + 2.2, lz - 0.5, lz + 0.5, "DarkTrim")
+        b.box(-3.6, 3.6, H + 1.6, H + 1.85, lz - 0.35, lz + 0.35, "WarmLamp")
+    b.box(8.0, 10.2, 4.4, 5.8, 4.4, 5.2, "DarkTrim")
+    b.box(8.2, 10.0, 4.6, 5.6, 4.25, 4.45, "ScreenGlow")
+    # Display steel anvil & gearbox mockups on left machinery plinths
+    b.box(-12.4, -10.0, 1.45, 3.6, -6.5, -4.5, "BareMetal")
+    b.box(-12.8, -9.6, 3.6, 4.4, -6.8, -4.2, "DarkTrim")
+    b.box(-12.6, -9.8, 1.45, 3.9, 3.2, 5.8, "RustMetal")
+
     obj = b.build(col)
 
     # HOLLOW WALKABLE COLLISION PROXY
@@ -390,6 +432,18 @@ def build_local_scrap_dealer(col):
     b.box(1.8, 11.7, 3.9, 4.2, 2.8, 5.4, "BareMetal")
     b.box(2.8, 10.8, 5.2, 9.2, oz1 - T - 0.3, oz1 - T, "SignBoard")      # Interior price board
     b.box(2.6, 11.0, 5.0, 5.25, oz1 - T - 0.4, oz1 - T, "HazardYellow")
+
+    # POLISH PASS A DETAILS: Weigh-scale digital readout pillar, pavilion floodlights, cabin AC & desk screen
+    b.box(-1.6, -0.4, y_fl, 5.2, -7.8, -6.6, "DarkTrim")
+    b.box(-1.5, -0.5, 3.8, 5.0, -7.95, -7.75, "ScreenGlow")
+    for pz in (-5.5, 5.5):
+        b.box(-8.0, -6.0, 12.6, 13.0, pz - 0.5, pz + 0.5, "DarkTrim")
+        b.box(-7.8, -6.2, 12.45, 12.65, pz - 0.35, pz + 0.35, "WarmLamp")
+    # Cabin side AC box + interior ceiling light + payout monitor
+    b.box(ox1, ox1 + 1.4, 5.0, 7.2, 0.5, 3.5, "BareMetal")
+    b.box(4.5, 9.0, oH - 0.6, oH - 0.25, 0.5, 1.5, "WarmLamp")
+    b.box(5.6, 7.6, 4.2, 5.5, 3.6, 4.3, "DarkTrim")
+    b.box(5.8, 7.4, 4.4, 5.3, 3.45, 3.65, "ScreenGlow")
 
     obj = b.build(col)
 

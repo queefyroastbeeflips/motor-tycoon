@@ -37,6 +37,8 @@ PALETTE = {
     "HazardYellow":   (0.90, 0.73, 0.16, 0.48, 0.10),
     "SignBoard":      (0.16, 0.18, 0.22, 0.56, 0.20),
     "RoofMetal":      (0.24, 0.27, 0.32, 0.50, 0.55),
+    "WarmLamp":       (0.98, 0.88, 0.54, 0.15, 0.00),
+    "ScreenGlow":     (0.22, 0.86, 0.62, 0.18, 0.00),
 }
 
 
@@ -160,6 +162,18 @@ def build_county_trailer_sales(col):
     for hy in (2.2, 4.4, 6.6):
         b.box(13.0, 14.3, hy, hy + 0.25, -3.8, 2.3, "BareMetal")
     b.box(4.5, 12.5, 5.0, 9.2, oz1 - T - 0.3, oz1 - T, "SignBoard")
+
+    # POLISH PASS A DETAILS: Bay overhead lights, hitch-ball display stubs, office monitor & AC unit
+    for lz in (-5.5, 5.5):
+        b.box(-8.5, -6.5, 12.0, 12.4, lz - 0.5, lz + 0.5, "DarkTrim")
+        b.box(-8.3, -6.7, 11.85, 12.05, lz - 0.35, lz + 0.35, "WarmLamp")
+    b.box(7.4, 9.6, 4.1, 5.4, 4.0, 4.8, "DarkTrim")
+    b.box(7.6, 9.4, 4.3, 5.2, 3.85, 4.05, "ScreenGlow")
+    b.box(6.0, 11.0, oH - 0.5, oH - 0.2, 0.0, 1.0, "WarmLamp")
+    b.box(ox1, ox1 + 1.4, 4.5, 6.8, 2.0, 5.0, "BareMetal")
+    for hz in (-2.5, 0.0, 2.5):
+        b.box(12.6, 13.4, 2.45, 3.1, hz - 0.25, hz + 0.25, "HazardYellow")
+
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_CountyTrailerSales_Col")
@@ -222,6 +236,22 @@ def build_westfield_motors(col):
         b.box(lx - 0.45, lx + 0.45, y_fl, 11.8, -0.5, 0.5, "MotorsBlue")
     b.box(8.0, 16.8, 11.4, 12.1, -0.4, 0.4, "DarkTrim")
     b.box(8.5, 16.5, y_fl, 4.2, D - T - 2.4, D - T - 0.2, "FuelRed")
+
+    # POLISH PASS A DETAILS: Showroom fascia downlights, rooftop HVAC, reception dual monitors & service compressor
+    for lx in (-14.0, -5.5, 12.5):
+        b.box(lx - 1.4, lx + 1.4, H - 0.15, H + 0.05, -D - 2.2, -D - 1.4, "WarmLamp")
+    b.box(9.0, 15.5, H + 1.6, H + 3.8, 3.0, 8.5, "BareMetal")
+    b.box(9.3, 15.2, H + 3.8, H + 4.1, 3.3, 8.2, "DarkTrim")
+    # Showroom interior ceiling light strips & reception monitors
+    for lz in (-4.5, 4.5):
+        b.box(-15.0, 1.5, H - 0.6, H - 0.25, lz - 0.45, lz + 0.45, "WarmLamp")
+    for mx in (-3.0, 0.2):
+        b.box(mx, mx + 1.8, 4.2, 5.4, 6.0, 6.6, "DarkTrim")
+        b.box(mx + 0.15, mx + 1.65, 4.35, 5.25, 5.85, 6.05, "ScreenGlow")
+    # Service bay air compressor tank & workbench vice
+    b.box(17.2, 18.8, y_fl, 4.6, 5.0, 7.2, "MotorsBlue")
+    b.box(17.5, 18.5, 4.6, 5.4, 5.4, 6.8, "DarkTrim")
+
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_WestfieldMotors_Col")
@@ -282,6 +312,19 @@ def build_westfield_fuel_station(col):
     b.box(-9.4, -3.6, 3.6, 3.9, 6.0, 8.4, "FuelCream")
     b.box(2.5, 9.8, y_fl, 7.8, kz1 - T - 2.0, kz1 - T - 0.2, "DarkTrim")
     b.box(2.8, 9.5, 1.2, 7.2, kz1 - T - 2.1, kz1 - T - 1.9, "WindowGlass")
+
+    # POLISH PASS A DETAILS: Canopy recessed light panels, island trash/wash bins, kiosk AC & POS monitor
+    for lx in (-9.0, 0.0, 9.0):
+        for lz in (-8.0, -2.5):
+            b.box(lx - 1.6, lx + 1.6, cH - 0.18, cH + 0.04, lz - 1.1, lz + 1.1, "WarmLamp")
+    for ix in (-9.0, 9.0):
+        b.box(ix - 0.7, ix + 0.7, y_fl + 0.6, 3.2, -1.6, -0.6, "DarkTrim")
+        b.box(ix - 0.75, ix + 0.75, 3.0, 3.35, -1.65, -0.55, "FuelRed")
+    b.box(-6.0, -2.0, kH + 1.0, kH + 2.8, 6.5, 10.5, "BareMetal")
+    b.box(-7.5, -5.5, 3.9, 5.1, 6.8, 7.4, "DarkTrim")
+    b.box(-7.3, -5.7, 4.05, 4.95, 6.65, 6.85, "ScreenGlow")
+    b.box(-6.0, 6.0, kH - 0.5, kH - 0.2, 7.5, 8.3, "WarmLamp")
+
     obj = b.build(col)
 
     cb = BuildingBuilder("MT_Gemini_WestfieldFuelStation_Col")
