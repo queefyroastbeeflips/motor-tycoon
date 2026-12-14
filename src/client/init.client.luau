@@ -24,8 +24,10 @@ local Vehicles = require(Config:WaitForChild("Vehicles"))
 local Tools = require(Config:WaitForChild("Tools"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Build = require(Config:WaitForChild("Build"))
+local PlacementPreview = require(script:WaitForChild("PlacementPreview"))
 local Pricing = require(Config:WaitForChild("Pricing"))
 local Objectives = require(Config:WaitForChild("Objectives"))
+local DriveHudLayout = require(Config:WaitForChild("DriveHudLayout"))
 local TruckHelpConfig = require(Config:WaitForChild("TruckHelp"))
 
 local player = Players.LocalPlayer
@@ -38,78 +40,134 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.Parent = playerGui
 
--- Every panel: dark ink with a thin gold edge, as on the welcome card.
-local function panelLook(panel: Frame)
-	panel.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-	local edge = Instance.new("UIStroke")
-	edge.Color = Color3.fromRGB(255, 205, 60)
-	edge.Transparency = 0.45
-	edge.Thickness = 1.5
-	edge.Parent = panel
-end
-
 local UiKit = require(script:WaitForChild("UiKit"))
+local UiTheme = require(script:WaitForChild("UiTheme"))
 local formatMoney = UiKit.money
 
--- Shop menu -------------------------------------------------------------------------------------
+-- Every panel: dark charcoal glass with amber-orange top accent bar via UiTheme.
+local function panelLook(panel: Frame)
+	UiTheme.stylePanel(panel, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
+end
+
+-- Shop menu (responsive 2-column card grid on desktop, 1-column on phones) ----------------------
 local shopFrame = Instance.new("Frame")
+shopFrame.Name = "ShopModal"
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
-shopFrame.Size = UDim2.fromOffset(380, 360)
-shopFrame.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+shopFrame.Size = UDim2.fromOffset(680, 470)
 shopFrame.Visible = false
 shopFrame.Parent = gui
 panelLook(shopFrame)
-local shopCorner = Instance.new("UICorner")
-shopCorner.CornerRadius = UDim.new(0, 10)
-shopCorner.Parent = shopFrame
+
+local shopHeader = Instance.new("Frame")
+shopHeader.Name = "Header"
+shopHeader.Position = UDim2.fromOffset(0, 4)
+shopHeader.Size = UDim2.new(1, 0, 0, 52)
+shopHeader.BackgroundTransparency = 1
+UiTheme.markStyled(shopHeader)
+shopHeader.Parent = shopFrame
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -60, 0, 44)
-title.Position = UDim2.fromOffset(12, 4)
+title.Size = UDim2.new(1, -170, 0, 34)
+title.Position = UDim2.fromOffset(18, 10)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.fromRGB(255, 205, 60)
+title.TextColor3 = UiTheme.COLOR.TextPrimary
 title.TextScaled = true
-title.Font = Enum.Font.GothamBlack
-title.Parent = shopFrame
+title.Font = UiTheme.FONT.Display
+UiTheme.markStyled(title)
+title.Parent = shopHeader
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = 24
 titleLimit.Parent = title
 
+local shopTierBadge = Instance.new("TextLabel")
+shopTierBadge.Name = "TierBadge"
+shopTierBadge.AnchorPoint = Vector2.new(1, 0.5)
+shopTierBadge.Position = UDim2.new(1, -64, 0.5, 0)
+shopTierBadge.Size = UDim2.fromOffset(78, 28)
+shopTierBadge.BackgroundColor3 = UiTheme.COLOR.CardBg
+shopTierBadge.TextColor3 = UiTheme.COLOR.Amber
+shopTierBadge.Font = UiTheme.FONT.Heading
+shopTierBadge.TextSize = 13
+shopTierBadge.Text = "TIER 0"
+UiTheme.markStyled(shopTierBadge)
+UiTheme.corner(shopTierBadge, 6)
+UiTheme.stroke(shopTierBadge, UiTheme.COLOR.Amber, 1.1, 0.45)
+shopTierBadge.Parent = shopHeader
+
 local closeButton = Instance.new("TextButton")
+closeButton.AnchorPoint = Vector2.new(1, 0.5)
 closeButton.Size = UDim2.fromOffset(44, 44)
-closeButton.Position = UDim2.new(1, -50, 0, 4)
-closeButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+closeButton.Position = UDim2.new(1, -10, 0.5, 0)
 closeButton.Text = "X"
-closeButton.TextColor3 = Color3.new(1, 1, 1)
 closeButton.TextScaled = true
-closeButton.Font = Enum.Font.GothamBold
-closeButton.Parent = shopFrame
+UiTheme.styleButton(closeButton, "ghost")
+closeButton.Parent = shopHeader
 do
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 8)
-	round.Parent = closeButton
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 22
+	limit.MaxTextSize = 18
 	limit.Parent = closeButton
 end
 closeButton.Activated:Connect(function()
 	shopFrame.Visible = false
 end)
 
+local shopDivider = UiTheme.divider(shopFrame, "HeaderDivider")
+shopDivider.Position = UDim2.fromOffset(16, 58)
+shopDivider.Size = UDim2.new(1, -32, 0, 1)
+
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(8, 56)
-list.Size = UDim2.new(1, -16, 1, -64)
+list.Name = "ShopGrid"
+list.Position = UDim2.fromOffset(14, 66)
+list.Size = UDim2.new(1, -28, 1, -106)
 list.BackgroundTransparency = 1
-list.ScrollBarThickness = 6
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 5
+list.ScrollBarImageColor3 = UiTheme.COLOR.Amber
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
+UiTheme.markStyled(list)
 list.Parent = shopFrame
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
+
+local gridPad = Instance.new("UIPadding")
+gridPad.PaddingTop = UDim.new(0, 4)
+gridPad.PaddingBottom = UDim.new(0, 8)
+gridPad.PaddingLeft = UDim.new(0, 2)
+gridPad.PaddingRight = UDim.new(0, 8)
+gridPad.Parent = list
+
+local layout = Instance.new("UIGridLayout")
+layout.CellPadding = UDim2.fromOffset(10, 10)
+layout.CellSize = UDim2.new(0.5, -5, 0, 118)
+layout.FillDirectionMaxCells = 2
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
+
+local function updateShopColumns()
+	local cols = if shopFrame.AbsoluteSize.X >= 500 then 2 else 1
+	layout.FillDirectionMaxCells = cols
+	layout.CellSize = UDim2.new(1 / cols, if cols == 2 then -5 else 0, 0, 118)
+end
+shopFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateShopColumns)
+
+local rumorBar = Instance.new("TextLabel")
+rumorBar.Name = "RumorFooter"
+rumorBar.AnchorPoint = Vector2.new(0.5, 1)
+rumorBar.Position = UDim2.new(0.5, 0, 1, -8)
+rumorBar.Size = UDim2.new(1, -32, 0, 26)
+rumorBar.BackgroundTransparency = 1
+rumorBar.TextWrapped = true
+rumorBar.TextScaled = true
+rumorBar.TextXAlignment = Enum.TextXAlignment.Left
+rumorBar.Font = UiTheme.FONT.Body
+rumorBar.TextColor3 = UiTheme.COLOR.TextMuted
+rumorBar.Text = ""
+UiTheme.markStyled(rumorBar)
+rumorBar.Parent = shopFrame
+local rumorBarLimit = Instance.new("UITextSizeConstraint")
+rumorBarLimit.MaxTextSize = 13
+rumorBarLimit.Parent = rumorBar
 
 local function displayName(itemId: string): string
 	local machine = Machines[itemId]
@@ -159,72 +217,130 @@ local function renderShop(shopId: string)
 		local toolInfo = Tools[item.itemId]
 
 		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, if toolInfo then 68 else 56)
-		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
-		-- Things you can still buy come first; what you own sinks to the bottom (a phone shows about two rows).
+		row.Name = "Card_" .. item.itemId
 		rowIndex += 1
 		row.LayoutOrder = rowIndex + (if owned then 1000 else 0)
+		UiTheme.styleCard(row, UiTheme.RADIUS.Card)
 		row.Parent = list
-		local rowRound = Instance.new("UICorner")
-		rowRound.CornerRadius = UDim.new(0, 8)
-		rowRound.Parent = row
 
-		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
-		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
-			local label = Instance.new("TextLabel")
-			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -152, 0, height)
-			label.BackgroundTransparency = 1
-			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.new(1, 1, 1)
-			label.TextScaled = true
-			label.Font = font
-			label.Parent = row
-			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = size
-			limit.Parent = label
-			return label
-		end
-		line(6, 22, 18, Enum.Font.GothamBold).Text = displayName(item.itemId)
-		local detail = line(30, 18, 15, Enum.Font.GothamMedium)
-		detail.TextColor3 = Color3.fromRGB(255, 205, 60)
+		-- Header row inside card: item title + tier badge
+		local nameLabel = Instance.new("TextLabel")
+		nameLabel.Position = UDim2.fromOffset(12, 8)
+		nameLabel.Size = UDim2.new(1, -88, 0, 22)
+		nameLabel.BackgroundTransparency = 1
+		nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+		nameLabel.TextColor3 = UiTheme.COLOR.TextPrimary
+		nameLabel.TextScaled = true
+		nameLabel.Font = UiTheme.FONT.Heading
+		nameLabel.Text = string.upper(displayName(item.itemId))
+		UiTheme.markStyled(nameLabel)
+		nameLabel.Parent = row
+		local nameLimit = Instance.new("UITextSizeConstraint")
+		nameLimit.MaxTextSize = 15
+		nameLimit.Parent = nameLabel
+
+		local tierPill = Instance.new("TextLabel")
+		tierPill.Name = "TierPill"
+		tierPill.AnchorPoint = Vector2.new(1, 0)
+		tierPill.Position = UDim2.new(1, -10, 0, 8)
+		tierPill.Size = UDim2.fromOffset(62, 22)
+		tierPill.BackgroundColor3 = UiTheme.COLOR.PanelBg
+		tierPill.Font = UiTheme.FONT.Heading
+		tierPill.TextSize = 11
+		local tierColor = if needTier >= 3
+			then UiTheme.COLOR.Tier3
+			elseif needTier == 2 then UiTheme.COLOR.Tier2
+			else UiTheme.COLOR.Tier1
+		tierPill.TextColor3 = tierColor
+		tierPill.Text = if needTier > 0 then ("TIER " .. tostring(needTier)) else string.upper(item.kind)
+		UiTheme.markStyled(tierPill)
+		UiTheme.corner(tierPill, 5)
+		UiTheme.stroke(tierPill, tierColor, 1, 0.45)
+		tierPill.Parent = row
+
+		-- Left icon tile
+		local iconTile = Instance.new("Frame")
+		iconTile.Name = "IconTile"
+		iconTile.Position = UDim2.fromOffset(12, 36)
+		iconTile.Size = UDim2.fromOffset(58, 58)
+		iconTile.BackgroundColor3 = UiTheme.COLOR.InputBg
+		iconTile.BorderSizePixel = 0
+		UiTheme.markStyled(iconTile)
+		UiTheme.corner(iconTile, 8)
+		UiTheme.stroke(iconTile, UiTheme.COLOR.BorderSubtle, 1, 0.65)
+		iconTile.Parent = row
+		local glyph = string.sub(displayName(item.itemId), 1, 1)
+		local itemIcon = UiTheme.icon(iconTile, item.itemId, glyph, 42, UiTheme.COLOR.Amber)
+		itemIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		itemIcon.Position = UDim2.fromScale(0.5, 0.5)
+
+		-- Short blurb above price/actions
 		if toolInfo then
-			local blurb = line(48, 16, 13, Enum.Font.Gotham)
-			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
+			local blurb = Instance.new("TextLabel")
+			blurb.Position = UDim2.fromOffset(80, 34)
+			blurb.Size = UDim2.new(1, -90, 0, 26)
+			blurb.BackgroundTransparency = 1
+			blurb.TextXAlignment = Enum.TextXAlignment.Left
+			blurb.TextYAlignment = Enum.TextYAlignment.Top
+			blurb.TextWrapped = true
+			blurb.TextScaled = true
+			blurb.Font = UiTheme.FONT.Subtle
+			blurb.TextColor3 = UiTheme.COLOR.TextSecondary
 			blurb.Text = toolInfo.blurb
+			UiTheme.markStyled(blurb)
+			blurb.Parent = row
+			local blurbLimit = Instance.new("UITextSizeConstraint")
+			blurbLimit.MaxTextSize = 12
+			blurbLimit.Parent = blurb
 		end
-		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
+
+		-- Price label
+		local detail = Instance.new("TextLabel")
+		detail.Position = UDim2.new(0, 80, 1, -44)
+		detail.Size = UDim2.new(1, -214, 0, 34)
+		detail.BackgroundTransparency = 1
+		detail.TextXAlignment = Enum.TextXAlignment.Left
+		detail.TextColor3 = UiTheme.COLOR.Amber
+		detail.TextScaled = true
+		detail.Font = UiTheme.FONT.Display
+		UiTheme.markStyled(detail)
+		detail.Parent = row
+		local detailLimit = Instance.new("UITextSizeConstraint")
+		detailLimit.MaxTextSize = 17
+		detailLimit.Parent = detail
+
+		-- Pin button (44x44 touch target)
 		local pin = Instance.new("TextButton")
 		pin.Name = "Pin"
-		pin.AnchorPoint = Vector2.new(1, 0.5)
+		pin.AnchorPoint = Vector2.new(1, 1)
 		pin.Size = UDim2.fromOffset(44, 44)
-		pin.Position = UDim2.new(1, -92, 0.5, 0)
-		pin.TextSize = 13
-		pin.Font = Enum.Font.GothamBold
+		pin.Position = UDim2.new(1, -96, 1, -8)
+		pin.TextSize = 12
+		UiTheme.styleButton(pin, "ghost")
 		pin.Parent = row
-		Instance.new("UICorner").Parent = pin
 		pin.Activated:Connect(function()
 			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
 			Remotes.get("PinGoal"):FireServer(if isPinned then "" else item.itemId)
 		end)
+
+		-- Primary BUY button
 		local buy = Instance.new("TextButton")
-		buy.AnchorPoint = Vector2.new(1, 0.5)
-		buy.Size = UDim2.fromOffset(78, 44)
-		buy.Position = UDim2.new(1, -8, 0.5, 0)
-		buy.TextColor3 = Color3.new(1, 1, 1)
+		buy.Name = "Buy"
+		buy.AnchorPoint = Vector2.new(1, 1)
+		buy.Size = UDim2.fromOffset(80, 44)
+		buy.Position = UDim2.new(1, -10, 1, -8)
 		buy.TextScaled = true
-		buy.Font = Enum.Font.GothamBold
+		UiTheme.styleButton(buy, "primary")
 		buy.Parent = row
-		local buyRound = Instance.new("UICorner")
-		buyRound.CornerRadius = UDim.new(0, 8)
-		buyRound.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
-		size.MaxTextSize = 18
+		size.MaxTextSize = 15
 		size.Parent = buy
+
 		local canBuy = false
+		local displayedPrice = item.price
 		buy.Activated:Connect(function()
 			if canBuy then
-				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
+				Remotes.get("Purchase"):FireServer(shopId, item.itemId, displayedPrice)
 			end
 		end)
 		table.insert(refreshRows, function(tier, balance)
@@ -237,9 +353,10 @@ local function renderShop(shopId: string)
 				item.price,
 				if typeof(ownedCount) == "number" then ownedCount else 0
 			)
+			displayedPrice = price
 			local short = if balance then math.max(0, price - balance) else 0
 			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
-			canBuy = not nowOwned and not locked and balance ~= nil
+			canBuy = not nowOwned and not locked and balance ~= nil and short == 0
 			if
 				(GuiService.SelectedObject == pin and nowOwned)
 				or (GuiService.SelectedObject == buy and not canBuy)
@@ -247,61 +364,51 @@ local function renderShop(shopId: string)
 				GuiService.SelectedObject = if not nowOwned then pin else closeButton
 			end
 			row.BackgroundColor3 = if nowOwned
-				then Color3.fromRGB(36, 40, 50)
-				else Color3.fromRGB(46, 52, 66)
+				then UiTheme.COLOR.PanelBgAlt
+				else UiTheme.COLOR.CardBg
 			pin.Visible = not nowOwned
-			pin.Text = if isPinned then "Pinned" else "Pin"
-			pin.TextColor3 = if isPinned then Color3.fromRGB(24, 28, 36) else Color3.new(1, 1, 1)
-			pin.BackgroundColor3 = if isPinned
-				then Color3.fromRGB(255, 205, 60)
-				else Color3.fromRGB(70, 78, 96)
+			pin.Text = if isPinned then "PINNED" else "PIN"
+			if isPinned then
+				UiTheme.styleButton(pin, "amber")
+				pin.BackgroundColor3 = UiTheme.COLOR.Amber
+				pin.TextColor3 = UiTheme.COLOR.TextDark
+			else
+				UiTheme.styleButton(pin, "ghost")
+			end
 			detail.Text = if nowOwned
-				then "Yours already"
-				elseif locked then string.format("%s · Tier %d", formatMoney(price), needTier)
+				then "OWNED"
 				else formatMoney(price)
+			detail.TextColor3 = if nowOwned then UiTheme.COLOR.TextMuted else UiTheme.COLOR.Amber
 			buy.Selectable = canBuy
-			buy.AutoButtonColor = canBuy
-			if not canBuy then
-				buy.Text = if nowOwned then "Owned" elseif locked then "Locked" else "Loading"
-				buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			if nowOwned or locked or balance == nil then
+				buy.Text = if nowOwned then "OWNED" elseif locked then ("TIER " .. needTier) else "..."
+				UiTheme.styleButton(buy, "disabled")
 				return
 			end
-			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"
-			buy.BackgroundColor3 = if short > 0
-				then Color3.fromRGB(96, 80, 54)
-				else Color3.fromRGB(50, 140, 80)
+			if short > 0 then
+				buy.Text = formatMoney(short) .. " SHORT"
+				UiTheme.styleButton(buy, "amber")
+			else
+				buy.Text = "BUY"
+				UiTheme.styleButton(buy, "primary")
+			end
 		end)
 	end
-	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
+	-- This week's counter gossip in the dedicated footer bar so card grid geometry stays aligned.
 	local rumor = require(Config:WaitForChild("Rumors")).forShop(shopId, os.time())
-	if rumor then
-		local rumorRow = Instance.new("Frame")
-		rumorRow.Name = "RumorRow"
-		rumorRow.LayoutOrder = 100000
-		rumorRow.Size = UDim2.new(1, -8, 0, 40)
-		rumorRow.BackgroundTransparency = 1
-		rumorRow.Parent = list
-		local rumorText = Instance.new("TextLabel")
-		rumorText.Size = UDim2.fromScale(1, 1)
-		rumorText.BackgroundTransparency = 1
-		rumorText.TextWrapped = true
-		rumorText.TextScaled = true
-		rumorText.TextXAlignment = Enum.TextXAlignment.Left
-		rumorText.Font = Enum.Font.GothamMedium
-		rumorText.TextColor3 = Color3.fromRGB(150, 155, 165)
-		rumorText.Text = "\u{201C}" .. rumor .. "\u{201D}"
-		rumorText.Parent = rumorRow
-		local rumorLimit = Instance.new("UITextSizeConstraint")
-		rumorLimit.MaxTextSize = 14
-		rumorLimit.Parent = rumorText
-	end
+	rumorBar.Text = if rumor then ("\u{201C}" .. rumor .. "\u{201D}") else ""
+	rumorBar.Visible = rumor ~= nil
+	list.Size = UDim2.new(1, -28, 1, if rumor then -106 else -78)
+	updateShopColumns()
+
 	refreshShop = function()
 		local tierValue = player:GetAttribute("Tier")
 		local tier = if typeof(tierValue) == "number" then tierValue else 0
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
 		local balance = if money and money:IsA("IntValue") then money.Value else nil
-		title.Text = string.format("%s · Tier %d", shop.displayName, tier)
+		title.Text = string.upper(shop.displayName)
+		shopTierBadge.Text = "TIER " .. tostring(tier)
 		for _, refresh in refreshRows do
 			refresh(tier, balance)
 		end
@@ -367,7 +474,6 @@ hud.Parent = gui
 local refreshHud = require(script:WaitForChild("HudBar")).build(hud)
 
 task.spawn(function()
-	local joined = os.clock()
 	while true do
 		local carry = player:GetAttribute("CarryWeight") or 0
 		local limit = player:GetAttribute("CarryLimit") or 0
@@ -393,7 +499,7 @@ task.spawn(function()
 				used = (truck:GetAttribute("CargoWeight") or 0) :: number,
 				limit = (truck:GetAttribute("CargoCapacity") or 0) :: number,
 				-- "in reach": selling and jobs can use the load from here
-				note = if player:GetAttribute("TruckInReach") == true then " in reach" else nil,
+				inReach = player:GetAttribute("TruckInReach") == true,
 			}
 			if truck:GetAttribute("InMud") == true then
 				table.insert(notes, "MUD")
@@ -414,22 +520,23 @@ task.spawn(function()
 		if typeof(ping) == "string" and ping ~= "" then
 			table.insert(notes, "Detector: " .. ping)
 		end
-		-- The server sets the limit once the save is in. Until then "$0" would look like lost money.
-		local loading = player:GetAttribute("CarryLimit") == nil
-		if loading then
-			table.insert(
-				notes,
-				1,
-				if os.clock() - joined < 10
-					then "Loading your save..."
-					else "Still trying to load your save..."
-			)
-		end
+		-- The balance and save status replicate independently. Keep the status visible during a fast rejoin.
+		local saveState = player:GetAttribute("SaveStatus")
+		local saveStatus = if saveState == "ready" then nil
+			elseif saveState == "retrying" then "Waiting for your save..."
+			elseif saveState == "unavailable" then "Save unavailable. Please rejoin."
+			else "Loading your save..."
 		refreshHud({
-			money = if not loading and money and money:IsA("IntValue") then money.Value else nil,
+			money = if saveState == "ready"
+					and player:GetAttribute("CarryLimit") ~= nil
+					and money
+					and money:IsA("IntValue")
+				then money.Value
+				else nil,
 			carry = { used = carry :: number, limit = limit :: number },
 			truck = load,
-			extra = table.concat(notes, "  |  "),
+			extra = if player:GetAttribute("PlacingMachine") == true then "" else table.concat(notes, "  |  "),
+			saveStatus = saveStatus,
 		})
 		task.wait(0.4)
 	end
@@ -454,7 +561,7 @@ objectiveCorner.Parent = objective
 do
 	-- On a wide screen 60 percent is a huge bar over the shop row: cap it.
 	local cap = Instance.new("UISizeConstraint")
-	cap.MaxSize = Vector2.new(560, 34)
+	cap.MaxSize = Vector2.new(560, 44)
 	cap.Parent = objective
 end
 do
@@ -531,10 +638,13 @@ local function goalProgress(): string
 		local scrap = player:GetAttribute("Inv_MixedScrap")
 		local have = if typeof(scrap) == "number" then scrap else 0
 		if have >= 10 then
-			local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-			return if touch
-				then "  [hold the button at your machine]"
-				else "  [hold E at your machine]"
+			local mode = UiKit.inputMode()
+			if mode == "keyboard" then
+				return "  [hold E at your machine]"
+			elseif mode == "gamepad" then
+				return "  [hold X at your machine]"
+			end
+			return "  [hold the button at your machine]"
 		end
 		return string.format("  [scrap %d / 10]", have)
 	elseif goalId == "reach_tier1" then
@@ -546,12 +656,28 @@ local function goalProgress(): string
 	end
 	return ""
 end
+local function refreshObjective()
+	local intro = player:GetAttribute("ShortDriveHint")
+	objective.Visible = (goalText ~= "" or typeof(intro) == "string")
+		and not UiKit.hasOpenPanel()
+		and player:GetAttribute("PlacingMachine") ~= true
+		and player:GetAttribute("BuildingYard") ~= true
+	if objective.Visible then
+		local hint = if goalId == "get_pickup" or goalId == "haul" or goalId == "sell_load" or goalId == "process"
+			then player:GetAttribute("GuideHaulHint")
+			else nil
+		objective.Text = if typeof(hint) == "string" then hint
+			elseif typeof(intro) == "string" then intro
+			else goalText .. goalProgress()
+	end
+end
+for _, attribute in { "GuideHaulHint", "ShortDriveHint", "PlacingMachine", "BuildingYard" } do
+	player:GetAttributeChangedSignal(attribute):Connect(refreshObjective)
+end
 task.spawn(function()
 	while true do
-		if objective.Visible then
-			objective.Text = goalText .. goalProgress()
-		end
-		task.wait(0.5)
+		refreshObjective()
+		task.wait(0.3)
 	end
 end)
 
@@ -576,8 +702,6 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 				up.name,
 				up.shopName
 			)
-		objective.Text = goalText .. goalProgress()
-		objective.Visible = true
 		player:SetAttribute("GoalIndex", nil)
 	elseif typeof(s.text) == "string" then
 		local goal: string = s.text
@@ -586,16 +710,25 @@ Remotes.get("Objective").OnClientEvent:Connect(function(state: unknown)
 			goal = (goal:gsub("Hold E on", "Hold the button on"))
 			goal = (goal:gsub("click the ground", "tap the ground"))
 		end
-		goalText = string.format("Goal %d/%d: %s", s.index, s.total, goal)
+		goalText = if UserInputService.TouchEnabled then goal else string.format("Goal %d/%d: %s", s.index, s.total, goal)
 		goalId = if Objectives[s.index] then Objectives[s.index].id else ""
-		objective.Text = goalText .. goalProgress()
-		objective.Visible = true
 		player:SetAttribute("GoalIndex", s.index) -- read by Starter (welcome card); local only
 	else
-		objective.Visible = false
+		goalText = ""
+		goalId = ""
 		player:SetAttribute("GoalIndex", nil)
 	end
+	refreshObjective()
 end)
+
+-- The HUD may finish loading after the server's first objective update.
+local function requestObjective()
+	if player:GetAttribute("SaveStatus") == "ready" then
+		Remotes.get("RequestObjective"):FireServer()
+	end
+end
+player:GetAttributeChangedSignal("SaveStatus"):Connect(requestObjective)
+requestObjective()
 
 -- Yard: panel + grid placement ----------------------------------------------------------------
 local unplaced: { [string]: number } = {}
@@ -653,6 +786,7 @@ yardList.CanvasSize = UDim2.new()
 yardList.Parent = yardPanel
 local yardLayout = Instance.new("UIListLayout")
 yardLayout.Padding = UDim.new(0, 6)
+yardLayout.SortOrder = Enum.SortOrder.LayoutOrder
 yardLayout.Parent = yardList
 
 -- Rotate / cancel bar (touch friendly) shown while placing.
@@ -733,7 +867,13 @@ local function rotatePlacing()
 	end
 end
 
+local updatePlacement: () -> ()
+
 local function confirmPlacing()
+	if pendingPlacement then
+		return
+	end
+	updatePlacement()
 	local p = placing
 	local plot = myPlot()
 	-- A red ghost stays put so the player can move it instead of losing placement mode.
@@ -804,17 +944,38 @@ local function beginPlacing()
 end
 
 local function refreshYardList()
+	if not yardPanel.Visible then
+		return
+	end
 	for _, child in yardList:GetChildren() do
 		if child:IsA("Frame") or child:IsA("TextLabel") then
 			child:Destroy()
 		end
 	end
-	local any = false
-	for machineId, count in unplaced do
-		any = true
+	local message: string? = nil
+	if player:GetAttribute("YardWaiting") == true then
+		message = "All yards are full. Your plot will be ready when one opens."
+	elseif not myPlot() then
+		message = if player:GetAttribute("SaveStatus") == "ready"
+			then "Use the Yard Office to travel to your yard before placing machines."
+			else "Your yard will be ready after your save loads."
+	end
+	local items = {}
+	if not message then
+		for machineId in unplaced do
+			if Machines[machineId] then
+				table.insert(items, machineId)
+			end
+		end
+		table.sort(items, function(a, b)
+			return Machines[a].displayName < Machines[b].displayName
+		end)
+	end
+	for index, machineId in items do
 		local def = Machines[machineId]
 		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 48)
+		row.Size = UDim2.new(1, -6, 0, 52)
+		row.LayoutOrder = index
 		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
 		row.Parent = yardList
 		local name = Instance.new("TextLabel")
@@ -828,37 +989,38 @@ local function refreshYardList()
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 17
 		limit.Parent = name
-		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
+		name.Text = string.format("%s x%d", def.displayName, unplaced[machineId])
 		name.Parent = row
 		local place = Instance.new("TextButton")
-		place.Size = UDim2.fromOffset(92, 38)
-		place.Position = UDim2.new(1, -98, 0, 5)
+		place.Size = UDim2.fromOffset(92, 44)
+		place.Position = UDim2.new(1, -98, 0, 4)
 		place.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
 		place.Text = "Place"
 		place.TextColor3 = Color3.new(1, 1, 1)
 		place.TextScaled = true
 		place.Parent = row
 		place.Activated:Connect(function()
-			if not def or not myPlot() or player:GetAttribute("BuildingYard") == true then
+			if not myPlot() or player:GetAttribute("BuildingYard") == true then
 				return
 			end
 			stopPlacing()
 			local w, d = Yard.footprint(def.footprint, 0)
 			placing = { machineId = machineId, rot = 0, w = w, d = d, cx = 0, cz = 0 }
-			ghost = Instance.new("Part")
-			ghost.Name = "PlacementGhost"
-			ghost.Anchored = true
-			ghost.CanCollide = false
-			ghost.CanQuery = false
-			ghost.Transparency = 0.5
-			ghost.Material = Enum.Material.Neon
-			ghost.Parent = Workspace
+			local preview = Instance.new("Part")
+			preview.Name = "PlacementGhost"
+			preview.Anchored = true
+			preview.CanCollide = false
+			preview.CanQuery = false
+			preview.Transparency = 0.5
+			preview.Material = Enum.Material.Neon
+			ghost = preview
+			preview.Parent = Workspace
 			yardPanel.Visible = false
 			placeBar.Visible = true
 			beginPlacing()
 		end)
 	end
-	if not any then
+	if #items == 0 then
 		local empty = Instance.new("TextLabel")
 		empty.Size = UDim2.new(1, -6, 0, 60)
 		empty.BackgroundTransparency = 1
@@ -866,9 +1028,26 @@ local function refreshYardList()
 		empty.TextWrapped = true
 		empty.TextScaled = true
 		empty.Font = Enum.Font.Gotham
-		empty.Text = "No machines to place. Buy some at Ironworks Equipment."
+		empty.Text = message or "No machines to place. Buy some at Ironworks Equipment."
 		empty.Parent = yardList
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 18
+		limit.Parent = empty
 	end
+end
+
+yardPanel:GetPropertyChangedSignal("Visible"):Connect(refreshYardList)
+player:GetAttributeChangedSignal("SaveStatus"):Connect(refreshYardList)
+player:GetAttributeChangedSignal("YardWaiting"):Connect(refreshYardList)
+do
+	local plotName = "Yard_" .. player.UserId
+	local function plotChanged(child: Instance)
+		if child.Name == plotName then
+			refreshYardList()
+		end
+	end
+	Workspace.ChildAdded:Connect(plotChanged)
+	Workspace.ChildRemoved:Connect(plotChanged)
 end
 
 Remotes.get("YardState").OnClientEvent:Connect(function(state: unknown)
@@ -894,7 +1073,9 @@ RunService.RenderStepped:Connect(function()
 		and not yardPanel.Visible
 		and not placing
 	if yardPulse.Enabled then
-		yardPulse.Transparency = 0.5 - 0.5 * math.sin(os.clock() * 5)
+		yardPulse.Transparency = if UiKit.reducedMotion()
+			then 0.35
+			else 0.5 - 0.5 * math.sin(os.clock() * 5)
 	end
 end)
 
@@ -909,31 +1090,6 @@ end)
 
 rotateButton.Activated:Connect(rotatePlacing)
 cancelButton.Activated:Connect(stopPlacing)
-
--- Cells already used by placed machines (read from the replicated attributes on each machine part).
-local function takenCells(plot: Model): { [string]: boolean }
-	local cells = {}
-	for _, inst in plot:GetDescendants() do
-		local machineId = inst:GetAttribute("MachineId")
-		if machineId then
-			local cx, cz = inst:GetAttribute("Cx"), inst:GetAttribute("Cz")
-			local w, d = inst:GetAttribute("W"), inst:GetAttribute("D")
-			if
-				typeof(cx) == "number"
-				and typeof(cz) == "number"
-				and typeof(w) == "number"
-				and typeof(d) == "number"
-			then
-				for x = cx, cx + w - 1 do
-					for z = cz, cz + d - 1 do
-						cells[x .. "," .. z] = true
-					end
-				end
-			end
-		end
-	end
-	return cells
-end
 
 local function placementValid(
 	plot: Model,
@@ -955,12 +1111,12 @@ local function placementValid(
 			end
 		end
 	end
-	local taken = takenCells(plot)
-	for x = p.cx, p.cx + p.w - 1 do
-		for z = p.cz, p.cz + p.d - 1 do
-			if taken[x .. "," .. z] then
-				return false
-			end
+	for _, child in plot:GetChildren() do
+		local rect = PlacementPreview.machineRect(child)
+		if rect and p.cx < rect.cx + rect.w and rect.cx < p.cx + p.w
+			and p.cz < rect.cz + rect.d and rect.cz < p.cz + p.d
+		then
+			return false
 		end
 	end
 	return true
@@ -971,12 +1127,12 @@ local function hidePlacementGhost(part: Part)
 	part.Transparency = 1
 end
 
-RunService.RenderStepped:Connect(function()
+updatePlacement = function()
 	local p = placing
-	local plot = myPlot()
 	if not p or not ghost then
 		return
 	end
+	local plot = myPlot()
 	if not plot then
 		stopPlacing()
 		return
@@ -1025,16 +1181,11 @@ RunService.RenderStepped:Connect(function()
 	placeHint.Size = UDim2.new(1, 0, 0, 30)
 	placeHint.Position = UDim2.fromOffset(0, -32)
 	placeHint.TextWrapped = true
-	if math.abs(ray.Direction.Y) < 1e-4 then
+	local hit = PlacementPreview.onPlane(ray, origin.Y + 0.4)
+	if not hit then
 		hidePlacementGhost(ghost)
 		return
 	end
-	local t = (origin.Y + 0.4 - ray.Origin.Y) / ray.Direction.Y
-	if t < 0 then
-		hidePlacementGhost(ghost)
-		return
-	end
-	local hit = ray.Origin + ray.Direction * t
 	local cellsAttr = plot:GetAttribute("Cells")
 	local limit = if typeof(cellsAttr) == "number" then cellsAttr else Yard.CELLS
 	local cx = Yard.snapCell(hit.X - origin.X, p.w, limit)
@@ -1051,7 +1202,8 @@ RunService.RenderStepped:Connect(function()
 	local valid = not outside and placementValid(plot, p)
 	ghost:SetAttribute("Valid", valid)
 	ghost.Color = if valid then Color3.fromRGB(80, 220, 120) else Color3.fromRGB(230, 70, 70)
-end)
+end
+RunService.RenderStepped:Connect(updatePlacement)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	local p = placing
@@ -1068,22 +1220,24 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 end)
 
 -- Touch: a tap moves the ghost; a drag is the camera and moves nothing. Only the Place button confirms.
-local touchStarts: { [InputObject]: Vector3 } = {}
+local touchStarts: { [InputObject]: { at: Vector3, preview: Part } } = {}
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if placing and input.UserInputType == Enum.UserInputType.Touch and not processed then
-		touchStarts[input] = input.Position
+	local preview = ghost
+	if preview and input.UserInputType == Enum.UserInputType.Touch and not processed then
+		touchStarts[input] = { at = input.Position, preview = preview }
 	end
 end)
 UserInputService.InputEnded:Connect(function(input: InputObject)
 	local start = touchStarts[input]
 	touchStarts[input] = nil
-	if start and placing and (input.Position - start).Magnitude < 12 then
+	if start and start.preview == ghost and (input.Position - start.at).Magnitude < 12 then
 		touchPoint = Vector2.new(input.Position.X, input.Position.Y)
 	end
 end)
 
 -- Contract board panel --------------------------------------------------------------------------
 local Materials = require(Config:WaitForChild("Materials"))
+local Contracts = require(Config:WaitForChild("Contracts"))
 
 local contractFrame = Instance.new("Frame")
 contractFrame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1138,11 +1292,14 @@ contractList.Size = UDim2.new(1, -16, 1, -64)
 contractList.BackgroundTransparency = 1
 contractList.BorderSizePixel = 0
 contractList.ScrollBarThickness = 6
+contractList.Active = true
+contractList.ScrollingDirection = Enum.ScrollingDirection.Y
 contractList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 contractList.CanvasSize = UDim2.new()
 contractList.Parent = contractFrame
 local contractLayout = Instance.new("UIListLayout")
 contractLayout.Padding = UDim.new(0, 8)
+contractLayout.SortOrder = Enum.SortOrder.LayoutOrder
 contractLayout.Parent = contractList
 
 type ContractRow = {
@@ -1150,107 +1307,180 @@ type ContractRow = {
 	materialId: string,
 	qty: number,
 	reward: number,
-	secondsLeft: number,
+	expiresAt: number,
+	hands: number,
+	truck: number,
+	outOfReach: number,
 }
-local contractRows: { ContractRow } = {}
-local contractRefreshers: { () -> () } = {}
-local contractStamp = 0 -- os.clock() when the rows arrived, for the local countdown
+type ContractView = {
+	frame: Frame,
+	button: TextButton,
+	refresh: (ContractRow?, boolean?) -> (),
+}
+local contractViews: { [number]: ContractView } = {}
+
+local function selectedContractOrder(): number?
+	for _, view in contractViews do
+		if GuiService.SelectedObject == view.button then
+			return view.frame.LayoutOrder
+		end
+	end
+	return nil
+end
+
+local function restoreContractFocus(order: number?)
+	if not order or not contractFrame.Visible or UiKit.inputMode() ~= "gamepad" then
+		return
+	end
+	local selected = GuiService.SelectedObject
+	if selected and selected.Selectable and selected:IsDescendantOf(contractFrame) then
+		return
+	end
+	local best, bestIndex, distance = contractClose, math.huge, math.huge
+	for _, view in contractViews do
+		local nextIndex = view.frame.LayoutOrder
+		local gap = math.abs(nextIndex - order)
+		if view.button.Selectable and (gap < distance or (gap == distance and nextIndex < bestIndex)) then
+			best, bestIndex, distance = view.button, nextIndex, gap
+		end
+	end
+	GuiService.SelectedObject = best
+end
 
 local function formatTime(seconds: number): string
 	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
 end
 
-local function renderContracts()
-	table.clear(contractRefreshers)
-	local selected = GuiService.SelectedObject
-	local keep = if selected and selected:IsDescendantOf(contractList) then selected.Name else nil
-	for _, child in contractList:GetChildren() do
-		if child:IsA("Frame") then
-			child:Destroy()
-		end
+local function createContractView(row: ContractRow): ContractView
+	local def = Materials[row.materialId]
+
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -6, 0, 106)
+	frame.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+	frame.Parent = contractList
+	local frameCorner = Instance.new("UICorner")
+	frameCorner.CornerRadius = UDim.new(0, 8)
+	frameCorner.Parent = frame
+
+	-- The request, payout, counted stock and expiry stay visible at a glance.
+	local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Position = UDim2.fromOffset(10, y)
+		label.Size = UDim2.new(1, -20, 0, height)
+		label.BackgroundTransparency = 1
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextColor3 = Color3.new(1, 1, 1)
+		label.TextScaled = true
+		label.Font = font
+		label.Parent = frame
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = size
+		limit.Parent = label
+		return label
 	end
-	for _, row in contractRows do
-		local def = Materials[row.materialId]
-
-		local frame = Instance.new("Frame")
-		frame.Size = UDim2.new(1, -6, 0, 78)
-		frame.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
-		frame.Parent = contractList
-		local frameCorner = Instance.new("UICorner")
-		frameCorner.CornerRadius = UDim.new(0, 8)
-		frameCorner.Parent = frame
-
-		-- What is wanted, what it pays, then how far along you are.
-		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
-			local label = Instance.new("TextLabel")
-			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -138, 0, height)
-			label.BackgroundTransparency = 1
-			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.new(1, 1, 1)
-			label.TextScaled = true
-			label.Font = font
-			label.Parent = frame
-			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = size
-			limit.Parent = label
-			return label
+	local request = line(8, 22, 17, Enum.Font.GothamBold)
+	request.Size = UDim2.new(1, -108, 0, 22)
+	request.Text = string.format("%d × %s", row.qty, if def then def.displayName else row.materialId)
+	local pay = line(8, 22, 17, Enum.Font.GothamBlack)
+	pay.Position = UDim2.new(1, -94, 0, 8)
+	pay.Size = UDim2.fromOffset(84, 22)
+	pay.TextXAlignment = Enum.TextXAlignment.Right
+	pay.TextColor3 = Color3.fromRGB(255, 205, 60)
+	pay.Text = formatMoney(row.reward)
+	local stock = line(33, 19, 14, Enum.Font.Gotham)
+	local timer = line(62, 18, 13, Enum.Font.Gotham)
+	timer.Size = UDim2.new(1, -138, 0, 18)
+	local track = Instance.new("Frame")
+	track.Position = UDim2.fromOffset(10, 86)
+	track.Size = UDim2.new(1, -138, 0, 3)
+	track.BackgroundColor3 = Color3.fromRGB(32, 38, 50)
+	track.BorderSizePixel = 0
+	track.Parent = frame
+	local fill = Instance.new("Frame")
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	local deliver = Instance.new("TextButton")
+	deliver.Size = UDim2.fromOffset(110, 44)
+	deliver.Position = UDim2.new(1, -118, 0, 54)
+	deliver.TextWrapped = true
+	deliver.TextColor3 = Color3.new(1, 1, 1)
+	deliver.TextScaled = true
+	deliver.Font = Enum.Font.GothamBold
+	deliver.Name = "Deliver" .. row.id
+	deliver.Parent = frame
+	local deliverRound = Instance.new("UICorner")
+	deliverRound.CornerRadius = UDim.new(0, 8)
+	deliverRound.Parent = deliver
+	local deliverLimit = Instance.new("UITextSizeConstraint")
+	deliverLimit.MaxTextSize = 20
+	deliverLimit.Parent = deliver
+	local canDeliver, canRoute, atBoard = false, false, false
+	local busyUntil = 0
+	local function refresh(updated: ContractRow?, nearBoard: boolean?)
+		if updated then
+			row = updated
+			atBoard = nearBoard == true
 		end
-		line(8, 22, 17, Enum.Font.GothamBold).Text =
-			string.format("%d x %s", row.qty, if def then def.displayName else row.materialId)
-		local pay = line(32, 20, 17, Enum.Font.GothamBlack)
-		pay.TextColor3 = Color3.fromRGB(255, 205, 60)
-		pay.Text = formatMoney(row.reward)
-		local sub = line(55, 16, 13, Enum.Font.Gotham)
-		local deliver = Instance.new("TextButton")
-		deliver.Size = UDim2.fromOffset(110, 56)
-		deliver.Position = UDim2.new(1, -118, 0, 11)
-		deliver.TextColor3 = Color3.new(1, 1, 1)
-		deliver.TextScaled = true
-		deliver.Font = Enum.Font.GothamBold
-		deliver.Name = "Deliver" .. row.id
-		deliver.Parent = frame
-		local deliverRound = Instance.new("UICorner")
-		deliverRound.CornerRadius = UDim.new(0, 8)
-		deliverRound.Parent = deliver
-		local deliverLimit = Instance.new("UITextSizeConstraint")
-		deliverLimit.MaxTextSize = 20
-		deliverLimit.Parent = deliver
-		local canDeliver = false
-		local function refresh()
-			local have = player:GetAttribute("Inv_" .. row.materialId)
-			local haveNumber = if typeof(have) == "number" then have else 0
-			local left = math.max(0, row.secondsLeft - math.floor(os.clock() - contractStamp))
-			canDeliver = left > 0 and haveNumber >= row.qty
-			sub.Text = string.format(
-				"You have %d · %s",
-				haveNumber,
-				if left <= 0 then "Expired" else formatTime(left) .. " left"
-			)
-			sub.TextColor3 = if left <= 0
-				then Color3.fromRGB(220, 110, 110)
-				elseif left < 60 then Color3.fromRGB(240, 170, 90)
-				else Color3.fromRGB(170, 175, 190)
-			deliver.Text = if left <= 0
-				then "Expired"
-				elseif canDeliver then "Deliver"
-				else string.format("Need %d", row.qty - haveNumber)
-			deliver.BackgroundColor3 = if canDeliver
-				then Color3.fromRGB(50, 140, 80)
-				else Color3.fromRGB(85, 85, 90)
-			deliver.AutoButtonColor = canDeliver
-		end
-		table.insert(contractRefreshers, refresh)
+		local available = row.hands + row.truck
+		local need = math.max(0, row.qty - available)
+		local left = Contracts.secondsRemaining(row.expiresAt, Workspace:GetServerTimeNow())
+		canDeliver = atBoard and left > 0 and need == 0
+		canRoute = not atBoard and left > 0
+		local waiting = canDeliver and os.clock() < busyUntil
+		stock.Text = if row.outOfReach > 0
+			then string.format("Bag %d  /  Truck away (%d)", row.hands, row.outOfReach)
+			else string.format("Bag %d  +  Truck %d", row.hands, row.truck)
+		fill.Size = UDim2.fromScale(math.clamp(available / row.qty, 0, 1), 1)
+		fill.BackgroundColor3 = if need == 0 then Color3.fromRGB(90, 190, 120) else Color3.fromRGB(245, 195, 60)
+		timer.Text = if left <= 0 then "Expired" else formatTime(left) .. " left"
+		timer.TextColor3 = if left <= 0
+			then Color3.fromRGB(220, 110, 110)
+			elseif left < 60 then Color3.fromRGB(240, 170, 90)
+			else Color3.fromRGB(170, 175, 190)
+		deliver.Text = if left <= 0
+			then "Expired"
+			elseif canRoute then "Track board"
+			elseif waiting then "Sending..."
+			elseif canDeliver then "Deliver"
+			elseif row.outOfReach >= need then "Park truck nearby"
+			else string.format("Need %d", need)
+		deliver.BackgroundColor3 = if canDeliver
+			then Color3.fromRGB(50, 140, 80)
+			elseif canRoute then Color3.fromRGB(65, 89, 124)
+			else Color3.fromRGB(85, 85, 90)
+		deliver.Selectable = canDeliver or canRoute
+		deliver.AutoButtonColor = (canDeliver and not waiting) or canRoute
+	end
+	deliver.Activated:Connect(function()
 		refresh()
-		deliver.Activated:Connect(function()
-			if canDeliver then
-				Remotes.get("DeliverContract"):FireServer(row.id)
-			end
-		end)
-		if keep == deliver.Name then
-			GuiService.SelectedObject = deliver
+		if canDeliver and os.clock() >= busyUntil then
+			busyUntil = os.clock() + 1.25
+			refresh()
+			Remotes.get("DeliverContract"):FireServer(row.id)
+		elseif canRoute then
+			Remotes.get("RecapWaypoint"):FireServer("ContractBoard")
+			contractFrame.Visible = false
+		end
+	end)
+	return { frame = frame, button = deliver, refresh = refresh }
+end
+
+local function renderContracts(rows: { ContractRow }, atBoard: boolean)
+	local selectedOrder = selectedContractOrder()
+	local nextViews: { [number]: ContractView } = {}
+	for order, row in rows do
+		local view = contractViews[row.id] or createContractView(row)
+		view.frame.LayoutOrder = order
+		view.refresh(row, atBoard)
+		nextViews[row.id] = view
+	end
+	for id, view in contractViews do
+		if not nextViews[id] then
+			view.frame:Destroy()
 		end
 	end
+	contractViews = nextViews
+	restoreContractFocus(selectedOrder)
 end
 
 Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
@@ -1261,24 +1491,24 @@ Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(s.contracts) ~= "table" then
 		return
 	end
-	contractRows = s.contracts
-	contractStamp = os.clock()
 	if s.open == true then
 		contractFrame.Visible = true
 	end
 	if contractFrame.Visible then
-		renderContracts()
+		renderContracts(s.contracts, s.atBoard == true)
 	end
 end)
 
--- Keep the countdown and "you have" numbers fresh while the panel is open.
+-- Keep the countdown fresh between server stock updates.
 task.spawn(function()
 	while true do
 		task.wait(1)
 		if contractFrame.Visible then
-			for _, refresh in contractRefreshers do
-				refresh()
+			local selectedOrder = selectedContractOrder()
+			for _, view in contractViews do
+				view.refresh(nil, nil)
 			end
+			restoreContractFocus(selectedOrder)
 		end
 	end
 end)
@@ -1523,110 +1753,181 @@ codexButton.Activated:Connect(function()
 end)
 
 -- Dismantle juice: a ding that rises each step, a particle pop, a step toast and a loot tally -------
-local SoundService = game:GetService("SoundService")
-local Debris = game:GetService("Debris")
+do
+	local Audio = require(Config:WaitForChild("Audio"))
+	local SoundEffects = require(script:WaitForChild("SoundEffects"))
+	local Debris = game:GetService("Debris")
 
-local stepLabel = Instance.new("TextLabel")
-stepLabel.Name = "StepToast"
-stepLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-stepLabel.Position = UDim2.fromScale(0.5, 0.66)
-stepLabel.Size = UDim2.fromOffset(360, 40)
-stepLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-stepLabel.BackgroundTransparency = 0.25
-stepLabel.TextColor3 = Color3.fromRGB(255, 235, 150)
-stepLabel.TextScaled = true
-stepLabel.Font = Enum.Font.GothamBold
-stepLabel.Visible = false
-stepLabel.Parent = gui
-Instance.new("UICorner").Parent = stepLabel
-local stepToken = 0
+	local stepLabel = Instance.new("TextLabel")
+	stepLabel.Name = "StepToast"
+	stepLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	stepLabel.Position = UDim2.fromScale(0.5, 0.66)
+	stepLabel.Size = UDim2.new(0.86, 0, 0, 52)
+	stepLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+	stepLabel.BackgroundTransparency = 0.25
+	stepLabel.TextColor3 = Color3.fromRGB(255, 235, 150)
+	stepLabel.TextScaled = true
+	stepLabel.TextWrapped = true
+	stepLabel.Font = Enum.Font.GothamBold
+	stepLabel.Visible = false
+	stepLabel.Parent = gui
+	Instance.new("UICorner").Parent = stepLabel
+	do
+		local bounds = Instance.new("UISizeConstraint")
+		bounds.MaxSize = Vector2.new(520, 52)
+		bounds.Parent = stepLabel
+		local textBounds = Instance.new("UITextSizeConstraint")
+		textBounds.MinTextSize = 12
+		textBounds.MaxTextSize = 20
+		textBounds.Parent = stepLabel
+	end
+	local stepToken = 0
+	local clearPromptProgress: (() -> ())? = nil
 
-local function playDing(step: number, total: number, final: boolean)
-	local sound = Instance.new("Sound")
-	sound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	sound.Volume = 0.6
-	-- Pitch climbs with progress; the last step jumps higher as a stinger.
-	sound.PlaybackSpeed = 0.9 + 0.5 * (step / math.max(total, 1)) + (if final then 0.3 else 0)
-	sound.Parent = SoundService
-	sound:Play()
-	Debris:AddItem(sound, 3)
-end
-
-local function popAt(position: Vector3, big: boolean)
-	local anchor = Instance.new("Part")
-	anchor.Anchored = true
-	anchor.CanCollide = false
-	anchor.CanQuery = false
-	anchor.CanTouch = false
-	anchor.Transparency = 1
-	anchor.Size = Vector3.one
-	anchor.Position = position
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Rate = 0
-	emitter.Lifetime = NumberRange.new(0.4, 0.8)
-	emitter.Speed = NumberRange.new(12, 22)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Size = NumberSequence.new(0.5, 0)
-	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(255, 120, 50))
-	emitter.LightEmission = 0.6
-	emitter.Parent = anchor
-	anchor.Parent = Workspace
-	emitter:Emit(if big then 40 else 14)
-	Debris:AddItem(anchor, 1.5)
-end
-
-Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
-	if typeof(payload) ~= "table" then
-		return
-	end
-	local p = payload :: any
-	if typeof(p.stage) ~= "number" or typeof(p.total) ~= "number" then
-		return
-	end
-	local final = typeof(p.loot) == "table"
-	playDing(p.stage, p.total, final)
-	if typeof(p.object) == "Instance" and p.object:IsA("Model") then
-		popAt(p.object:GetPivot().Position + Vector3.new(0, 2, 0), final)
-	end
-	-- One hold is one step: say so on the prompt itself, or a first hold looks like it did nothing.
-	local object: any = p.object
-	local body: Instance? = if typeof(object) == "Instance"
-		then object:FindFirstChild("Body")
-		else nil
-	local prompt = if body then body:FindFirstChildOfClass("ProximityPrompt") else nil
-	if prompt then
-		prompt.ActionText = if final
-			then "Dismantle"
-			else string.format("Again! %d of %d done", p.stage, p.total)
-	end
-	local text = string.format("Step %d/%d - hold again!", p.stage, p.total)
-	if final then
-		local parts = {}
-		for materialId, qty in p.loot do
-			local def = Materials[materialId]
-			table.insert(
-				parts,
-				string.format("+%d %s", qty, if def then def.displayName else materialId)
-			)
+	local function clearProgress()
+		if clearPromptProgress then
+			clearPromptProgress()
 		end
-		table.sort(parts)
-		-- No materials means the pay is lying on the ground as parts.
-		text = "Stripped! "
-			.. (if #parts == 0 then "Collect your parts." else table.concat(parts, ", "))
-		stepLabel.Size = UDim2.fromOffset(520, 40)
-	else
-		stepLabel.Size = UDim2.fromOffset(240, 40)
 	end
-	stepToken += 1
-	local mine = stepToken
-	stepLabel.Text = text
-	stepLabel.Visible = true
-	task.delay(if final then 3 else 2.5, function()
-		if stepToken == mine then
-			stepLabel.Visible = false
+
+	local function showPromptProgress(object: unknown, stage: number, total: number): boolean
+		if typeof(object) ~= "Instance" or not object:IsA("Model") then
+			return false
+		end
+		local primary = object.PrimaryPart
+		local prompt = primary and primary:FindFirstChild("ProximityPrompt")
+		if not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled or prompt.ActionText ~= "Dismantle" then
+			return false
+		end
+		local original = prompt.ObjectText
+		local progress = string.format("%s  %d/%d", original, stage, total)
+		prompt.ObjectText = progress
+		local stageChanged = object:GetAttributeChangedSignal("Stage"):Connect(function()
+			if object:GetAttribute("Stage") ~= stage then
+				clearProgress()
+			end
+		end)
+		local removed = prompt.Destroying:Once(clearProgress)
+		clearPromptProgress = function()
+			clearPromptProgress = nil
+			stageChanged:Disconnect()
+			removed:Disconnect()
+			if prompt.Parent and prompt.ObjectText == progress then
+				prompt.ObjectText = original
+			end
+		end
+		return true
+	end
+
+	UserInputService.LastInputTypeChanged:Connect(function()
+		if UiKit.inputMode() ~= "touch" then
+			clearProgress()
 		end
 	end)
-end)
+
+	local function playDing(step: number, total: number, final: boolean)
+		-- Pitch climbs with progress; the last step jumps higher as a stinger.
+		local pitch = 0.9 + 0.5 * (step / math.max(total, 1)) + (if final then 0.3 else 0)
+		SoundEffects.play(Audio.IDS.salvageStep, 0.6, pitch)
+	end
+
+	local function popAt(position: Vector3, big: boolean)
+		local anchor = Instance.new("Part")
+		anchor.Anchored = true
+		anchor.CanCollide = false
+		anchor.CanQuery = false
+		anchor.CanTouch = false
+		anchor.Transparency = 1
+		anchor.Size = Vector3.one
+		anchor.Position = position
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Rate = 0
+		emitter.Lifetime = NumberRange.new(0.4, 0.8)
+		emitter.Speed = NumberRange.new(12, 22)
+		emitter.SpreadAngle = Vector2.new(180, 180)
+		emitter.Size = NumberSequence.new(0.5, 0)
+		emitter.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(255, 120, 50))
+		emitter.LightEmission = 0.6
+		emitter.Parent = anchor
+		anchor.Parent = Workspace
+		emitter:Emit(if big then 40 else 14)
+		Debris:AddItem(anchor, 1.5)
+	end
+
+	Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
+		if typeof(payload) ~= "table" then
+			return
+		end
+		local p = payload :: any
+		if typeof(p.stage) ~= "number" or typeof(p.total) ~= "number" then
+			return
+		end
+		local final = typeof(p.loot) == "table"
+		playDing(p.stage, p.total, final)
+		if
+			player:GetAttribute("Setting_lowGraphics") ~= true
+			and not UiKit.reducedMotion()
+			and typeof(p.object) == "Instance"
+			and p.object:IsA("Model")
+		then
+			popAt(p.object:GetPivot().Position + Vector3.new(0, 2, 0), final)
+		end
+		local touch = UiKit.inputMode() == "touch"
+		clearProgress()
+		if touch and not final and showPromptProgress(p.object, p.stage, p.total) then
+			stepLabel.Visible = false
+			return
+		end
+
+		local text = string.format("Step %d of %d. Hold again.", p.stage, p.total)
+		if final then
+			local parts = {}
+			for materialId, qty in p.loot do
+				local def = Materials[materialId]
+				table.insert(
+					parts,
+					string.format("+%d %s", qty, if def then def.displayName else materialId)
+				)
+			end
+			table.sort(parts)
+			local destinations = {}
+			if p.truck == true then
+				table.insert(destinations, "pickup bed")
+			end
+			if p.backpack == true then
+				table.insert(destinations, "backpack")
+			end
+			if p.spill == true then
+				table.insert(destinations, "pile nearby")
+			end
+			if p.looseParts == true then
+				table.insert(destinations, "loose parts nearby")
+			end
+			local summary = if #destinations > 0 then "Salvage · " .. table.concat(destinations, " + ")
+				elseif #parts > 0 then table.concat(parts, ", ")
+				else "Dismantled."
+			if touch then
+				local notifications = playerGui:FindFirstChild("Notifications")
+				local localToast = notifications and notifications:FindFirstChild("PostLocalToast")
+				if localToast and localToast:IsA("BindableEvent") then
+					stepLabel.Visible = false
+					localToast:Fire(summary)
+					return
+				end
+			end
+			text = if #parts > 0 and #destinations > 0 then table.concat(parts, ", ") .. "\n" .. summary else summary
+		end
+		stepToken += 1
+		local mine = stepToken
+		stepLabel.Text = text
+		stepLabel.Visible = true
+		task.delay(if final then 3 else 2.5, function()
+			if stepToken == mine then
+				stepLabel.Visible = false
+			end
+		end)
+	end)
+end
 
 -- Weather visuals: screen dimming and rain particles above the camera (cosmetic only) ---------------
 local WeatherConfig = require(Config:WaitForChild("Weather"))
@@ -1658,15 +1959,24 @@ rain.Orientation = Enum.ParticleOrientation.VelocityParallel
 rain.Parent = rainPart
 rainPart.Parent = Workspace
 
-RunService.RenderStepped:Connect(function()
+local function updateWeather()
 	local state = WeatherConfig.STATES[tostring(Workspace:GetAttribute("Weather"))]
+	local lowGraphics = player:GetAttribute("Setting_lowGraphics") == true
+	rain.Rate = if state and not lowGraphics then state.rain else 0
+	weatherDim.Brightness = -(if state then state.dim else 0)
+	if lowGraphics then
+		rain:Clear()
+	end
+end
+Workspace:GetAttributeChangedSignal("Weather"):Connect(updateWeather)
+player:GetAttributeChangedSignal("Setting_lowGraphics"):Connect(updateWeather)
+updateWeather()
+
+RunService.RenderStepped:Connect(function()
 	local camera = Workspace.CurrentCamera
-	if camera then
+	if camera and rain.Rate > 0 then
 		rainPart.Position = camera.CFrame.Position + Vector3.new(0, 35, 0)
 	end
-	local rate = if state then state.rain else 0
-	rain.Rate = rate
-	weatherDim.Brightness = -(if state then state.dim else 0)
 end)
 
 -- Paint picker (garage cosmetics) -------------------------------------------------------------
@@ -1755,10 +2065,11 @@ end)
 
 -- Phone and controller pass for the panels built in this file (planner Q29). In its own block to save registers.
 do
-	UiKit.fit(shopFrame, 380, 360)
-	UiKit.fit(contractFrame, 420, 330)
-	UiKit.fit(codexFrame, 380, 330)
-	UiKit.fit(paintFrame, 408, 258)
+	UiKit.fit(shopFrame, 680, 470)
+	UiKit.fit(contractFrame, 480, 380)
+	UiKit.fit(codexFrame, 460, 380)
+	UiKit.fit(paintFrame, 420, 280)
+	UiKit.fit(yardPanel, 380, 320)
 	UiKit.addCloseButton(codexFrame)
 	UiKit.addCloseButton(paintFrame)
 	UiKit.addCloseButton(yardPanel)
@@ -1800,32 +2111,6 @@ do
 	end
 
 	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel, paintFrame }
-	local function closeOpen(_name: string, state: Enum.UserInputState)
-		if state == Enum.UserInputState.Begin then
-			for _, panel in panels do
-				panel.Visible = false
-			end
-		end
-		return Enum.ContextActionResult.Sink
-	end
-	local function updateCloseBinding()
-		local open = false
-		for _, panel in panels do
-			open = open or panel.Visible
-		end
-		if open then
-			ContextActionService:BindActionAtPriority(
-				"MotorClosePanel",
-				closeOpen,
-				false,
-				2500,
-				Enum.KeyCode.ButtonB
-			)
-		else
-			ContextActionService:UnbindAction("MotorClosePanel")
-		end
-	end
-
 	for _, panel in panels do
 		UiKit.enforce(panel)
 		-- A controller must land on a button, never on the list box behind it.
@@ -1837,7 +2122,7 @@ do
 		UiKit.focusOnOpen(panel, function()
 			return firstButton(panel)
 		end)
-		panel:GetPropertyChangedSignal("Visible"):Connect(updateCloseBinding)
+		UiKit.closeOnB(panel)
 	end
 
 	-- The shop, contract and yard lists are rebuilt while open; keep a controller from losing its selection.
@@ -1858,24 +2143,27 @@ do
 		end)
 	end
 
-	-- Narrow screens: the centred HUD line would cover the Codex, Paint and Map buttons, so lift it above that row.
-	local camera = Workspace.CurrentCamera
-	local function layoutBottom()
-		local narrow = UserInputService.TouchEnabled or camera.ViewportSize.X < 760
-		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 30) else UDim2.fromOffset(560, 40)
-		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
-		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
-		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
-		local short = camera.ViewportSize.Y < 500
-		-- Q32: on a short touch screen the bottom-left corner belongs to the thumbstick, so the button row and the
-		-- Yard, Codex, Paint and Map form a small block beside Stats and Sound, so the middle of the view stays clear
-		-- (MapScreen takes the fourth place), and the Yard and Paint panels open to the right of it.
-		local compact = UserInputService.TouchEnabled and short
-		-- A long goal must stay inside its box: scaled text spilled a second line onto the button row.
-		objective.TextScaled = not compact
-		-- Roomy desktop screen: the goal line sits just above the bottom bar instead of over the shop signs and sign
-		-- boards at the top, which is where the town is busiest. Touch screens and narrow windows keep it at the top.
-		if not UserInputService.TouchEnabled and camera.ViewportSize.X >= 1100 then
+	-- Share the phone minimap width with the objective banner so both fit on a short screen.
+	local MinimapLayout = require(Config:WaitForChild("Minimap"))
+	local function layoutBottom(viewport: Vector2)
+		local touch = UserInputService.TouchEnabled
+		local narrow = touch or viewport.X < 760
+		local safe = gui.AbsoluteSize
+		local width = if safe.X > 0 then safe.X else viewport.X
+		local height = if safe.Y > 0 then safe.Y else viewport.Y
+		local goalTop, goalHeight, cargoInset = DriveHudLayout.phoneHud(height)
+		local hudWidth = DriveHudLayout.cargoWidth(width)
+		hud.Size = if narrow then UDim2.fromOffset(hudWidth, math.max(DriveHudLayout.CARGO_HEIGHT, 44))
+			else UDim2.fromOffset(580, 48)
+		hud.Position = UDim2.new(0.5, 0, 1, if touch then -cargoInset elseif narrow then -64 else -10)
+		placeBar.Position = UDim2.new(0.5, 0, 1, if touch then -cargoInset - 46 elseif narrow then -112 else -62)
+		objective.TextScaled = not touch
+		local mapWidth = if touch then MinimapLayout.diameter(viewport.X, viewport.Y, true) else 0
+		objective.Size = if touch then UDim2.new(1, -mapWidth - 38, 0, goalHeight) else UDim2.new(0.6, 0, 0, 30)
+		if touch then
+			objective.AnchorPoint = Vector2.zero
+			objective.Position = UDim2.fromOffset(12, goalTop)
+		elseif viewport.X >= 1100 then
 			objective.AnchorPoint = Vector2.new(0.5, 1)
 			objective.Position = UDim2.new(0.5, 0, 1, if narrow then -104 else -56)
 		else
@@ -1885,33 +2173,14 @@ do
 		objective.TextSize = 14
 		objective.TextWrapped = true
 		objective.TextTruncate = Enum.TextTruncate.AtEnd
-		for panel, max in
-			{
-				[shopFrame :: GuiObject] = Vector2.new(380, 360),
-				[contractFrame :: GuiObject] = Vector2.new(420, 330),
-				[codexFrame :: GuiObject] = Vector2.new(380, 380),
-				[paintFrame :: GuiObject] = Vector2.new(408, 258),
-				[yardPanel :: GuiObject] = Vector2.new(320, 280),
-			}
-		do
-			UiKit.fit(panel, max.X, max.Y)
-			if short then
-				panel.AnchorPoint = Vector2.new(0.5, 1)
-				panel.Position = UDim2.new(0.5, 0, 1, -96)
-				panel.Size = UDim2.new(0.92, 0, 1, -104)
-			end
-			if compact then
-				panel.Position = UDim2.new(0.5, 0, 1, -8)
-				panel.Size = UDim2.new(0.92, 0, 1, -154)
-				local limit = panel:FindFirstChildOfClass("UISizeConstraint")
-				if limit then
-					limit.MinSize = Vector2.new(260, 150)
-				end
-			end
-		end
 	end
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
-	layoutBottom()
+	UiKit.watchViewport(layoutBottom)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local camera = Workspace.CurrentCamera
+		if camera then
+			layoutBottom(camera.ViewportSize)
+		end
+	end)
 end
 
 -- One panel at a time: they share the same corner of the screen and used to stack on each other.

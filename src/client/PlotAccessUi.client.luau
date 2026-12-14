@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -16,13 +17,13 @@ gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (Q
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.Name = "PlotAccessPanel"
 frame.Visible = false
+UiTheme.stylePanel(frame, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
-Instance.new("UICorner").Parent = frame
 
 local function text(parent: Instance, value: string, size: UDim2, position: UDim2): TextLabel
 	local label = Instance.new("TextLabel")
@@ -30,10 +31,14 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.Position = position
 	label.BackgroundTransparency = 1
 	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextColor3 = UiTheme.COLOR.TextPrimary
 	label.TextScaled = true
-	label.Font = Enum.Font.Gotham
+	label.Font = UiTheme.FONT.Body
 	label.Text = value
+	UiTheme.markStyled(label)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 18
+	limit.Parent = label
 	label.Parent = parent
 	return label
 end
@@ -42,24 +47,28 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	local made = Instance.new("TextButton")
 	made.Size = size
 	made.Position = position
-	made.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-	made.TextColor3 = Color3.new(1, 1, 1)
 	made.TextScaled = true
-	made.Font = Enum.Font.GothamBold
 	made.Text = value
+	UiTheme.styleButton(made, "secondary")
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 16
+	limit.Parent = made
 	made.Parent = parent
 	return made
 end
 
-text(frame, "Who can visit", UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
-text(
+local heading = text(frame, "WHO CAN VISIT", UDim2.new(1, -74, 0, 32), UDim2.fromOffset(16, 10))
+heading.Font = UiTheme.FONT.Display
+heading.TextColor3 = UiTheme.COLOR.Amber
+local sub = text(
 	frame,
 	"Trusted: may drive your truck, nothing else. Blocked: can't enter your yard.",
-	UDim2.new(1, -24, 0, 30),
-	UDim2.fromOffset(12, 40)
+	UDim2.new(1, -28, 0, 26),
+	UDim2.fromOffset(16, 44)
 )
-local close = button(frame, "X", UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
+sub.TextColor3 = UiTheme.COLOR.TextSecondary
+local close = button(frame, "X", UDim2.fromOffset(44, 44), UDim2.new(1, -54, 0, 10))
+UiTheme.styleButton(close, "danger")
 close.Activated:Connect(function()
 	frame.Visible = false
 end)

@@ -15,11 +15,12 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
-local Machines = require(Config:WaitForChild("Machines"))
 local Materials = require(Config:WaitForChild("Materials"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
+local PlacementPreview = require(script.Parent:WaitForChild("PlacementPreview"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -33,73 +34,69 @@ UiKit.enforce(gui)
 
 local function button(parent: Instance, value: string, color: Color3): TextButton
 	local made = Instance.new("TextButton")
-	made.BackgroundColor3 = color
-	made.TextColor3 = Color3.new(1, 1, 1)
 	made.TextScaled = true
-	made.Font = Enum.Font.GothamBold
 	made.Text = value
+	UiTheme.styleButton(made, "secondary")
+	made.BackgroundColor3 = color
 	made.Parent = parent
-	Instance.new("UICorner").Parent = made
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 20
+	limit.MaxTextSize = 16
 	limit.Parent = made
 	return made
 end
 
-local GREY = Color3.fromRGB(70, 74, 86)
-local GREEN = Color3.fromRGB(50, 140, 80)
+local GREY = UiTheme.COLOR.CardBg
+local GREEN = UiTheme.COLOR.Primary
 
-local open = button(gui, "Build", Color3.fromRGB(150, 105, 50))
-open.AnchorPoint = Vector2.new(0, 1)
+local entryGui = Instance.new("ScreenGui")
+entryGui.Name = "BuildEntry"
+entryGui.ResetOnSpawn = false
+entryGui.Enabled = false
+local open = button(entryGui, "Build", UiTheme.COLOR.Orange)
+open.Name = "BuildButton"
+open.Size = UDim2.fromOffset(100, 44)
 open.Visible = false
+entryGui.Parent = playerGui
 
 local bar = Instance.new("Frame")
+bar.Name = "BuildToolbar"
 bar.AnchorPoint = Vector2.new(0.5, 1)
-bar.Position = UDim2.new(0.5, 0, 1, -8)
-bar.Size = UDim2.new(0.96, 0, 0, 130)
-bar.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
-bar.BackgroundTransparency = 0.2
+bar.Position = UDim2.new(0.5, 0, 1, -10)
+bar.Size = UDim2.new(0.96, 0, 0, 134)
 bar.Visible = false
+UiTheme.stylePanel(bar, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.06 })
 bar.Parent = gui
-Instance.new("UICorner").Parent = bar
 local barLimit = Instance.new("UISizeConstraint")
 barLimit.Parent = bar
 
--- Same rule as the other HUD buttons: on a short touch screen they sit under the goal banner (Build after Map; the
--- left end of that row is the Stats button) and the bottom corners
--- belong to the thumbstick and jump button, so the bar stays narrow.
-local function layout()
-	local camera = Workspace.CurrentCamera
-	if not camera then
-		return
-	end
-	local compact = UserInputService.TouchEnabled and camera.ViewportSize.Y < 500
-	open.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	open.Position = if compact then UDim2.new(0.5, 220, 0, 96) else UDim2.new(0, 10, 1, -64) -- above Yard: the bottom row is full
-	open.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 44)
-	barLimit.MaxSize = Vector2.new(if compact then 460 else 560, 130)
-end
-Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-layout()
+UiKit.watchViewport(function(viewport)
+	local compact = UserInputService.TouchEnabled and viewport.Y < 500
+	barLimit.MaxSize = Vector2.new(if compact then 480 else 600, 134)
+end)
 
 local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -12, 0, 22)
-hint.Position = UDim2.fromOffset(6, 3)
+hint.Size = UDim2.new(1, -20, 0, 22)
+hint.Position = UDim2.fromOffset(10, 6)
 hint.BackgroundTransparency = 1
-hint.TextColor3 = Color3.new(1, 1, 1)
+hint.TextColor3 = UiTheme.COLOR.TextSecondary
 hint.TextScaled = true
-hint.Font = Enum.Font.Gotham
+hint.Font = UiTheme.FONT.Body
+UiTheme.markStyled(hint)
 hint.Parent = bar
+local hintLimit = Instance.new("UITextSizeConstraint")
+hintLimit.MaxTextSize = 13
+hintLimit.Parent = hint
 
 local function row(y: number): Frame
 	local made = Instance.new("Frame")
-	made.Size = UDim2.new(1, -8, 0, 48)
-	made.Position = UDim2.fromOffset(4, y)
+	made.Size = UDim2.new(1, -16, 0, 46)
+	made.Position = UDim2.fromOffset(8, y)
 	made.BackgroundTransparency = 1
+	UiTheme.markStyled(made)
 	made.Parent = bar
 	return made
 end
-local pieceRow, actionRow = row(27), row(79)
+local pieceRow, actionRow = row(31), row(82)
 
 -- Buttons share a row equally.
 local function slot(made: TextButton, index: number, count: number)
@@ -113,7 +110,12 @@ local level = 0
 local turn = 0
 local building = false
 local touchPoint: Vector2? = nil
-local target: { x: number, z: number }? = nil
+local target: Build.Piece? = nil
+local priorPromptEnabled: boolean? = nil
+local touchStarts: { [InputObject]: Vector3 } = {}
+local piecesFolder: Instance? = nil
+local pieceConnections: { RBXScriptConnection } = {}
+local occupiedCells: { [string]: boolean }? = nil
 local doomed: Model? = nil
 local ghosts: { BasePart } = {}
 local PAGE = 5
@@ -271,14 +273,31 @@ local function stop()
 	building = false
 	player:SetAttribute("BuildingYard", false)
 	ContextActionService:UnbindAction("MotorBuild")
-	ProximityPromptService.Enabled = true
+	if priorPromptEnabled ~= nil then
+		ProximityPromptService.Enabled = priorPromptEnabled
+		priorPromptEnabled = nil
+	end
+	for _, connection in pieceConnections do
+		connection:Disconnect()
+	end
+	table.clear(pieceConnections)
+	piecesFolder = nil
+	occupiedCells = nil
+	table.clear(touchStarts)
 	bar.Visible = false
 	clearGhosts()
 	showHud(true)
 end
 
--- The saved number of the aimed piece, or the request to place one.
+local updateAim: () -> ()
+
+-- Confirm against the latest aim, including after a tap, rotation or level change.
 local function act()
+	if not building then
+		return
+	end
+	occupiedCells = nil -- replication may have added a piece before its child signal runs
+	updateAim()
 	if not building then
 		return
 	end
@@ -290,8 +309,7 @@ local function act()
 	end
 	local at = target
 	if at then
-		local id = Build.LIST[selected].id
-		Remotes.get("BuildAction"):FireServer("place", id, at.x, at.z, level, turn)
+		Remotes.get("BuildAction"):FireServer("place", at.id, at.x, at.z, at.y, at.r)
 	end
 end
 
@@ -311,6 +329,7 @@ local function start()
 	building = true
 	player:SetAttribute("BuildingYard", true)
 	touchPoint = nil
+	priorPromptEnabled = ProximityPromptService.Enabled
 	ProximityPromptService.Enabled = false
 	GuiService.SelectedObject = nil
 	bar.Visible = true
@@ -360,6 +379,7 @@ end
 
 open.Activated:Connect(start)
 doneButton.Activated:Connect(stop)
+player.CharacterRemoving:Connect(stop)
 turnButton.Activated:Connect(rotate)
 levelButton.Activated:Connect(nextLevel)
 placeButton.Activated:Connect(act)
@@ -369,8 +389,26 @@ removeButton.Activated:Connect(function()
 end)
 
 local function taken(plot: Model): { [string]: boolean }
-	local out = {}
 	local folder = plot:FindFirstChild("Pieces")
+	if folder ~= piecesFolder then
+		for _, connection in pieceConnections do
+			connection:Disconnect()
+		end
+		table.clear(pieceConnections)
+		piecesFolder = folder
+		occupiedCells = nil
+		if folder then
+			local function refreshPieces()
+				occupiedCells = nil
+			end
+			table.insert(pieceConnections, folder.ChildAdded:Connect(refreshPieces))
+			table.insert(pieceConnections, folder.ChildRemoved:Connect(refreshPieces))
+		end
+	end
+	if occupiedCells then
+		return occupiedCells
+	end
+	local out = {}
 	if folder then
 		for _, model in folder:GetChildren() do
 			local piece = Build.decode(model:GetAttribute("Code"))
@@ -381,6 +419,7 @@ local function taken(plot: Model): { [string]: boolean }
 			end
 		end
 	end
+	occupiedCells = out
 	return out
 end
 
@@ -395,19 +434,10 @@ local function valid(plot: Model, piece: Build.Piece): boolean
 			return false
 		end
 	end
-	for _, inst in plot:GetDescendants() do
-		local machineId = inst:GetAttribute("MachineId")
-		if machineId then
-			local rect = {
-				cx = inst:GetAttribute("Cx"),
-				cz = inst:GetAttribute("Cz"),
-				w = inst:GetAttribute("W"),
-				d = inst:GetAttribute("D"),
-				flat = Machines[machineId] ~= nil and Machines[machineId].flat == true,
-			}
-			if Build.hitsMachine(piece, rect) then
-				return false
-			end
+	for _, child in plot:GetChildren() do
+		local rect = PlacementPreview.machineRect(child)
+		if rect and Build.hitsMachine(piece, rect) then
+			return false
 		end
 	end
 	return true
@@ -444,28 +474,31 @@ local function aimRemove(plot: Model, ray: Ray)
 end
 
 local function aimPlace(plot: Model, ray: Ray)
-	local origin = plot:GetAttribute("Origin") :: Vector3
+	local origin = plot:GetAttribute("Origin")
+	target = nil
+	if typeof(origin) ~= "Vector3" then
+		clearBoxes()
+		return
+	end
 	local def = Build.LIST[selected]
 	-- Aim at the plane the piece stands on (its top for a roof), so upper levels land where you point.
 	local height = Build.BASE + level * Build.LEVEL_HEIGHT
 	if def.kind == "roof" then
 		height += Build.LEVEL_HEIGHT
 	end
-	if math.abs(ray.Direction.Y) < 1e-4 then
-		return
-	end
-	local t = (origin.Y + height - ray.Origin.Y) / ray.Direction.Y
-	if t < 0 then
-		return
-	end
-	local hit = ray.Origin + ray.Direction * t
+	local hit = PlacementPreview.onPlane(ray, origin.Y + height)
 	local cellsAttr = plot:GetAttribute("Cells")
 	local cells = if typeof(cellsAttr) == "number" then cellsAttr else Yard.CELLS
-	local x = math.clamp(math.floor((hit.X - origin.X) / Yard.CELL), 0, cells - 1)
-	local z = math.clamp(math.floor((hit.Z - origin.Z) / Yard.CELL), 0, cells - 1)
-	target = { x = x, z = z }
+	local x = if hit then Yard.snapCell(hit.X - origin.X, 1, cells) else nil
+	local z = if hit then Yard.snapCell(hit.Z - origin.Z, 1, cells) else nil
+	if x == nil or z == nil then
+		clearBoxes()
+		return
+	end
 	local piece: Build.Piece = { id = def.id, x = x, z = z, y = level, r = turn }
-	local color = if valid(plot, piece)
+	local fits = valid(plot, piece)
+	target = if fits then piece else nil
+	local color = if fits
 		then Color3.fromRGB(80, 220, 120)
 		else Color3.fromRGB(230, 70, 70)
 	local boxes = Build.boxes(piece)
@@ -494,11 +527,7 @@ local function aimPlace(plot: Model, ray: Ray)
 	end
 end
 
-RunService.RenderStepped:Connect(function()
-	local hud = playerGui:FindFirstChild("MotorTycoonUI")
-	local panel = hud and hud:FindFirstChild("YardPanel")
-	local covered = panel ~= nil and panel:IsA("GuiObject") and panel.Visible -- the list opens over this spot
-	open.Visible = not building and not covered and player:GetAttribute("BuildOn") == true
+updateAim = function()
 	if not building then
 		return
 	end
@@ -519,9 +548,16 @@ RunService.RenderStepped:Connect(function()
 		doomed = nil
 		aimPlace(plot, aimRay(camera))
 	end
-end)
+end
 
-local touchStarts: { [InputObject]: Vector3 } = {}
+local function updateEntry()
+	entryGui.Enabled = player:GetAttribute("BuildOn") == true and not building
+end
+
+player:GetAttributeChangedSignal("BuildOn"):Connect(updateEntry)
+player:GetAttributeChangedSignal("BuildingYard"):Connect(updateEntry)
+updateEntry()
+RunService.RenderStepped:Connect(updateAim)
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if not building then
 		return

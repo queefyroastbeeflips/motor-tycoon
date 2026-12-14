@@ -10,16 +10,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 
-local WHITE = Color3.new(1, 1, 1)
-local DARK = Color3.fromRGB(28, 30, 36)
-local ROW = Color3.fromRGB(46, 49, 58)
-local GREEN = Color3.fromRGB(50, 140, 80)
-local BLUE = Color3.fromRGB(60, 110, 170)
-local RED = Color3.fromRGB(150, 60, 60)
-local YELLOW = Color3.fromRGB(230, 190, 50)
+local WHITE = UiTheme.COLOR.TextPrimary
+local DARK = UiTheme.COLOR.PanelBg
+local ROW = UiTheme.COLOR.CardBg
+local GREEN = UiTheme.COLOR.Primary
+local BLUE = UiTheme.COLOR.Secondary
+local RED = UiTheme.COLOR.Danger
+local YELLOW = UiTheme.COLOR.Amber
 
 local TABS =
 	{ { "vehicle", "Vehicles" }, { "skin", "Skins" }, { "part", "Parts" }, { "item", "Items" } }
@@ -31,9 +32,7 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local function round(parent: Instance)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = parent
+	UiTheme.corner(parent :: GuiObject, UiTheme.RADIUS.Button)
 end
 
 local function button(
@@ -46,13 +45,11 @@ local function button(
 	local made = Instance.new("TextButton")
 	made.Size = size
 	made.Position = pos
-	made.BackgroundColor3 = color
-	made.TextColor3 = WHITE
-	made.Font = Enum.Font.GothamBold
 	made.TextSize = 15
 	made.Text = label
+	UiTheme.styleButton(made, "secondary")
+	made.BackgroundColor3 = color
 	made.Parent = parent
-	round(made)
 	return made
 end
 
@@ -64,24 +61,25 @@ local function label(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.TextColor3 = WHITE
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
-	made.Font = Enum.Font.GothamMedium
+	made.Font = UiTheme.FONT.Body
 	made.TextSize = 14
 	made.Text = ""
+	UiTheme.markStyled(made)
 	made.Parent = parent
 	return made
 end
 
 local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	local list = Instance.new("ScrollingFrame")
-	list.BackgroundColor3 = ROW
 	list.BorderSizePixel = 0
 	list.Position = pos
 	list.Size = size
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.ScrollBarThickness = 6
+	list.ScrollBarThickness = 5
+	list.ScrollBarImageColor3 = UiTheme.COLOR.Amber
+	UiTheme.styleCard(list, UiTheme.RADIUS.Button)
 	list.Parent = parent
-	round(list)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 4)
 	layout.Parent = list
@@ -90,16 +88,18 @@ end
 
 -- ---- the window ----
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = DARK
+frame.Name = "TradePanel"
 frame.Visible = false
 frame.ZIndex = 5
+UiTheme.stylePanel(frame, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
 frame.Parent = gui
-round(frame)
-UiKit.fit(frame, 560, 460)
+UiKit.fit(frame, 580, 470)
 
-local title = label(frame, UDim2.new(1, -60, 0, 40), UDim2.fromOffset(12, 0))
+local title = label(frame, UDim2.new(1, -72, 0, 40), UDim2.fromOffset(16, 10))
+title.Font = UiTheme.FONT.Display
+title.TextColor3 = UiTheme.COLOR.Amber
 title.TextSize = 20
-local cancelButton = button(frame, "X", RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
+local cancelButton = button(frame, "X", RED, UDim2.fromOffset(44, 44), UDim2.new(1, -54, 0, 10))
 
 local yoursTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.fromOffset(10, 44))
 local theirsTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.new(0.5, 4, 0, 44))

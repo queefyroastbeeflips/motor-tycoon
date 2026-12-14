@@ -17,14 +17,16 @@ gui.DisplayOrder = 5 -- over the HUD: on phones the Yard / Codex / Paint row cov
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
+frame.Name = "PartsPanel"
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-frame.Size = UDim2.fromOffset(520, 440)
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.Size = UDim2.fromOffset(540, 450)
 frame.Visible = false
-frame.Parent = gui
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-UiKit.fit(frame, 520, 440)
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
+UiTheme.stylePanel(frame, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
+frame.Parent = gui
+UiKit.fit(frame, 540, 450)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
@@ -35,44 +37,50 @@ UiKit.focusOnOpen(frame, function()
 	end
 	return nil
 end)
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = frame
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -60, 0, 40)
-title.Position = UDim2.fromOffset(12, 4)
+title.Size = UDim2.new(1, -72, 0, 40)
+title.Position = UDim2.fromOffset(16, 10)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.new(1, 1, 1)
+title.TextColor3 = UiTheme.COLOR.Amber
 title.TextScaled = true
-title.Font = Enum.Font.GothamBold
-title.Text = "Truck Parts"
+title.Font = UiTheme.FONT.Display
+title.Text = "TRUCK PARTS"
+UiTheme.markStyled(title)
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MaxTextSize = 22
+titleLimit.Parent = title
 title.Parent = frame
 
 local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(44, 36)
-close.Position = UDim2.new(1, -52, 0, 6)
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
-close.TextColor3 = Color3.new(1, 1, 1)
+close.Name = "Close"
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -54, 0, 10)
 close.TextScaled = true
 close.Text = "X"
+UiTheme.styleButton(close, "danger")
+local closeLimit = Instance.new("UITextSizeConstraint")
+closeLimit.MaxTextSize = 18
+closeLimit.Parent = close
 close.Parent = frame
 close.Activated:Connect(function()
 	frame.Visible = false
 end)
 
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -20, 1, -56)
-list.Position = UDim2.fromOffset(10, 48)
+list.Size = UDim2.new(1, -24, 1, -68)
+list.Position = UDim2.fromOffset(12, 58)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
-list.ScrollBarThickness = 6
+list.ScrollBarThickness = 5
+list.ScrollBarImageColor3 = UiTheme.COLOR.Amber
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
+UiTheme.markStyled(list)
 list.Parent = frame
 local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 5)
+layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
 type RecipeRow = { id: string, name: string, text: string, done: boolean }

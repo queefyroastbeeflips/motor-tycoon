@@ -13,14 +13,15 @@ local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
-local BODY = Color3.fromRGB(28, 32, 42)
-local ROW = Color3.fromRGB(46, 52, 66)
-local GOLD = Color3.fromRGB(255, 205, 60)
+local BODY = UiTheme.COLOR.PanelBg
+local ROW = UiTheme.COLOR.CardBg
+local GOLD = UiTheme.COLOR.Amber
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "SettingsUi"
@@ -29,66 +30,60 @@ gui.DisplayOrder = 6
 gui.Parent = playerGui
 
 local function round(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
+	UiTheme.corner(parent :: GuiObject, radius)
 end
 
 local button = Instance.new("TextButton")
 button.Name = "SettingsButton"
 button.Size = UDim2.fromOffset(110, 44)
-button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
-button.TextColor3 = Color3.new(1, 1, 1)
-button.Font = Enum.Font.GothamBold
 button.TextSize = 16
 button.Text = "Settings"
+UiTheme.styleButton(button, "secondary")
 button.Parent = gui
-round(button, 8)
 
 local panel = Instance.new("Frame")
 panel.Name = "SettingsPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
 panel.Size = UDim2.new(0.94, 0, 0.88, -10)
-panel.BackgroundColor3 = BODY
 panel.Visible = false
+UiTheme.stylePanel(panel, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
 panel.Parent = gui
-round(panel, 10)
-local edge = Instance.new("UIStroke")
-edge.Color = GOLD
-edge.Thickness = 1.5
-edge.Transparency = 0.3
-edge.Parent = panel
 local fit = Instance.new("UISizeConstraint")
-fit.MaxSize = Vector2.new(408, 580)
+fit.MaxSize = Vector2.new(420, 580)
 fit.Parent = panel
 
 local title = Instance.new("TextLabel")
-title.Position = UDim2.fromOffset(14, 8)
-title.Size = UDim2.new(1, -70, 0, 36)
+title.Position = UDim2.fromOffset(16, 10)
+title.Size = UDim2.new(1, -72, 0, 36)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.Font = Enum.Font.GothamBlack
-title.TextSize = 22
+title.Font = UiTheme.FONT.Display
+title.TextSize = 21
 title.TextColor3 = GOLD
-title.Text = "Settings"
+title.Text = "SETTINGS"
+UiTheme.markStyled(title)
 title.Parent = panel
 
 local close = UiKit.addCloseButton(panel)
+UiTheme.styleButton(close, "danger")
+close.Position = UDim2.new(1, -54, 0, 10)
 UiKit.closeOnB(panel)
 UiKit.focusOnOpen(panel, function()
 	return close
 end)
 
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(10, 58)
-list.Size = UDim2.new(1, -20, 1, -66)
+list.Position = UDim2.fromOffset(12, 60)
+list.Size = UDim2.new(1, -24, 1, -72)
 list.BackgroundTransparency = 1
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.ScrollingDirection = Enum.ScrollingDirection.Y
 list.ScrollBarThickness = 5
+list.ScrollBarImageColor3 = GOLD
 list.Selectable = false
+UiTheme.markStyled(list)
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
@@ -99,7 +94,15 @@ local function current(key: string): number | boolean
 	return Settings.get(player, key, isPhone)
 end
 
+local function ready(): boolean
+	return player:GetAttribute("SettingsReady") == true
+		and player:GetAttribute("SaveStatus") == "ready"
+end
+
 local function change(key: string, value: number | boolean)
+	if not ready() then
+		return
+	end
 	local cleanKey, cleanValue = Settings.clean(key, value)
 	if not cleanKey or cleanValue == nil then
 		return
@@ -237,9 +240,21 @@ local function refreshAll()
 end
 
 button.Activated:Connect(function()
-	panel.Visible = not panel.Visible
-	refreshAll()
+	if ready() then
+		panel.Visible = not panel.Visible
+		refreshAll()
+	end
 end)
+local function updateAvailability()
+	gui.Enabled = ready()
+	if not gui.Enabled then
+		panel.Visible = false
+	end
+end
+player:GetAttributeChangedSignal("SettingsReady"):Connect(updateAvailability)
+player:GetAttributeChangedSignal("SaveStatus"):Connect(updateAvailability)
+updateAvailability()
+
 player.AttributeChanged:Connect(function(attr: string)
 	if string.sub(attr, 1, #Settings.ATTR) == Settings.ATTR and panel.Visible then
 		refreshAll()

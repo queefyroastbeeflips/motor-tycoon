@@ -1,17 +1,32 @@
 --!nonstrict
--- UiSkin: one look for every panel and button the game makes (rounded corners, a soft edge, a gentle gradient,
--- capped button text and press feedback). It only adds decoration; positions, sizes and colours stay as built.
+-- UiSkin: Clean fallback polish for legacy panels that have not been migrated to UiTheme yet.
+-- Skips any object (or descendant of a container) marked with NoAutoSkin = true so themed panels
+-- never get double borders, cluttered label outlines, or competing gradients.
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local SKIP_GUIS = { TouchGui = true, Freecam = true, Chat = true, BubbleChat = true }
 local QUICK = TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local POP = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local function has(object: Instance, class: string): boolean
 	return object:FindFirstChildOfClass(class) ~= nil
+end
+
+local function isOptedOut(object: Instance): boolean
+	local node: Instance? = object
+	while node and not node:IsA("ScreenGui") do
+		if node:GetAttribute("NoAutoSkin") == true then
+			return true
+		end
+		node = node.Parent
+	end
+	return false
 end
 
 local function corner(object: GuiObject, radius: number)
@@ -22,28 +37,19 @@ local function corner(object: GuiObject, radius: number)
 	end
 end
 
-local function edge(object: GuiObject, transparency: number, thickness: number)
+local function edge(object: GuiObject, color: Color3, transparency: number, thickness: number)
 	if not has(object, "UIStroke") then
 		local s = Instance.new("UIStroke")
 		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Color = Color3.new(1, 1, 1)
+		s.Color = color
 		s.Transparency = transparency
 		s.Thickness = thickness
 		s.Parent = object
 	end
 end
 
-local function sheen(object: GuiObject, bottom: number)
-	if not has(object, "UIGradient") then
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(bottom, bottom, bottom))
-		g.Parent = object
-	end
-end
-
 local function press(button: GuiButton)
-	if has(button, "UIScale") then
+	if has(button, "UIScale") or button:GetAttribute("HasThemeFeedback") then
 		return
 	end
 	local scale = Instance.new("UIScale")
@@ -56,21 +62,19 @@ local function press(button: GuiButton)
 		end
 	end
 	button.MouseEnter:Connect(function()
-		to(1.04)
+		to(1.03)
 	end)
 	button.MouseLeave:Connect(function()
 		to(1)
 	end)
 	button.MouseButton1Down:Connect(function()
-		to(0.94)
+		to(0.95)
 	end)
 	button.MouseButton1Up:Connect(function()
 		to(1)
 	end)
 end
 
--- Panels that sit straight on a ScreenGui pop open (a short grow from 92%) instead of appearing in one frame.
-local POP = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local function pop(panel: GuiObject)
 	if has(panel, "UIScale") then
 		return
@@ -80,50 +84,46 @@ local function pop(panel: GuiObject)
 	scale.Parent = panel
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		if panel.Visible and not UiKit.reducedMotion() then
-			scale.Scale = 0.92
+			scale.Scale = 0.94
 			TweenService:Create(scale, POP, { Scale = 1 }):Play()
 		end
 	end)
 end
 
 local function skin(object: Instance)
-	if not object:IsA("GuiObject") or object.BackgroundTransparency > 0.85 then
+	if not object:IsA("GuiObject") or object.BackgroundTransparency > 0.85 or isOptedOut(object) then
 		return
 	end
 	local size = object.Size
-	-- Thin bars, dots and full-screen shades are left alone.
 	local thin = (size.Y.Scale == 0 and size.Y.Offset < 20)
 		or (size.X.Scale == 0 and size.X.Offset < 20)
 	local shade = size.X.Scale >= 1 and size.Y.Scale >= 1
 	if thin or shade then
 		return
 	end
+
 	if object:IsA("TextButton") or object:IsA("ImageButton") then
-		corner(object, 10)
-		edge(object, 0.75, 1.5)
-		sheen(object, 200)
+		corner(object, UiTheme.RADIUS.Button)
+		edge(object, UiTheme.COLOR.BorderSubtle, 0.62, 1.2)
 		press(object)
 		if object:IsA("TextButton") then
 			if object.Font == Enum.Font.Gotham or object.Font == Enum.Font.SourceSans then
-				object.Font = Enum.Font.GothamBold
+				object.Font = UiTheme.FONT.Heading
 			end
 			if object.TextScaled and not has(object, "UITextSizeConstraint") then
 				local limit = Instance.new("UITextSizeConstraint")
-				limit.MaxTextSize = 20
+				limit.MaxTextSize = 18
 				limit.Parent = object
 			end
 		end
-	elseif object:IsA("TextLabel") or object:IsA("TextBox") then
-		corner(object, 8)
-		if object.BackgroundTransparency < 0.6 then
-			edge(object, 0.86, 1)
-		end
+	elseif object:IsA("TextBox") then
+		corner(object, UiTheme.RADIUS.Button)
+		edge(object, UiTheme.COLOR.BorderSubtle, 0.58, 1.2)
 	elseif object:IsA("Frame") or object:IsA("ScrollingFrame") then
-		corner(object, 12)
-		-- Only real panels get the edge; rows inside them stay quiet.
-		if size.Y.Scale > 0.3 or size.Y.Offset >= 120 then
-			edge(object, 0.8, 1.5)
-			sheen(object, 215)
+		local isMajorPanel = size.Y.Scale > 0.3 or size.Y.Offset >= 140
+		corner(object, if isMajorPanel then UiTheme.RADIUS.Panel else UiTheme.RADIUS.Card)
+		if isMajorPanel then
+			edge(object, UiTheme.COLOR.BorderSubtle, 0.55, 1.25)
 			if object.Parent and object.Parent:IsA("ScreenGui") and object:IsA("Frame") then
 				pop(object)
 			end
@@ -136,7 +136,6 @@ local function watch(gui: Instance)
 		return
 	end
 	local function later(object: Instance)
-		-- Let the code that made it finish setting its size and colour.
 		task.defer(skin, object)
 	end
 	for _, object in gui:GetDescendants() do

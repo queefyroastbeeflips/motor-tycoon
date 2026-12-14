@@ -6,12 +6,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local WHITE = Color3.new(1, 1, 1)
-local GOLD = Color3.fromRGB(255, 210, 90)
+local WHITE = UiTheme.COLOR.TextPrimary
+local GOLD = UiTheme.COLOR.Amber
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RollUi"
@@ -19,9 +20,7 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local function round(parent: Instance, radius: number)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius)
-	corner.Parent = parent
+	UiTheme.corner(parent :: GuiObject, radius)
 end
 
 local function makeButton(
@@ -34,13 +33,11 @@ local function makeButton(
 	local button = Instance.new("TextButton")
 	button.Size = size
 	button.Position = pos
-	button.BackgroundColor3 = color
-	button.TextColor3 = WHITE
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 18
+	button.TextSize = 16
 	button.Text = label
+	UiTheme.styleButton(button, "secondary")
+	button.BackgroundColor3 = color
 	button.Parent = parent
-	round(button, 8)
 	return button
 end
 
@@ -58,8 +55,9 @@ local function makeText(
 	label.TextColor3 = color
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextWrapped = true
-	label.Font = Enum.Font.GothamMedium
+	label.Font = UiTheme.FONT.Body
 	label.TextSize = textSize
+	UiTheme.markStyled(label)
 	label.Parent = parent
 	return label
 end
@@ -89,10 +87,10 @@ do
 end
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.Name = "RollPanel"
 frame.Visible = false
+UiTheme.stylePanel(frame, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
 frame.Parent = gui
-round(frame, 10)
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
 end)

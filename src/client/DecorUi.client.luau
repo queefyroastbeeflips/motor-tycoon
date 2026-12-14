@@ -1,242 +1,243 @@
--- Yard decor panel (opened by the board beside your yard gate). Display only: Buy and Place go to the server through
--- DecorAction and the server decides everything. State arrives in DecorState.
+--!strict
+-- Yard decor shows the selected spot and keeps the same controls when the server refreshes ownership.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Decor = require(Shared:WaitForChild("Config"):WaitForChild("Decor"))
-
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+
+local CARD = UiTheme.COLOR.CardBg
+local BLUE = UiTheme.COLOR.Secondary
+local GREEN = UiTheme.COLOR.Primary
+local MUTED = UiTheme.COLOR.Disabled
+local WHITE = UiTheme.COLOR.TextPrimary
+local GREY = UiTheme.COLOR.TextSecondary
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "DecorUi"
 gui.ResetOnSpawn = false
-gui.Parent = playerGui
+gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.AnchorPoint = Vector2.new(0.5, 0.5)
-frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-frame.Size = UDim2.fromOffset(540, 470)
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.Name = "DecorPanel"
 frame.Visible = false
+UiTheme.stylePanel(frame, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.05 })
 frame.Parent = gui
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 540, 470)
-UiKit.enforce(gui)
 UiKit.closeOnB(frame)
-UiKit.focusOnOpen(frame, function()
-	for _, d in frame:GetDescendants() do
-		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
-			return d
-		end
-	end
-	return nil
-end)
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = frame
+local close = UiKit.addCloseButton(frame)
+close.Name = "CloseDecor"
+UiTheme.styleButton(close, "danger")
+close.Position = UDim2.new(1, -54, 0, 10)
 
-local function text(
-	parent: Instance,
-	content: string,
-	size: UDim2,
-	pos: UDim2,
-	color: Color3,
-	bold: boolean?
-)
-	local l = Instance.new("TextLabel")
-	l.Size = size
-	l.Position = pos
-	l.BackgroundTransparency = 1
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextColor3 = color
-	l.TextScaled = true
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
-	l.Text = content
-	l.Parent = parent
-	return l
+local function text(parent: Instance, content: string, size: number, bold: boolean): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextColor3 = if bold then WHITE else GREY
+	label.Font = if bold then UiTheme.FONT.Heading else UiTheme.FONT.Body
+	label.TextScaled = true
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Text = content
+	UiTheme.markStyled(label)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize = 11
+	limit.MaxTextSize = size
+	limit.Parent = label
+	label.Parent = parent
+	return label
 end
 
-text(
-	frame,
-	"Yard Decor",
-	UDim2.new(1, -70, 0, 36),
-	UDim2.fromOffset(12, 6),
-	Color3.new(1, 1, 1),
-	true
-)
+local function button(parent: Instance, content: string, size: UDim2): TextButton
+	local control = Instance.new("TextButton")
+	control.Size = size
+	control.TextSize = 15
+	control.Text = content
+	UiTheme.styleButton(control, "ghost")
+	control.Parent = parent
+	return control
+end
 
-local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(44, 34)
-close.Position = UDim2.new(1, -52, 0, 6)
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
-close.TextColor3 = Color3.new(1, 1, 1)
-close.TextScaled = true
-close.Text = "X"
-close.Parent = frame
-close.Activated:Connect(function()
-	frame.Visible = false
-end)
+local title = text(frame, "YARD DECOR", 22, true)
+title.Font = UiTheme.FONT.Display
+title.TextColor3 = UiTheme.COLOR.Amber
+title.Position = UDim2.fromOffset(16, 10)
+title.Size = UDim2.new(1, -78, 0, 40)
 
--- Spot chips: 8 buttons in two rows of four.
-local chips = Instance.new("Frame")
-chips.Size = UDim2.new(1, -20, 0, 84)
-chips.Position = UDim2.fromOffset(10, 46)
-chips.BackgroundTransparency = 1
-chips.Parent = frame
-local chipGrid = Instance.new("UIGridLayout")
-chipGrid.CellSize = UDim2.new(0.25, -6, 0, 38)
-chipGrid.CellPadding = UDim2.fromOffset(6, 6)
-chipGrid.Parent = chips
+local slots = Instance.new("ScrollingFrame")
+slots.Position = UDim2.fromOffset(10, 56)
+slots.Size = UDim2.new(1, -20, 0, 52)
+slots.BackgroundTransparency = 1
+slots.BorderSizePixel = 0
+slots.Active = true
+slots.Selectable = false
+slots.ScrollBarThickness = 4
+slots.ScrollingDirection = Enum.ScrollingDirection.X
+slots.AutomaticCanvasSize = Enum.AutomaticSize.X
+slots.CanvasSize = UDim2.new()
+slots.Parent = frame
+local slotLayout = Instance.new("UIListLayout")
+slotLayout.FillDirection = Enum.FillDirection.Horizontal
+slotLayout.SortOrder = Enum.SortOrder.LayoutOrder
+slotLayout.Padding = UDim.new(0, 6)
+slotLayout.Parent = slots
+
+local status = text(frame, "", 14, true)
+status.Position = UDim2.fromOffset(12, 110)
+status.Size = UDim2.new(1, -24, 0, 24)
 
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -20, 1, -170)
-list.Position = UDim2.fromOffset(10, 136)
+list.Size = UDim2.new(1, -20, 1, -146)
+list.Position = UDim2.fromOffset(10, 138)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
+list.Active = true
+list.Selectable = false
 list.ScrollBarThickness = 6
+list.ScrollingDirection = Enum.ScrollingDirection.Y
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
-local status = text(
-	frame,
-	"",
-	UDim2.new(1, -20, 0, 24),
-	UDim2.new(0, 10, 1, -28),
-	Color3.fromRGB(170, 175, 190)
-)
+local function fitContents()
+	local compact = frame.AbsoluteSize.Y < 230
+	title.Size = UDim2.new(1, -78, 0, if compact then 22 else 44)
+	status.Position = UDim2.fromOffset(12, if compact then 27 else 110)
+	status.Size = UDim2.new(1, if compact then -76 else -24, 0, 24)
+	slots.Position = UDim2.fromOffset(10, if compact then 53 else 56)
+	slots.Size = UDim2.new(1, -20, 0, if compact then 48 else 52)
+	local listTop = if compact then 103 else 138
+	local bottom = if compact then 4 else 8
+	list.Position = UDim2.fromOffset(10, listTop)
+	list.Size = UDim2.new(1, -20, 1, -listTop - bottom)
+end
+frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitContents)
+fitContents()
 
 type State = { owned: { [string]: boolean }, placed: { [number]: string } }
 local state: State = { owned = {}, placed = {} }
 local selected = 1
+local chips: { TextButton } = {}
+local actions: { [string]: TextButton } = {}
+local clear = button(list, "Clear this spot", UDim2.new(1, -8, 0, 44))
+clear.LayoutOrder = 0
+clear.BackgroundColor3 = Color3.fromRGB(125, 65, 60)
+clear.Visible = false
 
-local function nameOf(id: string?): string
-	local item = if id then Decor.byId(id) else nil
-	return if item then item.name else "empty"
-end
-
-local render
-
-local function renderChips()
-	for _, child in chips:GetChildren() do
-		if child:IsA("TextButton") then
-			child:Destroy()
-		end
+local function refresh()
+	local current = state.placed[selected]
+	local decoration = if current then Decor.byId(current) else nil
+	status.Text = string.format("%s · %s", Decor.SLOT_NAMES[selected], if decoration then decoration.name else "Empty")
+	local canClear = decoration ~= nil
+	if not canClear and GuiService.SelectedObject == clear then
+		GuiService.SelectedObject = chips[selected]
 	end
-	for slot = 1, Decor.SLOT_COUNT do
-		local chip = Instance.new("TextButton")
-		chip.LayoutOrder = slot
-		chip.TextScaled = true
-		chip.Font = Enum.Font.Gotham
-		chip.TextColor3 = Color3.new(1, 1, 1)
-		chip.BackgroundColor3 = if slot == selected
-			then Color3.fromRGB(60, 110, 170)
-			else Color3.fromRGB(46, 49, 58)
-		chip.Text = string.format("%d: %s", slot, nameOf(state.placed[slot]))
-		chip.Parent = chips
-		local chipCorner = Instance.new("UICorner")
-		chipCorner.CornerRadius = UDim.new(0, 6)
-		chipCorner.Parent = chip
-		chip.Activated:Connect(function()
-			selected = slot
-			render()
-		end)
-	end
-end
-
-function render()
-	renderChips()
-	for _, child in list:GetChildren() do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
+	clear.Visible = canClear
+	local firstItem = Decor.LIST[1]
+	local firstAction = if firstItem then actions[firstItem.id] else close
+	for slot, chip in chips do
+		chip.BackgroundColor3 = if slot == selected then BLUE else CARD
+		chip.NextSelectionDown = if canClear then clear else firstAction
 	end
 	local tierValue = player:GetAttribute("Tier")
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
-	status.Text = string.format("Spot %d: %s", selected, Decor.SLOT_NAMES[selected])
-
-	local clear = Instance.new("TextButton")
-	clear.LayoutOrder = 0
-	clear.Size = UDim2.new(1, -8, 0, 34)
-	clear.BackgroundColor3 = Color3.fromRGB(70, 60, 60)
-	clear.TextColor3 = Color3.new(1, 1, 1)
-	clear.TextScaled = true
-	clear.Font = Enum.Font.Gotham
-	clear.Text = "Clear this spot"
-	clear.Parent = list
-	clear.Activated:Connect(function()
-		Remotes.get("DecorAction"):FireServer("place", selected, "")
-	end)
-
-	for i, item in Decor.LIST do
+	for _, item in Decor.LIST do
+		local action = actions[item.id]
 		local owned = state.owned[item.id] == true
-		local here = state.placed[selected] == item.id
+		local placed = current == item.id
 		local locked = not owned and tier < item.unlockTier
-		local row = Instance.new("Frame")
-		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -8, 0, 48)
-		row.BackgroundColor3 = if here
-			then Color3.fromRGB(40, 70, 52)
-			else Color3.fromRGB(46, 49, 58)
-		row.Parent = list
-		local rowCorner = Instance.new("UICorner")
-		rowCorner.CornerRadius = UDim.new(0, 6)
-		rowCorner.Parent = row
-		text(
-			row,
-			item.name,
-			UDim2.new(1, -130, 0.5, 0),
-			UDim2.fromOffset(8, 2),
-			Color3.new(1, 1, 1),
-			true
-		)
-		text(
-			row,
-			item.blurb,
-			UDim2.new(1, -130, 0.4, 0),
-			UDim2.new(0, 8, 0.56, 0),
-			Color3.fromRGB(170, 175, 190)
-		)
-
-		local button = Instance.new("TextButton")
-		button.Size = UDim2.fromOffset(110, 34)
-		button.Position = UDim2.new(1, -118, 0, 7)
-		button.TextColor3 = Color3.new(1, 1, 1)
-		button.TextScaled = true
-		button.Font = Enum.Font.GothamBold
-		button.Parent = row
-		local buttonCorner = Instance.new("UICorner")
-		buttonCorner.CornerRadius = UDim.new(0, 6)
-		buttonCorner.Parent = button
-		if here then
-			button.Text = "Placed"
-			button.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-			button.AutoButtonColor = false
-		elseif owned then
-			button.Text = "Place"
-			button.BackgroundColor3 = Color3.fromRGB(60, 110, 170)
-			button.Activated:Connect(function()
-				Remotes.get("DecorAction"):FireServer("place", selected, item.id)
-			end)
-		elseif locked then
-			button.Text = string.format("Tier %d", item.unlockTier)
-			button.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-			button.AutoButtonColor = false
-		else
-			button.Text = "Buy " .. UiKit.money(item.price)
-			button.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
-			button.Activated:Connect(function()
-				Remotes.get("DecorAction"):FireServer("buy", item.id)
-			end)
-		end
+		action.Text = if placed then "Placed"
+			elseif owned then "Place"
+			elseif locked then string.format("Tier %d", item.unlockTier)
+			else "Buy " .. UiKit.money(item.price)
+		action.BackgroundColor3 = if placed or locked then MUTED elseif owned then BLUE else GREEN
+		action.AutoButtonColor = not placed and not locked
 	end
 end
+
+for slot = 1, Decor.SLOT_COUNT do
+	local chip = button(slots, tostring(slot), UDim2.fromOffset(46, 44))
+	chip.LayoutOrder = slot
+	chips[slot] = chip
+	chip.Activated:Connect(function()
+		selected = slot
+		refresh()
+	end)
+	chip.SelectionGained:Connect(function()
+		-- Ensure controller focus stays in view when the row extends past a short phone.
+		local left = slots.CanvasPosition.X + chip.AbsolutePosition.X - slots.AbsolutePosition.X
+		local width = slots.AbsoluteWindowSize.X
+		local right = left + chip.AbsoluteSize.X
+		if left < slots.CanvasPosition.X then
+			slots.CanvasPosition = Vector2.new(left, 0)
+		elseif right > slots.CanvasPosition.X + width then
+			slots.CanvasPosition = Vector2.new(right - width, 0)
+		end
+	end)
+end
+
+for slot, chip in chips do
+	chip.NextSelectionLeft = chips[slot - 1] or chip
+	chip.NextSelectionRight = chips[slot + 1] or chip
+	chip.NextSelectionUp = close
+end
+
+clear.Activated:Connect(function()
+	if state.placed[selected] then
+		Remotes.get("DecorAction"):FireServer("place", selected, "")
+	end
+end)
+
+for order, item in Decor.LIST do
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, -8, 0, 58)
+	row.BackgroundColor3 = CARD
+	row.LayoutOrder = order
+	row.Parent = list
+
+	local name = text(row, item.name, 16, true)
+	name.Position = UDim2.fromOffset(9, 5)
+	name.Size = UDim2.new(1, -119, 0, 24)
+	local detail = text(row, item.blurb, 13, false)
+	detail.Position = UDim2.fromOffset(9, 31)
+	detail.Size = UDim2.new(1, -119, 0, 18)
+
+	local action = button(row, "", UDim2.fromOffset(100, 44))
+	action.Position = UDim2.new(1, -107, 0, 7)
+	action.TextWrapped = true
+	actions[item.id] = action
+	action.Activated:Connect(function()
+		if state.placed[selected] == item.id then
+			return
+		end
+		if state.owned[item.id] then
+			Remotes.get("DecorAction"):FireServer("place", selected, item.id)
+		else
+			local tier = player:GetAttribute("Tier")
+			if (if typeof(tier) == "number" then tier else 0) >= item.unlockTier then
+				Remotes.get("DecorAction"):FireServer("buy", item.id)
+			end
+		end
+	end)
+end
+
+UiKit.focusOnOpen(frame, function()
+	return chips[selected]
+end)
+
+player:GetAttributeChangedSignal("Tier"):Connect(function()
+	if frame.Visible then
+		refresh()
+	end
+end)
 
 Remotes.get("DecorState").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then
@@ -249,10 +250,8 @@ Remotes.get("DecorState").OnClientEvent:Connect(function(payload: unknown)
 			placed = data.placed :: { [number]: string },
 		}
 	end
-	if data.open == true then
+	if data.open == true or frame.Visible then
+		refresh()
 		frame.Visible = true
-	end
-	if frame.Visible then
-		render()
 	end
 end)

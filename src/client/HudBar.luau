@@ -1,58 +1,75 @@
 --!strict
--- HudBar: the bottom bar. Money in its own chip, then fill meters for what you carry and what the truck holds, so
--- "nearly full" is seen without reading. A short line above it takes weather, rush and detector notes. Display only.
+-- HudBar: Sleek bottom-center glass HUD pill.
+-- Shows cash with animated delta float, backpack cargo meter, truck-bed meter, and a clean status pill above.
 
 local TweenService = game:GetService("TweenService")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local HudBar = {}
 
-local INK = Color3.fromRGB(24, 28, 36)
-local TRACK = Color3.fromRGB(48, 54, 68)
-local GOLD = Color3.fromRGB(255, 205, 60)
-local ROOM = Color3.fromRGB(62, 140, 92)
-local NEARLY = Color3.fromRGB(205, 140, 40)
-local FULL = Color3.fromRGB(190, 70, 60)
+local GOLD = UiTheme.COLOR.Amber
+local ROOM = UiTheme.COLOR.Primary
+local NEARLY = UiTheme.COLOR.Warning
+local FULL = UiTheme.COLOR.Danger
 
-export type Load = { used: number, limit: number, note: string? }
-export type State = { money: number?, carry: Load, truck: Load?, extra: string }
+export type Load = { used: number, limit: number, inReach: boolean? }
+export type State = { money: number?, carry: Load, truck: Load?, extra: string, saveStatus: string? }
 
-local function round(object: GuiObject, radius: number)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius)
-	corner.Parent = object
-end
-
-local function words(parent: Instance, font: Enum.Font, colour: Color3): TextLabel
+local function words(parent: Instance, font: Enum.Font, colour: Color3, maxSize: number): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
-	label.Size = UDim2.new(1, -10, 1, -6)
-	label.Position = UDim2.fromOffset(5, 3)
 	label.Font = font
 	label.TextColor3 = colour
 	label.TextScaled = true
-	label.TextStrokeTransparency = 0.6
-	label.ZIndex = 2 -- over the meter's fill
+	label.TextStrokeTransparency = 0.72
+	label.ZIndex = 3
+	UiTheme.markStyled(label)
 	label.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 18
+	limit.MaxTextSize = maxSize
 	limit.Parent = label
 	return label
 end
 
-local function cell(parent: Instance): (Frame, Frame, TextLabel)
-	local box = Instance.new("Frame")
-	box.BackgroundColor3 = TRACK
-	box.BorderSizePixel = 0
-	box.ClipsDescendants = true
-	box.Parent = parent
-	round(box, 7)
+local function meterCell(parent: Instance, iconKey: string, fallbackGlyph: string, accentColor: Color3): (Frame, Frame, TextLabel)
+	local cell = Instance.new("Frame")
+	cell.BackgroundTransparency = 1
+	cell.BorderSizePixel = 0
+	UiTheme.markStyled(cell)
+	cell.Parent = parent
+
+	local icon = UiTheme.icon(cell, iconKey, fallbackGlyph, 20, accentColor)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 4, 0.5, 1)
+	icon.ZIndex = 3
+
+	local text = words(cell, UiTheme.FONT.Heading, UiTheme.COLOR.TextPrimary, 14)
+	text.Position = UDim2.fromOffset(28, 4)
+	text.Size = UDim2.new(1, -32, 0, 17)
+	text.TextXAlignment = Enum.TextXAlignment.Left
+
+	local track = Instance.new("Frame")
+	track.Name = "Track"
+	track.BackgroundColor3 = UiTheme.COLOR.TrackBg
+	track.BorderSizePixel = 0
+	track.ClipsDescendants = true
+	track.Position = UDim2.new(0, 28, 1, -12)
+	track.Size = UDim2.new(1, -34, 0, 7)
+	UiTheme.markStyled(track)
+	UiTheme.corner(track, 4)
+	track.Parent = cell
+
 	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
 	fill.BorderSizePixel = 0
 	fill.Size = UDim2.fromScale(0, 1)
-	fill.Parent = box
-	round(fill, 7)
-	return box, fill, words(box, Enum.Font.GothamBold, Color3.new(1, 1, 1))
+	fill.BackgroundColor3 = ROOM
+	UiTheme.markStyled(fill)
+	UiTheme.corner(fill, 4)
+	fill.Parent = track
+
+	return cell, fill, text
 end
 
 local function commas(n: number): string
@@ -64,13 +81,12 @@ local function commas(n: number): string
 	return text
 end
 
-local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local SMOOTH = TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local SNAP = TweenInfo.new(0)
 
-local function meter(fill: Frame, label: TextLabel, name: string, load: Load, reduced: boolean)
+local function updateMeter(fill: Frame, label: TextLabel, text: string, load: Load, reduced: boolean)
 	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
 	local colour = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
-	-- The HUD refreshes for timers even when cargo is unchanged. Only animate a changed fill.
 	if fill:GetAttribute("LoadShare") ~= share then
 		fill:SetAttribute("LoadShare", share)
 		if share > 0 then
@@ -82,65 +98,89 @@ local function meter(fill: Frame, label: TextLabel, name: string, load: Load, re
 			{ Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour }
 		):Play()
 		if share <= 0 then
-			task.delay(0.36, function()
+			task.delay(0.34, function()
 				if fill:GetAttribute("LoadShare") == 0 then
 					fill.Visible = false
 				end
 			end)
 		end
 	end
-	label.Text = string.format("%s %d/%d%s", name, load.used, load.limit, load.note or "")
+	label.Text = text
 end
 
--- Fills `frame` (sized and placed by the caller) and returns the function that refreshes it.
 function HudBar.build(frame: Frame): (State) -> ()
-	frame.BackgroundColor3 = INK
-	frame.BackgroundTransparency = 0.1
-	round(frame, 10)
-	local edge = Instance.new("UIStroke")
-	edge.Color = GOLD
-	edge.Transparency = 0.35
-	edge.Thickness = 1.5
-	edge.Parent = frame
+	UiTheme.stylePanel(frame, { accent = true, radius = 14, transparency = 0.08 })
+	-- Allow floating "+$150" notes and the Extra pill above the bar without clipping them.
+	frame.ClipsDescendants = false
+	local topBar = frame:FindFirstChild("AccentTopBar")
+	if topBar and topBar:IsA("Frame") then
+		topBar.Position = UDim2.fromOffset(12, 0)
+		topBar.Size = UDim2.new(1, -24, 0, 3)
+		UiTheme.corner(topBar, 2)
+	end
 
+	-- Cash chip on left
 	local money = Instance.new("Frame")
+	money.Name = "MoneyChip"
 	money.BackgroundTransparency = 1
-	money.Position = UDim2.fromOffset(4, 4)
-	money.Size = UDim2.new(0.24, -4, 1, -8)
+	money.Position = UDim2.fromOffset(8, 4)
+	money.Size = UDim2.new(0.26, -8, 1, -8)
+	UiTheme.markStyled(money)
 	money.Parent = frame
-	local moneyText = words(money, Enum.Font.GothamBlack, GOLD)
 
-	-- Money eases up or down to its new value and flashes green (gain) or red (loss); the change floats off the chip.
+	local coinIcon = UiTheme.icon(money, "Coin", "$", 22, GOLD)
+	coinIcon.AnchorPoint = Vector2.new(0, 0.5)
+	coinIcon.Position = UDim2.new(0, 2, 0.5, 1)
+
+	local moneyText = words(money, UiTheme.FONT.Display, GOLD, 19)
+	moneyText.Position = UDim2.fromOffset(26, 2)
+	moneyText.Size = UDim2.new(1, -28, 1, -4)
+	moneyText.TextXAlignment = Enum.TextXAlignment.Left
+
+	local div1 = UiTheme.divider(frame, "DivMoney")
+	div1.AnchorPoint = Vector2.new(0, 0.5)
+	div1.Position = UDim2.new(0.26, 0, 0.5, 1)
+	div1.Size = UDim2.new(0, 1, 0.56, 0)
+
+	local div2 = UiTheme.divider(frame, "DivTruck")
+	div2.AnchorPoint = Vector2.new(0, 0.5)
+	div2.Position = UDim2.new(0.58, 0, 0.5, 1)
+	div2.Size = UDim2.new(0, 1, 0.56, 0)
+
 	local shown: number? = nil
+	local moneyAnimation: Tween? = nil
 	local counter = Instance.new("NumberValue")
 	counter.Parent = frame
 	counter.Changed:Connect(function(value: number)
 		moneyText.Text = "$" .. commas(value)
 	end)
+
 	local function floatDelta(change: number)
 		local note = Instance.new("TextLabel")
 		note.BackgroundTransparency = 1
 		note.AnchorPoint = Vector2.new(0, 1)
-		note.Position = UDim2.fromOffset(8, -2)
-		note.Size = UDim2.fromOffset(120, 20)
-		note.Font = Enum.Font.GothamBlack
-		note.TextSize = 16
+		note.Position = UDim2.fromOffset(12, -4)
+		note.Size = UDim2.fromOffset(130, 20)
+		note.Font = UiTheme.FONT.Display
+		note.TextSize = 15
 		note.TextXAlignment = Enum.TextXAlignment.Left
-		note.TextColor3 = if change > 0 then Color3.fromRGB(110, 230, 140) else FULL
-		note.TextStrokeTransparency = 0.5
+		note.TextColor3 = if change > 0 then Color3.fromRGB(116, 238, 152) else Color3.fromRGB(255, 118, 112)
+		note.TextStrokeTransparency = 0.55
 		note.Text = (if change > 0 then "+$" else "-$") .. commas(math.abs(change))
-		note.ZIndex = 3
+		note.ZIndex = 5
+		UiTheme.markStyled(note)
 		note.Parent = frame
-		local rise = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local rise = TweenInfo.new(1.05, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		TweenService:Create(note, rise, {
-			Position = UDim2.fromOffset(8, -22),
+			Position = UDim2.fromOffset(12, -26),
 			TextTransparency = 1,
 			TextStrokeTransparency = 1,
 		}):Play()
-		task.delay(1.2, function()
+		task.delay(1.15, function()
 			note:Destroy()
 		end)
 	end
+
 	local function setMoney(target: number, reduced: boolean)
 		if shown == nil then
 			shown = target
@@ -153,61 +193,106 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 		local change = target - shown
 		shown = target
+		if moneyAnimation then
+			moneyAnimation:Cancel()
+			moneyAnimation = nil
+		end
 		if reduced then
-			TweenService:Create(counter, SNAP, { Value = target }):Play()
+			counter.Value = target
 			moneyText.TextColor3 = GOLD
 			return
 		end
-		local span = math.clamp(math.abs(change) / 400, 0.3, 0.9)
-		TweenService:Create(counter, TweenInfo.new(span, Enum.EasingStyle.Quad), { Value = target })
-			:Play()
+		local span = math.clamp(math.abs(change) / 400, 0.28, 0.85)
+		local animation = TweenService:Create(counter, TweenInfo.new(span, Enum.EasingStyle.Quad), { Value = target })
+		moneyAnimation = animation
+		animation:Play()
 		moneyText.TextColor3 = if change > 0
-			then Color3.fromRGB(150, 245, 170)
-			else Color3.fromRGB(255, 120, 110)
-		TweenService:Create(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD }):Play()
-		-- Tiny changes (a coin or two) only tint the chip.
+			then Color3.fromRGB(148, 246, 174)
+			else Color3.fromRGB(255, 124, 116)
+		TweenService:Create(moneyText, TweenInfo.new(0.75), { TextColor3 = GOLD }):Play()
 		if math.abs(change) >= 5 then
 			floatDelta(change)
 		end
 	end
 
-	local carry, carryFill, carryText = cell(frame)
-	local truck, truckFill, truckText = cell(frame)
+	local carry, carryFill, carryText = meterCell(frame, "Backpack", "B", ROOM)
+	local truck, truckFill, truckText = meterCell(frame, "Truck", "T", UiTheme.COLOR.TextSecondary)
+	truckText.TextWrapped = false
+
+	local saveText = words(frame, UiTheme.FONT.Heading, GOLD, 16)
+	saveText.Name = "SaveStatus"
+	saveText.Position = UDim2.fromOffset(10, 4)
+	saveText.Size = UDim2.new(1, -20, 1, -8)
+	saveText.TextWrapped = true
+	saveText.Visible = false
 
 	local extra = Instance.new("TextLabel")
 	extra.Name = "Extra"
 	extra.AnchorPoint = Vector2.new(0.5, 1)
-	extra.Position = UDim2.new(0.5, 0, 0, -4)
-	extra.Size = UDim2.new(1, 0, 0, 22)
-	extra.BackgroundColor3 = INK
-	extra.BackgroundTransparency = 0.2
-	extra.Font = Enum.Font.GothamMedium
-	extra.TextColor3 = Color3.new(1, 1, 1)
+	extra.Position = UDim2.new(0.5, 0, 0, -6)
+	extra.Size = UDim2.new(0.92, 0, 0, 24)
+	extra.BackgroundColor3 = UiTheme.COLOR.PanelBg
+	extra.BackgroundTransparency = 0.14
+	extra.Font = UiTheme.FONT.Body
+	extra.TextColor3 = UiTheme.COLOR.TextPrimary
 	extra.TextScaled = true
 	extra.Visible = false
+	UiTheme.markStyled(extra)
+	UiTheme.corner(extra, 8)
+	UiTheme.stroke(extra, UiTheme.COLOR.BorderSubtle, 1, 0.58)
+	local extraLimit = Instance.new("UITextSizeConstraint")
+	extraLimit.MaxTextSize = 14
+	extraLimit.Parent = extra
 	extra.Parent = frame
-	round(extra, 7)
 
 	return function(state: State)
+		local waiting = state.saveStatus ~= nil
+		saveText.Visible = waiting
+		saveText.Text = state.saveStatus or ""
+		money.Visible = not waiting and state.money ~= nil
+		div1.Visible = money.Visible
+		carry.Visible = not waiting
+		truck.Visible = not waiting and state.truck ~= nil
+		div2.Visible = truck.Visible
+		extra.Visible = not waiting and state.extra ~= ""
+		if waiting then
+			if moneyAnimation then
+				moneyAnimation:Cancel()
+				moneyAnimation = nil
+			end
+			shown = nil
+			moneyText.Text = ""
+			moneyText.TextColor3 = GOLD
+			return
+		end
+
 		local reduced = UiKit.reducedMotion()
-		money.Visible = state.money ~= nil
 		if state.money then
 			setMoney(state.money, reduced)
 		else
 			shown = nil
 			moneyText.Text = ""
 		end
+
 		local hasTruck = state.truck ~= nil
-		carry.Position = UDim2.new(0.24, 4, 0, 4)
-		carry.Size = UDim2.new(if hasTruck then 0.31 else 0.76, -8, 1, -8)
-		truck.Visible = hasTruck
-		truck.Position = UDim2.new(0.55, 0, 0, 4)
-		truck.Size = UDim2.new(0.45, -4, 1, -8)
-		meter(carryFill, carryText, "Carry", state.carry, reduced)
-		if state.truck then
-			meter(truckFill, truckText, "Truck", state.truck, reduced)
+		local compact = frame.AbsoluteSize.X < 360
+		local left = if state.money then 0.26 else 0.02
+		div1.Position = UDim2.new(left, 0, 0.5, 1)
+		carry.Position = UDim2.new(left, 6, 0, 4)
+		carry.Size = UDim2.new((if hasTruck then 0.58 else 0.98) - left, -10, 1, -8)
+		truck.Position = UDim2.new(0.58, 6, 0, 4)
+		truck.Size = UDim2.new(0.40, -6, 1, -8)
+
+		local bag = state.carry
+		local bagText = string.format("%s %d/%d", if compact then "Bag" else "CARGO:", bag.used, bag.limit)
+		updateMeter(carryFill, carryText, bagText, bag, reduced)
+
+		local load = state.truck
+		if load then
+			local reach = if not load.inReach then "" elseif compact then " •" else " • IN REACH"
+			local loadText = string.format("%s %d/%d%s", if compact then "Truck" else "TRUCK:", load.used, load.limit, reach)
+			updateMeter(truckFill, truckText, loadText, load, reduced)
 		end
-		extra.Visible = state.extra ~= ""
 		extra.Text = state.extra
 	end
 end
