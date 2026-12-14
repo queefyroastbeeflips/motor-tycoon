@@ -17,6 +17,8 @@ FOLDERS = [
     ("SpeedwayStunt", os.path.join(REPO, "MT_Gemini_SpeedwayStunt")),
     ("EventProps", os.path.join(REPO, "MT_Gemini_EventProps")),
     ("IndustrialMega", os.path.join(REPO, "MT_Gemini_IndustrialMega")),
+    ("InteriorWorkshop", os.path.join(REPO, "MT_Gemini_InteriorWorkshop")),
+    ("BiomeLandmarks", os.path.join(REPO, "MT_Gemini_BiomeLandmarks")),
 ]
 
 TOOL_ASSETS = {"CuttingTorch", "PlasmaCutter", "HydraulicShear", "MetalDetector"}
