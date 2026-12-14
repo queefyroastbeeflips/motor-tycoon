@@ -172,8 +172,11 @@ while true do
 	end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	ring.Visible = root ~= nil and root:IsA("BasePart") and not UiKit.hasOpenPanel()
-		and player:GetAttribute("PlacingMachine") ~= true and player:GetAttribute("BuildingYard") ~= true
+	ring.Visible = root ~= nil
+		and root:IsA("BasePart")
+		and not UiKit.hasOpenPanel()
+		and player:GetAttribute("PlacingMachine") ~= true
+		and player:GetAttribute("BuildingYard") ~= true
 	updateChip(ring.Visible)
 	if not ring.Visible or not root or not root:IsA("BasePart") then
 		continue

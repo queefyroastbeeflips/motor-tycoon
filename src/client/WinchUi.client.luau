@@ -18,7 +18,11 @@ gui.Name = "WinchUi"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local function button(parent: Instance, text: string, variant: "primary" | "secondary" | "danger" | "amber"): TextButton
+local function button(
+	parent: Instance,
+	text: string,
+	variant: "primary" | "secondary" | "danger" | "amber"
+): TextButton
 	local made = Instance.new("TextButton")
 	made.TextSize = 16
 	made.Text = text
@@ -126,8 +130,12 @@ hook.Activated:Connect(toggleHook)
 drop.Activated:Connect(toggleHook)
 reel.Activated:Connect(toggleReel)
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if processed or UserInputService:GetFocusedTextBox() or UiKit.hasOpenPanel()
-		or player:GetAttribute("PlacingMachine") == true or player:GetAttribute("BuildingYard") == true
+	if
+		processed
+		or UserInputService:GetFocusedTextBox()
+		or UiKit.hasOpenPanel()
+		or player:GetAttribute("PlacingMachine") == true
+		or player:GetAttribute("BuildingYard") == true
 	then
 		return
 	end

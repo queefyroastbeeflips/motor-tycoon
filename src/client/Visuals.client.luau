@@ -17,7 +17,15 @@ Lighting.EnvironmentDiffuseScale = 0.72
 Lighting.EnvironmentSpecularScale = 0.78
 
 local function ensureBloom()
-	if Lighting:FindFirstChildOfClass("BloomEffect") then
+	local existing = Lighting:FindFirstChildOfClass("BloomEffect")
+	if existing then
+		if existing.Intensity > 0.01 then
+			return -- preserve hand-tuned bloom in the place
+		end
+		existing.Enabled = true
+		existing.Intensity = 0.42
+		existing.Size = 22
+		existing.Threshold = 1.3
 		return
 	end
 	local bloom = Instance.new("BloomEffect")

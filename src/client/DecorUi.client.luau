@@ -129,13 +129,17 @@ local chips: { TextButton } = {}
 local actions: { [string]: TextButton } = {}
 local clear = button(list, "Clear this spot", UDim2.new(1, -8, 0, 44))
 clear.LayoutOrder = 0
-clear.BackgroundColor3 = Color3.fromRGB(125, 65, 60)
+UiTheme.styleButton(clear, "danger")
 clear.Visible = false
 
 local function refresh()
 	local current = state.placed[selected]
 	local decoration = if current then Decor.byId(current) else nil
-	status.Text = string.format("%s · %s", Decor.SLOT_NAMES[selected], if decoration then decoration.name else "Empty")
+	status.Text = string.format(
+		"%s · %s",
+		Decor.SLOT_NAMES[selected],
+		if decoration then decoration.name else "Empty"
+	)
 	local canClear = decoration ~= nil
 	if not canClear and GuiService.SelectedObject == clear then
 		GuiService.SelectedObject = chips[selected]
@@ -154,7 +158,8 @@ local function refresh()
 		local owned = state.owned[item.id] == true
 		local placed = current == item.id
 		local locked = not owned and tier < item.unlockTier
-		action.Text = if placed then "Placed"
+		action.Text = if placed
+			then "Placed"
 			elseif owned then "Place"
 			elseif locked then string.format("Tier %d", item.unlockTier)
 			else "Buy " .. UiKit.money(item.price)
@@ -199,8 +204,8 @@ end)
 for order, item in Decor.LIST do
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -8, 0, 58)
-	row.BackgroundColor3 = CARD
 	row.LayoutOrder = order
+	UiTheme.styleCard(row, UiTheme.RADIUS.Card)
 	row.Parent = list
 
 	local name = text(row, item.name, 16, true)

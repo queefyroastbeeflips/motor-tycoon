@@ -164,7 +164,12 @@ function UiTheme.corner(parent: GuiObject, radius: number): UICorner
 	return c
 end
 
-function UiTheme.stroke(parent: GuiObject, color: Color3, thickness: number?, transparency: number?): UIStroke
+function UiTheme.stroke(
+	parent: GuiObject,
+	color: Color3,
+	thickness: number?,
+	transparency: number?
+): UIStroke
 	local s = parent:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Color = color
@@ -208,10 +213,7 @@ function UiTheme.stylePanel(panel: GuiObject, options: PanelOptions?)
 
 	local grad = panel:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
 	grad.Rotation = 90
-	grad.Color = ColorSequence.new(
-		Color3.fromRGB(255, 255, 255),
-		Color3.fromRGB(218, 222, 232)
-	)
+	grad.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(218, 222, 232))
 	grad.Parent = panel
 
 	if opts.accent ~= false then
@@ -320,7 +322,13 @@ function UiTheme.divider(parent: Instance, name: string?): Frame
 end
 
 -- Creates either an ImageLabel (when an rbxassetid is configured in UiTheme.ICONS) or a crisp glyph badge.
-function UiTheme.icon(parent: Instance, iconKey: string, fallbackGlyph: string, sizePx: number, color: Color3?): GuiObject
+function UiTheme.icon(
+	parent: Instance,
+	iconKey: string,
+	fallbackGlyph: string,
+	sizePx: number,
+	color: Color3?
+): GuiObject
 	local assetId = (UiTheme.ICONS :: any)[iconKey]
 	if typeof(assetId) == "string" and assetId ~= "" then
 		local img = Instance.new("ImageLabel")

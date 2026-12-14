@@ -195,7 +195,10 @@ local function driveHint(humanoid: Humanoid)
 		local height = gui.AbsoluteSize.Y
 		local short = mode == "touch" and height > 0 and height < DriveHudLayout.SHORT_HEIGHT
 		label.Visible = not short
-		player:SetAttribute("ShortDriveHint", if short then "Thumbstick drives. Slow down to use Exit truck." else nil)
+		player:SetAttribute(
+			"ShortDriveHint",
+			if short then "Thumbstick drives. Slow down to use Exit truck." else nil
+		)
 		label.Position = UDim2.new(0.5, 0, 0, if mode == "touch" then 146 else 100)
 		label.Text = if mode == "touch"
 			then "Thumbstick drives and steers. Slow down to use Exit truck."

@@ -77,7 +77,11 @@ local function layout()
 	local height = if safe.Y > 0 then safe.Y else viewport.Y
 	local touch = UserInputService.TouchEnabled and UiKit.inputMode() == "touch"
 	if touch and height < DriveHudLayout.SHORT_HEIGHT then
-		local x, y = DriveHudLayout.shortControl(width, height, Minimap.diameter(viewport.X, viewport.Y, true))
+		local x, y = DriveHudLayout.shortControl(
+			width,
+			height,
+			Minimap.diameter(viewport.X, viewport.Y, true)
+		)
 		button.AnchorPoint = Vector2.new(0.5, 0)
 		button.Position = UDim2.fromOffset(x, y)
 		button.Size = UDim2.fromOffset(DriveHudLayout.SHORT_WIDTH, 44)

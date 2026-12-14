@@ -4,13 +4,14 @@
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
+local SoundEffects = require(script.Parent:WaitForChild("SoundEffects"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -29,18 +30,6 @@ local COLORS = {
 	Color3.fromRGB(255, 110, 110),
 	Color3.fromRGB(200, 120, 255),
 }
-
-local function chime()
-	if player:GetAttribute("SfxMuted") == true or Audio.IDS.celebrate == "" then
-		return
-	end
-	local sound = Instance.new("Sound")
-	sound.SoundId = Audio.IDS.celebrate
-	sound.Volume = 0.6
-	sound.Parent = SoundService
-	sound:Play()
-	Debris:AddItem(sound, 5)
-end
 
 local function confetti()
 	for i = 1, 40 do
@@ -71,37 +60,46 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	local banner = Instance.new("Frame")
 	banner.AnchorPoint = Vector2.new(0.5, 0)
 	banner.Position = UDim2.new(0.5, 0, 0, -140)
-	banner.Size = UDim2.new(0.8, 0, 0, 100)
-	banner.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
-	banner.BackgroundTransparency = 0.1
+	banner.Size = UDim2.new(0.8, 0, 0, 104)
+	UiTheme.stylePanel(
+		banner,
+		{ accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.06 }
+	)
 	banner.Parent = gui
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(560, 100)
+	limit.MaxSize = Vector2.new(560, 104)
 	limit.Parent = banner
-	Instance.new("UICorner").Parent = banner
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, -20, 0, 48)
-	title.Position = UDim2.fromOffset(10, 6)
+	title.Size = UDim2.new(1, -24, 0, 44)
+	title.Position = UDim2.fromOffset(12, 10)
 	title.TextScaled = true
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = Color3.fromRGB(255, 220, 90)
+	title.Font = UiTheme.FONT.Display
+	title.TextColor3 = UiTheme.COLOR.Amber
 	title.Text = tostring(info.title)
+	UiTheme.markStyled(title)
+	local titleCap = Instance.new("UITextSizeConstraint")
+	titleCap.MaxTextSize = 28
+	titleCap.Parent = title
 	title.Parent = banner
 
 	local sub = Instance.new("TextLabel")
 	sub.BackgroundTransparency = 1
-	sub.Size = UDim2.new(1, -20, 0, 36)
-	sub.Position = UDim2.fromOffset(10, 56)
+	sub.Size = UDim2.new(1, -24, 0, 34)
+	sub.Position = UDim2.fromOffset(12, 58)
 	sub.TextScaled = true
 	sub.TextWrapped = true
-	sub.Font = Enum.Font.Gotham
-	sub.TextColor3 = Color3.new(1, 1, 1)
+	sub.Font = UiTheme.FONT.Body
+	sub.TextColor3 = UiTheme.COLOR.TextPrimary
 	sub.Text = tostring(info.subtitle)
+	UiTheme.markStyled(sub)
+	local subCap = Instance.new("UITextSizeConstraint")
+	subCap.MaxTextSize = 18
+	subCap.Parent = sub
 	sub.Parent = banner
 
-	chime()
+	SoundEffects.play(Audio.IDS.celebrate, 0.6, 1, 5)
 	local reduced = UiKit.reducedMotion()
 	if reduced then
 		banner.Position = UDim2.new(0.5, 0, 0, 170)
