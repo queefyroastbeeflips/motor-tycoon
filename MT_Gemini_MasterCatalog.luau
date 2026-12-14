@@ -489,5 +489,70 @@ MasterCatalog.ASSETS = {
 			StatusGlow = { size = { 4.8, 3.6, 3.4 }, center = { -1.0, 4.4, -1.2 }, id = "" },
 		},
 	},
+	HighwaySignpost = {
+		category = "WorldProps", tris = 156, colTris = 12,
+		collision = { size = { 12.7, 12.6, 1.4 }, center = { 0.0, 6.3, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 12.7, 4.72, 0.93 }, center = { 0.0, 8.56, 0.01 }, id = "" },
+			ConcreteBase = { size = { 10.2, 1.1, 1.4 }, center = { 0.0, 0.55, 0.0 }, id = "" },
+			DarkSteel = { size = { 9.4, 11.5, 1.7 }, center = { 0.0, 6.85, -0.55 }, id = "" },
+			HazardYellow = { size = { 12.7, 0.45, 0.65 }, center = { 0.0, 12.03, -0.12 }, id = "" },
+			SignBoard = { size = { 12.4, 5.6, 0.5 }, center = { 0.0, 9.2, -0.1 }, id = "" },
+			WarmLamp = { size = { 6.7, 0.3, 0.6 }, center = { 0.0, 12.25, -1.3 }, id = "" },
+		},
+	},
+	OilDrumPallet = {
+		category = "WorldProps", tris = 1088, colTris = 12,
+		collision = { size = { 5.2, 3.75, 5.2 }, center = { 0.0, 1.88, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 2.78, 0.16, 2.78 }, center = { 0.45, 3.7, -0.25 }, id = "" },
+			CabinetRed = { size = { 2.04, 3.0, 2.04 }, center = { 1.25, 2.15, 1.25 }, id = "" },
+			DarkSteel = { size = { 4.66, 2.98, 4.66 }, center = { 0.0, 2.15, 0.0 }, id = "" },
+			DrumBlue = { size = { 2.04, 3.0, 2.04 }, center = { 1.25, 2.15, -1.25 }, id = "" },
+			DrumGreen = { size = { 2.04, 3.0, 2.04 }, center = { -1.25, 2.15, 1.25 }, id = "" },
+			DrumOrange = { size = { 2.04, 3.0, 2.04 }, center = { -1.25, 2.15, -1.25 }, id = "" },
+			WarmWood = { size = { 5.2, 0.65, 5.16 }, center = { 0.0, 0.33, 0.0 }, id = "" },
+		},
+	},
+	ScrapCarCube = {
+		category = "WorldProps", tris = 156, colTris = 12,
+		collision = { size = { 6.1, 3.5, 6.1 }, center = { 0.0, 1.75, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 6.24, 2.15, 6.24 }, center = { 0.0, 1.82, 0.0 }, id = "" },
+			CabinetRed = { size = { 5.9, 0.6, 5.8 }, center = { 0.0, 3.05, 0.0 }, id = "" },
+			DarkRubber = { size = { 6.31, 1.5, 4.07 }, center = { 0.0, 1.44, -0.11 }, id = "" },
+			DarkSteel = { size = { 5.9, 0.95, 5.9 }, center = { 0.0, 0.47, 0.0 }, id = "" },
+			DrumBlue = { size = { 5.7, 0.9, 6.04 }, center = { 0.0, 2.3, 0.0 }, id = "" },
+			RustMetal = { size = { 6.1, 2.6, 5.7 }, center = { 0.0, 2.25, 0.0 }, id = "" },
+		},
+	},
+	StreetLamp = {
+		category = "WorldProps", tris = 112, colTris = 12,
+		collision = { size = { 1.8, 16.0, 1.8 }, center = { 0.0, 8.0, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 0.76, 1.2, 0.92 }, center = { 0.0, 3.0, 0.0 }, id = "" },
+			ConcreteBase = { size = { 1.8, 1.4, 1.8 }, center = { 0.0, 0.7, 0.0 }, id = "" },
+			DarkSteel = { size = { 1.36, 14.6, 4.95 }, center = { 0.0, 8.7, -1.82 }, id = "" },
+			WarmLamp = { size = { 1.08, 0.25, 1.4 }, center = { 0.0, 15.22, -3.4 }, id = "" },
+		},
+	},
+	ToolCabinet = {
+		category = "WorldProps", tris = 340, colTris = 12,
+		collision = { size = { 4.8, 5.2, 2.6 }, center = { 0.2, 2.6, -0.05 }, id = "" },
+		parts = {
+			BareMetal = { size = { 4.48, 4.36, 2.39 }, center = { 0.31, 2.5, -0.17 }, id = "" },
+			CabinetRed = { size = { 4.2, 4.25, 2.48 }, center = { 0.0, 2.78, -0.04 }, id = "" },
+			DarkRubber = { size = { 4.75, 5.15, 2.5 }, center = { 0.23, 2.58, 0.0 }, id = "" },
+		},
+	},
+	YardFenceSection = {
+		category = "WorldProps", tris = 264, colTris = 12,
+		collision = { size = { 12.0, 8.4, 0.9 }, center = { 0.0, 4.2, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 11.6, 7.33, 0.7 }, center = { 0.0, 4.67, -0.27 }, id = "" },
+			ConcreteBase = { size = { 12.5, 0.75, 0.9 }, center = { 0.0, 0.38, 0.0 }, id = "" },
+			DarkSteel = { size = { 12.04, 7.65, 0.87 }, center = { 0.0, 4.58, -0.22 }, id = "" },
+		},
+	},
 }
 return MasterCatalog

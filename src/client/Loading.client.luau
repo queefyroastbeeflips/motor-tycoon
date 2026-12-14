@@ -4,17 +4,23 @@
 -- StarterPlayerScripts, so it does not replace Roblox's own pre-load screen. It can never block play: a hard cap
 -- removes it.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
+local LoadingLayout = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LoadingLayout")
+)
 
 local MIN_SECONDS = 2.5 -- long enough to read one tip
-local MAX_SECONDS = 20 -- never trap a player behind the screen
+local MAX_SECONDS = 20
+local RETRY_MAX_SECONDS = 35 -- absolute cap from startup, including save retries
 local TIP_SECONDS = 4
 
 local TIPS = {
 	"Tow a whole wreck home and strip it in your Dismantle Bay for 25% more.",
 	"Machines next to each other chain. Layout is a skill.",
-	"Mud slows every truck. The Mud Crawler laughs at it.",
+	"The Mud Crawler keeps more traction in mud.",
 	"Rain and storms bring wrecks you can't find on a sunny day.",
 	"Check the board by the Contract Board. Rumours pay a little and mean a lot.",
 	"Night wrecks drop better loot. Bring a light.",
@@ -24,7 +30,7 @@ local TIPS = {
 	"Convoy orders pay by weight delivered. Bring friends or bring a big truck.",
 	"Come back every day. Streaks pay.",
 	"Hold the strip prompt on a wreck. The right tool makes cutting faster.",
-	"Some things only show up when the weather cooperates.",
+	"Park close to the Scrap Dealer to sell materials from your truck.",
 }
 
 local player = Players.LocalPlayer
@@ -39,45 +45,44 @@ gui.Parent = playerGui
 
 local background = Instance.new("Frame")
 background.Size = UDim2.fromScale(1, 1)
-background.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+background.BackgroundColor3 = UiTheme.COLOR.PanelBg
 background.BorderSizePixel = 0
 background.Active = true
+UiTheme.markStyled(background)
 background.Parent = gui
+local topAccent = UiTheme.accentTopBar(background, 4)
 
 local title = Instance.new("TextLabel")
-title.AnchorPoint = Vector2.new(0.5, 0.5)
-title.Position = UDim2.fromScale(0.5, 0.4)
-title.Size = UDim2.new(0.92, 0, 0, 54)
+title.Name = "Title"
 title.BackgroundTransparency = 1
-title.Font = Enum.Font.GothamBlack
+title.Font = UiTheme.FONT.Display
 title.TextScaled = true
-title.TextColor3 = Color3.fromRGB(255, 205, 60)
+title.TextColor3 = UiTheme.COLOR.Amber
 title.Text = "MOTOR TYCOON"
+UiTheme.markStyled(title)
 title.Parent = background
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = 44
 titleLimit.Parent = title
 
 local subtitle = Instance.new("TextLabel")
-subtitle.AnchorPoint = Vector2.new(0.5, 0.5)
-subtitle.Position = UDim2.new(0.5, 0, 0.4, 44)
-subtitle.Size = UDim2.new(0.9, 0, 0, 24)
+subtitle.Name = "Subtitle"
 subtitle.BackgroundTransparency = 1
-subtitle.Font = Enum.Font.GothamMedium
+subtitle.Font = UiTheme.FONT.Heading
 subtitle.TextSize = 18
-subtitle.TextColor3 = Color3.fromRGB(190, 195, 205)
-subtitle.Text = "Salvage and Haul"
+subtitle.TextColor3 = UiTheme.COLOR.TextSecondary
+subtitle.Text = "SALVAGE  •  HAUL  •  BUILD"
+UiTheme.markStyled(subtitle)
 subtitle.Parent = background
 
 local tip = Instance.new("TextLabel")
-tip.AnchorPoint = Vector2.new(0.5, 0.5)
-tip.Position = UDim2.fromScale(0.5, 0.62)
-tip.Size = UDim2.new(0.8, 0, 0, 56)
+tip.Name = "Tip"
 tip.BackgroundTransparency = 1
-tip.Font = Enum.Font.Gotham
+tip.Font = UiTheme.FONT.Body
 tip.TextWrapped = true
 tip.TextScaled = true
-tip.TextColor3 = Color3.new(1, 1, 1)
+tip.TextColor3 = UiTheme.COLOR.TextPrimary
+UiTheme.markStyled(tip)
 tip.Parent = background
 local tipLimit = Instance.new("UITextSizeConstraint")
 tipLimit.MaxTextSize = 22
@@ -85,23 +90,49 @@ tipLimit.MinTextSize = 12
 tipLimit.Parent = tip
 
 local status = Instance.new("TextLabel")
-status.AnchorPoint = Vector2.new(0.5, 1)
-status.Position = UDim2.new(0.5, 0, 1, -24)
-status.Size = UDim2.new(0.9, 0, 0, 44)
+status.Name = "SaveStatus"
 status.BackgroundTransparency = 1
-status.Font = Enum.Font.GothamMedium
-status.TextSize = 16
-status.TextColor3 = Color3.fromRGB(150, 155, 165)
+status.Font = UiTheme.FONT.Body
+status.TextScaled = true
+status.TextColor3 = UiTheme.COLOR.TextMuted
 status.TextWrapped = true
 status.Text = "Loading your save…"
+UiTheme.markStyled(status)
 status.Parent = background
+local statusLimit = Instance.new("UITextSizeConstraint")
+statusLimit.MinTextSize = 12
+statusLimit.MaxTextSize = 17
+statusLimit.Parent = status
 
--- A random first tip so repeat visits differ, then walk the list.
+local labels: { [string]: TextLabel } = { title = title, subtitle = subtitle, tip = tip, status = status }
+local function layout()
+	local height = gui.AbsoluteSize.Y
+	if height <= 0 then
+		local camera = workspace.CurrentCamera
+		height = if camera then camera.ViewportSize.Y else 390
+	end
+	local rows = LoadingLayout.rows(height)
+	for name, label in labels do
+		local row = rows[name]
+		label.AnchorPoint = Vector2.new(0.5, 0)
+		label.Position = UDim2.new(0.5, 0, 0, row.y)
+		label.Size = UDim2.new(0.9, 0, 0, row.height)
+		label.Visible = row.height > 0
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
+
+-- Start with a concrete first action until the server knows the player's progress.
 local tipIndex = math.random(1, #TIPS)
 local started = os.clock()
 local closed = false
 
 task.spawn(function()
+	if player:GetAttribute("NewDriver") ~= false then
+		tip.Text = "Hold the prompt on a crate, then sell your scrap at the Scrap Dealer."
+		task.wait(TIP_SECONDS)
+	end
 	while not closed do
 		tip.Text = TIPS[tipIndex]
 		tipIndex = tipIndex % #TIPS + 1
@@ -113,15 +144,22 @@ local function ready(): boolean
 	return game:IsLoaded()
 		and player.Character ~= nil
 		and player:GetAttribute("SaveStatus") == "ready"
+		and player:GetAttribute("SettingsReady") == true
+		and workspace:GetAttribute("WestfieldReady") == true
 end
 
-while os.clock() - started < MAX_SECONDS do
+while os.clock() - started < RETRY_MAX_SECONDS do
 	local state = player:GetAttribute("SaveStatus")
+	if state ~= "retrying" and os.clock() - started >= MAX_SECONDS then
+		break
+	end
 	status.Text = if state == "retrying"
 		then "Waiting for your save. This can take a moment after a quick rejoin."
 		elseif state == "unavailable" then "Couldn't load your save safely."
 		elseif state == "ready" then "Getting Westfield ready…"
 		else "Loading your save…"
+	status.TextColor3 = if state == "unavailable" then Color3.fromRGB(255, 165, 165)
+		else Color3.fromRGB(171, 176, 190)
 	if os.clock() - started >= MIN_SECONDS and ready() then
 		break
 	end
@@ -136,6 +174,7 @@ end
 
 local info = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 TweenService:Create(background, info, { BackgroundTransparency = 1 }):Play()
+TweenService:Create(topAccent, info, { BackgroundTransparency = 1 }):Play()
 for _, label in { title, subtitle, tip, status } do
 	TweenService:Create(label, info, { TextTransparency = 1 }):Play()
 end
