@@ -1,5 +1,5 @@
 --!strict
--- Motor Tycoon — Unified Master Asset Catalog (117 Release-Ready Models | 748 Sub-Meshes | 49500 Tris)
+-- Motor Tycoon — Unified Master Asset Catalog (129 Release-Ready Models | 808 Sub-Meshes | 53328 Tris)
 -- 1 unit = 1 stud, +Y up, -Z forward. Compatible directly with MT_Gemini_MasterStudioImport.luau.
 local MasterCatalog = {}
 
@@ -8,6 +8,7 @@ MasterCatalog.LOOK = {
 	AluminumAlloy = { color = Color3.fromRGB(173, 181, 191), material = Enum.Material.Metal },
 	AmberAccent = { color = Color3.fromRGB(240, 130, 20), material = Enum.Material.SmoothPlastic },
 	AmberGlow = { color = Color3.fromRGB(250, 199, 51), material = Enum.Material.Neon },
+	AsphaltDark = { color = Color3.fromRGB(46, 48, 56), material = Enum.Material.SmoothPlastic },
 	BareMetal = { color = Color3.fromRGB(158, 163, 173), material = Enum.Material.Metal },
 	BarkBrown = { color = Color3.fromRGB(77, 54, 36), material = Enum.Material.WoodPlanks },
 	BodyBlue = { color = Color3.fromRGB(61, 107, 163), material = Enum.Material.SmoothPlastic },
@@ -47,6 +48,7 @@ MasterCatalog.LOOK = {
 	DrumBlue = { color = Color3.fromRGB(51, 107, 163), material = Enum.Material.SmoothPlastic },
 	DumpsterTeal = { color = Color3.fromRGB(43, 107, 92), material = Enum.Material.SmoothPlastic },
 	FadedBlue = { color = Color3.fromRGB(66, 102, 138), material = Enum.Material.SmoothPlastic },
+	ForkliftYellow = { color = Color3.fromRGB(240, 184, 36), material = Enum.Material.SmoothPlastic },
 	FoundryBrick = { color = Color3.fromRGB(117, 59, 43), material = Enum.Material.Brick },
 	FoundrySteel = { color = Color3.fromRGB(71, 79, 92), material = Enum.Material.Metal },
 	FreshPine = { color = Color3.fromRGB(173, 138, 92), material = Enum.Material.WoodPlanks },
@@ -116,6 +118,7 @@ MasterCatalog.LOOK = {
 	ShowroomTile = { color = Color3.fromRGB(214, 217, 219), material = Enum.Material.SmoothPlastic },
 	SignBoard = { color = Color3.fromRGB(43, 46, 51), material = Enum.Material.SmoothPlastic },
 	SignWhite = { color = Color3.fromRGB(235, 235, 229), material = Enum.Material.SmoothPlastic },
+	SignalRed = { color = Color3.fromRGB(214, 46, 41), material = Enum.Material.SmoothPlastic },
 	SnowWhite = { color = Color3.fromRGB(235, 242, 250), material = Enum.Material.SmoothPlastic },
 	SpoolWood = { color = Color3.fromRGB(148, 107, 61), material = Enum.Material.WoodPlanks },
 	StatusGlow = { color = Color3.fromRGB(160, 164, 172), material = Enum.Material.Neon },
@@ -126,6 +129,7 @@ MasterCatalog.LOOK = {
 	ToolRed = { color = Color3.fromRGB(194, 41, 38), material = Enum.Material.SmoothPlastic },
 	TowerTeal = { color = Color3.fromRGB(61, 112, 117), material = Enum.Material.SmoothPlastic },
 	TrailerTan = { color = Color3.fromRGB(176, 150, 97), material = Enum.Material.SmoothPlastic },
+	TrussRed = { color = Color3.fromRGB(158, 56, 46), material = Enum.Material.SmoothPlastic },
 	UmbrellaBlue = { color = Color3.fromRGB(56, 112, 173), material = Enum.Material.SmoothPlastic },
 	ValveRed = { color = Color3.fromRGB(184, 41, 36), material = Enum.Material.SmoothPlastic },
 	VintageBlue = { color = Color3.fromRGB(51, 107, 173), material = Enum.Material.SmoothPlastic },
@@ -1610,6 +1614,138 @@ MasterCatalog.ASSETS = {
 			PoleWood = { size = Vector3.new(1.24, 24.0, 1.24), center = Vector3.new(0.0, 12.0, 0.0), id = "" },
 			SignWhite = { size = Vector3.new(7.56, 5.07, 0.36), center = Vector3.new(0.0, 20.91, 0.0), id = "" },
 			TimberWood = { size = Vector3.new(8.4, 2.84, 0.5), center = Vector3.new(0.0, 21.6, 0.0), id = "" },
+		},
+	},
+	EngineDynoStand = {
+		category = "GarageMachinery", isTool = false, tris = 204, colTris = 36,
+		col = { size = Vector3.new(14.2, 5.6, 14.0), center = Vector3.new(1.1, 2.8, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(9.6, 1.24, 3.64), center = Vector3.new(0.0, 0.72, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(14.2, 5.6, 14.0), center = Vector3.new(1.1, 2.8, 0.0), id = "" },
+			ForkliftYellow = { size = Vector3.new(12.2, 0.4, 13.6), center = Vector3.new(0.0, 1.05, 0.0), id = "" },
+			SafetyOrange = { size = Vector3.new(4.8, 4.0, 1.6), center = Vector3.new(0.0, 2.85, -6.0), id = "" },
+			ScreenGlow = { size = Vector3.new(0.3, 1.8, 2.8), center = Vector3.new(6.35, 4.3, 0.0), id = "" },
+		},
+	},
+	HydraulicFloorJack = {
+		category = "GarageMachinery", isTool = false, tris = 336, colTris = 12,
+		col = { size = Vector3.new(2.1, 4.65, 6.7), center = Vector3.new(0.0, 2.33, 1.3), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(0.2, 3.73, 3.02), center = Vector3.new(0.0, 2.85, 3.15), id = "" },
+			DarkRubber = { size = Vector3.new(0.95, 3.12, 6.09), center = Vector3.new(0.0, 3.11, 1.58), id = "" },
+			DarkSteel = { size = Vector3.new(1.96, 1.56, 3.6), center = Vector3.new(0.0, 0.79, -0.13), id = "" },
+			GalvSteel = { size = Vector3.new(0.84, 0.6, 2.2), center = Vector3.new(0.0, 0.95, -0.25), id = "" },
+			ShopRed = { size = Vector3.new(2.06, 0.6, 3.9), center = Vector3.new(0.0, 0.55, -0.1), id = "" },
+		},
+	},
+	TireChangerMachine = {
+		category = "GarageMachinery", isTool = false, tris = 236, colTris = 12,
+		col = { size = Vector3.new(4.05, 6.35, 3.93), center = Vector3.new(0.33, 3.17, -0.18), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(1.98, 2.83, 1.88), center = Vector3.new(0.0, 4.54, -0.15), id = "" },
+			DarkSteel = { size = Vector3.new(3.93, 6.05, 3.56), center = Vector3.new(0.29, 3.02, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(3.48, 1.7, 1.7), center = Vector3.new(0.61, 1.1, -1.3), id = "" },
+			ShopRed = { size = Vector3.new(3.2, 6.35, 3.4), center = Vector3.new(0.0, 3.17, 0.0), id = "" },
+		},
+	},
+	TowDollyTrailer = {
+		category = "GarageMachinery", isTool = false, tris = 292, colTris = 12,
+		col = { size = Vector3.new(9.8, 2.32, 9.05), center = Vector3.new(0.0, 1.16, -0.68), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(0.56, 0.35, 0.56), center = Vector3.new(0.0, 0.95, -5.05), id = "" },
+			DarkRubber = { size = Vector3.new(9.62, 2.1, 2.1), center = Vector3.new(0.0, 1.05, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(7.9, 0.45, 6.9), center = Vector3.new(0.0, 0.97, -1.4), id = "" },
+			ForkliftYellow = { size = Vector3.new(9.8, 1.47, 2.9), center = Vector3.new(0.0, 1.58, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(9.68, 1.57, 4.35), center = Vector3.new(0.0, 0.77, 1.68), id = "" },
+			SafetyOrange = { size = Vector3.new(8.0, 0.3, 0.3), center = Vector3.new(0.0, 1.2, -2.0), id = "" },
+		},
+	},
+	WheelBalancerMachine = {
+		category = "GarageMachinery", isTool = false, tris = 108, colTris = 12,
+		col = { size = Vector3.new(5.4, 5.25, 2.9), center = Vector3.new(0.75, 2.62, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(1.65, 0.42, 0.44), center = Vector3.new(2.65, 2.25, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(5.4, 5.25, 2.9), center = Vector3.new(0.75, 2.62, 0.0), id = "" },
+			ScreenGlow = { size = Vector3.new(1.6, 1.0, 0.17), center = Vector3.new(-0.35, 4.55, 0.43), id = "" },
+			ShopBlue = { size = Vector3.new(3.8, 3.45, 2.8), center = Vector3.new(0.0, 1.73, 0.0), id = "" },
+		},
+	},
+	YardForklift = {
+		category = "GarageMachinery", isTool = false, tris = 592, colTris = 12,
+		col = { size = Vector3.new(4.9, 7.85, 9.7), center = Vector3.new(0.0, 3.92, -1.6), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(0.68, 0.62, 0.65), center = Vector3.new(0.0, 6.95, 1.45), id = "" },
+			ChromeMetal = { size = Vector3.new(0.44, 6.2, 0.44), center = Vector3.new(0.0, 4.25, -2.85), id = "" },
+			DarkRubber = { size = Vector3.new(4.88, 3.85, 5.83), center = Vector3.new(0.0, 1.93, -0.08), id = "" },
+			DarkSteel = { size = Vector3.new(3.9, 7.1, 6.5), center = Vector3.new(0.0, 4.3, -0.05), id = "" },
+			ForkliftYellow = { size = Vector3.new(3.7, 1.9, 5.2), center = Vector3.new(0.0, 1.6, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(4.94, 2.37, 8.85), center = Vector3.new(0.0, 1.46, -2.03), id = "" },
+			LedWhite = { size = Vector3.new(3.34, 0.4, 0.3), center = Vector3.new(0.0, 6.05, -2.0), id = "" },
+		},
+	},
+	CanyonOverlookDeck = {
+		category = "BridgesCrossings", isTool = false, tris = 244, colTris = 48,
+		col = { size = Vector3.new(16.0, 4.45, 10.0), center = Vector3.new(0.0, 2.23, 0.0), id = "" },
+		parts = {
+			DarkSteel = { size = Vector3.new(16.04, 6.45, 9.6), center = Vector3.new(0.0, 1.23, -0.15), id = "" },
+			GalvSteel = { size = Vector3.new(0.9, 4.25, 1.2), center = Vector3.new(-3.2, 3.42, -3.75), id = "" },
+			SignWhite = { size = Vector3.new(3.2, 1.2, 0.14), center = Vector3.new(4.0, 3.6, -4.55), id = "" },
+			TimberWood = { size = Vector3.new(16.0, 3.6, 10.0), center = Vector3.new(0.0, 2.65, 0.0), id = "" },
+			WeatheredWood = { size = Vector3.new(3.6, 1.6, 0.7), center = Vector3.new(4.0, 3.6, -4.2), id = "" },
+		},
+	},
+	ConcreteCulvertPipe = {
+		category = "BridgesCrossings", isTool = false, tris = 200, colTris = 12,
+		col = { size = Vector3.new(11.6, 6.2, 8.0), center = Vector3.new(0.0, 3.1, 0.4), id = "" },
+		parts = {
+			ConcreteBase = { size = Vector3.new(11.6, 6.2, 8.0), center = Vector3.new(0.0, 3.1, 0.4), id = "" },
+			DarkSteel = { size = Vector3.new(3.9, 3.8, 0.45), center = Vector3.new(0.0, 2.5, -0.58), id = "" },
+			GalvSteel = { size = Vector3.new(2.56, 3.8, 0.18), center = Vector3.new(0.0, 2.5, -0.79), id = "" },
+		},
+	},
+	HighwayTollBooth = {
+		category = "BridgesCrossings", isTool = false, tris = 212, colTris = 12,
+		col = { size = Vector3.new(7.8, 11.2, 13.0), center = Vector3.new(0.3, 5.6, 0.0), id = "" },
+		parts = {
+			ConcreteBase = { size = Vector3.new(7.2, 0.75, 13.0), center = Vector3.new(0.0, 0.38, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(6.8, 7.4, 10.0), center = Vector3.new(0.0, 7.5, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(5.2, 3.05, 8.4), center = Vector3.new(0.0, 2.27, 0.0), id = "" },
+			GreenGlow = { size = Vector3.new(2.2, 1.3, 0.17), center = Vector3.new(0.0, 10.3, -4.63), id = "" },
+			HazardYellow = { size = Vector3.new(12.7, 10.05, 12.04), center = Vector3.new(2.85, 5.78, 0.0), id = "" },
+			WindowGlass = { size = Vector3.new(5.0, 4.2, 8.2), center = Vector3.new(0.0, 5.9, 0.0), id = "" },
+		},
+	},
+	RailroadCrossingGate = {
+		category = "BridgesCrossings", isTool = false, tris = 280, colTris = 12,
+		col = { size = Vector3.new(3.2, 12.2, 2.6), center = Vector3.new(0.0, 6.1, 0.0), id = "" },
+		parts = {
+			ConcreteBase = { size = Vector3.new(2.6, 1.2, 2.6), center = Vector3.new(0.0, 0.6, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(3.94, 5.24, 1.5), center = Vector3.new(0.0, 5.42, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(0.6, 11.4, 0.6), center = Vector3.new(0.0, 6.8, 0.0), id = "" },
+			RedGlow = { size = Vector3.new(3.66, 0.72, 0.08), center = Vector3.new(0.0, 7.55, -0.56), id = "" },
+			SignWhite = { size = Vector3.new(7.45, 6.56, 0.88), center = Vector3.new(-1.87, 8.16, -0.22), id = "" },
+			SignalRed = { size = Vector3.new(5.0, 8.38, 0.36), center = Vector3.new(-3.7, 7.61, 0.0), id = "" },
+		},
+	},
+	SteelTrussBridge = {
+		category = "BridgesCrossings", isTool = false, tris = 644, colTris = 48,
+		col = { size = Vector3.new(21.6, 14.8, 28.0), center = Vector3.new(0.0, 7.4, 0.0), id = "" },
+		parts = {
+			AsphaltDark = { size = Vector3.new(18.4, 0.15, 28.0), center = Vector3.new(0.0, 1.07, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(21.6, 14.8, 28.0), center = Vector3.new(0.0, 7.4, 0.0), id = "" },
+			HazardYellow = { size = Vector3.new(0.44, 0.05, 23.6), center = Vector3.new(0.0, 1.17, 0.0), id = "" },
+			TrussRed = { size = Vector3.new(21.5, 13.8, 28.0), center = Vector3.new(0.0, 7.9, 0.0), id = "" },
+			WarmLamp = { size = Vector3.new(3.2, 0.3, 14.0), center = Vector3.new(0.0, 13.5, 0.0), id = "" },
+		},
+	},
+	TimberCreekBridge = {
+		category = "BridgesCrossings", isTool = false, tris = 480, colTris = 36,
+		col = { size = Vector3.new(17.6, 4.45, 24.0), center = Vector3.new(0.0, 2.23, 0.0), id = "" },
+		parts = {
+			ConcreteBase = { size = Vector3.new(18.4, 3.35, 25.2), center = Vector3.new(0.0, -0.82, 0.0), id = "" },
+			HazardYellow = { size = Vector3.new(17.3, 0.6, 23.4), center = Vector3.new(0.0, 3.5, 0.0), id = "" },
+			TimberWood = { size = Vector3.new(17.6, 3.6, 24.0), center = Vector3.new(0.0, 2.65, 0.0), id = "" },
+			WeatheredWood = { size = Vector3.new(17.6, 1.95, 24.0), center = Vector3.new(0.0, 0.97, 0.0), id = "" },
 		},
 	},
 }

@@ -54,6 +54,14 @@ TARGETS = [
         "MT_Gemini_EngineHoistCherryPicker",
         "MT_Gemini_BatteryChargingStation",
     ]),
+    (os.path.join(REPO, "MT_Gemini_GarageMachinery", "MT_Gemini_GarageMachinery_Batch23.blend"), [
+        "MT_Gemini_YardForklift",
+        "MT_Gemini_TireChangerMachine",
+        "MT_Gemini_EngineDynoStand",
+        "MT_Gemini_HydraulicFloorJack",
+        "MT_Gemini_TowDollyTrailer",
+        "MT_Gemini_WheelBalancerMachine",
+    ]),
 ]
 
 

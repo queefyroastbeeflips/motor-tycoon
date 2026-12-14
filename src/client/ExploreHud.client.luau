@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local LandmarkConfig = require(config:WaitForChild("Landmarks") :: ModuleScript) :: any
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -21,14 +22,16 @@ local label = Instance.new("TextLabel")
 label.Name = "ExploredLabel"
 label.AnchorPoint = Vector2.new(1, 0)
 label.Position = UDim2.new(1, -14, 0, 190)
-label.Size = UDim2.fromOffset(150, 26)
-label.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
-label.BackgroundTransparency = 0.3
-label.TextColor3 = Color3.fromRGB(240, 240, 240)
-label.Font = Enum.Font.GothamBold
-label.TextSize = 16
+label.Size = UDim2.fromOffset(156, 30)
+label.BackgroundColor3 = UiTheme.COLOR.PanelBg
+label.BackgroundTransparency = 0.08
+label.TextColor3 = UiTheme.COLOR.TextPrimary
+label.Font = UiTheme.FONT.Heading
+label.TextSize = 14
+UiTheme.markStyled(label)
+UiTheme.corner(label, 8)
+UiTheme.stroke(label, UiTheme.COLOR.BorderSubtle, 1.1, 0.52)
 label.Parent = gui
-Instance.new("UICorner").Parent = label
 
 local total = LandmarkConfig.count()
 

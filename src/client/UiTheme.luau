@@ -119,6 +119,13 @@ UiTheme.ICONS = {
 	PartsWashTank = "",
 	EngineHoistCherryPicker = "",
 	BatteryChargingStation = "",
+	-- Garage Heavy Machinery & Shop Equipment (rendered directly from Blender 5.3 low-poly meshes)
+	YardForklift = "",
+	TireChangerMachine = "",
+	EngineDynoStand = "",
+	HydraulicFloorJack = "",
+	TowDollyTrailer = "",
+	WheelBalancerMachine = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
