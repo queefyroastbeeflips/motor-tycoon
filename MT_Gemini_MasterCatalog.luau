@@ -554,5 +554,72 @@ MasterCatalog.ASSETS = {
 			DarkSteel = { size = { 12.04, 7.65, 0.87 }, center = { 0.0, 4.58, -0.22 }, id = "" },
 		},
 	},
+	Dumpster = {
+		category = "Environment", tris = 268, colTris = 12,
+		collision = { size = { 8.5, 5.65, 5.76 }, center = { 0.0, 2.83, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 7.41, 0.28, 0.28 }, center = { 0.0, 5.6, 2.82 }, id = "" },
+			DarkRubber = { size = { 7.3, 0.88, 5.5 }, center = { 0.0, 5.21, 0.0 }, id = "" },
+			DarkSteel = { size = { 8.5, 4.9, 5.76 }, center = { 0.0, 2.45, 0.0 }, id = "" },
+			DumpsterTeal = { size = { 7.75, 4.35, 5.68 }, center = { -0.0, 2.52, 0.0 }, id = "" },
+			HazardYellow = { size = { 8.58, 0.7, 4.91 }, center = { 0.0, 1.2, -0.41 }, id = "" },
+		},
+	},
+	OilDrumPallet = {
+		category = "Environment", tris = 1248, colTris = 12,
+		collision = { size = { 5.1, 4.45, 5.1 }, center = { 0.0, 2.23, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 4.48, 0.16, 4.48 }, center = { 0.0, 4.42, 0.0 }, id = "" },
+			DarkSteel = { size = { 4.52, 3.8, 4.52 }, center = { 0.0, 2.45, 0.0 }, id = "" },
+			DumpsterTeal = { size = { 2.04, 3.8, 2.04 }, center = { 1.18, 2.45, -1.18 }, id = "" },
+			HazardYellow = { size = { 4.6, 0.2, 4.6 }, center = { 0.0, 2.85, 0.0 }, id = "" },
+			PalletWood = { size = { 5.1, 0.55, 5.0 }, center = { 0.0, 0.28, 0.0 }, id = "" },
+			RustRed = { size = { 2.04, 3.8, 2.04 }, center = { -1.18, 2.45, 1.18 }, id = "" },
+			SafetyOrange = { size = { 2.04, 3.8, 2.04 }, center = { -1.18, 2.45, -1.18 }, id = "" },
+		},
+	},
+	RoadsideBillboard = {
+		category = "Environment", tris = 360, colTris = 36,
+		collision = { size = { 26.6, 20.9, 5.1 }, center = { 0.0, 10.45, -0.95 }, id = "" },
+		parts = {
+			BareMetal = { size = { 25.2, 0.4, 2.2 }, center = { 0.0, 10.0, -2.3 }, id = "" },
+			ConcreteBase = { size = { 19.8, 1.6, 3.2 }, center = { 0.0, 0.8, 0.0 }, id = "" },
+			DarkSteel = { size = { 26.6, 19.3, 5.35 }, center = { 0.0, 11.25, -1.92 }, id = "" },
+			HazardYellow = { size = { 25.2, 10.85, 4.25 }, center = { 0.0, 7.02, -1.27 }, id = "" },
+			SignBoard = { size = { 26.0, 10.0, 0.8 }, center = { 0.0, 15.5, -0.9 }, id = "" },
+			WarmLamp = { size = { 17.8, 0.2, 0.8 }, center = { 0.0, 20.05, -4.0 }, id = "" },
+		},
+	},
+	ScrapCarStack = {
+		category = "Environment", tris = 360, colTris = 12,
+		collision = { size = { 9.8, 7.4, 13.4 }, center = { 0.0, 3.7, 0.0 }, id = "" },
+		parts = {
+			BareMetal = { size = { 9.45, 5.5, 13.65 }, center = { 0.02, 2.9, -0.02 }, id = "" },
+			DarkRubber = { size = { 10.25, 5.9, 10.25 }, center = { 0.03, 3.1, -0.03 }, id = "" },
+			DarkSteel = { size = { 9.05, 6.95, 12.85 }, center = { 0.02, 3.48, -0.02 }, id = "" },
+			FadedBlue = { size = { 9.0, 1.9, 12.2 }, center = { 0.35, 3.95, -0.25 }, id = "" },
+			RustRed = { size = { 9.0, 1.9, 12.2 }, center = { 0.0, 1.5, 0.0 }, id = "" },
+			WeatheredOlive = { size = { 9.0, 1.9, 12.2 }, center = { -0.3, 6.4, 0.2 }, id = "" },
+		},
+	},
+	StreetLamp = {
+		category = "Environment", tris = 204, colTris = 12,
+		collision = { size = { 1.7, 19.35, 1.7 }, center = { 0.0, 9.68, 0.0 }, id = "" },
+		parts = {
+			ConcreteBase = { size = { 1.7, 1.8, 1.7 }, center = { 0.0, 0.9, 0.0 }, id = "" },
+			DarkSteel = { size = { 1.44, 17.55, 4.96 }, center = { 0.0, 10.58, -1.92 }, id = "" },
+			HazardYellow = { size = { 0.72, 0.45, 0.72 }, center = { 0.0, 2.5, 0.0 }, id = "" },
+			WarmLamp = { size = { 1.12, 0.26, 1.4 }, center = { 0.0, 18.65, -3.5 }, id = "" },
+		},
+	},
+	TireStack = {
+		category = "Environment", tris = 552, colTris = 12,
+		collision = { size = { 4.1, 4.2, 3.5 }, center = { 0.45, 2.1, -0.15 }, id = "" },
+		parts = {
+			BareMetal = { size = { 3.19, 4.18, 1.74 }, center = { 1.05, 2.08, -0.3 }, id = "" },
+			DarkRubber = { size = { 4.44, 4.21, 3.43 }, center = { 0.64, 2.02, -0.15 }, id = "" },
+			DarkSteel = { size = { 1.78, 4.14, 1.68 }, center = { 0.01, 2.08, 0.02 }, id = "" },
+		},
+	},
 }
 return MasterCatalog
