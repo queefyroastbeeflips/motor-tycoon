@@ -1,28 +1,43 @@
---!nonstrict
--- Visuals: softer light on this screen only. Subtle sun rays and glow, warmer sunlight and a night that stays
--- readable. Fog and colour grade belong to RegionAtmosphere; the time of day belongs to LightingService.
+--!strict
+-- Visuals: Crisp daylight/nighttime lighting polish for Motor Tycoon's low-poly world.
+-- Enhances metallic sheen on yard machines/vehicles, gives WarmLamp/ScreenGlow/AmberGlow neon accents
+-- a clean bloom without washing out the sky, and preserves hand-made effects if present in the place.
+-- Fog and colour grade belong to RegionAtmosphere; time of day belongs to LightingService.
+
 local Lighting = game:GetService("Lighting")
 
-Lighting.Brightness = 2.4
+Lighting.Brightness = 2.55
 Lighting.GlobalShadows = true
-Lighting.ShadowSoftness = 0.25
-Lighting.Ambient = Color3.fromRGB(70, 72, 82)
-Lighting.OutdoorAmbient = Color3.fromRGB(125, 130, 145)
-Lighting.ColorShift_Top = Color3.fromRGB(30, 22, 8)
-Lighting.EnvironmentDiffuseScale = 0.5
-Lighting.EnvironmentSpecularScale = 0.5
+Lighting.ShadowSoftness = 0.22
+Lighting.Ambient = Color3.fromRGB(72, 76, 88)
+Lighting.OutdoorAmbient = Color3.fromRGB(128, 134, 150)
+Lighting.ColorShift_Top = Color3.fromRGB(36, 26, 12)
+Lighting.ColorShift_Bottom = Color3.fromRGB(16, 20, 28)
+Lighting.EnvironmentDiffuseScale = 0.72
+Lighting.EnvironmentSpecularScale = 0.78
 
-local function effect(class: string, name: string, properties)
-	if Lighting:FindFirstChildOfClass(class) then
-		return -- a hand-made look in the place wins
+local function ensureBloom()
+	if Lighting:FindFirstChildOfClass("BloomEffect") then
+		return
 	end
-	local made = Instance.new(class)
-	made.Name = name
-	for key, value in properties do
-		made[key] = value
-	end
-	made.Parent = Lighting
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "SoftGlow"
+	bloom.Intensity = 0.42
+	bloom.Size = 22
+	bloom.Threshold = 1.3
+	bloom.Parent = Lighting
 end
 
-effect("BloomEffect", "SoftGlow", { Intensity = 0.35, Size = 18, Threshold = 1.6 })
-effect("SunRaysEffect", "SunShafts", { Intensity = 0.04, Spread = 0.6 })
+local function ensureSunRays()
+	if Lighting:FindFirstChildOfClass("SunRaysEffect") then
+		return
+	end
+	local rays = Instance.new("SunRaysEffect")
+	rays.Name = "SunShafts"
+	rays.Intensity = 0.055
+	rays.Spread = 0.65
+	rays.Parent = Lighting
+end
+
+ensureBloom()
+ensureSunRays()
