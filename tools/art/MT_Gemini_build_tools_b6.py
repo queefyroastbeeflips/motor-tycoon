@@ -125,6 +125,12 @@ def build_plasma_cutter(col):
     b.cyl((0.0, 0.44, -1.48), (0, 0, -1), 0.16, 0.13, 0.68, 10, "BareMetal")
     b.cyl((0.0, 0.44, -1.92), (0, 0, -1), 0.12, 0.07, 0.26, 10, "BrassAccent")
     b.cyl((0.0, 0.44, -2.10), (0, 0, -1), 0.06, 0.04, 0.12, 8, "PlasmaGlow")
+    # Polish Pass C: cooling louvers, side pressure dial, brass hose collar & nozzle shroud
+    for lz in (-0.82, -0.58, -0.34, -0.10):
+        b.box(-0.34, 0.34, 0.38, 0.54, lz - 0.04, lz + 0.04, "DarkSteel")
+    b.cyl((0.32, 0.46, 0.36), (1, 0, 0), 0.11, 0.11, 0.08, 10, "BrassAccent")
+    b.cyl((0.0, -0.78, 0.12), (0, 1, 0), 0.12, 0.12, 0.08, 8, "BrassAccent")
+    b.cyl((0.0, 0.44, -1.24), (0, 0, -1), 0.20, 0.18, 0.14, 10, "DarkSteel")
     obj = b.build(col)
     cb = ToolBuilder("MT_Gemini_PlasmaCutter_Col")
     cb.box(-0.32, 0.32, -1.02, 0.88, -2.16, 0.56, "DarkSteel")
@@ -146,6 +152,12 @@ def build_hydraulic_shear(col):
     b.box( 0.12,  0.44, -0.18, 0.28, -2.85, -1.98, "BareMetal")
     b.box(-0.32, -0.06, -0.14, 0.24, -3.15, -2.80, "BareMetal")
     b.box( 0.06,  0.32, -0.14, 0.24, -3.15, -2.80, "BareMetal")
+    # Polish Pass C: dual hydraulic hoses, bolted nose flange, caution band & trigger paddle
+    for hx in (-0.38, 0.38):
+        b.cyl((hx, -0.05, -1.15), (0, 0, -1), 0.05, 0.05, 1.18, 8, "DarkRubber")
+    b.cyl((0.0, 0.05, -1.72), (0, 0, -1), 0.40, 0.40, 0.12, 10, "DarkSteel")
+    b.cyl((0.0, 0.05, -0.68), (0, 0, -1), 0.38, 0.38, 0.10, 10, "HazardYellow")
+    b.box(-0.06, 0.06, -0.20, 0.18, -0.32, -0.20, "HazardYellow")
     obj = b.build(col)
     cb = ToolBuilder("MT_Gemini_HydraulicShear_Col")
     cb.box(-0.44, 0.44, -0.55, 0.55, -3.15, 0.22, "DarkSteel")
@@ -168,6 +180,11 @@ def build_hand_cart(col):
     b.box(-1.05, 1.05, 0.05, 0.22, -1.25, 0.38, "DarkSteel")
     b.box(-0.92, -0.78, 0.22, 0.72, 0.15, 0.58, "CartRed")
     b.box( 0.78,  0.92, 0.22, 0.72, 0.15, 0.58, "CartRed")
+    # Polish Pass C: center spine strap, wheel fender guards & rubber frame bumpers
+    b.box(-0.08, 0.08, 0.22, 3.78, 0.16, 0.30, "CartRed")
+    for sx in (-0.88, 0.88):
+        b.box(sx - 0.06, sx + 0.06, 0.22, 1.25, 0.08, 0.88, "DarkSteel")
+        b.box(sx - 0.11, sx + 0.11, 1.50, 3.30, 0.10, 0.17, "DarkRubber")
     obj = b.build(col)
     cb = ToolBuilder("MT_Gemini_HandCart_Col")
     cb.box(-1.18, 1.18, 0.0, 4.28, -1.25, 1.15, "DarkSteel")
@@ -185,6 +202,11 @@ def build_metal_detector(col):
     b.cyl((0.0, -2.15, -2.65), (0, 1, 0), 0.68, 0.68, 0.14, 12, "DarkSteel")
     b.cyl((0.0, -2.12, -2.65), (0, 1, 0), 0.52, 0.52, 0.16, 12, "HazardYellow")
     b.cyl((0.0, -2.10, -2.65), (0, 1, 0), 0.28, 0.28, 0.18, 10, "DarkSteel")
+    # Polish Pass C: battery pack under cuff, shaft locking collar & cable wrap rings
+    b.box(-0.18, 0.18, 0.18, 0.46, 0.68, 1.12, "DarkSteel")
+    b.cyl((0.0, -0.60, -1.08), (0, -0.62, -0.78), 0.085, 0.085, 0.16, 8, "BrassAccent")
+    for t in (-0.35, -0.95, -1.55):
+        b.cyl((0.0, t * 0.95, t * 1.15 - 0.45), (0, -0.62, -0.78), 0.075, 0.075, 0.08, 8, "DarkRubber")
     obj = b.build(col)
     cb = ToolBuilder("MT_Gemini_MetalDetector_Col")
     cb.box(-0.68, 0.68, -2.22, 0.85, -3.33, 1.15, "DarkSteel")
@@ -206,6 +228,15 @@ def build_heavy_winch(col):
     b.box(-0.48, 0.48, 0.54, 0.86, -1.04, -0.84, "BareMetal")
     b.box(-0.16, 0.16, 0.52, 0.88, -1.48, -0.98, "CartRed")
     b.box(-0.12, 0.12, 0.36, 0.60, -1.58, -1.24, "CartRed")
+    # Polish Pass C: motor cooling ribs, upper tie rods, clutch engagement lever & mount bolts
+    for mx in (-1.24, -1.08, -0.92):
+        b.cyl((mx, 0.72, 0.0), (1, 0, 0), 0.40, 0.40, 0.05, 10, "DarkSteel")
+    for tz in (-0.52, 0.52):
+        b.cyl((0.0, 1.06, tz), (1, 0, 0), 0.05, 0.05, 1.44, 8, "BareMetal")
+    b.box(1.12, 1.38, 1.02, 1.24, -0.10, 0.10, "CartRed")  # freespool clutch lever
+    for bx in (-1.22, 1.22):
+        for bz in (-0.72, 0.72):
+            b.box(bx - 0.07, bx + 0.07, 0.22, 0.32, bz - 0.07, bz + 0.07, "BareMetal")
     obj = b.build(col)
     cb = ToolBuilder("MT_Gemini_HeavyWinch_Col")
     cb.box(-1.40, 1.40, 0.0, 1.52, -1.58, 0.85, "DarkSteel")

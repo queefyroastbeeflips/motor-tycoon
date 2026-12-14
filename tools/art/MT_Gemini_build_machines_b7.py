@@ -160,6 +160,16 @@ def build_crusher(col):
     # Side hydraulic power pack & operator control console (+X side)
     b.box(7.2, 8.6, 0.0, 5.2, -3.5, 3.5, "DarkSteel")
     b.box(7.4, 8.8, 3.4, 4.8, -1.6, 1.6, "ScreenGlow")
+    # Polish Pass C: dual vertical hydraulic supply pipes, top amber beacon, base gussets & E-stop button
+    for hz in (-1.2, 1.2):
+        b.cyl((7.8, 9.0, hz), (0, 1, 0), 0.18, 0.18, 7.8, 8, "DarkRubber")
+        b.box(6.0, 8.0, 12.6, 13.0, hz - 0.2, hz + 0.2, "BareMetal")
+    b.cyl((6.8, 14.3, -8.4), (0, 1, 0), 0.42, 0.36, 1.0, 10, "MachineOrange")
+    b.cyl((6.8, 14.9, -8.4), (0, 1, 0), 0.32, 0.28, 0.45, 10, "LampGlow")
+    b.box(8.6, 8.95, 2.2, 2.8, 2.0, 2.6, "MachineRed")  # E-stop button
+    for cx in (-7.4, 7.4):
+        for cz in (-8.4, 8.4):
+            b.box(cx - 0.35, cx + 0.35, 1.6, 2.5, cz - 0.8, cz + 0.8, "DarkSteel")
     obj = b.build(col)
 
     # Hollow playable collision proxy (open center chamber so cars sit directly on the bed!)
@@ -200,6 +210,15 @@ def build_dismantle_bay(col):
     # Right-side oil drain tank & control panel
     b.box(6.6, 8.4, 0.5, 4.8, -2.0, 2.0, "DarkSteel")
     b.box(6.5, 7.0, 3.0, 4.4, -1.2, 1.2, "ScreenGlow")
+    # Polish Pass C: overhead LED bay lights, hanging hoist hook + chain, drawer pulls & post beacon
+    for lx in (-6.6, 6.6):
+        b.box(lx - 0.25, lx + 0.25, 11.75, 12.05, -5.5, 5.5, "LampGlow")
+    b.cyl((0.0, 10.6, 0.0), (0, 1, 0), 0.14, 0.14, 1.6, 8, "BareMetal")
+    b.box(-0.35, 0.35, 9.5, 10.0, -0.25, 0.25, "MachineYellow")
+    for dy in (1.3, 2.2, 3.1, 3.8):
+        b.box(-6.55, -6.38, dy, dy + 0.16, -2.8, 2.8, "BareMetal")
+    b.cyl((7.4, 13.4, -6.5), (0, 1, 0), 0.36, 0.32, 0.85, 10, "MachineOrange")
+    b.cyl((7.4, 13.9, -6.5), (0, 1, 0), 0.26, 0.24, 0.35, 10, "LampGlow")
     obj = b.build(col)
 
     cb = MachineBuilder("MT_Gemini_DismantleBay_Col")
@@ -238,6 +257,14 @@ def build_shredder(col):
     b.box(-2.8, -2.4, 1.4, 4.0, -8.2, -4.4, "DarkSteel")
     b.box( 2.4,  2.8, 1.4, 4.0, -8.2, -4.4, "DarkSteel")
     b.cyl((5.4, 3.4, 0.0), (1, 0, 0), 1.5, 1.5, 2.2, 10, "DarkSteel")
+    # Polish Pass C: E-stop control box, rotor bearing pillow blocks, hopper gussets & top warning beacon
+    b.box(-5.6, -4.6, 2.4, 5.4, -2.2, 2.2, "DarkSteel")
+    b.box(-5.8, -5.5, 3.4, 4.8, -1.2, 1.2, "ScreenGlow")
+    b.box(-5.8, -5.5, 2.6, 3.1, 1.2, 1.8, "MachineRed")
+    for rx in (-1.6, 1.6):
+        b.box(rx - 0.7, rx + 0.7, 4.9, 6.3, 4.6, 5.2, "BareMetal")
+    b.cyl((5.2, 11.8, -5.2), (0, 1, 0), 0.38, 0.34, 0.8, 10, "MachineOrange")
+    b.cyl((5.2, 12.3, -5.2), (0, 1, 0), 0.28, 0.24, 0.35, 10, "LampGlow")
     obj = b.build(col)
 
     cb = MachineBuilder("MT_Gemini_Shredder_Col")
@@ -270,6 +297,12 @@ def build_metal_press(col):
     b.box(-2.8, 2.8, 0.6, 1.4, -5.0, -3.2, "BareMetal")
     b.box(4.8, 5.8, 1.4, 5.4, -1.6, 1.6, "DarkSteel")
     b.box(4.9, 5.9, 3.4, 4.8, -1.0, 1.0, "ScreenGlow")
+    # Polish Pass C: side hydraulic feed hose, pressure gauge dial, anchor bolts & top beacon
+    b.cyl((5.3, 7.6, 0.0), (0, 1, 0), 0.16, 0.16, 4.8, 8, "DarkRubber")
+    b.box(3.4, 5.4, 9.8, 10.2, -0.25, 0.25, "BareMetal")
+    b.cyl((5.85, 2.4, 0.0), (1, 0, 0), 0.42, 0.42, 0.18, 10, "BareMetal")
+    b.cyl((4.2, 11.8, -2.8), (0, 1, 0), 0.34, 0.30, 0.75, 10, "MachineOrange")
+    b.cyl((4.2, 12.25, -2.8), (0, 1, 0), 0.24, 0.22, 0.30, 10, "LampGlow")
     obj = b.build(col)
 
     cb = MachineBuilder("MT_Gemini_MetalPress_Col")
@@ -303,6 +336,11 @@ def build_sorting_conveyor(col):
     b.box( 2.4,  3.2, 2.4, 6.6, -1.4, 1.4, "DarkSteel")
     b.box(-3.2,  3.2, 5.8, 6.8, -1.6, 1.6, "MachineOrange")
     b.box(-2.0,  2.0, 5.5, 5.9, -1.2, 1.2, "ScreenGlow")
+    # Polish Pass C: under-belt drive motor, side E-stop box & scanner arch beacon
+    b.cyl((0.0, 1.6, 5.2), (1, 0, 0), 0.65, 0.65, 2.4, 10, "DarkSteel")
+    b.box(2.6, 3.4, 2.6, 4.2, -3.4, -2.0, "DarkSteel")
+    b.box(3.3, 3.55, 3.1, 3.7, -2.9, -2.4, "MachineRed")
+    b.cyl((0.0, 7.15, 0.0), (0, 1, 0), 0.36, 0.32, 0.65, 10, "LampGlow")
     obj = b.build(col)
 
     cb = MachineBuilder("MT_Gemini_SortingConveyor_Col")
@@ -334,6 +372,13 @@ def build_restoration_bench(col):
     b.box(2.4, 5.0, 4.8, 7.0, 1.9, 2.1,  "ScreenGlow")    # Diagnostic screen
     b.box(-5.8, 5.8, 8.6, 9.2, -1.8, 2.9, "DarkSteel")    # Overhead light hood
     b.box(-4.8, 4.8, 8.4, 8.65, -1.2, 1.0, "LampGlow")    # Bright work light strip
+    # Polish Pass C: hanging wrenches on pegboard, cabinet drawer pulls, bench parts tray & oil can
+    for wx, wh in ((-4.4, 1.8), (-3.4, 2.2), (-2.4, 1.6), (-1.4, 2.0), (-0.4, 1.5)):
+        b.box(wx - 0.14, wx + 0.14, 7.4 - wh, 7.4, 2.05, 2.22, "BareMetal")
+    for dy in (1.65, 2.25, 2.85):
+        b.box(-5.0, -2.2, dy, dy + 0.14, -2.55, -2.38, "BareMetal")
+    b.box(-4.6, -2.2, 3.85, 4.25, -1.8, 0.4, "MachineYellow")  # parts organizer tray
+    b.cyl((-1.2, 4.45, -1.2), (0, 1, 0), 0.34, 0.28, 1.2, 8, "MachineRed")  # oil can
     obj = b.build(col)
 
     cb = MachineBuilder("MT_Gemini_RestorationBench_Col")
