@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local LapRun =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -20,20 +21,23 @@ gui.Parent = playerGui
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 64)
-label.Size = UDim2.fromOffset(260, 40)
-label.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-label.BackgroundTransparency = 0.15
-label.TextColor3 = Color3.fromRGB(255, 205, 60)
-label.Font = Enum.Font.GothamBold
+label.Size = UDim2.fromOffset(276, 42)
+label.BackgroundColor3 = UiTheme.COLOR.PanelBg
+label.BackgroundTransparency = 0.06
+label.TextColor3 = UiTheme.COLOR.Amber
+label.Font = UiTheme.FONT.Display
 label.TextScaled = true
 label.Visible = false
+UiTheme.markStyled(label)
+UiTheme.corner(label, 12)
+UiTheme.stroke(label, UiTheme.COLOR.Amber, 1.3, 0.38)
 label.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 8)
-corner.Parent = label
+local limit = Instance.new("UITextSizeConstraint")
+limit.MaxTextSize = 20
+limit.Parent = label
 local pad = Instance.new("UIPadding")
-pad.PaddingLeft = UDim.new(0, 10)
-pad.PaddingRight = UDim.new(0, 10)
+pad.PaddingLeft = UDim.new(0, 12)
+pad.PaddingRight = UDim.new(0, 12)
 pad.Parent = label
 
 RunService.RenderStepped:Connect(function()

@@ -164,6 +164,12 @@ def build_golden_engine_trophy(col):
     b.cyl((0.0, 2.45, -1.62), (0, 0, 1), 0.42, 0.42, 0.26, 10, "ChromeMetal")
     b.cyl((0.0, 3.95, -1.62), (0, 0, 1), 0.34, 0.34, 0.26, 10, "ChromeMetal")
     b.box(-0.34, 0.34, 2.38, 4.02, -1.68, -1.56, "DarkRubber")
+    # Deep Polish: chrome exhaust header manifolds + brass showroom trophy plaque on front bar
+    for sx in (-1.92, 1.92):
+        b.cyl((sx, 2.75, -0.3), (0, 0, 1), 0.14, 0.14, 2.2, 8, "ChromeMetal")
+        for pz in (-1.05, -0.35, 0.35):
+            b.box(sx - 0.14, sx + 0.14, 2.75, 3.35, pz - 0.10, pz + 0.10, "ChromeMetal")
+    b.box(-1.05, 1.05, 0.45, 0.92, -1.88, -1.78, "CollectorGold")           # brass display plaque
     obj = b.build(col)
 
     cb = RareBuilder("MT_Gemini_GoldenEngineTrophy_Col")
@@ -191,6 +197,16 @@ def build_classic_tailfin_wreck(col):
     b.box(-3.1, 3.1, 3.15, 4.75, -1.8, 2.2, "WindowGlass")
     b.box(-3.2, 3.2, 4.65, 5.05, -1.6, 2.1, "ClassicTeal")
     b.box(-2.2, 2.2, 3.15, 3.55, -5.2, -2.2, "RustMetal")                   # rusted hood center
+    # Deep Polish: chrome grille bars, twin recessed headlights, side chrome spear & tail lamps
+    b.box(-2.4, 2.4, 1.85, 2.65, -6.22, -6.08, "DarkSteel")
+    for gy in (2.02, 2.25, 2.48):
+        b.box(-2.3, 2.3, gy - 0.05, gy + 0.05, -6.28, -6.15, "ChromeMetal")
+    for hx in (-2.95, 2.95):
+        b.cyl((hx, 2.42, -6.18), (0, 0, 1), 0.42, 0.42, 0.22, 10, "ChromeMetal")
+        b.cyl((hx, 2.42, -6.30), (0, 0, 1), 0.32, 0.32, 0.08, 10, "WindowGlass")
+        b.cyl((hx, 3.65,  6.18), (0, 0, 1), 0.28, 0.28, 0.24, 8, "VintageRed")
+    for sx in (-3.65, 3.65):
+        b.box(sx - 0.06, sx + 0.06, 2.55, 2.72, -5.6, 5.6, "ChromeMetal")
     obj = b.build(col)
 
     cb = RareBuilder("MT_Gemini_ClassicTailfinWreck_Col")

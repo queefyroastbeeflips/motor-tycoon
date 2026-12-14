@@ -144,10 +144,21 @@ def build_town_clock_gazebo(col):
     # Octagonal frieze ring & pitched patina-copper roof
     b.cyl((0.0, 10.8, 0.0), (0, 1, 0), 8.8, 8.8, 1.1, 8, "CreamTrim")
     b.cyl((0.0, 14.0, 0.0), (0, 1, 0), 9.6, 2.4, 5.4, 8, "CopperRoof")
-    # 4-sided Clock Cupola tower + glowing clock faces & gold spire finial
+    # 4-sided Clock Cupola tower + glowing clock faces, hands & gold spire finial
     b.box(-2.4, 2.4, 16.5, 20.6, -2.4, 2.4, "CreamTrim")
     b.box(-1.6, 1.6, 17.2, 20.0, -2.55, 2.55, "ClockFace")
     b.box(-2.55, 2.55, 17.2, 20.0, -1.6, 1.6, "ClockFace")
+    # Crisp dark clock hands on all 4 faces + perimeter gazebo benches
+    for sz in (-2.62, 2.62):
+        b.box(-0.08, 0.08, 18.55, 19.65, sz - 0.04, sz + 0.04, "DarkSteel")
+        b.box( 0.00, 0.95, 18.52, 18.68, sz - 0.04, sz + 0.04, "DarkSteel")
+    for sx in (-2.62, 2.62):
+        b.box(sx - 0.04, sx + 0.04, 18.55, 19.65, -0.08, 0.08, "DarkSteel")
+        b.box(sx - 0.04, sx + 0.04, 18.52, 18.68,  0.00, 0.95, "DarkSteel")
+    for bx in (-5.2, 5.2):
+        b.box(bx - 0.75, bx + 0.75, 2.55, 2.85, -2.4, 2.4, "TimberWood")
+        b.box(bx - 0.65, bx + 0.65, 1.45, 2.55, -2.1, -1.8, "DarkSteel")
+        b.box(bx - 0.65, bx + 0.65, 1.45, 2.55,  1.8,  2.1, "DarkSteel")
     b.cyl((0.0, 22.2, 0.0), (0, 1, 0), 3.1, 0.25, 3.2, 8, "CopperRoof")
     b.cyl((0.0, 24.4, 0.0), (0, 1, 0), 0.16, 0.06, 1.8, 8, "GoldTrim")
     b.cyl((0.0, 10.0, 0.0), (0, 1, 0), 1.4, 1.4, 0.4, 10, "WarmLamp")       # interior chandelier

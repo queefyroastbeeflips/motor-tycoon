@@ -47,6 +47,13 @@ TARGETS = [
         "MT_Gemini_HeadacheTowRack",
         "MT_Gemini_SpareTireCarrier",
     ]),
+    (os.path.join(REPO, "MT_Gemini_ScrapyardCore", "MT_Gemini_ScrapyardCore_Batch21.blend"), [
+        "MT_Gemini_WeighbridgeScale",
+        "MT_Gemini_SalvageSortTable",
+        "MT_Gemini_PartsWashTank",
+        "MT_Gemini_EngineHoistCherryPicker",
+        "MT_Gemini_BatteryChargingStation",
+    ]),
 ]
 
 

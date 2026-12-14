@@ -113,6 +113,12 @@ UiTheme.ICONS = {
 	ChromeExhaustStacks = "",
 	HeadacheTowRack = "",
 	SpareTireCarrier = "",
+	-- Scrapyard Core & Shop Equipment (rendered directly from Blender 5.3 low-poly meshes)
+	WeighbridgeScale = "",
+	SalvageSortTable = "",
+	PartsWashTank = "",
+	EngineHoistCherryPicker = "",
+	BatteryChargingStation = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
