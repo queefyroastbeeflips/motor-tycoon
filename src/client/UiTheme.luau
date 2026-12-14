@@ -126,6 +126,13 @@ UiTheme.ICONS = {
 	HydraulicFloorJack = "",
 	TowDollyTrailer = "",
 	WheelBalancerMachine = "",
+	-- Salvage Yard Storage & Showroom/Auction Display (rendered directly from Blender 5.3 low-poly meshes)
+	CrushedCarCubeStack = "",
+	SalvageEngineRack = "",
+	IndustrialDumpsterBin = "",
+	PropaneTankCage = "",
+	CarShowroomTurntable = "",
+	AuctioneerPodium = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

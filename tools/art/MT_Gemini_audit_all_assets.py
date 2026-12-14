@@ -35,6 +35,8 @@ FOLDERS = [
     ("GarageMachinery", os.path.join(REPO, "MT_Gemini_GarageMachinery")),
     ("BridgesCrossings", os.path.join(REPO, "MT_Gemini_BridgesCrossings")),
     ("TownLife", os.path.join(REPO, "MT_Gemini_TownLife")),
+    ("WreckageYard", os.path.join(REPO, "MT_Gemini_WreckageYard")),
+    ("ShowroomAuction", os.path.join(REPO, "MT_Gemini_ShowroomAuction")),
 ]
 
 # Assets intentionally extending below y=0 (hand-held grip pivots or submerged dock/bridge pilings)

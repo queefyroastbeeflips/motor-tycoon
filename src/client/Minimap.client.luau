@@ -9,6 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local Minimap =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Minimap"))
@@ -19,7 +21,7 @@ local TruckHelp = require(
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local diameter = Minimap.SIZE_PHONE
-local GOLD = Color3.fromRGB(255, 205, 60)
+local GOLD = UiTheme.COLOR.Amber
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Minimap"
@@ -33,9 +35,10 @@ ring.AutoButtonColor = false
 ring.AnchorPoint = Vector2.new(1, 0)
 ring.Position = UDim2.new(1, -14, 0, 14)
 ring.Size = UDim2.fromOffset(diameter, diameter)
-ring.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
-ring.BackgroundTransparency = 0.15
+ring.BackgroundColor3 = UiTheme.COLOR.PanelBg
+ring.BackgroundTransparency = 0.08
 ring.ClipsDescendants = true
+UiTheme.markStyled(ring)
 ring.Parent = gui
 local roundAll = Instance.new("UICorner")
 roundAll.CornerRadius = UDim.new(0.5, 0)
@@ -43,20 +46,21 @@ roundAll.Parent = ring
 local edge = Instance.new("UIStroke")
 edge.Color = GOLD
 edge.Thickness = 2
-edge.Transparency = 0.2
+edge.Transparency = 0.18
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 edge.Parent = ring
 
 local north = Instance.new("TextLabel")
 north.AnchorPoint = Vector2.new(0.5, 0)
-north.Position = UDim2.new(0.5, 0, 0, 2)
+north.Position = UDim2.new(0.5, 0, 0, 3)
 north.Size = UDim2.fromOffset(16, 14)
 north.BackgroundTransparency = 1
-north.Font = Enum.Font.GothamBold
+north.Font = UiTheme.FONT.Display
 north.TextSize = 12
 north.TextColor3 = GOLD
 north.Text = "N"
 north.ZIndex = 5
+UiTheme.markStyled(north)
 north.Parent = ring
 
 local function marker(
@@ -134,32 +138,14 @@ local function ownTruck(): Model?
 	return nil
 end
 
--- A big panel open (shop, map, codex, settings...): any visible top-level frame covering much of the screen.
-local function bigPanelOpen(): boolean
-	local camera = Workspace.CurrentCamera
-	if not camera then
-		return false
-	end
-	local view = camera.ViewportSize
-	for _, screen in playerGui:GetChildren() do
-		if screen:IsA("ScreenGui") and screen.Enabled and screen ~= gui then
-			for _, child in screen:GetChildren() do
-				if child:IsA("Frame") and child.Visible then
-					local s = child.AbsoluteSize
-					if s.X >= view.X * 0.35 and s.Y >= view.Y * 0.35 then
-						return true
-					end
-				end
-			end
-		end
-	end
-	return false
-end
-
 -- Keep the explored count under the minimap, even after a resize.
-local function moveChip()
+local function updateChip(show: boolean)
 	local screen = playerGui:FindFirstChild("ExploreHud")
-	local chip = screen and screen:FindFirstChild("ExploredLabel")
+	if not screen or not screen:IsA("ScreenGui") then
+		return
+	end
+	screen.Enabled = show and player:GetAttribute("NewDriver") ~= true
+	local chip = screen:FindFirstChild("ExploredLabel")
 	if chip and chip:IsA("GuiObject") then
 		chip.Position = UDim2.new(1, -14, 0, 14 + diameter + 8)
 	end
@@ -184,10 +170,11 @@ while true do
 			ring.Size = UDim2.fromOffset(size, size)
 		end
 	end
-	moveChip()
-	ring.Visible = not bigPanelOpen()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
+	ring.Visible = root ~= nil and root:IsA("BasePart") and not UiKit.hasOpenPanel()
+		and player:GetAttribute("PlacingMachine") ~= true and player:GetAttribute("BuildingYard") ~= true
+	updateChip(ring.Visible)
 	if not ring.Visible or not root or not root:IsA("BasePart") then
 		continue
 	end

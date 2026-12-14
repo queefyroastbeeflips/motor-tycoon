@@ -62,6 +62,16 @@ TARGETS = [
         "MT_Gemini_TowDollyTrailer",
         "MT_Gemini_WheelBalancerMachine",
     ]),
+    (os.path.join(REPO, "MT_Gemini_WreckageYard", "MT_Gemini_WreckageYard_Batch26.blend"), [
+        "MT_Gemini_CrushedCarCubeStack",
+        "MT_Gemini_SalvageEngineRack",
+        "MT_Gemini_IndustrialDumpsterBin",
+        "MT_Gemini_PropaneTankCage",
+    ]),
+    (os.path.join(REPO, "MT_Gemini_ShowroomAuction", "MT_Gemini_ShowroomAuction_Batch27.blend"), [
+        "MT_Gemini_CarShowroomTurntable",
+        "MT_Gemini_AuctioneerPodium",
+    ]),
 ]
 
 
