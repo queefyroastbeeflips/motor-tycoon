@@ -688,5 +688,69 @@ MasterCatalog.ASSETS = {
 			ValveRed = { size = { 3.84, 0.78, 2.96 }, center = { 0.0, 2.03, 0.0 }, id = "" },
 		},
 	},
+	ConcreteJerseyBarrier = {
+		category = "NatureRoadside", tris = 108, colTris = 12,
+		collision = { size = { 12.0, 3.45, 2.9 }, center = { 0.0, 1.73, 0.0 }, id = "" },
+		parts = {
+			ConcreteGray = { size = { 12.0, 3.45, 2.9 }, center = { 0.0, 1.73, 0.0 }, id = "" },
+			DarkSteel = { size = { 8.1, 3.2, 2.96 }, center = { 0.0, 1.6, 0.0 }, id = "" },
+			HazardYellow = { size = { 11.2, 0.55, 1.2 }, center = { 0.0, 2.92, 0.0 }, id = "" },
+		},
+	},
+	PineCluster = {
+		category = "NatureRoadside", tris = 288, colTris = 36,
+		collision = { size = { 10.29, 7.5, 6.69 }, center = { -0.27, 3.75, 0.27 }, id = "" },
+		parts = {
+			MossGreen = { size = { 4.38, 4.1, 4.49 }, center = { 4.31, 7.94, -2.4 }, id = "" },
+			PineBark = { size = { 10.21, 6.2, 6.65 }, center = { -0.23, 3.1, 0.27 }, id = "" },
+			PineDark = { size = { 14.27, 16.66, 10.81 }, center = { 0.01, 11.27, 0.13 }, id = "" },
+			PineMid = { size = { 11.43, 12.01, 9.81 }, center = { -2.12, 9.59, 1.39 }, id = "" },
+		},
+	},
+	QuarryBoulderCluster = {
+		category = "NatureRoadside", tris = 132, colTris = 12,
+		collision = { size = { 13.0, 5.8, 9.8 }, center = { -0.3, 2.9, 0.3 }, id = "" },
+		parts = {
+			MossGreen = { size = { 7.81, 3.6, 6.01 }, center = { 1.29, 4.5, -0.18 }, id = "" },
+			OreRust = { size = { 6.2, 2.6, 6.6 }, center = { 0.7, 1.9, -0.3 }, id = "" },
+			QuarryRock = { size = { 10.54, 5.8, 8.97 }, center = { 1.13, 2.9, 0.0 }, id = "" },
+			RockDark = { size = { 6.4, 3.6, 5.54 }, center = { -3.8, 1.8, 2.2 }, id = "" },
+		},
+	},
+	RoadWorkBarricade = {
+		category = "NatureRoadside", tris = 296, colTris = 12,
+		collision = { size = { 8.4, 4.25, 2.9 }, center = { 0.0, 2.12, 0.0 }, id = "" },
+		parts = {
+			AmberGlow = { size = { 6.16, 0.58, 0.53 }, center = { 0.0, 3.95, -0.25 }, id = "" },
+			DarkSteel = { size = { 6.76, 3.75, 2.9 }, center = { 0.0, 1.85, 0.0 }, id = "" },
+			OffWhite = { size = { 6.5, 2.2, 0.73 }, center = { 0.0, 2.25, -0.48 }, id = "" },
+			SafetyOrange = { size = { 8.4, 2.2, 0.67 }, center = { 0.0, 2.25, -0.48 }, id = "" },
+		},
+	},
+	RusticSignpost = {
+		category = "NatureRoadside", tris = 144, colTris = 12,
+		collision = { size = { 2.9, 10.95, 2.9 }, center = { 0.0, 5.47, 0.0 }, id = "" },
+		parts = {
+			AmberGlow = { size = { 0.6, 0.9, 0.6 }, center = { -1.55, 9.35, 0.0 }, id = "" },
+			DarkSteel = { size = { 2.24, 1.05, 0.88 }, center = { -0.68, 10.43, 0.0 }, id = "" },
+			HazardYellow = { size = { 0.6, 0.7, 0.24 }, center = { 4.7, 9.35, -0.38 }, id = "" },
+			MossGreen = { size = { 0.24, 0.7, 0.6 }, center = { -0.38, 6.15, -4.7 }, id = "" },
+			QuarryRock = { size = { 2.76, 1.35, 2.83 }, center = { 0.07, 0.68, 0.0 }, id = "" },
+			SafetyOrange = { size = { 0.6, 0.7, 0.24 }, center = { -4.7, 7.75, 0.38 }, id = "" },
+			TimberWood = { size = { 0.64, 9.6, 0.64 }, center = { 0.0, 5.8, 0.0 }, id = "" },
+			WeatheredWood = { size = { 8.8, 4.3, 4.9 }, center = { 0.0, 7.75, -1.95 }, id = "" },
+		},
+	},
+	WoodenGuardrail = {
+		category = "NatureRoadside", tris = 216, colTris = 12,
+		collision = { size = { 16.0, 3.55, 1.2 }, center = { 0.0, 1.77, -0.05 }, id = "" },
+		parts = {
+			AmberGlow = { size = { 13.92, 0.4, 0.16 }, center = { 0.0, 2.65, -0.6 }, id = "" },
+			BareMetal = { size = { 13.8, 0.2, 1.06 }, center = { 0.0, 2.35, -0.11 }, id = "" },
+			ConcreteGray = { size = { 14.7, 0.45, 1.1 }, center = { 0.0, 0.23, 0.0 }, id = "" },
+			TimberWood = { size = { 14.32, 3.1, 0.72 }, center = { 0.0, 2.0, 0.0 }, id = "" },
+			WeatheredWood = { size = { 16.0, 2.0, 0.32 }, center = { 0.0, 1.95, -0.42 }, id = "" },
+		},
+	},
 }
 return MasterCatalog
