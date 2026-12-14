@@ -140,6 +140,15 @@ UiTheme.ICONS = {
 	OilWasteTank = "",
 	AirWaterTower = "",
 	SecurityFloodlightPole = "",
+	-- Coastal, Logging & Desert Mining Landmarks/Machinery (rendered directly from Blender 5.3 low-poly meshes)
+	SunkenBoatHull = "",
+	DocksideWinchHoist = "",
+	SawmillBandSaw = "",
+	WoodChipperTrailer = "",
+	FireLookoutCabin = "",
+	QuarryConveyorBelt = "",
+	OreCartOnRails = "",
+	OilPumpjackRig = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

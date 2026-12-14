@@ -82,6 +82,20 @@ TARGETS = [
         "MT_Gemini_AirWaterTower",
         "MT_Gemini_SecurityFloodlightPole",
     ]),
+    (os.path.join(REPO, "MT_Gemini_CoastalMarina", "MT_Gemini_CoastalMarina_Batch30.blend"), [
+        "MT_Gemini_SunkenBoatHull",
+        "MT_Gemini_DocksideWinchHoist",
+    ]),
+    (os.path.join(REPO, "MT_Gemini_PineLogging", "MT_Gemini_PineLogging_Batch31.blend"), [
+        "MT_Gemini_SawmillBandSaw",
+        "MT_Gemini_WoodChipperTrailer",
+        "MT_Gemini_FireLookoutCabin",
+    ]),
+    (os.path.join(REPO, "MT_Gemini_DesertMining", "MT_Gemini_DesertMining_Batch32.blend"), [
+        "MT_Gemini_QuarryConveyorBelt",
+        "MT_Gemini_OreCartOnRails",
+        "MT_Gemini_OilPumpjackRig",
+    ]),
 ]
 
 

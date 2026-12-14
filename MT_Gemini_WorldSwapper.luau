@@ -44,9 +44,14 @@ local SWAPS: { SwapSpec } = {
 	{ grayboxName = "AbandonedGarages",            category = "Buildings", assetName = "MT_Gemini_AbandonedGarageRow",    offset = Vector3.zero },
 	{ grayboxName = "MerchantClearing",            category = "Buildings", assetName = "MT_Gemini_HiddenMerchantStand",   offset = Vector3.zero },
 
-	-- Speedway & Town Square Landmarks
+	-- Speedway, Town Square & Biome Landmarks
 	{ grayboxName = "SpeedwayArch",                category = "SpeedwayStunt",  assetName = "MT_Gemini_SpeedwayStartArch", offset = Vector3.zero },
 	{ grayboxName = "TownSquareGazebo",            category = "BiomeLandmarks", assetName = "MT_Gemini_TownClockGazebo",   offset = Vector3.zero },
+	{ grayboxName = "FireLookout",                 category = "PineLogging",    assetName = "MT_Gemini_FireLookoutCabin",  offset = Vector3.zero },
+	{ grayboxName = "LakeRustShack",               category = "CoastalMarina",  assetName = "MT_Gemini_BaitTackleShack",   offset = Vector3.zero },
+	{ grayboxName = "WestfieldDiner",              category = "TownLife",       assetName = "MT_Gemini_RoadsideDiner",     offset = Vector3.zero },
+	{ grayboxName = "WestfieldCarWash",            category = "TownLife",       assetName = "MT_Gemini_AutoCarWashBay",    offset = Vector3.zero },
+	{ grayboxName = "RustyMileBridge",             category = "BridgesCrossings", assetName = "MT_Gemini_SteelTrussBridge", offset = Vector3.zero },
 }
 
 local KEEP_PART_PREFIXES = { "Sign", "Hub", "Prompt", "Spawn", "MerchantSpot", "LockedGate" }

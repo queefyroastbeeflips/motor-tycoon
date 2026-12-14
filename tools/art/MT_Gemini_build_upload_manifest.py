@@ -31,6 +31,9 @@ FOLDERS = [
     ("ShowroomAuction", os.path.join(REPO, "MT_Gemini_ShowroomAuction")),
     ("FrontierOutpost", os.path.join(REPO, "MT_Gemini_FrontierOutpost")),
     ("YardUtilities", os.path.join(REPO, "MT_Gemini_YardUtilities")),
+    ("CoastalMarina", os.path.join(REPO, "MT_Gemini_CoastalMarina")),
+    ("PineLogging", os.path.join(REPO, "MT_Gemini_PineLogging")),
+    ("DesertMining", os.path.join(REPO, "MT_Gemini_DesertMining")),
 ]
 
 
