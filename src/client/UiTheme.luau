@@ -106,6 +106,13 @@ UiTheme.ICONS = {
 	CarHoodPanel = "",
 	ExhaustMuffler = "",
 	CopperWireSpool = "",
+	-- Vehicle Accessories & Upgrades (rendered directly from Blender 5.3 low-poly meshes)
+	HeavyBullBar = "",
+	RoofLightBar = "",
+	WinchBumper = "",
+	ChromeExhaustStacks = "",
+	HeadacheTowRack = "",
+	SpareTireCarrier = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

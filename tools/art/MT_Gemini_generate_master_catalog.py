@@ -19,6 +19,8 @@ FOLDERS = [
     ("IndustrialMega", os.path.join(REPO, "MT_Gemini_IndustrialMega")),
     ("InteriorWorkshop", os.path.join(REPO, "MT_Gemini_InteriorWorkshop")),
     ("BiomeLandmarks", os.path.join(REPO, "MT_Gemini_BiomeLandmarks")),
+    ("VehicleUpgrades", os.path.join(REPO, "MT_Gemini_VehicleUpgrades")),
+    ("RareFinds", os.path.join(REPO, "MT_Gemini_RareFinds")),
 ]
 
 TOOL_ASSETS = {"CuttingTorch", "PlasmaCutter", "HydraulicShear", "MetalDetector"}

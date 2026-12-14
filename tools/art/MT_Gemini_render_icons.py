@@ -39,6 +39,14 @@ TARGETS = [
         "MT_Gemini_ExhaustMuffler",
         "MT_Gemini_CopperWireSpool",
     ]),
+    (os.path.join(REPO, "MT_Gemini_VehicleUpgrades", "MT_Gemini_VehicleUpgrades_Batch19.blend"), [
+        "MT_Gemini_HeavyBullBar",
+        "MT_Gemini_RoofLightBar",
+        "MT_Gemini_WinchBumper",
+        "MT_Gemini_ChromeExhaustStacks",
+        "MT_Gemini_HeadacheTowRack",
+        "MT_Gemini_SpareTireCarrier",
+    ]),
 ]
 
 

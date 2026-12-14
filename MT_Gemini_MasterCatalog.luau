@@ -1,5 +1,5 @@
 --!strict
--- Motor Tycoon — Unified Master Asset Catalog (93 Release-Ready Models | 610 Sub-Meshes | 41144 Tris)
+-- Motor Tycoon — Unified Master Asset Catalog (105 Release-Ready Models | 672 Sub-Meshes | 45868 Tris)
 -- 1 unit = 1 stud, +Y up, -Z forward. Compatible directly with MT_Gemini_MasterStudioImport.luau.
 local MasterCatalog = {}
 
@@ -22,6 +22,7 @@ MasterCatalog.LOOK = {
 	ChromeMetal = { color = Color3.fromRGB(214, 219, 229), material = Enum.Material.Metal },
 	ClassicTeal = { color = Color3.fromRGB(61, 158, 153), material = Enum.Material.SmoothPlastic },
 	ClockFace = { color = Color3.fromRGB(240, 235, 219), material = Enum.Material.SmoothPlastic },
+	CollectorGold = { color = Color3.fromRGB(242, 194, 51), material = Enum.Material.Metal },
 	CompressorBlue = { color = Color3.fromRGB(46, 107, 173), material = Enum.Material.SmoothPlastic },
 	ConcreteBase = { color = Color3.fromRGB(138, 140, 138), material = Enum.Material.Concrete },
 	ConcreteFloor = { color = Color3.fromRGB(138, 140, 138), material = Enum.Material.Concrete },
@@ -37,6 +38,7 @@ MasterCatalog.LOOK = {
 	CrateWood = { color = Color3.fromRGB(153, 112, 66), material = Enum.Material.WoodPlanks },
 	CreamPlate = { color = Color3.fromRGB(224, 214, 184), material = Enum.Material.SmoothPlastic },
 	CreamTrim = { color = Color3.fromRGB(224, 217, 199), material = Enum.Material.SmoothPlastic },
+	CyanGlow = { color = Color3.fromRGB(46, 224, 245), material = Enum.Material.Neon },
 	DarkRubber = { color = Color3.fromRGB(23, 23, 26), material = Enum.Material.SmoothPlastic },
 	DarkSteel = { color = Color3.fromRGB(41, 43, 56), material = Enum.Material.Metal },
 	DarkTrim = { color = Color3.fromRGB(36, 38, 46), material = Enum.Material.SmoothPlastic },
@@ -60,6 +62,7 @@ MasterCatalog.LOOK = {
 	IronSteel = { color = Color3.fromRGB(99, 110, 122), material = Enum.Material.Metal },
 	LampGlow = { color = Color3.fromRGB(245, 235, 194), material = Enum.Material.Neon },
 	LanternGlow = { color = Color3.fromRGB(245, 194, 61), material = Enum.Material.Neon },
+	LedWhite = { color = Color3.fromRGB(245, 250, 255), material = Enum.Material.SmoothPlastic },
 	LightStone = { color = Color3.fromRGB(204, 199, 184), material = Enum.Material.Concrete },
 	LightWood = { color = Color3.fromRGB(173, 133, 87), material = Enum.Material.WoodPlanks },
 	MachineBlue = { color = Color3.fromRGB(51, 107, 163), material = Enum.Material.SmoothPlastic },
@@ -102,6 +105,7 @@ MasterCatalog.LOOK = {
 	ScrapGreen = { color = Color3.fromRGB(79, 120, 87), material = Enum.Material.SmoothPlastic },
 	ScreenGlow = { color = Color3.fromRGB(56, 219, 158), material = Enum.Material.Neon },
 	SensorGlow = { color = Color3.fromRGB(160, 164, 172), material = Enum.Material.Neon },
+	ShackleRed = { color = Color3.fromRGB(204, 41, 36), material = Enum.Material.SmoothPlastic },
 	ShedWall = { color = Color3.fromRGB(107, 115, 125), material = Enum.Material.SmoothPlastic },
 	ShelterRed = { color = Color3.fromRGB(184, 51, 46), material = Enum.Material.SmoothPlastic },
 	ShowroomTile = { color = Color3.fromRGB(214, 217, 219), material = Enum.Material.SmoothPlastic },
@@ -117,6 +121,9 @@ MasterCatalog.LOOK = {
 	TowerTeal = { color = Color3.fromRGB(61, 112, 117), material = Enum.Material.SmoothPlastic },
 	TrailerTan = { color = Color3.fromRGB(176, 150, 97), material = Enum.Material.SmoothPlastic },
 	ValveRed = { color = Color3.fromRGB(184, 41, 36), material = Enum.Material.SmoothPlastic },
+	VintageBlue = { color = Color3.fromRGB(51, 107, 173), material = Enum.Material.SmoothPlastic },
+	VintageCream = { color = Color3.fromRGB(235, 224, 199), material = Enum.Material.SmoothPlastic },
+	VintageRed = { color = Color3.fromRGB(199, 46, 41), material = Enum.Material.SmoothPlastic },
 	VinylCharcoal = { color = Color3.fromRGB(51, 56, 66), material = Enum.Material.SmoothPlastic },
 	WarmLamp = { color = Color3.fromRGB(250, 219, 133), material = Enum.Material.Neon },
 	WarmWood = { color = Color3.fromRGB(122, 82, 48), material = Enum.Material.WoodPlanks },
@@ -1314,6 +1321,140 @@ MasterCatalog.ASSETS = {
 			TimberWood = { size = Vector3.new(19.0, 12.7, 24.0), center = Vector3.new(0.0, 7.15, 0.0), id = "" },
 			WarmLamp = { size = Vector3.new(6.0, 2.0, 14.8), center = Vector3.new(0.0, 11.6, -5.4), id = "" },
 			WeatheredWood = { size = Vector3.new(21.0, 0.8, 26.0), center = Vector3.new(0.0, 0.4, -1.0), id = "" },
+		},
+	},
+	ChromeExhaustStacks = {
+		category = "VehicleUpgrades", isTool = false, tris = 500, colTris = 12,
+		col = { size = Vector3.new(6.2, 6.85, 0.9), center = Vector3.new(0.0, 3.42, 0.0), id = "" },
+		parts = {
+			BareMetal = { size = Vector3.new(6.14, 3.4, 0.8), center = Vector3.new(0.0, 2.65, 0.0), id = "" },
+			ChromeMetal = { size = Vector3.new(5.94, 6.45, 0.64), center = Vector3.new(0.0, 3.57, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(6.2, 6.72, 0.86), center = Vector3.new(0.0, 3.48, 0.0), id = "" },
+		},
+	},
+	HeadacheTowRack = {
+		category = "VehicleUpgrades", isTool = false, tris = 168, colTris = 12,
+		col = { size = Vector3.new(6.7, 4.82, 0.82), center = Vector3.new(0.0, 2.41, 0.03), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(1.24, 0.4, 0.52), center = Vector3.new(0.0, 4.62, 0.0), id = "" },
+			BareMetal = { size = Vector3.new(6.0, 2.11, 0.28), center = Vector3.new(0.0, 2.02, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(6.7, 4.62, 0.73), center = Vector3.new(0.0, 2.31, 0.02), id = "" },
+			LedWhite = { size = Vector3.new(5.06, 0.33, 0.08), center = Vector3.new(0.0, 4.38, 0.4), id = "" },
+		},
+	},
+	HeavyBullBar = {
+		category = "VehicleUpgrades", isTool = false, tris = 352, colTris = 12,
+		col = { size = Vector3.new(6.4, 2.65, 1.37), center = Vector3.new(0.0, 1.32, -0.13), id = "" },
+		parts = {
+			BareMetal = { size = Vector3.new(4.8, 0.42, 0.9), center = Vector3.new(0.0, 0.21, 0.1), id = "" },
+			DarkRubber = { size = Vector3.new(3.14, 1.9, 0.12), center = Vector3.new(0.0, 1.5, -0.64), id = "" },
+			DarkSteel = { size = Vector3.new(6.4, 2.3, 1.09), center = Vector3.new(0.0, 1.5, -0.1), id = "" },
+			LedWhite = { size = Vector3.new(1.88, 0.49, 0.08), center = Vector3.new(0.0, 1.38, -0.66), id = "" },
+			ShackleRed = { size = Vector3.new(4.54, 0.47, 0.4), center = Vector3.new(0.0, 0.69, -0.62), id = "" },
+		},
+	},
+	RoofLightBar = {
+		category = "VehicleUpgrades", isTool = false, tris = 192, colTris = 12,
+		col = { size = Vector3.new(6.2, 1.44, 0.9), center = Vector3.new(0.0, 0.72, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(5.06, 0.4, 0.1), center = Vector3.new(0.0, 1.0, -0.39), id = "" },
+			BareMetal = { size = Vector3.new(5.9, 0.12, 0.44), center = Vector3.new(0.0, 1.38, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(6.18, 1.28, 0.9), center = Vector3.new(0.0, 0.64, 0.0), id = "" },
+			LedWhite = { size = Vector3.new(3.26, 0.4, 0.1), center = Vector3.new(0.0, 1.0, -0.39), id = "" },
+		},
+	},
+	SpareTireCarrier = {
+		category = "VehicleUpgrades", isTool = false, tris = 188, colTris = 12,
+		col = { size = Vector3.new(4.8, 3.05, 3.2), center = Vector3.new(0.0, 1.52, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(0.7, 1.23, 1.37), center = Vector3.new(-0.55, 1.65, 0.0), id = "" },
+			DarkRubber = { size = Vector3.new(3.04, 3.05, 2.5), center = Vector3.new(-0.55, 1.65, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(4.8, 2.58, 3.2), center = Vector3.new(0.0, 1.29, 0.0), id = "" },
+			HazardYellow = { size = Vector3.new(4.5, 0.37, 0.3), center = Vector3.new(0.0, 0.64, 1.4), id = "" },
+			ShackleRed = { size = Vector3.new(1.1, 2.27, 1.4), center = Vector3.new(1.7, 1.39, -0.05), id = "" },
+		},
+	},
+	WinchBumper = {
+		category = "VehicleUpgrades", isTool = false, tris = 204, colTris = 12,
+		col = { size = Vector3.new(7.0, 2.28, 1.87), center = Vector3.new(0.0, 1.14, -0.09), id = "" },
+		parts = {
+			BareMetal = { size = Vector3.new(4.4, 1.39, 1.36), center = Vector3.new(0.0, 0.7, 0.17), id = "" },
+			DarkSteel = { size = Vector3.new(7.0, 1.72, 1.2), center = Vector3.new(0.0, 1.41, -0.05), id = "" },
+			HazardYellow = { size = Vector3.new(1.5, 0.54, 0.22), center = Vector3.new(0.0, 1.05, -0.71), id = "" },
+			LedWhite = { size = Vector3.new(6.14, 0.46, 0.16), center = Vector3.new(0.0, 1.05, -0.66), id = "" },
+			ShackleRed = { size = Vector3.new(3.46, 0.57, 0.42), center = Vector3.new(0.0, 1.04, -0.81), id = "" },
+		},
+	},
+	BarnFindTarpCar = {
+		category = "RareFinds", isTool = false, tris = 432, colTris = 12,
+		col = { size = Vector3.new(7.4, 4.95, 12.65), center = Vector3.new(0.0, 2.48, -0.12), id = "" },
+		parts = {
+			CanvasTarp = { size = Vector3.new(7.4, 4.0, 9.2), center = Vector3.new(0.0, 2.85, 1.6), id = "" },
+			ChromeMetal = { size = Vector3.new(7.3, 1.15, 10.5), center = Vector3.new(0.0, 1.07, -1.2), id = "" },
+			DarkRubber = { size = Vector3.new(7.22, 1.9, 9.1), center = Vector3.new(0.0, 0.95, 0.0), id = "" },
+			VintageRed = { size = Vector3.new(6.8, 1.7, 3.4), center = Vector3.new(0.0, 2.0, -4.3), id = "" },
+			WarmLamp = { size = Vector3.new(5.72, 0.68, 0.16), center = Vector3.new(0.0, 2.15, -6.08), id = "" },
+		},
+	},
+	ClassicTailfinWreck = {
+		category = "RareFinds", isTool = false, tris = 192, colTris = 12,
+		col = { size = Vector3.new(7.7, 5.05, 13.3), center = Vector3.new(0.0, 2.52, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(7.7, 3.4, 13.3), center = Vector3.new(0.0, 2.85, 0.0), id = "" },
+			ClassicTeal = { size = Vector3.new(7.24, 3.5, 12.2), center = Vector3.new(0.0, 3.3, 0.0), id = "" },
+			ConcreteGray = { size = Vector3.new(6.9, 1.05, 8.9), center = Vector3.new(0.0, 0.53, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(7.0, 0.5, 12.4), center = Vector3.new(0.0, 1.3, 0.0), id = "" },
+			RustMetal = { size = Vector3.new(7.36, 1.9, 8.2), center = Vector3.new(0.0, 2.6, -1.1), id = "" },
+			WindowGlass = { size = Vector3.new(6.2, 1.6, 4.0), center = Vector3.new(0.0, 3.95, 0.2), id = "" },
+		},
+	},
+	GoldenEngineTrophy = {
+		category = "RareFinds", isTool = false, tris = 368, colTris = 12,
+		col = { size = Vector3.new(3.9, 5.15, 3.65), center = Vector3.new(0.0, 2.58, 0.03), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(3.8, 2.4, 3.33), center = Vector3.new(0.0, 3.25, -0.09), id = "" },
+			CollectorGold = { size = Vector3.new(3.64, 3.1, 2.3), center = Vector3.new(0.0, 3.6, -0.3), id = "" },
+			DarkRubber = { size = Vector3.new(3.52, 4.02, 3.8), center = Vector3.new(0.0, 2.01, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(3.6, 0.27, 3.6), center = Vector3.new(0.0, 0.58, 0.0), id = "" },
+			VintageRed = { size = Vector3.new(1.24, 4.3, 3.4), center = Vector3.new(0.0, 2.87, 0.15), id = "" },
+		},
+	},
+	NeonGarageSign = {
+		category = "RareFinds", isTool = false, tris = 196, colTris = 12,
+		col = { size = Vector3.new(12.4, 4.7, 1.37), center = Vector3.new(0.0, 2.35, 0.16), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(11.2, 3.9, 0.2), center = Vector3.new(0.0, 2.3, -0.44), id = "" },
+			BareMetal = { size = Vector3.new(9.3, 2.6, 0.4), center = Vector3.new(0.0, 2.3, 0.65), id = "" },
+			CyanGlow = { size = Vector3.new(9.6, 2.9, 0.18), center = Vector3.new(0.0, 2.3, -0.43), id = "" },
+			DarkSteel = { size = Vector3.new(12.4, 4.8, 0.95), center = Vector3.new(0.0, 2.3, 0.02), id = "" },
+			SignBoard = { size = Vector3.new(12.0, 4.6, 1.03), center = Vector3.new(0.0, 2.3, -0.06), id = "" },
+		},
+	},
+	OilCanDisplayRack = {
+		category = "RareFinds", isTool = false, tris = 1704, colTris = 12,
+		col = { size = Vector3.new(4.2, 5.85, 1.9), center = Vector3.new(0.0, 2.92, 0.0), id = "" },
+		parts = {
+			BareMetal = { size = Vector3.new(4.1, 3.02, 1.9), center = Vector3.new(0.0, 2.06, 0.0), id = "" },
+			ChromeMetal = { size = Vector3.new(3.44, 2.86, 0.51), center = Vector3.new(0.0, 3.0, -0.25), id = "" },
+			CollectorGold = { size = Vector3.new(3.42, 0.82, 1.12), center = Vector3.new(0.0, 3.97, 0.07), id = "" },
+			DarkSteel = { size = Vector3.new(4.24, 5.2, 1.84), center = Vector3.new(0.0, 2.6, 0.0), id = "" },
+			VintageBlue = { size = Vector3.new(3.42, 0.82, 1.12), center = Vector3.new(0.0, 2.57, 0.07), id = "" },
+			VintageCream = { size = Vector3.new(3.7, 0.6, 0.48), center = Vector3.new(0.0, 5.35, 0.0), id = "" },
+			VintageRed = { size = Vector3.new(4.2, 5.09, 1.12), center = Vector3.new(0.0, 3.3, 0.07), id = "" },
+		},
+	},
+	VintageGasPump = {
+		category = "RareFinds", isTool = false, tris = 228, colTris = 12,
+		col = { size = Vector3.new(3.23, 8.7, 2.7), center = Vector3.new(0.06, 4.35, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(2.94, 3.1, 2.24), center = Vector3.new(0.15, 5.0, 0.0), id = "" },
+			ConcreteGray = { size = Vector3.new(3.1, 0.45, 2.7), center = Vector3.new(0.0, 0.23, 0.0), id = "" },
+			DarkRubber = { size = Vector3.new(0.24, 3.4, 0.24), center = Vector3.new(1.55, 2.55, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(2.7, 0.6, 2.3), center = Vector3.new(0.0, 0.75, 0.0), id = "" },
+			SignBoard = { size = Vector3.new(1.76, 1.4, 2.36), center = Vector3.new(0.0, 4.75, 0.0), id = "" },
+			VintageCream = { size = Vector3.new(2.1, 4.4, 2.24), center = Vector3.new(0.0, 3.65, 0.0), id = "" },
+			VintageRed = { size = Vector3.new(2.5, 7.62, 2.1), center = Vector3.new(0.0, 4.86, 0.0), id = "" },
+			WarmLamp = { size = Vector3.new(1.76, 3.96, 2.44), center = Vector3.new(0.0, 6.53, 0.0), id = "" },
 		},
 	},
 }
