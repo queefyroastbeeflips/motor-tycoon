@@ -31,6 +31,14 @@ TARGETS = [
         "MT_Gemini_SortingConveyor",
         "MT_Gemini_RestorationBench",
     ]),
+    (os.path.join(REPO, "MT_Gemini_SalvageParts", "MT_Gemini_SalvageParts_Batch11.blend"), [
+        "MT_Gemini_V8EngineBlock",
+        "MT_Gemini_TransmissionBox",
+        "MT_Gemini_SalvageCarDoor",
+        "MT_Gemini_CarHoodPanel",
+        "MT_Gemini_ExhaustMuffler",
+        "MT_Gemini_CopperWireSpool",
+    ]),
 ]
 
 

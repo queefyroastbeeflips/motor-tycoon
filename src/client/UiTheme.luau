@@ -99,6 +99,13 @@ UiTheme.ICONS = {
 	MetalPress = "",
 	SortingConveyor = "",
 	RestorationBench = "",
+	-- Salvageable & Restorable Parts (rendered directly from Blender 5.3 low-poly meshes)
+	V8EngineBlock = "",
+	TransmissionBox = "",
+	SalvageCarDoor = "",
+	CarHoodPanel = "",
+	ExhaustMuffler = "",
+	CopperWireSpool = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

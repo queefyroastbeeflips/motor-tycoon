@@ -621,5 +621,72 @@ MasterCatalog.ASSETS = {
 			DarkSteel = { size = { 1.78, 4.14, 1.68 }, center = { 0.01, 2.08, 0.02 }, id = "" },
 		},
 	},
+	CarHoodPanel = {
+		category = "SalvageParts", tris = 188, colTris = 12,
+		collision = { size = { 5.2, 0.92, 5.0 }, center = { 0.0, 0.46, 0.0 }, id = "" },
+		parts = {
+			BodyBlue = { size = { 5.2, 0.68, 5.0 }, center = { 0.0, 0.52, 0.0 }, id = "" },
+			ChromeMetal = { size = { 4.18, 0.49, 4.29 }, center = { 0.0, 0.68, -0.1 }, id = "" },
+			DarkSteel = { size = { 4.9, 0.78, 4.7 }, center = { 0.0, 0.39, 0.0 }, id = "" },
+		},
+	},
+	CopperWireSpool = {
+		category = "SalvageParts", tris = 660, colTris = 12,
+		collision = { size = { 2.4, 3.5, 3.5 }, center = { 0.0, 1.75, 0.0 }, id = "" },
+		parts = {
+			BrassAccent = { size = { 1.48, 2.88, 2.88 }, center = { 0.0, 1.75, 0.0 }, id = "" },
+			ChromeMetal = { size = { 2.42, 0.52, 0.52 }, center = { 0.0, 1.75, 0.0 }, id = "" },
+			CopperWire = { size = { 1.89, 2.76, 3.1 }, center = { 0.07, 1.75, -0.17 }, id = "" },
+			DarkSteel = { size = { 2.38, 2.27, 2.18 }, center = { 0.0, 1.14, 0.0 }, id = "" },
+			SpoolWood = { size = { 2.32, 3.5, 3.5 }, center = { 0.0, 1.75, 0.0 }, id = "" },
+		},
+	},
+	ExhaustMuffler = {
+		category = "SalvageParts", tris = 344, colTris = 12,
+		collision = { size = { 2.4, 0.96, 6.54 }, center = { 0.0, 0.48, 0.15 }, id = "" },
+		parts = {
+			AluminumAlloy = { size = { 2.3, 0.84, 1.9 }, center = { 0.0, 0.5, 1.2 }, id = "" },
+			ChromeMetal = { size = { 1.64, 0.38, 1.25 }, center = { 0.0, 0.48, 2.75 }, id = "" },
+			DarkSteel = { size = { 1.58, 0.48, 6.52 }, center = { 0.0, 0.48, 0.15 }, id = "" },
+			RustMetal = { size = { 2.4, 0.92, 4.96 }, center = { 0.0, 0.5, -0.55 }, id = "" },
+		},
+	},
+	SalvageCarDoor = {
+		category = "SalvageParts", tris = 156, colTris = 12,
+		collision = { size = { 1.4, 3.58, 4.4 }, center = { -0.18, 1.79, -0.05 }, id = "" },
+		parts = {
+			ChromeMetal = { size = { 1.1, 1.54, 4.34 }, center = { -0.29, 1.69, -0.05 }, id = "" },
+			DarkRubber = { size = { 0.18, 0.23, 1.8 }, center = { 0.43, 1.17, 0.25 }, id = "" },
+			DarkSteel = { size = { 0.82, 1.89, 3.8 }, center = { -0.07, 1.3, -0.05 }, id = "" },
+			RustMetal = { size = { 0.49, 0.36, 3.5 }, center = { -0.01, 0.18, -0.1 }, id = "" },
+			ValveRed = { size = { 1.1, 3.58, 4.4 }, center = { -0.33, 1.79, -0.05 }, id = "" },
+			WindowGlass = { size = { 0.1, 1.0, 2.98 }, center = { 0.0, 2.55, 0.39 }, id = "" },
+		},
+	},
+	TransmissionBox = {
+		category = "SalvageParts", tris = 312, colTris = 12,
+		collision = { size = { 2.1, 3.26, 5.05 }, center = { 0.0, 1.63, 0.43 }, id = "" },
+		parts = {
+			AluminumAlloy = { size = { 1.96, 1.96, 4.42 }, center = { 0.0, 1.05, 0.18 }, id = "" },
+			CastIron = { size = { 1.52, 1.61, 1.57 }, center = { 0.0, 1.24, 0.16 }, id = "" },
+			ChromeMetal = { size = { 0.44, 2.35, 2.4 }, center = { 0.0, 1.94, 1.58 }, id = "" },
+			DarkRubber = { size = { 0.36, 0.28, 0.34 }, center = { 0.0, 3.12, 0.85 }, id = "" },
+			DarkSteel = { size = { 2.1, 2.1, 5.04 }, center = { 0.0, 1.05, 0.43 }, id = "" },
+		},
+	},
+	V8EngineBlock = {
+		category = "SalvageParts", tris = 484, colTris = 12,
+		collision = { size = { 4.1, 3.12, 3.86 }, center = { 0.0, 1.56, -0.03 }, id = "" },
+		parts = {
+			AluminumAlloy = { size = { 1.85, 0.89, 3.24 }, center = { 0.18, 1.71, -0.27 }, id = "" },
+			BrassAccent = { size = { 0.9, 0.99, 0.9 }, center = { 0.0, 2.65, 0.0 }, id = "" },
+			CastIron = { size = { 3.7, 1.5, 3.3 }, center = { 0.0, 1.3, 0.0 }, id = "" },
+			ChromeMetal = { size = { 1.76, 1.69, 2.78 }, center = { 0.0, 2.21, -0.53 }, id = "" },
+			DarkRubber = { size = { 0.68, 0.94, 0.12 }, center = { 0.0, 1.25, -1.82 }, id = "" },
+			DarkSteel = { size = { 1.9, 1.77, 3.85 }, center = { 0.0, 0.89, -0.04 }, id = "" },
+			RustMetal = { size = { 4.26, 0.63, 2.9 }, center = { 0.0, 1.41, 0.0 }, id = "" },
+			ValveRed = { size = { 3.84, 0.78, 2.96 }, center = { 0.0, 2.03, 0.0 }, id = "" },
+		},
+	},
 }
 return MasterCatalog
