@@ -8,13 +8,14 @@ Usage:
   3. Rebuilds motor-tycoon.rbxl cleanly if rojo is available.
 """
 
+import argparse
 import csv
 import os
 import re
 import subprocess
 
 REPO = r"C:\Users\Parker\motor-tycoon"
-MANIFEST = os.path.join(REPO, "MT_Gemini_UploadManifest.csv")
+DEFAULT_MANIFEST = os.path.join(REPO, "MT_Gemini_UploadManifest.csv")
 CATALOG = os.path.join(REPO, "MT_Gemini_MasterCatalog.luau")
 UITHEME = os.path.join(REPO, "src", "client", "UiTheme.luau")
 
@@ -30,13 +31,17 @@ def normalize_id(raw: str) -> str:
 
 
 def main():
-    if not os.path.exists(MANIFEST):
-        raise SystemExit(f"Manifest not found: {MANIFEST}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
+    args = ap.parse_args()
+    manifest_path = args.manifest if os.path.isabs(args.manifest) else os.path.join(REPO, args.manifest)
+    if not os.path.exists(manifest_path):
+        raise SystemExit(f"Manifest not found: {manifest_path}")
 
     mesh_ids = {}  # (asset, part_or_col) -> rbxassetid://...
     icon_ids = {}  # icon_key -> rbxassetid://...
 
-    with open(MANIFEST, "r", encoding="utf-8", newline="") as f:
+    with open(manifest_path, "r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             rid = normalize_id(row.get("RobloxAssetId", ""))
             if not rid:

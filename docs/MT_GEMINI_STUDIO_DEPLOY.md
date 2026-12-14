@@ -16,12 +16,27 @@ python tools/art/MT_Gemini_audit_all_assets.py
 ---
 
 ## 2. Bulk-Uploading 3D Assets & UI Icons into Roblox Studio
-1. Open `motor-tycoon.rbxl` (or sync via `rojo serve`) in **Roblox Studio**.
-2. Open **Asset Manager** → **Bulk Import** and upload the `.obj` files and `MT_Gemini_UI_Icons\Icon_*.png` icons listed in `MT_Gemini_UploadManifest.csv` (**1,317 total items**; you can upload by priority batch—Buildings & Equipment first, then Props/Landmarks).
-3. Paste the uploaded Roblox asset IDs into the `RobloxAssetId` column of `MT_Gemini_UploadManifest.csv` (plain numbers or `rbxassetid://...` both work).
-4. Run the auto-injector to write every ID into `MT_Gemini_MasterCatalog.luau` and `src/client/UiTheme.luau` and rebuild `motor-tycoon.rbxl`:
+
+### Option A — Automated Hands-Free Upload (Roblox Open Cloud API Key, Recommended)
+1. On **Creator Dashboard → Credentials → API Keys**, create a scoped Open Cloud API key with **Assets API (`assets:write`, `assets:read`)** only.
+2. On `DayzServerCloset`, set your key and numeric Roblox User ID once in PowerShell (never paste into chat or commit to Git):
    ```powershell
-   python tools/art/MT_Gemini_apply_uploaded_ids.py
+   setx ROBLOX_API_KEY "YOUR_KEY_HERE"
+   setx ROBLOX_USER_ID "YOUR_NUMERIC_USER_ID"
+   ```
+3. Run the resumable uploader on the **Day-1 Launch Priority Pack** (Westfield Trader Row + Fuel Station, 6 Core Tools, 6 Yard Machines, 6 Salvage Parts, and all UI Icons):
+   ```powershell
+   python tools/art/MT_Gemini_open_cloud_upload.py --dry-run
+   python tools/art/MT_Gemini_open_cloud_upload.py --manifest MT_Gemini_UploadManifest_LaunchPriority.csv
+   ```
+   Every returned `rbxassetid://` is saved to the CSV immediately and auto-injected into `MT_Gemini_MasterCatalog.luau` + `src/client/UiTheme.luau`, then `motor-tycoon.rbxl` is rebuilt automatically.
+
+### Option B — Manual Studio Asset Manager (No API Key)
+1. Open `motor-tycoon.rbxl` (or sync via `rojo serve`) in **Roblox Studio**.
+2. Open **Asset Manager → Bulk Import** and upload the `.obj` files and `MT_Gemini_UI_Icons\Icon_*.png` icons listed in `MT_Gemini_UploadManifest_LaunchPriority.csv` (or the full 1,317-item `MT_Gemini_UploadManifest.csv`).
+3. Paste the uploaded Roblox asset IDs into the `RobloxAssetId` column and run:
+   ```powershell
+   python tools/art/MT_Gemini_apply_uploaded_ids.py --manifest MT_Gemini_UploadManifest_LaunchPriority.csv
    ```
 
 ---
