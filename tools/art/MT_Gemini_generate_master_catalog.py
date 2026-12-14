@@ -14,6 +14,7 @@ FOLDERS = [
     ("SalvageParts", os.path.join(REPO, "MT_Gemini_SalvageParts")),
     ("NatureRoadside", os.path.join(REPO, "MT_Gemini_NatureRoadside")),
     ("YardUpgrades", os.path.join(REPO, "MT_Gemini_YardUpgrades")),
+    ("SpeedwayStunt", os.path.join(REPO, "MT_Gemini_SpeedwayStunt")),
 ]
 
 
