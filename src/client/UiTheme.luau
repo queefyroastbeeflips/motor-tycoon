@@ -133,6 +133,13 @@ UiTheme.ICONS = {
 	PropaneTankCage = "",
 	CarShowroomTurntable = "",
 	AuctioneerPodium = "",
+	-- Frontier Outpost & Yard Utilities (rendered directly from Blender 5.3 low-poly meshes)
+	PortableGeneratorSkid = "",
+	FuelBowserTrailer = "",
+	ScrapBalerMachine = "",
+	OilWasteTank = "",
+	AirWaterTower = "",
+	SecurityFloodlightPole = "",
 }
 
 local TWEEN_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

@@ -37,6 +37,8 @@ FOLDERS = [
     ("TownLife", os.path.join(REPO, "MT_Gemini_TownLife")),
     ("WreckageYard", os.path.join(REPO, "MT_Gemini_WreckageYard")),
     ("ShowroomAuction", os.path.join(REPO, "MT_Gemini_ShowroomAuction")),
+    ("FrontierOutpost", os.path.join(REPO, "MT_Gemini_FrontierOutpost")),
+    ("YardUtilities", os.path.join(REPO, "MT_Gemini_YardUtilities")),
 ]
 
 # Assets intentionally extending below y=0 (hand-held grip pivots or submerged dock/bridge pilings)
@@ -51,7 +53,7 @@ HOLLOW_COL_EXPECTED = {
     "Crusher", "DismantleBay", "YardSlidingGate", "TruckCarport", "YardOfficeShed",
     "SpeedwayStartArch", "OverheadYardCrane", "TownClockGazebo", "WhiteoutShelter",
     "ScrapyardSignArch", "HighwayGantrySign", "BusStopShelter", "SteelTrussBridge",
-    "TimberCreekBridge", "RoadsideDiner", "AutoCarWashBay",
+    "TimberCreekBridge", "RoadsideDiner", "AutoCarWashBay", "FieldRepairCanopy",
 }
 
 

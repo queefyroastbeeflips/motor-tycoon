@@ -28,6 +28,8 @@ FOLDERS = [
     ("TownLife", os.path.join(REPO, "MT_Gemini_TownLife")),
     ("WreckageYard", os.path.join(REPO, "MT_Gemini_WreckageYard")),
     ("ShowroomAuction", os.path.join(REPO, "MT_Gemini_ShowroomAuction")),
+    ("FrontierOutpost", os.path.join(REPO, "MT_Gemini_FrontierOutpost")),
+    ("YardUtilities", os.path.join(REPO, "MT_Gemini_YardUtilities")),
 ]
 
 TOOL_ASSETS = {"CuttingTorch", "PlasmaCutter", "HydraulicShear", "MetalDetector"}

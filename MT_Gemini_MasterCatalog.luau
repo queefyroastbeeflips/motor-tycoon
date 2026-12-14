@@ -1,5 +1,5 @@
 --!strict
--- Motor Tycoon — Unified Master Asset Catalog (141 Release-Ready Models | 909 Sub-Meshes | 56876 Tris)
+-- Motor Tycoon — Unified Master Asset Catalog (153 Release-Ready Models | 976 Sub-Meshes | 60272 Tris)
 -- 1 unit = 1 stud, +Y up, -Z forward. Compatible directly with MT_Gemini_MasterStudioImport.luau.
 local MasterCatalog = {}
 
@@ -18,6 +18,7 @@ MasterCatalog.LOOK = {
 	BronzeTrim = { color = Color3.fromRGB(184, 112, 56), material = Enum.Material.Metal },
 	BrushCyan = { color = Color3.fromRGB(61, 184, 224), material = Enum.Material.SmoothPlastic },
 	CabinetRed = { color = Color3.fromRGB(189, 46, 41), material = Enum.Material.SmoothPlastic },
+	CanvasOlive = { color = Color3.fromRGB(92, 102, 66), material = Enum.Material.Fabric },
 	CanvasTarp = { color = Color3.fromRGB(163, 148, 107), material = Enum.Material.Fabric },
 	CartRed = { color = Color3.fromRGB(173, 46, 41), material = Enum.Material.SmoothPlastic },
 	CastIron = { color = Color3.fromRGB(56, 61, 71), material = Enum.Material.Metal },
@@ -69,6 +70,7 @@ MasterCatalog.LOOK = {
 	GoldTrim = { color = Color3.fromRGB(240, 194, 56), material = Enum.Material.Metal },
 	GreenGlow = { color = Color3.fromRGB(51, 229, 117), material = Enum.Material.Neon },
 	HazardYellow = { color = Color3.fromRGB(229, 186, 41), material = Enum.Material.SmoothPlastic },
+	HeaterGlow = { color = Color3.fromRGB(250, 107, 36), material = Enum.Material.Neon },
 	HighwayGreen = { color = Color3.fromRGB(31, 112, 71), material = Enum.Material.SmoothPlastic },
 	IndustrialGray = { color = Color3.fromRGB(92, 99, 110), material = Enum.Material.SmoothPlastic },
 	IronSteel = { color = Color3.fromRGB(99, 110, 122), material = Enum.Material.Metal },
@@ -1932,6 +1934,145 @@ MasterCatalog.ASSETS = {
 			ChromeMetal = { size = Vector3.new(11.04, 3.48, 1.44), center = Vector3.new(0.0, 1.74, 0.0), id = "" },
 			CollectorGold = { size = Vector3.new(10.16, 0.38, 0.53), center = Vector3.new(0.0, 3.65, 0.0), id = "" },
 			VelvetRed = { size = Vector3.new(9.59, 0.92, 0.22), center = Vector3.new(0.0, 2.95, 0.0), id = "" },
+		},
+	},
+	FieldRepairCanopy = {
+		category = "FrontierOutpost", isTool = false, tris = 336, colTris = 36,
+		col = { size = Vector3.new(17.6, 14.0, 21.8), center = Vector3.new(0.0, 7.0, 0.0), id = "" },
+		parts = {
+			CanvasOlive = { size = Vector3.new(17.6, 4.8, 21.8), center = Vector3.new(0.0, 11.4, 0.0), id = "" },
+			ConcreteBase = { size = Vector3.new(16.84, 0.55, 20.64), center = Vector3.new(0.0, 0.28, 0.0), id = "" },
+			FuelRed = { size = Vector3.new(1.4, 0.9, 2.0), center = Vector3.new(6.9, 3.65, -1.4), id = "" },
+			GalvSteel = { size = Vector3.new(16.44, 10.6, 20.24), center = Vector3.new(0.0, 5.3, 0.0), id = "" },
+			TimberWood = { size = Vector3.new(1.8, 3.2, 6.4), center = Vector3.new(6.9, 1.6, 0.0), id = "" },
+			WarmLamp = { size = Vector3.new(7.2, 0.35, 10.7), center = Vector3.new(0.0, 11.98, 0.0), id = "" },
+		},
+	},
+	FuelBowserTrailer = {
+		category = "FrontierOutpost", isTool = false, tris = 388, colTris = 12,
+		col = { size = Vector3.new(6.3, 5.25, 10.7), center = Vector3.new(0.0, 2.62, -0.85), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(0.9, 5.28, 5.17), center = Vector3.new(0.0, 2.64, -3.16), id = "" },
+			DarkRubber = { size = Vector3.new(6.22, 3.27, 5.43), center = Vector3.new(0.0, 1.64, 1.81), id = "" },
+			DarkSteel = { size = Vector3.new(6.4, 2.9, 10.4), center = Vector3.new(0.0, 2.4, -1.0), id = "" },
+			FuelRed = { size = Vector3.new(3.5, 3.41, 6.2), center = Vector3.new(0.0, 3.15, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(6.28, 1.04, 1.04), center = Vector3.new(0.0, 1.1, 0.2), id = "" },
+			HazardYellow = { size = Vector3.new(3.76, 1.2, 1.6), center = Vector3.new(0.0, 3.15, 0.0), id = "" },
+		},
+	},
+	MudRecoveryWinchPost = {
+		category = "FrontierOutpost", isTool = false, tris = 144, colTris = 12,
+		col = { size = Vector3.new(3.5, 5.1, 2.9), center = Vector3.new(0.3, 2.55, 0.0), id = "" },
+		parts = {
+			ConcreteBase = { size = Vector3.new(2.9, 0.9, 2.76), center = Vector3.new(0.0, 0.45, 0.0), id = "" },
+			FuelRed = { size = Vector3.new(1.1, 0.8, 0.65), center = Vector3.new(0.0, 2.65, -0.93), id = "" },
+			HazardYellow = { size = Vector3.new(1.44, 0.3, 1.37), center = Vector3.new(0.0, 4.95, 0.0), id = "" },
+			SafetyOrange = { size = Vector3.new(0.94, 3.45, 1.76), center = Vector3.new(1.5, 1.73, 0.05), id = "" },
+			TimberWood = { size = Vector3.new(1.36, 4.4, 1.29), center = Vector3.new(0.0, 2.65, 0.0), id = "" },
+		},
+	},
+	PortableGeneratorSkid = {
+		category = "FrontierOutpost", isTool = false, tris = 220, colTris = 12,
+		col = { size = Vector3.new(4.8, 6.55, 8.4), center = Vector3.new(0.0, 3.27, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(0.52, 2.2, 0.49), center = Vector3.new(0.0, 5.45, -1.8), id = "" },
+			DarkSteel = { size = Vector3.new(4.8, 5.15, 8.4), center = Vector3.new(0.0, 2.58, 0.0), id = "" },
+			FuelRed = { size = Vector3.new(0.5, 0.5, 0.14), center = Vector3.new(1.1, 3.0, 3.58), id = "" },
+			HazardYellow = { size = Vector3.new(4.2, 3.8, 6.8), center = Vector3.new(0.0, 2.55, -0.2), id = "" },
+			ScreenGlow = { size = Vector3.new(1.7, 1.0, 0.12), center = Vector3.new(-0.35, 3.0, 3.58), id = "" },
+		},
+	},
+	QuarryGuardTower = {
+		category = "FrontierOutpost", isTool = false, tris = 492, colTris = 12,
+		col = { size = Vector3.new(10.8, 22.8, 10.8), center = Vector3.new(0.0, 11.4, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(0.84, 0.85, 0.8), center = Vector3.new(0.0, 22.1, 1.8), id = "" },
+			ConcreteBase = { size = Vector3.new(10.1, 1.0, 10.1), center = Vector3.new(0.0, 0.5, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(9.2, 21.98, 9.2), center = Vector3.new(0.0, 11.99, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(10.8, 13.7, 10.8), center = Vector3.new(0.0, 7.35, 0.0), id = "" },
+			HazardYellow = { size = Vector3.new(10.8, 0.3, 10.8), center = Vector3.new(0.0, 16.55, 0.0), id = "" },
+			RustMetal = { size = Vector3.new(8.6, 12.18, 8.6), center = Vector3.new(0.0, 10.91, 0.0), id = "" },
+			WarmLamp = { size = Vector3.new(1.28, 1.22, 0.14), center = Vector3.new(0.0, 22.3, -3.2), id = "" },
+			WindowGlass = { size = Vector3.new(7.2, 3.6, 7.2), center = Vector3.new(0.0, 18.8, 0.0), id = "" },
+		},
+	},
+	RoadsideBarricadeSet = {
+		category = "FrontierOutpost", isTool = false, tris = 176, colTris = 12,
+		col = { size = Vector3.new(10.6, 4.1, 2.2), center = Vector3.new(0.1, 2.05, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(4.12, 0.45, 0.52), center = Vector3.new(3.0, 3.85, 0.0), id = "" },
+			ConcreteBase = { size = Vector3.new(4.8, 3.2, 2.2), center = Vector3.new(-2.8, 1.6, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(3.92, 3.6, 1.7), center = Vector3.new(3.0, 1.8, 0.0), id = "" },
+			SafetyOrange = { size = Vector3.new(4.8, 0.8, 0.44), center = Vector3.new(3.0, 3.05, 0.0), id = "" },
+			SignWhite = { size = Vector3.new(4.8, 1.87, 0.52), center = Vector3.new(3.0, 2.48, 0.0), id = "" },
+		},
+	},
+	AirWaterTower = {
+		category = "YardUtilities", isTool = false, tris = 488, colTris = 12,
+		col = { size = Vector3.new(3.2, 5.95, 2.6), center = Vector3.new(0.0, 2.98, 0.0), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(2.44, 2.12, 2.15), center = Vector3.new(0.0, 4.89, -0.05), id = "" },
+			ConcreteBase = { size = Vector3.new(3.0, 0.4, 2.6), center = Vector3.new(0.0, 0.2, 0.0), id = "" },
+			DarkRubber = { size = Vector3.new(0.16, 2.74, 1.24), center = Vector3.new(1.32, 2.95, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(0.9, 0.9, 0.13), center = Vector3.new(0.0, 2.9, -0.99), id = "" },
+			HazardYellow = { size = Vector3.new(0.16, 2.74, 1.24), center = Vector3.new(-1.32, 2.95, 0.0), id = "" },
+			ScreenGlow = { size = Vector3.new(0.96, 0.96, 0.06), center = Vector3.new(0.0, 4.45, -1.14), id = "" },
+			ShopBlue = { size = Vector3.new(2.3, 5.25, 1.9), center = Vector3.new(0.0, 3.03, 0.0), id = "" },
+		},
+	},
+	OilWasteTank = {
+		category = "YardUtilities", isTool = false, tris = 204, colTris = 12,
+		col = { size = Vector3.new(5.6, 8.15, 4.4), center = Vector3.new(0.0, 4.08, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(0.36, 2.0, 0.1), center = Vector3.new(0.0, 3.2, -1.99), id = "" },
+			ChromeMetal = { size = Vector3.new(0.32, 1.8, 0.32), center = Vector3.new(1.0, 7.25, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(3.7, 5.2, 3.61), center = Vector3.new(0.0, 3.45, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(1.87, 5.08, 2.66), center = Vector3.new(-0.58, 4.54, -0.65), id = "" },
+			HazardYellow = { size = Vector3.new(5.6, 0.85, 4.4), center = Vector3.new(0.0, 0.42, 0.0), id = "" },
+			SafetyOrange = { size = Vector3.new(3.84, 0.35, 3.74), center = Vector3.new(0.0, 6.25, 0.0), id = "" },
+		},
+	},
+	OverheadShopHeater = {
+		category = "YardUtilities", isTool = false, tris = 140, colTris = 12,
+		col = { size = Vector3.new(3.6, 3.35, 3.02), center = Vector3.new(0.0, 1.68, 0.09), id = "" },
+		parts = {
+			DarkSteel = { size = Vector3.new(3.6, 3.35, 2.4), center = Vector3.new(0.0, 1.68, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(3.3, 1.9, 3.0), center = Vector3.new(0.0, 1.2, 0.08), id = "" },
+			HeaterGlow = { size = Vector3.new(3.2, 1.9, 0.17), center = Vector3.new(0.0, 1.2, -1.23), id = "" },
+		},
+	},
+	ScrapBalerMachine = {
+		category = "YardUtilities", isTool = false, tris = 236, colTris = 12,
+		col = { size = Vector3.new(8.8, 9.8, 6.4), center = Vector3.new(0.2, 4.9, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(0.68, 0.75, 0.65), center = Vector3.new(4.2, 5.8, 1.2), id = "" },
+			ChromeMetal = { size = Vector3.new(3.04, 1.6, 0.44), center = Vector3.new(-0.7, 7.2, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(8.8, 9.8, 6.4), center = Vector3.new(0.2, 4.9, 0.0), id = "" },
+			HazardYellow = { size = Vector3.new(5.8, 4.65, 5.2), center = Vector3.new(-0.7, 3.08, 0.0), id = "" },
+			SafetyOrange = { size = Vector3.new(6.2, 2.2, 5.6), center = Vector3.new(-0.7, 6.5, 0.0), id = "" },
+			ScreenGlow = { size = Vector3.new(1.6, 1.2, 1.2), center = Vector3.new(3.6, 4.8, -1.0), id = "" },
+		},
+	},
+	SecurityFloodlightPole = {
+		category = "YardUtilities", isTool = false, tris = 240, colTris = 12,
+		col = { size = Vector3.new(2.1, 18.85, 2.1), center = Vector3.new(0.0, 9.43, 0.0), id = "" },
+		parts = {
+			AmberGlow = { size = Vector3.new(0.44, 0.44, 0.08), center = Vector3.new(0.0, 12.6, -1.32), id = "" },
+			ChromeMetal = { size = Vector3.new(0.76, 0.72, 0.72), center = Vector3.new(0.0, 12.6, -0.95), id = "" },
+			ConcreteBase = { size = Vector3.new(2.1, 1.7, 2.1), center = Vector3.new(0.0, 0.85, 0.0), id = "" },
+			DarkSteel = { size = Vector3.new(6.4, 6.65, 1.1), center = Vector3.new(0.0, 15.53, 0.0), id = "" },
+			GalvSteel = { size = Vector3.new(0.76, 16.4, 0.76), center = Vector3.new(0.0, 9.6, 0.0), id = "" },
+			LedWhite = { size = Vector3.new(6.1, 0.7, 0.14), center = Vector3.new(0.0, 18.4, -0.57), id = "" },
+		},
+	},
+	ToolPegboardWall = {
+		category = "YardUtilities", isTool = false, tris = 332, colTris = 12,
+		col = { size = Vector3.new(7.6, 4.6, 1.1), center = Vector3.new(0.0, 2.3, -0.3), id = "" },
+		parts = {
+			ChromeMetal = { size = Vector3.new(5.99, 2.64, 0.14), center = Vector3.new(-0.25, 3.12, -0.27), id = "" },
+			DarkSteel = { size = Vector3.new(7.6, 4.6, 0.35), center = Vector3.new(0.0, 2.3, 0.03), id = "" },
+			GalvSteel = { size = Vector3.new(7.2, 4.2, 0.12), center = Vector3.new(0.0, 2.3, -0.16), id = "" },
+			ShopRed = { size = Vector3.new(6.8, 3.65, 0.7), center = Vector3.new(0.0, 2.17, -0.5), id = "" },
 		},
 	},
 }
