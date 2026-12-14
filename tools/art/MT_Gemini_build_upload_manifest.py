@@ -26,6 +26,7 @@ FOLDERS = [
     ("RoadInfra", os.path.join(REPO, "MT_Gemini_RoadInfra")),
     ("GarageMachinery", os.path.join(REPO, "MT_Gemini_GarageMachinery")),
     ("BridgesCrossings", os.path.join(REPO, "MT_Gemini_BridgesCrossings")),
+    ("TownLife", os.path.join(REPO, "MT_Gemini_TownLife")),
 ]
 
 
@@ -36,7 +37,7 @@ def main():
             continue
         for obj_path in sorted(glob.glob(os.path.join(folder, "MT_Gemini_*.obj"))):
             fn = os.path.basename(obj_path)
-            if fn.endswith("_Col.obj"):
+            if fn.endswith("_Col.obj") or fn.startswith("MT_Gemini_Building_"):
                 continue
             asset = fn[len("MT_Gemini_"):-4]
             col_path = os.path.join(folder, f"MT_Gemini_{asset}_Col.obj")

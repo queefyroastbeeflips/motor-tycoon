@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
@@ -14,13 +15,14 @@ local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local UiTheme = require(script.Parent:WaitForChild("UiTheme"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 -- Square map in pixels: up to 560, but never taller than 80 percent of the screen so a phone in landscape fits it.
-local camera = game:GetService("Workspace").CurrentCamera
-local viewport = camera.ViewportSize
+local camera = Workspace.CurrentCamera
+local viewport = if camera then camera.ViewportSize else Vector2.new(800, 720)
 local mapSize = if viewport.X > 100 and viewport.Y > 100
 	then MapLabels.canvasSize(viewport.X, viewport.Y)
 	else MapLabels.canvasSize(800, 720)
@@ -110,40 +112,45 @@ gui.Parent = playerGui
 local button = Instance.new("TextButton")
 button.Name = "MapButton"
 button.Size = UDim2.fromOffset(110, 48)
-button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
-button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.Font = Enum.Font.GothamBold
-button.TextSize = 18
-button.Text = if game:GetService("UserInputService").KeyboardEnabled then "Map (M)" else "Map"
-Instance.new("UICorner").Parent = button
+button.TextSize = 16
+local function updateButtonLabel()
+	button.Text = if UiKit.inputMode() == "keyboard" then "Map (M)" else "Map"
+end
+updateButtonLabel()
+UserInputService.LastInputTypeChanged:Connect(updateButtonLabel)
+UiTheme.styleButton(button, "secondary")
 button.Parent = gui
 
 local panel = Instance.new("Frame")
 panel.Name = "MapPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(mapSize + 24, mapSize + 68)
-panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
-panel.BackgroundTransparency = 0.05
+panel.Size = UDim2.fromOffset(mapSize + 24, mapSize + 72)
+panel.Active = true
 panel.Visible = false
+UiTheme.stylePanel(panel, { accent = true, radius = UiTheme.RADIUS.Panel, transparency = 0.04 })
 UiKit.closeOnB(panel)
 -- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 1 else 0
 end)
-Instance.new("UICorner").Parent = panel
 panel.Parent = gui
 local close = UiKit.addCloseButton(panel)
+UiTheme.styleButton(close, "danger")
+close.Position = UDim2.new(1, -54, 0, 10)
 UiKit.focusOnOpen(panel, function()
 	return close
 end)
 
 local canvas = Instance.new("Frame")
 canvas.Name = "Canvas"
-canvas.Position = UDim2.fromOffset(12, 56)
+canvas.Position = UDim2.fromOffset(12, 60)
 canvas.Size = UDim2.fromOffset(mapSize, mapSize)
 canvas.BackgroundColor3 = Color3.fromRGB(104, 122, 86)
 canvas.ClipsDescendants = true
+UiTheme.markStyled(canvas)
+UiTheme.corner(canvas, 10)
+UiTheme.stroke(canvas, UiTheme.COLOR.BorderSubtle, 1.2, 0.5)
 canvas.Parent = panel
 
 local MAP = Regions.MAP
@@ -197,7 +204,7 @@ local function build()
 	local open = workspace:GetAttribute("FrontierOpen") == true
 	builtOpen = open
 	for _, child in canvas:GetChildren() do
-		if child.Name ~= "YouDot" then
+		if child.Name ~= "YouDot" and child.Name ~= "GuideDot" then
 			child:Destroy()
 		end
 	end
@@ -265,39 +272,81 @@ dot.AnchorPoint = Vector2.new(0.5, 0.5)
 dot.Size = UDim2.fromOffset(12, 12)
 dot.BackgroundColor3 = Color3.fromRGB(255, 80, 60)
 dot.ZIndex = 10
+dot.Visible = false
 dot.Parent = canvas
 Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
-title.Position = UDim2.fromOffset(12, 4)
-title.Size = UDim2.new(1, -68, 0, 44)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 18
+title.Position = UDim2.fromOffset(16, 10)
+title.Size = UDim2.new(1, -76, 0, 40)
+title.Font = UiTheme.FONT.Display
+title.TextSize = 19
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.fromRGB(200, 200, 200)
-title.Text = "County map"
+title.TextColor3 = UiTheme.COLOR.Amber
+title.Text = "COUNTY MAP"
+title.TextTruncate = Enum.TextTruncate.AtEnd
+UiTheme.markStyled(title)
 title.Parent = panel
 
-local function updateDot()
+local guideDot = Instance.new("Frame")
+guideDot.Name = "GuideDot"
+guideDot.AnchorPoint = Vector2.new(0.5, 0.5)
+guideDot.Size = UDim2.fromOffset(10, 10)
+guideDot.Rotation = 45
+guideDot.BackgroundColor3 = Color3.fromRGB(255, 205, 60)
+guideDot.BorderSizePixel = 0
+guideDot.ZIndex = 9
+guideDot.Visible = false
+guideDot.Parent = canvas
+local guideEdge = Instance.new("UIStroke")
+guideEdge.Thickness = 2
+guideEdge.Color = Color3.fromRGB(24, 28, 36)
+guideEdge.Parent = guideDot
+
+local function updateMarkers()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
 		local position = toCanvas(root.Position.X, root.Position.Z)
 		dot.Position =
 			UDim2.fromOffset(math.clamp(position.X, 0, mapSize), math.clamp(position.Y, 0, mapSize))
+		dot.Visible = true
+	else
+		dot.Visible = false
+	end
+
+	local target = player:GetAttribute("GuideTarget")
+	local destination = player:GetAttribute("GuideName")
+	if typeof(target) == "Vector3" and typeof(destination) == "string" then
+		local position = toCanvas(target.X, target.Z)
+		guideDot.Position = UDim2.fromOffset(
+			math.clamp(position.X, 8, mapSize - 8),
+			math.clamp(position.Y, 8, mapSize - 8)
+		)
+		guideDot.Visible = true
+		title.Text = "Route: " .. destination
+		title.TextColor3 = Color3.fromRGB(255, 205, 60)
+	else
+		guideDot.Visible = false
+		title.Text = "County map"
+		title.TextColor3 = Color3.fromRGB(200, 200, 200)
 	end
 end
 
 local resizeQueued = false
-camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+local function queueResize()
 	if resizeQueued then
 		return
 	end
 	resizeQueued = true
 	task.delay(0.15, function()
 		resizeQueued = false
-		local view = camera.ViewportSize
+		local current = Workspace.CurrentCamera
+		local view = current and current.ViewportSize
+		if not view or view.X <= 100 or view.Y <= 100 then
+			return
+		end
 		local size = MapLabels.canvasSize(view.X, view.Y)
 		if size == mapSize then
 			return
@@ -309,9 +358,12 @@ camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 		built = false
 		if panel.Visible then
 			build()
-			updateDot()
+			updateMarkers()
 		end
 	end)
+end
+UiKit.watchViewport(function()
+	queueResize()
 end)
 
 local function toggle()
@@ -320,7 +372,7 @@ local function toggle()
 		if not built or builtOpen ~= (workspace:GetAttribute("FrontierOpen") == true) then
 			build()
 		end
-		updateDot()
+		updateMarkers()
 	end
 end
 
@@ -331,7 +383,11 @@ toggleEvent.Name = "ToggleMap"
 toggleEvent.Event:Connect(toggle)
 toggleEvent.Parent = gui
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if not processed and input.KeyCode == Enum.KeyCode.M then
+	if
+		not processed
+		and input.KeyCode == Enum.KeyCode.M
+		and not UserInputService:GetFocusedTextBox()
+	then
 		toggle()
 	end
 end)
@@ -340,7 +396,7 @@ task.spawn(function()
 	while true do
 		task.wait(0.2)
 		if panel.Visible then
-			updateDot()
+			updateMarkers()
 		end
 	end
 end)

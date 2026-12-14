@@ -237,11 +237,11 @@ def build_storm_debris_log(col):
     # Splintered light-wood cut/broken ends
     b.cyl((-7.85, 1.25, 0.0), (1, 0, 0), 1.22, 1.22, 0.16, 9, "FreshPine")
     b.cyl(( 7.85, 1.25, 0.0), (1, 0, 0), 0.85, 0.85, 0.16, 9, "FreshPine")
-    # Broken protruding branches & crushed pine foliage tufts
+    # Broken protruding branches & crushed pine foliage tufts (grounded cleanly >= y=0)
     b.cyl((-3.2, 2.4, -1.1), (0.3, 0.65, -0.7), 0.36, 0.16, 3.4, 7, "PineBark")
     b.cyl(( 2.6, 2.1,  1.2), (-0.2, 0.55, 0.8), 0.32, 0.14, 3.2, 7, "PineBark")
-    b.cyl(( 5.2, 1.8, -0.9), (0.5, 0.45, -0.7), 1.55, 0.35, 3.6, 7, "PineDark")
-    b.cyl((-4.8, 1.9,  0.8), (-0.4, 0.5, 0.7), 1.45, 0.30, 3.2, 7, "PineDark")
+    b.cyl(( 5.2, 2.35, -0.9), (0.5, 0.45, -0.7), 1.45, 0.35, 3.4, 7, "PineDark")
+    b.cyl((-4.8, 2.35,  0.8), (-0.4, 0.5, 0.7), 1.35, 0.30, 3.0, 7, "PineDark")
     # Twin orange reflective road cones placed in front (-Z)
     for kx in (-5.6, 5.6):
         b.box(kx - 0.65, kx + 0.65, 0.0, 0.22, -3.4, -2.1, "DarkRubber")
