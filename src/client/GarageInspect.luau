@@ -1,8 +1,11 @@
 --!strict
--- Garage & Vehicle Inspect UI panel (G12): stats bars, part slots, condition, paint swatches, and local nickname.
--- Uses only existing server remotes (SetPaint, PartsState); missing persistence/wear remotes are requested in docs/REMOTES.md.
+-- Garage & Vehicle Inspect UI panel (G12 / G26): unified phone-friendly vehicle detail card
+-- pulling Config/Vehicles numbers, condition bar, IconSheet icons, fitted parts, paint/skin swatches,
+-- nickname preview, and crisp empty & error states with >= 44 px action buttons.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -13,8 +16,33 @@ local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local GarageInspect = {}
+GarageInspect.EMPTY_MESSAGE = "Spawn or select a truck to inspect"
+GarageInspect.ERROR_MESSAGE = "Vehicle data unavailable \u{2014} retry"
+GarageInspect.MIN_TOUCH_TARGET = 44
+
 local selectedSkinId = "base_red"
 local selectedPlateIdx = 1
+
+local FALLBACK_STRINGS: { [string]: string } = {
+	GARAGE_EMPTY_TITLE = "No active truck",
+	GARAGE_EMPTY_BODY = GarageInspect.EMPTY_MESSAGE,
+	GARAGE_ERROR_TITLE = "Vehicle data error",
+	GARAGE_ERROR_MSG = GarageInspect.ERROR_MESSAGE,
+	GARAGE_STAT_TOW = "Tow & Haul",
+	GARAGE_REFRESH = "Refresh",
+	GARAGE_SKINS_HEADER = "Skin Finishes & Plates",
+	GARAGE_TOW_CAPABLE = "Tow Ready",
+	GARAGE_PALLET_CAPABLE = "Pallet Lift",
+	GARAGE_CARGO_ONLY = "Cargo Only",
+}
+
+local function tr(key: string): string
+	local value = Strings.t(key)
+	if value == key and FALLBACK_STRINGS[key] then
+		return FALLBACK_STRINGS[key]
+	end
+	return value
+end
 
 export type StatBar = {
 	id: string,
@@ -22,6 +50,41 @@ export type StatBar = {
 	valueText: string,
 	fill: number,
 	color: Color3,
+}
+
+export type DetailOpts = {
+	customName: string?,
+	partSpeed: number?,
+	partMud: number?,
+	cargoWeight: number?,
+	cargoCapacity: number?,
+	conditionPct: number?,
+	towSlowdown: number?,
+	trailerHitched: boolean?,
+	inMud: boolean?,
+	errorReason: string?,
+}
+
+export type VehicleDetail = {
+	status: string, -- "ready" | "empty" | "error"
+	title: string,
+	headerTitle: string,
+	subtitle: string,
+	emptyMessage: string?,
+	errorMessage: string?,
+	vehicleId: string?,
+	displayName: string?,
+	iconKey: string,
+	topSpeed: number?,
+	maxCargoWeight: number?,
+	cargoSlots: number?,
+	offRoadPct: number?,
+	canTow: boolean?,
+	canLiftPallets: boolean?,
+	towRatingText: string?,
+	haulCapabilityText: string?,
+	conditionPct: number?,
+	stats: { StatBar }?,
 }
 
 local MAX_NAME_LEN = 20
@@ -34,6 +97,49 @@ function GarageInspect.sanitizeName(raw: string): string
 		trimmed = string.sub(trimmed, 1, MAX_NAME_LEN)
 	end
 	return trimmed
+end
+
+function GarageInspect.iconForVehicle(vehicleId: string?): string
+	if typeof(vehicleId) ~= "string" or vehicleId == "" then
+		return "Wheel"
+	end
+	return IconSheet.keyForShopItem(vehicleId, "Vehicle")
+end
+
+function GarageInspect.iconForPart(slot: string): string
+	return IconSheet.keyForPart(slot)
+end
+
+function GarageInspect.towRatingFor(
+	vehicleDef: {
+		canTow: boolean?,
+		canLiftPallets: boolean?,
+		cargoSlots: number?,
+	},
+	towSlowdown: number?
+): (string, string)
+	local towText: string
+	if vehicleDef.canTow == true then
+		if typeof(towSlowdown) == "number" and towSlowdown < 0.45 then
+			local dragPct = math.floor(towSlowdown * 100 + 0.5)
+			towText = string.format("%s (%d%% drag)", tr("GARAGE_TOW_CAPABLE"), dragPct)
+		else
+			towText = tr("GARAGE_TOW_CAPABLE")
+		end
+	elseif vehicleDef.canLiftPallets == true then
+		towText = tr("GARAGE_PALLET_CAPABLE")
+	else
+		towText = tr("GARAGE_CARGO_ONLY")
+	end
+
+	local slots = if typeof(vehicleDef.cargoSlots) == "number"
+			and vehicleDef.cargoSlots > 0
+		then vehicleDef.cargoSlots
+		else 0
+	local haulText = if slots > 0
+		then string.format("%s  \u{00B7}  %d slots", towText, slots)
+		else towText
+	return towText, haulText
 end
 
 function GarageInspect.statsFor(
@@ -60,32 +166,141 @@ function GarageInspect.statsFor(
 	return {
 		{
 			id = "speed",
-			label = Strings.t("GARAGE_STAT_SPEED"),
+			label = tr("GARAGE_STAT_SPEED"),
 			valueText = string.format("%d studs/s", effSpeed),
 			fill = math.clamp(effSpeed / 75, 0, 1),
 			color = P.BLUE,
 		},
 		{
 			id = "capacity",
-			label = Strings.t("GARAGE_STAT_CAPACITY"),
+			label = tr("GARAGE_STAT_CAPACITY"),
 			valueText = string.format("%d lbs", effCap),
 			fill = math.clamp(effCap / 2600, 0, 1),
 			color = P.GOLD,
 		},
 		{
 			id = "offroad",
-			label = Strings.t("GARAGE_STAT_OFFROAD"),
+			label = tr("GARAGE_STAT_OFFROAD"),
 			valueText = string.format("%d%%", math.floor(effOffRoad * 100 + 0.5)),
 			fill = effOffRoad,
 			color = P.GREEN,
 		},
 		{
 			id = "condition",
-			label = Strings.t("GARAGE_STAT_CONDITION"),
+			label = tr("GARAGE_STAT_CONDITION"),
 			valueText = string.format("%d%%", math.floor(cond + 0.5)),
 			fill = cond / 100,
 			color = if cond >= 60 then P.GREEN elseif cond >= 30 then P.AMBER else P.RED,
 		},
+	}
+end
+
+function GarageInspect.buildDetail(
+	vehiclesConfig: any,
+	vehicleId: string?,
+	opts: DetailOpts?
+): VehicleDetail
+	local hasForcedError = opts ~= nil
+		and typeof(opts.errorReason) == "string"
+		and opts.errorReason ~= ""
+	if hasForcedError or typeof(vehiclesConfig) ~= "table" then
+		return {
+			status = "error",
+			title = tr("GARAGE_ERROR_TITLE"),
+			headerTitle = tr("GARAGE_TITLE"),
+			subtitle = tr("GARAGE_ERROR_MSG"),
+			errorMessage = tr("GARAGE_ERROR_MSG"),
+			iconKey = "Bolts",
+		}
+	end
+
+	if typeof(vehicleId) ~= "string" or vehicleId == "" then
+		return {
+			status = "empty",
+			title = tr("GARAGE_EMPTY_TITLE"),
+			headerTitle = tr("GARAGE_TITLE"),
+			subtitle = tr("GARAGE_EMPTY_BODY"),
+			emptyMessage = tr("GARAGE_EMPTY_BODY"),
+			iconKey = "Wheel",
+		}
+	end
+
+	local vehicleDef = vehiclesConfig[vehicleId]
+	if
+		typeof(vehicleDef) ~= "table"
+		or typeof(vehicleDef.topSpeed) ~= "number"
+		or typeof(vehicleDef.maxCargoWeight) ~= "number"
+		or typeof(vehicleDef.offRoad) ~= "number"
+	then
+		return {
+			status = "error",
+			title = tr("GARAGE_ERROR_TITLE"),
+			headerTitle = tr("GARAGE_TITLE"),
+			subtitle = tr("GARAGE_ERROR_MSG"),
+			errorMessage = tr("GARAGE_ERROR_MSG"),
+			vehicleId = vehicleId,
+			iconKey = "Bolts",
+		}
+	end
+
+	local o = opts or ({} :: DetailOpts)
+	local speedMult = if typeof(o.partSpeed) == "number" and o.partSpeed > 0 then o.partSpeed else 1
+	local mudBonus = if typeof(o.partMud) == "number" and o.partMud > 0 then o.partMud else 0
+	local effSpeed = math.floor(vehicleDef.topSpeed * speedMult + 0.5)
+	local effCap = if typeof(o.cargoCapacity) == "number" and o.cargoCapacity > 0
+		then o.cargoCapacity
+		else vehicleDef.maxCargoWeight
+	local loadWeight = if typeof(o.cargoWeight) == "number" and o.cargoWeight >= 0
+		then o.cargoWeight
+		else 0
+	local effOffRoadPct = math.floor(math.clamp(vehicleDef.offRoad + mudBonus, 0, 1) * 100 + 0.5)
+	local cond =
+		math.clamp(if typeof(o.conditionPct) == "number" then o.conditionPct else 100, 0, 100)
+	local slots = if typeof(vehicleDef.cargoSlots) == "number" then vehicleDef.cargoSlots else 0
+	local towText, haulText = GarageInspect.towRatingFor(vehicleDef, o.towSlowdown)
+
+	local displayName = if typeof(vehicleDef.displayName) == "string"
+			and vehicleDef.displayName ~= ""
+		then vehicleDef.displayName
+		else vehicleId
+	local customName = if typeof(o.customName) == "string" and o.customName ~= ""
+		then o.customName
+		else nil
+	local activeName = customName or displayName
+
+	local flags = {}
+	table.insert(flags, string.format("Bed: %d / %d lbs (%d slots)", loadWeight, effCap, slots))
+	table.insert(flags, towText)
+	if o.trailerHitched then
+		table.insert(flags, tr("GARAGE_TRAILER_HITCHED"))
+	end
+	if o.inMud then
+		table.insert(flags, tr("GARAGE_IN_MUD"))
+	end
+
+	return {
+		status = "ready",
+		title = string.format(
+			"%s (%s)  \u{00B7}  Condition: %d%%",
+			activeName,
+			displayName,
+			math.floor(cond + 0.5)
+		),
+		headerTitle = Strings.fmt("GARAGE_TITLE_FMT", activeName),
+		subtitle = table.concat(flags, "  \u{00B7}  "),
+		vehicleId = vehicleId,
+		displayName = displayName,
+		iconKey = GarageInspect.iconForVehicle(vehicleId),
+		topSpeed = effSpeed,
+		maxCargoWeight = effCap,
+		cargoSlots = slots,
+		offRoadPct = effOffRoadPct,
+		canTow = vehicleDef.canTow == true,
+		canLiftPallets = vehicleDef.canLiftPallets == true,
+		towRatingText = towText,
+		haulCapabilityText = haulText,
+		conditionPct = cond,
+		stats = GarageInspect.statsFor(vehicleDef, o.partSpeed, o.partMud, effCap, cond),
 	}
 end
 
@@ -116,18 +331,816 @@ local function partSummary(part: {
 	elseif part.towSlowdown then
 		return string.format("%d%% tow drag", math.floor(part.towSlowdown * 100 + 0.5))
 	end
-	return Strings.t("GARAGE_STOCK_PART")
+	return tr("GARAGE_STOCK_PART")
+end
+
+local function makeText(
+	parent: Instance,
+	text: string,
+	size: UDim2,
+	pos: UDim2,
+	font: Enum.Font,
+	color: Color3,
+	alignX: Enum.TextXAlignment,
+	minSize: number,
+	maxSize: number
+): TextLabel
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = size
+	lbl.Position = pos
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = alignX
+	lbl.TextTruncate = Enum.TextTruncate.AtEnd
+	lbl.Font = font
+	lbl.TextColor3 = color
+	lbl.TextScaled = true
+	lbl.Text = text
+	lbl.Parent = parent
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = maxSize
+	limit.MinTextSize = minSize
+	limit.Parent = lbl
+	return lbl
+end
+
+local function makeSectionHeader(parent: Instance, order: number, text: string)
+	local lbl = makeText(
+		parent,
+		string.upper(text),
+		UDim2.new(1, -8, 0, 22),
+		UDim2.new(),
+		F.BOLD,
+		P.GOLD,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		13
+	)
+	lbl.LayoutOrder = order
+end
+
+local function makeActionButton(
+	parent: Instance,
+	name: string,
+	text: string,
+	size: UDim2,
+	pos: UDim2,
+	bgColor: Color3,
+	textColor: Color3,
+	maxTextSize: number
+): TextButton
+	local btn = Instance.new("TextButton")
+	btn.Name = name
+	btn.Size = size
+	btn.Position = pos
+	btn.BackgroundColor3 = bgColor
+	btn.Font = F.BOLD
+	btn.TextColor3 = textColor
+	btn.TextScaled = true
+	btn.Text = text
+	btn.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = btn
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = maxTextSize
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = btn
+	UiKit.wireFeedback(btn, "click")
+	return btn
+end
+
+local function pickFirstButton(panel: Frame, closeButton: TextButton): GuiObject?
+	for _, d in panel:GetDescendants() do
+		if d:IsA("GuiButton") and d.Visible and d ~= closeButton then
+			return d
+		end
+	end
+	return closeButton
+end
+
+local function loadConfigs(): (boolean, any, any, any, any)
+	local ok, Vehicles, Parts, PaintConfig, VehicleSkins = pcall(function()
+		local Shared = ReplicatedStorage:WaitForChild("Shared")
+		local Config = Shared:WaitForChild("Config")
+		return require(Config:WaitForChild("Vehicles")),
+			require(Config:WaitForChild("Parts")),
+			require(Config:WaitForChild("Paint")),
+			require(Config:WaitForChild("VehicleSkins"))
+	end)
+	if
+		not ok
+		or typeof(Vehicles) ~= "table"
+		or typeof(Parts) ~= "table"
+		or typeof(PaintConfig) ~= "table"
+	then
+		return false, nil, nil, nil, nil
+	end
+	return true, Vehicles, Parts, PaintConfig, VehicleSkins
+end
+
+local function renderStateCard(
+	body: ScrollingFrame,
+	titleText: string,
+	messageText: string,
+	iconKey: string,
+	accentColor: Color3,
+	buttonName: string,
+	buttonText: string,
+	buttonColor: Color3,
+	onAction: () -> ()
+)
+	local card = Instance.new("Frame")
+	card.Name = "StateCard"
+	card.LayoutOrder = 10
+	card.Size = UDim2.new(1, -8, 0, 140)
+	card.BackgroundColor3 = P.CARD
+	card.Parent = body
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = card
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.5
+	stroke.Color = accentColor
+	stroke.Transparency = 0.25
+	stroke.Parent = card
+
+	IconSheet.createIconBadge(card, iconKey, 44, UDim2.fromOffset(12, 12), accentColor, false)
+
+	makeText(
+		card,
+		titleText,
+		UDim2.new(1, -76, 0, 24),
+		UDim2.fromOffset(66, 12),
+		F.BOLD,
+		accentColor,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		16
+	)
+
+	local msg = makeText(
+		card,
+		messageText,
+		UDim2.new(1, -76, 0, 38),
+		UDim2.fromOffset(66, 36),
+		F.REGULAR,
+		P.TEXT,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		14
+	)
+	msg.TextWrapped = true
+
+	local actionBtn = makeActionButton(
+		card,
+		buttonName,
+		buttonText,
+		UDim2.new(1, -24, 0, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.fromOffset(12, 84),
+		buttonColor,
+		P.TEXT,
+		15
+	)
+	actionBtn.Activated:Connect(onAction)
+end
+
+local function renderStatusCard(body: ScrollingFrame, detail: VehicleDetail, compact: boolean)
+	local statusCard = Instance.new("Frame")
+	statusCard.Name = "VehicleDetailCard"
+	statusCard.LayoutOrder = 10
+	statusCard.Size = UDim2.new(1, -8, 0, if compact then 78 else 64)
+	statusCard.BackgroundColor3 = P.CARD
+	statusCard.Parent = body
+	local scCorner = Instance.new("UICorner")
+	scCorner.CornerRadius = UDim.new(0, 8)
+	scCorner.Parent = statusCard
+
+	IconSheet.createIconBadge(
+		statusCard,
+		detail.iconKey,
+		44,
+		UDim2.new(0, 8, 0.5, -22),
+		P.GOLD,
+		false
+	)
+
+	makeText(
+		statusCard,
+		detail.title,
+		UDim2.new(1, -68, 0, 22),
+		UDim2.fromOffset(60, 8),
+		F.BOLD,
+		P.TEXT,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		15
+	)
+
+	local sub = makeText(
+		statusCard,
+		detail.subtitle,
+		UDim2.new(1, -68, 0, if compact then 38 else 24),
+		UDim2.fromOffset(60, 32),
+		F.REGULAR,
+		P.MUTED,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		13
+	)
+	sub.TextWrapped = compact
+end
+
+local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, compact: boolean)
+	makeSectionHeader(body, 20, tr("GARAGE_STATS_HEADER"))
+	local stats: { StatBar } = if detail.stats then detail.stats else {} :: { StatBar }
+	local barCount = #stats
+	local statsContainer = Instance.new("Frame")
+	statsContainer.Name = "StatsCard"
+	statsContainer.LayoutOrder = 25
+	statsContainer.Size = UDim2.new(1, -8, 0, 14 + (barCount + 1) * 28)
+	statsContainer.BackgroundColor3 = P.CARD
+	statsContainer.Parent = body
+	local stcCorner = Instance.new("UICorner")
+	stcCorner.CornerRadius = UDim.new(0, 8)
+	stcCorner.Parent = statsContainer
+
+	local labelWidth = if compact then 94 else 108
+	local trackLeft = if compact then 110 else 122
+	local trackReduce = if compact then 194 else 214
+	local valWidth = if compact then 72 else 78
+
+	for i, bar in stats do
+		local y = 8 + (i - 1) * 28
+		makeText(
+			statsContainer,
+			bar.label,
+			UDim2.fromOffset(labelWidth, 22),
+			UDim2.fromOffset(10, y),
+			F.BODY,
+			P.TEXT,
+			Enum.TextXAlignment.Left,
+			UiKit.MIN_READABLE_TEXT,
+			13
+		)
+
+		local track = Instance.new("Frame")
+		track.Position = UDim2.fromOffset(trackLeft, y + 6)
+		track.Size = UDim2.new(1, -trackReduce, 0, 10)
+		track.BackgroundColor3 = P.TRACK
+		track.Parent = statsContainer
+		local trCorner = Instance.new("UICorner")
+		trCorner.CornerRadius = UDim.new(1, 0)
+		trCorner.Parent = track
+
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(bar.fill, 1)
+		fill.BackgroundColor3 = bar.color
+		fill.Parent = track
+		local flCorner = Instance.new("UICorner")
+		flCorner.CornerRadius = UDim.new(1, 0)
+		flCorner.Parent = fill
+
+		local valLbl = makeText(
+			statsContainer,
+			bar.valueText,
+			UDim2.fromOffset(valWidth, 22),
+			UDim2.new(1, -10, 0, y),
+			F.BOLD,
+			P.GOLD,
+			Enum.TextXAlignment.Right,
+			UiKit.MIN_READABLE_TEXT,
+			13
+		)
+		valLbl.AnchorPoint = Vector2.new(1, 0)
+	end
+
+	local towY = 8 + barCount * 28
+	makeText(
+		statsContainer,
+		tr("GARAGE_STAT_TOW"),
+		UDim2.fromOffset(labelWidth, 22),
+		UDim2.fromOffset(10, towY),
+		F.BODY,
+		P.TEXT,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		13
+	)
+	local towVal = makeText(
+		statsContainer,
+		detail.haulCapabilityText or tr("GARAGE_CARGO_ONLY"),
+		UDim2.new(1, -(trackLeft + 10), 0, 22),
+		UDim2.new(1, -10, 0, towY),
+		F.BOLD,
+		if detail.canTow then P.GREEN else P.MUTED,
+		Enum.TextXAlignment.Right,
+		UiKit.MIN_READABLE_TEXT,
+		13
+	)
+	towVal.AnchorPoint = Vector2.new(1, 0)
+end
+
+local function renderPartSlotsSection(
+	body: ScrollingFrame,
+	Parts: any,
+	fittedBySlot: { [string]: string }
+)
+	makeSectionHeader(body, 30, tr("GARAGE_SLOTS_HEADER"))
+	for idx, slot in Parts.SLOTS do
+		local partId = fittedBySlot[slot]
+		local part = if typeof(partId) == "string" then Parts.byId(partId) else nil
+		if not part then
+			part = Parts.stockFor(slot)
+		end
+		local slotRow = Instance.new("Frame")
+		slotRow.LayoutOrder = 30 + idx
+		slotRow.Size = UDim2.new(1, -8, 0, 48)
+		slotRow.BackgroundColor3 = P.ROW
+		slotRow.Parent = body
+		local srCorner = Instance.new("UICorner")
+		srCorner.CornerRadius = UDim.new(0, 8)
+		srCorner.Parent = slotRow
+
+		IconSheet.createIconBadge(
+			slotRow,
+			GarageInspect.iconForPart(slot),
+			36,
+			UDim2.fromOffset(8, 6),
+			if part.price > 0 then P.GREEN else P.MUTED,
+			false
+		)
+		makeText(
+			slotRow,
+			string.format("%s: %s", Parts.SLOT_NAMES[slot] or slot, part.name),
+			UDim2.new(1, -148, 0, 20),
+			UDim2.fromOffset(52, 4),
+			F.BOLD,
+			P.TEXT,
+			Enum.TextXAlignment.Left,
+			UiKit.MIN_READABLE_TEXT,
+			14
+		)
+		makeText(
+			slotRow,
+			partSummary(part),
+			UDim2.new(1, -148, 0, 18),
+			UDim2.fromOffset(52, 24),
+			F.REGULAR,
+			P.MUTED,
+			Enum.TextXAlignment.Left,
+			UiKit.MIN_READABLE_TEXT,
+			12
+		)
+
+		local tierPill = makeText(
+			slotRow,
+			if part.price > 0 then tr("GARAGE_TAG_UPGRADED") else tr("GARAGE_TAG_STOCK"),
+			UDim2.fromOffset(84, 24),
+			UDim2.new(1, -8, 0.5, 0),
+			F.BOLD,
+			P.TEXT,
+			Enum.TextXAlignment.Center,
+			UiKit.MIN_READABLE_TEXT,
+			12
+		)
+		tierPill.AnchorPoint = Vector2.new(1, 0.5)
+		tierPill.BackgroundTransparency = 0
+		tierPill.BackgroundColor3 = if part.price > 0 then P.BLUE else P.TRACK
+		local tpCorner = Instance.new("UICorner")
+		tpCorner.CornerRadius = UDim.new(0, 6)
+		tpCorner.Parent = tierPill
+	end
+end
+
+local function renderPaintAndSkinsSection(
+	body: ScrollingFrame,
+	PaintConfig: any,
+	VehicleSkins: any,
+	Remotes: any,
+	compact: boolean,
+	rerender: () -> ()
+)
+	makeSectionHeader(body, 40, tr("GARAGE_PAINT_HEADER"))
+	local swatchGridHolder = Instance.new("Frame")
+	swatchGridHolder.LayoutOrder = 45
+	swatchGridHolder.Size = UDim2.new(1, -8, 0, 0)
+	swatchGridHolder.AutomaticSize = Enum.AutomaticSize.Y
+	swatchGridHolder.BackgroundColor3 = P.CARD
+	swatchGridHolder.Parent = body
+	local sgCorner = Instance.new("UICorner")
+	sgCorner.CornerRadius = UDim.new(0, 8)
+	sgCorner.Parent = swatchGridHolder
+	local sgPad = Instance.new("UIPadding")
+	sgPad.PaddingTop = UDim.new(0, 8)
+	sgPad.PaddingBottom = UDim.new(0, 8)
+	sgPad.PaddingLeft = UDim.new(0, 8)
+	sgPad.PaddingRight = UDim.new(0, 8)
+	sgPad.Parent = swatchGridHolder
+
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = if compact
+		then UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET)
+		else UDim2.fromOffset(78, GarageInspect.MIN_TOUCH_TARGET)
+	grid.CellPadding = UDim2.fromOffset(6, 6)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = swatchGridHolder
+
+	for i, entry in PaintConfig.COLORS do
+		local matchedSkin = if VehicleSkins
+			then SkinSwatches.matchPaint(entry.name, VehicleSkins)
+			else nil
+		local swatchLabel = if entry.requiresEntries
+			then "Codex " .. entry.requiresEntries
+			elseif entry.requiresDiscovery == "rush_orange" then "Rush"
+			elseif entry.requiresDiscovery then "Secret"
+			elseif entry.requiresItem then "Crate"
+			else entry.name
+		local swatch = makeActionButton(
+			swatchGridHolder,
+			"Swatch" .. i,
+			swatchLabel,
+			grid.CellSize,
+			UDim2.new(),
+			entry.color,
+			P.TEXT,
+			12
+		)
+		swatch.LayoutOrder = i
+		swatch.TextStrokeTransparency = 0.35
+		if matchedSkin then
+			SkinSwatches.decorateSwatch(
+				swatch,
+				matchedSkin.finish,
+				matchedSkin.rarity,
+				matchedSkin.stripe,
+				matchedSkin.glow,
+				selectedSkinId == matchedSkin.id
+			)
+		end
+		swatch.Activated:Connect(function()
+			if matchedSkin then
+				selectedSkinId = matchedSkin.id
+			end
+			if Remotes and typeof(Remotes.get) == "function" then
+				local okPaint, paintRemote = pcall(Remotes.get, "SetPaint")
+				if okPaint and paintRemote then
+					paintRemote:FireServer(i)
+				end
+			end
+		end)
+		if entry.requiresItem then
+			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
+		end
+	end
+
+	if typeof(VehicleSkins) ~= "table" or typeof(VehicleSkins.SKINS) ~= "table" then
+		return
+	end
+
+	makeSectionHeader(body, 46, tr("GARAGE_SKINS_HEADER"))
+	local activeSkin = VehicleSkins.byId(selectedSkinId) or VehicleSkins.SKINS[1]
+	local activePlate = SkinSwatches.PLATES[((selectedPlateIdx - 1) % #SkinSwatches.PLATES) + 1]
+
+	local skinPreviewBar = Instance.new("Frame")
+	skinPreviewBar.LayoutOrder = 47
+	skinPreviewBar.Size = UDim2.new(1, -8, 0, 56)
+	skinPreviewBar.BackgroundColor3 = P.CARD
+	skinPreviewBar.Parent = body
+	local spbCorner = Instance.new("UICorner")
+	spbCorner.CornerRadius = UDim.new(0, 8)
+	spbCorner.Parent = skinPreviewBar
+
+	local skinChip = Instance.new("Frame")
+	skinChip.Position = UDim2.fromOffset(8, 10)
+	skinChip.Size = UDim2.fromOffset(36, 36)
+	skinChip.BackgroundColor3 = activeSkin.color
+	skinChip.Parent = skinPreviewBar
+	local scRound = Instance.new("UICorner")
+	scRound.CornerRadius = UDim.new(0, 6)
+	scRound.Parent = skinChip
+	local scStroke = Instance.new("UIStroke")
+	scStroke.Thickness = 2
+	scStroke.Color = activeSkin.glow or SkinSwatches.rarityColor(activeSkin.rarity)
+	scStroke.Parent = skinChip
+
+	makeText(
+		skinPreviewBar,
+		string.format(
+			"%s  \u{00B7}  %s (%s)",
+			activeSkin.name,
+			SkinSwatches.rarityLabel(activeSkin.rarity),
+			SkinSwatches.finishLabel(activeSkin.finish)
+		),
+		UDim2.new(1, -172, 0, 20),
+		UDim2.fromOffset(52, 8),
+		F.BOLD,
+		P.TEXT,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		13
+	)
+	makeText(
+		skinPreviewBar,
+		activeSkin.note or "Cosmetic finish preview",
+		UDim2.new(1, -172, 0, 18),
+		UDim2.fromOffset(52, 28),
+		F.REGULAR,
+		P.MUTED,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		11
+	)
+
+	local plateBtn = makeActionButton(
+		skinPreviewBar,
+		"PlatePreview",
+		activePlate.code,
+		UDim2.fromOffset(104, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(1, -8, 0.5, 0),
+		activePlate.bg,
+		activePlate.fg,
+		14
+	)
+	plateBtn.AnchorPoint = Vector2.new(1, 0.5)
+	plateBtn.Font = F.TITLE
+	local pbStroke = Instance.new("UIStroke")
+	pbStroke.Thickness = 1.5
+	pbStroke.Color = activePlate.fg
+	pbStroke.Parent = plateBtn
+	plateBtn.Activated:Connect(function()
+		selectedPlateIdx = (selectedPlateIdx % #SkinSwatches.PLATES) + 1
+		rerender()
+	end)
+
+	local skinsHolder = Instance.new("Frame")
+	skinsHolder.LayoutOrder = 48
+	skinsHolder.Size = UDim2.new(1, -8, 0, 0)
+	skinsHolder.AutomaticSize = Enum.AutomaticSize.Y
+	skinsHolder.BackgroundColor3 = P.CARD
+	skinsHolder.Parent = body
+	local shCorner = Instance.new("UICorner")
+	shCorner.CornerRadius = UDim.new(0, 8)
+	shCorner.Parent = skinsHolder
+	local shPad = Instance.new("UIPadding")
+	shPad.PaddingTop = UDim.new(0, 8)
+	shPad.PaddingBottom = UDim.new(0, 8)
+	shPad.PaddingLeft = UDim.new(0, 8)
+	shPad.PaddingRight = UDim.new(0, 8)
+	shPad.Parent = skinsHolder
+
+	local skinGrid = Instance.new("UIGridLayout")
+	skinGrid.CellSize = if compact
+		then UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET)
+		else UDim2.fromOffset(78, GarageInspect.MIN_TOUCH_TARGET)
+	skinGrid.CellPadding = UDim2.fromOffset(6, 6)
+	skinGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	skinGrid.Parent = skinsHolder
+
+	for idx, sk in VehicleSkins.SKINS do
+		local sBtn = makeActionButton(
+			skinsHolder,
+			"Skin_" .. sk.id,
+			sk.name,
+			skinGrid.CellSize,
+			UDim2.new(),
+			sk.color,
+			P.TEXT,
+			11
+		)
+		sBtn.LayoutOrder = idx
+		sBtn.TextStrokeTransparency = 0.35
+		SkinSwatches.decorateSwatch(
+			sBtn,
+			sk.finish,
+			sk.rarity,
+			sk.stripe,
+			sk.glow,
+			selectedSkinId == sk.id
+		)
+		sBtn.Activated:Connect(function()
+			selectedSkinId = sk.id
+			rerender()
+		end)
+	end
+end
+
+local function renderRenameSection(
+	body: ScrollingFrame,
+	vehicleId: string,
+	customNames: { [string]: string },
+	rerender: () -> ()
+)
+	makeSectionHeader(body, 50, tr("GARAGE_RENAME_HEADER"))
+	local renameCard = Instance.new("Frame")
+	renameCard.LayoutOrder = 55
+	renameCard.Size = UDim2.new(1, -8, 0, 84)
+	renameCard.BackgroundColor3 = P.CARD
+	renameCard.Parent = body
+	local rcCorner = Instance.new("UICorner")
+	rcCorner.CornerRadius = UDim.new(0, 8)
+	rcCorner.Parent = renameCard
+
+	local nameBox = Instance.new("TextBox")
+	nameBox.Name = "RenameBox"
+	nameBox.Position = UDim2.fromOffset(8, 8)
+	nameBox.Size = UDim2.new(1, -156, 0, GarageInspect.MIN_TOUCH_TARGET)
+	nameBox.BackgroundColor3 = P.TRACK
+	nameBox.TextColor3 = P.TEXT
+	nameBox.PlaceholderColor3 = P.MUTED
+	nameBox.PlaceholderText = tr("GARAGE_RENAME_PLACEHOLDER")
+	nameBox.Text = customNames[vehicleId] or ""
+	nameBox.ClearTextOnFocus = false
+	nameBox.Font = F.BODY
+	nameBox.TextScaled = true
+	nameBox.Parent = renameCard
+	local nbCorner = Instance.new("UICorner")
+	nbCorner.CornerRadius = UDim.new(0, 6)
+	nbCorner.Parent = nameBox
+	local nbLim = Instance.new("UITextSizeConstraint")
+	nbLim.MaxTextSize = 15
+	nbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nbLim.Parent = nameBox
+
+	local applyBtn = makeActionButton(
+		renameCard,
+		"ApplyRename",
+		tr("SAVE"),
+		UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(1, -78, 0, 8),
+		P.GREEN,
+		P.TEXT,
+		14
+	)
+	applyBtn.AnchorPoint = Vector2.new(1, 0)
+
+	local resetBtn = makeActionButton(
+		renameCard,
+		"ResetRename",
+		tr("RESET"),
+		UDim2.fromOffset(64, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(1, -8, 0, 8),
+		P.ROW,
+		P.MUTED,
+		14
+	)
+	resetBtn.AnchorPoint = Vector2.new(1, 0)
+	resetBtn.Font = F.BODY
+
+	makeText(
+		renameCard,
+		if customNames[vehicleId]
+			then tr("GARAGE_RENAME_NOTE_ACTIVE")
+			else tr("GARAGE_RENAME_NOTE_IDLE"),
+		UDim2.new(1, -16, 0, 20),
+		UDim2.fromOffset(8, 58),
+		F.REGULAR,
+		P.MUTED,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		12
+	)
+
+	applyBtn.Activated:Connect(function()
+		local clean = GarageInspect.sanitizeName(nameBox.Text)
+		if clean == "" then
+			customNames[vehicleId] = nil
+		else
+			customNames[vehicleId] = clean
+		end
+		rerender()
+	end)
+
+	resetBtn.Activated:Connect(function()
+		customNames[vehicleId] = nil
+		rerender()
+	end)
+end
+
+function GarageInspect.refreshBody(
+	panel: Frame,
+	body: ScrollingFrame,
+	title: TextLabel,
+	player: Player,
+	Vehicles: any,
+	Parts: any,
+	PaintConfig: any,
+	Remotes: any,
+	fittedBySlot: { [string]: string },
+	customNames: { [string]: string },
+	VehicleSkins: any?,
+	onRetry: (() -> ())?
+)
+	for _, child in body:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+
+	local function rerender()
+		if onRetry then
+			onRetry()
+		else
+			GarageInspect.refreshBody(
+				panel,
+				body,
+				title,
+				player,
+				Vehicles,
+				Parts,
+				PaintConfig,
+				Remotes,
+				fittedBySlot,
+				customNames,
+				VehicleSkins,
+				onRetry
+			)
+		end
+	end
+
+	local truck = GarageInspect.findOwnedTruck(player.UserId)
+	local vehicleId: string? = nil
+	if truck then
+		local vType = truck:GetAttribute("VehicleType")
+		vehicleId = if typeof(vType) == "string" then vType else ""
+	end
+
+	local bumperId = fittedBySlot.bumper
+	local bumperPart = if typeof(Parts) == "table" and typeof(bumperId) == "string"
+		then Parts.byId(bumperId)
+		else nil
+
+	local detail = GarageInspect.buildDetail(Vehicles, vehicleId, {
+		customName = if vehicleId then customNames[vehicleId] else nil,
+		partSpeed = if truck then truck:GetAttribute("PartSpeed") :: number? else nil,
+		partMud = if truck then truck:GetAttribute("PartMud") :: number? else nil,
+		cargoWeight = if truck then truck:GetAttribute("CargoWeight") :: number? else nil,
+		cargoCapacity = if truck then truck:GetAttribute("CargoCapacity") :: number? else nil,
+		conditionPct = if truck then truck:GetAttribute("ConditionPct") :: number? else nil,
+		towSlowdown = if bumperPart then bumperPart.towSlowdown else nil,
+		trailerHitched = truck ~= nil and truck:GetAttribute("TrailerHitched") == true,
+		inMud = truck ~= nil and truck:GetAttribute("InMud") == true,
+	})
+
+	title.Text = detail.headerTitle
+
+	if detail.status == "error" then
+		renderStateCard(
+			body,
+			detail.title,
+			detail.errorMessage or GarageInspect.ERROR_MESSAGE,
+			detail.iconKey,
+			P.ERROR,
+			"RetryButton",
+			tr("RETRY"),
+			P.RED,
+			rerender
+		)
+		return
+	end
+
+	if detail.status == "empty" then
+		renderStateCard(
+			body,
+			detail.title,
+			detail.emptyMessage or GarageInspect.EMPTY_MESSAGE,
+			detail.iconKey,
+			P.GOLD,
+			"RefreshButton",
+			tr("GARAGE_REFRESH"),
+			P.BLUE,
+			rerender
+		)
+		return
+	end
+
+	local cam = Workspace.CurrentCamera
+	local viewportX = if cam then cam.ViewportSize.X else 1920
+	local compact = IconSheet.isCompactCard(viewportX)
+
+	renderStatusCard(body, detail, compact)
+	renderStatsSection(body, detail, compact)
+
+	if typeof(Parts) == "table" and typeof(Parts.SLOTS) == "table" then
+		renderPartSlotsSection(body, Parts, fittedBySlot)
+	end
+
+	if typeof(PaintConfig) == "table" and typeof(PaintConfig.COLORS) == "table" then
+		renderPaintAndSkinsSection(body, PaintConfig, VehicleSkins, Remotes, compact, rerender)
+	end
+
+	if detail.vehicleId then
+		renderRenameSection(body, detail.vehicleId, customNames, rerender)
+	end
 end
 
 function GarageInspect.mount(panel: Frame, button: TextButton)
 	local player = Players.LocalPlayer
-	local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
-	local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
-	local Vehicles = require(Config:WaitForChild("Vehicles"))
-	local Parts = require(Config:WaitForChild("Parts"))
-	local PaintConfig = require(Config:WaitForChild("Paint"))
+	local okRemotes, Remotes = pcall(function()
+		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+	end)
+	local okCfg, Vehicles, Parts, PaintConfig, VehicleSkins = loadConfigs()
 
-	button.Text = Strings.t("GARAGE_BUTTON")
+	button.Text = tr("GARAGE_BUTTON")
 	panel.Name = "GaragePanel"
 	panel.BackgroundColor3 = P.INK
 	for _, child in panel:GetChildren() do
@@ -138,35 +1151,28 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	UiKit.fit(panel, 480, 420)
 	UiKit.enforce(panel)
 
-	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, -60, 0, 40)
-	title.Position = UDim2.fromOffset(12, 4)
-	title.BackgroundTransparency = 1
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextTruncate = Enum.TextTruncate.AtEnd
-	title.TextColor3 = P.GOLD
-	title.Font = F.TITLE
-	title.TextScaled = true
-	title.Text = Strings.t("GARAGE_TITLE")
-	title.Parent = panel
-	local titleLimit = Instance.new("UITextSizeConstraint")
-	titleLimit.MaxTextSize = 20
-	titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	titleLimit.Parent = title
+	local title = makeText(
+		panel,
+		tr("GARAGE_TITLE"),
+		UDim2.new(1, -60, 0, 40),
+		UDim2.fromOffset(12, 4),
+		F.TITLE,
+		P.GOLD,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		20
+	)
 
-	local close = Instance.new("TextButton")
-	close.Name = "Close"
-	close.Size = UDim2.fromOffset(44, 44)
-	close.Position = UDim2.new(1, -50, 0, 4)
-	close.BackgroundColor3 = P.RED
-	close.TextColor3 = P.TEXT
-	close.Font = F.BOLD
-	close.TextScaled = true
-	close.Text = Strings.t("CLOSE")
-	close.Parent = panel
-	local closeRound = Instance.new("UICorner")
-	closeRound.CornerRadius = UDim.new(0, 8)
-	closeRound.Parent = close
+	local close = makeActionButton(
+		panel,
+		"Close",
+		tr("CLOSE"),
+		UDim2.fromOffset(GarageInspect.MIN_TOUCH_TARGET, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(1, -50, 0, 4),
+		P.RED,
+		P.TEXT,
+		16
+	)
 	close.Activated:Connect(function()
 		panel.Visible = false
 	end)
@@ -187,46 +1193,92 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = body
 
+	UiKit.focusOnOpen(panel, function()
+		return pickFirstButton(panel, close)
+	end)
+	UiKit.closeOnB(panel)
+
 	local fittedBySlot: { [string]: string } = {}
 	local customNames: { [string]: string } = {}
+	local trackedTruck: Model? = nil
+	local truckConn: RBXScriptConnection? = nil
 
-	Remotes.get("PartsState").OnClientEvent:Connect(function(payload: unknown)
-		if typeof(payload) == "table" then
-			local data = payload :: { fitted: unknown }
-			if typeof(data.fitted) == "table" then
-				fittedBySlot = data.fitted :: { [string]: string }
-				if panel.Visible then
-					GarageInspect.refreshBody(
-						panel,
-						body,
-						title,
-						player,
-						Vehicles,
-						Parts,
-						PaintConfig,
-						Remotes,
-						fittedBySlot,
-						customNames
-					)
-				end
+	local function refresh()
+		if not okCfg then
+			okCfg, Vehicles, Parts, PaintConfig, VehicleSkins = loadConfigs()
+		end
+		GarageInspect.refreshBody(
+			panel,
+			body,
+			title,
+			player,
+			Vehicles,
+			Parts,
+			PaintConfig,
+			if okRemotes then Remotes else nil,
+			fittedBySlot,
+			customNames,
+			VehicleSkins,
+			refresh
+		)
+		local currentTruck = GarageInspect.findOwnedTruck(player.UserId)
+		if currentTruck ~= trackedTruck then
+			if truckConn then
+				truckConn:Disconnect()
+				truckConn = nil
+			end
+			trackedTruck = currentTruck
+			if currentTruck then
+				truckConn = currentTruck.AttributeChanged:Connect(function()
+					if panel.Visible then
+						refresh()
+					end
+				end)
 			end
 		end
-	end)
+		if panel.Visible and UserInputService.GamepadEnabled then
+			local sel = GuiService.SelectedObject
+			if not sel or not sel:IsDescendantOf(panel) then
+				task.defer(function()
+					if panel.Visible then
+						GuiService.SelectedObject = pickFirstButton(panel, close)
+					end
+				end)
+			end
+		end
+	end
+
+	if okRemotes and Remotes and typeof(Remotes.get) == "function" then
+		local okEv, partsEvent = pcall(Remotes.get, "PartsState")
+		if okEv and partsEvent and partsEvent.OnClientEvent then
+			partsEvent.OnClientEvent:Connect(function(payload: unknown)
+				if typeof(payload) == "table" then
+					local data = payload :: { fitted: unknown }
+					if typeof(data.fitted) == "table" then
+						fittedBySlot = data.fitted :: { [string]: string }
+						if panel.Visible then
+							refresh()
+						end
+					end
+				end
+			end)
+		end
+	end
 
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		if panel.Visible then
-			GarageInspect.refreshBody(
-				panel,
-				body,
-				title,
-				player,
-				Vehicles,
-				Parts,
-				PaintConfig,
-				Remotes,
-				fittedBySlot,
-				customNames
-			)
+			refresh()
+		end
+	end)
+
+	Workspace.ChildAdded:Connect(function(child)
+		if panel.Visible and child:IsA("Model") then
+			task.defer(refresh)
+		end
+	end)
+	Workspace.ChildRemoved:Connect(function(child)
+		if panel.Visible and child == trackedTruck then
+			refresh()
 		end
 	end)
 
@@ -234,643 +1286,10 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 			UiKit.fit(panel, 480, 420)
 			if panel.Visible then
-				GarageInspect.refreshBody(
-					panel,
-					body,
-					title,
-					player,
-					Vehicles,
-					Parts,
-					PaintConfig,
-					Remotes,
-					fittedBySlot,
-					customNames
-				)
+				refresh()
 			end
 		end)
 	end
-end
-
-local function makeSectionHeader(parent: Instance, order: number, text: string)
-	local lbl = Instance.new("TextLabel")
-	lbl.LayoutOrder = order
-	lbl.Size = UDim2.new(1, -8, 0, 22)
-	lbl.BackgroundTransparency = 1
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Font = F.BOLD
-	lbl.TextColor3 = P.GOLD
-	lbl.TextScaled = true
-	lbl.Text = string.upper(text)
-	lbl.Parent = parent
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 13
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	limit.Parent = lbl
-end
-
-function GarageInspect.refreshBody(
-	panel: Frame,
-	body: ScrollingFrame,
-	title: TextLabel,
-	player: Player,
-	Vehicles: any,
-	Parts: any,
-	PaintConfig: any,
-	Remotes: any,
-	fittedBySlot: { [string]: string },
-	customNames: { [string]: string }
-)
-	for _, child in body:GetChildren() do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-
-	local truck = GarageInspect.findOwnedTruck(player.UserId)
-	local vehicleId = if truck and typeof(truck:GetAttribute("VehicleType")) == "string"
-		then truck:GetAttribute("VehicleType") :: string
-		else "StarterPickup"
-	local vehicleDef = Vehicles[vehicleId] or Vehicles.StarterPickup
-	local activeName = customNames[vehicleId] or vehicleDef.displayName
-	title.Text = Strings.fmt("GARAGE_TITLE_FMT", activeName)
-
-	local cam = Workspace.CurrentCamera
-	local viewportX = if cam then cam.ViewportSize.X else 1920
-	local compact = IconSheet.isCompactCard(viewportX)
-
-	-- 1. Condition & Live Load Status card
-	local condPctAttr = if truck then truck:GetAttribute("ConditionPct") else nil
-	local condPct = if typeof(condPctAttr) == "number" then condPctAttr else 100
-	local loadWeight = if truck and typeof(truck:GetAttribute("CargoWeight")) == "number"
-		then truck:GetAttribute("CargoWeight") :: number
-		else 0
-	local loadCap = if truck and typeof(truck:GetAttribute("CargoCapacity")) == "number"
-		then truck:GetAttribute("CargoCapacity") :: number
-		else vehicleDef.maxCargoWeight
-	local hitched = truck ~= nil and truck:GetAttribute("TrailerHitched") == true
-	local inMud = truck ~= nil and truck:GetAttribute("InMud") == true
-
-	local statusCard = Instance.new("Frame")
-	statusCard.LayoutOrder = 10
-	statusCard.Size = UDim2.new(1, -8, 0, if compact then 74 else 62)
-	statusCard.BackgroundColor3 = P.CARD
-	statusCard.Parent = body
-	local scCorner = Instance.new("UICorner")
-	scCorner.CornerRadius = UDim.new(0, 8)
-	scCorner.Parent = statusCard
-	IconSheet.createIconBadge(statusCard, "Wheel", 42, UDim2.new(0, 8, 0.5, -21), P.GOLD, false)
-
-	local statusTitle = Instance.new("TextLabel")
-	statusTitle.Position = UDim2.fromOffset(58, 6)
-	statusTitle.Size = UDim2.new(1, -66, 0, 22)
-	statusTitle.BackgroundTransparency = 1
-	statusTitle.TextXAlignment = Enum.TextXAlignment.Left
-	statusTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	statusTitle.Font = F.BOLD
-	statusTitle.TextColor3 = P.TEXT
-	statusTitle.TextScaled = true
-	statusTitle.Text = if truck
-		then string.format(
-			"%s (%s)  \u{00B7}  Condition: %d%%",
-			activeName,
-			vehicleDef.displayName,
-			condPct
-		)
-		else string.format("%s  \u{00B7}  %s", activeName, Strings.t("GARAGE_NOT_SPAWNED"))
-	statusTitle.Parent = statusCard
-	local stLimit = Instance.new("UITextSizeConstraint")
-	stLimit.MaxTextSize = 15
-	stLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	stLimit.Parent = statusTitle
-
-	local flags = {}
-	table.insert(flags, string.format("Bed: %d / %d lbs", loadWeight, loadCap))
-	if vehicleDef.canTow then
-		table.insert(flags, Strings.t("GARAGE_TOW_READY"))
-	end
-	if hitched then
-		table.insert(flags, Strings.t("GARAGE_TRAILER_HITCHED"))
-	end
-	if inMud then
-		table.insert(flags, Strings.t("GARAGE_IN_MUD"))
-	end
-	local statusSub = Instance.new("TextLabel")
-	statusSub.Position = UDim2.fromOffset(58, 30)
-	statusSub.Size = UDim2.new(1, -66, 0, 22)
-	statusSub.BackgroundTransparency = 1
-	statusSub.TextXAlignment = Enum.TextXAlignment.Left
-	statusSub.TextTruncate = Enum.TextTruncate.AtEnd
-	statusSub.Font = F.REGULAR
-	statusSub.TextColor3 = P.MUTED
-	statusSub.TextScaled = true
-	statusSub.Text = table.concat(flags, "  \u{00B7}  ")
-	statusSub.Parent = statusCard
-	local subLimit = Instance.new("UITextSizeConstraint")
-	subLimit.MaxTextSize = 13
-	subLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	subLimit.Parent = statusSub
-
-	-- 2. Stats Bars
-	makeSectionHeader(body, 20, Strings.t("GARAGE_STATS_HEADER"))
-	local statsContainer = Instance.new("Frame")
-	statsContainer.LayoutOrder = 25
-	statsContainer.Size = UDim2.new(1, -8, 0, 124)
-	statsContainer.BackgroundColor3 = P.CARD
-	statsContainer.Parent = body
-	local stcCorner = Instance.new("UICorner")
-	stcCorner.CornerRadius = UDim.new(0, 8)
-	stcCorner.Parent = statsContainer
-
-	local bars = GarageInspect.statsFor(
-		vehicleDef,
-		if truck then truck:GetAttribute("PartSpeed") :: number? else nil,
-		if truck then truck:GetAttribute("PartMud") :: number? else nil,
-		loadCap,
-		condPct
-	)
-	for i, bar in bars do
-		local y = 8 + (i - 1) * 28
-		local rowLbl = Instance.new("TextLabel")
-		rowLbl.Position = UDim2.fromOffset(10, y)
-		rowLbl.Size = UDim2.fromOffset(108, 22)
-		rowLbl.BackgroundTransparency = 1
-		rowLbl.TextXAlignment = Enum.TextXAlignment.Left
-		rowLbl.Font = F.BODY
-		rowLbl.TextColor3 = P.TEXT
-		rowLbl.TextScaled = true
-		rowLbl.Text = bar.label
-		rowLbl.Parent = statsContainer
-		local rLim = Instance.new("UITextSizeConstraint")
-		rLim.MaxTextSize = 13
-		rLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		rLim.Parent = rowLbl
-
-		local track = Instance.new("Frame")
-		track.Position = UDim2.fromOffset(122, y + 6)
-		track.Size = UDim2.new(1, -214, 0, 10)
-		track.BackgroundColor3 = P.TRACK
-		track.Parent = statsContainer
-		local trCorner = Instance.new("UICorner")
-		trCorner.CornerRadius = UDim.new(1, 0)
-		trCorner.Parent = track
-
-		local fill = Instance.new("Frame")
-		fill.Size = UDim2.fromScale(bar.fill, 1)
-		fill.BackgroundColor3 = bar.color
-		fill.Parent = track
-		local flCorner = Instance.new("UICorner")
-		flCorner.CornerRadius = UDim.new(1, 0)
-		flCorner.Parent = fill
-
-		local valLbl = Instance.new("TextLabel")
-		valLbl.AnchorPoint = Vector2.new(1, 0)
-		valLbl.Position = UDim2.new(1, -10, 0, y)
-		valLbl.Size = UDim2.fromOffset(78, 22)
-		valLbl.BackgroundTransparency = 1
-		valLbl.TextXAlignment = Enum.TextXAlignment.Right
-		valLbl.Font = F.BOLD
-		valLbl.TextColor3 = P.GOLD
-		valLbl.TextScaled = true
-		valLbl.Text = bar.valueText
-		valLbl.Parent = statsContainer
-		local vLim = Instance.new("UITextSizeConstraint")
-		vLim.MaxTextSize = 13
-		vLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		vLim.Parent = valLbl
-	end
-
-	-- 3. Fitted Part Slots (synced from PartsState or Stock defaults)
-	makeSectionHeader(body, 30, Strings.t("GARAGE_SLOTS_HEADER"))
-	for idx, slot in Parts.SLOTS do
-		local partId = fittedBySlot[slot]
-		local part = if typeof(partId) == "string" then Parts.byId(partId) else nil
-		if not part then
-			part = Parts.stockFor(slot)
-		end
-		local slotRow = Instance.new("Frame")
-		slotRow.LayoutOrder = 30 + idx
-		slotRow.Size = UDim2.new(1, -8, 0, 48)
-		slotRow.BackgroundColor3 = P.ROW
-		slotRow.Parent = body
-		local srCorner = Instance.new("UICorner")
-		srCorner.CornerRadius = UDim.new(0, 8)
-		srCorner.Parent = slotRow
-
-		IconSheet.createIconBadge(
-			slotRow,
-			IconSheet.keyForPart(slot),
-			36,
-			UDim2.fromOffset(8, 6),
-			if part.price > 0 then P.GREEN else P.MUTED,
-			false
-		)
-		local slotName = Instance.new("TextLabel")
-		slotName.Position = UDim2.fromOffset(52, 4)
-		slotName.Size = UDim2.new(1, -148, 0, 20)
-		slotName.BackgroundTransparency = 1
-		slotName.TextXAlignment = Enum.TextXAlignment.Left
-		slotName.TextTruncate = Enum.TextTruncate.AtEnd
-		slotName.Font = F.BOLD
-		slotName.TextColor3 = P.TEXT
-		slotName.TextScaled = true
-		slotName.Text = string.format("%s: %s", Parts.SLOT_NAMES[slot] or slot, part.name)
-		slotName.Parent = slotRow
-		local snLim = Instance.new("UITextSizeConstraint")
-		snLim.MaxTextSize = 14
-		snLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		snLim.Parent = slotName
-
-		local bonusLbl = Instance.new("TextLabel")
-		bonusLbl.Position = UDim2.fromOffset(52, 24)
-		bonusLbl.Size = UDim2.new(1, -148, 0, 18)
-		bonusLbl.BackgroundTransparency = 1
-		bonusLbl.TextXAlignment = Enum.TextXAlignment.Left
-		bonusLbl.TextTruncate = Enum.TextTruncate.AtEnd
-		bonusLbl.Font = F.REGULAR
-		bonusLbl.TextColor3 = P.MUTED
-		bonusLbl.TextScaled = true
-		bonusLbl.Text = partSummary(part)
-		bonusLbl.Parent = slotRow
-		local blLim = Instance.new("UITextSizeConstraint")
-		blLim.MaxTextSize = 12
-		blLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		blLim.Parent = bonusLbl
-
-		local tierPill = Instance.new("TextLabel")
-		tierPill.AnchorPoint = Vector2.new(1, 0.5)
-		tierPill.Position = UDim2.new(1, -8, 0.5, 0)
-		tierPill.Size = UDim2.fromOffset(84, 24)
-		tierPill.BackgroundColor3 = if part.price > 0 then P.BLUE else P.TRACK
-		tierPill.Font = F.BOLD
-		tierPill.TextColor3 = P.TEXT
-		tierPill.TextScaled = true
-		tierPill.Text = if part.price > 0
-			then Strings.t("GARAGE_TAG_UPGRADED")
-			else Strings.t("GARAGE_TAG_STOCK")
-		tierPill.Parent = slotRow
-		local tpCorner = Instance.new("UICorner")
-		tpCorner.CornerRadius = UDim.new(0, 6)
-		tpCorner.Parent = tierPill
-		local tpLim = Instance.new("UITextSizeConstraint")
-		tpLim.MaxTextSize = 12
-		tpLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		tpLim.Parent = tierPill
-	end
-
-	-- 4. Paint Swatches (SetPaint remote)
-	makeSectionHeader(body, 40, Strings.t("GARAGE_PAINT_HEADER"))
-	local swatchGridHolder = Instance.new("Frame")
-	swatchGridHolder.LayoutOrder = 45
-	swatchGridHolder.Size = UDim2.new(1, -8, 0, 0)
-	swatchGridHolder.AutomaticSize = Enum.AutomaticSize.Y
-	swatchGridHolder.BackgroundColor3 = P.CARD
-	swatchGridHolder.Parent = body
-	local sgCorner = Instance.new("UICorner")
-	sgCorner.CornerRadius = UDim.new(0, 8)
-	sgCorner.Parent = swatchGridHolder
-	local sgPad = Instance.new("UIPadding")
-	sgPad.PaddingTop = UDim.new(0, 8)
-	sgPad.PaddingBottom = UDim.new(0, 8)
-	sgPad.PaddingLeft = UDim.new(0, 8)
-	sgPad.PaddingRight = UDim.new(0, 8)
-	sgPad.Parent = swatchGridHolder
-
-	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = if compact then UDim2.fromOffset(66, 44) else UDim2.fromOffset(78, 44)
-	grid.CellPadding = UDim2.fromOffset(6, 6)
-	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.Parent = swatchGridHolder
-
-	local VehicleSkins = require(
-		ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("VehicleSkins")
-	)
-
-	for i, entry in PaintConfig.COLORS do
-		local matchedSkin = SkinSwatches.matchPaint(entry.name, VehicleSkins)
-		local swatch = Instance.new("TextButton")
-		swatch.Name = "Swatch" .. i
-		swatch.LayoutOrder = i
-		swatch.BackgroundColor3 = entry.color
-		swatch.Font = F.BOLD
-		swatch.TextColor3 = P.TEXT
-		swatch.TextStrokeTransparency = 0.35
-		swatch.Text = if entry.requiresEntries
-			then "Codex " .. entry.requiresEntries
-			elseif entry.requiresDiscovery == "rush_orange" then "Rush"
-			elseif entry.requiresDiscovery then "Secret"
-			elseif entry.requiresItem then "Crate"
-			else entry.name
-		swatch.TextScaled = true
-		swatch.Parent = swatchGridHolder
-		local swCorner = Instance.new("UICorner")
-		swCorner.CornerRadius = UDim.new(0, 6)
-		swCorner.Parent = swatch
-		local swLim = Instance.new("UITextSizeConstraint")
-		swLim.MaxTextSize = 12
-		swLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		swLim.Parent = swatch
-		if matchedSkin then
-			SkinSwatches.decorateSwatch(
-				swatch,
-				matchedSkin.finish,
-				matchedSkin.rarity,
-				matchedSkin.stripe,
-				matchedSkin.glow,
-				selectedSkinId == matchedSkin.id
-			)
-		end
-		swatch.Activated:Connect(function()
-			if matchedSkin then
-				selectedSkinId = matchedSkin.id
-			end
-			Remotes.get("SetPaint"):FireServer(i)
-		end)
-		if entry.requiresItem then
-			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
-		end
-	end
-
-	-- 4b. Vehicle Skin Finishes & Number Plates (G21 preview wired to Config/VehicleSkins)
-	makeSectionHeader(body, 46, "Skin Finishes & Plates")
-	local activeSkin = VehicleSkins.byId(selectedSkinId) or VehicleSkins.SKINS[1]
-	local activePlate = SkinSwatches.PLATES[((selectedPlateIdx - 1) % #SkinSwatches.PLATES) + 1]
-
-	local skinPreviewBar = Instance.new("Frame")
-	skinPreviewBar.LayoutOrder = 47
-	skinPreviewBar.Size = UDim2.new(1, -8, 0, 52)
-	skinPreviewBar.BackgroundColor3 = P.CARD
-	skinPreviewBar.Parent = body
-	local spbCorner = Instance.new("UICorner")
-	spbCorner.CornerRadius = UDim.new(0, 8)
-	spbCorner.Parent = skinPreviewBar
-
-	local skinChip = Instance.new("Frame")
-	skinChip.Position = UDim2.fromOffset(8, 8)
-	skinChip.Size = UDim2.fromOffset(36, 36)
-	skinChip.BackgroundColor3 = activeSkin.color
-	skinChip.Parent = skinPreviewBar
-	local scRound = Instance.new("UICorner")
-	scRound.CornerRadius = UDim.new(0, 6)
-	scRound.Parent = skinChip
-	local scStroke = Instance.new("UIStroke")
-	scStroke.Thickness = 2
-	scStroke.Color = activeSkin.glow or SkinSwatches.rarityColor(activeSkin.rarity)
-	scStroke.Parent = skinChip
-
-	local skinDesc = Instance.new("TextLabel")
-	skinDesc.Position = UDim2.fromOffset(52, 6)
-	skinDesc.Size = UDim2.new(1, -172, 0, 20)
-	skinDesc.BackgroundTransparency = 1
-	skinDesc.TextXAlignment = Enum.TextXAlignment.Left
-	skinDesc.TextTruncate = Enum.TextTruncate.AtEnd
-	skinDesc.Font = F.BOLD
-	skinDesc.TextColor3 = P.TEXT
-	skinDesc.TextScaled = true
-	skinDesc.Text = string.format(
-		"%s  \u{00B7}  %s (%s)",
-		activeSkin.name,
-		SkinSwatches.rarityLabel(activeSkin.rarity),
-		SkinSwatches.finishLabel(activeSkin.finish)
-	)
-	skinDesc.Parent = skinPreviewBar
-	local sdLim = Instance.new("UITextSizeConstraint")
-	sdLim.MaxTextSize = 13
-	sdLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-	sdLim.Parent = skinDesc
-
-	local skinSub = Instance.new("TextLabel")
-	skinSub.Position = UDim2.fromOffset(52, 26)
-	skinSub.Size = UDim2.new(1, -172, 0, 18)
-	skinSub.BackgroundTransparency = 1
-	skinSub.TextXAlignment = Enum.TextXAlignment.Left
-	skinSub.TextTruncate = Enum.TextTruncate.AtEnd
-	skinSub.Font = F.REGULAR
-	skinSub.TextColor3 = P.MUTED
-	skinSub.TextScaled = true
-	skinSub.Text = activeSkin.note or "Cosmetic finish preview"
-	skinSub.Parent = skinPreviewBar
-	local ssLim = Instance.new("UITextSizeConstraint")
-	ssLim.MaxTextSize = 11
-	ssLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-	ssLim.Parent = skinSub
-
-	local plateBtn = Instance.new("TextButton")
-	plateBtn.Name = "PlatePreview"
-	plateBtn.AnchorPoint = Vector2.new(1, 0.5)
-	plateBtn.Position = UDim2.new(1, -8, 0.5, 0)
-	plateBtn.Size = UDim2.fromOffset(104, 44)
-	plateBtn.BackgroundColor3 = activePlate.bg
-	plateBtn.TextColor3 = activePlate.fg
-	plateBtn.Font = F.TITLE
-	plateBtn.TextScaled = true
-	plateBtn.Text = activePlate.code
-	plateBtn.Parent = skinPreviewBar
-	local pbCorner = Instance.new("UICorner")
-	pbCorner.CornerRadius = UDim.new(0, 6)
-	pbCorner.Parent = plateBtn
-	local pbStroke = Instance.new("UIStroke")
-	pbStroke.Thickness = 1.5
-	pbStroke.Color = activePlate.fg
-	pbStroke.Parent = plateBtn
-	plateBtn.Activated:Connect(function()
-		selectedPlateIdx = (selectedPlateIdx % #SkinSwatches.PLATES) + 1
-		GarageInspect.refreshBody(
-			panel,
-			body,
-			title,
-			player,
-			Vehicles,
-			Parts,
-			PaintConfig,
-			Remotes,
-			fittedBySlot,
-			customNames
-		)
-	end)
-
-	local skinsHolder = Instance.new("Frame")
-	skinsHolder.LayoutOrder = 48
-	skinsHolder.Size = UDim2.new(1, -8, 0, 0)
-	skinsHolder.AutomaticSize = Enum.AutomaticSize.Y
-	skinsHolder.BackgroundColor3 = P.CARD
-	skinsHolder.Parent = body
-	local shCorner = Instance.new("UICorner")
-	shCorner.CornerRadius = UDim.new(0, 8)
-	shCorner.Parent = skinsHolder
-	local shPad = Instance.new("UIPadding")
-	shPad.PaddingTop = UDim.new(0, 8)
-	shPad.PaddingBottom = UDim.new(0, 8)
-	shPad.PaddingLeft = UDim.new(0, 8)
-	shPad.PaddingRight = UDim.new(0, 8)
-	shPad.Parent = skinsHolder
-
-	local skinGrid = Instance.new("UIGridLayout")
-	skinGrid.CellSize = if compact then UDim2.fromOffset(66, 44) else UDim2.fromOffset(78, 44)
-	skinGrid.CellPadding = UDim2.fromOffset(6, 6)
-	skinGrid.SortOrder = Enum.SortOrder.LayoutOrder
-	skinGrid.Parent = skinsHolder
-
-	for idx, sk in VehicleSkins.SKINS do
-		local sBtn = Instance.new("TextButton")
-		sBtn.Name = "Skin_" .. sk.id
-		sBtn.LayoutOrder = idx
-		sBtn.BackgroundColor3 = sk.color
-		sBtn.Font = F.BOLD
-		sBtn.TextColor3 = P.TEXT
-		sBtn.TextStrokeTransparency = 0.35
-		sBtn.Text = sk.name
-		sBtn.TextScaled = true
-		sBtn.Parent = skinsHolder
-		local sbCorner = Instance.new("UICorner")
-		sbCorner.CornerRadius = UDim.new(0, 6)
-		sbCorner.Parent = sBtn
-		local sbLim = Instance.new("UITextSizeConstraint")
-		sbLim.MaxTextSize = 11
-		sbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		sbLim.Parent = sBtn
-		SkinSwatches.decorateSwatch(
-			sBtn,
-			sk.finish,
-			sk.rarity,
-			sk.stripe,
-			sk.glow,
-			selectedSkinId == sk.id
-		)
-		sBtn.Activated:Connect(function()
-			selectedSkinId = sk.id
-			GarageInspect.refreshBody(
-				panel,
-				body,
-				title,
-				player,
-				Vehicles,
-				Parts,
-				PaintConfig,
-				Remotes,
-				fittedBySlot,
-				customNames
-			)
-		end)
-	end
-
-	-- 5. Rename (local session preview; server persist requested in docs/REMOTES.md)
-	makeSectionHeader(body, 50, Strings.t("GARAGE_RENAME_HEADER"))
-	local renameCard = Instance.new("Frame")
-	renameCard.LayoutOrder = 55
-	renameCard.Size = UDim2.new(1, -8, 0, 82)
-	renameCard.BackgroundColor3 = P.CARD
-	renameCard.Parent = body
-	local rcCorner = Instance.new("UICorner")
-	rcCorner.CornerRadius = UDim.new(0, 8)
-	rcCorner.Parent = renameCard
-
-	local nameBox = Instance.new("TextBox")
-	nameBox.Name = "RenameBox"
-	nameBox.Position = UDim2.fromOffset(8, 8)
-	nameBox.Size = UDim2.new(1, -156, 0, 44)
-	nameBox.BackgroundColor3 = P.TRACK
-	nameBox.TextColor3 = P.TEXT
-	nameBox.PlaceholderColor3 = P.MUTED
-	nameBox.PlaceholderText = Strings.t("GARAGE_RENAME_PLACEHOLDER")
-	nameBox.Text = customNames[vehicleId] or ""
-	nameBox.ClearTextOnFocus = false
-	nameBox.Font = F.BODY
-	nameBox.TextScaled = true
-	nameBox.Parent = renameCard
-	local nbCorner = Instance.new("UICorner")
-	nbCorner.CornerRadius = UDim.new(0, 6)
-	nbCorner.Parent = nameBox
-	local nbLim = Instance.new("UITextSizeConstraint")
-	nbLim.MaxTextSize = 15
-	nbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-	nbLim.Parent = nameBox
-
-	local applyBtn = Instance.new("TextButton")
-	applyBtn.Name = "ApplyRename"
-	applyBtn.AnchorPoint = Vector2.new(1, 0)
-	applyBtn.Position = UDim2.new(1, -78, 0, 8)
-	applyBtn.Size = UDim2.fromOffset(66, 44)
-	applyBtn.BackgroundColor3 = P.GREEN
-	applyBtn.Font = F.BOLD
-	applyBtn.TextColor3 = P.TEXT
-	applyBtn.TextScaled = true
-	applyBtn.Text = Strings.t("SAVE")
-	applyBtn.Parent = renameCard
-	local abCorner = Instance.new("UICorner")
-	abCorner.CornerRadius = UDim.new(0, 6)
-	abCorner.Parent = applyBtn
-
-	local resetBtn = Instance.new("TextButton")
-	resetBtn.Name = "ResetRename"
-	resetBtn.AnchorPoint = Vector2.new(1, 0)
-	resetBtn.Position = UDim2.new(1, -8, 0, 8)
-	resetBtn.Size = UDim2.fromOffset(64, 44)
-	resetBtn.BackgroundColor3 = P.ROW
-	resetBtn.Font = F.BODY
-	resetBtn.TextColor3 = P.MUTED
-	resetBtn.TextScaled = true
-	resetBtn.Text = Strings.t("RESET")
-	resetBtn.Parent = renameCard
-	local rbCorner = Instance.new("UICorner")
-	rbCorner.CornerRadius = UDim.new(0, 6)
-	rbCorner.Parent = resetBtn
-
-	local noteLbl = Instance.new("TextLabel")
-	noteLbl.Position = UDim2.fromOffset(8, 56)
-	noteLbl.Size = UDim2.new(1, -16, 0, 20)
-	noteLbl.BackgroundTransparency = 1
-	noteLbl.TextXAlignment = Enum.TextXAlignment.Left
-	noteLbl.TextTruncate = Enum.TextTruncate.AtEnd
-	noteLbl.Font = F.REGULAR
-	noteLbl.TextColor3 = P.MUTED
-	noteLbl.TextScaled = true
-	noteLbl.Text = if customNames[vehicleId]
-		then Strings.t("GARAGE_RENAME_NOTE_ACTIVE")
-		else Strings.t("GARAGE_RENAME_NOTE_IDLE")
-	noteLbl.Parent = renameCard
-	local nlLim = Instance.new("UITextSizeConstraint")
-	nlLim.MaxTextSize = 12
-	nlLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-	nlLim.Parent = noteLbl
-
-	applyBtn.Activated:Connect(function()
-		local clean = GarageInspect.sanitizeName(nameBox.Text)
-		if clean == "" then
-			customNames[vehicleId] = nil
-		else
-			customNames[vehicleId] = clean
-		end
-		GarageInspect.refreshBody(
-			panel,
-			body,
-			title,
-			player,
-			Vehicles,
-			Parts,
-			PaintConfig,
-			Remotes,
-			fittedBySlot,
-			customNames
-		)
-	end)
-
-	resetBtn.Activated:Connect(function()
-		customNames[vehicleId] = nil
-		GarageInspect.refreshBody(
-			panel,
-			body,
-			title,
-			player,
-			Vehicles,
-			Parts,
-			PaintConfig,
-			Remotes,
-			fittedBySlot,
-			customNames
-		)
-	end)
-
-	local _ = panel -- keep strict reference clean
 end
 
 return GarageInspect

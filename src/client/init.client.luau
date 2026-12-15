@@ -1875,19 +1875,20 @@ RunService.RenderStepped:Connect(function()
 	weatherDim.Brightness = -(if state then state.dim else 0)
 end)
 
--- Garage & vehicle inspect panel (G12: stats, fitted slots, condition, paint swatches, rename) ----
+-- Garage & vehicle inspect panel (G12 / G26: stats, fitted slots, condition, paint swatches, empty/error states) ----
 local paintButton = Instance.new("TextButton")
 paintButton.Name = "PaintButton"
 paintButton.AnchorPoint = Vector2.new(0, 1)
 paintButton.Position = UDim2.new(0, 250, 1, -10)
 paintButton.Size = UDim2.fromOffset(110, 48)
 paintButton.BackgroundColor3 = Color3.fromRGB(150, 90, 50)
-paintButton.Text = "Garage"
+paintButton.Text = Strings.t("GARAGE_BUTTON")
 paintButton.TextColor3 = P.TEXT
 paintButton.TextScaled = true
 paintButton.Font = F.BOLD
 paintButton.Parent = gui
 Instance.new("UICorner").Parent = paintButton
+UiKit.wireFeedback(paintButton, "click")
 
 local paintFrame = Instance.new("Frame")
 paintFrame.Name = "GaragePanel"

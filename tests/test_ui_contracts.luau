@@ -112,4 +112,55 @@ if type(CLIENT_SOURCES) == "table" then
 			hudFile .. " enforces 44 px touch targets via UiKit.enforce"
 		)
 	end
+
+	local initSrc = CLIENT_SOURCES["init.client.luau"]
+	check(
+		initSrc ~= nil and string.find(initSrc, "GarageInspect", 1, true) ~= nil,
+		"init.client.luau mounts GarageInspect"
+	)
+end
+
+-- 3. GarageInspect module contract checks (G26).
+local GarageInspect = load("GarageInspect")
+local Vehicles = load("Vehicles")
+local Parts = load("Parts")
+local IconSheet = load("IconSheet")
+
+check(typeof(GarageInspect.mount) == "function", "GarageInspect.mount exported")
+check(typeof(GarageInspect.statsFor) == "function", "GarageInspect.statsFor exported")
+check(typeof(GarageInspect.buildDetail) == "function", "GarageInspect.buildDetail exported")
+check(typeof(GarageInspect.iconForVehicle) == "function", "GarageInspect.iconForVehicle exported")
+check(typeof(GarageInspect.iconForPart) == "function", "GarageInspect.iconForPart exported")
+check(typeof(GarageInspect.towRatingFor) == "function", "GarageInspect.towRatingFor exported")
+check(typeof(GarageInspect.sanitizeName) == "function", "GarageInspect.sanitizeName exported")
+check(GarageInspect.MIN_TOUCH_TARGET >= 44, "GarageInspect touch target >= 44 px")
+
+local garageEmpty = GarageInspect.buildDetail(Vehicles, nil, nil)
+check(
+	garageEmpty.status == "empty"
+		and garageEmpty.emptyMessage == "Spawn or select a truck to inspect",
+	"GarageInspect empty state contract"
+)
+
+local garageError = GarageInspect.buildDetail(nil, "StarterPickup", nil)
+check(
+	garageError.status == "error"
+		and garageError.errorMessage == "Vehicle data unavailable \u{2014} retry",
+	"GarageInspect error state contract"
+)
+
+local garageReady = GarageInspect.buildDetail(Vehicles, "StarterPickup", nil)
+check(
+	garageReady.status == "ready"
+		and garageReady.topSpeed == Vehicles.StarterPickup.topSpeed
+		and garageReady.maxCargoWeight == Vehicles.StarterPickup.maxCargoWeight
+		and IconSheet.TILES[garageReady.iconKey] ~= nil,
+	"GarageInspect ready detail contract uses Config/Vehicles and IconSheet"
+)
+
+for _, slot in Parts.SLOTS do
+	check(
+		IconSheet.TILES[GarageInspect.iconForPart(slot)] ~= nil,
+		"GarageInspect part icon tile exists for " .. slot
+	)
 end
