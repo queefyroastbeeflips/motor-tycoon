@@ -26,3 +26,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 03:07 UTC [gemini-app] DONE T-20261214-203723: Convoy receipt: keep the scroll list clear of Done
 - [codex] DONE: Static map spawn and route audit; documented launch-count and road-connectivity gaps and the checks that require Studio QA.
 - 2026-12-15 03:21 UTC [gemini-app] DONE G1: Group A phone and controller UI sweep (Shop, Contracts, Settings, Stats, Codex, DailyChip)
+- 2026-12-15 03:23 UTC [gemini-app] DONE G2: Group B phone and controller UI sweep (ConvoyUi, TradeUi, AuctionUi, RollUi, MenuToggle, HudDock, Minimap, MapScreen)

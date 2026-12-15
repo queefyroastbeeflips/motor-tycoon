@@ -17,10 +17,19 @@ local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: a
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Square map in pixels: up to 560, but never taller than 80 percent of the screen so a phone in landscape fits it.
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+-- Square map in pixels: fits both width and height, and stays clear above CarryHud on phones.
 local camera = game:GetService("Workspace").CurrentCamera
-local viewportHeight = if camera then camera.ViewportSize.Y else 720
-local MAP_SIZE = math.clamp(math.floor(viewportHeight * 0.8) - 24, 240, 560)
+local function computeMapSize(viewport: Vector2): number
+	local maxHeight = if viewport.Y < 500
+		then viewport.Y - 132
+		elseif viewport.X < 1530 then viewport.Y - 222
+		else math.floor(viewport.Y * 0.8) - 24
+	return math.clamp(math.floor(math.min(viewport.X * 0.92 - 24, maxHeight)), 200, 560)
+end
+local initialViewport = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+local MAP_SIZE = computeMapSize(initialViewport)
 local PLACES = {
 	{ name = "Westfield", x = 0, z = -170 },
 	{ name = "Town Square", x = 170, z = 80 },
@@ -138,10 +147,30 @@ panel.Size = UDim2.fromOffset(MAP_SIZE + 24, MAP_SIZE + 24)
 panel.BackgroundColor3 = Color3.fromRGB(28, 32, 38)
 panel.BackgroundTransparency = 0.05
 panel.Visible = false
-require(script.Parent:WaitForChild("UiKit")).closeOnB(panel)
+local panelScale = Instance.new("UIScale")
+panelScale.Parent = panel
+local function layoutPanel()
+	local activeCamera = game:GetService("Workspace").CurrentCamera
+	local viewport = if activeCamera then activeCamera.ViewportSize else initialViewport
+	local targetSize = computeMapSize(viewport) + 24
+	local baseSize = MAP_SIZE + 24
+	panelScale.Scale = if baseSize > 0 then math.min(1, targetSize / baseSize) else 1
+	if viewport.Y < 500 or viewport.X < 1530 then
+		panel.AnchorPoint = Vector2.new(0.5, 1)
+		panel.Position = UDim2.new(0.5, 0, 1, -100)
+	else
+		panel.AnchorPoint = Vector2.new(0.5, 0.5)
+		panel.Position = UDim2.fromScale(0.5, 0.5)
+	end
+end
+game:GetService("Workspace").CurrentCamera
+	:GetPropertyChangedSignal("ViewportSize")
+	:Connect(layoutPanel)
+layoutPanel()
+UiKit.closeOnB(panel)
 -- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
-	gui.DisplayOrder = if panel.Visible then 1 else 0
+	gui.DisplayOrder = if panel.Visible then 2 else 0
 end)
 Instance.new("UICorner").Parent = panel
 panel.Parent = gui
@@ -278,13 +307,26 @@ Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 2)
-title.Size = UDim2.fromOffset(300, 12)
+title.Size = UDim2.new(1, -64, 0, 14)
 title.Font = Enum.Font.Gotham
 title.TextSize = 10
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextColor3 = Color3.fromRGB(200, 200, 200)
-title.Text = "Press M to close"
+title.Text = if UserInputService.TouchEnabled then "Map" else "Press M or B to close"
 title.Parent = panel
+
+local close = Instance.new("TextButton")
+close.Name = "Close"
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -48, 0, 4)
+close.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+close.TextColor3 = Color3.new(1, 1, 1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+close.Text = "X"
+close.ZIndex = 12
+close.Parent = panel
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 
 local function updateDot()
 	local character = player.Character
@@ -309,6 +351,15 @@ local function toggle()
 end
 
 button.Activated:Connect(toggle)
+close.Activated:Connect(function()
+	if panel.Visible then
+		toggle()
+	end
+end)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(panel, function()
+	return close
+end)
 -- The corner minimap (Minimap.client, LAUNCH_SPECS L5) opens the full map through this.
 local toggleEvent = Instance.new("BindableEvent")
 toggleEvent.Name = "ToggleMap"

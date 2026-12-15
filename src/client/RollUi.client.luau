@@ -1,3 +1,4 @@
+--!strict
 -- Roll screen (flag rolls). Shows every outcome and its percentage before the Roll button. Display only: the server
 -- decides what may be rolled, charges Bolts and picks the result. State arrives in RollState.
 local Players = game:GetService("Players")
@@ -80,7 +81,7 @@ do
 			local short = camera.ViewportSize.Y < 500
 			openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
 			openButton.Position = if short
-				then UDim2.new(1, -14, 0, 100)
+				then UDim2.new(1, -170, 0, 152)
 				else UDim2.fromOffset(130, 240)
 		end
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
@@ -136,6 +137,13 @@ odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
 
 local result = makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, GOLD)
+result.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 16
+	limit.MinTextSize = 10
+	limit.Parent = result
+end
 local rollButton = makeButton(
 	frame,
 	"Roll",
@@ -149,24 +157,20 @@ UiKit.focusOnOpen(frame, function()
 	return rollButton
 end)
 
--- All the odds must be readable before rolling, so a short screen (phone) gets a taller panel and tighter rows.
+-- All the odds must be readable before rolling, so a short screen (phone) gets tighter rows while staying clear of CarryHud.
 do
 	local camera = workspace.CurrentCamera
 	if camera then
 		local function layout()
 			local short = camera.ViewportSize.Y < 500
-			UiKit.fit(frame, 460, if short then 400 else 440)
-			if short then
-				frame.Size = UDim2.new(0.92, 0, 1, -66) -- everything under the top bar
-				frame.Position = UDim2.new(0.5, 0, 0.5, 29)
-			end
+			UiKit.fit(frame, 460, 440)
 			bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
 			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
 			list.Position = UDim2.fromOffset(14, if short then 54 else 82)
-			list.Size = UDim2.new(1, -28, 1, if short then -144 else -188)
+			list.Size = UDim2.new(1, -28, 1, if short then -146 else -188)
 			odds.TextSize = if short then 14 else 16
-			result.Position = UDim2.new(0, 14, 1, if short then -88 else -102)
-			result.Size = UDim2.new(1, -28, 0, if short then 34 else 44)
+			result.Position = UDim2.new(0, 14, 1, if short then -90 else -102)
+			result.Size = UDim2.new(1, -28, 0, if short then 30 else 44)
 			result.TextSize = if short then 14 else 16
 		end
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)

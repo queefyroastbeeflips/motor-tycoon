@@ -3,6 +3,8 @@
 -- Selling: pick a thing, change the price in the box, press Sell. Buying and selling need a second press to confirm.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -81,7 +83,7 @@ do
 			local short = camera.ViewportSize.Y < 500
 			openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
 			openButton.Position = if short
-				then UDim2.new(1, -14, 0, 152)
+				then UDim2.new(1, -170, 0, 202)
 				else UDim2.fromOffset(130, 290)
 		end
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
@@ -94,6 +96,9 @@ frame.BackgroundColor3 = DARK
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if frame.Visible then 2 else 0
+end)
 round(frame)
 UiKit.fit(frame, 420, 380)
 
@@ -118,7 +123,8 @@ local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.Position = UDim2.fromOffset(8, 102)
-list.Size = UDim2.new(1, -16, 1, -178)
+list.Size = UDim2.new(1, -16, 1, -190)
+list.Selectable = false
 list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
@@ -127,8 +133,15 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
-local note = text(frame, UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -74))
-local collect = button(frame, "Collect", ROW, UDim2.new(1, -16, 0, 36), UDim2.new(0, 8, 1, -40))
+local note = text(frame, UDim2.new(1, -24, 0, 28), UDim2.new(0, 12, 1, -82))
+note.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 10
+	limit.Parent = note
+end
+local collect = button(frame, "Collect", ROW, UDim2.new(1, -16, 0, 44), UDim2.new(0, 8, 1, -50))
 
 local state: any = nil
 local tab = "Buy"
@@ -146,7 +159,13 @@ local function addRow(data: any)
 	local selling = tab == "Sell"
 	local label =
 		text(holder, UDim2.new(1, if selling then -184 else -104, 1, 0), UDim2.fromOffset(8, 0))
-	label.TextSize = 14
+	label.TextScaled = true
+	do
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 14
+		limit.MinTextSize = 10
+		limit.Parent = label
+	end
 	local verb = if tab == "Buy" then "Buy" elseif selling then "Sell" else "Take back"
 	local go = button(
 		holder,
@@ -223,6 +242,13 @@ render = function()
 	end
 	collect.Text = "Collect " .. UiKit.money(state.due)
 	collect.BackgroundColor3 = if state.due > 0 then GREEN else ROW
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = tabs[tab]
+	end
 end
 
 for name, made in tabs do

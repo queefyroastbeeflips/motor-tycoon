@@ -4,8 +4,11 @@
 -- Vehicles, Skins, Parts and Items, a yellow flash when the other player changes their offer, and a Lock and a Confirm
 -- button with a 3 second countdown. A "Trade" prompt shows on nearby players. Nothing shows unless the server has
 -- turned trading on (ReplicatedStorage attribute TradingEnabled). Not built yet: the 3D preview of an offered vehicle.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -77,6 +80,7 @@ local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	list.BorderSizePixel = 0
 	list.Position = pos
 	list.Size = size
+	list.Selectable = false
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
@@ -98,29 +102,119 @@ round(frame)
 UiKit.fit(frame, 560, 460)
 
 local title = label(frame, UDim2.new(1, -60, 0, 40), UDim2.fromOffset(12, 0))
-title.TextSize = 20
+title.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 20
+	limit.MinTextSize = 12
+	limit.Parent = title
+end
 local cancelButton = button(frame, "X", RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
 
 local yoursTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.fromOffset(10, 44))
 local theirsTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.new(0.5, 4, 0, 44))
+for _, header in { yoursTitle, theirsTitle } do
+	header.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 10
+	limit.Parent = header
+end
 local yours = listIn(frame, UDim2.fromOffset(8, 68), UDim2.new(0.5, -12, 0, 110))
 local theirs = listIn(frame, UDim2.new(0.5, 4, 0, 68), UDim2.new(0.5, -12, 0, 110))
 
 local tabButtons: { [string]: TextButton } = {}
 for index, tab in TABS do
-	tabButtons[tab[1]] = button(
+	local tabBtn = button(
 		frame,
 		tab[2],
 		ROW,
-		UDim2.new(0.25, -8, 0, 40),
+		UDim2.new(0.25, -8, 0, 44),
 		UDim2.new((index - 1) / 4, 8, 0, 184)
 	)
+	tabBtn.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 10
+	limit.Parent = tabBtn
+	tabButtons[tab[1]] = tabBtn
 end
-local inventory = listIn(frame, UDim2.fromOffset(8, 228), UDim2.new(1, -16, 1, -318))
+local inventory = listIn(frame, UDim2.fromOffset(8, 232), UDim2.new(1, -16, 1, -322))
 local note = label(frame, UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -86))
+note.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 10
+	limit.Parent = note
+end
 local lockButton = button(frame, "Lock", BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
 local confirmButton =
 	button(frame, "Confirm", GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
+
+local function layoutTrade()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	if short then
+		title.Size = UDim2.new(0.45, -16, 0, 36)
+		title.Position = UDim2.fromOffset(10, 2)
+		note.Size = UDim2.new(0.55, -56, 0, 34)
+		note.Position = UDim2.new(0.45, 0, 0, 4)
+		yoursTitle.Size = UDim2.new(0.45, -14, 0, 18)
+		yoursTitle.Position = UDim2.fromOffset(8, 40)
+		yours.Size = UDim2.new(0.45, -14, 0, 62)
+		yours.Position = UDim2.fromOffset(8, 58)
+		theirsTitle.Size = UDim2.new(0.45, -14, 0, 18)
+		theirsTitle.Position = UDim2.fromOffset(8, 122)
+		theirs.Size = UDim2.new(0.45, -14, 0, 60)
+		theirs.Position = UDim2.fromOffset(8, 140)
+		for index, tab in TABS do
+			local tabBtn = tabButtons[tab[1]]
+			tabBtn.Size = UDim2.new(0.1375, -6, 0, 44)
+			tabBtn.Position = UDim2.new(0.45 + (index - 1) * 0.1375, 4, 0, 42)
+		end
+		inventory.Size = UDim2.new(0.55, -12, 0, 110)
+		inventory.Position = UDim2.new(0.45, 4, 0, 90)
+	else
+		title.Size = UDim2.new(1, -60, 0, 40)
+		title.Position = UDim2.fromOffset(12, 0)
+		note.Size = UDim2.new(1, -24, 0, 34)
+		note.Position = UDim2.new(0, 12, 1, -86)
+		yoursTitle.Size = UDim2.new(0.5, -14, 0, 22)
+		yoursTitle.Position = UDim2.fromOffset(10, 44)
+		yours.Size = UDim2.new(0.5, -12, 0, 110)
+		yours.Position = UDim2.fromOffset(8, 68)
+		theirsTitle.Size = UDim2.new(0.5, -14, 0, 22)
+		theirsTitle.Position = UDim2.new(0.5, 4, 0, 44)
+		theirs.Size = UDim2.new(0.5, -12, 0, 110)
+		theirs.Position = UDim2.new(0.5, 4, 0, 68)
+		for index, tab in TABS do
+			local tabBtn = tabButtons[tab[1]]
+			tabBtn.Size = UDim2.new(0.25, -8, 0, 44)
+			tabBtn.Position = UDim2.new((index - 1) / 4, 8, 0, 184)
+		end
+		inventory.Size = UDim2.new(1, -16, 1, -322)
+		inventory.Position = UDim2.fromOffset(8, 232)
+	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTrade)
+		end
+		layoutTrade()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 -- ---- state ----
 local session: any = nil
@@ -157,17 +251,21 @@ end
 
 local function addRow(list: ScrollingFrame, text: string, color: Color3, onTap: (() -> ())?)
 	local made = Instance.new("TextButton")
-	made.Size = UDim2.new(1, -8, 0, 40)
+	made.Size = UDim2.new(1, -8, 0, 44)
 	made.BackgroundColor3 = color
 	made.TextColor3 = WHITE
 	made.Font = Enum.Font.GothamMedium
-	made.TextSize = 14
+	made.TextScaled = true
 	made.TextWrapped = true
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.Text = "  " .. text
 	made.AutoButtonColor = onTap ~= nil
 	made.Parent = list
 	round(made)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 10
+	limit.Parent = made
 	if onTap then
 		made.Activated:Connect(onTap)
 	end
@@ -240,6 +338,13 @@ local function render()
 			theirs.BackgroundColor3 = ROW
 		end)
 		note.Text = "They changed the offer. Look again."
+	end
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = lockButton
 	end
 end
 
@@ -407,7 +512,14 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("TradingEnabled"):Connect(start)
 start()
 
+local function syncDisplayOrder()
+	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
+end
+frame:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
+invite:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
+
 UiKit.enforce(gui)
 UiKit.focusOnOpen(frame, function()
 	return lockButton
 end)
+UiKit.closeOnB(frame)

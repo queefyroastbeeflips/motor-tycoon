@@ -319,14 +319,19 @@ local doneButton = makeButton(
 doneButton.Visible = false
 
 -- ---- Responsive Phone Layout ----
+local isPhoneChip = game:GetService("UserInputService").TouchEnabled
+	and not game:GetService("UserInputService").KeyboardEnabled
+
 local function bindCameraLayout(camera: Camera)
 	local function layout()
 		local short = camera.ViewportSize.Y < 500
 		if short then
-			hudChip.Position = UDim2.new(1, -14, 0, 204)
+			-- Sit below Minimap (100px) + ExploredLabel on landscape phones without overlapping CarryHud (266..296).
+			hudChip.Position = UDim2.new(1, -14, 0, 152)
 			hudChip.Size = UDim2.fromOffset(148, 46)
 		else
-			hudChip.Position = UDim2.new(1, -14, 0, 56)
+			-- Sit below Minimap + ExploredLabel in the top-right column.
+			hudChip.Position = UDim2.new(1, -14, 0, if isPhoneChip then 184 else 234)
 			hudChip.Size = UDim2.fromOffset(172, 48)
 		end
 	end
@@ -775,6 +780,7 @@ hudChip.Activated:Connect(function()
 end)
 
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if panel.Visible then 2 else 0
 	if not panel.Visible and pendingReceipt then
 		pendingReceipt = nil
 	end

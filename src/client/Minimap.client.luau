@@ -16,7 +16,9 @@ local Minimap =
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local SIZE = if isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+local cameraAtStart = Workspace.CurrentCamera
+local shortAtStart = cameraAtStart ~= nil and cameraAtStart.ViewportSize.Y < 500
+local SIZE = if shortAtStart then 100 elseif isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
 local GOLD = Color3.fromRGB(255, 205, 60)
 
 local gui = Instance.new("ScreenGui")
@@ -159,12 +161,45 @@ local function bigPanelOpen(): boolean
 	return false
 end
 
+local function currentSize(): number
+	local camera = Workspace.CurrentCamera
+	if camera and camera.ViewportSize.Y < 500 then
+		return 100
+	end
+	return if isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+end
+
+local function updateRingSize()
+	local target = currentSize()
+	if target ~= SIZE then
+		SIZE = target
+		ring.Size = UDim2.fromOffset(SIZE, SIZE)
+	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateRingSize)
+		end
+		updateRingSize()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 -- The Explored chip (HudDock puts it top right) moves under the map.
 local function moveChip()
 	for _, screen in playerGui:GetChildren() do
 		local chip = screen:IsA("ScreenGui") and screen:FindFirstChild("ExploredLabel")
 		if chip and chip:IsA("GuiObject") then
-			local want = UDim2.new(1, -14, 0, 14 + SIZE + 8)
+			local want = UDim2.new(1, -14, 0, 14 + SIZE + 6)
 			if chip.Position ~= want then
 				chip.Position = want
 			end
