@@ -30,3 +30,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [codex] STARTED: X1 offline MapAudit coverage.
 - 2026-12-15 03:25 UTC [gemini-app] DONE G3: Group C phone and controller UI sweep (Yard, Build, Decor, Parts, PlotAccess, Winch, Route, Guide, LapTimer, DriveHud)
 - 2026-12-15 03:27 UTC [gemini-app] DONE G4: Daily jobs board UI (src/client/JobsUi.client.luau)
+- 2026-12-15 [claude] STARTED: C1 offline tests for BUILT-but-unverified services
+- 2026-12-15 03:30 UTC [gemini-app] DONE G5: Extended icon, badge, and minimap sets (28 icons, 28 badges, 8 minimap markers, manifest, ICONS_STATUS.md)

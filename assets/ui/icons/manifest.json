@@ -1,0 +1,65 @@
+{
+  "generatedBy": [
+    "tools/art/make_icons.py",
+    "tools/art/make_badges.py",
+    "tools/art/make_minimap_icons.py"
+  ],
+  "icons": [
+    {"key": "Engine", "file": "assets/ui/icons/icon_Engine.png", "meshy": "assets/ui/icons/meshy/engine.png", "status": "meshy_ready_unuploaded", "mapsTo": ["Parts:engine", "PartCatalog:Engine"]},
+    {"key": "Door", "file": "assets/ui/icons/icon_Door.png", "meshy": "assets/ui/icons/meshy/door.png", "status": "meshy_ready_unuploaded", "mapsTo": ["PartCatalog:*_door"]},
+    {"key": "Hood", "file": "assets/ui/icons/icon_Hood.png", "meshy": "assets/ui/icons/meshy/hood.png", "status": "meshy_ready_unuploaded", "mapsTo": ["PartCatalog:*_hood"]},
+    {"key": "Wheel", "file": "assets/ui/icons/icon_Wheel.png", "meshy": "assets/ui/icons/meshy/wheel.png", "status": "meshy_ready_unuploaded", "mapsTo": ["Parts:tires", "PartCatalog:Wheel"]},
+    {"key": "Glass", "file": "assets/ui/icons/icon_Glass.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["PartCatalog:Glass"]},
+    {"key": "Seats", "file": "assets/ui/icons/icon_Seats.png", "meshy": "assets/ui/icons/meshy/seat.png", "status": "meshy_ready_unuploaded", "mapsTo": ["PartCatalog:Interior"]},
+    {"key": "SteelSheet", "file": "assets/ui/icons/icon_SteelSheet.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:SteelSheet"]},
+    {"key": "CopperWire", "file": "assets/ui/icons/icon_CopperWire.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:CopperWire"]},
+    {"key": "Bundle", "file": "assets/ui/icons/icon_Bundle.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:SteelBundle"]},
+    {"key": "Cube", "file": "assets/ui/icons/icon_Cube.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["PartCatalog:Cube"]},
+    {"key": "Coins", "file": "assets/ui/icons/icon_Coins.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Currency:Coins"]},
+    {"key": "Gear", "file": "assets/ui/icons/icon_Gear.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["UI:Settings"]},
+    {"key": "MixedScrap", "file": "assets/ui/icons/icon_MixedScrap.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:MixedScrap", "PartCatalog:compact_scrap"]},
+    {"key": "Aluminium", "file": "assets/ui/icons/icon_Aluminium.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:Aluminium"]},
+    {"key": "CopperBundle", "file": "assets/ui/icons/icon_CopperBundle.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:CopperBundle"]},
+    {"key": "AluminiumBundle", "file": "assets/ui/icons/icon_AluminiumBundle.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:AluminiumBundle"]},
+    {"key": "ChromeTrim", "file": "assets/ui/icons/icon_ChromeTrim.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:ChromeTrim", "PartCatalog:classic_trim"]},
+    {"key": "GoldWire", "file": "assets/ui/icons/icon_GoldWire.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:GoldWire"]},
+    {"key": "VintageBadge", "file": "assets/ui/icons/icon_VintageBadge.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:VintageBadge", "PartCatalog:classic_badge"]},
+    {"key": "SpectralChrome", "file": "assets/ui/icons/icon_SpectralChrome.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Materials:SpectralChrome"]},
+    {"key": "Bed", "file": "assets/ui/icons/icon_Bed.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Parts:bed"]},
+    {"key": "Bumper", "file": "assets/ui/icons/icon_Bumper.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Parts:bumper"]},
+    {"key": "Rack", "file": "assets/ui/icons/icon_Rack.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Parts:rack"]},
+    {"key": "Frame", "file": "assets/ui/icons/icon_Frame.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["PartCatalog:Frame"]},
+    {"key": "Electrical", "file": "assets/ui/icons/icon_Electrical.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["PartCatalog:Electrical"]},
+    {"key": "Torch", "file": "assets/ui/icons/icon_Torch.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Tools:CuttingTorch", "Tools:PlasmaCutter"]},
+    {"key": "Winch", "file": "assets/ui/icons/icon_Winch.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Tools:WinchRope", "Tools:SteelCable", "Tools:HeavyWinch"]},
+    {"key": "Bolts", "file": "assets/ui/icons/icon_Bolts.png", "meshy": "assets/ui/icons/meshy/gold-bolt.png", "status": "meshy_ready_unuploaded", "mapsTo": ["Currency:GoldBolts"]}
+  ],
+  "meshyExtras": [
+    {"key": "battery", "file": "assets/ui/icons/meshy/battery.png", "status": "meshy_ready_unuploaded"},
+    {"key": "exhaust", "file": "assets/ui/icons/meshy/exhaust.png", "status": "meshy_ready_unuploaded"},
+    {"key": "radiator", "file": "assets/ui/icons/meshy/radiator.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-common", "file": "assets/ui/icons/meshy/crate-common.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-uncommon", "file": "assets/ui/icons/meshy/crate-uncommon.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-rare", "file": "assets/ui/icons/meshy/crate-rare.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-epic", "file": "assets/ui/icons/meshy/crate-epic.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-legendary", "file": "assets/ui/icons/meshy/crate-legendary.png", "status": "meshy_ready_unuploaded"},
+    {"key": "crate-mythic", "file": "assets/ui/icons/meshy/crate-mythic.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-barn-red", "file": "assets/ui/icons/meshy/paint-barn-red.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-gold", "file": "assets/ui/icons/meshy/paint-gold.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-hazard-orange", "file": "assets/ui/icons/meshy/paint-hazard-orange.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-matte-olive", "file": "assets/ui/icons/meshy/paint-matte-olive.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-ocean-blue", "file": "assets/ui/icons/meshy/paint-ocean-blue.png", "status": "meshy_ready_unuploaded"},
+    {"key": "paint-sandstorm", "file": "assets/ui/icons/meshy/paint-sandstorm.png", "status": "meshy_ready_unuploaded"}
+  ],
+  "badges": [
+    "welcome", "first_paycheck", "wheels", "tool_time", "open_for_business",
+    "tier_1", "tier_2", "tier_3", "tier_4", "tier_5",
+    "lucky_find", "purple_haze", "gold_rush", "tow_pro", "night_shift",
+    "storm_chaser", "i_believe", "tuned_in", "grave_digger", "barn_finder",
+    "team_player", "week_warrior", "rush_hour", "bookworm", "full_load",
+    "combo_king", "sky_high", "last_hauler"
+  ],
+  "minimap": [
+    "you", "truck", "dealer", "yard", "goal_star", "wreck_dot", "gold_wreck_dot", "unknown"
+  ]
+}
