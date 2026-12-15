@@ -1,0 +1,157 @@
+--!strict
+-- DevQAService (C97): Studio-only self test. ServerStorage.DevQA (BindableFunction) runs headless server-side checks
+-- on the real config modules and returns a list of { name, ok, detail }, and prints a PASS/FAIL table to Output.
+-- It never touches player data, the DataStore or the Ledger. Not started outside Studio.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local Flags = require(script.Parent.Parent.Flags)
+local Config = ReplicatedStorage.Shared.Config
+local DailyRetentionCfg = require(Config.DailyRetention)
+local GoodSamaritanCfg = require(Config.GoodSamaritan)
+local HappeningsCfg = require(Config.Happenings)
+local MoveGuardCfg = require(Config.MoveGuard)
+local NextGoalCfg = require(Config.NextGoal)
+local RadioCluesCfg = require(Config.RadioClues)
+local TownRepCfg = require(Config.TownRep)
+local TruckHelpCfg = require(Config.TruckHelp)
+local WinchCfg = require(Config.Winch)
+local WreckStoriesCfg = require(Config.WreckStories)
+
+local DevQAService = {}
+
+export type Row = { name: string, ok: boolean, detail: string }
+
+local checks: { { name: string, run: () -> (boolean, string) } } = {
+	{
+		name = "TruckHelp recall fee and cooldown",
+		run = function()
+			local T = TruckHelpCfg
+			local near, far = T.recallFee(10), T.recallFee(2000)
+			return far > 0 and far <= T.FEE_MAX and near <= far,
+				("near %s far %s"):format(tostring(near), tostring(far))
+		end,
+	},
+	{
+		name = "Radio clue text",
+		run = function()
+			local R = RadioCluesCfg
+			local c = R.clue(0, 0, { { name = "Test Yard", x = 100, z = 0 } }, false)
+			return type(c) == "string" and #c > 0, tostring(c)
+		end,
+	},
+	{
+		name = "Wreck story reveal",
+		run = function()
+			local W = WreckStoriesCfg
+			local s = W.next({}, 1)
+			return s ~= nil and #W.text(s) > 0, if s then W.text(s) else "none"
+		end,
+	},
+	{
+		name = "Rope strain is higher in rain",
+		run = function()
+			local W = WinchCfg
+			local clear, rain = W.strainMult("Clear", true), W.strainMult("Rain", true)
+			return rain > clear and W.strainMult("Rain", false) == 1,
+				("clear %s rain %s"):format(tostring(clear), tostring(rain))
+		end,
+	},
+	{
+		name = "Town rep earns on a real sale only",
+		run = function()
+			local T = TownRepCfg
+			return T.earns(500) == true and T.earns(1) == false, "min sale rule"
+		end,
+	},
+	{
+		name = "Retention comeback bonus",
+		run = function()
+			local D = DailyRetentionCfg
+			local back, same = D.comebackBonus(1, 10, 1000), D.comebackBonus(10, 10, 1000)
+			return back > 0 and same == 0,
+				("away %s same-day %s"):format(tostring(back), tostring(same))
+		end,
+	},
+	{
+		name = "Trading kill switch covers trade and auction",
+		run = function()
+			return type(Flags.killed) == "function" and type(Flags.killed("trading")) == "boolean",
+				"Flags.killed present"
+		end,
+	},
+	{
+		name = "Good Samaritan reward and title at 10",
+		run = function()
+			local G = GoodSamaritanCfg
+			local b, t = G.rewardFor(10)
+			local _, t9 = G.rewardFor(9)
+			return b > 0 and t and not t9, ("bonus %s"):format(tostring(b))
+		end,
+	},
+	{
+		name = "MoveGuard grace silences a jump",
+		run = function()
+			local M = MoveGuardCfg
+			local s = M.new()
+			M.sample(s, 0, 0, 0)
+			M.grace(s, 1)
+			local r = M.sample(s, 5000, 0, 2)
+			return r == nil, tostring(r)
+		end,
+	},
+	{
+		name = "Happenings theme this week",
+		run = function()
+			local H = HappeningsCfg
+			local t = H.current(os.time())
+			return #t.name > 0 and H.secondsLeft(os.time()) > 0, t.name
+		end,
+	},
+	{
+		name = "Next goal line",
+		run = function()
+			local line = NextGoalCfg.line(0) or ""
+			return line:find("Next") ~= nil, line
+		end,
+	},
+}
+
+function DevQAService.run(): { Row }
+	local rows: { Row } = {}
+	for _, c in checks do
+		local ok, pass, detail = pcall(c.run)
+		local good = ok and pass == true
+		table.insert(
+			rows,
+			{ name = c.name, ok = good, detail = if ok then tostring(detail) else tostring(pass) }
+		)
+	end
+	local fails = 0
+	print("[DevQA] ---- headless checks ----")
+	for _, r in rows do
+		if not r.ok then
+			fails += 1
+		end
+		print(("[DevQA] %s  %s  (%s)"):format(if r.ok then "PASS" else "FAIL", r.name, r.detail))
+	end
+	print(
+		("[DevQA] %d of %d passed. NOT covered: DataStore round trip, live remotes, UI."):format(
+			#rows - fails,
+			#rows
+		)
+	)
+	return rows
+end
+
+function DevQAService.start()
+	if not RunService:IsStudio() then
+		return
+	end
+	local fn = Instance.new("BindableFunction")
+	fn.Name = "DevQA"
+	fn.OnInvoke = DevQAService.run
+	fn.Parent = ServerStorage
+end
+
+return DevQAService

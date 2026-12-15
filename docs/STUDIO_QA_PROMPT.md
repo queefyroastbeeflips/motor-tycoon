@@ -55,3 +55,6 @@ The owner cannot see questions asked in the Hermes chats. When you reach a choic
 
 ## Do not copy forward NOT TESTED (management 2026-12-15)
 Each run, re-attempt every check; never copy the previous report's NOT TESTED list. Replace "published save/rejoin" with the Studio test: the save/rejoin round trip runs in Studio against the _TEST store (no private universe is needed, nothing is published). Once ServerStorage.DevQA exists (task C97), invoke it first in Play and paste its PASS/FAIL table into your report. Only list something as NOT TESTED if you actually tried and it could not run, and say what blocked it.
+
+## First thing in Play (C97)
+In the Command Bar (server context) run: `game.ServerStorage.DevQA:Invoke()`. It prints a PASS/FAIL table to Output (recall fee, radio clue, wreck story, rope strain, town rep, comeback bonus, kill switch, Good Samaritan, move guard grace, happenings, next goal). Paste any FAIL into HANDOFF. It does not cover the DataStore round trip, remotes or UI; test those by hand.

@@ -77,6 +77,7 @@ require(Services.WinchService).start()
 require(Services.AuctionService).start()
 require(Services.TradeService).start()
 require(Services.ModerationService).start()
+require(Services.DevQAService).start() -- C97, Studio only
 require(Services.HappeningsService).start() -- C95, flag happenings
 require(Services.JobService).start()
 

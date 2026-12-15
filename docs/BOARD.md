@@ -457,3 +457,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C95 happenings calendar
 - 2026-12-15 [claude] RUN SUMMARY 22:43Z: 1 done, 0 blocked
 - 2026-12-15 [claude] STARTED: C97 DevQA harness
+- 2026-12-15 [claude] DONE: C97 DevQA harness (11 checks, no DataStore round trip)
+- 2026-12-15 [claude] RUN SUMMARY 23:17Z: 1 done, 0 blocked
