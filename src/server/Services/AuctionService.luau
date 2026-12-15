@@ -421,6 +421,12 @@ function AuctionService.action(
 ): any?
 	if action == "open" then
 		if not Flags.enabled("auction") then
+			if Flags.killed("auction") then
+				require(script.Parent.NotifyService).send(
+					player,
+					"The auction house is switched off for now"
+				) -- C80
+			end
 			return nil
 		end
 		return AuctionService.state(player, nil, true)

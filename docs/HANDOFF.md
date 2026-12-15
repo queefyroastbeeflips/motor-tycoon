@@ -2338,3 +2338,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C76 town reputation behind flag townRep (off); offline only; perks not wired.
 
 2026-12-15 (claude): C77 remote doc and check_all pin; C78 log-only move and wallet guards behind flags moveGuard and walletJump (off); offline only (NOT verified in Studio).
+
+2026-12-15 (claude): C80 trading kill switch Flags.tradingKill (default off = trading unchanged); to stop all trading and auction set it true in Flags.luau and publish.

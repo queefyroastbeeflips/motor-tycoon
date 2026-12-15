@@ -350,6 +350,9 @@ end
 
 function TradeService.request(player: Player, targetId: unknown)
 	if not Flags.enabled("trading") then
+		if Flags.killed("trading") then
+			NotifyService.send(player, "Trading is switched off for now") -- C80
+		end
 		return
 	end
 	if typeof(targetId) ~= "number" or targetId ~= targetId or targetId % 1 ~= 0 then

@@ -47,6 +47,7 @@ local state: { [string]: boolean } = {
 	truckHelp = true, -- LAUNCH_SPECS L9: Flip truck and Bring my truck (TruckHelpService)
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
+	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
 	moveGuard = false, -- C78: log-only speed and teleport lines (MoveGuardService); never punishes
 	walletJump = false, -- C78: log-only line when a player earns over MoveGuard.WALLET_PER_MINUTE in 60 s (Ledger)
 	townRep = true, -- owner 2026-12-15 on; C76: sales in a town earn favors and reputation levels (TownRepService)
@@ -58,7 +59,19 @@ local state: { [string]: boolean } = {
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
 
+-- C80: one master switch for everything that moves items between players. Set tradingKill to true (publish, or
+-- DevFlag in Studio) and trading and the auction house stop at once, whatever their own flags say.
+local KILLED_BY = { trading = "tradingKill", auction = "tradingKill" } :: { [string]: string }
+
+function Flags.killed(name: string): boolean
+	local switch = KILLED_BY[name]
+	return switch ~= nil and state[switch] == true
+end
+
 function Flags.enabled(name: string): boolean
+	if Flags.killed(name) then
+		return false
+	end
 	local value = state[name]
 	return value ~= false -- an unknown flag name counts as on, so a typo never silently turns a feature off
 end

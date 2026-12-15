@@ -10,6 +10,9 @@ local load = newServer({
 		enabled = function()
 			return flag
 		end,
+		killed = function()
+			return false
+		end,
 	},
 	DataService = {
 		get = function(p)

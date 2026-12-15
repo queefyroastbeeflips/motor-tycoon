@@ -401,3 +401,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C78 move and wallet guard
 - 2026-12-15 [claude] RUN SUMMARY 22:14Z: 2 done, 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-15 [claude] STARTED: C80 trading kill switch
+- 2026-12-15 [claude] DONE: C80 trading kill switch
+- 2026-12-15 [claude] RUN SUMMARY 22:17Z: 3 done, 0 blocked, see tickets/claude/LATEST.md
