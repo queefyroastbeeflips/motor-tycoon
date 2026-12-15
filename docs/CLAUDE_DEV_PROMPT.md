@@ -57,3 +57,6 @@ Note the start time (Get-Date) in your first step. A run that ends early while y
 
 ## Never end by only verifying
 A run that only verifies, reports "0 done" or lists a "Next:" plan while open items remain in MANAGER_READY or your lane in BACKLOG.md is a failed run. Do the next item, for real, before you write any summary. If the harness blocks an item (for example C1 needs a fake OnServerEvent and task.wait clock), build that harness first; that is itself a task. Other lanes' uncommitted type errors are not yours: note them once on the board and keep going.
+
+## Tests must test real code
+A test must call the real service or helper (require it) and must pass before you commit. Never copy a rule into the test and check the copy, never use helpers that do not exist in the harness, and never commit a failing test. If the harness cannot load a service, add the fake to tests/harness.luau first, or leave the item open and say why. Run python tools/run_tests.py --require-types before every commit.
