@@ -15,7 +15,10 @@ Place check: the place in the Studio window (title "Motor Tycoon: Salvage and Ha
 
 ## Make sure Studio runs the CURRENT repo build (first Studio QA run found it did not)
 Before any check, confirm Studio has the latest code. The 22:07 run found the loaded build lacked ConvoyUi, JobsUi and the convoyV2 flag, so UI checks were blocked.
-1. Pull the repo in C:\Users\Parker\Documents\MotorTycoon. Check whether `rojo serve` is running (Get-Process rojo). If not, start it from that folder in the background: `%USERPROFILE%\.rokit\bin\rojo.exe serve default.project.json --port 34872` (Rojo is not on PATH). One serve only; never start a second.
+1. Pull the repo in C:\Users\Parker\Documents\MotorTycoon. Check whether `rojo serve` is running (Get-Process rojo). If not, start it from that folder in the background: `%USERPROFILE%\.rokit\bin\rojo.exe serve default.project.json --port 34880` (Rojo is not on PATH). One serve only; never start a second.
 2. Wait 20 seconds. With the roblox_studio MCP tools, use search_game_tree or script_read to check that a file added in the last day exists (for example StarterPlayerScripts.Client.JobsUi). If it exists, continue.
-3. If it is still missing, the Rojo plugin in Studio is not connected. Do not click around the plugin with mouse and keyboard. Write one line in docs/OWNER_TODO.md ("Studio: open the Rojo panel and press Connect to localhost:34872 so AI Studio checks use the current build") if it is not already there, record "Studio build stale" in HANDOFF, release the lock, and stop. Checks that do not need new UI (MapAudit, spawn pads, daily streak) may still run on the old build, labelled as such.
+3. If it is still missing, the Rojo plugin in Studio is not connected. Do not click around the plugin with mouse and keyboard. Write one line in docs/OWNER_TODO.md ("Studio: open the Rojo panel and press Connect to localhost:34880 so AI Studio checks use the current build") if it is not already there, record "Studio build stale" in HANDOFF, release the lock, and stop. Checks that do not need new UI (MapAudit, spawn pads, daily streak) may still run on the old build, labelled as such.
 4. The simulated viewport was 1x1 during the last run, so size checks are not valid. Try setting a real viewport size or device emulation through the Studio MCP tools; if that does not work, mark size checks "not verified: viewport" instead of passing them.
+
+
+Rojo: follow docs/ROJO_CONNECT.md. The one server is port 34880 (tools\studio\start_rojo.ps1); Studio auto-reconnects to it. Never use port 34872 or 34942.
