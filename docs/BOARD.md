@@ -410,3 +410,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C81 telemetry log calls
 - 2026-12-15 [claude] DONE: C81 telemetry log calls
 - 2026-12-15 [claude] RUN SUMMARY 22:22Z: 2 done, 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: C79 economy rerun
+- 2026-12-15 [claude] DONE: C79 economy rerun
+- 2026-12-15 [claude] RUN SUMMARY 22:22Z: 3 done (C83, C81, C79), 0 blocked
