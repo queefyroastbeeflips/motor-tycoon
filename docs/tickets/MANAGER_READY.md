@@ -31,6 +31,13 @@ Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention 
 10. **C56** - BUILD performance pass from the C22 budget: cap part and wreck counts per region, stream far wrecks out, remove per-frame work on the server.
 11. **C57** - BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
 12. **C58** - BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
+**REROUTED from Gemini (out of quota until Dec 20). Build these client UI items next:**
+1. **C59** - BUILD client UI (Luau) for the winch rescue daily job: stuck-truck marker, rope tension and progress bar, payout toast, flag-gated, phone-safe, using UiKit and Strings (moved from Gemini G54, Gemini is out of quota until Dec 20).
+2. **C60** - BUILD recipes and garage keys client UI: recipe list with owned parts, craft button with confirm, key badge on locked garages (moved from Gemini G57).
+3. **C61** - BUILD comeback gift and streak catch-up popup client UI with claim button, reduced-motion safe (moved from G59).
+4. **C62** - BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
+5. **C63** - BUILD first-time guidance client visuals: beam or arrow to the next objective, tip cards, auto-hide after the first salvage-to-sale loop (moved from G61).
+6. **C64** - BUILD storm weekend client visuals using existing particle and lighting tools, respects low graphics and reduced motion (moved from G58).
 
 ## Codex
 
