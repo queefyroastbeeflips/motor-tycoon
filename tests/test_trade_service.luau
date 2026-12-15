@@ -453,3 +453,37 @@ check(
 	countItem("mid") == 1 and #datas[a].items == 1 and Locks.count(a.UserId) == 0,
 	"a leave mid-confirm keeps one copy with the owner"
 )
+
+-- cancel arrives between the first and second confirm: no settlement, one copy, locks freed, late confirm is inert
+reset()
+a, b = newPlayer(), newPlayer()
+datas[a].items = { item("cx") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "cx" } })
+Service.lock(a, sid, true)
+Service.lock(b, sid, true)
+local vcx = lastState(a).version
+Service.confirm(a, sid, vcx)
+Service.cancel(b, sid)
+Service.confirm(b, sid, vcx)
+Service.confirm(a, sid, vcx)
+check(
+	countItem("cx") == 1 and #datas[a].items == 1 and #datas[b].items == 0,
+	"cancel between confirms: the item stays with its owner"
+)
+check(Locks.count(a.UserId) == 0, "cancel between confirms frees the locks")
+
+-- both accept and a cancel lands after settlement: still exactly one settlement
+reset()
+a, b = newPlayer(), newPlayer()
+datas[a].items = { item("late") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "late" } })
+finish(a, b, sid)
+Service.cancel(a, sid)
+Service.cancel(b, sid)
+finish(a, b, sid)
+check(
+	countItem("late") == 1 and #datas[b].items == 1 and #datas[a].items == 0,
+	"a cancel after settlement cannot undo or repeat it"
+)
