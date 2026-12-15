@@ -101,3 +101,15 @@ check(
 	snapStep.tension == Winch.SNAP and snapStep.snapped,
 	"crossing SNAP threshold sets snapped=true"
 )
+
+-- C51: storms bring the call back sooner, never below the floor, and unknown weather changes nothing.
+check(
+	Winch.respawnFor(240, "Clear") == 240 and Winch.respawnFor(240, nil) == 240,
+	"clear is the base wait"
+)
+check(
+	Winch.respawnFor(240, "Rain") == 180 and Winch.respawnFor(240, "Storm") == 120,
+	"rain and storm shorten it"
+)
+check(Winch.respawnFor(100, "Storm") == Winch.MIN_RESPAWN, "the floor holds")
+check(Winch.respawnFor(240, "Fog") == 240, "unknown weather is the base wait")

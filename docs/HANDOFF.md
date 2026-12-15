@@ -2284,3 +2284,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C47 winch rescue daily job (flag-gated on winch, Jobs.FLAGS_ON, JobService.note "recover" from WinchService.finishJob). C48 and C49 were already shipped (RecipeService, BarnKeyService), closed. Needs Studio: with winch flag on, tier 1+ jobs panel can offer "Winch a stuck truck out"; finishing 2 recoveries moves it.
 
 2026-12-15 (claude): C50 RecoveryBuggy and HeavyWrecker added (Vehicles, Shops, TowRules, TowService, WorldService, IconSheet, colors). Needs Studio: buy both at the shop, hook a wreck with each; they use the tow body and have no new mesh.
+
+2026-12-15 (claude): C51 winch calls return faster in rain (x0.75) and storms (x0.5); pay unchanged. Needs Studio: with winch flag on, finish a call during rain and check the wait.

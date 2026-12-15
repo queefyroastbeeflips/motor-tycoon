@@ -361,7 +361,9 @@ function WinchService.reel(player: Player, on: boolean)
 end
 
 local function finishJob(player: Player, session: Session, job: Job)
-	job.readyAt = os.clock() + job.site.respawn
+	local weather = Workspace:GetAttribute("Weather")
+	job.readyAt = os.clock()
+		+ Winch.respawnFor(job.site.respawn, if typeof(weather) == "string" then weather else nil)
 	local paid = Ledger.source(player, "recovery", job.site.pay)
 	if paid then
 		DataService.markDirty(player)

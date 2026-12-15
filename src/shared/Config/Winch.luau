@@ -129,4 +129,13 @@ function Winch.step(
 	return { tension = value, snapped = value >= Winch.SNAP }
 end
 
+-- C51: bad weather bogs trucks faster, so the call comes back sooner. Pay never changes.
+Winch.CALL_SCALE = { Clear = 1, Rain = 0.75, Storm = 0.5 } :: { [string]: number }
+Winch.MIN_RESPAWN = 60
+
+function Winch.respawnFor(base: number, weather: string?): number
+	local scale = if weather then Winch.CALL_SCALE[weather] else nil
+	return math.max(Winch.MIN_RESPAWN, base * (scale or 1))
+end
+
 return Winch
