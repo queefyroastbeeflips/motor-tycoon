@@ -57,7 +57,7 @@ def build(lane, sid, new, pfile=""):
         return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"', "-"]
     if lane == "gemini":
         # Gemini CLI is replaced by Antigravity (agy). It ignores stdin, so it reads the prompt from the file.
-        cmd = [exe, "--output-format", "json", "--mode", "accept-edits"]
+        cmd = [exe, "--output-format", "json", "--mode", "accept-edits", "--add-dir", os.path.dirname(os.path.abspath(pfile))]
         if sid and not new:
             cmd += ["--resume", sid]
         return cmd + ["--print=Read the file " + os.path.abspath(pfile) + " and do exactly what it says."]
@@ -99,14 +99,28 @@ def main():
     new_sid, text = parse(lane, p.stdout or out)
     if lane == "codex" and not new_sid:
         new_sid = parse(lane, out)[0]  # codex prints its session id on stderr
-    title = prompt.strip().splitlines()[0][:80] if prompt.strip() else "task"
+    title = re.sub(r"\s+", " ", prompt.strip().splitlines()[0])[:80] if prompt.strip() else "task"
+    log_dir = os.path.join(os.path.dirname(STATE), "lane_logs")
+    os.makedirs(log_dir, exist_ok=True)
+    with open(os.path.join(log_dir, lane + "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".log"), "w", encoding="utf-8") as lf:
+        lf.write("exit=%s\n--- stdout\n%s\n--- stderr\n%s\n" % (p.returncode, p.stdout, p.stderr))
     if p.returncode != 0 and QUOTA.search(out):
         append(status, f"- {now()} {lane}: COOLDOWN (quota or rate limit). Ticket not done: {title}")
         append(board, f"- {now()} [{lane}] BLOCKED, quota. Re-route: {title}")
         print(f"COOLDOWN {lane}")
         sys.exit(75)
-    if p.returncode != 0:
-        append(board, f"- {now()} [{lane}] FAILED (exit {p.returncode}): {title}")
+    bad = p.returncode != 0
+    why = "exit %s" % p.returncode
+    if not bad and not (text or "").strip():
+        bad, why = True, "empty reply"
+    if not bad and lane == "gemini":
+        try:
+            if json.loads((p.stdout or "").strip().splitlines()[-1]).get("status") != "SUCCESS":
+                bad, why = True, "agy status not SUCCESS"
+        except Exception:
+            bad, why = True, "agy output not JSON"
+    if bad:
+        append(board, f"- {now()} [{lane}] FAILED ({why}): {title}")
         print(out)
         sys.exit(1)
     if new_sid:

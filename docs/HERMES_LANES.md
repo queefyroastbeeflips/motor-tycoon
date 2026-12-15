@@ -19,6 +19,9 @@ Ownership is in docs/AI_LANES.md. This file is how Hermes drives them. The three
 lane.py exits 75 and writes COOLDOWN to QUOTA_STATUS. The Manager gives the same ticket with its BOARD context to another lane that may do it (Claude, Codex, Gemini in that order), noting in the ticket that it is covering for the owner and must stay inside the ticket's files. Gemini-only work (3D models, icons, textures) waits for Gemini. Check `agy usage` for Gemini's windows. Re-test cooled lanes every 30 minutes and write RESTORED.
 If the Manager's own model is rate limited, Hermes falls back to the next one; carry on from BOARD.
 
+## Checks on Windows
+Run powershell -ExecutionPolicy Bypass -File tools\setup_tools.ps1 once (installs luau and luau-lsp into .tools), and rokit install for rojo, stylua and selene. If tests still cannot run on the PC, use the CI result instead: gh run list --branch main --limit 1 after a push. A lane result is only PASS when the checks ran. lane.py now logs FAILED on an empty reply or a non-zero exit; raw output of every run is kept in %LOCALAPPDATA%\hermes\lane_logs.
+
 ## Hard rules
 - Studio only through QA and the lock in docs/STUDIO_LOCK.md. One agent at a time.
 - Never publish to Roblox, never spend money, no credentials in files or prompts.
