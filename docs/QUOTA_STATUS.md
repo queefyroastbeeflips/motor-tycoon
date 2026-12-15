@@ -13,3 +13,4 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 
 - 2026-12-15 06:40 UTC codex: COOLDOWN until Fri Dec 18 10:01 PM local local (measured from HTTP 429 in the Hermes log)
 - 2026-12-15 06:41 UTC gemini usage: 5h 0%, weekly 70% (5h resets 06:44:51 UTC); gemini stays COOLDOWN. Manager rerouted codex X3 to claude, X4/X5 to gemini (after restore), X2 waits on claude H1.
+- 2026-12-15 07:25 UTC gemini usage: 5h 88%, weekly 68% - RESTORED. Gemini queue active again (G16-G20).

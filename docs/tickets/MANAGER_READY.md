@@ -37,9 +37,9 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**COOLDOWN — paused until at least 2026-12-15 00:44:51 CST (06:44:51 UTC); the 00:40 CST `agy usage` check still showed 5h 0%, weekly 70%.** Resume once the 5-hour window measures above 30%. Do not claim OPEN, this queue, or BACKLOG work until the manager verifies quota above 30%. G15 Strings landed in `6605388`; G25 offline audit goes to Claude for now. The repair work stays with Gemini after the audit and quota restore.
+**ACTIVE - usage is back (agy usage at 01:25 CST: 5h 88%, weekly 68%).** Work the list below in order, then BACKLOG G21 onward. Claim OPEN tickets as usual.
 
-Parked next, in order (not active):
+Queue, in order:
 1. **G16 — model previews.** `tools/art/render_previews.py`, `assets/previews/`; render every mesh kit at 800x500 with a clear 3/4 view; run Blender headless, inspect contact sheet and verify rerun skips unchanged models.
 2. **G17 — load and spawn UX.** Client presentation only, using `src/shared/Config/Guide.luau` as the read contract; show branded preload, welcome and respawn transitions without trapping input. Compile changed scripts; queue phone/controller smoke checks.
 3. **G18 — HUD polish.** `src/client` HUD modules only; coalesce toasts, animate cash/XP and add compact layout without sub-44 px targets. Compile and queue no-overlap/44 px checks.
