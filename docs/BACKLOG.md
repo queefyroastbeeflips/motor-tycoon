@@ -38,7 +38,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G26 (2026-12-15, gemini) Garage and vehicle detail card: stats, paint, parts and condition in one phone-friendly panel using Config/Vehicles numbers; icons from IconSheet; empty and error states; offline UI contract test updated. See `docs/tickets/gemini/DONE/G26-garage-vehicle-detail-card.result.md`.
 - [x] G27 (2026-12-15, gemini) First-run onboarding visuals: objective arrow, highlight ring and short tip cards for the first 15 minutes per docs/GAME_BIBLE.md section 4; client only, skippable, honors reducedMotion. See `docs/tickets/gemini/DONE/G27-first-run-onboarding-visuals.result.md`.
 - [x] G28 (2026-12-15, gemini) Shop and store panel polish: item cards with rarity, price formatting, locked and owned states, 2-step confirm; no new remotes; contract test covers every state. See `docs/tickets/gemini/DONE/G28-shop-panel-polish.result.md`.
-- [ ] G29 Controller and keyboard navigation pass across all modal panels: focus order, back button, no traps; add checks to test_ui_contracts.
+- [~] G29 (2026-12-15, gemini) Controller and keyboard navigation pass across all modal panels: focus order, back button, no traps; add checks to test_ui_contracts.
 - [x] G30 (2026-12-15, gemini) Colorblind-safe palette option and contrast audit of every UI color token in UiKit/UiSkin; report failing pairs in docs/ICONS_STATUS.md or a new UI_AUDIT.md and fix them. See `docs/UI_AUDIT.md` & `docs/tickets/gemini/DONE/G30-colorblind-contrast-audit.result.md`.
 - [x] G31 (2026-12-15, gemini) Map waypoint pins and distance readout: set, clear and show a pin on MapScreen and Minimap; pure client; reducedMotion respected. See `docs/tickets/gemini/DONE/G31-map-waypoint-pins.result.md`.
 - [x] G32 (2026-12-15, gemini) Badge and achievement panel polish: grid, progress bars, locked silhouettes, earned toast using existing badge art; empty and error states. See `docs/tickets/gemini/DONE/G32-badge-panel-polish.result.md`.
@@ -68,10 +68,10 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C16 Server authority audit: for every RemoteEvent/RemoteFunction handler, document what is validated (type, range, rate, ownership, distance) and add a failing test for each missing check; fix the fail-open on unknown rate-limit keys.
 - [x] C17 Economy tuning proposal v2: apply the C4 outlier memo to a copy of the numbers (balance_sim --config override), show before/after hours-to-tier for T1-T5 and money sinks; write the proposal to docs/ECONOMY_CHECK.md, no live Config edits.
 - [x] C18 Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
-- [~] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
+- [x] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
 - [ ] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
 - [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
-- [ ] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
+- [~] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
 - [ ] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
 - [ ] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
