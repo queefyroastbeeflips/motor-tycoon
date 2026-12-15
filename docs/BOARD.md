@@ -37,3 +37,16 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 03:32 UTC [gemini-app] DONE G6: UI consistency pass (UiKit PALETTE/FONTS/TYPE_SCALE + UiSkin + 19 client files)
 - 2026-12-15 03:32 UTC [gemini] RUN SUMMARY 2026-12-15 03:32: 7 done (T-20261214-203723, G1-G6), 0 blocked, see tickets/gemini/LATEST.md
 - [codex] DONE: X1 salvage footprint regression; the shared placement predicate now has passing offline tests. X1 remains in progress for independent launch counts and road connectivity; built-map checks queued for Studio QA.
+- 2026-12-15 03:41 UTC [gemini-app] QUEUED T-20261214-214119: # G7 - Panel empty, loading and error states plus CI lint
+- 2026-12-15 03:41 UTC [gemini-app] QUEUED T-20261214-214120: # G8a - Car mesh import candidate and bounds pass
+- 2026-12-15 03:41 UTC [gemini-app] QUEUED T-20261214-214121: # G8b - Parts, wreck and props mesh manifest verification
+- 2026-12-15 03:41 UTC [gemini-app] QUEUED T-20261214-214122: # G9b - Accessibility settings round trip and effect parity
+- 2026-12-15 03:41 UTC [gemini-app] QUEUED T-20261214-214124: # G9a - Readable phone text and semantic state cues
+
+- 2026-12-15 UTC — Manager SYNC: rebased isolated manager checkout onto `origin/main` at `40264ce`; primary checkout left to active workers. Gemini LATEST refreshed after the prior placeholder; G1–G6 reported done, runtime phone/controller evidence still pending.
+- 2026-12-15 UTC — Manager QUOTA: Gemini weekly 85%, five-hour 59% remaining; no active lane cooldown recorded. No CLI dispatch or reroute for the Hermes chat lanes.
+- 2026-12-15 UTC — Manager PASS: required-types suite at `40264ce`: 64 tests passed, 270 files compiled, zero require cycles or new type issues; StyLua passed locally.
+- 2026-12-15 UTC — Manager FAIL: Linux CI run `49455913920` hit 11 Selene warnings (10 Convoy UI UDim2 constructors, 1 duplicate UiKit local). Assigned the lint fix first in Gemini G7; no confirmed Linux type regression.
+- 2026-12-15 UTC — Manager QUEUED: Claude C1–C3 and Codex X1–X3 in MANAGER_READY (C1/X1 continue in-flight work); Gemini app OPEN G7, G8a/b, G9a/b. Local checks and queue ready for GitHub integration; no Roblox publish or Studio use.
+
+- 2026-12-14 manager: Reconciled updated upstream queues and preserved Studio QA assignments; retained five app tickets, added C5/X4/X5 to ready work. Push pending verification.

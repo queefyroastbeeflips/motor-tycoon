@@ -1,22 +1,42 @@
-# Manager-ready queue
+# Manager-ready tickets — 2026-12-14
 
-Lanes commit and push their own work. The Manager edits this file (and commits it) to hand out the next 3 to 5 big tasks per lane. Take the first task under your heading that is not marked DONE or STARTED; when the list is empty take the first open item in docs/BACKLOG.md. Mark STARTED/DONE here and in docs/BOARD.md.
+Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending, credential entry or worker pushes. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
-1. C1 finish: offline tests for every BUILT-but-unverified service in LANE_WORKLIST.md (one test file per service, add to the run_tests list). Done = tests pass with `python tools/run_tests.py --require-types`, exit 0, commit hashes in BOARD.
-2. C2 economy truth: re-run tools/balance_sim.py against the real Config, write corrected tier timing and region payout tables to docs/ECONOMY_CHECK.md, list any Config number that looks wrong with a proposed value (do not change gameplay numbers without a note in HANDOFF).
-3. C5 remote audit: every remote in Remotes.luau has validation, a rate limit and a docs/REMOTES.md entry; add bad-payload tests.
-4. C3 persistence migration tests for every save schema version.
+
+Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio, push or publish.
+
+1. **C1 — daily jobs availability and remaining regression cases.** `tests/test_daily.luau` already covers the shipped pause behavior; add only uncovered C1 cases there and in `tests/test_job_service.luau`. Implement the accepted G4 handoff in `src/server/Services/JobService.luau`: publish the boolean `ReplicatedStorage.DailyJobsActive` at `JobService.start()` from the existing server-side daily jobs setting, including false, without changing release flag defaults, reward paths, or any client files. Check with the focused daily/job tests and `python tools/run_tests.py --require-types`. Tick `docs/BACKLOG.md` C1 only after the definition there and G4 handoff are verified; report `docs/AI_LANES.md` G4 contract status to the manager.
+2. **C2 — offline economy balance.** Implement `tools/balance_sim.py` and record reproducible inputs, first-upgrade timing, deterministic results and outliers in `docs/ECONOMY_CHECK.md`. Read actual `src/shared/Config/` prices and payouts; no config edits. Run the simulation twice with the same seed and verify the same outputs; check the scenarios against the C2 backlog acceptance. Tick `docs/BACKLOG.md` C2 after the report and repeatability check.
+3. **C3 — save migration and forced-leave coverage.** Edit `tests/test_game_data.luau`, `tests/test_save_snapshot.luau`, and `tests/test_truck_persist.luau` only. Use the existing offline fake-store fixtures for legacy migration round trips, persisted truck restoration and the forced-leave/final-save path, asserting retained progress and no duplicate credit. Do not touch real DataStores. Run the three focused suites and `python tools/run_tests.py --require-types`. Tick `docs/BACKLOG.md` C3 after the cases pass.
+
+
+### C5 - Defensive remote validation and rate-limit review
+- Read `src/shared/Remotes.luau` and its registrations; update `docs/REMOTES.md` with the validation/rate-limit inventory and gaps. Add offline rejection-only unit coverage in `tests/test_remote_validation.luau` where the existing harness supports it. No live requests, exploit recipes, or changes to another lane’s runtime files.
+- Exit: document each audited route’s existing checks and owner; run `python tools/run_tests.py --require-types`; tick C5 in `docs/BACKLOG.md` after review.
 
 ## Codex
-1. X1 finish: offline MapAudit coverage (spawn counts per launch region vs ECONOMY_CHECK, no spots in water or under terrain, from Config data). Keep new tests passing in run_tests; do not leave untracked half-finished test files in the shared folder (commit them passing, or keep them out until the module exists).
-2. X2 road and route connectivity as pure-data tests.
-3. X3 vehicle tuning validation tests.
-4. X4 tow and winch rule tests, then X5 weather config validation.
+
+Take items in order, one at a time. Continue the in-flight first item before claiming another. Report paths, checks and gaps; no Studio, push or publish.
+
+1. **X1 — continue spawn/streaming guardrails.** Continue the in-flight `src/server/World/SpawnFootprint.luau` and `tests/test_spawn_footprint.luau`; do not restart the static map audit. Use the audit as evidence for edge cases, and report any additional production integration file needed before editing it. Run the focused test and `python tools/run_tests.py --require-types`; distinguish runtime streaming verification from geometry assertions. Tick `docs/BACKLOG.md` X1 when static acceptance passes; leave runtime QA outstanding.
+2. **X2 — road connectivity and frontier gating.** `src/shared/Config/Roads.luau` and `src/shared/Config/Regions.luau` are the write scope alongside a new `tests/test_road_connectivity.luau`. Read `src/server/World/Roads.luau` for the generation consumer. Assert intended hub-to-unlocked-region reachability, locked-frontier behavior, and valid edge endpoints; change config only if the regression confirms a fault. Run the focused and required-types suites. Tick `docs/BACKLOG.md` X2 only after publishing the route matrix and passing the gate.
+3. **X3 — vehicle tuning guardrails.** Edit `src/shared/Config/Vehicles.luau`, `tests/test_vehicle_prices.luau`, and new `tests/test_vehicle_tuning.luau` if needed. Compare the actual starter-to-heavy vehicle progression with the documented speed/hauling constraints; pin supported ordering and bounds in focused tests. No chassis, UI or economy payout redesign. Run the focused and required-types suites; tick `docs/BACKLOG.md` X3 only after reporting the tested bounds and any tuning change.
+
+
+### X4 - Tow and winch regression coverage
+- Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release, and invalid or missing inputs. Read `src/shared/Config/TowRules.luau` and `src/shared/Config/Winch.luau` as contracts; do not tune them.
+- Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick X4 in `docs/BACKLOG.md` after review.
+
+### X5 - Weather and regional atmosphere config coverage
+- Add `tests/test_weather_config.luau`; read `src/shared/Config/Weather.luau` and `src/shared/Config/RegionAtmosphere.luau`. Check region coverage, valid references and bounds at configuration boundaries; report any production changes separately.
+- Exit: the focused test and `python tools/run_tests.py --require-types` pass; tick X5 in `docs/BACKLOG.md` after review.
 
 ## Gemini
-1. Finish G7 (empty, loading and error states for every panel that fetches data), then G8 (Blender mesh pipeline, headless), then G9 (accessibility and polish).
-2. G10 onward are in docs/BACKLOG.md; take them in order. Always end with docs/tickets/gemini/LATEST.md.
+
+`docs/tickets/gemini/LATEST.md` reports G1–G6 done. Check `DONE/` for evidence, not the older `docs/GEMINI_NEXT.md` instructions. Phone/controller QA is still pending. The G4 `DailyJobsActive` server attribute is assigned to Claude under C1; do not edit server files. Open the checkout on current `main` in Antigravity and say `go`. Work in this order, one ticket at a time: **G7 (CI lint first), G8a, G8b, G9b, G9a**. G8/G9 each need both subtickets before ticking the parent. No Studio, Roblox uploads, publishing or pushing.
+
+Continue with G10 onward in `docs/BACKLOG.md` in order, subject to the shared-folder rule. Always end a run with `docs/tickets/gemini/LATEST.md`.
 
 ## Studio QA (claude)
 - Daily streak (flag daily is on): in TEST, fire ServerStorage.DevDaily with "reset", then "next" x3 and x7. Expect toast "Daily streak: day N", teal paint at day 3, gold plate at day 7, no Output errors. Offline test tests/test_daily.luau already passes; Studio only confirms the client chip and plate.
