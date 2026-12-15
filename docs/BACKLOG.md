@@ -149,5 +149,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C60 Garage keys badge in the parts panel (BarnKeyService publishes player attribute BarnKeys; PartsUi shows "Garage keys: n"); recipe list and Build button already existed. Needs Studio look.
 - [ ] C61 BUILD comeback gift and streak catch-up popup client UI with claim button, reduced-motion safe (moved from G59).
 - [ ] C62 BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
-- [~] C63 BUILD first-time guidance client visuals: beam or arrow to the next objective, tip cards, auto-hide after the first salvage-to-sale loop (moved from G61).
+- [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
 - [ ] C64 BUILD storm weekend client visuals using existing particle and lighting tools, respects low graphics and reduced motion (moved from G58).

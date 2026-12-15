@@ -2302,3 +2302,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C59 winch markers client script, NOT verified in Studio (offline compile/type/lint only). Queued under Studio QA.
 
 2026-12-15 (claude): C60 keys badge in parts panel; offline checks only, NOT verified in Studio (queued).
+
+2026-12-15 (claude): C63 guide beam client script; offline checks only, NOT verified in Studio (queued).

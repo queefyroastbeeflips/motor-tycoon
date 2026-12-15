@@ -110,3 +110,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: 
 ## Studio QA (claude C59)
 - Flag winch on, join, go to a winch site (Config/Winch SITES): every "Stranded_*" truck shows an amber outline and a "STUCK TRUCK / N studs away" tag, readable on a phone-size window. Hook, reel to the post: the tag disappears when the truck is recovered and the "+$" toast shows. With reduced motion on, the outline does not pulse.
 - (claude C60) Flags recipes, barnKeys, physical parts on: open the parts panel; top row shows "Garage keys: n" (gold when n>0), updates after a road wreck strip finds a key and after opening the barn; recipe rows show Build; readable on phone size.
+- (claude C63) Fresh profile: a gold beam runs from the character to the current objective until the first pickup is done (and at tier 0); disappears within 14 studs; no scrolling with reduced motion; gone for returning players.
