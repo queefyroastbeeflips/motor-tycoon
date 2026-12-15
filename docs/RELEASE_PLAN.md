@@ -62,3 +62,13 @@ Hook files get small additions only. If every lane is in COOLDOWN, log it, reche
 - CI is green on main, offline tests pass, audit_remotes shows 0, MapAudit passes.
 - OWNER_TODO.md is up to date and in order. The Manager then reports "AI side complete" and keeps running only
   bug-fix and polish tasks from LANE_WORKLIST.md.
+
+## Permissions clarified (2026-12-14, after the first scheduled run held work)
+"No credentials" means: never type, read, store or send a password, token or API key, and never log in to Roblox or any account. It does NOT block tools that are already signed in on this PC. These are allowed and expected every run:
+- python tools/hermes/lane.py claude|codex|gemini|gemini-app (the CLIs are already logged in)
+- git pull, commit, and push to main with the existing git login (git -c push.negotiate=true push -q origin HEAD:main)
+- gh run list / gh run view to read CI
+- running tests, stylua, selene, luau, rojo
+"No spend" means no paid actions. The subscriptions already cover these lanes; use them. Only a clearly paid step (buying Robux, an API key with billing) is off limits.
+Commit and push every finished, checked change yourself (own lane's files only, pull --rebase first). Do not leave finished work sitting uncommitted. Do not hold a task because of "credentials": dispatch it.
+Windows quirk: run_tests --require-types fails on Windows because the diagnostics parser rejects backslash paths. That is a Claude-lane fix task (tools/run_tests.py); until it is fixed, CI on Linux is the type check and `gh run view` is how to read it.
