@@ -80,6 +80,65 @@ local SLOT_ICON: { [string]: string } = {
 	rack = "Rack",
 }
 
+local BADGE_ICON: { [string]: { tile: string, tag: string } } = {
+	welcome = { tile = "VintageBadge", tag = "WL" },
+	first_paycheck = { tile = "Coins", tag = "$1" },
+	wheels = { tile = "Wheel", tag = "TRK" },
+	tool_time = { tile = "Torch", tag = "TOL" },
+	open_for_business = { tile = "Gear", tag = "MCH" },
+	tier_1 = { tile = "VintageBadge", tag = "T1" },
+	tier_2 = { tile = "VintageBadge", tag = "T2" },
+	tier_3 = { tile = "VintageBadge", tag = "T3" },
+	tier_4 = { tile = "VintageBadge", tag = "T4" },
+	tier_5 = { tile = "VintageBadge", tag = "T5" },
+	lucky_find = { tile = "ChromeTrim", tag = "RAR" },
+	purple_haze = { tile = "SpectralChrome", tag = "EPC" },
+	gold_rush = { tile = "GoldWire", tag = "LGD" },
+	tow_pro = { tile = "Winch", tag = "TOW" },
+	night_shift = { tile = "Electrical", tag = "NGT" },
+	storm_chaser = { tile = "Torch", tag = "STM" },
+	i_believe = { tile = "SpectralChrome", tag = "GHO" },
+	tuned_in = { tile = "Electrical", tag = "RAD" },
+	grave_digger = { tile = "Hood", tag = "DIG" },
+	barn_finder = { tile = "Door", tag = "BRN" },
+	team_player = { tile = "Bed", tag = "CNV" },
+	week_warrior = { tile = "Coins", tag = "7D" },
+	rush_hour = { tile = "Engine", tag = "RSH" },
+	bookworm = { tile = "MixedScrap", tag = "CDX" },
+	full_load = { tile = "Bundle", tag = "90%" },
+	combo_king = { tile = "Cube", tag = "x10" },
+	sky_high = { tile = "Bumper", tag = "150" },
+	last_hauler = { tile = "Winch", tag = "END" },
+}
+
+local PASS_KIND_ICON: { [string]: string } = {
+	coins = "Coins",
+	crate = "Bundle",
+	paint = "ChromeTrim",
+	skin = "Hood",
+	decor = "Electrical",
+	title = "VintageBadge",
+	slot = "Bolts",
+	vehicle = "Winch",
+}
+
+local SECRET_REGION_FALLBACK = { tile = "SpectralChrome", tag = "???" }
+
+local REGION_ICON: { [string]: { tile: string, tag: string, secret: boolean? } } = {
+	Westfield = { tile = "Door", tag = "WF" },
+	Ironworks = { tile = "Gear", tag = "IW" },
+	PineRidge = { tile = "Rack", tag = "PR" },
+	CrusherQuarry = { tile = "Cube", tag = "CQ" },
+	OldSmokey = { tile = "Torch", tag = "OS" },
+	Dustbowl = { tile = "Wheel", tag = "DB" },
+	Bogwater = { tile = "Winch", tag = "BW" },
+	WhiteoutValley = {
+		tile = SECRET_REGION_FALLBACK.tile,
+		tag = SECRET_REGION_FALLBACK.tag,
+		secret = true,
+	},
+}
+
 local SHOP_ITEM_ICON: { [string]: string } = {
 	HeavyPickup = "Wheel",
 	Offroad4x4 = "Wheel",
@@ -107,6 +166,14 @@ local SHOP_ITEM_ICON: { [string]: string } = {
 	DismantleBay = "Door",
 }
 
+function IconSheet.hasTile(key: string): boolean
+	return IconSheet.TILES[key] ~= nil
+end
+
+function IconSheet.hasTag(key: string): boolean
+	return FALLBACK_TAG[key] ~= nil
+end
+
 function IconSheet.rectFor(key: string): (number, number, number)
 	local coord = IconSheet.TILES[key] or IconSheet.TILES.Bolts
 	return coord.col * IconSheet.TILE_SIZE, coord.row * IconSheet.TILE_SIZE, IconSheet.TILE_SIZE
@@ -114,6 +181,68 @@ end
 
 function IconSheet.keyForPart(slot: string): string
 	return SLOT_ICON[slot] or "Gear"
+end
+
+function IconSheet.hasBadge(badgeKey: string): boolean
+	return BADGE_ICON[badgeKey] ~= nil
+end
+
+function IconSheet.keyForBadge(badgeKey: string): string
+	local entry = BADGE_ICON[badgeKey]
+	return if entry then entry.tile else "VintageBadge"
+end
+
+function IconSheet.tagForBadge(badgeKey: string): string
+	local entry = BADGE_ICON[badgeKey]
+	return if entry then entry.tag else FALLBACK_TAG.VintageBadge
+end
+
+function IconSheet.hasPassKind(kind: string): boolean
+	return PASS_KIND_ICON[kind] ~= nil
+end
+
+function IconSheet.hasPassReward(iconKey: string?, kind: string?): boolean
+	if typeof(iconKey) == "string" and iconKey ~= "" then
+		return IconSheet.TILES[iconKey] ~= nil and FALLBACK_TAG[iconKey] ~= nil
+	end
+	return typeof(kind) == "string" and PASS_KIND_ICON[kind] ~= nil
+end
+
+function IconSheet.keyForPassReward(iconKey: string?, kind: string?): string
+	if typeof(iconKey) == "string" and iconKey ~= "" and IconSheet.TILES[iconKey] ~= nil then
+		return iconKey
+	end
+	if typeof(kind) == "string" and PASS_KIND_ICON[kind] ~= nil then
+		return PASS_KIND_ICON[kind]
+	end
+	return "Bolts"
+end
+
+function IconSheet.hasRegion(regionId: string, isSecret: boolean?): boolean
+	if isSecret then
+		return IconSheet.TILES[SECRET_REGION_FALLBACK.tile] ~= nil
+	end
+	return REGION_ICON[regionId] ~= nil
+end
+
+function IconSheet.keyForRegion(regionId: string, isSecret: boolean?): string
+	if isSecret then
+		return SECRET_REGION_FALLBACK.tile
+	end
+	local entry = REGION_ICON[regionId]
+	return if entry then entry.tile else "Bolts"
+end
+
+function IconSheet.tagForRegion(regionId: string, isSecret: boolean?): string
+	if isSecret then
+		return SECRET_REGION_FALLBACK.tag
+	end
+	local entry = REGION_ICON[regionId]
+	return if entry then entry.tag else FALLBACK_TAG.Bolts
+end
+
+function IconSheet.hasShopItem(itemId: string): boolean
+	return SHOP_ITEM_ICON[itemId] ~= nil
 end
 
 function IconSheet.keyForShopItem(itemId: string, kind: string): string

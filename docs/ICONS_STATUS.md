@@ -28,6 +28,29 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
   - **Map legend tiles (`128x128` RGBA):** `legend_you.png`, `legend_highway.png`, `legend_dirt_road.png`, `legend_open_zone.png`, `legend_locked_zone.png`, `legend_region_hub.png`, `legend_mystery.png`.
   - **Contact sheets:** [map_zones_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_zones_sheet.png) and [map_legend_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_legend_sheet.png).
 
+## Fallback Icon Mappings (G37)
+Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`. When multiple items share one of the 28 `IconSheet.TILES` atlas tiles, `IconSheet` provides both the atlas tile fallback code (`FALLBACK_TAG`) and domain-specific fallback codes (`tagForBadge`, `tagForRegion`).
+
+### Badges (`Config/Badges.IDS`, 28 keys)
+- **Starter & Progression:** `welcome` → `VintageBadge` (`BDG` / `WL`), `first_paycheck` → `Coins` (`CSH` / `$1`), `wheels` → `Wheel` (`TIR` / `TRK`), `tool_time` → `Torch` (`CUT` / `TOL`), `open_for_business` → `Gear` (`MCH` / `MCH`), `tier_1`..`tier_5` → shared `VintageBadge` (`BDG` / `T1`..`T5`).
+- **Finds & Salvage:** `lucky_find` → `ChromeTrim` (`TRM` / `RAR`), `purple_haze` → `SpectralChrome` (`SPC` / `EPC`), `gold_rush` → `GoldWire` (`GLD` / `LGD`), `tow_pro` → `Winch` (`WIN` / `TOW`), `night_shift` → `Electrical` (`DET` / `NGT`), `storm_chaser` → `Torch` (`CUT` / `STM`).
+- **Secrets:** `i_believe` → `SpectralChrome` (`SPC` / `GHO`), `tuned_in` → `Electrical` (`DET` / `RAD`), `grave_digger` → `Hood` (`HOD` / `DIG`), `barn_finder` → `Door` (`DOR` / `BRN`).
+- **Milestones:** `team_player` → `Bed` (`BED` / `CNV`), `week_warrior` → `Coins` (`CSH` / `7D`), `rush_hour` → `Engine` (`ENG` / `RSH`), `bookworm` → `MixedScrap` (`SCR` / `CDX`), `full_load` → `Bundle` (`BND` / `90%`), `combo_king` → `Cube` (`PRS` / `x10`), `sky_high` → `Bumper` (`BMP` / `150`), `last_hauler` → `Winch` (`WIN` / `END`).
+
+### Season Pass (`Config/Pass.LEVELS`, 40 tiers)
+- **Direct tier `iconKey` tiles:** `Coins` (`CSH`), `Engine` (`ENG`), `ChromeTrim` (`TRM`), `Bundle` (`BND`), `Wheel` (`TIR`), `VintageBadge` (`BDG`), `Hood` (`HOD`), `SpectralChrome` (`SPC`), `Electrical` (`DET`), `Bolts` (`ITM`), `Winch` (`WIN`).
+- **Reward `kind` fallbacks (`keyForPassReward`):** `coins` → `Coins` (`CSH`), `crate` → `Bundle` (`BND`), `paint` → `ChromeTrim` (`TRM`), `skin` → `Hood` (`HOD`), `decor` → `Electrical` (`DET`), `title` → `VintageBadge` (`BDG`), `slot` → `Bolts` (`ITM`), `vehicle` → `Winch` (`WIN`).
+
+### Shop Items (`Config/Shops`, 24 items)
+- **Vehicles:** `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`); `TowTruck` → `Winch` (`WIN`); `UtilityTrailer`, `Flatbed` → `Bed` (`BED`); `Forklift` → `Frame` (`FRK`).
+- **Tools:** `CuttingTorch`, `PlasmaCutter`, `HydraulicShear`, `DemolitionRig` → `Torch` (`CUT`); `IndustrialShredder` → `Gear` (`MCH`); `WreckingCrane`, `WinchRope`, `SteelCable`, `HeavyWinch` → `Winch` (`WIN`); `HandCart` → `Frame` (`FRK`); `MetalDetector` → `Electrical` (`DET`).
+- **Machines:** `SortingConveyor` → `SteelSheet` (`CNV`); `MetalPress`, `Crusher` → `Cube` (`PRS`); `Shredder` → `Gear` (`MCH`); `RestorationBench` → `Engine` (`ENG`); `DismantleBay` → `Door` (`DOR`).
+- **Kind fallbacks (`keyForShopItem`):** `Vehicle` → `Wheel` (`TIR`), `Tool` → `Torch` (`CUT`), `Machine` → `Gear` (`MCH`), default → `Bolts` (`ITM`).
+
+### Regions (`Config/Regions.list`, 7 non-secret + secret fallback)
+- **Non-secret regions:** `Westfield` → `Door` (`DOR` / `WF`), `Ironworks` → `Gear` (`MCH` / `IW`), `PineRidge` → `Rack` (`RCK` / `PR`), `CrusherQuarry` → `Cube` (`PRS` / `CQ`), `OldSmokey` → `Torch` (`CUT` / `OS`), `Dustbowl` → `Wheel` (`TIR` / `DB`), `Bogwater` → `Winch` (`WIN` / `BW`).
+- **Secret region fallback (`secret = true`, incl. `WhiteoutValley`):** `SpectralChrome` (`SPC` / `???`).
+
 ## Next Owner (Parker) Steps
 1. Upload the 21 `assets/ui/icons/meshy/*.png` assets and desired `assets/ui/icons/icon_*.png` / `assets/ui/minimap/minimap_*.png` assets in Roblox Studio Asset Manager.
 2. Upload `assets/ui/map/region_*.png`, `assets/ui/map/zone_locked_overlay.png`, `assets/ui/map/zone_lock_badge.png`, and `assets/ui/map/legend_*.png` in Studio Asset Manager and paste the resulting `rbxassetid://` strings into `src/client/MapZones.luau` (`assetId` slots; procedural vector badges/overlays remain active whenever `assetId == ""`).
