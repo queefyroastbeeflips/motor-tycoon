@@ -223,10 +223,14 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=20261215)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--bed-mult", type=float, default=1.0, help="sensitivity: scale every truck bed weight")
+    ap.add_argument("--tiers", default="", help="override earned thresholds, e.g. 2=25000,3=90000,4=250000,5=600000 (copy only, no Config edit)")
     ap.add_argument("--runs", type=int, default=25, help="seeds seed..seed+runs-1, medians reported")
     args = ap.parse_args(argv)
     m = Model()
     m.bed_mult = args.bed_mult
+    for part in filter(None, args.tiers.split(",")):
+        k, v = part.split("=")
+        m.tiers[int(k)] = int(v)
     results = [m.run(args.seed + i) for i in range(args.runs)]
 
     def med(xs):

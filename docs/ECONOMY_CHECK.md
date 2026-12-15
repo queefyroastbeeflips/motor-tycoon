@@ -273,3 +273,17 @@ Pools: tier 2+ adds Aluminium and AluminiumBundle; later regions add theirs when
 4. Planner: correct the model's assumptions from that run, then decide E4 (thresholds) in one commit.
 5. Brass with Update 1 (Quarry) and Update 2 (Old Smokey); Catalytic Converters and the Heavy Trailer with Season 1;
    Battery Cells with Season 2.
+
+## C17 Economy proposal v2 (claude, 2026-12-15) - PROPOSAL ONLY, no Config edited
+Tool: `python tools/balance_sim.py --tiers 2=25000,3=90000,4=250000,5=600000` overrides the earned thresholds in a copy (seed 20261215, 25 runs, medians). Same ASSUMPTIONS as C2; advisory until timed in Studio.
+
+| Hours to tier | Bible | Now (60k/300k/800k/2.5M) | 2b (25k/90k/250k/600k) | B (30k/110k/300k/800k) |
+|---|---|---|---|---|
+| T2 | 0.9-1.1 | 2.31 | 1.17 | 1.31 |
+| T3 | 3.5-4.0 | 11.89 | 3.79 | 4.55 |
+| T4 | 9-11 | 32.67 | 10.73 | 12.78 |
+| T5 | 25-30 | 128.04 | 32.8 | 43.84 |
+
+Money sinks, hours when first bought: Hydraulic Shear 2.31 now / 2.06 (2b) / 2.03 (B); Demolition Rig 13.89 / 17.21 / 15.96; Industrial Shredder 41.67 / not within the sim horizon / not within it; Wrecking Crane never in any column.
+Reading: 2b is the only column inside the bible for T2-T4 and closest on T5 (32.8, still 9% over). B runs 15-45% slow at T3-T5 (the earlier 38.68 T5 in C14 also moved Dustbowl/Bogwater unlock; this run changes thresholds only, so 43.84). Cheaper tiers push the Rig later because income per minute drops slightly (432 vs 473 coins/min at the T1 loop), so the top two tools need their prices or a late-game loop reviewed; with 2b the Shredder and Crane are out of reach inside the horizon, which is a content gap, not a reason to keep slow tiers.
+Recommendation: adopt 2b for `Progression.luau` plus a T5 tweak to about 500,000 (estimate, rerun the sim to confirm), then time T1-T3 in Studio. Owner decision needed; nothing applied.
