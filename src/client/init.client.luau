@@ -21,6 +21,7 @@ local IncomeRate = require(Config:WaitForChild("IncomeRate"))
 local Machines = require(Config:WaitForChild("Machines"))
 local Vehicles = require(Config:WaitForChild("Vehicles"))
 local Tools = require(Config:WaitForChild("Tools"))
+local Progression = require(Config:WaitForChild("Progression"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Build = require(Config:WaitForChild("Build"))
 local Pricing = require(Config:WaitForChild("Pricing"))
@@ -38,6 +39,7 @@ gui.Parent = playerGui
 
 -- Every panel: dark ink with a thin gold edge, as on the welcome card.
 local UiKit = require(script:WaitForChild("UiKit"))
+local IconSheet = require(script:WaitForChild("IconSheet"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local function panelLook(panel: Frame)
@@ -158,8 +160,8 @@ end)
 local shopFrame = Instance.new("Frame")
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
-shopFrame.Size = UDim2.fromOffset(380, 360)
-shopFrame.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+shopFrame.Size = UDim2.fromOffset(460, 380)
+shopFrame.BackgroundColor3 = P.INK
 shopFrame.Visible = false
 shopFrame.Parent = gui
 panelLook(shopFrame)
@@ -239,6 +241,9 @@ local function renderShop(shopId: string)
 	end
 	local tierValue = player:GetAttribute("Tier")
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
+	local cam = Workspace.CurrentCamera
+	local viewportX = if cam then cam.ViewportSize.X else 1920
+	local compact = IconSheet.isCompactCard(viewportX)
 	title.Text = string.format("%s  -  Tier %d", shop.displayName, tier)
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
@@ -260,81 +265,124 @@ local function renderShop(shopId: string)
 		local owned = item.kind ~= "Machine"
 			and player:GetAttribute("Owned_" .. item.itemId) == true
 		local needTier = if item.stock == "Restricted" then (item.unlockTier or 0) else 0
-		local locked = tier < needTier
-		local ownedCount = player:GetAttribute("MachineCount_" .. item.itemId)
-		local price = Pricing.price(
-			item.kind,
-			item.price,
-			if typeof(ownedCount) == "number" then ownedCount else 0
-		)
+		local locked = not owned and tier < needTier
+		local ownedAttr = player:GetAttribute("MachineCount_" .. item.itemId)
+		local ownedCount = if typeof(ownedAttr) == "number" then ownedAttr else 0
+		local price = Pricing.price(item.kind, item.price, ownedCount)
 		local stats = player:FindFirstChild("leaderstats")
 		local money = stats and stats:FindFirstChild("Money")
 		local short = if money and money:IsA("IntValue")
 			then math.max(0, price - money.Value)
 			else 0
 		local toolInfo = Tools[item.itemId]
+		local unlockText = if locked
+			then IconSheet.unlockRequirement(needTier, Progression, formatMoney)
+			else nil
+		local ownedText = if item.kind == "Machine"
+			then string.format("Owned: %d", ownedCount)
+			elseif owned then "Owned: 1/1"
+			else "Owned: 0"
+		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
+		local iconAccent = if owned then P.GREEN elseif locked then P.AMBER else P.GOLD
 
+		local rowHeight = if compact
+			then (if toolInfo or unlockText then 112 else 98)
+			else (if toolInfo and unlockText
+				then 86
+				elseif toolInfo or unlockText then 74
+				else 64)
 		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, if toolInfo then 68 else 56)
-		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+		row.Size = UDim2.new(1, -6, 0, rowHeight)
+		row.BackgroundColor3 = if owned
+			then Color3.fromRGB(36, 44, 42)
+			elseif locked then Color3.fromRGB(36, 38, 48)
+			else P.ROW
 		-- Things you can still buy come first; what you own sinks to the bottom (a phone shows about two rows).
 		rowIndex += 1
-		row.LayoutOrder = rowIndex + (if owned then 1000 else 0)
+		row.LayoutOrder = rowIndex + (if owned then 1000 elseif locked then 500 else 0)
 		row.Parent = list
 		local rowRound = Instance.new("UICorner")
 		rowRound.CornerRadius = UDim.new(0, 8)
 		rowRound.Parent = row
-		if owned then
-			row.BackgroundColor3 = Color3.fromRGB(36, 40, 50)
-		end
+		local rowStroke = Instance.new("UIStroke")
+		rowStroke.Thickness = 1
+		rowStroke.Color = if owned then P.GREEN elseif locked then P.AMBER else P.ROW_ALT
+		rowStroke.Transparency = if owned then 0.35 elseif locked then 0.45 else 0.75
+		rowStroke.Parent = row
 
-		-- Name on top, price (and what a tool does) underneath: nothing wraps into anything else.
+		local iconSize = if compact then 40 else 44
+		local iconPos = if compact then UDim2.fromOffset(8, 8) else UDim2.new(0, 8, 0.5, -22)
+		IconSheet.createIconBadge(row, iconKey, iconSize, iconPos, iconAccent, locked)
+
+		local textX = if compact then 54 else 60
+		local textWidthOffset = if compact then -62 else -224
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
 			local label = Instance.new("TextLabel")
-			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -176, 0, height)
+			label.Position = UDim2.fromOffset(textX, y)
+			label.Size = UDim2.new(1, textWidthOffset, 0, height)
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextColor3 = P.TEXT
+			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.TextScaled = true
 			label.Font = font
 			label.Parent = row
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = size
+			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			limit.Parent = label
 			return label
 		end
-		line(6, 22, 18, Enum.Font.GothamBold).Text = displayName(item.itemId)
-		local detail = line(30, 18, 15, Enum.Font.GothamMedium)
-		detail.TextColor3 = Color3.fromRGB(255, 205, 60)
+		line(6, 20, 17, F.BOLD).Text = displayName(item.itemId)
+		local detail = line(27, 18, 14, F.BODY)
+		detail.TextColor3 = if owned then P.GREEN elseif locked then P.MUTED else P.GOLD
 		detail.Text = if owned
-			then "Yours already"
-			elseif locked then string.format(
-				"%s  -  needs Tier %d",
-				formatMoney(price),
-				needTier
-			)
-			else formatMoney(price)
-		if toolInfo then
-			local blurb = line(48, 16, 13, Enum.Font.Gotham)
-			blurb.TextColor3 = Color3.fromRGB(170, 175, 190)
+			then string.format("%s  \u{00B7}  %s", formatMoney(price), ownedText)
+			else string.format("%s  \u{00B7}  %s", formatMoney(price), ownedText)
+		if unlockText then
+			local req = line(46, 16, 12, F.BOLD)
+			req.TextColor3 = P.AMBER
+			req.Text = unlockText
+			if toolInfo then
+				local blurb = line(if compact then 62 else 64, 15, 11, F.REGULAR)
+				blurb.TextColor3 = P.MUTED
+				blurb.Text = toolInfo.blurb
+			end
+		elseif toolInfo then
+			local blurb = line(46, 16, 12, F.REGULAR)
+			blurb.TextColor3 = P.MUTED
 			blurb.Text = toolInfo.blurb
+		end
+		if compact then
+			local kindTag = Instance.new("TextLabel")
+			kindTag.Position = UDim2.new(0, 8, 1, -46)
+			kindTag.Size = UDim2.new(1, -170, 0, 38)
+			kindTag.BackgroundTransparency = 1
+			kindTag.TextXAlignment = Enum.TextXAlignment.Left
+			kindTag.TextTruncate = Enum.TextTruncate.AtEnd
+			kindTag.TextScaled = true
+			kindTag.Font = F.BODY
+			kindTag.TextColor3 = P.MUTED
+			kindTag.Text = item.kind
+			kindTag.Parent = row
+			local kLimit = Instance.new("UITextSizeConstraint")
+			kLimit.MaxTextSize = 12
+			kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			kLimit.Parent = kindTag
 		end
 		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
 		if not owned then
 			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
 			local pin = Instance.new("TextButton")
 			pin.Name = "Pin"
-			pin.AnchorPoint = Vector2.new(1, 0.5)
+			pin.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 			pin.Size = UDim2.fromOffset(44, 44)
-			pin.Position = UDim2.new(1, -118, 0.5, 0)
+			pin.Position = if compact then UDim2.new(1, -110, 1, -4) else UDim2.new(1, -116, 0.5, 0)
 			pin.Text = if isPinned then "Pinned" else "Pin"
 			pin.TextScaled = true
-			pin.Font = Enum.Font.GothamBold
-			pin.TextColor3 = if isPinned then Color3.fromRGB(24, 28, 36) else Color3.new(1, 1, 1)
-			pin.BackgroundColor3 = if isPinned
-				then Color3.fromRGB(255, 205, 60)
-				else Color3.fromRGB(70, 78, 96)
+			pin.Font = F.BOLD
+			pin.TextColor3 = if isPinned then P.ON_GOLD else P.TEXT
+			pin.BackgroundColor3 = if isPinned then P.GOLD else Color3.fromRGB(70, 78, 96)
 			pin.Parent = row
 			local pinRound = Instance.new("UICorner")
 			pinRound.CornerRadius = UDim.new(0, 8)
@@ -353,29 +401,29 @@ local function renderShop(shopId: string)
 			end)
 		end
 		local buy = Instance.new("TextButton")
-		buy.AnchorPoint = Vector2.new(1, 0.5)
-		buy.Size = UDim2.fromOffset(104, 44)
-		buy.Position = UDim2.new(1, -8, 0.5, 0)
-		buy.TextColor3 = Color3.new(1, 1, 1)
+		buy.Name = "Buy"
+		buy.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
+		buy.Size = UDim2.fromOffset(if compact then 96 else 102, 44)
+		buy.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
+		buy.TextColor3 = P.TEXT
 		buy.TextScaled = true
-		buy.Font = Enum.Font.GothamBold
+		buy.Font = F.BOLD
 		buy.Parent = row
 		local buyRound = Instance.new("UICorner")
 		buyRound.CornerRadius = UDim.new(0, 8)
 		buyRound.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
-		size.MaxTextSize = 18
+		size.MaxTextSize = 16
+		size.MinTextSize = UiKit.MIN_READABLE_TEXT
 		size.Parent = buy
 		if owned or locked then
 			buy.Text = if owned then "Owned" else "Locked"
-			buy.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			buy.BackgroundColor3 = P.DISABLED
 			buy.AutoButtonColor = false
 		else
 			-- Dim, with what is missing, but still pressable: the server has the real balance.
 			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"
-			buy.BackgroundColor3 = if short > 0
-				then Color3.fromRGB(96, 80, 54)
-				else Color3.fromRGB(50, 140, 80)
+			buy.BackgroundColor3 = if short > 0 then Color3.fromRGB(96, 80, 54) else P.GREEN
 			buy.Activated:Connect(function()
 				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
 				-- Refresh after the server has had time to apply the purchase and update attributes.
@@ -1774,7 +1822,7 @@ end)
 
 -- Phone and controller pass for the panels built in this file (planner Q29). In its own block to save registers.
 do
-	UiKit.fit(shopFrame, 380, 360)
+	UiKit.fit(shopFrame, 460, 380)
 	UiKit.fit(contractFrame, 420, 330)
 	UiKit.fit(codexFrame, 380, 330)
 
@@ -1912,12 +1960,15 @@ do
 			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{
-				[shopFrame :: GuiObject] = Vector2.new(380, 360),
+				[shopFrame :: GuiObject] = Vector2.new(460, 380),
 				[contractFrame :: GuiObject] = Vector2.new(420, 330),
 				[codexFrame :: GuiObject] = Vector2.new(440, 380),
 			}
 		do
 			UiKit.fit(panel, max.X, max.Y)
+		end
+		if shopFrame.Visible and currentShop then
+			renderShop(currentShop)
 		end
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)

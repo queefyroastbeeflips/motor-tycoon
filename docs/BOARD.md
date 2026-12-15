@@ -58,3 +58,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 04:22 UTC [gemini-app] DONE T-20261214-214124: G9a readable phone text and semantic state cues (G9 complete)
 - 2026-12-15 04:24 UTC [gemini-app] DONE T-20261214-214120: G8a car mesh import candidate and bounds pass
 - 2026-12-15 04:27 UTC [gemini-app] DONE T-20261214-214121: G8b parts, wreck and props mesh manifest verification (G8 complete)
+- 2026-12-15 04:31 UTC [gemini-app] DONE G10: Shop and Parts item cards, icon sheet atlas, owned counts, and responsive layouts
