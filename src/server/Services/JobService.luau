@@ -143,6 +143,8 @@ function JobService.reroll(player: Player, index: unknown)
 end
 
 function JobService.start()
+	-- The client shows its Jobs button from this; publish false too so it can hide.
+	ReplicatedStorage:SetAttribute("DailyJobsActive", Flags.enabled("dailyJobs"))
 	if not Flags.enabled("dailyJobs") then
 		return
 	end

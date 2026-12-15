@@ -1,6 +1,7 @@
 -- JobService (U5): flag off does nothing; flag on counts, claims once and pays through Ledger kind "daily".
 local flagOn = false
 local datas, paid, sent = {}, {}, 0
+local rsAttrs = {}
 local load = newServer({
 	Flags = {
 		enabled = function(name)
@@ -20,6 +21,11 @@ local load = newServer({
 		end,
 	},
 	NotifyService = { send = function() end },
+	Tiers = {
+		of = function()
+			return 0
+		end,
+	},
 	WeatherService = {
 		get = function()
 			return "Clear"
@@ -36,6 +42,30 @@ local load = newServer({
 		end,
 	},
 }, {
+	ReplicatedStorage = setmetatable({
+		SetAttribute = function(_, k, v)
+			rsAttrs[k] = v
+		end,
+	}, {
+		-- Shared.Config.X and Shared.X resolve to module names, as in the harness.
+		__index = function(_, key)
+			if key == "Shared" or key == "Config" then
+				return setmetatable({}, {
+					__index = function(_, name)
+						if name == "Config" then
+							return setmetatable({}, {
+								__index = function(_, n)
+									return n
+								end,
+							})
+						end
+						return name
+					end,
+				})
+			end
+			return key
+		end,
+	}),
 	Players = {
 		PlayerAdded = { Connect = function() end },
 		PlayerRemoving = { Connect = function() end },
@@ -73,3 +103,11 @@ Service.claim(player, 2)
 Service.claim(player, "1")
 Service.claim(player, 1.5)
 check(#paid == 1, "unfinished or malformed claims pay nothing")
+
+-- G4 handoff: start() publishes DailyJobsActive, false included.
+flagOn = false
+Service.start()
+check(rsAttrs.DailyJobsActive == false, "flag off: DailyJobsActive is published as false")
+flagOn = true
+Service.start()
+check(rsAttrs.DailyJobsActive == true, "flag on: DailyJobsActive is true")
