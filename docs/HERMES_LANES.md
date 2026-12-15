@@ -1,11 +1,26 @@
 # Hermes lanes (how the AIs are run)
 
-Ownership is in docs/AI_LANES.md. This file is only how Hermes drives them.
+Ownership is in docs/AI_LANES.md. This file is how Hermes drives them. The three AIs together develop the whole game; the split only keeps them out of each other's files.
 
-- One chat per AI in the Hermes project "Motor Tycoon": Claude, Codex, Gemini, plus QA. Work for a lane goes to that lane's chat only.
-- Claude and Codex run as Hermes providers (anthropic, openai-codex) so their chats keep history. Gemini runs through its CLI; tools/hermes/lane.py keeps its session.
-- QA/dispatcher: cheapest model that still has quota (Gemini Flash, then Haiku or a small Codex model, then local qwen3.5:9b). It writes each task, sends it to the lane, reads the result, runs tests (python3 tools/run_tests.py --require-types, stylua --check src), writes PASS or FAIL to docs/BOARD.md.
-- Quota: if a lane returns 429, usage limit, rate limit or a timeout, write COOLDOWN with the time in docs/QUOTA_STATUS.md and give the unfinished ticket (with the BOARD context) to the next AI. Re-check every 30 minutes.
-- Studio: only QA touches Studio, and only with the lock in docs/STUDIO_LOCK.md. No AI publishes to Roblox or spends money.
-- Limit per task: 15 iterations.
-- Next task: after each result the Manager reads docs/BOARD.md and picks the next ticket from docs/HANDOFF.md and docs/AI_LANES.md for the lane that owns it.
+## Setup
+- One Manager chat in Hermes (project "Motor Tycoon"). Model: Codex (provider openai-codex), fallback Claude Haiku. It never writes game code.
+- Workers run through tools/hermes/lane.py, each with its own saved session so it remembers earlier work: claude (Claude Code CLI), codex (Codex CLI), gemini (Antigravity, agy.exe; the old Gemini CLI is retired).
+- Shared memory is docs/BOARD.md (every task and result), docs/QUOTA_STATUS.md (cooldowns) and docs/HANDOFF.md.
+
+## The Manager's loop (runs on its own, a ticket at a time per lane)
+1. Read BOARD, QUOTA_STATUS, HANDOFF, GAME_BIBLE and the open lists in AI_LANES.
+2. If a lane has no ticket, plan one from the whole-game backlog (GAME_BIBLE, MAP_STORY, WORLD_LAYOUT, SYSTEMS_SPEC, QA_CHECKLIST, HANDOFF "not built" lists). Every lane should always have a next ticket.
+3. Write each ticket to a file (scope, files it may edit, files it may not, verified excerpt, definition of done) and run lane.py.
+4. Read the result. Run python tools/run_tests.py --require-types and stylua --check src. Write PASS or FAIL to BOARD.
+5. FAIL: send a fix ticket back to the same lane (session resume keeps its context). PASS: plan the next ticket from what it found.
+6. Run lanes in parallel when their file scopes do not overlap.
+
+## When a lane runs out of usage
+lane.py exits 75 and writes COOLDOWN to QUOTA_STATUS. The Manager gives the same ticket with its BOARD context to another lane that may do it (Claude, Codex, Gemini in that order), noting in the ticket that it is covering for the owner and must stay inside the ticket's files. Gemini-only work (3D models, icons, textures) waits for Gemini. Check `agy usage` for Gemini's windows. Re-test cooled lanes every 30 minutes and write RESTORED.
+If the Manager's own model is rate limited, Hermes falls back to the next one; carry on from BOARD.
+
+## Hard rules
+- Studio only through QA and the lock in docs/STUDIO_LOCK.md. One agent at a time.
+- Never publish to Roblox, never spend money, no credentials in files or prompts.
+- 15 iterations per task, no retry loops. Log a failing lane and move on.
+- Hook files (Remotes, Flags, init.server, Types) get small additions only, pull-rebase before, push after, note in HANDOFF.

@@ -1,7 +1,7 @@
 """Lane dispatcher for Hermes. Sends one task to one AI CLI, keeps that lane's session so it
 remembers earlier work, logs to docs/BOARD.md and flags quota errors in docs/QUOTA_STATUS.md.
 
-Usage:  python tools/hermes/lane.py <claude|codex|gemini> <prompt-file> [--repo PATH] [--new]
+Usage:  python tools/hermes/lane.py <claude|codex|gemini> <prompt-file> [--repo PATH] [--new]   (gemini = Antigravity, agy.exe)
 Exit codes: 0 ok, 75 quota/cooldown (re-route the ticket), 1 other error.
 The prompt goes in a FILE (quotes break on the command line). Result text is printed to stdout.
 """
@@ -36,8 +36,13 @@ def append(path, line):
         f.write(line + "\n")
 
 
-def build(lane, sid, new):
-    exe = shutil.which(lane)
+def agy_path():
+    local = os.path.join(os.environ.get("LOCALAPPDATA", ""), "agy", "bin", "agy.exe")
+    return shutil.which("agy") or (local if os.path.exists(local) else None)
+
+
+def build(lane, sid, new, pfile=""):
+    exe = agy_path() if lane == "gemini" else shutil.which(lane)
     if not exe:
         sys.exit("CLI not found: " + lane)
     if lane == "claude":
@@ -51,10 +56,11 @@ def build(lane, sid, new):
             base += ["resume", sid]
         return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"', "-"]
     if lane == "gemini":
-        cmd = [exe, "--skip-trust", "--approval-mode", "auto_edit", "-p", "Do the task given on stdin."]
+        # Gemini CLI is replaced by Antigravity (agy). It ignores stdin, so it reads the prompt from the file.
+        cmd = [exe, "--output-format", "json", "--mode", "accept-edits"]
         if sid and not new:
-            cmd += ["--resume", "latest"]
-        return cmd
+            cmd += ["--resume", sid]
+        return cmd + ["--print=Read the file " + os.path.abspath(pfile) + " and do exactly what it says."]
     sys.exit("unknown lane " + lane)
 
 
@@ -68,7 +74,11 @@ def parse(lane, out):
     if lane == "codex":
         m = re.search(r"session id:\s*([0-9a-f-]{36})", out)
         return (m.group(1) if m else None), out
-    return "latest", out
+    try:
+        j = json.loads(out.strip().splitlines()[-1])
+        return j.get("conversation_id"), j.get("response", out)
+    except Exception:
+        return None, out
 
 
 def main():
@@ -84,7 +94,7 @@ def main():
     sid = state.get(lane, {}).get("session")
     with open(pfile, encoding="utf-8") as f:
         prompt = f.read()
-    p = subprocess.run(build(lane, sid, new), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace")
+    p = subprocess.run(build(lane, sid, new, pfile), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace")
     out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
     new_sid, text = parse(lane, p.stdout or out)
     if lane == "codex" and not new_sid:
