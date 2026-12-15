@@ -497,8 +497,90 @@ def rust_patches(shell, seed=7, blobs=9, lift=0.03):
     return obj
 
 
+def barrel_rust():
+    """Rusted OldSmokey / Ironworks twin oil barrel cluster."""
+    bm = bmesh.new()
+    for cx, cz, h in ((-1.1, -0.3, 3.3), (1.15, 0.35, 3.1)):
+        cyl(bm, cx, cz, 1.05, 0, h, 14)
+    drums = obj_of("Drum", bm, (0.42, 0.20, 0.12), 0.85, 0.35, 0.04, True)
+    bm2 = bmesh.new()
+    for cx, cz, h in ((-1.1, -0.3, 3.3), (1.15, 0.35, 3.1)):
+        for y in (0.35, 1.55, h - 0.3):
+            cyl(bm2, cx, cz, 1.12, y, y + 0.16, 14)
+        cyl(bm2, cx, cz, 0.3, h, h + 0.14, 10)
+    return {"Drum": drums, "Rings": obj_of("Rings", bm2, (0.28, 0.24, 0.22), 0.75, 0.5, 0.02)}
+
+
+def barrel_hazard():
+    """CrusherQuarry / Bogwater hazard yellow & charcoal barrel pair."""
+    bm = bmesh.new()
+    for cx, cz in ((-1.05, 0), (1.05, 0.2)):
+        cyl(bm, cx, cz, 1.02, 0, 3.35, 14)
+    drums = obj_of("Drum", bm, (0.90, 0.68, 0.10), 0.45, 0.3, 0.04, True)
+    bm2 = bmesh.new()
+    for cx, cz in ((-1.05, 0), (1.05, 0.2)):
+        cyl(bm2, cx, cz, 1.08, 1.35, 1.95, 14)
+        cyl(bm2, cx, cz, 0.32, 3.35, 3.5, 10)
+    return {"Drum": drums, "Band": obj_of("Band", bm2, (0.16, 0.17, 0.20), 0.55, 0.5, 0.02)}
+
+
+def tyre_wall():
+    """Stacked 2x3 race / Dustbowl barrier tyre wall."""
+    bm = bmesh.new()
+    for row in range(2):
+        for col in (-2.9, 0.0, 2.9):
+            tyre(bm, col, 0, row * 1.05, r=1.42, w=1.0, n=12)
+    return {"Tyres": obj_of("Tyres", bm, (0.04, 0.04, 0.045), 0.9, bevel=0.0, smooth=True)}
+
+
+def tyre_big():
+    """Oversized quarry / swamp crawler tractor tyre resting upright on a wedge block."""
+    bm = bmesh.new()
+    wheel_x(bm, 0, 2.3, 0, 2.3, 1.45, 16)
+    tire = obj_of("Tyres", bm, (0.05, 0.05, 0.055), 0.9, bevel=0.04, smooth=True)
+    bm2 = bmesh.new()
+    box(bm2, -1.0, 1.0, 0, 0.7, 1.5, 2.5)
+    box(bm2, -1.0, 1.0, 0, 0.7, -2.5, -1.5)
+    return {"Tyres": tire, "Chock": obj_of("Chock", bm2, (0.55, 0.40, 0.22), 0.85, 0.0, 0.03)}
+
+
+def fence_wood():
+    """PineRidge split-rail rustic timber fence section (12 studs wide)."""
+    bm = bmesh.new()
+    for x in (-5.4, 0.0, 5.4):
+        box(bm, x - 0.25, x + 0.25, 0, 4.4, -0.25, 0.25)
+    posts = obj_of("Posts", bm, (0.42, 0.29, 0.16), 0.9, 0.0, 0.04)
+    bm2 = bmesh.new()
+    for y in (1.4, 2.9):
+        box(bm2, -5.8, 5.8, y - 0.18, y + 0.18, -0.35, -0.15)
+    return {"Posts": posts, "Rails": obj_of("Rails", bm2, (0.56, 0.41, 0.24), 0.88, 0.0, 0.03)}
+
+
+def fence_rust():
+    """OldSmokey / Dustbowl corrugated weathered metal panel fence."""
+    bm = bmesh.new()
+    for x in (-5.2, 5.2):
+        cyl(bm, x, 0, 0.22, 0, 5.2, 8)
+    posts = obj_of("Posts", bm, (0.34, 0.26, 0.22), 0.75, 0.55, 0.02)
+    bm2 = bmesh.new()
+    box(bm2, -5.1, 5.1, 0.4, 4.6, -0.12, 0.12)
+    return {"Posts": posts, "Sheets": obj_of("Sheets", bm2, (0.50, 0.27, 0.17), 0.85, 0.4, 0.02)}
+
+
+def fence_steel():
+    """Westfield / Ironworks bolted safety steel guardrail."""
+    bm = bmesh.new()
+    for x in (-4.8, 0.0, 4.8):
+        box(bm, x - 0.2, x + 0.2, 0, 3.1, -0.22, 0.22)
+    posts = obj_of("Posts", bm, (0.28, 0.30, 0.34), 0.5, 0.7, 0.03)
+    bm2 = bmesh.new()
+    box(bm2, -5.6, 5.6, 1.5, 2.5, -0.45, -0.15)
+    return {"Posts": posts, "Rail": obj_of("Rail", bm2, (0.76, 0.78, 0.82), 0.35, 0.8, 0.03)}
+
+
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
-             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift, StreetLamp=street_lamp, JerseyBarrier=jersey_barrier, CableDrum=cable_drum, EngineHoist=engine_hoist, ToolChest=tool_chest, PipeStack=pipe_stack, WaterTank=water_tank, Billboard=billboard)
+             ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift, StreetLamp=street_lamp, JerseyBarrier=jersey_barrier, CableDrum=cable_drum, EngineHoist=engine_hoist, ToolChest=tool_chest, PipeStack=pipe_stack, WaterTank=water_tank, Billboard=billboard,
+             BarrelRust=barrel_rust, BarrelHazard=barrel_hazard, TyreWall=tyre_wall, TyreBig=tyre_big, FenceWood=fence_wood, FenceRust=fence_rust, FenceSteel=fence_steel)
 
 
 

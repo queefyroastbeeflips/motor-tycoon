@@ -131,7 +131,7 @@
     ]
   },
   "Muscle.png": {
-    "hash": "d260b71bf9d4df345c7c41569a1fe764b23a6faaf4556cb5ef068c786ee8c1a3",
+    "hash": "3c345f60d1bbeb2d8977ee6c0037442080ef8d16d995e0a2ef6bdc7686d07728",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Muscle_Body.obj",
@@ -187,7 +187,7 @@
     ]
   },
   "Pickup.png": {
-    "hash": "9e81f813af44b3f5a705022ae565b3021a1f84ebd1faf0a99ae3b75fe1b6aa47",
+    "hash": "326c3cc6358210052d05c9107a767340e51e5c0b1aa06203eca82b3713b84104",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Pickup_Body.obj",
@@ -203,6 +203,22 @@
     "sources": [
       "assets/meshes/props/prop_Barrel_Drum.obj",
       "assets/meshes/props/prop_Barrel_Rings.obj"
+    ]
+  },
+  "Prop_BarrelHazard.png": {
+    "hash": "ebc7f20b1fa194b8d14924ab6ba86a86e694bce4f1be8f6c4f41e00681abf57c",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_BarrelHazard_Band.obj",
+      "assets/meshes/props/prop_BarrelHazard_Drum.obj"
+    ]
+  },
+  "Prop_BarrelRust.png": {
+    "hash": "2d9a559840ac7769a4ee4c26554adb4acf27d84f96d489c7da7c1703cd8e2fdd",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_BarrelRust_Drum.obj",
+      "assets/meshes/props/prop_BarrelRust_Rings.obj"
     ]
   },
   "Prop_Billboard.png": {
@@ -271,12 +287,36 @@
       "assets/meshes/props/prop_EngineHoist_Hoist.obj"
     ]
   },
+  "Prop_FenceRust.png": {
+    "hash": "e03d220c1413ce6788f5481dbb7dc7f5ebfac79955e44c7cd7e4a0b21df3a230",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_FenceRust_Posts.obj",
+      "assets/meshes/props/prop_FenceRust_Sheets.obj"
+    ]
+  },
   "Prop_FenceSection.png": {
     "hash": "bcd975989a3b4be4786c8c30af6b77bc4c72b6ad7f544fca688fbd4f4ed41024",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_FenceSection_Mesh.obj",
       "assets/meshes/props/prop_FenceSection_Posts.obj"
+    ]
+  },
+  "Prop_FenceSteel.png": {
+    "hash": "e8046aec3bbc03869a11423d01262dfcef5344a8b55accb626e4966abd820326",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_FenceSteel_Posts.obj",
+      "assets/meshes/props/prop_FenceSteel_Rail.obj"
+    ]
+  },
+  "Prop_FenceWood.png": {
+    "hash": "9a8d22544325e0a13454181cd9a51e46240f1b7df9ddab2dbe380f4e148bc68c",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_FenceWood_Posts.obj",
+      "assets/meshes/props/prop_FenceWood_Rails.obj"
     ]
   },
   "Prop_Forklift.png": {
@@ -375,6 +415,14 @@
       "assets/meshes/props/prop_ToolChest_Trim.obj"
     ]
   },
+  "Prop_TyreBig.png": {
+    "hash": "4803c39bd47bfea240e06107c775f3e7f50a81289bf68b4137df80f584851579",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_TyreBig_Chock.obj",
+      "assets/meshes/props/prop_TyreBig_Tyres.obj"
+    ]
+  },
   "Prop_TyrePile.png": {
     "hash": "f3ba90878617351204002d308fafdad74ea1db9531460fbb6e46bb59c4116c65",
     "kind": "prop",
@@ -387,6 +435,13 @@
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_TyreStack_Tyres.obj"
+    ]
+  },
+  "Prop_TyreWall.png": {
+    "hash": "e74ed957a8849b672d80ac61c83dae748382c949f6ab334f87d3637f9a45ac48",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_TyreWall_Tyres.obj"
     ]
   },
   "Prop_WaterTank.png": {
@@ -441,7 +496,7 @@
     ]
   },
   "Sedan.png": {
-    "hash": "b55c85f8dbc15b693c8a23a72b4ae6c6c851f5981ee951a80b3a8fd35beabe1d",
+    "hash": "ce21a34b4c67aed22fc0a480ea5576587ce2fca49eb4a10103c17f3b5afbfb5f",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Sedan_Body.obj",
@@ -541,6 +596,33 @@
       "assets/meshes/wrecks/Wreck_Coupe_Trim.obj"
     ]
   },
+  "Wreck_CoupeD1.png": {
+    "hash": "fafd78c7b4bfa041c286eaa992d76483defb6eeab86ccb35afe5afde08f3e714",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CoupeD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD1_Trim.obj"
+    ]
+  },
+  "Wreck_CoupeD2.png": {
+    "hash": "7c760a8c4bd00641884feb48a2dbb3836ab9993efcac4bfad91d0983c35febd5",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CoupeD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD2_Trim.obj"
+    ]
+  },
+  "Wreck_CoupeD3.png": {
+    "hash": "430d9dec0abd7c9ab0e63eaddf23ee9f984bf50142117d63bb3f33e5d09480ca",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CoupeD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CoupeD3_Trim.obj"
+    ]
+  },
   "Wreck_Cruiser.png": {
     "hash": "9bffad260a3c911a52d67fc7deb7920383c044b60fe13bf315d9edcb478de897",
     "kind": "wreck",
@@ -548,6 +630,33 @@
       "assets/meshes/wrecks/Wreck_Cruiser_Body.obj",
       "assets/meshes/wrecks/Wreck_Cruiser_Interior.obj",
       "assets/meshes/wrecks/Wreck_Cruiser_Trim.obj"
+    ]
+  },
+  "Wreck_CruiserD1.png": {
+    "hash": "42f2ac27d171f0758739d978a5bddab10362a0e35ad3f96458ee8ceac9086bd7",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CruiserD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD1_Trim.obj"
+    ]
+  },
+  "Wreck_CruiserD2.png": {
+    "hash": "56722b8a0b9ffb0b75cbeeee23e1fc8ed4c55dc2089af622b7a346f746a10752",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CruiserD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD2_Trim.obj"
+    ]
+  },
+  "Wreck_CruiserD3.png": {
+    "hash": "71394fa313f4ed4e810e439d3e5444ccc2d53f24a124efed1b0fb6f1e8eb5b59",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_CruiserD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_CruiserD3_Trim.obj"
     ]
   },
   "Wreck_Hatchback.png": {
@@ -559,6 +668,33 @@
       "assets/meshes/wrecks/Wreck_Hatchback_Trim.obj"
     ]
   },
+  "Wreck_HatchbackD1.png": {
+    "hash": "7905a6523adb12814a8ade47d36a10d514c902b10846f903f917aaae143386ac",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_HatchbackD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD1_Trim.obj"
+    ]
+  },
+  "Wreck_HatchbackD2.png": {
+    "hash": "aeb3302ba65ac65067afd163ee7026cc6181be8b5c0b068a1f46b4ec6605eed9",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_HatchbackD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD2_Trim.obj"
+    ]
+  },
+  "Wreck_HatchbackD3.png": {
+    "hash": "ffd8fc4a3751a7ef423ae6c9add73afbb5dc4a4b0344f41162a0dcee6b9f0d01",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_HatchbackD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_HatchbackD3_Trim.obj"
+    ]
+  },
   "Wreck_Muscle.png": {
     "hash": "5583fe3be412bba95f9b48f2fedd466870e71a91a8224043ac5b65e7a80e9d8f",
     "kind": "wreck",
@@ -566,6 +702,33 @@
       "assets/meshes/wrecks/Wreck_Muscle_Body.obj",
       "assets/meshes/wrecks/Wreck_Muscle_Interior.obj",
       "assets/meshes/wrecks/Wreck_Muscle_Trim.obj"
+    ]
+  },
+  "Wreck_MuscleD1.png": {
+    "hash": "218c609f6fd5aae2f0dc2d14fb97db5188ea2b4324644a7b6c3f81bedfb60f34",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_MuscleD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD1_Trim.obj"
+    ]
+  },
+  "Wreck_MuscleD2.png": {
+    "hash": "6a45bd3e90258eb4a588263ae1015e23859370b40a29bc3eabaa4b14de69262b",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_MuscleD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD2_Trim.obj"
+    ]
+  },
+  "Wreck_MuscleD3.png": {
+    "hash": "5a0b9bdb5db0e0e07049aca93e74d974634332889882960c53ddee8e58401597",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_MuscleD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_MuscleD3_Trim.obj"
     ]
   },
   "Wreck_Pickup.png": {
@@ -577,6 +740,33 @@
       "assets/meshes/wrecks/Wreck_Pickup_Trim.obj"
     ]
   },
+  "Wreck_PickupD1.png": {
+    "hash": "af01460e30656a07f4e8fbd0e4e8a15f3297d4a1c1e623e535fcf03a61dd4cea",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_PickupD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_PickupD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_PickupD1_Trim.obj"
+    ]
+  },
+  "Wreck_PickupD2.png": {
+    "hash": "c47fadb9cef4816b15bdb4ed7259b2c0b61997c94aea5e878c716ae00d36251b",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_PickupD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_PickupD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_PickupD2_Trim.obj"
+    ]
+  },
+  "Wreck_PickupD3.png": {
+    "hash": "60d379e7547f25f985bc531defed75ce5cd6f6567fb6db43ead5edad755d7ddf",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_PickupD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_PickupD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_PickupD3_Trim.obj"
+    ]
+  },
   "Wreck_Sedan.png": {
     "hash": "a881076a4f79a61112f5533b01a50be8152cd0a843c95a1b2b3dc6d30785baa6",
     "kind": "wreck",
@@ -584,6 +774,33 @@
       "assets/meshes/wrecks/Wreck_Sedan_Body.obj",
       "assets/meshes/wrecks/Wreck_Sedan_Interior.obj",
       "assets/meshes/wrecks/Wreck_Sedan_Trim.obj"
+    ]
+  },
+  "Wreck_SedanD1.png": {
+    "hash": "af9ef19c813e475092c9bae6b6ba713ca06551e5e33f88414b39038615ebcbaa",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_SedanD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_SedanD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_SedanD1_Trim.obj"
+    ]
+  },
+  "Wreck_SedanD2.png": {
+    "hash": "80b9f8f77fd8774e55197bd3dff402f886c61ba72cc05727d06a91642ceb5769",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_SedanD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_SedanD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_SedanD2_Trim.obj"
+    ]
+  },
+  "Wreck_SedanD3.png": {
+    "hash": "37d6cfd25e091aaa5673375f5e90e029b64e980d69b0b3eb8edc8aa8ccf6908d",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_SedanD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_SedanD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_SedanD3_Trim.obj"
     ]
   },
   "Wreck_Trail.png": {
@@ -595,6 +812,33 @@
       "assets/meshes/wrecks/Wreck_Trail_Trim.obj"
     ]
   },
+  "Wreck_TrailD1.png": {
+    "hash": "d23612fa4a73b8d2705647b2307d3cba1534153df4b25cd2c2cbb4fedbdba6a4",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_TrailD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_TrailD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_TrailD1_Trim.obj"
+    ]
+  },
+  "Wreck_TrailD2.png": {
+    "hash": "33bbde6d3ff2d7cee9faf5bae0443115c12b83c7adde068ed7a4eaaa5881ef11",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_TrailD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_TrailD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_TrailD2_Trim.obj"
+    ]
+  },
+  "Wreck_TrailD3.png": {
+    "hash": "1d88130d2d8bfd48ebceecf3e2d4a5fd223f7106b48ee04711bc211af89c66e4",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_TrailD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_TrailD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_TrailD3_Trim.obj"
+    ]
+  },
   "Wreck_Van.png": {
     "hash": "bc48b57d7689e67d24d3c2d3f550a482aa7d60a4742e24f060ae897be49cd21f",
     "kind": "wreck",
@@ -604,6 +848,33 @@
       "assets/meshes/wrecks/Wreck_Van_Trim.obj"
     ]
   },
+  "Wreck_VanD1.png": {
+    "hash": "b964eb2c26f464b82fdbc2007d09d11bdc9521f3a472c7f2af44677931e661bf",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_VanD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_VanD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_VanD1_Trim.obj"
+    ]
+  },
+  "Wreck_VanD2.png": {
+    "hash": "cc9444a642cfb7766e3cff8bfa0cfdeb16181fb83a93c8f8adcac5535c60694e",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_VanD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_VanD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_VanD2_Trim.obj"
+    ]
+  },
+  "Wreck_VanD3.png": {
+    "hash": "86eb871fe73d37b2b3c57cef9c7da9fc93d682d350867f21fd2f3276548814e2",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_VanD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_VanD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_VanD3_Trim.obj"
+    ]
+  },
   "Wreck_Wagon.png": {
     "hash": "4079d18f6d32f1012e847c067766294ec3c8e90140b4d02770198c4ba0a43be0",
     "kind": "wreck",
@@ -611,6 +882,33 @@
       "assets/meshes/wrecks/Wreck_Wagon_Body.obj",
       "assets/meshes/wrecks/Wreck_Wagon_Interior.obj",
       "assets/meshes/wrecks/Wreck_Wagon_Trim.obj"
+    ]
+  },
+  "Wreck_WagonD1.png": {
+    "hash": "c1e7d27e1d461e181d45f09a7ed9846ab24217d768f55f25951fdf1c1b83644e",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_WagonD1_Body.obj",
+      "assets/meshes/wrecks/Wreck_WagonD1_Interior.obj",
+      "assets/meshes/wrecks/Wreck_WagonD1_Trim.obj"
+    ]
+  },
+  "Wreck_WagonD2.png": {
+    "hash": "343fdb56c25a74e29b066ba6033a1430701fe4d198150e764a985c63ec152058",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_WagonD2_Body.obj",
+      "assets/meshes/wrecks/Wreck_WagonD2_Interior.obj",
+      "assets/meshes/wrecks/Wreck_WagonD2_Trim.obj"
+    ]
+  },
+  "Wreck_WagonD3.png": {
+    "hash": "3ba689673f86f839bd7c745d475c59c0eda10a3b06e29a36a7d7e2afbc4a77e5",
+    "kind": "wreck",
+    "sources": [
+      "assets/meshes/wrecks/Wreck_WagonD3_Body.obj",
+      "assets/meshes/wrecks/Wreck_WagonD3_Interior.obj",
+      "assets/meshes/wrecks/Wreck_WagonD3_Trim.obj"
     ]
   }
 }
