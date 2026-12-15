@@ -69,6 +69,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 07:34 UTC [gemini-app] DONE G16: Model preview renders (65 Blender 800x500 PNGs + tools/art/render_previews.py)
 - 2026-12-15 07:35 UTC [gemini-app] DONE G18: HUD polish (animated cash/XP counters, queued toasts, celebrate glow, compact/large toggle)
 - 2026-12-15 07:37 UTC [gemini-app] DONE G21: Paint, decal & skin textures (32 swatches, 6 decals, 5 plates) + GarageInspect integration
+- 2026-12-15 07:40 UTC [gemini-app] DONE G19: Season Pass 40-tier UI, Config/Pass mock track, and REMOTES.md requests
 [manager] 2026-12-15 05:35 UTC queued 10 tasks: claude 5, codex 5, gemini 0 (5 parked); Gemini COOLDOWN, G25 offline audit to Claude; Codex X1 `92f3bb9` verified, LATEST backfill first; CI and required-types suite green at `6e1ef32`; QA needs sync/viewport and a verified private save target.; shared-log push failed before commit: PermissionError: [WinError 5] Access is denied
 - [codex] STARTED: X1 launch salvage footprint verification and X2 road connectivity.
 - [codex] DONE: X1 tolerance-boundary checks in tests/test_spawn_footprint.luau (required-types exit 0, 69 PASS). X1 stays open for launch-region counts and Studio checks.

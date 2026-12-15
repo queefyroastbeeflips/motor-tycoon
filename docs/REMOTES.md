@@ -68,3 +68,7 @@ Trading (flag trading, ships OFF, docs/TRADING_SPEC.md): six client to server re
 ## Requested Remotes (Gemini G12 -> Claude)
 - **Request: `RenameVehicle` (client -> server, 2/s burst 4)** — Validate ownership, filter/length-cap (`<= 20` chars) via Roblox TextService/profanity filter, persist `customName` per `vehicleId` in `PlayerData`, and replicate as a `Nickname` attribute on the spawned truck model so `GarageInspect` persists across rejoins.
 - **Request (optional if vehicle wear is added): `RepairVehicle` (client -> server, 1/s burst 2) + `ConditionPct` attribute** — `GarageInspect` already reads `truck:GetAttribute("ConditionPct")` when present and defaults to `100%` cleanly while no wear system exists.
+
+## Requested Remotes (Gemini G19 -> Claude)
+- **Request: `PassAction` (client -> server, 2/s burst 4)** — `"open" | "claim"` with `(level: number, track: "free" | "premium")`. Validates `Flags.Pass`, `level <= state.level`, `track == "premium"` checks `MarketplaceService:UserOwnsGamePassAsync` idempotently before granting reward in Ledger/PlayerData, enforcing weekly XP caps server-side.
+- **Request: `PassState` (server -> client) + `PassActive` attribute on `ReplicatedStorage`** — Payload `{ xp: number, level: number, weeklyXp: number, weeklyCap: number, hasPremium: boolean, claimedFree: { [number]: boolean }, claimedPremium: { [number]: boolean }, open?: boolean }` matching `Config/Pass.PassState` so `PassUi.client.luau` replaces its `Config/Pass.mockState()` preview automatically.
