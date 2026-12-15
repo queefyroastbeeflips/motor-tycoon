@@ -21,3 +21,5 @@ Work continuously through the whole OPEN queue like a /goal: do not wrap up afte
 
 ## When the queue is empty
 If docs/tickets/gemini/OPEN and docs/GEMINI_NEXT.md have nothing, take the first Gemini item in docs/BACKLOG.md that is not [x] or [~], mark it [~] (date, gemini), do it as one big ticket with its checks, write docs/tickets/gemini/DONE/<id>.result.md, mark it [x] with the commit, and continue with the next. Never reply with only "no tickets" while the backlog has an open Gemini item.
+
+Gemini cannot drive Studio. For every UI or mesh ticket you finish, add the checks that need Studio (which screen, size, expected look) under "## Studio QA" in docs/tickets/MANAGER_READY.md so the Studio runner verifies them.

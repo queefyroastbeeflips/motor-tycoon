@@ -87,3 +87,6 @@ At the start of a Manager run, if (a) no new DONE results or BOARD lines since y
 
 ## Studio QA is its own job
 Studio checks are run by the Studio QA job (docs/STUDIO_QA_PROMPT.md), not the Manager. Any lane that needs a Studio check adds it under "## Studio QA" in docs/tickets/MANAGER_READY.md. The job only opens Studio when items are waiting and the lock is free, and never publishes.
+
+## Studio use (updated)
+Every Claude and Codex run ends with a Studio check of its own work (see the Studio check section of their prompts). The lock in docs/STUDIO_LOCK.md decides who is in Studio; a busy lock means queue under "## Studio QA", never wait. The Studio QA job (every 3 hours at :40) drains the queue and checks Gemini's UI work. Nothing is ever published from Studio.

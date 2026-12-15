@@ -22,3 +22,12 @@ Rules: never publish or release to Roblox, never spend money, never type or stor
 - Finish by 50 minutes: commit and push what is checked, then write the summary. Unfinished work stays uncommitted only if its checks fail; note it in BOARD.md.
 - Shared logs: at the end of every run, also commit and push the shared log files you touched (docs/BOARD.md, docs/HANDOFF.md, docs/QUOTA_STATUS.md, docs/tickets/MANAGER_READY.md, docs/BACKLOG.md, docs/AI_LANES.md request lines), even if you had no code to commit. Never leave them uncommitted.
 - Things that need Studio (spawn pads, drive routes, UI at real sizes, flags): add them under "## Studio QA" in docs/tickets/MANAGER_READY.md (what to check, where, expected result). The Studio QA job runs them; do not wait for it.
+
+## Studio check: every run (you use Studio, not just offline tests)
+Offline tests are not enough. After your code work and before your final commit, verify your own changes in Roblox Studio when it is free. Studio is one shared window guarded by docs/STUDIO_LOCK.md.
+1. Read docs/STUDIO_LOCK.md. If "owner: none" or the lock is older than 30 minutes, take it: write "owner: claude, since: <UTC now>", commit and push it. If someone else holds a fresh lock, do NOT wait: add your checks under "## Studio QA" in docs/tickets/MANAGER_READY.md and keep coding.
+2. Open the private "Motor Tycoon TEST" place only with tools\open_studio.ps1 (it is fine if Studio is already open). Use the Studio tools to run what proves your work: a playtest, MapAudit or other audits, drive or walk the routes you touched, check UI at phone and desktop sizes, flip the flag you built in the dev flag hook and watch it work and turn off cleanly, look at the output console for errors.
+3. Keep the lock at most 25 minutes (it counts as stale after 30). Record each result as VERIFIED or FAILED with the evidence in docs/HANDOFF.md. A FAILED check: fix it now if it is in your files, otherwise write a fix task for the owning lane in MANAGER_READY.md. Never claim VERIFIED for something you did not run in Studio.
+4. Release the lock ("owner: none"), commit and push it with your work.
+5. If Studio tools are unavailable or Studio does not open within 3 minutes, release the lock, log "Studio unavailable" in BOARD.md, and queue the checks under "## Studio QA". Never retry in a loop.
+Studio rules: never publish or release, never File > Publish or save over the cloud place, never spend, never type or store passwords or tokens.
