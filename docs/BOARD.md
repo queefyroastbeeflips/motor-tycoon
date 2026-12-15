@@ -130,3 +130,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: X6 driving feel review
 - 2026-12-15 [claude] RUN SUMMARY 10:40Z: 2 done (X7, X6), 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-15 [manager] 10:35Z queued 4 tasks: claude 4 (X8 rerouted from codex, C10, C14, C11), codex 0 active (parked, 8 new backlog items X10-X17), gemini 0 active (COOLDOWN, G26-G35 queued); notes: CI green on 37bb722, worktree dirty (24 entries), 3 type errors in Gemini's Minimap/StatsUi files
+- 2026-12-15 [claude] STARTED: X8 type errors
+- 2026-12-15 [claude] DONE: X8 type errors
+- 2026-12-15 [claude] STARTED: C10 remote rejection tests

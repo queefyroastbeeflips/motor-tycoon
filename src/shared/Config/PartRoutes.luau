@@ -89,10 +89,16 @@ PartRoutes.NORMAL_PARTS, PartRoutes.NORMAL_SECONDS = 12, 180
 PartRoutes.BIG_SECONDS, PartRoutes.BIG_BONUS_PERCENT = 360, 15
 
 -- What a batch of parts gives and how long it takes. Parts with no yields are the caller's to leave out.
+local EMPTY_YIELD: { [string]: number } = {}
+local function yieldsOf(defId: string): { [string]: number }
+	local byPart: { [string]: { [string]: number } } = PartRoutes.YIELDS
+	return byPart[defId] or EMPTY_YIELD
+end
+
 function PartRoutes.shredBatch(defIds: { string }): ({ [string]: number }, number)
 	local total: { [string]: number } = {}
 	for _, defId in defIds do
-		for materialId, quantity in PartRoutes.YIELDS[defId] or {} do
+		for materialId, quantity in yieldsOf(defId) do
 			total[materialId] = (total[materialId] or 0) + quantity
 		end
 	end
@@ -117,14 +123,14 @@ end
 
 function PartRoutes.refineValue(defId: string): number
 	local total = 0
-	for materialId, quantity in PartRoutes.YIELDS[defId] or {} do
+	for materialId, quantity in yieldsOf(defId) do
 		total += pressedValue(materialId) * quantity
 	end
 	return math.floor(total + 0.5)
 end
 
 function PartRoutes.yieldText(defId: string): string
-	local yields = PartRoutes.YIELDS[defId] or {}
+	local yields = yieldsOf(defId)
 	local pieces = {}
 	for _, materialId in MATERIAL_ORDER do
 		local quantity = yields[materialId]

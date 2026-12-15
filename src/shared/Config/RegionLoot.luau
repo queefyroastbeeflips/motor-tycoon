@@ -18,10 +18,16 @@ RegionLoot.tables = {
 	WhiteoutValley = { Appliance = 10, MetalCrate = 20, ElectricalCabinet = 30, CarWreck = 40 },
 } :: { [string]: { [string]: number } }
 
+local EMPTY_TABLE: { [string]: number } = {}
+local function tableOf(regionId: string): { [string]: number }
+	local byRegion: { [string]: { [string]: number } } = RegionLoot.tables
+	return byRegion[regionId] or EMPTY_TABLE
+end
+
 -- Same order every call so a seeded Random gives the same rolls on every server.
 local function sortedIds(regionId: string): { string }
 	local ids = {}
-	for id in RegionLoot.tables[regionId] or {} do
+	for id in tableOf(regionId) do
 		table.insert(ids, id)
 	end
 	table.sort(ids)
@@ -30,7 +36,7 @@ end
 
 function RegionLoot.total(regionId: string): number
 	local sum = 0
-	for _, weight in RegionLoot.tables[regionId] or {} do
+	for _, weight in tableOf(regionId) do
 		sum += weight
 	end
 	return sum
@@ -39,7 +45,7 @@ end
 -- Share of draws each id should get, 0..1.
 function RegionLoot.share(regionId: string, id: string): number
 	local total = RegionLoot.total(regionId)
-	local weight = (RegionLoot.tables[regionId] or {})[id]
+	local weight = tableOf(regionId)[id]
 	if total <= 0 or not weight then
 		return 0
 	end

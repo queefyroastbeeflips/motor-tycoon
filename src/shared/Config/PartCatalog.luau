@@ -269,8 +269,8 @@ end
 
 -- Rarity 1..5. pity = strips since the last Rare or better. shift = whole steps up (a mutation gives 1).
 function PartCatalog.rollRarity(tier: string, pity: number, rng: Rng, shift: number?): number
-	local row = PartCatalog.ODDS[tier] or PartCatalog.ODDS.A
-	local odds = table.clone(row)
+	local row: { number } = PartCatalog.ODDS[tier] or PartCatalog.ODDS.A
+	local odds: { number } = table.clone(row)
 	if pity >= PartCatalog.PITY_STRIPS then
 		local extra = math.min(odds[3] * (PartCatalog.PITY_MULT - 1), odds[1])
 		odds[3] += extra
@@ -286,7 +286,7 @@ end
 
 -- Condition 1..4. rain makes Rusty more likely; a barn find moves one step towards Good.
 function PartCatalog.rollCondition(rng: Rng, rain: boolean?, barn: boolean?): number
-	local odds = table.clone(PartCatalog.CONDITION_ODDS)
+	local odds: { number } = table.clone(PartCatalog.CONDITION_ODDS)
 	if rain then
 		odds[1] += PartCatalog.RAIN_RUST_SHIFT
 		odds[3] -= PartCatalog.RAIN_RUST_SHIFT

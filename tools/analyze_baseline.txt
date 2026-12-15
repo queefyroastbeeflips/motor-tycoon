@@ -55,6 +55,3 @@ src/server/World/RegionExtras.luau | TypeError: Function only returns 1 value, b
 src/server/World/Rescue.luau | TypeError: Function only returns 1 value, but 2 are required here
 src/shared/Config/Barn.luau | TypeError: Table type '{| CopperWire: number, MixedScrap: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'St
 src/shared/Config/Barn.luau | TypeError: Table type '{| SteelBundle: number |}' not compatible with type '{| SteelSheet: number |}' because the former is missing field 'SteelSheet'
-src/shared/Config/PartCatalog.luau | TypeError: Unknown type used in * operation; consider adding a type annotation to 'odds'
-src/shared/Config/PartRoutes.luau | TypeError: Cannot call a value of type { [string]: number } in union:
-src/shared/Config/RegionLoot.luau | TypeError: Cannot call a value of type { [string]: number } in union:

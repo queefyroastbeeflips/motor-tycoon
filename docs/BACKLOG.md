@@ -73,7 +73,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] X5 (2026-12-15, gemini) Weather and region atmosphere config validation: every region has valid lighting, weather weights sum to one, transitions legal. See `docs/tickets/gemini/DONE/X5-weather-atmosphere-tests.result.md`.
 - [x] X6 (2026-12-15 claude, MAP_STATUS.md review + mud tests) Driving feel pass on config only (no Studio): steering, braking, mud and slope numbers reviewed against the design docs; list any change in docs/MAP_STATUS.md.
 - [x] X7 (2026-12-15 claude, tests/test_map_budget.luau + MAP_STATUS.md) Map budget: part counts and instance budgets per region computed from the map data, with a warning list for anything over budget.
-- [ ] X8 Type errors in Codex-owned files that CI also reports (PartCatalog, PartRoutes, RegionLoot): fix at the root, not with casts.
+- [x] X8 (2026-12-15 claude, typed tables, 3 baseline lines removed) Type errors in Codex-owned files that CI also reports (PartCatalog, PartRoutes, RegionLoot): fix at the root, not with casts.
 - [ ] X9 Map content scripts: finish any region whose landmarks or salvage spots are marked missing in MAP_STATUS.md, data-first so tests can check it.
 - [ ] X10 (2026-12-15 manager, queued, parked for Codex cooldown) Independent launch-region count test in tests/test_spawn_footprint.luau against the ECONOMY_CHECK targets (completes X1).
 - [ ] X11 (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
