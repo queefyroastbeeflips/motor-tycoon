@@ -1,0 +1,39 @@
+-- Telemetry event table (claude C18): shape, funnel order, privacy and payload validation.
+local load = newServer({}, nil)
+local T = load("Telemetry")
+
+check(T.privacyClean(), "no field name looks like personal data")
+for _, step in T.FUNNEL do
+	check(T.EVENTS[step] ~= nil, "funnel step is a declared event: " .. step)
+end
+check(
+	T.FUNNEL[1] == "sessionStart" and T.FUNNEL[2] == "firstDismantle",
+	"funnel starts at session start, then first dismantle"
+)
+for name, def in T.EVENTS do
+	check(def.maxPerSession >= 1 and def.maxPerSession <= 50, name .. " has a sane per-session cap")
+	check(next(def.fields) ~= nil, name .. " declares at least one field")
+	if def.oncePerPlayer then
+		check(def.maxPerSession == 1, name .. " is once per player so the cap is 1")
+	end
+end
+
+local ok = T.build("firstSale", { coins = 120, secondsIn = 300, extra = "dropped" })
+check(
+	ok ~= nil and ok.coins == 120 and ok.extra == nil,
+	"good payload kept, undeclared field dropped"
+)
+check(T.build("firstSale", { coins = 120 }) == nil, "missing field refused")
+check(T.build("firstSale", { coins = "120", secondsIn = 3 }) == nil, "wrong type refused")
+check(T.build("firstSale", { coins = 0 / 0, secondsIn = 3 }) == nil, "NaN refused")
+check(T.build("firstSale", { coins = math.huge, secondsIn = 3 }) == nil, "infinity refused")
+check(
+	T.build("firstHaul", { region = string.rep("r", 100), secondsIn = 3 }) == nil,
+	"long string refused"
+)
+check(T.build("firstHaul", { region = "", secondsIn = 3 }) == nil, "empty string refused")
+check(T.build("nope", {}) == nil, "unknown event refused")
+check(
+	T.build(5, {}) == nil and T.build(nil, nil) == nil and T.build("tierUp", "x") == nil,
+	"junk arguments refused"
+)

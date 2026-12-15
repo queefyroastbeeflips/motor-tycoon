@@ -67,7 +67,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C15 DataStore failure-mode tests: save/load retries, budget exhaustion, corrupt snapshot, schema version skew, all offline with the fake store; list any gap in docs/REVIEWS.md.
 - [x] C16 Server authority audit: for every RemoteEvent/RemoteFunction handler, document what is validated (type, range, rate, ownership, distance) and add a failing test for each missing check; fix the fail-open on unknown rate-limit keys.
 - [ ] C17 Economy tuning proposal v2: apply the C4 outlier memo to a copy of the numbers (balance_sim --config override), show before/after hours-to-tier for T1-T5 and money sinks; write the proposal to docs/ECONOMY_CHECK.md, no live Config edits.
-- [ ] C18 Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
+- [x] C18 Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
 - [ ] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
 - [ ] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
 - [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
