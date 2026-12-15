@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	happenings = false, -- C95: weekly theme attributes (HappeningsService); display only, needs a banner UI hook
 	goodSamaritan = false, -- C91: small world-paid bonus per winch rescue and a title at 10 (Config/GoodSamaritan)
 	telemetry = false, -- C81: log-only funnel events (TelemetryService, docs/DESIGN/TELEMETRY.md); no network
 	moveGuard = false, -- C78: log-only speed and teleport lines (MoveGuardService); never punishes

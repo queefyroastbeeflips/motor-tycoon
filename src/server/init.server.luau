@@ -77,6 +77,7 @@ require(Services.WinchService).start()
 require(Services.AuctionService).start()
 require(Services.TradeService).start()
 require(Services.ModerationService).start()
+require(Services.HappeningsService).start() -- C95, flag happenings
 require(Services.JobService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before

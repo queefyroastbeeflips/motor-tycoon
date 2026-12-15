@@ -187,5 +187,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [~] C92 (manager, queued): time trials per region, server-validated timer; flag timeTrials OFF.
 - [~] C93 (manager, queued): Legend quest, three chained objectives after tier 3; flag legendQuest OFF.
 - [~] C94 (manager, queued): free cosmetic track, play-earned only; flag cosmeticTrack OFF.
-- [~] C95 (manager, queued): happenings calendar, date-driven weekly events; flag happenings OFF.
+- [x] C95 Config/Happenings (4 rotating weekly themes by UTC date, Monday start) + HappeningsService publishes HappeningName/Line/EndsAt attributes, flag happenings OFF, display only; banner UI hook still needed (client lane). test_happenings.
 - [~] C96 (manager, queued): Car Show weekly top-5 garage display; flag carShow OFF.

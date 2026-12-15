@@ -2350,3 +2350,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C91 Good Samaritan rescue bonus and title behind flag goodSamaritan (off); offline only.
 
 2026-12-15 (claude): C90 road connectivity test added; all launch regions reachable from the hub; offline only.
+
+2026-12-15 (claude): C95 weekly happenings theme attributes behind flag happenings (off); offline only.
