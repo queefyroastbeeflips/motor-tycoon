@@ -7,11 +7,14 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local GarageInspect = {}
+local selectedSkinId = "base_red"
+local selectedPlateIdx = 1
 
 export type StatBar = {
 	id: string,
@@ -538,7 +541,12 @@ function GarageInspect.refreshBody(
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = swatchGridHolder
 
+	local VehicleSkins = require(
+		ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("VehicleSkins")
+	)
+
 	for i, entry in PaintConfig.COLORS do
+		local matchedSkin = SkinSwatches.matchPaint(entry.name, VehicleSkins)
 		local swatch = Instance.new("TextButton")
 		swatch.Name = "Swatch" .. i
 		swatch.LayoutOrder = i
@@ -561,12 +569,188 @@ function GarageInspect.refreshBody(
 		swLim.MaxTextSize = 12
 		swLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		swLim.Parent = swatch
+		if matchedSkin then
+			SkinSwatches.decorateSwatch(
+				swatch,
+				matchedSkin.finish,
+				matchedSkin.rarity,
+				matchedSkin.stripe,
+				matchedSkin.glow,
+				selectedSkinId == matchedSkin.id
+			)
+		end
 		swatch.Activated:Connect(function()
+			if matchedSkin then
+				selectedSkinId = matchedSkin.id
+			end
 			Remotes.get("SetPaint"):FireServer(i)
 		end)
 		if entry.requiresItem then
 			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
 		end
+	end
+
+	-- 4b. Vehicle Skin Finishes & Number Plates (G21 preview wired to Config/VehicleSkins)
+	makeSectionHeader(body, 46, "Skin Finishes & Plates")
+	local activeSkin = VehicleSkins.byId(selectedSkinId) or VehicleSkins.SKINS[1]
+	local activePlate = SkinSwatches.PLATES[((selectedPlateIdx - 1) % #SkinSwatches.PLATES) + 1]
+
+	local skinPreviewBar = Instance.new("Frame")
+	skinPreviewBar.LayoutOrder = 47
+	skinPreviewBar.Size = UDim2.new(1, -8, 0, 52)
+	skinPreviewBar.BackgroundColor3 = P.CARD
+	skinPreviewBar.Parent = body
+	local spbCorner = Instance.new("UICorner")
+	spbCorner.CornerRadius = UDim.new(0, 8)
+	spbCorner.Parent = skinPreviewBar
+
+	local skinChip = Instance.new("Frame")
+	skinChip.Position = UDim2.fromOffset(8, 8)
+	skinChip.Size = UDim2.fromOffset(36, 36)
+	skinChip.BackgroundColor3 = activeSkin.color
+	skinChip.Parent = skinPreviewBar
+	local scRound = Instance.new("UICorner")
+	scRound.CornerRadius = UDim.new(0, 6)
+	scRound.Parent = skinChip
+	local scStroke = Instance.new("UIStroke")
+	scStroke.Thickness = 2
+	scStroke.Color = activeSkin.glow or SkinSwatches.rarityColor(activeSkin.rarity)
+	scStroke.Parent = skinChip
+
+	local skinDesc = Instance.new("TextLabel")
+	skinDesc.Position = UDim2.fromOffset(52, 6)
+	skinDesc.Size = UDim2.new(1, -172, 0, 20)
+	skinDesc.BackgroundTransparency = 1
+	skinDesc.TextXAlignment = Enum.TextXAlignment.Left
+	skinDesc.TextTruncate = Enum.TextTruncate.AtEnd
+	skinDesc.Font = F.BOLD
+	skinDesc.TextColor3 = P.TEXT
+	skinDesc.TextScaled = true
+	skinDesc.Text = string.format(
+		"%s  \u{00B7}  %s (%s)",
+		activeSkin.name,
+		SkinSwatches.rarityLabel(activeSkin.rarity),
+		SkinSwatches.finishLabel(activeSkin.finish)
+	)
+	skinDesc.Parent = skinPreviewBar
+	local sdLim = Instance.new("UITextSizeConstraint")
+	sdLim.MaxTextSize = 13
+	sdLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	sdLim.Parent = skinDesc
+
+	local skinSub = Instance.new("TextLabel")
+	skinSub.Position = UDim2.fromOffset(52, 26)
+	skinSub.Size = UDim2.new(1, -172, 0, 18)
+	skinSub.BackgroundTransparency = 1
+	skinSub.TextXAlignment = Enum.TextXAlignment.Left
+	skinSub.TextTruncate = Enum.TextTruncate.AtEnd
+	skinSub.Font = F.REGULAR
+	skinSub.TextColor3 = P.MUTED
+	skinSub.TextScaled = true
+	skinSub.Text = activeSkin.note or "Cosmetic finish preview"
+	skinSub.Parent = skinPreviewBar
+	local ssLim = Instance.new("UITextSizeConstraint")
+	ssLim.MaxTextSize = 11
+	ssLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ssLim.Parent = skinSub
+
+	local plateBtn = Instance.new("TextButton")
+	plateBtn.Name = "PlatePreview"
+	plateBtn.AnchorPoint = Vector2.new(1, 0.5)
+	plateBtn.Position = UDim2.new(1, -8, 0.5, 0)
+	plateBtn.Size = UDim2.fromOffset(104, 44)
+	plateBtn.BackgroundColor3 = activePlate.bg
+	plateBtn.TextColor3 = activePlate.fg
+	plateBtn.Font = F.TITLE
+	plateBtn.TextScaled = true
+	plateBtn.Text = activePlate.code
+	plateBtn.Parent = skinPreviewBar
+	local pbCorner = Instance.new("UICorner")
+	pbCorner.CornerRadius = UDim.new(0, 6)
+	pbCorner.Parent = plateBtn
+	local pbStroke = Instance.new("UIStroke")
+	pbStroke.Thickness = 1.5
+	pbStroke.Color = activePlate.fg
+	pbStroke.Parent = plateBtn
+	plateBtn.Activated:Connect(function()
+		selectedPlateIdx = (selectedPlateIdx % #SkinSwatches.PLATES) + 1
+		GarageInspect.refreshBody(
+			panel,
+			body,
+			title,
+			player,
+			Vehicles,
+			Parts,
+			PaintConfig,
+			Remotes,
+			fittedBySlot,
+			customNames
+		)
+	end)
+
+	local skinsHolder = Instance.new("Frame")
+	skinsHolder.LayoutOrder = 48
+	skinsHolder.Size = UDim2.new(1, -8, 0, 0)
+	skinsHolder.AutomaticSize = Enum.AutomaticSize.Y
+	skinsHolder.BackgroundColor3 = P.CARD
+	skinsHolder.Parent = body
+	local shCorner = Instance.new("UICorner")
+	shCorner.CornerRadius = UDim.new(0, 8)
+	shCorner.Parent = skinsHolder
+	local shPad = Instance.new("UIPadding")
+	shPad.PaddingTop = UDim.new(0, 8)
+	shPad.PaddingBottom = UDim.new(0, 8)
+	shPad.PaddingLeft = UDim.new(0, 8)
+	shPad.PaddingRight = UDim.new(0, 8)
+	shPad.Parent = skinsHolder
+
+	local skinGrid = Instance.new("UIGridLayout")
+	skinGrid.CellSize = if compact then UDim2.fromOffset(66, 44) else UDim2.fromOffset(78, 44)
+	skinGrid.CellPadding = UDim2.fromOffset(6, 6)
+	skinGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	skinGrid.Parent = skinsHolder
+
+	for idx, sk in VehicleSkins.SKINS do
+		local sBtn = Instance.new("TextButton")
+		sBtn.Name = "Skin_" .. sk.id
+		sBtn.LayoutOrder = idx
+		sBtn.BackgroundColor3 = sk.color
+		sBtn.Font = F.BOLD
+		sBtn.TextColor3 = P.TEXT
+		sBtn.TextStrokeTransparency = 0.35
+		sBtn.Text = sk.name
+		sBtn.TextScaled = true
+		sBtn.Parent = skinsHolder
+		local sbCorner = Instance.new("UICorner")
+		sbCorner.CornerRadius = UDim.new(0, 6)
+		sbCorner.Parent = sBtn
+		local sbLim = Instance.new("UITextSizeConstraint")
+		sbLim.MaxTextSize = 11
+		sbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		sbLim.Parent = sBtn
+		SkinSwatches.decorateSwatch(
+			sBtn,
+			sk.finish,
+			sk.rarity,
+			sk.stripe,
+			sk.glow,
+			selectedSkinId == sk.id
+		)
+		sBtn.Activated:Connect(function()
+			selectedSkinId = sk.id
+			GarageInspect.refreshBody(
+				panel,
+				body,
+				title,
+				player,
+				Vehicles,
+				Parts,
+				PaintConfig,
+				Remotes,
+				fittedBySlot,
+				customNames
+			)
+		end)
 	end
 
 	-- 5. Rename (local session preview; server persist requested in docs/REMOTES.md)

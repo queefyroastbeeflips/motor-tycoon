@@ -1,0 +1,693 @@
+{
+  "swatches": [
+    {
+      "id": "base_red",
+      "name": "Fire Red",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        190,
+        45,
+        45
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_red.png"
+    },
+    {
+      "id": "base_blue",
+      "name": "Ocean Blue",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        45,
+        95,
+        180
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_blue.png"
+    },
+    {
+      "id": "base_green",
+      "name": "Forest Green",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        50,
+        130,
+        70
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_green.png"
+    },
+    {
+      "id": "base_yellow",
+      "name": "Sun Yellow",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        230,
+        190,
+        50
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_yellow.png"
+    },
+    {
+      "id": "base_midnight",
+      "name": "Midnight",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        40,
+        42,
+        55
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_midnight.png"
+    },
+    {
+      "id": "base_pearl",
+      "name": "Pearl White",
+      "group": "base",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        225,
+        225,
+        230
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_base_pearl.png"
+    },
+    {
+      "id": "earn_rush",
+      "name": "Rush Orange",
+      "group": "earned",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        255,
+        120,
+        20
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_earn_rush.png"
+    },
+    {
+      "id": "earn_teal",
+      "name": "Daily Teal",
+      "group": "earned",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        30,
+        170,
+        160
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_earn_teal.png"
+    },
+    {
+      "id": "earn_tailfin",
+      "name": "Tailfin Pink",
+      "group": "earned",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "gloss",
+      "rgb": [
+        240,
+        150,
+        180
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_earn_tailfin.png"
+    },
+    {
+      "id": "earn_gold",
+      "name": "Collector Gold",
+      "group": "earned",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "metallic",
+      "rgb": [
+        212,
+        175,
+        55
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_earn_gold.png"
+    },
+    {
+      "id": "c_sandstorm",
+      "name": "Sandstorm",
+      "group": "crate",
+      "rarity": 1,
+      "rarityName": "Common",
+      "finish": "matte",
+      "rgb": [
+        196,
+        170,
+        120
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_c_sandstorm.png"
+    },
+    {
+      "id": "c_olive",
+      "name": "Matte Olive",
+      "group": "crate",
+      "rarity": 1,
+      "rarityName": "Common",
+      "finish": "matte",
+      "rgb": [
+        94,
+        104,
+        60
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_c_olive.png"
+    },
+    {
+      "id": "c_primer",
+      "name": "Primer Grey",
+      "group": "crate",
+      "rarity": 1,
+      "rarityName": "Common",
+      "finish": "matte",
+      "rgb": [
+        120,
+        122,
+        126
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_c_primer.png"
+    },
+    {
+      "id": "c_barn",
+      "name": "Barn Red",
+      "group": "crate",
+      "rarity": 1,
+      "rarityName": "Common",
+      "finish": "matte",
+      "rgb": [
+        140,
+        40,
+        30
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_c_barn.png"
+    },
+    {
+      "id": "u_candy",
+      "name": "Candy Apple",
+      "group": "crate",
+      "rarity": 2,
+      "rarityName": "Uncommon",
+      "finish": "gloss",
+      "rgb": [
+        215,
+        10,
+        55
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_u_candy.png"
+    },
+    {
+      "id": "u_teal",
+      "name": "Ocean Teal",
+      "group": "crate",
+      "rarity": 2,
+      "rarityName": "Uncommon",
+      "finish": "metallic",
+      "rgb": [
+        20,
+        120,
+        130
+      ],
+      "stripe": null,
+      "glow": null,
+      "file": "assets/ui/skins/swatch_u_teal.png"
+    },
+    {
+      "id": "u_hazard",
+      "name": "Hazard Orange",
+      "group": "crate",
+      "rarity": 2,
+      "rarityName": "Uncommon",
+      "finish": "gloss",
+      "rgb": [
+        240,
+        130,
+        20
+      ],
+      "stripe": [
+        30,
+        30,
+        32
+      ],
+      "glow": null,
+      "file": "assets/ui/skins/swatch_u_hazard.png"
+    },
+    {
+      "id": "r_racing",
+      "name": "Racing Stripe",
+      "group": "crate",
+      "rarity": 3,
+      "rarityName": "Rare",
+      "finish": "gloss",
+      "rgb": [
+        20,
+        60,
+        140
+      ],
+      "stripe": [
+        235,
+        232,
+        220
+      ],
+      "glow": [
+        60,
+        130,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_r_racing.png"
+    },
+    {
+      "id": "r_twotone",
+      "name": "Two-Tone Roof",
+      "group": "crate",
+      "rarity": 3,
+      "rarityName": "Rare",
+      "finish": "gloss",
+      "rgb": [
+        170,
+        60,
+        40
+      ],
+      "stripe": [
+        235,
+        232,
+        220
+      ],
+      "glow": [
+        60,
+        130,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_r_twotone.png"
+    },
+    {
+      "id": "r_guild",
+      "name": "Guild Livery",
+      "group": "crate",
+      "rarity": 3,
+      "rarityName": "Rare",
+      "finish": "gloss",
+      "rgb": [
+        40,
+        90,
+        60
+      ],
+      "stripe": [
+        212,
+        175,
+        55
+      ],
+      "glow": [
+        60,
+        130,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_r_guild.png"
+    },
+    {
+      "id": "e_chrome",
+      "name": "Chrome",
+      "group": "crate",
+      "rarity": 4,
+      "rarityName": "Epic",
+      "finish": "chrome",
+      "rgb": [
+        205,
+        212,
+        220
+      ],
+      "stripe": null,
+      "glow": [
+        170,
+        90,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_e_chrome.png"
+    },
+    {
+      "id": "e_pearl",
+      "name": "Pearl Shift",
+      "group": "crate",
+      "rarity": 4,
+      "rarityName": "Epic",
+      "finish": "shift",
+      "rgb": [
+        225,
+        225,
+        235
+      ],
+      "stripe": null,
+      "glow": [
+        170,
+        90,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_e_pearl.png"
+    },
+    {
+      "id": "e_night",
+      "name": "Night Wreck",
+      "group": "crate",
+      "rarity": 4,
+      "rarityName": "Epic",
+      "finish": "matte",
+      "rgb": [
+        28,
+        28,
+        34
+      ],
+      "stripe": [
+        255,
+        160,
+        40
+      ],
+      "glow": [
+        170,
+        90,
+        230
+      ],
+      "file": "assets/ui/skins/swatch_e_night.png"
+    },
+    {
+      "id": "l_hubcap",
+      "name": "Gold Hubcap",
+      "group": "crate",
+      "rarity": 5,
+      "rarityName": "Legendary",
+      "finish": "metallic",
+      "rgb": [
+        212,
+        175,
+        55
+      ],
+      "stripe": [
+        255,
+        235,
+        150
+      ],
+      "glow": [
+        255,
+        170,
+        30
+      ],
+      "file": "assets/ui/skins/swatch_l_hubcap.png"
+    },
+    {
+      "id": "l_ghostneon",
+      "name": "Neon Ghost",
+      "group": "crate",
+      "rarity": 5,
+      "rarityName": "Legendary",
+      "finish": "glow",
+      "rgb": [
+        30,
+        34,
+        44
+      ],
+      "stripe": [
+        60,
+        255,
+        200
+      ],
+      "glow": [
+        255,
+        170,
+        30
+      ],
+      "file": "assets/ui/skins/swatch_l_ghostneon.png"
+    },
+    {
+      "id": "m_gold",
+      "name": "Solid Gold",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "chrome",
+      "rgb": [
+        235,
+        190,
+        60
+      ],
+      "stripe": [
+        255,
+        245,
+        180
+      ],
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_gold.png"
+    },
+    {
+      "id": "m_aurora",
+      "name": "Aurora",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "shift",
+      "rgb": [
+        60,
+        200,
+        150
+      ],
+      "stripe": [
+        150,
+        90,
+        240
+      ],
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_aurora.png"
+    },
+    {
+      "id": "m_blackhole",
+      "name": "Black Hole",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "matte",
+      "rgb": [
+        10,
+        8,
+        14
+      ],
+      "stripe": [
+        170,
+        90,
+        240
+      ],
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_blackhole.png"
+    },
+    {
+      "id": "m_lava",
+      "name": "Lava Flow",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "glow",
+      "rgb": [
+        48,
+        38,
+        36
+      ],
+      "stripe": [
+        255,
+        110,
+        20
+      ],
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_lava.png"
+    },
+    {
+      "id": "m_galaxy",
+      "name": "Galaxy",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "glow",
+      "rgb": [
+        18,
+        24,
+        70
+      ],
+      "stripe": [
+        235,
+        232,
+        220
+      ],
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_galaxy.png"
+    },
+    {
+      "id": "m_glass",
+      "name": "Glass Ghost",
+      "group": "crate",
+      "rarity": 6,
+      "rarityName": "Mythic",
+      "finish": "glass",
+      "rgb": [
+        190,
+        225,
+        235
+      ],
+      "stripe": null,
+      "glow": [
+        255,
+        80,
+        120
+      ],
+      "file": "assets/ui/skins/swatch_m_glass.png"
+    },
+    {
+      "id": "founder",
+      "name": "Founder's Edition",
+      "group": "earned",
+      "rarity": 0,
+      "rarityName": "Base/Earned",
+      "finish": "metallic",
+      "rgb": [
+        24,
+        28,
+        36
+      ],
+      "stripe": [
+        255,
+        205,
+        60
+      ],
+      "glow": [
+        255,
+        205,
+        60
+      ],
+      "file": "assets/ui/skins/swatch_founder.png"
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_racing_double",
+      "name": "Dual Racing Stripes",
+      "file": "assets/ui/skins/decal_racing_double.png"
+    },
+    {
+      "id": "decal_hazard_chevron",
+      "name": "Safety Hazard Chevron",
+      "file": "assets/ui/skins/decal_hazard_chevron.png"
+    },
+    {
+      "id": "decal_twotone_roof",
+      "name": "Two-Tone Contrast Roof",
+      "file": "assets/ui/skins/decal_twotone_roof.png"
+    },
+    {
+      "id": "decal_guild_emblem",
+      "name": "Salvage Guild Crest",
+      "file": "assets/ui/skins/decal_guild_emblem.png"
+    },
+    {
+      "id": "decal_star_sprinkle",
+      "name": "Starburst Specks",
+      "file": "assets/ui/skins/decal_star_sprinkle.png"
+    },
+    {
+      "id": "decal_crack_ember",
+      "name": "Molten Crack Overlay",
+      "file": "assets/ui/skins/decal_crack_ember.png"
+    }
+  ],
+  "plates": [
+    {
+      "id": "plate_westfield",
+      "name": "Westfield Plate",
+      "code": "WF-0100",
+      "file": "assets/ui/skins/plate_westfield.png"
+    },
+    {
+      "id": "plate_ironworks",
+      "name": "Ironworks Plate",
+      "code": "IW-404",
+      "file": "assets/ui/skins/plate_ironworks.png"
+    },
+    {
+      "id": "plate_pineridge",
+      "name": "Pine Ridge Plate",
+      "code": "PR-772",
+      "file": "assets/ui/skins/plate_pineridge.png"
+    },
+    {
+      "id": "plate_gold",
+      "name": "Collector Gold Plate",
+      "code": "GOLD-1",
+      "file": "assets/ui/skins/plate_gold.png"
+    },
+    {
+      "id": "plate_founder",
+      "name": "Founder Plate",
+      "code": "LNCH-1",
+      "file": "assets/ui/skins/plate_founder.png"
+    }
+  ],
+  "contactSheet": "assets/ui/skins/skins_sheet.png"
+}
