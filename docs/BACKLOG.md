@@ -188,6 +188,6 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C93 Config/LegendQuest + LegendQuestService: 3 ordered steps after tier 3 (5 rescues $500, $1M earned $1500, 25 rescues $5000, title Legend of the Yard), checked on every objective event, flag legendQuest OFF, no schema bump. test_legend_quest. Title entry and HUD line still needed.
 - [x] C94 Config/CosmeticTrack (3 free paints: $25k earned, 10 rescues, $500k earned) + CosmeticTrackService, flag cosmeticTrack OFF; paints appended to Config/Paint and VehicleSkins (earned group); no paid path, no randomness. test_cosmetic_track.
 - [x] C95 Config/Happenings (4 rotating weekly themes by UTC date, Monday start) + HappeningsService publishes HappeningName/Line/EndsAt attributes, flag happenings OFF, display only; banner UI hook still needed (client lane). test_happenings.
-- [~] C96 (manager, queued): Car Show weekly top-5 garage display; flag carShow OFF.
+- [x] C96 Config/CarShow (score = 10 per paint + 5 per item, top 5, ties to lower userId), pure, flag carShow OFF. Service and display not built (needs weekly data store of garages and a UI owner). test_car_show.
 
 - [x] C97 DevQAService: Studio-only ServerStorage.DevQA BindableFunction, 11 headless config checks with a PASS/FAIL table (Studio QA prompt updated). DataStore round trip not covered (needs a test store; left for QA). tests/test_devqa_checks mirrors the checks.

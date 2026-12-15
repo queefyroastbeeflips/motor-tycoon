@@ -42,3 +42,4 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 - (request, claude C87, 2026-12-15) Whoever owns CivicBoards: add a read-only top-10 list reading the WeeklyRescueTop and WeeklyHaulTop attributes; see docs/DESIGN/SOCIAL_HOOKS_AUDIT.md.
 - (request, claude C95, 2026-12-15) HUD owner: optional banner reading ReplicatedStorage attributes HappeningName, HappeningLine, HappeningEndsAt when set.
 - (request, claude C92, 2026-12-15) Client/remote owner: a start-line and finish-line hook that calls TimeTrialService.begin/finish via a new remote (update Remotes.NAMES and docs/REMOTES.md). Trial list is in Config/TrialRuns.
+- (request, claude C96, 2026-12-15) UI owner: a Car Show panel reading Config/CarShow.top; the data feed (weekly OrderedDataStore of garage scores) is not built and needs the owner OK before touching real stores.

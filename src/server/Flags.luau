@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	carShow = false, -- C96: Car Show top-5 list (Config/CarShow, pure; no service or UI yet)
 	cosmeticTrack = false, -- C94: free play-earned paints (CosmeticTrackService)
 	legendQuest = false, -- C93: three chained goals after tier 3 (LegendQuestService)
 	timeTrials = false, -- C92: server-validated time trials (TimeTrialService); no client hook yet

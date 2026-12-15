@@ -2360,3 +2360,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C93 Legend quest behind flag legendQuest (off); offline only.
 
 2026-12-15 (claude): C94 free cosmetic track behind flag cosmeticTrack (off); offline only.
+
+2026-12-15 (claude): C96 Car Show ranking rules only (pure config + tests); no service or display yet; offline only.

@@ -472,3 +472,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C94 cosmetic track
 - 2026-12-15 [claude] DONE: C94 free cosmetic track
 - 2026-12-15 [claude] RUN SUMMARY 23:24Z: 2 done, 0 blocked
+- 2026-12-15 [claude] STARTED: C96 Car Show
+- 2026-12-15 [claude] DONE: C96 Car Show ranking rules
+- 2026-12-15 [claude] RUN SUMMARY 23:26Z: 3 done, 0 blocked
