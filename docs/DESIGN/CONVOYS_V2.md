@@ -40,3 +40,12 @@ All in Config/Convoys.luau: MAX_LINES, SIZE_GROWTH, SIZE_MAX, TEAM_BONUS_PER, TE
 - The screen (Gemini, see the request list in docs/AI_LANES.md).
 - Studio test with two real players.
 - Turning the flag on.
+
+## Verified offline (claude C7, 2026-12-15)
+`tests/test_convoy_edges.luau` (pure rules) plus the existing `test_convoy_v2.luau` and `test_convoy_leaver.luau` (service paths):
+- Split: 300 random weight sets and totals, shares always sum to the total exactly, are whole and non-negative, only contributors are paid. One coin among three players is not lost. Empty, all-zero, zero and negative inputs pay nothing.
+- Leaver: share is the partial rate (never the team bonus), paid on next join once, expires after 24 h (leaver test). A leaver's weight stays in the split as userId 0 and is never paid twice.
+- Expiry and zero order weight: no divide by zero, nothing delivered pays nothing, full delivery pays only the partial rate.
+- Bonus: capped at TEAM_BONUS_MAX with any number of contributors or leavers, never lowers the reward.
+- Disconnect during delivery: covered by the leaver test (contribute then leave then the order completes).
+Not verified: real multiplayer timing, two clients delivering in the same frame, and DataStore failure while a pending share is written (Studio QA).
