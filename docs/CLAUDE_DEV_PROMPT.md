@@ -54,3 +54,6 @@ No commit ids, no file names, no test counts, no logs, no tables. All the detail
 
 ## Work until the queue is done
 Note the start time (Get-Date) in your first step. A run that ends early while your queue still has tasks is a failed run. Before you write your summary: if any task remains in your MANAGER_READY section, BACKLOG lane items or LANE_WORKLIST, start the next one. Prefer big tasks (C2 balance sim, C3 save and forced-leave cases, C5 remote validation, C6 exploit review, C7 convoy follow-ups, C8 check_all tool, C9 design specs): each should produce real code or tests, commits, and a passing harness. Only stop early when you hit a usage limit or every task is blocked (say which in BOARD).
+
+## Never end by only verifying
+A run that only verifies, reports "0 done" or lists a "Next:" plan while open items remain in MANAGER_READY or your lane in BACKLOG.md is a failed run. Do the next item, for real, before you write any summary. If the harness blocks an item (for example C1 needs a fake OnServerEvent and task.wait clock), build that harness first; that is itself a task. Other lanes' uncommitted type errors are not yours: note them once on the board and keep going.
