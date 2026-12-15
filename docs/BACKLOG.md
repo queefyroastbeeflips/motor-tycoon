@@ -127,7 +127,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C38 (Showroom tests added; Barn rules already in Config/Barn + test_barn_keys) Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 - [x] C39 (Bulletin test added; Guide and FirstTip already in test_guide, test_first_tips) Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
 - [ ] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
-- [ ] C41 Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
+- [x] C41 (Terrain mud test added; Winch and TruckHelp already in test_winch, test_truck_help) Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
 - [x] C42 Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
 - [ ] C43 Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.
 - [ ] C44 Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
