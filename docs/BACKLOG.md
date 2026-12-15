@@ -55,7 +55,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C6 (2026-12-15 claude, docs/REVIEWS.md + tests/test_ledger.luau) Exploit review: read the Ledger kinds and money paths, list every way money or items could be created, write findings to docs/REVIEWS.md with a test for each fix.
 - [x] C7 (2026-12-15 claude, tests/test_convoy_edges.luau + CONVOYS_V2.md) Convoy v2 follow-ups: leave handling, payout splits at the edges, disconnect during delivery, all as offline tests; then update docs/DESIGN/CONVOYS_V2.md with what was verified.
 - [x] C8 (2026-12-15 claude, tools/check_all.py) Tooling: make tools/run_tests.py, CI and the Windows runner agree (diagnostics, paths, exit codes), and add a one-command `tools/check_all.py` that runs compile, cycles, types, stylua, selene and tests with a clean summary.
-- [ ] C9 Design docs: pick the next Update spec that is least specified (UPDATE1_SPECS to UPDATE25_AND_3_SPECS), fill every missing number, edge case and Config table so a builder can implement it without asking.
+- [x] C9 (2026-12-15 claude, UPDATE2_SPECS.md section X) Design docs: pick the next Update spec that is least specified (UPDATE1_SPECS to UPDATE25_AND_3_SPECS), fill every missing number, edge case and Config table so a builder can implement it without asking.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.

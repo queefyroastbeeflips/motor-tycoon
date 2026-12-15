@@ -129,3 +129,67 @@ PeteSlag (Ledger page 2) and HollisHeavy (Ledger page 1) ship with Update 2. Ful
    - trusted friend bolts the owner's part; an untrusted player and the friend's own part are refused;
    - all flags off: saved cars, pieces and restore jobs stay saved and come back when the flags return.
 3. Release checklist: as UPDATE1_SPECS U10, plus patch notes showing a First Start clip.
+
+---
+
+## X. Builder addendum: numbers, edges and Config tables (claude C9, 2026-12-15)
+Fills what a builder would otherwise have to ask. Values marked (existing) are in code today; all others are proposed and live in Config so they can be tuned.
+
+### X1. Config additions
+| Config | Key | Value | Why |
+|---|---|---|---|
+| Restore | `FIT_HOLD_SECONDS` | 2 | R1 hold-to-fit; replaces STEP_SECONDS (10, existing, kept unused until removed) |
+| Restore | `FIT_RANGE` | 8 studs | R1 server range check |
+| Restore | `MIN_CONDITION` | 2 Worn (existing) | refuse Rusty |
+| Restore | `MAX_CARS` | 20 | R3 list cap |
+| Restore | `HALL_SLOTS` | 4 | R3 display pads |
+| Restore | `PRICE_MULT` | 2.2 (existing) | sale value unchanged |
+| Restore | `SELL_CONFIRM_ABOVE` | 0 (always confirm) | R3 sale cannot be undone |
+| Build | `MAX_PIECES` | 300 | B4 |
+| Build | `MAX_LIGHTS` | 20 | B4 |
+| Build | `SIGN_MAX_CHARS` | 20 | B2 |
+| Build | `SIGN_COOLDOWN` | 5 s per player | B2 |
+| Social | `LIKE_PER_VISITOR_PER_DAY` | 1 | B3 |
+| Social | `LIKE_BADGES` | 10, 100, 1000 | B3 |
+| Completion | `TITLE_AT` | 100 percent | C1 |
+
+### X2. Edge cases (the server decides every one)
+| Case | Rule |
+|---|---|
+| Two players fit the same slot in the same frame | The first request that finds the slot empty wins; the second is refused and its part stays in the player's hands. Slot check and move are in one step with no yield between. |
+| Part is fitted and the owner leaves | The job is in `data.restore`, saved with the profile; the part is no longer in the world records, so it cannot be picked up twice. |
+| Frame placed while a job exists | Refused, "Finish or cancel your current restoration". One job per player. |
+| Fitting a part for a slot of the wrong class | Refused with the slot name; the part is untouched. |
+| Part is in someone else's bed or pile | Refused; only the owner's parts, or the owner's parts carried by a trusted friend (A1). |
+| Friend is removed from trusted while holding the owner's part | The fit request is refused at the moment of the request; nothing is moved. |
+| Cancel with a full stash | Parts that do not fit stay on the bench, shown as "Stash full: make room" and the cancel is rejected without losing any part. |
+| Start her up with a missing slot | Refused; the button is only shown when every NEEDS slot is filled and re-checked on the server. |
+| First Start fires twice (double click or lag) | The first clears `data.restore` and creates one car record; the second finds no job and does nothing. One car, one badge, one Codex entry. |
+| 21st restored car | Start is refused with "Garage full: sell a car first" before the job is cleared. |
+| Selling a car that is also displayed in the Restore Hall | The sale removes it from the hall list in the same step. |
+| Sale amount | Recomputed on the server from the stored parts; the client sends only the car id. Paid with Ledger.source kind `restore`; a failed payment leaves the car in place. |
+| Old-format job migration | `step` is ignored; every id in `parts` is matched to the first empty slot with that id; extras go to the stash. Run twice gives the same result (idempotent). |
+| Sign text | Filtered on the server for each viewer; empty text or over 20 characters is refused; the remote is rate limited 1 per 5 s (RateLimit entry `BuildAction` already exists). |
+| Like spam or own yard | Refused on the server by key `visitorId:yardOwnerId:utcDate`; the total only grows when the key is new. |
+| 301st piece or 21st lamp | Refused with the counter message; no materials taken. |
+| Removing a piece that holds a part | The part returns to the owner's stash first; if the stash is full the removal is refused. |
+
+### X3. Save schema versions
+Bump `schemaVersion` once for Update 2 with these migrations, each with a test in `tests/test_game_data.luau`:
+1. `restore`: old `{ class, step, parts }` to `{ class, frame, fitted, painted }`.
+2. `cars`: new list, default `{}`.
+3. `pieces`: numbers to `{ code, paint }`.
+4. `yardLikes`: default 0.
+Rule: a migration never deletes data it does not understand; unknown fields are kept.
+
+### X4. Test list additions (for R9)
+- Two fit requests for one slot: exactly one succeeds.
+- First Start twice: one car.
+- Cancel with full stash: nothing lost.
+- 20 cars then a 21st job completes: refused, job intact.
+- Migration run twice: same result.
+- Sale of a displayed car: hall list updated, money paid once.
+
+### X5. Open questions for the owner
+1. Should a restored car be allowed on the toll bridge (tier 3)? Proposed: yes, it is only a car.
+2. Should the Restore Hall pads be visible to all visitors or only trusted players? Proposed: all visitors, as in R3.

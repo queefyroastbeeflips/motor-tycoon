@@ -2222,3 +2222,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C7 convoy edge tests (tests/test_convoy_edges.luau): exact split under 300 random cases, degenerate inputs, leaver/expiry never over-pay, bonus cap; CONVOYS_V2.md has a Verified section. VERIFIED offline: 84 PASS; --require-types exit 1 only from 3 other-lane type errors. NOT verified in Studio / multiplayer.
 
 2026-12-15 (claude): C8 tools/check_all.py: one command (stylua src, selene src, rojo build, remote rate-limit audit, money-only-via-Ledger audit, run_tests --require-types); --quick skips tests, --strict fails on missing tool, SKIP never counts as pass. Same steps as CI check.yml. VERIFIED: it runs on Windows; selene and rojo pass; it currently FAILS stylua and types because of other lanes uncommitted client edits (badge UI formatting, Minimap, StatsUi, GarageInspect). Not mine, not touched. NOT verified on Linux CI.
+
+2026-12-15 (claude): C9 docs/UPDATE2_SPECS.md got section X: Config tables, 16 edge cases, schema migrations, extra tests, 2 owner questions. Proposed values are marked; no code changed. NOT built or tested.
