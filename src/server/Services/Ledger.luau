@@ -17,6 +17,8 @@ local EconomyLimits = require(game.ReplicatedStorage.Shared.Config.EconomyLimits
 local DataService = require(script.Parent.DataService)
 local Pace = require(game.ReplicatedStorage.Shared.Config.Pace)
 local IncomeRate = require(game.ReplicatedStorage.Shared.Config.IncomeRate)
+local MoveGuard = require(game.ReplicatedStorage.Shared.Config.MoveGuard)
+local Flags = require(script.Parent.Parent.Flags)
 
 local Ledger = {}
 
@@ -99,6 +101,7 @@ type Session = {
 	totals: { [string]: number }, -- +sources and -sinks by kind
 	window: { { t: number, amount: number } }, -- sources in the last hour
 	shadow: number?, -- money the Ledger expects
+	lastJumpLog: number?,
 }
 
 local sessions: { [Player]: Session } = {}
@@ -184,6 +187,13 @@ local function check(player: Player, s: Session, kind: string, amount: number)
 	local hour = 0
 	for _, e in s.window do
 		hour += e.amount
+	end
+	if Flags.enabled("walletJump") then -- C78, log only
+		local over, sum = MoveGuard.walletJump(s.window, now)
+		if over and now - (s.lastJumpLog or 0) >= MoveGuard.WALLET_LOG_GAP then
+			s.lastJumpLog = now
+			flag(player, string.format("wallet jump %d coins in 60 s", sum))
+		end
 	end
 	local tier = player:GetAttribute("Tier")
 	local ceiling = EconomyLimits.CASH_PER_HOUR[if typeof(tier) == "number" then tier else 0]

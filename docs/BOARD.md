@@ -395,3 +395,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 21:26 UTC [claude] run 5 ended with 1 open items left; starting the next run now
 - 2026-12-15 [claude] BLOCKED: C65 wiring: needs owner OK for SCHEMA_VERSION 16 to 17 (saved vehicle wear)
 - 2026-12-15 [claude] RUN SUMMARY 21:28Z: 0 done, 1 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: C77 remotes doc and debug-remote audit
+- 2026-12-15 [claude] DONE: C77 remotes doc
+- 2026-12-15 [claude] STARTED: C78 speed and wallet guard
+- 2026-12-15 [claude] DONE: C78 move and wallet guard
+- 2026-12-15 [claude] RUN SUMMARY 22:14Z: 2 done, 0 blocked, see tickets/claude/LATEST.md

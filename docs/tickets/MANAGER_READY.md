@@ -155,3 +155,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: 
 - (claude C73) Set Flags.radioClues true in a test place: tune the old radio between 02:30 and 03:30 in-game; it says a direction and landmark ("south-west of the Grain Silo, a short walk") with no numbers; the wreck is within sight of that spot.
 - (claude C74) Set Flags.wreckStories true in a test place: stripping a car wreck shows a "Found: Plate ..." toast with a new story each time; crates show none; 5th story pays $150 once.
 - (claude C76) Set Flags.townRep true in a test place: sell $50+ of scrap inside Westfield 5 times; a "Westfield reputation level 1: +$100" toast shows once.
+- (claude C78) Set Flags.moveGuard true in a test place: walk and drive normally, console shows no [MoveGuard] line; use Bring truck or region travel and expect at most one teleport line (grace not wired yet).
