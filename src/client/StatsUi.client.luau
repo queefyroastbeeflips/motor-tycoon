@@ -1,10 +1,13 @@
 --!strict
--- Stats and titles panel (button "Stats"). Display only: choosing a title goes to the server through TitleAction and
--- the server checks it is earned. State arrives in TitleState.
+-- Stats, titles, and badges panel (button "Stats"). Display only: choosing a title goes to the server through
+-- TitleAction and the server checks it is earned. State arrives in TitleState.
+local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local LapRun =
@@ -16,6 +19,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "StatsUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
@@ -30,7 +34,7 @@ button.Text = "Stats"
 button.Parent = gui
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
-	local camera = workspace.CurrentCamera
+	local camera = Workspace.CurrentCamera
 	if camera then
 		local function layout()
 			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 100 else 240)
@@ -45,13 +49,35 @@ buttonCorner.Parent = button
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local BadgeHelper = require(script.Parent:WaitForChild("BadgeHelper"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
+
+local function round(parent: Instance, radius: number?)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 8)
+	c.Parent = parent
+end
+
+local function addStroke(
+	parent: Instance,
+	color: Color3,
+	thickness: number?,
+	transparency: number?
+): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color
+	stroke.Thickness = thickness or 1.5
+	stroke.Transparency = transparency or 0.25
+	stroke.Parent = parent
+	return stroke
+end
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-frame.Size = UDim2.fromOffset(460, 486)
+frame.Size = UDim2.fromOffset(480, 440)
 frame.BackgroundColor3 = P.INK
 frame.Visible = false
 -- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
@@ -60,20 +86,11 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
 end)
 frame.Parent = gui
-UiKit.fit(frame, 460, 420)
+round(frame, 10)
+addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+UiKit.fit(frame, 480, 440)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
-UiKit.focusOnOpen(frame, function()
-	for _, d in frame:GetDescendants() do
-		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
-			return d
-		end
-	end
-	return frame:FindFirstChild("Close") :: GuiObject?
-end)
-local frameCorner = Instance.new("UICorner")
-frameCorner.CornerRadius = UDim.new(0, 10)
-frameCorner.Parent = frame
 
 local function text(
 	parent: Instance,
@@ -86,7 +103,7 @@ local function text(
 	l.BackgroundTransparency = 1
 	l.Size = size
 	l.Position = pos
-	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextColor3 = P.TEXT
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.Font = if bold then F.BOLD else F.REGULAR
 	l.TextSize = UiKit.fontSize(textSize)
@@ -109,16 +126,16 @@ close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
 close.BackgroundTransparency = 1
-close.TextColor3 = Color3.new(1, 1, 1)
+close.TextColor3 = P.TEXT
 close.Font = Enum.Font.GothamBold
 close.TextSize = 22
-close.Text = "X"
+close.Text = Strings.t("CLOSE")
 close.Parent = frame
 
 -- This session's time sits in the title row; cards and titles scroll together so short phone screens keep both usable.
 local stats = text(frame, UDim2.new(0.45, -54, 0, 24), UDim2.new(0.55, 0, 0, 13), 14, false)
 stats.TextXAlignment = Enum.TextXAlignment.Right
-stats.TextColor3 = Color3.fromRGB(160, 166, 178)
+stats.TextColor3 = P.MUTED
 stats.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
@@ -127,9 +144,56 @@ do
 	limit.Parent = stats
 end
 
+-- Tab bar ("Stats" | "Badges") with >= 44 px targets and clear gamepad focus links.
+local tabBar = Instance.new("Frame")
+tabBar.Name = "TabBar"
+tabBar.Position = UDim2.fromOffset(14, 48)
+tabBar.Size = UDim2.new(1, -28, 0, 44)
+tabBar.BackgroundTransparency = 1
+tabBar.Parent = frame
+
+local function makeTabButton(name: string, labelText: string, pos: UDim2): TextButton
+	local tabBtn = Instance.new("TextButton")
+	tabBtn.Name = name
+	tabBtn.Size = UDim2.new(0.5, -4, 0, 44)
+	tabBtn.Position = pos
+	tabBtn.BackgroundColor3 = P.CARD
+	tabBtn.TextColor3 = P.TEXT
+	tabBtn.Font = F.BOLD
+	tabBtn.TextScaled = true
+	tabBtn.Text = labelText
+	tabBtn.Parent = tabBar
+	round(tabBtn, 8)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 16
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = tabBtn
+	UiKit.wireFeedback(tabBtn, "toggle")
+	return tabBtn
+end
+
+local statsTabBtn = makeTabButton("StatsTab", "Stats", UDim2.fromOffset(0, 0))
+local statsTabStroke = addStroke(statsTabBtn, P.GOLD, 1.5, 0.2)
+local badgesTabBtn = makeTabButton("BadgesTab", "Badges", UDim2.new(0.5, 4, 0, 0))
+local badgesTabStroke = addStroke(badgesTabBtn, P.ROW, 1, 0.4)
+
+statsTabBtn.NextSelectionRight = badgesTabBtn
+badgesTabBtn.NextSelectionLeft = statsTabBtn
+badgesTabBtn.NextSelectionRight = close
+close.NextSelectionLeft = badgesTabBtn
+close.NextSelectionDown = badgesTabBtn
+
+local activeTab: "Stats" | "Badges" = "Stats"
+
+UiKit.focusOnOpen(frame, function()
+	return if activeTab == "Badges" then badgesTabBtn else statsTabBtn
+end)
+
+-- Stats & Titles body
 local bodyScroll = Instance.new("ScrollingFrame")
-bodyScroll.Position = UDim2.fromOffset(14, 52)
-bodyScroll.Size = UDim2.new(1, -28, 1, -60)
+bodyScroll.Name = "StatsScroll"
+bodyScroll.Position = UDim2.fromOffset(14, 98)
+bodyScroll.Size = UDim2.new(1, -28, 1, -106)
 bodyScroll.BackgroundTransparency = 1
 bodyScroll.BorderSizePixel = 0
 bodyScroll.ScrollBarThickness = 6
@@ -170,7 +234,7 @@ do
 	card.LayoutOrder = index
 	card.BackgroundColor3 = P.CARD
 	card.Parent = cards
-	Instance.new("UICorner").Parent = card
+	round(card, 8)
 	local value = Instance.new("TextLabel")
 	value.Position = UDim2.fromOffset(6, 5)
 	value.Size = UDim2.new(1, -12, 0, 30)
@@ -208,6 +272,111 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 4)
 layout.Parent = list
 
+-- Badges body
+local badgeScroll = Instance.new("ScrollingFrame")
+badgeScroll.Name = "BadgesScroll"
+badgeScroll.Position = UDim2.fromOffset(14, 98)
+badgeScroll.Size = UDim2.new(1, -28, 1, -106)
+badgeScroll.BackgroundTransparency = 1
+badgeScroll.BorderSizePixel = 0
+badgeScroll.ScrollBarThickness = 6
+badgeScroll.Selectable = false
+badgeScroll.CanvasSize = UDim2.new()
+badgeScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+badgeScroll.Visible = false
+badgeScroll.Parent = frame
+local badgeScrollLayout = Instance.new("UIListLayout")
+badgeScrollLayout.Padding = UDim.new(0, 8)
+badgeScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+badgeScrollLayout.Parent = badgeScroll
+
+local badgeSummary = Instance.new("Frame")
+badgeSummary.Name = "BadgeSummary"
+badgeSummary.LayoutOrder = 1
+badgeSummary.Size = UDim2.new(1, -8, 0, 36)
+badgeSummary.BackgroundColor3 = P.CARD
+badgeSummary.Parent = badgeScroll
+round(badgeSummary, 8)
+addStroke(badgeSummary, P.ROW, 1, 0.35)
+
+local badgeSummaryText =
+	text(badgeSummary, UDim2.new(0.55, -10, 1, 0), UDim2.fromOffset(10, 0), 13, true)
+badgeSummaryText.TextColor3 = P.GOLD
+badgeSummaryText.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = badgeSummaryText
+end
+
+local summaryTrack = Instance.new("Frame")
+summaryTrack.AnchorPoint = Vector2.new(1, 0.5)
+summaryTrack.Position = UDim2.new(1, -10, 0.5, 0)
+summaryTrack.Size = UDim2.new(0.42, -10, 0, 10)
+summaryTrack.BackgroundColor3 = P.TRACK
+summaryTrack.BorderSizePixel = 0
+summaryTrack.Parent = badgeSummary
+round(summaryTrack, 5)
+local summaryFill = Instance.new("Frame")
+summaryFill.Size = UDim2.fromScale(0, 1)
+summaryFill.BackgroundColor3 = P.GOLD
+summaryFill.BorderSizePixel = 0
+summaryFill.Parent = summaryTrack
+round(summaryFill, 5)
+
+local badgeGridHost = Instance.new("Frame")
+badgeGridHost.Name = "BadgeGrid"
+badgeGridHost.LayoutOrder = 2
+badgeGridHost.Size = UDim2.new(1, -8, 0, 0)
+badgeGridHost.AutomaticSize = Enum.AutomaticSize.Y
+badgeGridHost.BackgroundTransparency = 1
+badgeGridHost.Parent = badgeScroll
+
+local badgeGrid = Instance.new("UIGridLayout")
+badgeGrid.SortOrder = Enum.SortOrder.LayoutOrder
+badgeGrid.Parent = badgeGridHost
+
+local badgeStateHost = Instance.new("Frame")
+badgeStateHost.Name = "BadgeState"
+badgeStateHost.LayoutOrder = 3
+badgeStateHost.Size = UDim2.new(1, -8, 0, 0)
+badgeStateHost.AutomaticSize = Enum.AutomaticSize.Y
+badgeStateHost.BackgroundTransparency = 1
+badgeStateHost.Parent = badgeScroll
+do
+	local stateLayout = Instance.new("UIListLayout")
+	stateLayout.Padding = UDim.new(0, 6)
+	stateLayout.Parent = badgeStateHost
+end
+
+local function applyBadgeGridMetrics()
+	local camera = Workspace.CurrentCamera
+	local viewportWidth = if camera then camera.ViewportSize.X else 1280
+	local metrics = BadgeHelper.gridMetrics(viewportWidth)
+	badgeGrid.CellPadding = UDim2.fromOffset(metrics.padding, metrics.padding)
+	badgeGrid.CellSize = UDim2.new(1 / metrics.columns, -metrics.padding, 0, metrics.cellHeight)
+end
+
+do
+	local gridConn: RBXScriptConnection? = nil
+	local function bindGridCamera(camera: Camera?)
+		if gridConn then
+			gridConn:Disconnect()
+			gridConn = nil
+		end
+		if camera then
+			gridConn =
+				camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyBadgeGridMetrics)
+		end
+		applyBadgeGridMetrics()
+	end
+	bindGridCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindGridCamera(Workspace.CurrentCamera)
+	end)
+end
+
 local function money(n: number): string
 	local s = tostring(math.floor(n))
 	local out = ""
@@ -231,7 +400,226 @@ local errorText: string? = nil
 local pendingToken = 0
 local primaryControl: GuiObject? = nil
 
+local knownEarned: { [string]: boolean } = {}
+local hasBaseline = false
+local attrBadges: { [string]: boolean } = {}
+local toastedSession: { [string]: boolean } = {}
+local badgeToastQueue: { string } = {}
+local toastShowing = false
+
 local render: (state: any) -> ()
+
+local function isReducedMotion(): boolean
+	local ok, val = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and val == true
+end
+
+local pumpBadgeToasts: () -> ()
+
+local function showBadgeToast(key: string)
+	local payload = BadgeHelper.earnedToast(key)
+	toastShowing = true
+	UiKit.playFeedback("success")
+
+	local banner = Instance.new("Frame")
+	banner.Name = "BadgeEarnedToast"
+	banner.AnchorPoint = Vector2.new(0.5, 1)
+	banner.Position = UDim2.new(0.5, 0, 1, -106)
+	banner.Size = UDim2.new(0.86, 0, 0, 56)
+	banner.BackgroundColor3 = P.INK
+	banner.BackgroundTransparency = 0.06
+	banner.Active = false
+	banner.ZIndex = 20
+	banner.Parent = gui
+	round(banner, 10)
+	addStroke(banner, P.GOLD, 2, 0.1)
+
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(340, 56)
+	limit.MinSize = Vector2.new(220, 48)
+	limit.Parent = banner
+
+	local emblem = Instance.new("Frame")
+	emblem.Position = UDim2.fromOffset(8, 8)
+	emblem.Size = UDim2.fromOffset(40, 40)
+	emblem.BackgroundColor3 = P.CARD
+	emblem.Parent = banner
+	round(emblem, 8)
+	addStroke(emblem, P.GOLD, 1.5, 0.15)
+
+	if payload.rbxassetid ~= "" then
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency = 1
+		img.AnchorPoint = Vector2.new(0.5, 0.5)
+		img.Position = UDim2.fromScale(0.5, 0.5)
+		img.Size = UDim2.fromScale(0.85, 0.85)
+		img.Image = payload.rbxassetid
+		img.ScaleType = Enum.ScaleType.Fit
+		img.Parent = emblem
+	else
+		local tagLbl = Instance.new("TextLabel")
+		tagLbl.BackgroundTransparency = 1
+		tagLbl.Size = UDim2.fromScale(1, 1)
+		tagLbl.Font = F.TITLE
+		tagLbl.TextColor3 = P.GOLD
+		tagLbl.TextScaled = true
+		tagLbl.Text = payload.tag
+		tagLbl.Parent = emblem
+		local tagLim = Instance.new("UITextSizeConstraint")
+		tagLim.MaxTextSize = 15
+		tagLim.MinTextSize = 10
+		tagLim.Parent = tagLbl
+	end
+
+	local toastTitle = text(banner, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(56, 6), 14, true)
+	toastTitle.TextColor3 = P.GOLD
+	toastTitle.TextScaled = true
+	toastTitle.Text = payload.title
+	local ttLim = Instance.new("UITextSizeConstraint")
+	ttLim.MaxTextSize = 14
+	ttLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ttLim.Parent = toastTitle
+
+	local toastSub = text(banner, UDim2.new(1, -64, 0, 22), UDim2.fromOffset(56, 26), 12, false)
+	toastSub.TextColor3 = P.TEXT
+	toastSub.TextScaled = true
+	toastSub.TextTruncate = Enum.TextTruncate.AtEnd
+	toastSub.Text = payload.subtitle
+	local tsLim = Instance.new("UITextSizeConstraint")
+	tsLim.MaxTextSize = 12
+	tsLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	tsLim.Parent = toastSub
+
+	if not isReducedMotion() then
+		banner.Position = UDim2.new(0.5, 0, 1, -86)
+		TweenService:Create(
+			banner,
+			TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = UDim2.new(0.5, 0, 1, -106) }
+		):Play()
+	end
+
+	task.delay(3.2, function()
+		if banner.Parent then
+			if not isReducedMotion() then
+				local exitTween = TweenService:Create(
+					banner,
+					TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ Position = UDim2.new(0.5, 0, 1, -86), BackgroundTransparency = 1 }
+				)
+				exitTween.Completed:Once(function()
+					if banner.Parent then
+						banner:Destroy()
+					end
+					toastShowing = false
+					pumpBadgeToasts()
+				end)
+				exitTween:Play()
+				Debris:AddItem(banner, 0.35)
+				return
+			end
+			banner:Destroy()
+		end
+		toastShowing = false
+		pumpBadgeToasts()
+	end)
+end
+
+pumpBadgeToasts = function()
+	if toastShowing or #badgeToastQueue == 0 then
+		return
+	end
+	local nextKey = table.remove(badgeToastQueue, 1)
+	if nextKey then
+		showBadgeToast(nextKey)
+	end
+end
+
+local function enqueueBadgeToast(key: string)
+	if typeof(key) ~= "string" or key == "" or toastedSession[key] then
+		return
+	end
+	toastedSession[key] = true
+	if #badgeToastQueue >= 6 then
+		table.remove(badgeToastQueue, 1)
+	end
+	table.insert(badgeToastQueue, key)
+	pumpBadgeToasts()
+end
+
+local function currentBadgeStats(): { [string]: any }
+	local goalRaw = player:GetAttribute("GoalIndex")
+	local goalIndex = if typeof(goalRaw) == "number" then goalRaw else nil
+	return BadgeHelper.buildStats(lastState, attrBadges, goalIndex)
+end
+
+local function syncEarnedBadges(allowToast: boolean)
+	local statsTable = currentBadgeStats()
+	if not hasBaseline and lastState == nil and not allowToast then
+		return
+	end
+	local gained = BadgeHelper.newlyEarned(knownEarned, statsTable)
+	for _, key in gained do
+		knownEarned[key] = true
+		if allowToast and hasBaseline then
+			enqueueBadgeToast(key)
+		end
+	end
+	if not hasBaseline and lastState ~= nil then
+		hasBaseline = true
+	end
+end
+
+local function ingestBadgeAttribute(attrName: string, value: any): boolean
+	local changed = false
+	if
+		(attrName == "LastEarnedBadge" or attrName == "BadgeEarned")
+		and typeof(value) == "string"
+	then
+		if value ~= "" and BadgeHelper.get(value) ~= nil then
+			if not attrBadges[value] then
+				attrBadges[value] = true
+				changed = true
+			end
+			if not knownEarned[value] then
+				knownEarned[value] = true
+				enqueueBadgeToast(value)
+			end
+		end
+	elseif attrName == "BadgesEarned" and typeof(value) == "string" then
+		for token in string.gmatch(value, "[^,%s]+") do
+			if BadgeHelper.get(token) ~= nil and not attrBadges[token] then
+				attrBadges[token] = true
+				changed = true
+			end
+		end
+	elseif string.sub(attrName, 1, 6) == "Badge_" and value == true then
+		local key = string.sub(attrName, 7)
+		if BadgeHelper.get(key) ~= nil and not attrBadges[key] then
+			attrBadges[key] = true
+			changed = true
+		end
+	elseif attrName == "GoalIndex" then
+		changed = true
+	end
+	return changed
+end
+
+do
+	for attrName, value in player:GetAttributes() do
+		ingestBadgeAttribute(attrName, value)
+	end
+	player.AttributeChanged:Connect(function(attrName: string)
+		if ingestBadgeAttribute(attrName, player:GetAttribute(attrName)) then
+			syncEarnedBadges(true)
+			if frame.Visible and activeTab == "Badges" then
+				render(lastState)
+			end
+		end
+	end)
+end
 
 local function requestOpen()
 	pendingToken += 1
@@ -250,8 +638,8 @@ local function requestOpen()
 	end)
 end
 
-local function clearTitles()
-	for _, child in list:GetChildren() do
+local function clearContainer(container: Instance)
+	for _, child in container:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
@@ -263,7 +651,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 	box.Size = UDim2.new(1, 0, 0, if showRetry then 96 else 52)
 	box.BackgroundColor3 = P.ROW
 	box.Parent = list
-	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+	round(box, 6)
 
 	local msg = text(box, UDim2.new(1, -16, 0, 38), UDim2.fromOffset(8, 6), 14, false)
 	msg.TextXAlignment = Enum.TextXAlignment.Center
@@ -281,7 +669,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 		retry.TextSize = 15
 		retry.Text = Strings.t("RETRY")
 		retry.Parent = box
-		Instance.new("UICorner", retry).CornerRadius = UDim.new(0, 8)
+		round(retry, 8)
 		retry.Activated:Connect(function()
 			requestOpen()
 			render(lastState)
@@ -290,94 +678,375 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 	end
 end
 
-render = function(state: any)
-	clearTitles()
-	primaryControl = nil
-	if errorText then
-		stats.Text = Strings.t("UNAVAILABLE")
-		addMessageRow(Strings.fmt("STATS_ERROR_PREFIX_FMT", errorText), P.ERROR, true)
-	elseif isLoading and not state then
-		stats.Text = Strings.t("LOADING")
-		addMessageRow(Strings.t("STATS_LOADING_LIST"), P.MUTED, false)
-	elseif not state then
-		stats.Text = "-"
-		addMessageRow(Strings.t("STATS_EMPTY"), P.MUTED, true)
+local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, 0, 0, if descriptor.showRetry then 128 else 82)
+	card.BackgroundColor3 = if descriptor.tone == "error"
+		then Color3.fromRGB(52, 28, 34)
+		else P.CARD
+	card.Parent = badgeStateHost
+	round(card, 8)
+	addStroke(
+		card,
+		if descriptor.tone == "error" then P.ERROR else P.ROW,
+		1.5,
+		if descriptor.tone == "error" then 0.25 else 0.4
+	)
+
+	local heading = text(card, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8), 15, true)
+	heading.TextXAlignment = Enum.TextXAlignment.Center
+	heading.TextColor3 = if descriptor.tone == "error" then P.ERROR else P.TEXT
+	heading.TextScaled = true
+	heading.Text = descriptor.title
+	local hLim = Instance.new("UITextSizeConstraint")
+	hLim.MaxTextSize = 15
+	hLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	hLim.Parent = heading
+
+	local detail = text(card, UDim2.new(1, -20, 0, 36), UDim2.fromOffset(10, 32), 13, false)
+	detail.TextXAlignment = Enum.TextXAlignment.Center
+	detail.TextColor3 = P.MUTED
+	detail.TextWrapped = true
+	detail.Text = descriptor.detail
+
+	if descriptor.showRetry then
+		local retry = Instance.new("TextButton")
+		retry.Name = "Retry"
+		retry.Size = UDim2.fromOffset(140, 44)
+		retry.Position = UDim2.new(0.5, -70, 0, 74)
+		retry.BackgroundColor3 = P.BLUE
+		retry.TextColor3 = P.TEXT
+		retry.Font = F.BOLD
+		retry.TextSize = 15
+		retry.Text = descriptor.retryLabel
+		retry.Parent = card
+		round(retry, 8)
+		UiKit.wireFeedback(retry, "click")
+		retry.Activated:Connect(function()
+			requestOpen()
+			render(lastState)
+		end)
+		primaryControl = retry
+	end
+end
+
+local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [string]: any })
+	local detail = BadgeHelper.progressDetail(meta.key, badgeStats)
+	local vis = BadgeHelper.visualFor(detail.earned)
+
+	local card = Instance.new("Frame")
+	card.Name = "Badge_" .. meta.key
+	card.LayoutOrder = meta.order
+	card.BackgroundColor3 = vis.cardColor
+	card.Parent = badgeGridHost
+	round(card, 8)
+	addStroke(card, vis.frameColor, vis.borderThickness, vis.borderTransparency)
+
+	local iconBox = Instance.new("Frame")
+	iconBox.AnchorPoint = Vector2.new(0.5, 0)
+	iconBox.Position = UDim2.new(0.5, 0, 0, 8)
+	iconBox.Size = UDim2.fromOffset(44, 44)
+	iconBox.BackgroundColor3 = if detail.earned then P.CARD else P.TRACK
+	iconBox.Parent = card
+	round(iconBox, 8)
+	addStroke(
+		iconBox,
+		vis.frameColor,
+		if detail.earned then 1.5 else 1,
+		if detail.earned then 0.15 else 0.5
+	)
+
+	local iconImg = Instance.new("ImageLabel")
+	iconImg.Name = "Art"
+	iconImg.BackgroundTransparency = 1
+	iconImg.AnchorPoint = Vector2.new(0.5, 0.5)
+	iconImg.Position = UDim2.fromScale(0.5, 0.5)
+	iconImg.Size = UDim2.fromScale(0.84, 0.84)
+	iconImg.ScaleType = Enum.ScaleType.Fit
+	iconImg:SetAttribute("AssetFile", meta.assetFile)
+	iconImg.Parent = iconBox
+
+	if meta.rbxassetid ~= "" then
+		iconImg.Image = meta.rbxassetid
+		iconImg.ImageColor3 = vis.imageColor
+		iconImg.ImageTransparency = vis.imageTransparency
+		iconImg.Visible = true
 	else
-		stats.Text = Strings.fmt("STATS_SESSION_FMT", minutes(state.session or 0))
-		local numbers = {
-			money(state.earned or 0),
-			tostring(state.stripped or 0),
-			tostring(state.contracts or 0),
-			tostring(state.codex or 0),
-			tostring(state.tier or 0),
-			tostring(state.bestStreak or 0),
-			if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
-			if typeof(state.bestJump) == "number"
-				then string.format("%d studs", state.bestJump)
-				else "-",
-			if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
-		}
-		for index, value in cardValues do
-			value.Text = numbers[index]
-		end
-		local titles = if typeof(state.titles) == "table" then state.titles else {}
-		if #titles == 0 then
-			addMessageRow("No titles unlocked yet. Keep playing to earn titles!", P.MUTED, false)
+		iconImg.Visible = false
+		local emblem = Instance.new("TextLabel")
+		emblem.BackgroundTransparency = 1
+		emblem.Size = UDim2.fromScale(1, 1)
+		emblem.Font = F.TITLE
+		emblem.TextScaled = true
+		emblem.Text = meta.tag
+		emblem.TextColor3 = if detail.earned then P.GOLD else P.MUTED
+		emblem.TextTransparency = if detail.earned then 0 else 0.55
+		emblem.Parent = iconBox
+		local embLim = Instance.new("UITextSizeConstraint")
+		embLim.MaxTextSize = 16
+		embLim.MinTextSize = 10
+		embLim.Parent = emblem
+	end
+
+	if vis.showLock then
+		local lockPill = Instance.new("TextLabel")
+		lockPill.Name = "LockIndicator"
+		lockPill.AnchorPoint = Vector2.new(1, 0)
+		lockPill.Position = UDim2.new(1, -5, 0, 5)
+		lockPill.Size = UDim2.fromOffset(42, 14)
+		lockPill.BackgroundColor3 = P.INK
+		lockPill.BackgroundTransparency = 0.1
+		lockPill.Font = F.BOLD
+		lockPill.TextColor3 = P.MUTED
+		lockPill.TextScaled = true
+		lockPill.Text = vis.lockText
+		lockPill.ZIndex = 3
+		lockPill.Parent = card
+		round(lockPill, 4)
+		addStroke(lockPill, vis.frameColor, 1, 0.4)
+		local lockLim = Instance.new("UITextSizeConstraint")
+		lockLim.MaxTextSize = 10
+		lockLim.MinTextSize = 8
+		lockLim.Parent = lockPill
+	end
+
+	local nameLbl = text(card, UDim2.new(1, -10, 0, 18), UDim2.fromOffset(5, 55), 13, true)
+	nameLbl.TextXAlignment = Enum.TextXAlignment.Center
+	nameLbl.TextColor3 = vis.titleColor
+	nameLbl.TextScaled = true
+	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	nameLbl.Text = meta.title
+	local nameLim = Instance.new("UITextSizeConstraint")
+	nameLim.MaxTextSize = 13
+	nameLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nameLim.Parent = nameLbl
+
+	local descLbl = text(card, UDim2.new(1, -10, 0, 26), UDim2.fromOffset(5, 74), 11, false)
+	descLbl.TextXAlignment = Enum.TextXAlignment.Center
+	descLbl.TextColor3 = P.MUTED
+	descLbl.TextWrapped = true
+	descLbl.TextScaled = true
+	descLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	descLbl.Text = meta.description
+	local descLim = Instance.new("UITextSizeConstraint")
+	descLim.MaxTextSize = 11
+	descLim.MinTextSize = 9
+	descLim.Parent = descLbl
+
+	local track = Instance.new("Frame")
+	track.AnchorPoint = Vector2.new(0, 1)
+	track.Position = UDim2.new(0, 8, 1, -20)
+	track.Size = UDim2.new(1, -16, 0, 6)
+	track.BackgroundColor3 = P.TRACK
+	track.BorderSizePixel = 0
+	track.Parent = card
+	round(track, 3)
+
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(detail.progress, 1)
+	fill.BackgroundColor3 = vis.barColor
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	round(fill, 3)
+
+	local progLbl = text(card, UDim2.new(1, -12, 0, 14), UDim2.new(0, 6, 1, -17), 11, detail.earned)
+	progLbl.TextXAlignment = Enum.TextXAlignment.Center
+	progLbl.TextColor3 = if detail.earned then P.GOLD else P.MUTED
+	progLbl.TextScaled = true
+	progLbl.Text = detail.label
+	local progLim = Instance.new("UITextSizeConstraint")
+	progLim.MaxTextSize = 11
+	progLim.MinTextSize = 9
+	progLim.Parent = progLbl
+end
+
+local function updateTabChrome(badgeStats: { [string]: any }?)
+	local onStats = activeTab == "Stats"
+	bodyScroll.Visible = onStats
+	badgeScroll.Visible = not onStats
+
+	titleLabel.Text = if onStats then "Stats and Titles" else "Badges"
+
+	statsTabBtn.BackgroundColor3 = if onStats then P.ROW_ACTIVE else P.CARD
+	statsTabBtn.TextColor3 = if onStats then P.TEXT else P.MUTED
+	statsTabStroke.Color = if onStats then P.GOLD else P.ROW
+	statsTabStroke.Thickness = if onStats then 1.5 else 1
+	statsTabStroke.Transparency = if onStats then 0.2 else 0.45
+
+	badgesTabBtn.BackgroundColor3 = if not onStats then P.ROW_ACTIVE else P.CARD
+	badgesTabBtn.TextColor3 = if not onStats then P.TEXT else P.MUTED
+	badgesTabStroke.Color = if not onStats then P.GOLD else P.ROW
+	badgesTabStroke.Thickness = if not onStats then 1.5 else 1
+	badgesTabStroke.Transparency = if not onStats then 0.2 else 0.45
+
+	if badgeStats then
+		local earnedCount, totalCount = BadgeHelper.countEarned(badgeStats)
+		badgesTabBtn.Text = string.format("Badges (%d/%d)", earnedCount, totalCount)
+	else
+		badgesTabBtn.Text = "Badges"
+	end
+end
+
+render = function(state: any)
+	clearContainer(list)
+	clearContainer(badgeGridHost)
+	clearContainer(badgeStateHost)
+	primaryControl = nil
+
+	local badgeStats = if state then currentBadgeStats() else nil
+	updateTabChrome(badgeStats)
+
+	if activeTab == "Stats" then
+		if errorText then
+			stats.Text = Strings.t("UNAVAILABLE")
+			addMessageRow(Strings.fmt("STATS_ERROR_PREFIX_FMT", errorText), P.ERROR, true)
+		elseif isLoading and not state then
+			stats.Text = Strings.t("LOADING")
+			addMessageRow(Strings.t("STATS_LOADING_LIST"), P.MUTED, false)
+		elseif not state then
+			stats.Text = "-"
+			addMessageRow(Strings.t("STATS_EMPTY"), P.MUTED, true)
 		else
-			for i, title in titles do
-				local row = Instance.new("TextButton")
-				row.LayoutOrder = i
-				row.Size = UDim2.new(1, 0, 0, 44)
-				row.AutoButtonColor = title.earned
-				row.BackgroundColor3 = if title.id == state.selected
-					then Color3.fromRGB(60, 110, 70)
-					elseif title.earned then P.ROW
-					else P.INK
-				row.TextColor3 = if title.earned then P.TEXT else P.MUTED
-				row.Font = F.BODY
-				row.TextScaled = true
-				row.TextTruncate = Enum.TextTruncate.AtEnd
-				row.TextXAlignment = Enum.TextXAlignment.Left
-				local tag = if title.id == state.selected
-					then "[Worn]"
-					elseif title.earned then "[Earned]"
-					else "[Locked]"
-				row.Text = string.format(
-					"  %s %s  -  %s",
-					tag,
-					title.name,
-					if title.id == state.selected
-						then "Equipped"
-						elseif title.earned then "Tap to wear"
-						else title.how
+			stats.Text = Strings.fmt("STATS_SESSION_FMT", minutes(state.session or 0))
+			local numbers = {
+				money(state.earned or 0),
+				tostring(state.stripped or 0),
+				tostring(state.contracts or 0),
+				tostring(state.codex or 0),
+				tostring(state.tier or 0),
+				tostring(state.bestStreak or 0),
+				if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
+				if typeof(state.bestJump) == "number"
+					then string.format("%d studs", state.bestJump)
+					else "-",
+				if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
+			}
+			for index, value in cardValues do
+				value.Text = numbers[index]
+			end
+			local titles = if typeof(state.titles) == "table" then state.titles else {}
+			if #titles == 0 then
+				addMessageRow(
+					"No titles unlocked yet. Keep playing to earn titles!",
+					P.MUTED,
+					false
 				)
-				row.Parent = list
-				local rowLimit = Instance.new("UITextSizeConstraint")
-				rowLimit.MaxTextSize = 15
-				rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-				rowLimit.Parent = row
-				local corner = Instance.new("UICorner")
-				corner.CornerRadius = UDim.new(0, 6)
-				corner.Parent = row
-				row.Activated:Connect(function()
-					if title.earned then
-						Remotes.get("TitleAction"):FireServer("select", title.id)
+			else
+				for i, title in titles do
+					local row = Instance.new("TextButton")
+					row.LayoutOrder = i
+					row.Size = UDim2.new(1, 0, 0, 44)
+					row.AutoButtonColor = title.earned
+					row.BackgroundColor3 = if title.id == state.selected
+						then Color3.fromRGB(60, 110, 70)
+						elseif title.earned then P.ROW
+						else P.INK
+					row.TextColor3 = if title.earned then P.TEXT else P.MUTED
+					row.Font = F.BODY
+					row.TextScaled = true
+					row.TextTruncate = Enum.TextTruncate.AtEnd
+					row.TextXAlignment = Enum.TextXAlignment.Left
+					local tag = if title.id == state.selected
+						then "[Worn]"
+						elseif title.earned then "[Earned]"
+						else "[Locked]"
+					row.Text = string.format(
+						"  %s %s  -  %s",
+						tag,
+						title.name,
+						if title.id == state.selected
+							then "Equipped"
+							elseif title.earned then "Tap to wear"
+							else title.how
+					)
+					row.Parent = list
+					local rowLimit = Instance.new("UITextSizeConstraint")
+					rowLimit.MaxTextSize = 15
+					rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+					rowLimit.Parent = row
+					round(row, 6)
+					row.Activated:Connect(function()
+						if title.earned then
+							Remotes.get("TitleAction"):FireServer("select", title.id)
+						end
+					end)
+					if not primaryControl and title.earned then
+						primaryControl = row
 					end
-				end)
-				if not primaryControl and title.earned then
-					primaryControl = row
+				end
+			end
+		end
+	else
+		if errorText then
+			stats.Text = Strings.t("UNAVAILABLE")
+			badgeSummary.Visible = false
+			badgeGridHost.Visible = false
+			addBadgeStateCard(BadgeHelper.errorState(errorText))
+		elseif isLoading and not state then
+			stats.Text = Strings.t("LOADING")
+			badgeSummary.Visible = false
+			badgeGridHost.Visible = false
+			addBadgeStateCard(BadgeHelper.emptyState("loading"))
+		elseif not state then
+			stats.Text = "-"
+			badgeSummary.Visible = false
+			badgeGridHost.Visible = false
+			addBadgeStateCard(BadgeHelper.emptyState("empty"))
+		else
+			stats.Text = Strings.fmt("STATS_SESSION_FMT", minutes(state.session or 0))
+			local entries = BadgeHelper.list()
+			if #entries == 0 then
+				badgeSummary.Visible = false
+				badgeGridHost.Visible = false
+				addBadgeStateCard(BadgeHelper.emptyState("empty"))
+			else
+				badgeSummary.Visible = true
+				badgeGridHost.Visible = true
+				local resolved = badgeStats :: { [string]: any }
+				local earnedCount, totalCount = BadgeHelper.countEarned(resolved)
+				badgeSummaryText.Text = string.format("Unlocked: %d / %d", earnedCount, totalCount)
+				summaryFill.Size =
+					UDim2.fromScale(math.clamp(earnedCount / math.max(1, totalCount), 0, 1), 1)
+				applyBadgeGridMetrics()
+				for _, meta in entries do
+					createBadgeCard(meta, resolved)
 				end
 			end
 		end
 	end
+
+	local activeTabBtn: GuiObject = if activeTab == "Badges" then badgesTabBtn else statsTabBtn
+	if primaryControl then
+		statsTabBtn.NextSelectionDown = primaryControl
+		badgesTabBtn.NextSelectionDown = primaryControl
+		primaryControl.NextSelectionUp = activeTabBtn
+	else
+		statsTabBtn.NextSelectionDown = nil :: any
+		badgesTabBtn.NextSelectionDown = nil :: any
+	end
+
 	if
 		frame.Visible
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = primaryControl or close
+		GuiService.SelectedObject = primaryControl or activeTabBtn or close
 	end
 end
+
+statsTabBtn.Activated:Connect(function()
+	if activeTab ~= "Stats" then
+		activeTab = "Stats"
+		render(lastState)
+	end
+end)
+
+badgesTabBtn.Activated:Connect(function()
+	if activeTab ~= "Badges" then
+		activeTab = "Badges"
+		render(lastState)
+	end
+end)
 
 Remotes.get("TitleState").OnClientEvent:Connect(function(state: any)
 	pendingToken += 1
@@ -397,7 +1066,9 @@ Remotes.get("TitleState").OnClientEvent:Connect(function(state: any)
 		return
 	end
 	errorText = nil
+	local allowToast = hasBaseline
 	lastState = state
+	syncEarnedBadges(allowToast)
 	if state.open then
 		frame.Visible = true
 	end
