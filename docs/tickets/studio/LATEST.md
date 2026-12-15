@@ -1,3 +1,9 @@
+# Studio QA 2026-12-15 22:50Z smoke (cron, Edit + Play, TEST place 104536036654705, no publish/save)
+- VERIFIED: build synced (TelemetryService, MoveGuardService, Config GoodSamaritan and NextGoal present). Play start/stop OK. Console clean, no errors or warnings. MapAudit ALL PASS: pass 572, fail 0, parts 25364, road parts 921. RegionBeacons 6 placed, RegionSpawn filled. 36 ScreenGuis, 68 client script descendants. Test player Tier 5, NewDriver false.
+- NOT TESTED: all size/visual checks (viewport 1x1), C84 first-sale banner, C90/C91 Good Samaritan live, MoveGuard teleport grace live, phone/controller, convoy receipt, report menu, comeback popup.
+- NOT TESTED: published save/rejoin. The only universe recorded (10780541589) is public, so no private universe to use.
+- Left: Play stopped, lock released, no rojo started or stopped (listeners 34872, 34880, 34942 as before).
+
 # Studio QA latest
 
 ## 20:44Z smoke (cron, Edit + Play, TEST place 104536036654705, no publish/save, repo 2690463)
