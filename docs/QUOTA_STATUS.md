@@ -2,9 +2,9 @@
 
 One line per event, newest last. lane.py writes COOLDOWN when a CLI hits a rate or usage limit. The dispatcher re-checks a cooled lane every 30 minutes and writes RESTORED when it works again.
 Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns the files comes first when it has quota).
-- 2026-12-15 01:57 UTC gemini: OK
-- 2026-12-15 01:57 UTC QA note: the gemini OK line above is not a completed task; no output and no file were produced.
-- 2026-12-15 02:09 UTC gemini: OK
+- 2026-12-15 01:57 UTC gemini: OK
+- 2026-12-15 01:57 UTC QA note: the gemini OK line above is not a completed task; no output and no file were produced.
+- 2026-12-15 02:09 UTC gemini: OK
 - 2026-12-15 05:35 UTC gemini usage: 5h 0%, weekly 68% — COOLDOWN until at least 2026-12-15 06:44:51 UTC (00:44:51 CST); weekly resets 2026-12-20 22:53:32 UTC. Resume only after measured >30%; G25 offline audit rerouted to Claude.
 
 - 2026-12-15 06:17 UTC codex: COOLDOWN until 00:22 local local (measured from HTTP 429 in the Hermes log)
@@ -18,3 +18,4 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 07:31 UTC gemini usage: 5h 84%, weekly 66% (5h resets 11:44:51 UTC); gemini stays ACTIVE. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
 
 - 2026-12-15 09:25 UTC claude: possible quota message in a short reply: : nothing. Three type-check errors from another lane's unsaved screen edits are still showing, and they aren't mine.  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+- 2026-12-15 10:32 UTC gemini usage: 5h 0%, weekly 44% (5h resets 11:44:51 UTC); gemini stays COOLDOWN. Note: the 07:31 UTC line (5h 84%) conflicts with this reading; the 10:32 reading is the current one. Codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged. Manager rerouted codex X8 to claude.

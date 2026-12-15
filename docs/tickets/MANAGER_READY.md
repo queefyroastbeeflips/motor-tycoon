@@ -4,27 +4,14 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 ## Claude
 
-Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio or publishing.
+Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio or publishing. Previous queue (C1, C4, C5, G25, X3) is done or backlog-checked; do not repeat it.
 
-1. **C1 — remaining progression regression cases.** `fd0d6ff` already ships G4 startup `DailyJobsActive`; do not reimplement it. Compare C1 acceptance in `docs/LANE_WORKLIST.md` and `docs/BACKLOG.md` against `tests/test_daily.luau`, `tests/test_job_service.luau`, `tests/test_badges.luau`, `tests/test_settings.luau`, `tests/test_first_tips.luau`, `tests/test_codes.luau`, and `tests/test_pace.luau`. Add only uncovered progression cases in those tests; leave region-spawner tests to Codex X1. Run the changed focused tests and `python tools/run_tests.py --require-types`; list existing, newly proven, and deferred cases. Mark C1 done only when backlog acceptance is proven.
+1. **X8 - type errors in Codex-owned files (rerouted from Codex, COOLDOWN until Fri 2026-12-18 22:01 local; may touch these files for this task only).** Fix PartCatalog, PartRoutes and RegionLoot type errors at the root, not with casts. Builds on your 10:40Z note. Exit: `python tools/run_tests.py --require-types` shows no errors in these files; tick BACKLOG X8.
+2. **C10 - remote handler rejection tests.** Read `src/shared/Remotes.luau` and `docs/REMOTES.md` (C5 gaps). Add bad-payload cases to `tests/test_remote_validation.luau`. Exit: focused test and `--require-types` pass; tick C10.
+3. **C14 - progression threshold memo (decision input for Parker/lead).** Follows C4 and your 10:10Z note. Write the PROPOSAL section in `docs/ECONOMY_CHECK.md` only; `tools/balance_sim.py` same seed twice with `cmp`. Do not edit `src/shared/Config/`. Exit: tick C14.
+4. **C11 - badge retry exhausted path** in `tests/test_badges.luau`. Exit: test passes; tick C11.
 
-
-### C4 - economy outlier decision memo (follow-up to C2, `5d9188c`)
-- Read the C2 section of `docs/ECONOMY_CHECK.md` (T2-T5 about 2-4x slower than the bible, T5 about 128 h vs 25-30 h, Dustbowl and Bogwater richness lowest, Heavy Pickup bed 1400 kg for every tier) and `tools/balance_sim.py`.
-- Edit only `docs/ECONOMY_CHECK.md` (new C4 subsection). For each outlier, write one or two candidate `src/shared/Config/` changes with the simulated effect, labelled PROPOSAL. Do not edit `src/shared/Config/`; the lead decides.
-- Exit: section written; `python tools/balance_sim.py` with the C2 seed gives identical output twice (`cmp`); report the proposals in LATEST and BOARD. Do not tick any backlog item.
-
-### C5 - Defensive remote validation and rate-limit review
-- Read `src/shared/Remotes.luau` and its registrations; update `docs/REMOTES.md` with the validation/rate-limit inventory and gaps. Add offline rejection-only unit coverage in `tests/test_remote_validation.luau` where the existing harness supports it. No live requests, exploit recipes, or changes to another lane’s runtime files.
-- Exit: document each audited route’s existing checks and owner; run `python tools/run_tests.py --require-types`; tick C5 in `docs/BACKLOG.md` after review.
-
-### G25 — offline UI contract audit (rerouted from Gemini, may touch the named UI files for this task only)
-- Offline only: write `tests/test_ui_contracts.luau` and `docs/UI_AUDIT_RESULT.md`. Read G15 Strings and the existing UiKit panels; check detectable UiKit.fit, 44 px targets, Strings usage, and close-path contracts. Document exemptions, runtime-only checks, and concrete repair tickets; no production edits.
-- Exit: focused test and `python tools/run_tests.py --require-types` pass; leave G25 open for the owner lane’s fixes.
-
-### X3 - vehicle tuning guardrails (rerouted from Codex)
-- Edit only `tests/test_vehicle_prices.luau` and a new `tests/test_vehicle_tuning.luau`; read `src/shared/Config/Vehicles.luau` and compare the starter-to-heavy progression with the documented speed/hauling constraints. Pin supported ordering and bounds. No config edits unless a test proves a typo (report it instead). No chassis, UI or economy payout redesign.
-- Exit: focused suite and `python tools/run_tests.py --require-types` pass; tick BACKLOG X3 after reporting the tested bounds.
+Blocked for Claude: none. Minimap.client.luau and StatsUi.client.luau type errors are Gemini's uncommitted edits, not Claude's; do not fix them.
 
 ## Codex
 

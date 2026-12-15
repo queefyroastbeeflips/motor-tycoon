@@ -56,6 +56,14 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C7 (2026-12-15 claude, tests/test_convoy_edges.luau + CONVOYS_V2.md) Convoy v2 follow-ups: leave handling, payout splits at the edges, disconnect during delivery, all as offline tests; then update docs/DESIGN/CONVOYS_V2.md with what was verified.
 - [x] C8 (2026-12-15 claude, tools/check_all.py) Tooling: make tools/run_tests.py, CI and the Windows runner agree (diagnostics, paths, exit codes), and add a one-command `tools/check_all.py` that runs compile, cycles, types, stylua, selene and tests with a clean summary.
 - [x] C9 (2026-12-15 claude, UPDATE2_SPECS.md section X) Design docs: pick the next Update spec that is least specified (UPDATE1_SPECS to UPDATE25_AND_3_SPECS), fill every missing number, edge case and Config table so a builder can implement it without asking.
+- [ ] C10 (2026-12-15 manager, queued) Remote handler tests: for each handler in Remotes.luau that C5 listed as lacking a fire-bad-payload test, add rejection cases (wrong type, NaN, huge number, missing field) in tests/test_remote_validation.luau; no changes to handler logic unless a test proves a hole (then report it).
+- [ ] C11 (2026-12-15 manager, queued) Badge retry exhausted path: test that BadgeAwardService gives up after its retry cap, does not double-award, and logs once; extend tests/test_badges.luau.
+- [ ] C12 (2026-12-15 manager, queued) Settings validation: test SettingsService rejects unknown keys, out-of-range sfxVolume and non-boolean reducedMotion; extend tests/test_settings.luau.
+- [ ] C13 (2026-12-15 manager, queued) Ledger completeness: every Ledger kind used in src/ has a test in tests/test_ledger.luau and a row in docs/REVIEWS.md; fail the test if a kind is added without one.
+- [ ] C14 (2026-12-15 manager, queued) Progression threshold memo (lead decision input): docs/ECONOMY_CHECK.md new C14 section with 2 PROPOSAL options for T2 to T5 pacing, simulated via tools/balance_sim.py with a fixed seed (cmp twice). Edit no Config files.
+- [ ] C15 (2026-12-15 manager, queued) Trade race extension: double-accept while one side cancels, offline, in tests/test_trade_service.luau; expect exactly one settlement and no duplicated items.
+- [ ] C16 (2026-12-15 manager, queued) tools/check_all.py on Windows: run it once, record each step's exit code and first error line in docs/TOOLING_STATUS.md, and file a fix ticket for each failure; no Studio.
+- [ ] C17 (2026-12-15 manager, queued) Save-schema forward check: migration test for the newest save version written by G19/G22 changes (pass and skin fields), using the fake store only; extend tests/test_persistence.luau if present, else the C3 migration file.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
@@ -67,3 +75,11 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] X7 (2026-12-15 claude, tests/test_map_budget.luau + MAP_STATUS.md) Map budget: part counts and instance budgets per region computed from the map data, with a warning list for anything over budget.
 - [ ] X8 Type errors in Codex-owned files that CI also reports (PartCatalog, PartRoutes, RegionLoot): fix at the root, not with casts.
 - [ ] X9 Map content scripts: finish any region whose landmarks or salvage spots are marked missing in MAP_STATUS.md, data-first so tests can check it.
+- [ ] X10 (2026-12-15 manager, queued, parked for Codex cooldown) Independent launch-region count test in tests/test_spawn_footprint.luau against the ECONOMY_CHECK targets (completes X1).
+- [ ] X11 (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
+- [ ] X12 (2026-12-15 manager, queued, parked) Frontier flag consistency test: every locked frontier region in Regions.luau has a matching barrier in Roads.luau.
+- [ ] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
+- [ ] X14 (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
+- [ ] X15 (2026-12-15 manager, queued, parked) Route matrix doc in docs/MAP_STATUS.md once X11 and X12 pass.
+- [ ] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
+- [ ] X17 (2026-12-15 manager, queued, parked) Weather and region atmosphere regression test: transitions from every region to every neighbour stay legal (follows X5).
