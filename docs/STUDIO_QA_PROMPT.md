@@ -40,3 +40,7 @@ Before taking the lock: compare the commit your last report was built on with `g
 
 ## Play viewport is 1x1 in MCP (known)
 Resizing the Studio window does not change the Play viewport that MCP reads (the 1x1 comes from the MCP context, not the window). Do not spend time on window.ps1 resizing any more; run it once to make sure Studio is not minimized, then mark pixel and size checks "NOT VERIFIED: needs screen control or the Studio device emulator" and test everything that can be checked by script (ScreenGui counts, errors, MapAudit, flags, hooks). Real size checks are done by Claude chat with screen control when Parker approves it; list the exact panels and sizes to check under "## Needs screen control" in your report so that run is quick.
+
+
+## Test place publishing (owner decision 2026-12-15)
+Read docs/TEST_PLACE.md. If TEST_PLACE_ID there has a number and the open Studio place ID matches it, QA may publish to that place only, to test save, rejoin and multiplayer. Otherwise never publish. Never publish to the live place.

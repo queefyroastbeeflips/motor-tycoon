@@ -9,5 +9,9 @@ ONE STUDIO RULE (owner, 2026-12-03). Applies to every lane.
 3. No new Baseplate or Place1 windows. If one is truly needed (TEST broken), say why in HANDOFF, then save it outside the repo and close it before releasing the lock.
 4. Before writing "owner: none, since: 2026-12-08T05:05Z time> stop Play, close any extra windows you or a multiplayer test opened, and stop your rojo serve. Leave only the TEST window.
 5. If you find extra Studio windows, check the lock, save any that hold a place to C:\Users\Parker\Documents\MotorTycoon-studio-backups, close them, and note it in HANDOFF.
-6. Never publish from the TEST window without the owner's yes.
+6. Publish from the TEST window only to the place named in docs/TEST_PLACE.md (owner approved 2026-12-15); never to the live place.
 7. (planner, 2026-12-08) The lock also covers the screen: whoever holds it owns the mouse and keyboard of the shared PC. No other lane may use computer use (screenshots, clicks, typing) until the lock says "owner: none". Blender, Python, git and other command-line work does NOT need the lock because it never touches the screen, so run Blender headless (blender -b, or the bpy package) and keep the lock short.
+
+
+## Test place publishing (owner decision 2026-12-15)
+Read docs/TEST_PLACE.md. If TEST_PLACE_ID there has a number and the open Studio place ID matches it, QA may publish to that place only, to test save, rejoin and multiplayer. Otherwise never publish. Never publish to the live place.
