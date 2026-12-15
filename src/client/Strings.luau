@@ -15,6 +15,8 @@ Strings.TEXT = {
 	BUY = "Buy",
 	SAVE = "Save",
 	RESET = "Reset",
+	ON = "On",
+	OFF = "Off",
 	ACCEPT = "Accept",
 	DECLINE = "Decline",
 	NEXT = "Next",
@@ -33,8 +35,30 @@ Strings.TEXT = {
 	AUDIO_OFF = "Sound: off",
 	SETTINGS_BUTTON = "Settings",
 	SETTINGS_TITLE = "Settings",
+	SETTINGS_SECTION_GAME = "Game Settings",
+	SETTINGS_SECTION_CODES = "Promo Codes",
 	SETTINGS_CODE_PLACEHOLDER = "Enter a code",
 	SETTINGS_REDEEM = "Redeem",
+	SETTINGS_STEP_INC = "+",
+	SETTINGS_STEP_DEC = "-",
+	SETTINGS_VALUE_PCT_FMT = "%d%%",
+	SETTINGS_VALUE_MULT_FMT = "%.1fx",
+	SETTINGS_CODE_EMPTY = "Enter a code first.",
+	SETTINGS_CODE_TOO_LONG = "Code must be 40 characters or fewer.",
+	SETTINGS_CODE_SENT = "Code submitted. Check notices for your reward.",
+	SETTINGS_RESET_DONE = "Settings reset to defaults.",
+	SETTING_SFX_VOLUME = "Sound effects",
+	SETTING_MUSIC_VOLUME = "Music",
+	SETTING_AMBIENT_VOLUME = "Ambience",
+	SETTING_REDUCED_MOTION = "Reduced motion",
+	SETTING_LOW_GRAPHICS = "Low graphics (no dust)",
+	SETTING_SPRINT_TOGGLE = "Sprint key toggles",
+	SETTING_CAMERA_SENSITIVITY = "Camera speed",
+	SETTING_SHOW_NAMEPLATES = "Other players' names",
+	SETTING_HINTS = "First-time tips",
+	SETTING_ALLOW_TRADES = "Allow trade requests",
+	SETTING_AUTO_LIGHTS = "Automatic headlights",
+	SETTING_COLORBLIND = "Colorblind palette",
 
 	-- Truck Help
 	TRUCK_BRING = "Bring truck",
@@ -56,7 +80,7 @@ Strings.TEXT = {
 	SHOP_OWNED_COUNT_FMT = "Owned: %d",
 	SHOP_OWNED_ONCE = "Owned: 1/1",
 	SHOP_OWNED_ZERO = "Owned: 0",
-	SHOP_TITLE_FMT = "%s  -  Tier %d",
+	SHOP_TITLE_FMT = "%s - Tier %d",
 	PARTS_TITLE = "Truck Parts",
 	PARTS_STOCK_FREE = "Stock (Free)",
 	PARTS_BUILT = "Built",
@@ -64,13 +88,13 @@ Strings.TEXT = {
 	PARTS_FITTED = "Fitted",
 	PARTS_FIT = "Fit",
 	PARTS_BUY_FMT = "Buy %s",
-	PARTS_SLOT_OWNED_FMT = "%s  (%d/%d owned)",
+	PARTS_SLOT_OWNED_FMT = "%s (%d/%d owned)",
 	PARTS_FITTED_OWNED = "Fitted \u{00B7} Owned: 1/1",
 
 	-- Garage & Vehicle Inspect
 	GARAGE_BUTTON = "Garage",
 	GARAGE_TITLE = "Garage & Inspect",
-	GARAGE_TITLE_FMT = "%s  -  Garage",
+	GARAGE_TITLE_FMT = "%s - Garage",
 	GARAGE_STATS_HEADER = "Performance Stats",
 	GARAGE_SLOTS_HEADER = "Part Slots",
 	GARAGE_PAINT_HEADER = "Paint Swatches (Applies Live)",
@@ -87,8 +111,8 @@ Strings.TEXT = {
 	GARAGE_IN_MUD = "In mud",
 	GARAGE_NOT_SPAWNED = "Not spawned",
 	GARAGE_RENAME_PLACEHOLDER = "Truck nickname (max 20)...",
-	GARAGE_RENAME_NOTE_ACTIVE = "Local preview active (server save requested in docs/REMOTES.md)",
-	GARAGE_RENAME_NOTE_IDLE = "Rename applies locally this session (no server rename remote yet)",
+	GARAGE_RENAME_NOTE_ACTIVE = "Local preview active (server save requested in docs/REMOTES.md).",
+	GARAGE_RENAME_NOTE_IDLE = "Rename applies locally this session (no server rename remote yet).",
 
 	-- Stats & Titles
 	STATS_LOAD_ERROR = "Could not load stats and titles. Check connection and try again.",
@@ -126,14 +150,14 @@ Strings.TEXT = {
 	MAP_TITLE = "Map",
 	MAP_CLOSE_HINT = "Press M or B to close",
 	DECOR_TITLE = "Yard Decor",
-	DECOR_EMPTY = "empty",
+	DECOR_EMPTY = "Empty",
 	DECOR_SPOT_FMT = "Spot %d: %s",
 	ROUTES_BUTTON = "Parts",
 	ROUTES_TITLE = "Last wreck's parts",
 	ROUTES_SUB = "Preview only. You were already paid in materials.",
-	CONVOY_PREFIX = "Convoy  ",
-	CONVOY_WEIGHT_FMT = "You %d%%  -  +%d%%",
-	CONVOY_REWARD_FMT = "You %d%%  -  %s",
+	CONVOY_PREFIX = "Convoy ",
+	CONVOY_WEIGHT_FMT = "You %d%% - +%d%%",
+	CONVOY_REWARD_FMT = "You %d%% - %s",
 	STARTER_HOW_TO_PLAY = "HOW TO PLAY",
 	STARTER_WELCOME = "WELCOME TO MOTOR TYCOON",
 	STARTER_TAGLINE = "Turn junk into money, then into a bigger yard and better trucks.",
@@ -157,12 +181,52 @@ Strings.TIPS = {
 	"Some things only show up when the weather cooperates.",
 } :: { string }
 
+local SETTING_TEXT_KEYS: { [string]: string } = {
+	sfxVolume = "SETTING_SFX_VOLUME",
+	musicVolume = "SETTING_MUSIC_VOLUME",
+	ambientVolume = "SETTING_AMBIENT_VOLUME",
+	reducedMotion = "SETTING_REDUCED_MOTION",
+	lowGraphics = "SETTING_LOW_GRAPHICS",
+	sprintToggle = "SETTING_SPRINT_TOGGLE",
+	cameraSensitivity = "SETTING_CAMERA_SENSITIVITY",
+	showNameplates = "SETTING_SHOW_NAMEPLATES",
+	hints = "SETTING_HINTS",
+	allowTrades = "SETTING_ALLOW_TRADES",
+	autoLights = "SETTING_AUTO_LIGHTS",
+	colorblindSafe = "SETTING_COLORBLIND",
+	Client_ColorblindSafe = "SETTING_COLORBLIND",
+}
+
 function Strings.t(key: string): string
 	return Strings.TEXT[key] or key
 end
 
 function Strings.fmt(key: string, ...: any): string
 	return string.format(Strings.t(key), ...)
+end
+
+-- Resolves a localized setting label from either a setting key or a Config/Settings def table.
+function Strings.settingLabel(keyOrDef: any, fallback: string?): string
+	local key = ""
+	local defaultFallback = fallback
+	if typeof(keyOrDef) == "table" then
+		if typeof(keyOrDef.key) == "string" then
+			key = keyOrDef.key
+		end
+		if defaultFallback == nil and typeof(keyOrDef.label) == "string" then
+			defaultFallback = keyOrDef.label
+		end
+	elseif typeof(keyOrDef) == "string" then
+		key = keyOrDef
+	end
+	local textKey = SETTING_TEXT_KEYS[key]
+	if textKey and Strings.TEXT[textKey] then
+		return Strings.TEXT[textKey]
+	end
+	if defaultFallback and #defaultFallback > 0 then
+		return defaultFallback
+	end
+	return key
 end
 
 function Strings.loadingTips(): { string }

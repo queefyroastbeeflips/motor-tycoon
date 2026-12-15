@@ -160,6 +160,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G32 Badge & achievement panel polish (BadgeHelper covering all 28 Config/Badges.IDS + StatsUi Stats|Badges tabs, 2/3-col grid, progress bars, locked silhouettes, empty/error states, earned toast, test_badges_ui)
 - 2026-12-15 [gemini] DONE: G33 Mesh budget & Blender LOD pass (tools/art/lod_budget.py -> 22 decimated *_LOD.obj in assets/meshes/lod/, mesh_bounds check, MESH_MANIFEST.md 10 groups/590,354 faces + budget summary, test_mesh_budget)
 - 2026-12-15 [gemini] DONE: G34 Paint & decal texture set (make_skin_textures 32 swatches + 8 decals + 5 plates + SHA-256 skip-unchanged manifest, decals visually inspected, SkinSwatches DECALS + createDecalPickerRow, test_skin_swatches)
+- 2026-12-15 [gemini] DONE: G28 Shop & store panel polish (ShopCardHelper rarity tiers + formatted prices + available/short/locked/owned states + 2-step Buy confirm, init.client.luau Shop cards, 0 new remotes, test_shop_ui)
+- 2026-12-15 [gemini] DONE: G30 Colorblind-safe palette & WCAG contrast audit (UiKit STANDARD >=4.5:1 fixes + COLORBLIND_PALETTE Okabe-Ito tokens, UiSkin live retint on Client_ColorblindSafe, docs/UI_AUDIT.md, test_ui_contrast)
+- 2026-12-15 [gemini] DONE: G35 Settings panel polish & final UI string pass (Strings.settingLabel + SettingsUi 360x640 non-clipped rows, colorblind toggle, promo code feedback, gamepad traversal, test_strings)
 - 2026-12-15 [claude] DONE: C16 RateLimit fail-closed
 - 2026-12-15 [claude] RUN SUMMARY 13:15Z: 4 done (C15, C12, C13, C16), 0 blocked, see tickets/claude/LATEST.md
 
@@ -172,3 +175,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 12:25 UTC [claude] run 2 ended with 8 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C18 telemetry table and design
 - 2026-12-15 [claude] RUN SUMMARY 13:00Z: 1 done (C18), 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 12:28 UTC [claude] run 3 ended with 7 open items left; starting the next run now

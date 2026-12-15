@@ -1,9 +1,6 @@
 --!strict
--- Settings panel (docs/LAUNCH_SPECS.md L4). A "Settings" corner button opens a small panel with the settings that do
--- something today (Config/Settings `shown`). Each change is shown at once (local attribute) and sent to the server,
--- which checks it, saves it in the profile and sends it back as the same attribute, so it follows the player to every
--- device. This script also applies the ones that have no other owner: other players' name tags (TitleTag).
--- Sound effects volume is applied by AudioFx, reduced motion by Combo and Celebrate, sprint toggle by Sprint.
+-- Settings panel (docs/LAUNCH_SPECS.md L4). A "Settings" corner button opens a panel with the active settings
+-- (Config/Settings `shown`), client-local Colorblind palette toggle, Reset, and Promo Codes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -25,6 +22,15 @@ local BODY = P.INK
 local ROW = P.ROW
 local GOLD = P.GOLD
 
+local COLORBLIND_ATTR = "Client_ColorblindSafe"
+local ROW_HEIGHT = 52
+local CONTROL_SIZE = 44
+
+type NavRow = {
+	left: GuiObject,
+	right: GuiObject,
+}
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "SettingsUi"
 gui.ResetOnSpawn = false
@@ -37,16 +43,42 @@ local function round(parent: Instance, radius: number)
 	c.Parent = parent
 end
 
+local function pad(parent: Instance, left: number, right: number, top: number?, bottom: number?)
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft = UDim.new(0, left)
+	p.PaddingRight = UDim.new(0, right)
+	if top then
+		p.PaddingTop = UDim.new(0, top)
+	end
+	if bottom then
+		p.PaddingBottom = UDim.new(0, bottom)
+	end
+	p.Parent = parent
+end
+
+local function constrainText(obj: TextLabel | TextButton, maxPx: number, minPx: number?)
+	local target: any = obj
+	target.TextScaled = true
+	target.TextTruncate = Enum.TextTruncate.AtEnd
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = UiKit.fontSize(maxPx)
+	limit.MinTextSize = minPx or UiKit.MIN_READABLE_TEXT
+	limit.Parent = obj
+end
+
 local button = Instance.new("TextButton")
 button.Name = "SettingsButton"
-button.Size = UDim2.fromOffset(110, 44)
+button.Size = UDim2.fromOffset(110, CONTROL_SIZE)
 button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
-button.TextColor3 = Color3.new(1, 1, 1)
-button.Font = Enum.Font.GothamBold
-button.TextSize = 16
+button.TextColor3 = P.TEXT
+button.Font = F.BOLD
 button.Text = Strings.t("SETTINGS_BUTTON")
 button.Parent = gui
 round(button, 8)
+pad(button, 6, 6)
+constrainText(button, 16)
+UiKit.wireFeedback(button, "click")
+
 -- Under the Sound button (y 292), same column; short screens follow the other corner buttons up.
 do
 	local camera = workspace.CurrentCamera
@@ -75,30 +107,35 @@ edge.Transparency = 0.3
 edge.Parent = panel
 
 local title = Instance.new("TextLabel")
-title.Position = UDim2.fromOffset(14, 8)
-title.Size = UDim2.new(1, -70, 0, 36)
+title.Name = "Title"
+title.Position = UDim2.fromOffset(14, 6)
+title.Size = UDim2.new(1, -70, 0, CONTROL_SIZE)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Font = F.TITLE
-title.TextSize = UiKit.fontSize(22)
 title.TextColor3 = GOLD
 title.Text = Strings.t("SETTINGS_TITLE")
 title.Parent = panel
+constrainText(title, 22, 14)
 
 local close = Instance.new("TextButton")
+close.Name = "CloseButton"
 close.AnchorPoint = Vector2.new(1, 0)
-close.Position = UDim2.new(1, -8, 0, 8)
-close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -8, 0, 6)
+close.Size = UDim2.fromOffset(CONTROL_SIZE, CONTROL_SIZE)
 close.BackgroundColor3 = ROW
-close.TextColor3 = Color3.new(1, 1, 1)
+close.TextColor3 = P.TEXT
 close.Font = F.BOLD
-close.TextSize = UiKit.fontSize(18)
 close.Text = Strings.t("CLOSE")
+close.Selectable = true
 close.Parent = panel
 round(close, 8)
+constrainText(close, 18)
+UiKit.wireFeedback(close, "click")
 
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(10, 58)
+list.Name = "SettingsList"
+list.Position = UDim2.fromOffset(10, 56)
 list.Size = UDim2.new(1, -20, 1, -66)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
@@ -129,81 +166,129 @@ local function smallButton(parent: Instance, text: string, x: UDim2, width: numb
 	local b = Instance.new("TextButton")
 	b.AnchorPoint = Vector2.new(1, 0.5)
 	b.Position = x
-	b.Size = UDim2.fromOffset(math.max(width, 44), 44)
+	b.Size = UDim2.fromOffset(math.max(width, CONTROL_SIZE), CONTROL_SIZE)
 	b.BackgroundColor3 = Color3.fromRGB(70, 78, 96)
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 18
+	b.TextColor3 = P.TEXT
+	b.Font = F.BOLD
 	b.Text = text
+	b.Selectable = true
 	b.Parent = parent
 	round(b, 8)
+	pad(b, 4, 4)
+	constrainText(b, 16)
 	return b
 end
 
+local function addSectionHeader(order: number, text: string)
+	local header = Instance.new("TextLabel")
+	header.LayoutOrder = order
+	header.Size = UDim2.new(1, -6, 0, 26)
+	header.BackgroundTransparency = 1
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Font = F.BOLD
+	header.TextColor3 = GOLD
+	header.Text = text
+	header.Selectable = false
+	header.Parent = list
+	pad(header, 4, 4)
+	constrainText(header, 14)
+end
+
+local function addRowFrame(order: number): Frame
+	local row = Instance.new("Frame")
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, -6, 0, ROW_HEIGHT)
+	row.BackgroundColor3 = ROW
+	row.Parent = list
+	round(row, 8)
+	return row
+end
+
+local function addRowLabel(row: Frame, text: string, rightInset: number): TextLabel
+	local name = Instance.new("TextLabel")
+	name.Position = UDim2.fromOffset(10, 4)
+	name.Size = UDim2.new(1, -rightInset, 1, -8)
+	name.BackgroundTransparency = 1
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Font = F.BODY
+	name.TextWrapped = true
+	name.TextColor3 = P.TEXT
+	name.Text = text
+	name.Selectable = false
+	name.Parent = row
+	constrainText(name, 15)
+	return name
+end
+
 local refreshers: { () -> () } = {}
+local navRows: { NavRow } = {}
 local firstControl: GuiObject? = nil
-local shownCount = 0
+
+local function registerNav(left: GuiObject, right: GuiObject?)
+	if not firstControl then
+		firstControl = left
+	end
+	table.insert(navRows, { left = left, right = right or left })
+end
+
+local function addToggleRow(
+	order: number,
+	labelText: string,
+	getState: () -> boolean,
+	onToggle: () -> ()
+)
+	local row = addRowFrame(order)
+	addRowLabel(row, labelText, 92)
+	local toggle = smallButton(row, "", UDim2.new(1, -4, 0.5, 0), 76)
+	UiKit.wireFeedback(toggle, "toggle")
+	registerNav(toggle, toggle)
+	local function refresh()
+		local on = getState()
+		toggle.Text = if on then Strings.t("ON") else Strings.t("OFF")
+		toggle.BackgroundColor3 = if on then P.GREEN else P.DISABLED
+	end
+	toggle.Activated:Connect(onToggle)
+	table.insert(refreshers, refresh)
+end
+
+addSectionHeader(0, Strings.t("SETTINGS_SECTION_GAME"))
+
 for order, def in Settings.DEFS do
 	if not def.shown then
 		continue
 	end
-	shownCount += 1
-	local row = Instance.new("Frame")
-	row.LayoutOrder = order
-	row.Size = UDim2.new(1, -6, 0, 48)
-	row.BackgroundColor3 = ROW
-	row.Parent = list
-	round(row, 8)
-	local name = Instance.new("TextLabel")
-	name.Position = UDim2.fromOffset(10, 0)
-	name.Size = UDim2.new(1, if def.kind == "toggle" then -86 else -158, 1, 0)
-	name.BackgroundTransparency = 1
-	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Font = F.BODY
-	name.TextScaled = true
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.TextColor3 = P.TEXT
-	name.Text = def.label
-	name.Parent = row
-	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = UiKit.fontSize(16)
-	nameLimit.MinTextSize = 10
-	nameLimit.Parent = name
+	local label = Strings.settingLabel(def)
 	if def.kind == "toggle" then
-		local toggle = smallButton(row, "", UDim2.new(1, -4, 0.5, 0), 72)
-		if not firstControl then
-			firstControl = toggle
-		end
-		local function refresh()
-			local on = current(def.key) == true
-			toggle.Text = if on then "On" else "Off"
-			toggle.BackgroundColor3 = if on then P.GREEN else P.DISABLED
-		end
-		toggle.Activated:Connect(function()
+		addToggleRow(order, label, function()
+			return current(def.key) == true
+		end, function()
 			change(def.key, not (current(def.key) == true))
 		end)
-		table.insert(refreshers, refresh)
 	else
-		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 44)
+		local row = addRowFrame(order)
+		addRowLabel(row, label, 162)
+		local plus = smallButton(row, Strings.t("SETTINGS_STEP_INC"), UDim2.new(1, -4, 0.5, 0), 44)
 		local value = Instance.new("TextLabel")
 		value.AnchorPoint = Vector2.new(1, 0.5)
 		value.Position = UDim2.new(1, -50, 0.5, 0)
-		value.Size = UDim2.fromOffset(48, 44)
+		value.Size = UDim2.fromOffset(52, CONTROL_SIZE)
 		value.BackgroundTransparency = 1
-		value.Font = Enum.Font.GothamBold
-		value.TextSize = 16
+		value.Font = F.BOLD
 		value.TextColor3 = GOLD
+		value.Selectable = false
 		value.Parent = row
-		local minus = smallButton(row, "-", UDim2.new(1, -100, 0.5, 0), 44)
-		if not firstControl then
-			firstControl = minus
-		end
+		constrainText(value, 15)
+		local minus =
+			smallButton(row, Strings.t("SETTINGS_STEP_DEC"), UDim2.new(1, -104, 0.5, 0), 44)
+		UiKit.wireFeedback(plus, "click")
+		UiKit.wireFeedback(minus, "click")
+		registerNav(minus, plus)
 		local isVolume = (def.max or 1) <= 1
 		local function refresh()
 			local v = current(def.key) :: number
 			value.Text = if isVolume
-				then string.format("%d%%", math.floor(v * 100 + 0.5))
-				else string.format("%.1fx", v)
+				then Strings.fmt("SETTINGS_VALUE_PCT_FMT", math.floor(v * 100 + 0.5))
+				else Strings.fmt("SETTINGS_VALUE_MULT_FMT", v)
 		end
 		plus.Activated:Connect(function()
 			change(def.key, (current(def.key) :: number) + Settings.STEP)
@@ -214,61 +299,168 @@ for order, def in Settings.DEFS do
 		table.insert(refreshers, refresh)
 	end
 end
--- Codes (DETAILS_BOOK 13): type a code, the server checks it and answers with a toast.
-do
-	local row = Instance.new("Frame")
-	row.LayoutOrder = 1000
-	row.Size = UDim2.new(1, -6, 0, 48)
-	row.BackgroundColor3 = ROW
-	row.Parent = list
-	round(row, 8)
-	local box = Instance.new("TextBox")
-	box.Name = "CodeBox"
-	box.Position = UDim2.fromOffset(8, 4)
-	box.Size = UDim2.new(1, -100, 1, -8)
-	box.BackgroundColor3 = BODY
-	box.TextColor3 = Color3.new(1, 1, 1)
-	box.PlaceholderText = Strings.t("SETTINGS_CODE_PLACEHOLDER")
-	box.PlaceholderColor3 = Color3.fromRGB(150, 155, 165)
-	box.Font = Enum.Font.GothamMedium
-	box.TextSize = 16
-	box.Text = ""
-	box.ClearTextOnFocus = false
-	box.Parent = row
-	round(box, 6)
-	local redeem = smallButton(row, Strings.t("SETTINGS_REDEEM"), UDim2.new(1, -4, 0.5, 0), 84)
-	redeem.TextSize = 15
-	local function send()
-		local text = box.Text
-		if #text > 0 and #text <= 40 then
-			Remotes.get("RedeemCode"):FireServer(text)
-			box.Text = ""
-		end
-	end
-	redeem.Activated:Connect(send)
-	box.FocusLost:Connect(function(enter: boolean)
-		if enter then
-			send()
-		end
-	end)
-	shownCount += 1
-end
-UiKit.fit(panel, 360, 72 + 56 * shownCount)
-UiKit.enforce(gui)
-UiKit.focusOnOpen(panel, function(): GuiObject?
-	return firstControl or close
+
+-- Client-local accessibility toggle: Colorblind palette (does not touch server save schema).
+addToggleRow(500, Strings.t("SETTING_COLORBLIND"), function()
+	return player:GetAttribute(COLORBLIND_ATTR) == true
+end, function()
+	player:SetAttribute(COLORBLIND_ATTR, not (player:GetAttribute(COLORBLIND_ATTR) == true))
 end)
-UiKit.closeOnB(panel)
+
+local feedbackLabel = Instance.new("TextLabel")
+feedbackLabel.Name = "FeedbackLabel"
+feedbackLabel.LayoutOrder = 1020
+feedbackLabel.Size = UDim2.new(1, -6, 0, 0)
+feedbackLabel.AutomaticSize = Enum.AutomaticSize.Y
+feedbackLabel.BackgroundTransparency = 1
+feedbackLabel.Font = F.BODY
+feedbackLabel.TextSize = UiKit.fontSize(13)
+feedbackLabel.TextWrapped = true
+feedbackLabel.TextXAlignment = Enum.TextXAlignment.Left
+feedbackLabel.TextColor3 = GOLD
+feedbackLabel.Text = ""
+feedbackLabel.Visible = false
+feedbackLabel.Selectable = false
+feedbackLabel.Parent = list
+pad(feedbackLabel, 6, 6, 2, 2)
+
+local function showFeedback(text: string, color: Color3)
+	feedbackLabel.Text = text
+	feedbackLabel.TextColor3 = color
+	feedbackLabel.Visible = true
+end
+
+local function clearFeedback()
+	feedbackLabel.Text = ""
+	feedbackLabel.Visible = false
+end
 
 local function refreshAll()
 	for _, refresh in refreshers do
 		refresh()
 	end
 end
+
+-- Reset button row (clears server-backed settings and client-local colorblind palette).
+do
+	local row = Instance.new("Frame")
+	row.LayoutOrder = 900
+	row.Size = UDim2.new(1, -6, 0, ROW_HEIGHT)
+	row.BackgroundTransparency = 1
+	row.Parent = list
+
+	local resetBtn = Instance.new("TextButton")
+	resetBtn.Name = "ResetButton"
+	resetBtn.Position = UDim2.fromOffset(0, 4)
+	resetBtn.Size = UDim2.new(1, 0, 0, CONTROL_SIZE)
+	resetBtn.BackgroundColor3 = P.RED
+	resetBtn.TextColor3 = P.TEXT
+	resetBtn.Font = F.BOLD
+	resetBtn.Text = Strings.t("RESET")
+	resetBtn.Selectable = true
+	resetBtn.Parent = row
+	round(resetBtn, 8)
+	pad(resetBtn, 8, 8)
+	constrainText(resetBtn, 16)
+	UiKit.wireFeedback(resetBtn, "click")
+	registerNav(resetBtn, resetBtn)
+
+	resetBtn.Activated:Connect(function()
+		for _, def in Settings.DEFS do
+			player:SetAttribute(Settings.ATTR .. def.key, nil)
+		end
+		player:SetAttribute(COLORBLIND_ATTR, false)
+		Remotes.get("Settings"):FireServer("reset")
+		refreshAll()
+		showFeedback(Strings.t("SETTINGS_RESET_DONE"), GOLD)
+	end)
+end
+
+-- Promo Codes (DETAILS_BOOK 13): type a code, the server checks it and answers via Notify/Celebrate.
+addSectionHeader(1000, Strings.t("SETTINGS_SECTION_CODES"))
+do
+	local row = addRowFrame(1010)
+	local box = Instance.new("TextBox")
+	box.Name = "CodeBox"
+	box.Position = UDim2.fromOffset(8, 4)
+	box.Size = UDim2.new(1, -104, 1, -8)
+	box.BackgroundColor3 = BODY
+	box.TextColor3 = P.TEXT
+	box.PlaceholderText = Strings.t("SETTINGS_CODE_PLACEHOLDER")
+	box.PlaceholderColor3 = P.MUTED
+	box.Font = F.BODY
+	box.TextScaled = true
+	box.TextXAlignment = Enum.TextXAlignment.Left
+	box.Text = ""
+	box.ClearTextOnFocus = false
+	box.Selectable = true
+	box.Parent = row
+	round(box, 6)
+	pad(box, 8, 8)
+	local boxLimit = Instance.new("UITextSizeConstraint")
+	boxLimit.MaxTextSize = UiKit.fontSize(15)
+	boxLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	boxLimit.Parent = box
+
+	local redeem = smallButton(row, Strings.t("SETTINGS_REDEEM"), UDim2.new(1, -4, 0.5, 0), 88)
+	UiKit.wireFeedback(redeem, "click")
+	registerNav(box, redeem)
+
+	local function send()
+		local trimmed = string.match(box.Text, "^%s*(.-)%s*$") or ""
+		if #trimmed == 0 then
+			showFeedback(Strings.t("SETTINGS_CODE_EMPTY"), P.ERROR)
+			return
+		end
+		if #trimmed > 40 then
+			showFeedback(Strings.t("SETTINGS_CODE_TOO_LONG"), P.ERROR)
+			return
+		end
+		Remotes.get("RedeemCode"):FireServer(trimmed)
+		box.Text = ""
+		showFeedback(Strings.t("SETTINGS_CODE_SENT"), GOLD)
+	end
+
+	redeem.Activated:Connect(send)
+	box.FocusLost:Connect(function(enter: boolean)
+		if enter then
+			send()
+		end
+	end)
+end
+
+-- Deterministic D-pad / gamepad SelectionGroup traversal across close + settings + codes.
+if #navRows > 0 then
+	close.NextSelectionDown = navRows[1].right
+	for i, entry in navRows do
+		local upLeft: GuiObject = if i == 1 then close else navRows[i - 1].left
+		entry.left.NextSelectionUp = upLeft
+		if i < #navRows then
+			entry.left.NextSelectionDown = navRows[i + 1].left
+		end
+		if entry.right ~= entry.left then
+			entry.left.NextSelectionRight = entry.right
+			entry.right.NextSelectionLeft = entry.left
+			entry.right.NextSelectionUp = if i == 1 then close else navRows[i - 1].right
+			if i < #navRows then
+				entry.right.NextSelectionDown = navRows[i + 1].right
+			end
+		end
+	end
+end
+
+UiKit.fit(panel, 380, 520)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(panel, function(): GuiObject?
+	return firstControl or close
+end)
+UiKit.closeOnB(panel)
+
 refreshAll()
 
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	if panel.Visible then
+		clearFeedback()
 		refreshAll()
 	end
 end)
@@ -279,7 +471,10 @@ close.Activated:Connect(function()
 	panel.Visible = false
 end)
 player.AttributeChanged:Connect(function(attr: string)
-	if string.sub(attr, 1, #Settings.ATTR) == Settings.ATTR and panel.Visible then
+	if
+		panel.Visible
+		and (string.sub(attr, 1, #Settings.ATTR) == Settings.ATTR or attr == COLORBLIND_ATTR)
+	then
 		refreshAll()
 	end
 end)
