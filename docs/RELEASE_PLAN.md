@@ -93,3 +93,12 @@ Every Claude and Codex run ends with a Studio check of its own work (see the Stu
 
 ## Reading Gemini's results
 Gemini ends every run by pushing docs/tickets/gemini/LATEST.md (run report, blocked items, Studio checks, suggested next tickets), the per-ticket DONE/*.result.md files, and a BOARD.md line. The Manager reads LATEST.md and new DONE results at the start of every run, adjusts the "## Gemini" section of MANAGER_READY.md and the OPEN queue from them, and treats a missing or stale LATEST.md (older than the last Gemini run) as a problem to log. Gemini re-reads the repo orders at the start of every run, so changing the files changes its behavior on the next run.
+
+## How to drive Studio (research, 2026-12-14)
+Roblox Studio has a built-in MCP server (Assistant > Manage MCP Servers). Hermes already has it as `roblox_studio`. Use its tools, not mouse and keyboard computer use, so the owner's PC is not taken over:
+- `list_roblox_studios` first (every call needs a studio_id; it can change after close_place). `open_place` can open the TEST place (placeId 104536036654705) if Studio is on the start page.
+- `start_stop_play`, `get_studio_state`, `get_console_output` (check for errors), `screen_capture` (use screenshots, not video), `character_navigation`, `user_keyboard_input`, `user_mouse_input` for driving routes and UI in a playtest.
+- `execute_luau` in Edit, Client or Server to run MapAudit and other audits and flip dev flags; `search_game_tree`, `inspect_instance`, `script_read`, `script_grep` to inspect.
+- `save_place` is fine (saving never publishes). Call it before `close_place` so a save prompt does not block for 60 seconds. Never publish, never File > Publish.
+- Playtest results can say Pass when evidence says otherwise: always read the console and a screenshot before writing VERIFIED.
+- Computer use (mouse and keyboard) is the last resort, only while holding the Studio lock, and only if the MCP tools are unavailable.
