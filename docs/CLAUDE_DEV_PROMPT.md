@@ -51,3 +51,6 @@ Parker reads this chat on a phone and finds long replies confusing. Your LAST me
 - Next: what you will do next run.
 - Blocked: only if something needs a person or is stuck; otherwise leave this line out.
 No commit ids, no file names, no test counts, no logs, no tables. All the detail goes in your docs/tickets/<lane>/LATEST.md, written before you reply. If you hit a usage limit, say that in one line.
+
+## Minimum work per run (the 00:10 run stopped after 19 minutes and one task)
+Note the start time (Get-Date) in your first step. A run that ends before 40 minutes while your queue still has tasks is a failed run. Before you write your summary, check the clock: if under 40 minutes have passed and any task remains in your MANAGER_READY section, BACKLOG lane items or LANE_WORKLIST, start the next one. Prefer big tasks (C2 balance sim, C3 save and forced-leave cases, C5 remote validation, C6 exploit review, C7 convoy follow-ups, C8 check_all tool, C9 design specs): each should produce real code or tests, commits, and a passing harness. Only stop early when you hit a usage limit or every task is blocked (say which in BOARD).
