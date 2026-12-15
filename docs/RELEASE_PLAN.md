@@ -96,9 +96,9 @@ Gemini ends every run by pushing docs/tickets/gemini/LATEST.md (run report, bloc
 
 ## How to drive Studio (research, 2026-12-14)
 Roblox Studio has a built-in MCP server (Assistant > Manage MCP Servers). Hermes already has it as `roblox_studio`. Use its tools, not mouse and keyboard computer use, so the owner's PC is not taken over:
-- `list_roblox_studios` first (every call needs a studio_id; it can change after close_place). `open_place` can open the TEST place (placeId 104536036654705) if Studio is on the start page.
+- `list_roblox_studios` first (every call needs a studio_id; it can change after close_place). `open_place` can open the main development place (placeId 104536036654705; owner confirmed it is not live yet) if Studio is on the start page.
 - `start_stop_play`, `get_studio_state`, `get_console_output` (check for errors), `screen_capture` (use screenshots, not video), `character_navigation`, `user_keyboard_input`, `user_mouse_input` for driving routes and UI in a playtest.
 - `execute_luau` in Edit, Client or Server to run MapAudit and other audits and flip dev flags; `search_game_tree`, `inspect_instance`, `script_read`, `script_grep` to inspect.
-- `save_place` is fine (saving never publishes). Call it before `close_place` so a save prompt does not block for 60 seconds. Never publish, never File > Publish.
+- Do not call `save_place` or `close_place`, and never publish or File > Publish (the owner does the release click). Leave Studio open when you finish. Edits to game code go through the repo and Rojo, not by editing scripts in Studio; use `execute_luau` for audits and flag toggles only.
 - Playtest results can say Pass when evidence says otherwise: always read the console and a screenshot before writing VERIFIED.
 - Computer use (mouse and keyboard) is the last resort, only while holding the Studio lock, and only if the MCP tools are unavailable.
