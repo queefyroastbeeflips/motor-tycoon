@@ -1,11 +1,12 @@
 -- DailyService: streak pays once per UTC day, a missed day pauses (never resets) the streak, day 3 and 7 unlock
 -- cosmetics, day 7 awards the badge and bolts, the cycle wraps, and the kill switch pays nothing.
 local flagOn = true
+local retentionOn = false
 local datas, paid, badges, bolts, notes = {}, {}, {}, {}, {}
 local load = newServer({
 	Flags = {
 		enabled = function(name)
-			return name == "daily" and flagOn
+			return (name == "daily" and flagOn) or (name == "retention" and retentionOn)
 		end,
 	},
 	DataService = {
@@ -38,6 +39,25 @@ local load = newServer({
 		end,
 	},
 }, {
+	ReplicatedStorage = setmetatable({}, {
+		__index = function(_, key)
+			if key == "Shared" or key == "Config" then
+				return setmetatable({}, {
+					__index = function(_, name)
+						if name == "Config" then
+							return setmetatable({}, {
+								__index = function(_, n)
+									return n
+								end,
+							})
+						end
+						return name
+					end,
+				})
+			end
+			return key
+		end,
+	}),
 	Players = {
 		PlayerAdded = { Connect = function() end },
 		GetPlayers = function()
@@ -130,3 +150,48 @@ check(
 	Daily.claim(q) == false and total() == before and datas[q].discoveries.daily_streak == nil,
 	"flag off: no pay, no save"
 )
+
+-- C54: retention flag. Off: no extras. On: a 3+ day gap pays a one-time comeback bonus; every 14th day pays bolts.
+local Retention = load("DailyRetention")
+check(
+	Retention.isComeback(100, 103) and not Retention.isComeback(100, 102),
+	"comeback starts at 3 days away"
+)
+check(Retention.comebackBonus(100, 103, 150) == 150, "bonus is one extra daily reward")
+check(
+	Retention.fourteenBolts(14) == 25 and Retention.fourteenBolts(7) == 0,
+	"bolts only on every 14th day"
+)
+
+flagOn = true
+retentionOn = false
+local r = newPlayer(4)
+datas[r].discoveries.daily_day = 5 -- last paid long ago
+datas[r].discoveries.daily_streak = 13
+local paidNow, boltsBefore = #paid, #bolts
+check(
+	Daily.claim(r) == true and #paid == paidNow + 1,
+	"flag off: a long gap pays only the normal reward"
+)
+check(
+	r.attrs.DailyComeback == nil and #bolts == boltsBefore + 1 and bolts[#bolts] == 5,
+	"flag off: no comeback, only the normal day-7 bolts"
+)
+
+retentionOn = true
+local r2 = newPlayer(5)
+datas[r2].discoveries.daily_day = 5
+datas[r2].discoveries.daily_streak = 13
+before = #paid
+check(Daily.claim(r2) == true, "comeback claim pays")
+check(
+	#paid == before + 2 and paid[#paid].amount == paid[#paid - 1].amount,
+	"comeback pays one extra daily reward"
+)
+check(r2.attrs.DailyComeback == paid[#paid].amount, "client sees the comeback amount")
+check(table.find(bolts, 25) ~= nil, "day 14 pays 25 bolts when retention is on")
+check(Daily.claim(r2) == false and #paid == before + 2, "no second comeback the same day")
+
+local r3 = newPlayer(6)
+Daily.claim(r3) -- first ever claim: no gap
+check(r3.attrs.DailyComeback == nil, "a new player gets no comeback bonus")

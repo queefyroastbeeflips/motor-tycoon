@@ -1,6 +1,5 @@
-# Claude run report 2026-12-15 (run 48, 19:19Z)
-No code changed; suite not re-run this run (last full run: exit 0, 116 PASS, types 0 new, stylua 0, at C64).
-Queue: only C54, C57, C61, C62 are open. MANAGER_READY marks retention A-D and the moderation questions as owner-pending ("do not start"); C61 and C62 depend on C54 and C57 server parts.
-Needs owner: pick retention option (C54, plus a SCHEMA_VERSION bump) and answer docs/DESIGN/MODERATION.md questions (C57).
-Studio check queue: C59, C60, C63, C64, C58 (see MANAGER_READY).
-Next once unblocked: C54 then C61; C57 then C62. Meanwhile possible: stress sim vehicle sinks, positionForWeek test.
+# Claude run report 2026-12-15 (run 49, 20:17Z)
+Done: C54 (owner decision in MANAGER_READY: options A + C). New Config/DailyRetention; DailyService pays a one-time comeback bonus (one extra daily reward) after 3+ days away and 25 Gold Bolts on every 14th streak day, behind new flag retention (OFF). Sets player attribute DailyComeback for the C61 popup. No new saved data, no schema bump (uses existing daily_day).
+Checks: --require-types exit 0, types 0 new, 116 PASS, stylua src 0. Studio not used.
+Unblocked now: C61 comeback popup (client, reads DailyComeback), C57 moderation remotes, C62 report/mute menu. Pacing 25k/90k/250k/500k and Flatbed buff are mine to decide per MANAGER_READY; not yet done.
+Next: C61, C57, C62, then the pacing and Flatbed decision in DECISIONS.md.

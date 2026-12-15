@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
+local DailyRetention = require(game:GetService("ReplicatedStorage").Shared.Config.DailyRetention)
 
 local DailyService = {}
 
@@ -60,6 +61,7 @@ function DailyService.claim(player: Player): boolean
 		publish(player, data)
 		return false
 	end
+	local retention = require(script.Parent.Parent.Flags).enabled("retention")
 	local streak = getNum(data, "daily_streak")
 	streak += 1 -- a missed day pauses the streak, it never restarts it (bible decision 11)
 	setNum(data, "daily_day", now) -- first: never pay twice
@@ -69,12 +71,26 @@ function DailyService.claim(player: Player): boolean
 	local cash = REWARDS[day]
 	Ledger.source(player, "daily", cash)
 	local extra = ""
+	if retention then
+		local back = DailyRetention.comebackBonus(last, now, cash)
+		if back > 0 and Ledger.source(player, "daily", back) then
+			extra ..= string.format(" Welcome back! +$%d.", back)
+			player:SetAttribute("DailyComeback", back)
+		end
+		local fourteen = DailyRetention.fourteenBolts(streak)
+		if fourteen > 0 then
+			local Bolts = require(script.Parent.Bolts)
+			if Bolts.add(player, fourteen) then
+				extra ..= string.format(" +%d Gold Bolts for 14 days!", fourteen)
+			end
+		end
+	end
 	if day == 3 and not data.discoveries["daily_tint"] then
 		data.discoveries["daily_tint"] = true
-		extra = " New paint: Daily Teal!"
+		extra ..= " New paint: Daily Teal!"
 	elseif day == 7 and not data.discoveries["daily_plate"] then
 		data.discoveries["daily_plate"] = true
-		extra = " Your plate is now gold!"
+		extra ..= " Your plate is now gold!"
 	end
 	if day == 7 then
 		require(script.Parent.BadgeAwardService).award(player, "week_warrior")
