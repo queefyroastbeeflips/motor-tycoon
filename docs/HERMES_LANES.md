@@ -50,3 +50,5 @@ All output shows in `hermes cron runs`; the Manager still reads results from doc
 The Claude Dev and Codex Dev jobs now post the standing prompt into the existing Hermes sessions "Claude Chat" (claude-sonnet-5-5, subscription) and "Codex Chat" with hermes chat --resume <session id> --query-file <prompt> --oneshot --yolo, so each AI keeps one chat visible in Hermes. Script: %LOCALAPPDATA%\hermes\scripts\run_lane.py.
 
 Run reports: each lane overwrites docs/tickets/<lane>/LATEST.md at the end of every run; the Manager reads them and writes adapted next orders (see RELEASE_PLAN.md, Adaptive orders).
+
+Watchdog: Hermes job "Motor Tycoon Watchdog" runs scripts/health_check.py every 15 minutes with no LLM and no usage. It removes dead lane locks, finishes or flags stuck git operations, pushes commits a lane left behind, restores the repo git identity, releases a Studio lock older than 35 minutes, and flags Studio or Antigravity being closed, low disk, hung jobs and stale lane reports in %LOCALAPPDATA%\hermes\health\health.md.

@@ -11,7 +11,8 @@ Pull first (`git pull --rebase --autostash origin main`). If nothing new has lan
 1. docs/tickets/claude/LATEST.md, docs/tickets/codex/LATEST.md, docs/tickets/gemini/LATEST.md: each lane's own report with blockers and suggested next tasks.
 2. `git log --since="3 hours ago" --stat --format="%h %an %s"`: what actually landed. A DONE claim with no commit on main is not done.
 3. docs/BOARD.md (last 40 lines), docs/QUOTA_STATUS.md, docs/HANDOFF.md (newest), docs/tickets/gemini/DONE/*.result.md (new ones), docs/AI_LANES.md (ownership and request lines), docs/tickets/MANAGER_READY.md, docs/BACKLOG.md, docs/RELEASE_PLAN.md, docs/OWNER_TODO.md.
-4. CI for the newest main commit: `gh run list --limit 3`; for a red run read the failing step.
+4. The watchdog's health report: C:\Users\Parker\AppData\Local\hermes\health\health.md (written every 15 minutes with no LLM; it fixes stale locks, stuck rebases, unpushed commits and lost git identity itself). Anything under "Needs attention" gets a fix task or a line in docs/OWNER_TODO.md (for example Studio or Antigravity closed). Anything it "Fixed" gets one BOARD line.
+5. CI for the newest main commit: `gh run list --limit 3`; for a red run read the failing step.
 
 ## 2. Quota
 Run `C:\Users\Parker\AppData\Local\agy\bin\agy.exe usage`, add one line to docs/QUOTA_STATUS.md ("<time> gemini usage: 5h X%, weekly Y%") and follow "Quota and rerouting" in docs/RELEASE_PLAN.md. Also act on COOLDOWN, RUN FAILED and RUN STOPPED lines the Claude and Codex wrappers wrote to QUOTA_STATUS.md and BOARD.md.
