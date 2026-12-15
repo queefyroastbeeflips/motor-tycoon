@@ -58,3 +58,6 @@ Each run, re-attempt every check; never copy the previous report's NOT TESTED li
 
 ## First thing in Play (C97)
 In the Command Bar (server context) run: `game.ServerStorage.DevQA:Invoke()`. It prints a PASS/FAIL table to Output (recall fee, radio clue, wreck story, rope strain, town rep, comeback bonus, kill switch, Good Samaritan, move guard grace, happenings, next goal). Paste any FAIL into HANDOFF. It does not cover the DataStore round trip, remotes or UI; test those by hand.
+
+## Studio only, keep playtests short (owner decision 2026-12-15)
+Use Roblox Studio only. Never launch or use the Roblox Player or open the live game. Do not spend usage on long playtests: start Play, run ServerStorage.DevQA (or the smoke checks), read the Output, stop Play. No walking around, no screenshots of the game, no waiting. If nothing changed since your last report, reply with one line and stop. The owner checks look and feel by hand.
