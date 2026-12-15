@@ -27,3 +27,10 @@ Method: read `Ledger.luau` and every `Ledger.source/sink` call site in `src/serv
 
 ### Not covered
 Trade (player to player items), Winch recovery pay, PartWorld sale pay and Convoy split pay were not read line by line (C7 covers convoy payouts). Item duplication through save/rejoin is covered by C3 tests in `tests/test_game_data.luau`.
+
+## C15 DataStore failure modes (claude, 2026-12-15)
+Offline, fake store, `tests/test_datastore_failures.luau`. Verified: retries stop after BACKOFF+1 = 5 tries with waits 1,2,4,8; an exhausted load returns nil and writes nothing; an exhausted autosave leaves the profile dirty and intact and the next one lands it; a failed release keeps the lock; a record with empty data gets defaults; a record with no data, string data or a non-table plot fails closed and is left untouched; a v1 record upgrades with its money.
+Gaps found:
+1. A record from a NEWER schema version (rollback build) loads but `migrate()` relabels it to the current version. No data is lost today, but a later migration step could misread it. Fix idea: refuse to load, or keep the higher number. Pinned in the test as "GAP pinned".
+2. A corrupt record makes a player's load fail every time (fail closed, correct) but the player just gets the retry/kick path; there is no operator-visible flag. Fix idea: log the key once.
+3. Not covered offline: real DataStore budget numbers and throttling queues (Studio / live only).
