@@ -16,6 +16,7 @@ export type Job = {
 	minTier: number, -- never offered below this tier (the player could not do it)
 	storm: boolean?, -- only on stormy days
 	wired: boolean,
+	flag: string?, -- only offered while Jobs.FLAGS_ON[flag] is true (JobService copies the live flag in)
 }
 
 export type Entry = { id: string, target: number, progress: number, claimed: boolean }
@@ -24,6 +25,7 @@ export type State = { day: number, list: { Entry }, rerolled: boolean }
 local Jobs = {}
 
 Jobs.COUNT = 3
+Jobs.FLAGS_ON = {} :: { [string]: boolean }
 Jobs.DAY = 86400
 Jobs.TIER_SCALE = { 1, 1, 3, 8, 20, 50 } -- index = tier + 1 (tiers 0 and 1 are x1)
 
@@ -74,6 +76,16 @@ Jobs.POOL = {
 		target = 500,
 		coins = 200,
 		minTier = 0,
+		wired = true,
+	},
+	{
+		id = "recover",
+		flag = "winch",
+		label = "Winch a stuck truck out",
+		event = "recover",
+		target = 2,
+		coins = 180,
+		minTier = 1,
 		wired = true,
 	},
 	-- Not wired yet: no service reports these to JobService, so they are never offered.
@@ -239,7 +251,12 @@ end
 function Jobs.eligible(tier: number, stormy: boolean): { Job }
 	local list = {}
 	for _, job in Jobs.POOL do
-		if job.wired and tier >= job.minTier and (stormy or not job.storm) then
+		if
+			job.wired
+			and tier >= job.minTier
+			and (stormy or not job.storm)
+			and (job.flag == nil or Jobs.FLAGS_ON[job.flag] == true)
+		then
 			table.insert(list, job)
 		end
 	end

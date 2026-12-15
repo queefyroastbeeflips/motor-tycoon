@@ -25,6 +25,10 @@ local function now(): number
 	return os.time()
 end
 
+local function syncFlags()
+	Jobs.FLAGS_ON.winch = Flags.enabled("winch")
+end
+
 local function stormy(): boolean
 	return WeatherService.get() == "Storm"
 end
@@ -76,6 +80,7 @@ function JobService.refresh(player: Player)
 	end
 	local state = stateOf(data)
 	local tier = tierOf(data)
+	syncFlags()
 	local owed = Jobs.rollover(state, Jobs.dayOf(now()), player.UserId, tier, stormy())
 	if owed > 0 then
 		pay(player, data, owed)
@@ -136,6 +141,7 @@ function JobService.reroll(player: Player, index: unknown)
 	if not data then
 		return
 	end
+	syncFlags()
 	if Jobs.reroll(stateOf(data), index, player.UserId, tierOf(data), stormy()) then
 		DataService.markDirty(player)
 		send(player, data)

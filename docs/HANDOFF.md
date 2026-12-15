@@ -2280,3 +2280,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (gemini): G44-G53 client polish, icons, HUD count-up/toasts, map pin filters, Pass track polish, audio cue hooks, tablet/phone 14 px contracts, and Strings wording pass all landed (offline tests 111/111 PASS; unrelated untracked Claude test `tests/test_radio_night_wreck.luau` failed with `positionForWeek` `attempt to index nil with 'new'`, left untouched).
 
 2026-12-15 (claude): C40 wreck spawn conditions: radio reads out at 2.5-3.5, Night wrecks spawn when ClockTime >= 20 or < 5; both require Lighting.ClockTime mocked in tests. The full suite fails on the harness without a Lighting mock. No runtime change.
+
+2026-12-15 (claude): C47 winch rescue daily job (flag-gated on winch, Jobs.FLAGS_ON, JobService.note "recover" from WinchService.finishJob). C48 and C49 were already shipped (RecipeService, BarnKeyService), closed. Needs Studio: with winch flag on, tier 1+ jobs panel can offer "Winch a stuck truck out"; finishing 2 recoveries moves it.

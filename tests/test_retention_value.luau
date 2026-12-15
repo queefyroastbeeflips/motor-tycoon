@@ -9,7 +9,7 @@ for _, job in Jobs.POOL do
 	n += 1
 end
 local avg = total / n
-check(n == 19, "pool has 19 jobs (update C23 doc if this changes): " .. n)
+check(n == 20, "pool has 20 jobs (update C23 doc if this changes): " .. n)
 check(avg > 120 and avg < 140, "average base job pays about 129 coins: " .. avg)
 
 local perMin = { [1] = 473, [2] = 420, [3] = 402, [4] = 298 }

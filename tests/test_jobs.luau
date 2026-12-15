@@ -103,3 +103,21 @@ check(
 )
 check(d.day == DAY + 1 and #d.list == 3 and not d.rerolled, "a fresh day, fresh jobs, reroll back")
 check(Jobs.rollover(d, DAY + 1, USER, 2, false) == 0, "the same day twice pays nothing")
+
+-- C47: the winch rescue job is offered only while the winch flag is on, and counts "recover" events.
+Jobs.FLAGS_ON.winch = false
+for t = 0, 5 do
+	for _, j in Jobs.eligible(t, true) do
+		check(j.id ~= "recover", "recover is hidden while the winch flag is off")
+	end
+end
+Jobs.FLAGS_ON.winch = true
+local found = false
+for _, j in Jobs.eligible(1, false) do
+	found = found or j.id == "recover"
+end
+check(found, "recover is offered at tier 1 with the flag on")
+local st = Jobs.empty()
+table.insert(st.list, { id = "recover", target = 2, progress = 0, claimed = false })
+check(Jobs.note(st, "recover", nil, 1) and st.list[1].progress == 1, "a recovery counts")
+Jobs.FLAGS_ON.winch = false

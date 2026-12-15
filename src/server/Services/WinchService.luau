@@ -20,6 +20,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
+local JobService = require(script.Parent.JobService)
 local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local VehicleService = require(script.Parent.VehicleService)
@@ -364,6 +365,7 @@ local function finishJob(player: Player, session: Session, job: Job)
 	local paid = Ledger.source(player, "recovery", job.site.pay)
 	if paid then
 		DataService.markDirty(player)
+		JobService.note(player, "recover", nil, 1)
 	end
 	session.reeling = false
 	WinchService.release(
