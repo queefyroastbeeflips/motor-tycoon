@@ -305,3 +305,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C60 recipes and garage keys UI
 - 2026-12-15 [claude] DONE: C60 garage keys badge
 - 2026-12-15 [claude] RUN SUMMARY 19:15Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 19:15 UTC [claude] run 2 ended with 6 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C63 first-time guidance visuals
