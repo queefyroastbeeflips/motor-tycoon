@@ -56,4 +56,4 @@ Play it like a stranger. Do not follow docs. Phone if you can (Roblox app, open 
 
 ## F. Before public release (not now)
 Discord and group set up, launch code, the Saturday 2 PM Central update habit, and the YouTuber outreach list. Templates are in `docs/LAUNCH_KIT/`.
-- [x] Studio Rojo connect (done 2026-12-14 by Claude Chat): server on port 34880, Auto Reconnect on. If checks still say "Studio build stale", see docs/ROJO_CONNECT.md.
+- [x] Studio Rojo setup (2026-12-14): port `34880`, Auto Reconnect on. If QA still sees a stale build, stop play, disconnect the Rojo plugin, reconnect to `localhost:34880` per `docs/ROJO_CONNECT.md`, confirm JobsUi, ConvoyUi and Strings are present, then let Studio QA rerun the device checks with a usable viewport.
