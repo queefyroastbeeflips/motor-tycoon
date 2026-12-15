@@ -105,3 +105,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: G25 offline UI contract audit
 - 2026-12-15 [claude] DONE: G25 found already complete (test passes); BLOCKED-lite: 3 new type errors from uncommitted Minimap/StatsUi edits by another lane
 - 2026-12-15 [claude] RUN SUMMARY 09:30Z: 0 new tasks (G25 already done), 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: C1 SettingsService handler test (harness OnServerEvent)
+- 2026-12-15 [claude] DONE: C1 SettingsService handler tests (82 PASS)
+- 2026-12-15 [claude] RUN SUMMARY 09:50Z: 1 done (C1 part), 0 blocked, see tickets/claude/LATEST.md
