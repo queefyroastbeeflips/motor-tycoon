@@ -2,9 +2,9 @@
 
 One line per event, newest last. lane.py writes COOLDOWN when a CLI hits a rate or usage limit. The dispatcher re-checks a cooled lane every 30 minutes and writes RESTORED when it works again.
 Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns the files comes first when it has quota).
-- 2026-12-15 01:57 UTC gemini: OK
-- 2026-12-15 01:57 UTC QA note: the gemini OK line above is not a completed task; no output and no file were produced.
-- 2026-12-15 02:09 UTC gemini: OK
+- 2026-12-15 01:57 UTC gemini: OK
+- 2026-12-15 01:57 UTC QA note: the gemini OK line above is not a completed task; no output and no file were produced.
+- 2026-12-15 02:09 UTC gemini: OK
 - 2026-12-15 05:35 UTC gemini usage: 5h 0%, weekly 68% — COOLDOWN until at least 2026-12-15 06:44:51 UTC (00:44:51 CST); weekly resets 2026-12-20 22:53:32 UTC. Resume only after measured >30%; G25 offline audit rerouted to Claude.
 
 - 2026-12-15 06:17 UTC codex: COOLDOWN until 00:22 local local (measured from HTTP 429 in the Hermes log)
@@ -31,3 +31,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 16:46 UTC gemini: RESTORED (agy usage 5h 100%, weekly 18%); watchdog reactivated its queue
 - 2026-12-15 18:35 UTC gemini usage (manager): 5h 68% remaining, weekly 9% remaining (resets 2026-12-20T22:53:32Z); gemini COOLDOWN (weekly under 10%). codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
 - 2026-12-15 20:37Z gemini: paused (weekly 9%, under 10% rule) until 2026-12-20T22:53Z, unchanged. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
+
+- 2026-12-15 22:35 UTC gemini usage (manager): 5h 94% remaining, weekly 6% remaining (resets 2026-12-20T22:53Z); gemini stays paused (weekly under 10%). codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged; its X2/X11 rerouted to claude as C90.

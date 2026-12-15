@@ -3,79 +3,27 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
-**RESEARCH-BASED (owner wants it perfected from research and good ideas): after C77-C83, do C84-C89. Read docs/DESIGN/RESEARCH_2026-12.md first.**
-1. **C84** - RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
-2. **C85** - RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
-3. **C86** - RESEARCH: 28-day arc: use tools/pace_model.py and the C43 sim to confirm the top tier takes weeks, and that there is always a 1-day, 1-week and 4-week goal; fix Config if the top tier is too fast.
-4. **C87** - RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
-5. **C88** - RESEARCH: write docs/DESIGN/MONETIZATION.md for the owner: cosmetic-first ideas (skins, decals, horn sounds, garage themes, a cosmetic season pass), never pay to win, no paid randomness, with price points and what stays free.
-6. **C89** - RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.
-**RELEASE PLAN (owner asked 2026-12-15): follow docs/RELEASE_PLAN.md. Do C77-C83 FIRST, then everything else. Manager: update the Status column of docs/RELEASE_PLAN.md every run and keep 6+ release or feature items for Claude.**
-1. **C77** - RELEASE G2: complete docs/REMOTES.md so every remote is listed with validation and rate limit; audit that no debug or Studio-only remote can run outside Studio; fix gaps.
-2. **C78** - RELEASE G3: speed and teleport guard in log-only mode plus a wallet-jump log line (cash gained per minute over a threshold), flag-gated, pure rule helper.
-3. **C79** - RELEASE G4: rerun the economy sim with all newly enabled features (recall fee, rope loss, reputation, retention rewards, repair costs) and fix any runaway or dead sink by Config numbers; write the result in docs/DESIGN.
-4. **C80** - RELEASE G8: a trading kill switch flag that disables TradeService and the auction cleanly with a player message; document how to flip it.
-5. **C81** - RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
-6. **C82** - RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
-7. **C83** - RELEASE: write docs/RELEASE_CHECKLIST_FOR_OWNER.md, a short plain list for the owner: settings to check, the order to publish, what to watch the first hour, how to roll back.
-**Owner direction reminder (management review 14:55): changes the owner asked for to make the game harder must be SWITCHED ON (flag true) when done, not left off. Turn on recallFee (done), and make guidance default Hints/off (C72). Wrap risky server calls in pcall so one error cannot lock a player's button.**
+**Owner priority (2026-12-15): build real features, tests only to protect them. Check docs/BOARD.md before starting an item; if it is already built, drop it and say so.** Commit per task. Checks each time: `python tools/run_tests.py --require-types`, `stylua --check src`, `selene src`.
 
-Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
+Done and off the list: C77-C89 (C84 first-sale moment, C86 28-day arc, C88 monetization doc, C89 research reread), C78-C83 release items, C54, C57, C61, C62 (flags stay OFF), CI fix for selene fromOffset (CI green on 8020c32).
 
-**FIRST (CI red on main at 42cc170 and aef8d41 - selene warnings fail the lint job):** Fix `roblox_manual_fromscale_or_fromoffset` in `src/client/ComebackPopup.client.luau:37` (use `UDim2.fromOffset`) and in `src/client/ReportMenu.client.luau` (same rule, any `UDim2.new(0, x, 0, y)`). Check: `selene src` exit 0 with 0 warnings, `stylua --check src`, `python tools/run_tests.py --require-types`. Commit as "CI: selene fromOffset in C61/C62 UI". Also: `tests/test_trade.luau` has an uncommitted stylua reformat in the shared checkout; the owner of that change commits or drops it, do not lose it.
-C54, C57, C61, C62 are DONE (retention, moderation, comeback popup, report menu; all flags stay OFF). C65 part 1 landed at 9e60390.
+1. **C65 part 2 - HOLD until owner OKs the SCHEMA_VERSION 16 to 17 bump (BOARD 2026-12-15 BLOCKED line).** Do NOT change SCHEMA_VERSION without that OK. Proposed: additive optional `vehicle.wear` default 0, filled by migrate() from C46; flag `vehicleWear` default OFF. Until approved, do items 2-8 below.
+2. **C90 - road connectivity (rerouted from Codex X2 and X11; Codex is in cooldown to Fri Dec 18):** the test harness Vector3 is numeric now (tests/harness.luau line 32). Write tests/test_road_connectivity.luau: hub-to-unlocked-region reachability over Config/Roads segment endpoints for Westfield, Ironworks, Pine Ridge, Crusher Quarry, Lake Rust; locked frontier has a barrier. Read-only on Config. If a dead link shows up, fix the Config data and say so. Check: run_tests exit 0.
+3. **C91 - Good Samaritan reward and title (GAME_BIBLE.md around line 795):** each solo winch rescue (C47) pays a world reward (never from players); title after 10 rescues. Server-side only, Config keys, flag `goodSamaritan` default OFF. Check: offline test for the 10-rescue threshold and the one-time title.
+4. **C92 - time trials (Update 2.5, GAME_BIBLE.md around line 692):** a timed haul course per region; best time in DataService; the server validates the timer; pure timing helper plus tests; flag `timeTrials` default OFF.
+5. **C93 - Legend quest (Update 2.5, GAME_BIBLE.md around line 748):** three chained objectives after tier 3, rewarded with a title and a cosmetic; flag `legendQuest` default OFF. Check: chain-order test.
+6. **C94 - free cosmetic track (from docs/DESIGN/MONETIZATION.md, C88):** garage paint and decal unlocks earned only through play; no paid path, no randomness; Config table; flag `cosmeticTrack` default OFF. Check: unlock-rule test.
+7. **C95 - happenings calendar (Update 2.5):** config-driven weekly event rotation; the storm weekend (C51) is one entry; the server picks the active event from the date; flag `happenings` default OFF. Check: pure date-to-event test.
+8. **C96 - Car Show (Update 2.5):** weekly showcase that lists the top 5 garages by cosmetic score; read-only display; flag `carShow` default OFF. Check: ranking test with ties.
 
+Manager decisions (owner may veto; logged in docs/DECISIONS.md): C94 cosmetics are play-earned only, C91 reward is world-paid. The C65 schema bump is NOT decided; it waits for the owner.
 
-DECIDED by management 2026-12-15 (owner wants building not blocked; owner can veto later): retention = options A + C (item rewards on day 7/14, one-time comeback bonus after 3+ days); moderation = rely on Roblox's built-in report plus in-game mute/block, reports only logged on the server (no webhook), blocks also hide the player's tag. Build C54, C57, C61, C62 now behind flags. Pacing 25k/90k/250k/500k and the Flatbed buff are now YOURS to decide (owner said choose best, record it in DECISIONS.md): pick using the economy sim and the C30 options, then build.
-1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
-2. **C38** - Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
-3. **C39** - Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
-4. **C40** - Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
-5. **C41** - Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
-6. **C42** - Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
-7. **C43** - Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.
-8. **C44** - Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
-9. **C45** - Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
-10. **C46** - Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
-**PRIORITY (owner): build real game features, not tests. Tests only to protect new code.**
-1. **C47** - BUILD Update 3 winch recovery jobs (V2-12): server job that spawns a stuck truck, rewards a solo winch rescue, pay from the world, behind a flag. Wire WinchService, MudService, JobService, Config keys, remotes, notifications.
-2. **C48** - BUILD recipes (V2-11) end to end: parts become upgrades, consumed once, server grant plus client remote and a Ledger entry, behind a flag.
-3. **C49** - BUILD garage keys (V2-15): one per player per respawn window, opens locked garages and the barn, wired to BarnKeyService and BarnService, behind a flag.
-4. **C50** - BUILD two new tow vehicles for Update 3 with Config stats, shop entry, unlock level and payout curve fitted to the economy sim.
-5. **C51** - BUILD stuck-truck report events from the live-ops calendar: storm weekend that raises stuck trucks per hour, uses WeatherService and MudService.
-6. **C52** - BUILD first-time-player guidance: a short guided first salvage-to-sale path using GuideService and FirstTipService, skipping itself once done.
-7. **C53** - BUILD server-side anti-exploit pass: fail-closed rate limiter for unknown keys, bounds on every remote argument, duplicate-claim guards in payouts.
-8. **C54** - BUILD retention features from the C23 review: daily streak catch-up, comeback gift after 3 days away, behind flags, wired to DailyService and DataService.
-9. **C55** - BUILD DataStore safety: retry with backoff, session lock, save on leave and on shutdown, corrupt-save fallback that never wipes cash or vehicles.
-10. **C56** - BUILD performance pass from the C22 budget: cap part and wreck counts per region, stream far wrecks out, remove per-frame work on the server.
-11. **C57** - BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
-12. **C58** - BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
-**REROUTED from Gemini (out of quota until Dec 20). Build these client UI items next:**
-1. **C59** - BUILD client UI (Luau) for the winch rescue daily job: stuck-truck marker, rope tension and progress bar, payout toast, flag-gated, phone-safe, using UiKit and Strings (moved from Gemini G54, Gemini is out of quota until Dec 20).
-2. **C60** - BUILD recipes and garage keys client UI: recipe list with owned parts, craft button with confirm, key badge on locked garages (moved from Gemini G57).
-3. **C61** - BUILD comeback gift and streak catch-up popup client UI with claim button, reduced-motion safe (moved from G59).
-4. **C62** - BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
-5. **C63** - BUILD first-time guidance client visuals: beam or arrow to the next objective, tip cards, auto-hide after the first salvage-to-sale loop (moved from G61).
-6. **C64** - BUILD storm weekend client visuals using existing particle and lighting tools, respects low graphics and reduced motion (moved from G58).
-7. **C65** - BUILD vehicle damage and repair loop: wear on tow/haul stress, repair cost sink at the garage, flag-gated, tuned against the economy sim.
-8. **C66** - BUILD convoy bonus: more players hauling together raises payout slightly, capped, server-checked.
-9. **C67** - BUILD rare 'barn find' wreck events tied to garage keys, once per respawn window, with a notification and map ping.
-10. **C68** - BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
-11. **C69** - BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
-12. **C70** - BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
-**OWNER DESIGN DIRECTION (2026-12-15): game must not be too easy, discovery over hand-holding, make it cool and unique. Do these FIRST, ahead of other items:**
-1. **C71** - CHANGE 'Bring truck': no longer free and instant. Add a fee scaled by distance, a cooldown, and a short wait; it does not work inside risky wild zones (you walk, winch or earn a recall flare). Keep it Config driven. Owner: game was too easy.
-2. **C72** - CHANGE guidance: add a Settings option Guidance = Off / Hints / Full. Default Hints: no beams or arrows, only the first-loop tip cards, which fade after the first sale. Full is the old beam for people who want it. Discovery first: the world, bulletin board and radio point the way.
-3. **C73** - BUILD radio clue system: instead of markers, the radio and bulletin board give vague spoken-style clues ('rattling near the old quarry'); players find wrecks by exploring. Rare clues give big finds. Config driven, behind a flag.
-4. **C74** - BUILD wreck stories: each wreck gets a short found-history (plate, owner note, cause) revealed when salvaged; collecting stories fills a logbook with a small reward. Makes finds feel unique.
-5. **C75** - BUILD winch and haul risk: rope strain and snap chance on heavy pulls and mud, weather raises it, a lost rope costs a little; skill matters. Tuned so it is tense, not frustrating.
-6. **C76** - BUILD reputation with the three towns or yards: doing jobs for a town unlocks its gear and wrecks; gives long-term goals beyond cash.
 
 ## Codex
 
 **COOLDOWN - usage limit (HTTP 429), the watchdog measured it until Fri 2026-12-18 22:01 local.** Its scheduled runs skip themselves; do not spend usage on it. Plain code/text tasks are rerouted below and tagged. When QUOTA_STATUS.md shows `codex: RESTORED`, the Manager moves the parked items back to the front of this list.
 
-Parked for Codex (not active), in order:
+Parked for Codex (not active), in order. X2 and X11 were rerouted to Claude as C90 (the harness Vector3 blocker is gone).
 1. **X1 - finish spawn/streaming guardrails (remaining).** `92f3bb9` and the tolerance-boundary checks (`fc4b93a`) landed. Still open: independent launch-region counts in `tests/test_spawn_footprint.luau` vs ECONOMY_CHECK targets, plus Studio respawn/traversal (queued under Studio QA).
 2. **X2 - road connectivity and frontier gating.** Unblocked: Claude H1 landed (`7c7cb14`). Then write `tests/test_road_connectivity.luau` (hub-to-unlocked-region reachability, locked-frontier behaviour, valid edge endpoints); scope `src/shared/Config/Roads.luau`, `Regions.luau`. Tick BACKLOG X2 after the route matrix is published.
 3. **X6 - driving feel pass on config only**, then **X7 map budget** (see BACKLOG).
@@ -83,7 +31,7 @@ Parked for Codex (not active), in order:
 Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardrails -> Claude; X4 tow/winch coverage and X5 weather/atmosphere config coverage -> Gemini (after restore).
 
 ## Gemini
-Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: weekly remaining 9%, under the 10% rule). Gemini items below stay queued and are not rerouted in this run.
+Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: weekly remaining 6%, under the 10% rule). Gemini items below stay queued and are not rerouted in this run.
 
 **DONE (17:25Z): `G44`–`G53` all landed on `main` (`81747a5`..`6fa21dc`); all Gemini items (`G1`–`G53`) in `docs/BACKLOG.md` are marked `[x]`. Ready for new queue (`G54`+ in `docs/tickets/gemini/LATEST.md`).**
 

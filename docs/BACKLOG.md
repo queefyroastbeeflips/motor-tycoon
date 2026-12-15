@@ -179,3 +179,13 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C87 Audit in docs/DESIGN/SOCIAL_HOOKS_AUDIT.md: friends bonus on; convoy v2 and the weekly boards are built but flag-off; board screens and garage-inspect check need other lanes and a two-account Studio test. Trading stays behind tradingKill.
 - [x] C88 Done: docs/DESIGN/MONETIZATION.md (cosmetics, cosmetic season pass, optional bible extras). Notes the conflict with bible section 11; owner picks.
 - [~] C89 Weekly item, reread done 2026-12-15 (light, search snippets only; addendum in RESEARCH_2026-12.md). Stays open for next week: reread the full Onboarding page.
+
+## Queued 2026-12-15 by manager (Claude)
+- [~] C65 part 2 (manager, HOLD): wire Config/VehicleWear into garage repair and tow/haul wear. Needs owner OK for the SCHEMA_VERSION 16 to 17 bump first (BOARD line 396); flag vehicleWear OFF.
+- [~] C90 (manager, rerouted from Codex X2/X11): tests/test_road_connectivity.luau, numeric Vector3 harness, read-only Config.
+- [~] C91 (manager, queued): Good Samaritan world-paid rescue reward and 10-rescue title; flag goodSamaritan OFF.
+- [~] C92 (manager, queued): time trials per region, server-validated timer; flag timeTrials OFF.
+- [~] C93 (manager, queued): Legend quest, three chained objectives after tier 3; flag legendQuest OFF.
+- [~] C94 (manager, queued): free cosmetic track, play-earned only; flag cosmeticTrack OFF.
+- [~] C95 (manager, queued): happenings calendar, date-driven weekly events; flag happenings OFF.
+- [~] C96 (manager, queued): Car Show weekly top-5 garage display; flag carShow OFF.

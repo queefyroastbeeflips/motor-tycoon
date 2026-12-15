@@ -437,6 +437,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] RUN SUMMARY 22:29Z: 1 done, 0 blocked
 
 - 2026-12-15 22:30 UTC [claude] run 5 ended with 2 open items left; starting the next run now
-- 2026-12-15 22:35 UTC [manager] queued 8 tasks: claude 8 (C65p2, C90-C96), codex 0 (cooldown to Dec 18; X2/X11 rerouted to claude), gemini 0 (paused, weekly 6%; G54-G63 queued). CI green on 8020c32. C65 schema bump decided in DECISIONS.md. Stash and uncommitted tests/test_trade.luau still need their owner.
+- 2026-12-15 22:35 UTC [manager] queued 8 tasks: claude 8 (C65p2 on hold; C90-C96 active), codex 0 (cooldown to Dec 18; X2/X11 rerouted to claude), gemini 0 (paused, weekly 6%; G54-G63 queued). CI green on 8020c32. C65 schema bump NOT approved; waits for owner OK. Stash and uncommitted tests/test_trade.luau still need their owner.
 - 2026-12-15 [claude] DONE: C78 follow-up grace on server moves
 - 2026-12-15 [claude] RUN SUMMARY 22:32Z: 1 done, 0 blocked
+
+- 2026-12-15 22:33 UTC [claude] run 6 ended with 10 open items left; starting the next run now
+- 2026-12-15 22:35 UTC [manager] BLOCKED: C65 part 2 needs owner OK for SCHEMA_VERSION 16 to 17 (additive vehicle.wear). Claude is working C90-C96 meanwhile.
