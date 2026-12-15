@@ -151,8 +151,8 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C62 Report/block menu: src/client/ReportMenu.client.luau, opener shows only when player attribute ModerationOn (flag moderation). Fixed reasons, confirm step. Needs Studio look.
 - [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
 - [x] C64 Rain and storm visuals: src/client/RainStorm.client.luau (rain particles + screen dim from Config/Weather, storm lightning blink, low graphics halves rain, reduced motion = gentler rain, no flash). Needs Studio look; flash is one frame, may need tuning.
-- [ ] C65 BUILD vehicle damage and repair loop: wear on tow/haul stress, repair cost sink at the garage, flag-gated, tuned against the economy sim.
-- [ ] C66 BUILD convoy bonus: more players hauling together raises payout slightly, capped, server-checked.
+- [~] C65 PART 1 DONE: Config/VehicleWear pure rules + test_vehicle_wear (wear per kg, mud/storm/tow multipliers, speed loss max 15%, repair bill 3% of price cap). STILL OPEN: persist wear (needs SCHEMA_VERSION 17, owner call), wire into haul/garage behind flag vehicleWear, tune in stress sim.
+- [x] C66 Already shipped: Config/Convoys.teamBonus (5% per extra contributor, cap TEAM_BONUS_MAX 0.15, min share 5%), paid by ConvoyService behind flag convoyV2 (off); tests in test_convoy_v2.
 - [ ] C67 BUILD rare 'barn find' wreck events tied to garage keys, once per respawn window, with a notification and map ping.
 - [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
 - [ ] C69 BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
