@@ -122,3 +122,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-15 09:39 UTC [claude] run 2 ended with 2 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C9 Update 2 spec addendum
+- 2026-12-15 [claude] DONE: backlog C4 trade/auction race tests
+- 2026-12-15 [claude] RUN SUMMARY 10:10Z: 2 done (C9, C4 trade), 0 blocked, see tickets/claude/LATEST.md

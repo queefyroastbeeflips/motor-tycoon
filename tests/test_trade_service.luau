@@ -173,7 +173,10 @@ Service.request(a, a.UserId)
 check(lastInvite(b) == nil, "a bad target or yourself makes no invite")
 datas[b].trade.played = 60
 Service.request(a, b.UserId)
-check(lastInvite(b) == nil and toasts[#toasts][2] == Trade.REASONS.playtime, "a player under the playtime gate cannot be asked")
+check(
+	lastInvite(b) == nil and toasts[#toasts][2] == Trade.REASONS.playtime,
+	"a player under the playtime gate cannot be asked"
+)
 reset()
 a, b = newPlayer(), newPlayer()
 b.pos.X = 100
@@ -213,7 +216,10 @@ datas[a].items = { item("a1"), item("a2") }
 datas[b].items = { item("b1") }
 local sid = open(a, b)
 local state = lastState(a)
-check(state.version == 1 and #state.inventory == 2, "the window shows only your own things: " .. #state.inventory)
+check(
+	state.version == 1 and #state.inventory == 2,
+	"the window shows only your own things: " .. #state.inventory
+)
 check(#lastState(b).inventory == 1, "the other side sees theirs")
 
 Service.offer(a, sid, { { kind = "item", id = "a1" } })
@@ -247,9 +253,15 @@ datas[a].items = { item("a1") }
 sid = open(a, b)
 local before = lastState(a).version
 Service.offer(a, sid, { { kind = "item", id = "a1", coins = 500 } })
-check(lastState(a).version == before and Locks.count(a.UserId) == 0, "a coins field changes nothing")
+check(
+	lastState(a).version == before and Locks.count(a.UserId) == 0,
+	"a coins field changes nothing"
+)
 Service.offer(a, sid, { coins = 500, { kind = "item", id = "a1" } })
-check(lastState(a).version == before and Locks.count(a.UserId) == 0, "a coins field on the list changes nothing")
+check(
+	lastState(a).version == before and Locks.count(a.UserId) == 0,
+	"a coins field on the list changes nothing"
+)
 Service.offer(a, sid, { { kind = "item", id = "nope" } })
 check(Locks.count(a.UserId) == 0, "an item you do not own is not locked")
 
@@ -262,11 +274,17 @@ Service.confirm(a, sid, lastState(a).version)
 check(lastState(a).you.confirmed, "a confirmed")
 Service.offer(b, sid, { { kind = "item", id = "b1" } })
 state = lastState(a)
-check(not state.you.confirmed and not state.you.locked and not state.them.locked, "a change clears locks and confirms")
+check(
+	not state.you.confirmed and not state.you.locked and not state.them.locked,
+	"a change clears locks and confirms"
+)
 
 -- ---- cancel, leaving, distance, a stranger ----
 Service.cancel(b, sid)
-check(Locks.count(a.UserId) == 0 and #datas[a].items == 1 and #datas[b].items == 1, "cancel loses nothing")
+check(
+	Locks.count(a.UserId) == 0 and #datas[a].items == 1 and #datas[b].items == 1,
+	"cancel loses nothing"
+)
 check(lastState(a).open == false, "cancel closes the window")
 local c = newPlayer()
 Service.offer(c, sid, { { kind = "item", id = "a1" } })
@@ -284,7 +302,10 @@ datas[a].items = { item("a1") }
 sid = open(a, b)
 Service.offer(a, sid, { { kind = "item", id = "a1" } })
 Service.onLeave(b)
-check(lastState(a).open == false and Locks.count(a.UserId) == 0, "a leave cancels and frees the lock")
+check(
+	lastState(a).open == false and Locks.count(a.UserId) == 0,
+	"a leave cancels and frees the lock"
+)
 check(#datas[a].items == 1, "and nothing was lost")
 reset()
 a, b = newPlayer(), newPlayer()
@@ -308,16 +329,32 @@ datas[a].unlocks.paint_8 = true
 datas[a].unlocks.owned_HeavyPickup = true
 vehicleOut[a] = "HeavyPickup"
 sid = open(a, b)
-Service.offer(a, sid, { { kind = "skin", id = "rush_orange" }, { kind = "vehicle", id = "HeavyPickup" } })
-check(#painted == 1 and #despawned == 1, "an offered skin comes off the truck and an offered vehicle is put away")
-check(Locks.has(a.UserId, "vehicle", "HeavyPickup") and Locks.has(a.UserId, "skin", "rush_orange"), "both are locked")
+Service.offer(
+	a,
+	sid,
+	{ { kind = "skin", id = "rush_orange" }, { kind = "vehicle", id = "HeavyPickup" } }
+)
+check(
+	#painted == 1 and #despawned == 1,
+	"an offered skin comes off the truck and an offered vehicle is put away"
+)
+check(
+	Locks.has(a.UserId, "vehicle", "HeavyPickup") and Locks.has(a.UserId, "skin", "rush_orange"),
+	"both are locked"
+)
 Service.offer(b, sid, {})
 Service.lock(a, sid, true)
 Service.lock(b, sid, true)
 Service.confirm(a, sid, lastState(a).version)
 Service.confirm(b, sid, lastState(a).version)
-check(datas[b].discoveries.rush_orange == true and datas[a].discoveries.rush_orange == nil, "the skin moved")
-check(datas[b].unlocks.owned_HeavyPickup == true and datas[a].unlocks.owned_HeavyPickup == nil, "the vehicle moved")
+check(
+	datas[b].discoveries.rush_orange == true and datas[a].discoveries.rush_orange == nil,
+	"the skin moved"
+)
+check(
+	datas[b].unlocks.owned_HeavyPickup == true and datas[a].unlocks.owned_HeavyPickup == nil,
+	"the vehicle moved"
+)
 check(datas[b].trade.count == 1 and datas[a].trade.count == 1, "both counted toward the daily cap")
 
 -- the starter vehicle never moves
@@ -342,3 +379,77 @@ Service.confirm(a, sid, lastState(a).version)
 Service.confirm(b, sid, lastState(a).version)
 check(#datas[a].items == 1 and #datas[b].items == Trade.ITEM_CAP, "a full inventory: nothing moved")
 check(lastState(a).open == false, "and the session closed")
+
+-- ---- C4 safety: duplication and double-accept races ----
+local function countItem(id)
+	local n = 0
+	for p, d in datas do
+		for _, it in d.items do
+			if it.i == id then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+local function finish(x, y, session)
+	Service.lock(x, session, true)
+	Service.lock(y, session, true)
+	local v = lastState(x).version
+	Service.confirm(x, session, v)
+	Service.confirm(y, session, v)
+end
+
+-- the same item cannot sit in two sessions (one player, two partners)
+reset()
+a, b = newPlayer(), newPlayer()
+local c2 = newPlayer()
+datas[a].items = { item("dup1") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "dup1" } })
+Service.request(a, c2.UserId)
+check(lastInvite(c2) == nil, "a player already in a trade cannot open a second one")
+check(Locks.has(a.UserId, "item", "dup1"), "the offered item stays locked")
+
+-- a double confirm and a replayed confirm move the item once
+reset()
+a, b = newPlayer(), newPlayer()
+datas[a].items = { item("once") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "once" } })
+finish(a, b, sid)
+Service.confirm(a, sid, 99)
+Service.confirm(b, sid, 99)
+finish(a, b, sid)
+check(
+	countItem("once") == 1 and #datas[b].items == 1 and #datas[a].items == 0,
+	"a replayed confirm cannot copy the item"
+)
+
+-- the item is offered then removed from the save before confirm (sold, listed): the trade cannot hand out a ghost
+reset()
+a, b = newPlayer(), newPlayer()
+datas[a].items = { item("ghost") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "ghost" } })
+datas[a].items = {}
+finish(a, b, sid)
+check(
+	countItem("ghost") == 0 and #datas[b].items == 0,
+	"an item that left the save before confirm is not created for the other side"
+)
+
+-- leaving after one confirm and before the other: nothing moves, nothing is duplicated, locks free
+reset()
+a, b = newPlayer(), newPlayer()
+datas[a].items = { item("mid") }
+sid = open(a, b)
+Service.offer(a, sid, { { kind = "item", id = "mid" } })
+Service.lock(a, sid, true)
+Service.lock(b, sid, true)
+Service.confirm(a, sid, lastState(a).version)
+Service.onLeave(b)
+check(
+	countItem("mid") == 1 and #datas[a].items == 1 and Locks.count(a.UserId) == 0,
+	"a leave mid-confirm keeps one copy with the owner"
+)
