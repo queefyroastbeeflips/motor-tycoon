@@ -110,3 +110,14 @@ Every lane ends each run by pushing docs/tickets/<lane>/LATEST.md (claude, codex
 - A lane found a problem in another lane's files: add it as the first item of the owning lane, quoting the finding.
 - A lane's report is missing, stale, or says "nothing done" twice in a row: read its log and fix the cause (prompt, lock, quota) before giving it new work.
 - Never repeat an order that a LATEST.md says is already done. Orders name the previous result they build on.
+
+## Quota and rerouting (how out-of-usage is handled)
+How the Manager knows:
+- Gemini: every Manager run executes `C:\Users\Parker\AppData\Local\agy\bin\agy.exe usage` (prints "Weekly Limit Remaining" and "Five Hour Limit Remaining" with reset times) and writes one line to docs/QUOTA_STATUS.md: "<time> gemini usage: 5h X%, weekly Y%".
+- Claude and Codex: the run wrapper writes "COOLDOWN" and a BOARD "BLOCKED, quota" line itself when a scheduled run ends on a rate or usage limit, or "RUN FAILED" / "RUN STOPPED" lines for other failures. The Manager reads those.
+- Any lane whose LATEST.md is missing or older than two of its scheduled slots counts as a suspected stall: check usage and the BOARD, then fix the cause.
+What it does:
+- Gemini 5-hour remaining under 10 percent, or weekly under 10 percent: mark Gemini COOLDOWN in QUOTA_STATUS.md, set "## Gemini" in MANAGER_READY.md to "paused for quota until <reset time>", and reroute only the Gemini items that are plain code or text (layout fixes, string moves, tests) to the Claude or Codex list tagged "(rerouted from Gemini, may touch the named UI files for this task only)". Art, Blender and image work waits for Gemini. Mark RESTORED when 5-hour remaining is back over 30 percent.
+- Claude or Codex in COOLDOWN: move its next task to the other lane only when that lane owns or may touch those files; otherwise leave it queued and retry after 30 minutes. Never queue the same task in two lists.
+- All lanes in COOLDOWN: write one line "all lanes cooled, resumes <time>" and stop; do not burn runs.
+- If usage is low but not out (under 25 percent), give that lane bigger, fewer tasks and keep the others busy.

@@ -44,3 +44,5 @@ Also add one line to docs/BOARD.md ("[gemini] RUN SUMMARY <time>: <n> done, <n> 
 - Pull with `git pull --rebase --autostash` before you push; if a push is rejected, pull again and retry once.
 
 Note on docs/GEMINI_NEXT.md: it can be stale. If the ticket it names is already DONE (BOARD, git log, or tickets/gemini/DONE), ignore it and follow "## Gemini" in docs/tickets/MANAGER_READY.md, then docs/BACKLOG.md. Do not redo finished work because an old file says so.
+
+If you hit a usage or rate limit mid-run: stop starting new items, commit and push what is finished, and still write docs/tickets/gemini/LATEST.md with the first line "QUOTA: hit a limit at <time> after <items>". The Manager then reroutes the rest.
