@@ -182,7 +182,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 
 ## Queued 2026-12-15 by manager (Claude)
 - [~] C65 part 2 (manager, HOLD): wire Config/VehicleWear into garage repair and tow/haul wear. Needs owner OK for the SCHEMA_VERSION 16 to 17 bump first (BOARD line 396); flag vehicleWear OFF.
-- [~] C90 (manager, rerouted from Codex X2/X11): tests/test_road_connectivity.luau, numeric Vector3 harness, read-only Config.
+- [x] C90 tests/test_road_connectivity: hub reaches loop highway, Westfield, Ironworks, Pine Ridge, Quarry and Lake Rust by road (24 stud junction tolerance); frontier areas stay closed. No Config change needed.
 - [x] C91 Good Samaritan: Config/GoodSamaritan (+40 coins world-paid per rescue, title at 10), stats.rescues (no schema bump), WinchService hook, flag goodSamaritan OFF, test_good_samaritan.
 - [~] C92 (manager, queued): time trials per region, server-validated timer; flag timeTrials OFF.
 - [~] C93 (manager, queued): Legend quest, three chained objectives after tier 3; flag legendQuest OFF.
