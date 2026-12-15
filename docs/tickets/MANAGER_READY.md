@@ -6,11 +6,13 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio or publishing.
 
-0. **DONE 2026-12-15 (claude) H1 - Vector3 mock in the test harness (rerouted from Codex, unblocks X2).** Codex X2 is blocked (see `docs/tickets/codex/LATEST.md` and the `docs/AI_LANES.md` request line): `tests/harness.luau` stubs `Vector3` as an opaque `any()`, so `Config/Roads.luau` point/segment math (`.X`, `.Z`, `.Magnitude`, `Roads.clearance`) cannot run offline. Add a minimal numeric `Vector3` mock (new, `+`, `-`, `*`, `/`, `.X/.Y/.Z`, `.Magnitude`, `:Dot`, `:Cross`, `:Lerp`, `.zero`) to `tests/harness.luau` without changing results of the existing 69 tests, plus a small `tests/test_harness_vector3.luau`. Exit: `python tools/run_tests.py --require-types` still passes (69+ PASS, 0 new type errors); log in BOARD that Codex X2 is unblocked.
 1. **C1 — remaining progression regression cases.** `fd0d6ff` already ships G4 startup `DailyJobsActive`; do not reimplement it. Compare C1 acceptance in `docs/LANE_WORKLIST.md` and `docs/BACKLOG.md` against `tests/test_daily.luau`, `tests/test_job_service.luau`, `tests/test_badges.luau`, `tests/test_settings.luau`, `tests/test_first_tips.luau`, `tests/test_codes.luau`, and `tests/test_pace.luau`. Add only uncovered progression cases in those tests; leave region-spawner tests to Codex X1. Run the changed focused tests and `python tools/run_tests.py --require-types`; list existing, newly proven, and deferred cases. Mark C1 done only when backlog acceptance is proven.
-2. **C2 — offline economy balance.** Implement `tools/balance_sim.py` and record reproducible inputs, first-upgrade timing, deterministic results and outliers in `docs/ECONOMY_CHECK.md`. Read actual `src/shared/Config/` prices and payouts; no config edits. Run the simulation twice with the same seed and verify the same outputs; check the scenarios against the C2 backlog acceptance. Tick `docs/BACKLOG.md` C2 after the report and repeatability check.
-3. **C3 — save migration and forced-leave coverage.** Edit `tests/test_game_data.luau`, `tests/test_save_snapshot.luau`, and `tests/test_truck_persist.luau` only. Use the existing offline fake-store fixtures for legacy migration round trips, persisted truck restoration and the forced-leave/final-save path, asserting retained progress and no duplicate credit. Do not touch real DataStores. Run the three focused suites and `python tools/run_tests.py --require-types`. Tick `docs/BACKLOG.md` C3 after the cases pass.
 
+
+### C4 - economy outlier decision memo (follow-up to C2, `5d9188c`)
+- Read the C2 section of `docs/ECONOMY_CHECK.md` (T2-T5 about 2-4x slower than the bible, T5 about 128 h vs 25-30 h, Dustbowl and Bogwater richness lowest, Heavy Pickup bed 1400 kg for every tier) and `tools/balance_sim.py`.
+- Edit only `docs/ECONOMY_CHECK.md` (new C4 subsection). For each outlier, write one or two candidate `src/shared/Config/` changes with the simulated effect, labelled PROPOSAL. Do not edit `src/shared/Config/`; the lead decides.
+- Exit: section written; `python tools/balance_sim.py` with the C2 seed gives identical output twice (`cmp`); report the proposals in LATEST and BOARD. Do not tick any backlog item.
 
 ### C5 - Defensive remote validation and rate-limit review
 - Read `src/shared/Remotes.luau` and its registrations; update `docs/REMOTES.md` with the validation/rate-limit inventory and gaps. Add offline rejection-only unit coverage in `tests/test_remote_validation.luau` where the existing harness supports it. No live requests, exploit recipes, or changes to another lane’s runtime files.
@@ -30,24 +32,23 @@ Take items in order, one at a time. Work only in your lane and use the normal He
 
 Parked for Codex (not active), in order:
 1. **X1 - finish spawn/streaming guardrails (remaining).** `92f3bb9` and the tolerance-boundary checks (`fc4b93a`) landed. Still open: independent launch-region counts in `tests/test_spawn_footprint.luau` vs ECONOMY_CHECK targets, plus Studio respawn/traversal (queued under Studio QA).
-2. **X2 - road connectivity and frontier gating.** Waits for Claude H1 (Vector3 mock). Then write `tests/test_road_connectivity.luau` (hub-to-unlocked-region reachability, locked-frontier behaviour, valid edge endpoints); scope `src/shared/Config/Roads.luau`, `Regions.luau`. Tick BACKLOG X2 after the route matrix is published.
+2. **X2 - road connectivity and frontier gating.** Unblocked: Claude H1 landed (`7c7cb14`). Then write `tests/test_road_connectivity.luau` (hub-to-unlocked-region reachability, locked-frontier behaviour, valid edge endpoints); scope `src/shared/Config/Roads.luau`, `Regions.luau`. Tick BACKLOG X2 after the route matrix is published.
 3. **X6 - driving feel pass on config only**, then **X7 map budget** (see BACKLOG).
 
 Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardrails -> Claude; X4 tow/winch coverage and X5 weather/atmosphere config coverage -> Gemini (after restore).
 
 ## Gemini
 
-**ACTIVE - usage is back (agy usage at 01:25 CST: 5h 88%, weekly 68%).** Work the list below in order, then BACKLOG G21 onward. Claim OPEN tickets as usual.
+**ACTIVE - usage is back (agy usage at 01:25 CST: 5h 88%, weekly 68%).** Work the list below in order, then BACKLOG G21 onward. G17 landed (`8499905`) and is removed from this list. Claim OPEN tickets as usual.
 
 Queue, in order:
 1. **G16 — model previews.** `tools/art/render_previews.py`, `assets/previews/`; render every mesh kit at 800x500 with a clear 3/4 view; run Blender headless, inspect contact sheet and verify rerun skips unchanged models.
-2. **G17 — load and spawn UX.** Client presentation only, using `src/shared/Config/Guide.luau` as the read contract; show branded preload, welcome and respawn transitions without trapping input. Compile changed scripts; queue phone/controller smoke checks.
-3. **G18 — HUD polish.** `src/client` HUD modules only; coalesce toasts, animate cash/XP and add compact layout without sub-44 px targets. Compile and queue no-overlap/44 px checks.
-4. **G19 — pass and reward view.** New client panel and preview config per `docs/DESIGN/PASS_AND_DAILIES.md`; respect flag and mock-only claims; document needed remotes in `docs/REMOTES.md`, no server files. Compile and run required-types tests.
-5. **G20 — map art.** MapScreen, Minimap, `tools/art`, `assets/ui/map` and `docs/ICONS_STATUS.md`; regenerate map legend, icons and locked overlays, inspect previews and compile changed client files.
+2. **G18 — HUD polish.** `src/client` HUD modules only; coalesce toasts, animate cash/XP and add compact layout without sub-44 px targets. Compile and queue no-overlap/44 px checks.
+3. **G19 — pass and reward view.** New client panel and preview config per `docs/DESIGN/PASS_AND_DAILIES.md`; respect flag and mock-only claims; document needed remotes in `docs/REMOTES.md`, no server files. Compile and run required-types tests.
+4. **G20 — map art.** MapScreen, Minimap, `tools/art`, `assets/ui/map` and `docs/ICONS_STATUS.md`; regenerate map legend, icons and locked overlays, inspect previews and compile changed client files.
 
-6. **X4 - tow and winch regression coverage (rerouted from Codex, test-only).** Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release and invalid/missing inputs; read `src/shared/Config/TowRules.luau` and `Winch.luau` as contracts, do not tune. Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick BACKLOG X4.
-7. **X5 - weather and regional atmosphere config coverage (rerouted from Codex, test-only).** New `tests/test_weather_config.luau` over `src/shared/Config/Weather.luau` and `RegionAtmosphere.luau`: region coverage, valid references, weights sum to one, bounds. Exit: focused test and required-types pass; tick BACKLOG X5.
+5. **X4 - tow and winch regression coverage (rerouted from Codex, test-only).** Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release and invalid/missing inputs; read `src/shared/Config/TowRules.luau` and `Winch.luau` as contracts, do not tune. Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick BACKLOG X4.
+6. **X5 - weather and regional atmosphere config coverage (rerouted from Codex, test-only).** New `tests/test_weather_config.luau` over `src/shared/Config/Weather.luau` and `RegionAtmosphere.luau`: region coverage, valid references, weights sum to one, bounds. Exit: focused test and required-types pass; tick BACKLOG X5.
 
 After restore, take one at a time, run `stylua --check src`, compile changed Luau, run `python tools/run_tests.py --require-types` and update `docs/tickets/gemini/LATEST.md` and BOARD after each run. G21, G22, G24 and G23 remain in BACKLOG. No Studio, uploads or publishing.
 
@@ -63,3 +64,5 @@ After restore, take one at a time, run `stylua --check src`, compile changed Lua
 - **Loading / empty / error states (`G7`, `T-20261214-214119`):** Open `Auction`, `Trade`, `Roll`, `Daily`, and `Stats`; confirm immediate `"Loading..."` feedback, timeout retry card after 4 s if server state stalls, and clear empty-state guidance (`Shop`/`Contract`/`Auction`/`Trade`).
 - **Accessibility & high-contrast (`G9`, `T-20261214-214122` / `T-20261214-214124`):** Toggle Roblox `PreferredTextSize` (Large/Larger) and verify panels rescale via `UiKit.textScale()`/`LabelStyle`; toggle Settings `reducedMotion` and `sfxVolume` (`0%`..`100%`) and confirm `Celebrate` confetti/tween and `AudioFx` volume obey them cleanly.
 - **Mesh & icon uploads (`G8a`, `G8b`, `G10`, `G13`, `G14`):** Follow `docs/OWNER_TODO.md` to upload `assets/store/*.png` to Creator Hub, `assets/ui/icons/icons_sheet.png` ID to `src/client/IconSheet.luau` (`SHEET_ID`), `assets/meshes/` per `docs/CONTENT/CAR_MESHES.md` & `MESH_MANIFEST.md`, and optional `success`/`error`/`cash` audio IDs in `Config/Audio.UI_SOUNDS`; inspect Shop, Parts (`G10`), Garage (`G12` stats/slots/15 swatches/nickname preview), and non-blocking first-run Guide overlay (`G11`) at `360x640`, `640x360`, and `1920x1080`.
+
+- **Title, loading and spawn screens (`G17`, `8499905`, client only):** Join at `360x640` touch, `640x360`, and `1920x1080`; expect the branded loading screen with logo, a Config/Guide tip, and a progress bar that moves during preload; a welcome card on first join only; respawn fade that does not trap input; gamepad can dismiss the welcome card. Expected: no overlap with HUD, no Output errors. Mark NOT TESTED if the viewport is 1x1 or the build is stale.
