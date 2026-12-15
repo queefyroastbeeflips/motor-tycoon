@@ -1,34 +1,33 @@
 # Gemini Run Report (`LATEST.md`)
 
-- **Run time (UTC):** 2026-12-15 07:17 – 07:58 UTC
-- **Queue state at start:** `OPEN` empty; processed `MANAGER_READY.md` Gemini queue (`G16, G17, G18, G19, G20, X4, X5`) plus all remaining Gemini items in `docs/BACKLOG.md` (`G21, G22, G23, G24, G25`).
-- **Queue state at end:** Complete — every Gemini item (`G13`–`G25`) and rerouted Codex test item (`X4`, `X5`) in `docs/BACKLOG.md` is marked `[x]`.
+- **Run time (UTC):** 2026-12-15 08:17 – 12:35 UTC (resumed after 429 quota reset at 12:17 UTC)
+- **Queue state at start:** `OPEN` empty; processed all 10 `MANAGER_READY.md` / `BACKLOG.md` Gemini items (`G26`–`G35`).
+- **Queue state at end:** Complete — every Gemini item (`G1`–`G35`) in `docs/BACKLOG.md` is marked `[x]`.
 
-## Tickets & Backlog Items Finished (12 total)
-1. **`G16` (`d3fe9b0`)** — Model preview renders (`tools/art/render_previews.py`, 65 initial `800x500` Blender 5.3.1 headless 3/4 stills in `assets/previews/`, `manifest.json`, incremental re-run skip check verified, `make_report.py`).
-2. **`G17` (`8499905`)** — Title, loading and spawn screens (`src/client/LoadingHelper.luau`, `Loading.client.luau`, `Starter.client.luau`, `tests/test_loading_ui.luau`) with `ContentProvider` preload bar, `Config/Guide` tip rotator, welcome card, and respawn fade transitions.
-3. **`G18` (`cdd14b1`)** — HUD polish (`src/client/HudPolish.luau`, `HudBar.luau`, `Celebrate.client.luau`, `init.client.luau`, `Strings.luau`, `tests/test_hud_polish.luau`) with animated cash/XP counters, queued non-overlapping toast stack, celebrate glow, and compact/large HUD toggle (`>= 44 px`).
-4. **`G21` (`0e3989a`)** — Paint, decal and skin textures (`tools/art/make_skin_textures.py`, 32 swatches + 6 decals + 5 plates + sheets + `manifest.json` in `assets/ui/skins/`, `src/client/SkinSwatches.luau`, `GarageInspect.luau`, `tests/test_skin_swatches.luau`).
-5. **`G19` (`166b57c`)** — Pass and rewards screens (`src/shared/Config/Pass.luau`, `src/client/PassUi.client.luau`, `docs/REMOTES.md` `## Requested Remotes (Gemini G19 -> Claude)`, `tests/test_pass_ui.luau`, flag-gated client mock UI).
-6. **`G20` (`41186c1`)** — Map and zone art (`tools/art/make_map_art.py`, 19 PNGs/manifest in `assets/ui/map/`, `src/client/MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, `docs/ICONS_STATUS.md`, `tests/test_map_zones.luau`) with region icons, accent bands, locked frontier overlays, and responsive 7-tile legend.
-7. **`G22` (`9f8bec6`)** — Effects presets (`src/shared/Config/Fx.luau`, `src/client/FxPlayer.luau`, `src/client/Fx.client.luau`, `tests/test_fx_presets.luau`) covering `dust`, `sparks`, `smoke`, `moneyPop`, `towBeam`, `levelUp` from existing remotes/events, `lowGraphics`/`reducedMotion` scaling, and zero new remotes.
-8. **`G24` (`34f95dd`)** — Trade and Auction UI polish (`src/client/TradeAuctionHelper.luau`, `TradeUi.client.luau`, `AuctionUi.client.luau`, `tests/test_trade_auction_ui.luau`) with `IconSheet` cards, rarity borders, 2-step armed confirm/cancel flows, empty/loading/error states, and deterministic gamepad `SelectionGroup` order; zero server changes.
-9. **`G25` (`da43296`)** — UI test harness & repairs (`tools/run_tests.py` `CLIENT_UI_SOURCES` injector, `tests/test_ui_contracts.luau`, `docs/UI_AUDIT_RESULT.md`, `Strings.luau`, plus `MapScreen`, `ConvoyUi`, `DecorUi`, `RouteUi`, `Starter` fixes).
-10. **`G23`** — Wreck damage variants & regional props (`tools/art/wreck_kit.py` `D1`/`D2`/`D3` across all 9 wrecks = 27 new variants, `tools/art/prop_kit.py` +7 regional barrels/tyres/fences, `docs/CONTENT/MESH_MANIFEST.md` regenerated at `9 groups, 559,455 faces`, bounds checked, 34 new `800x500` Blender previews rendered and visually inspected).
-11. **`X4`** — Tow & winch regression tests (`tests/test_tow_rules.luau` matrix/boundary cases and `tests/test_winch.luau` lookup/latch/release/angle/dt clamping).
-12. **`X5`** — Weather & atmosphere config validation (`tests/test_weather_config.luau` verifying weight sum = 1, bounds, valid region references, and full `Regions.list` coverage).
+## Backlog Items Finished (10 total)
+1. **`G26` (`a5deaba`)** — Garage & vehicle detail card (`src/client/GarageInspect.luau`, `src/client/init.client.luau`, `tests/test_garage_inspect.luau`, `tests/test_ui_contracts.luau`): stats from `Config/Vehicles`, tow/bed ratings, `Condition`, `IconSheet` part/vehicle icons, skin swatches, empty & error retry states.
+2. **`G27` (`98542b8`)** — First-run onboarding visuals (`src/shared/Config/Guide.luau`, `src/client/Guide.client.luau`, `tests/test_guide.luau`): `FIRST_15_CARDS` per `GAME_BIBLE.md` s4, world `GuideHighlightRing`, directional ink/gold marker, skippable non-blocking tip overlay, `reducedMotion` motion suppression.
+3. **`G31` (`c26bf75`)** — Map waypoint pins & distance readout (`src/client/MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, `tests/test_map_zones.luau`): tap-to-pin on full map, 44 px `ClearPin`, rim-clamped minimap pin + distance readout, `reducedMotion` static pulse.
+4. **`G32` (`7d0e8d6`)** — Badge & achievement panel polish (`src/client/BadgeHelper.luau`, `StatsUi.client.luau`, `tests/test_badges_ui.luau`): `Stats` | `Badges` tabs, 2/3-col responsive grid covering all 28 `Badges.IDS`, progress bars, locked silhouettes, empty/error states, earned toast helper.
+5. **`G33` (`6ce4a9f`)** — Mesh budget & Blender LOD pass (`tools/art/lod_budget.py`, `mesh_bounds.py`, 22 single-mesh `*_LOD.obj` in `assets/meshes/lod/`, regenerated `docs/CONTENT/MESH_MANIFEST.md` at `10 groups, 590,354 faces`, `tests/test_mesh_budget.luau`).
+6. **`G34` (`3434878`)** — Paint & decal texture set (`tools/art/make_skin_textures.py` 32 swatches + 8 decals + 5 plates with SHA-256 skip-unchanged cache, `src/client/SkinSwatches.luau` `DECALS` + `createDecalPickerRow`, `tests/test_skin_swatches.luau`; decals + contact sheet visually inspected via `read_file`).
+7. **`G28` (`367c9a1`)** — Shop & store panel polish (`src/client/ShopCardHelper.luau`, `src/client/init.client.luau`, `tests/test_shop_ui.luau`): rarity tiers & borders, formatted prices, locked/owned/short states, 2-step `Buy` -> `Confirm?` with zero new remotes.
+8. **`G30` (`1e46eec`)** — Colorblind-safe palette & WCAG AA contrast audit (`src/client/UiKit.luau`, `src/client/UiSkin.client.luau`, `docs/UI_AUDIT.md`, `tests/test_ui_contrast.luau`): hardened `GREEN`/`AMBER`/`BLUE`/`MUTED`/`ERROR` + added `SUCCESS_TEXT`/`INFO_TEXT`/`WARN_TEXT` (`>= 4.5:1`), plus live Okabe-Ito `COLORBLIND_PALETTE` via `Client_ColorblindSafe`.
+9. **`G35` (`794f60c`)** — Settings panel polish & final UI string pass (`src/client/Strings.luau`, `SettingsUi.client.luau`, `tests/test_strings.luau`): routed all Settings labels/sections/feedback through `Strings`, added `Colorblind palette` & `Reset` rows, normalized punctuation/spacing, ensured 360x640 wrapped/unclipped rows & 44 px targets.
+10. **`G29`** — Controller & keyboard navigation pass (`src/client/UiKit.luau`, `src/client/init.client.luau`, `tests/test_ui_contracts.luau`): added `UiKit.wireFocusOrder`, keyboard `Escape` + gamepad `ButtonB` back handling, `DescendantAdded` `ScrollingFrame` focus-trap guard, and strengthened `test_ui_contracts.luau` checks across all 15 modal panels.
 
 ## Final Checks (Verified After Final Edit)
-- `stylua --check src` -> exit `0`
-- `selene src` -> `0 errors, 0 warnings, 0 parse errors` (exit `0`)
-- `python -u tools/art/manifest.py --dry-run` -> `9 groups, 559455 faces (dry-run)` (exit `0`)
-- `python -u tools/run_tests.py --require-types` -> exit `0` (`compile: 284 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `77/77` `PASS`)
+- `stylua --check src`: exit `0`
+- `selene src`: `0 errors, 0 warnings, 0 parse errors` (exit `0`)
+- `python tools/art/make_skin_textures.py` (re-run): `Rendered 0, skipped 47 unchanged files` (exit `0`)
+- `python tools/art/lod_budget.py --report-only` + `python tools/art/mesh_bounds.py assets/meshes/lod` + `python tools/art/manifest.py`: `10 groups, 590354 faces` (exit `0`)
+- `python -u tools/run_tests.py --require-types`: `compile: 287 ok, 0 failed`, `require cycles: 0`, `types: 0 new`; `93/93` repo + Gemini suites `PASS` (including `PASS test_ui_contracts.luau`, `PASS test_ui_contrast.luau`, `PASS test_shop_ui.luau`, `PASS test_garage_inspect.luau`, `PASS test_guide.luau`, `PASS test_map_zones.luau`, `PASS test_badges_ui.luau`, `PASS test_mesh_budget.luau`, `PASS test_skin_swatches.luau`, `PASS test_strings.luau`); `FAIL test_title_service.luau` (`unknown kind does not push`) in an untracked file from Claude's concurrent run, left untouched per shared-checkout rules.
 
-## Untouched Pre-Existing Working Tree Items
-- Left untouched outside scope: `src/client/MenuToggle.client.luau`, `docs/GEMINI_NEXT.md`, `docs/QUOTA_STATUS.md`, `tools/art/__pycache__/*.pyc`.
+## Untouched Other-Lane / Pre-Existing Working Tree Items
+- Left untouched outside scope: `docs/QUOTA_STATUS.md`, `tests/test_title_service.luau`, `tools/coverage_list.py`.
 
 ## BLOCKED / Skipped
 - None (`0` blocked).
 
 ## Studio Checks Needed (Added to `docs/tickets/MANAGER_READY.md`)
-- Visual/Studio QA pass for `G17`, `G18`, `G19`, `G20`, `G21`, `G22`, `G24` across `360x640`, `640x360`, and `1920x1080`, plus asset uploads listed in `docs/OWNER_TODO.md` and `docs/ICONS_STATUS.md`.
+- Viewport & controller verification in Studio for `G26`–`G35` (`GarageInspect` cards, `GuideHighlightRing`, `Shop` 2-step confirm, `UiKit.closeOnB` `Escape`/`B` & focus order across 15 panels, `Client_ColorblindSafe` palette toggle, `MapScreen`/`Minimap` pin & distance, `StatsUi` Badges grid, `SettingsUi` at `360x640`).

@@ -45,6 +45,14 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G33 (2026-12-15, gemini) Mesh budget and LOD pass in Blender: triangle counts per kit, simple LOD meshes for the heaviest wrecks and props, update MESH_MANIFEST.md and the bounds check. See `docs/CONTENT/MESH_MANIFEST.md` & `docs/tickets/gemini/DONE/G33-mesh-budget-lod.result.md`.
 - [x] G34 (2026-12-15, gemini) Paint and decal texture set: 12 body paint swatches and 8 decals as small textures plus a manifest, and the picker UI hook (client only); rerun skips unchanged files. See `docs/tickets/gemini/DONE/G34-paint-decal-textures.result.md`.
 - [x] G35 (2026-12-15, gemini) Settings panel polish and a final UI string pass: every visible string through Strings, consistent punctuation, no clipped text at 360x640 per the UI contract test. See `docs/tickets/gemini/DONE/G35-settings-strings-polish.result.md`.
+- [ ] G36 (manager 2026-12-15, queued in MANAGER_READY) Panel button size contract (44 px) in tests/test_ui_contracts.luau for every RunUiAudit panel button; fix any failing button in its own UI file.
+- [ ] G37 (manager 2026-12-15, queued in MANAGER_READY) Icon key coverage test (tests/test_icon_coverage.luau) for badges, pass tiers, shop items and region keys; fallbacks listed in docs/ICONS_STATUS.md.
+- [ ] G38 (manager 2026-12-15, queued in MANAGER_READY) Convoy receipt layout math (ConvoyUi scrollList vs ReceiptFooter/Done) proven in tests/test_convoy_ui.luau at 360x640, 640x360, 1920x1080.
+- [ ] G39 (manager 2026-12-15, queued in MANAGER_READY) Reduced-motion helper (src/client/Motion.luau) for every client tween and burst, with a test that fails on direct TweenService use.
+- [ ] G40 (manager 2026-12-15, queued in MANAGER_READY) Loading, 4 s timeout retry and empty states for Auction, Trade, Roll, Daily and Stats panels.
+- [ ] G41 (manager 2026-12-15, queued in MANAGER_READY) Daily jobs board states (tests/test_jobs_ui.luau); DailyJobsActive attribute missing means OFF.
+- [ ] G42 (manager 2026-12-15, queued in MANAGER_READY) Strings key resolution test (tests/test_string_keys.luau) for every key used by src/client.
+- [ ] G43 (manager 2026-12-15, queued in MANAGER_READY) Missing or empty sound and sfxVolume 0 are silent and error-free (tests/test_audio_fallback.luau).
 
 ## Claude (systems, economy, tests, design docs)
 - [x] C1 (2026-12-15 claude, badge retry + settings handler proven; region spawner is Codex X1) (2026-12-15, claude) Offline tests for every service marked BUILT but unverified in LANE_WORKLIST.md (region spawner, richness, contract scaling, badges, settings, pin, first tips, codes, timing, daily pause). One test file per service, run in the harness. Progress: daily pause done (tests/test_daily.luau); contract scaling already in test_region_economy; remaining: region spawner, badges, settings, first tips, codes, timing recheck.
@@ -73,7 +81,8 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
 - [x] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
 - [ ] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
-- [ ] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
+- [ ] C25 (manager 2026-12-15, first in Claude queue) Harness Vector3/CFrame numeric mock in tests/harness.luau so Config/Roads math runs offline; unblocks Codex X2 and X11.
+- [~] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.

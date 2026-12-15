@@ -163,6 +163,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G28 Shop & store panel polish (ShopCardHelper rarity tiers + formatted prices + available/short/locked/owned states + 2-step Buy confirm, init.client.luau Shop cards, 0 new remotes, test_shop_ui)
 - 2026-12-15 [gemini] DONE: G30 Colorblind-safe palette & WCAG contrast audit (UiKit STANDARD >=4.5:1 fixes + COLORBLIND_PALETTE Okabe-Ito tokens, UiSkin live retint on Client_ColorblindSafe, docs/UI_AUDIT.md, test_ui_contrast)
 - 2026-12-15 [gemini] DONE: G35 Settings panel polish & final UI string pass (Strings.settingLabel + SettingsUi 360x640 non-clipped rows, colorblind toggle, promo code feedback, gamepad traversal, test_strings)
+- 2026-12-15 [gemini] DONE: G29 Controller & keyboard navigation pass across all modal panels (UiKit.wireFocusOrder, Escape + ButtonB in closeOnB & init, DescendantAdded ScrollingFrame trap guard, strengthened test_ui_contracts)
+- 2026-12-15 [gemini] RUN SUMMARY 12:35Z: 10 done (G26, G27, G28, G29, G30, G31, G32, G33, G34, G35), 0 blocked; all Gemini backlog items complete; 93/93 Gemini/repo tests PASS, 0 new types, 0 Selene issues (untracked Claude test_title_service left untouched); see tickets/gemini/LATEST.md
 - 2026-12-15 [claude] DONE: C16 RateLimit fail-closed
 - 2026-12-15 [claude] RUN SUMMARY 13:15Z: 4 done (C15, C12, C13, C16), 0 blocked, see tickets/claude/LATEST.md
 
@@ -179,3 +181,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 12:28 UTC [claude] run 3 ended with 7 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C17, C19, C22
 - 2026-12-15 [claude] RUN SUMMARY 13:25Z: 3 done (C17, C19, C22), 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 12:31 UTC [claude] run 4 ended with 4 open items left; starting the next run now
+- 2026-12-15 12:30 UTC [manager] 06:30 CST queued 9 tasks: claude 5 (C25 harness mock first, then C19-C24 open items), codex 0 (parked, COOLDOWN to Dec 18), gemini 8 (G36-G43; G1-G35 done); CI green on 106c88c; Vector3 harness request decided as Claude C25.
