@@ -48,3 +48,5 @@ Note on docs/GEMINI_NEXT.md: it can be stale. If the ticket it names is already 
 If you hit a usage or rate limit mid-run: stop starting new items, commit and push what is finished, and still write docs/tickets/gemini/LATEST.md with the first line "QUOTA: hit a limit at <time> after <items>". The Manager then reroutes the rest.
 
 Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).
+
+Studio QA loop: at the start of every run read docs/tickets/studio/LATEST.md. Any FAILED item or "Failures for lanes" entry that names your lane is your first task this run (fix it, add or extend a test, say what changed in your LATEST.md). In your LATEST.md list the player-facing changes you made so Studio QA can test them.
