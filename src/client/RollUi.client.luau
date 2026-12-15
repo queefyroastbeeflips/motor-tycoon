@@ -11,8 +11,10 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local WHITE = Color3.new(1, 1, 1)
-local GOLD = Color3.fromRGB(255, 210, 90)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local WHITE = P.TEXT
+local GOLD = P.GOLD
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RollUi"
@@ -37,8 +39,8 @@ local function makeButton(
 	button.Position = pos
 	button.BackgroundColor3 = color
 	button.TextColor3 = WHITE
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 18
+	button.Font = F.BOLD
+	button.TextSize = UiKit.fontSize(18)
 	button.Text = label
 	button.Parent = parent
 	round(button, 8)
@@ -59,8 +61,8 @@ local function makeText(
 	label.TextColor3 = color
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextWrapped = true
-	label.Font = Enum.Font.GothamMedium
-	label.TextSize = textSize
+	label.Font = F.BODY
+	label.TextSize = UiKit.fontSize(textSize)
 	label.Parent = parent
 	return label
 end
@@ -90,7 +92,7 @@ do
 end
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.BackgroundColor3 = P.INK
 frame.Visible = false
 frame.Parent = gui
 round(frame, 10)
@@ -230,9 +232,7 @@ local function render()
 		then "Not available for your account"
 		else string.format("Roll %s (%d Bolts)", crate.name, crate.price)
 	rollButton.AutoButtonColor = canRoll
-	rollButton.BackgroundColor3 = if canRoll
-		then Color3.fromRGB(50, 140, 80)
-		else Color3.fromRGB(85, 85, 90)
+	rollButton.BackgroundColor3 = if canRoll then P.GREEN else P.DISABLED
 end
 
 for i, tab in tabs do

@@ -34,3 +34,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 03:30 UTC [gemini-app] DONE G5: Extended icon, badge, and minimap sets (28 icons, 28 badges, 8 minimap markers, manifest, ICONS_STATUS.md)
 - 2026-12-15 [claude] DONE: C1 part 1: tests/test_daily.luau (daily streak pause) PASS offline
 - 2026-12-15 [claude] NOTE: run_tests fails on untracked tests/test_spawn_footprint.luau (no SpawnFootprint module yet, Codex X1)
+- 2026-12-15 03:32 UTC [gemini-app] DONE G6: UI consistency pass (UiKit PALETTE/FONTS/TYPE_SCALE + UiSkin + 19 client files)
+- 2026-12-15 03:32 UTC [gemini] RUN SUMMARY 2026-12-15 03:32: 7 done (T-20261214-203723, G1-G6), 0 blocked, see tickets/gemini/LATEST.md

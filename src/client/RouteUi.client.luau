@@ -9,6 +9,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local PartRoutes = require(Shared:WaitForChild("Config"):WaitForChild("PartRoutes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local RARITY_COLORS = {
 	Color3.fromRGB(190, 192, 198),
@@ -81,7 +83,7 @@ end
 
 local frame = make("Frame", {
 	Name = "RoutePanel",
-	BackgroundColor3 = Color3.fromRGB(28, 30, 36),
+	BackgroundColor3 = P.INK,
 	Visible = false,
 }, gui)
 round(frame, 10)
@@ -112,8 +114,8 @@ local close = make("TextButton", {
 	Name = "Close",
 	Size = UDim2.fromOffset(44, 44),
 	Position = UDim2.new(1, -52, 0, 6),
-	BackgroundColor3 = Color3.fromRGB(140, 55, 55),
-	TextColor3 = Color3.new(1, 1, 1),
+	BackgroundColor3 = P.RED,
+	TextColor3 = P.TEXT,
 	TextScaled = true,
 	Text = "X",
 }, frame)
@@ -138,8 +140,8 @@ local function line(parent: Instance, y: number, text: string, color: Color3, bo
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextColor3 = color,
-		TextSize = 14,
-		Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham,
+		TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY),
+		Font = if bold then F.BOLD else F.REGULAR,
 		Text = text,
 	}, parent)
 end

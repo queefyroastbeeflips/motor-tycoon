@@ -4,6 +4,11 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local PALETTE = UiKit.PALETTE
+local FONTS = UiKit.FONTS
+local TYPE_SCALE = UiKit.TYPE_SCALE
+
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local SKIP_GUIS = { TouchGui = true, Freecam = true, Chat = true, BubbleChat = true }
@@ -25,7 +30,7 @@ local function edge(object: GuiObject, transparency: number, thickness: number)
 	if not has(object, "UIStroke") then
 		local s = Instance.new("UIStroke")
 		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Color = Color3.new(1, 1, 1)
+		s.Color = PALETTE.TEXT
 		s.Transparency = transparency
 		s.Thickness = thickness
 		s.Parent = object
@@ -99,16 +104,19 @@ local function skin(object: Instance)
 		sheen(object, 200)
 		press(object)
 		if object:IsA("TextButton") then
-			if object.Font == Enum.Font.Gotham or object.Font == Enum.Font.SourceSans then
-				object.Font = Enum.Font.GothamBold
+			if object.Font == FONTS.REGULAR or object.Font == Enum.Font.SourceSans then
+				object.Font = FONTS.BOLD
 			end
 			if object.TextScaled and not has(object, "UITextSizeConstraint") then
 				local limit = Instance.new("UITextSizeConstraint")
-				limit.MaxTextSize = 20
+				limit.MaxTextSize = UiKit.fontSize(TYPE_SCALE.TITLE)
 				limit.Parent = object
 			end
 		end
 	elseif object:IsA("TextLabel") or object:IsA("TextBox") then
+		if (object :: any).Font == Enum.Font.SourceSans then
+			(object :: any).Font = FONTS.BODY
+		end
 		corner(object, 8)
 		if object.BackgroundTransparency < 0.6 then
 			edge(object, 0.86, 1)

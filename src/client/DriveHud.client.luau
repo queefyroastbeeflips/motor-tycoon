@@ -9,13 +9,16 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Vehicles = require(Shared:WaitForChild("Config"):WaitForChild("Vehicles"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local MPH_PER_STUD = 0.626 -- one stud is about 0.28 m
 
-local INK = Color3.fromRGB(24, 28, 36)
-local GOLD = Color3.fromRGB(255, 205, 60)
-local GO = Color3.fromRGB(90, 190, 120)
-local MUD = Color3.fromRGB(165, 115, 60)
+local INK = P.INK
+local GOLD = P.GOLD
+local GO = P.GREEN
+local MUD = P.AMBER
 
 local player = Players.LocalPlayer
 
@@ -44,18 +47,18 @@ local function words(font: Enum.Font, size: number, colour: Color3): TextLabel
 	return label
 end
 
-local number = words(Enum.Font.GothamBlack, 24, Color3.new(1, 1, 1))
+local number = words(F.TITLE, 24, P.TEXT)
 number.Position = UDim2.fromOffset(10, 3)
 number.Size = UDim2.fromOffset(44, 28)
 number.TextXAlignment = Enum.TextXAlignment.Right
 
-local unit = words(Enum.Font.GothamBold, 12, GOLD)
+local unit = words(F.BOLD, 12, GOLD)
 unit.Position = UDim2.fromOffset(58, 10)
 unit.Size = UDim2.fromOffset(32, 16)
 unit.TextXAlignment = Enum.TextXAlignment.Left
 unit.Text = "MPH"
 
-local state = words(Enum.Font.GothamBold, 12, Color3.fromRGB(200, 205, 215))
+local state = words(F.BOLD, 12, P.MUTED)
 state.Position = UDim2.fromOffset(90, 10)
 state.Size = UDim2.fromOffset(52, 16)
 state.TextXAlignment = Enum.TextXAlignment.Right

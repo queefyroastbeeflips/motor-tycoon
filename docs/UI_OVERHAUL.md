@@ -65,3 +65,20 @@ Studio device emulator, iPhone 13 landscape (844 x 390): the shop panel (Ironwor
 - Phone check (iPhone 13 landscape): Menu grid, Codex, Stats, Paint and Yard panels all fit; menu closes after a tap. Auction, parts and portrait not yet checked.
 
 - HUD money chip counts up/down with a green/red flash and a floating +/- amount; carry and truck meters ease to their level; panels on a ScreenGui pop open (UiSkin, 92% to 100%). Checked in Play.
+
+## Convoy screen (`src/client/ConvoyUi.client.luau`, Convoys v2)
+- Self-contained client screen driven by the `ConvoyState` remote (`convoyV2` flag remains off until tested in Studio).
+- Hidden whenever no convoy order is open and no receipt is pending.
+- Open order: shows a compact corner status chip (timer, your share, team bonus, overall progress bar) that opens a `UiKit.fit` panel with per-material progress bars (`delivered / qty`), time left, base reward, `bonusNow / bonusMax`, and `yourPercent` / `yourWeight`.
+- Order ended (`open = false` with `receipt`): opens the receipt view (`complete` status, `total`, `bonus`, and contributor rows with `name`, `weight`, `percent`, `amount`, and `leftEarly` marker) and holds it on screen until dismissed. Offline `stylua` check only; not yet tested in Studio.
+
+## Gate 3 phone & controller pass (2026-12-15, Gemini)
+- `src/client/SettingsUi.client.luau`: raised row buttons (`On/Off`, `+`, `-`, `Redeem`) to `44x44` px minimum touch targets and row height to `48` px, converted the list to a `ScrollingFrame` with `UiKit.fit(panel, 360, ...)` for short phone screens, and wired `UiKit.enforce`, `UiKit.focusOnOpen`, and `UiKit.closeOnB`.
+- `src/client/MenuToggle.client.luau`: raised compact `MenuGrid` cell height from `42` px to `44` px (`grid.Size` height `140` -> `150` px) and wired `UiKit.enforce`, `UiKit.focusOnOpen`, and `UiKit.closeOnB`.
+- `src/client/TradeUi.client.luau`: added `UiKit.closeOnB(frame)` for controller dismissal.
+- Verified offline with `stylua --check src` (exit 0); Studio / real-device check still needed.
+
+## UI consistency pass (2026-12-15, Gemini — G6)
+- `src/client/UiKit.luau`: added canonical `UiKit.PALETTE` (`INK`, `CARD`, `ROW`, `ROW_ALT`, `ROW_ACTIVE`, `TRACK`, `TEXT`, `MUTED`, `GOLD`, `GREEN`, `BLUE`, `AMBER`, `RED`, `DISABLED`), `UiKit.FONTS` (`TITLE`, `BOLD`, `BODY`, `REGULAR`), `UiKit.TYPE_SCALE` (`TITLE=20`, `HEADING=16`, `BODY=14`, `CAPTION=12`), and `UiKit.fontSize(base)`.
+- `src/client/UiSkin.client.luau`: wired to `UiKit.PALETTE`, `UiKit.FONTS`, and `UiKit.fontSize(TYPE_SCALE.TITLE)` for button text limits, border sheen, and font normalization (`SourceSans` -> `BODY`/`BOLD`).
+- Updated `ConvoyUi`, `JobsUi`, `SettingsUi`, `StatsUi`, `AuctionUi`, `TradeUi`, `RollUi`, `DecorUi`, `PartsUi`, `PlotAccessUi`, `RouteUi`, `WinchUi`, `BuildUi`, `HudBar`, `HudDock`, `DailyChip`, `LapTimer`, `DriveHud`, and `init.client.luau` to replace one-off ink/card/row/accent colors and fonts with `UiKit.PALETTE` and `UiKit.FONTS` while keeping behaviour identical.

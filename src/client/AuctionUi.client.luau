@@ -13,11 +13,13 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local player = Players.LocalPlayer
 local action = Remotes.get("AuctionAction")
 
-local WHITE = Color3.new(1, 1, 1)
-local DARK = Color3.fromRGB(28, 30, 36)
-local ROW = Color3.fromRGB(46, 49, 58)
-local GREEN = Color3.fromRGB(50, 140, 80)
-local BLUE = Color3.fromRGB(60, 110, 170)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local WHITE = P.TEXT
+local DARK = P.INK
+local ROW = P.ROW
+local GREEN = P.GREEN
+local BLUE = P.BLUE
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "AuctionUi"
@@ -44,8 +46,8 @@ local function button(
 	made.Position = pos
 	made.BackgroundColor3 = color
 	made.TextColor3 = WHITE
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 16
+	made.Font = F.BOLD
+	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
 	made.Text = text
 	made.Parent = parent
 	round(made)
@@ -60,8 +62,8 @@ local function text(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.TextColor3 = WHITE
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
-	made.Font = Enum.Font.GothamMedium
-	made.TextSize = 15
+	made.Font = F.BODY
+	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	made.Text = ""
 	made.Parent = parent
 	return made

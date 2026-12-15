@@ -16,13 +16,15 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 
-local WHITE = Color3.new(1, 1, 1)
-local DARK = Color3.fromRGB(28, 30, 36)
-local ROW = Color3.fromRGB(46, 49, 58)
-local GREEN = Color3.fromRGB(50, 140, 80)
-local BLUE = Color3.fromRGB(60, 110, 170)
-local RED = Color3.fromRGB(150, 60, 60)
-local YELLOW = Color3.fromRGB(230, 190, 50)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local WHITE = P.TEXT
+local DARK = P.INK
+local ROW = P.ROW
+local GREEN = P.GREEN
+local BLUE = P.BLUE
+local RED = P.RED
+local YELLOW = P.GOLD
 
 local TABS =
 	{ { "vehicle", "Vehicles" }, { "skin", "Skins" }, { "part", "Parts" }, { "item", "Items" } }
@@ -51,8 +53,8 @@ local function button(
 	made.Position = pos
 	made.BackgroundColor3 = color
 	made.TextColor3 = WHITE
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 15
+	made.Font = F.BOLD
+	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	made.Text = label
 	made.Parent = parent
 	round(made)
@@ -67,8 +69,8 @@ local function label(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.TextColor3 = WHITE
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
-	made.Font = Enum.Font.GothamMedium
-	made.TextSize = 14
+	made.Font = F.BODY
+	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	made.Text = ""
 	made.Parent = parent
 	return made

@@ -18,9 +18,11 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
-local BODY = Color3.fromRGB(28, 32, 42)
-local ROW = Color3.fromRGB(46, 52, 66)
-local GOLD = Color3.fromRGB(255, 205, 60)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local BODY = P.INK
+local ROW = P.ROW
+local GOLD = P.GOLD
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "SettingsUi"
@@ -76,8 +78,8 @@ title.Position = UDim2.fromOffset(14, 8)
 title.Size = UDim2.new(1, -70, 0, 36)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.Font = Enum.Font.GothamBlack
-title.TextSize = 22
+title.Font = F.TITLE
+title.TextSize = UiKit.fontSize(22)
 title.TextColor3 = GOLD
 title.Text = "Settings"
 title.Parent = panel
@@ -88,8 +90,8 @@ close.Position = UDim2.new(1, -8, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
 close.BackgroundColor3 = ROW
 close.TextColor3 = Color3.new(1, 1, 1)
-close.Font = Enum.Font.GothamBold
-close.TextSize = 18
+close.Font = F.BOLD
+close.TextSize = UiKit.fontSize(18)
 close.Text = "X"
 close.Parent = panel
 round(close, 8)
@@ -156,10 +158,10 @@ for order, def in Settings.DEFS do
 	name.Size = UDim2.new(1, if def.kind == "toggle" then -86 else -158, 1, 0)
 	name.BackgroundTransparency = 1
 	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Font = Enum.Font.GothamMedium
+	name.Font = F.BODY
 	name.TextScaled = true
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.TextColor3 = Color3.new(1, 1, 1)
+	name.TextColor3 = P.TEXT
 	name.Text = def.label
 	name.Parent = row
 	local nameLimit = Instance.new("UITextSizeConstraint")
@@ -174,9 +176,7 @@ for order, def in Settings.DEFS do
 		local function refresh()
 			local on = current(def.key) == true
 			toggle.Text = if on then "On" else "Off"
-			toggle.BackgroundColor3 = if on
-				then Color3.fromRGB(50, 140, 80)
-				else Color3.fromRGB(85, 85, 90)
+			toggle.BackgroundColor3 = if on then P.GREEN else P.DISABLED
 		end
 		toggle.Activated:Connect(function()
 			change(def.key, not (current(def.key) == true))

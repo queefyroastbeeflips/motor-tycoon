@@ -51,24 +51,24 @@ type Receipt = {
 	rows: { ReceiptRow },
 }
 
-local WHITE = Color3.fromRGB(246, 246, 240)
-local MUTED = Color3.fromRGB(185, 192, 205)
-local DARK = Color3.fromRGB(24, 28, 36)
-local CARD = Color3.fromRGB(36, 41, 52)
-local ROW_ALT = Color3.fromRGB(44, 50, 64)
-local ROW_YOU = Color3.fromRGB(48, 66, 92)
-local TRACK = Color3.fromRGB(20, 23, 30)
-local GOLD = Color3.fromRGB(255, 205, 60)
-local GREEN = Color3.fromRGB(70, 185, 105)
-local BLUE = Color3.fromRGB(70, 145, 225)
-local AMBER = Color3.fromRGB(245, 175, 60)
-local RED = Color3.fromRGB(215, 85, 80)
-local CLOSE_RED = Color3.fromRGB(160, 60, 60)
-
-local textScale = UiKit.textScale()
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local WHITE = P.TEXT
+local MUTED = P.MUTED
+local DARK = P.INK
+local CARD = P.CARD
+local ROW_ALT = P.ROW_ALT
+local ROW_YOU = P.ROW_ACTIVE
+local TRACK = P.TRACK
+local GOLD = P.GOLD
+local GREEN = P.GREEN
+local BLUE = P.BLUE
+local AMBER = P.AMBER
+local RED = P.RED
+local CLOSE_RED = P.RED
 
 local function scaledSize(base: number): number
-	return math.floor(base * textScale + 0.5)
+	return UiKit.fontSize(base)
 end
 
 local function asNumber(value: unknown, fallback: number): number
@@ -149,7 +149,7 @@ local function makeButton(
 	btn.Position = pos
 	btn.BackgroundColor3 = color
 	btn.TextColor3 = WHITE
-	btn.Font = Enum.Font.GothamBold
+	btn.Font = F.BOLD
 	btn.TextSize = scaledSize(15)
 	btn.Text = labelText
 	btn.Parent = parent

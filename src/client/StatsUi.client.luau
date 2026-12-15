@@ -41,11 +41,15 @@ local buttonCorner = Instance.new("UICorner")
 buttonCorner.CornerRadius = UDim.new(0, 8)
 buttonCorner.Parent = button
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(460, 486)
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.BackgroundColor3 = P.INK
 frame.Visible = false
 -- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
 -- Stats button never sits on top of the Yard panel.
@@ -53,7 +57,6 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
 end)
 frame.Parent = gui
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 460, 420)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -82,8 +85,8 @@ local function text(
 	l.Position = pos
 	l.TextColor3 = Color3.new(1, 1, 1)
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
-	l.TextSize = textSize
+	l.Font = if bold then F.BOLD else F.REGULAR
+	l.TextSize = UiKit.fontSize(textSize)
 	l.Parent = parent
 	return l
 end
@@ -162,15 +165,15 @@ for index, caption in
 do
 	local card = Instance.new("Frame")
 	card.LayoutOrder = index
-	card.BackgroundColor3 = Color3.fromRGB(42, 46, 58)
+	card.BackgroundColor3 = P.CARD
 	card.Parent = cards
 	Instance.new("UICorner").Parent = card
 	local value = Instance.new("TextLabel")
 	value.Position = UDim2.fromOffset(6, 5)
 	value.Size = UDim2.new(1, -12, 0, 30)
 	value.BackgroundTransparency = 1
-	value.Font = Enum.Font.GothamBlack
-	value.TextColor3 = Color3.fromRGB(255, 205, 60)
+	value.Font = F.TITLE
+	value.TextColor3 = P.GOLD
 	value.TextScaled = true
 	value.Text = "-"
 	value.Parent = card
@@ -181,8 +184,8 @@ do
 	label.Position = UDim2.fromOffset(6, 37)
 	label.Size = UDim2.new(1, -12, 0, 18)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamMedium
-	label.TextColor3 = Color3.fromRGB(190, 195, 205)
+	label.Font = F.BODY
+	label.TextColor3 = P.MUTED
 	label.TextScaled = true
 	label.Text = caption
 	label.Parent = card

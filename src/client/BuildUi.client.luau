@@ -20,6 +20,8 @@ local Materials = require(Config:WaitForChild("Materials"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -34,9 +36,9 @@ UiKit.enforce(gui)
 local function button(parent: Instance, value: string, color: Color3): TextButton
 	local made = Instance.new("TextButton")
 	made.BackgroundColor3 = color
-	made.TextColor3 = Color3.new(1, 1, 1)
+	made.TextColor3 = P.TEXT
 	made.TextScaled = true
-	made.Font = Enum.Font.GothamBold
+	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
 	Instance.new("UICorner").Parent = made
@@ -46,8 +48,8 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	return made
 end
 
-local GREY = Color3.fromRGB(70, 74, 86)
-local GREEN = Color3.fromRGB(50, 140, 80)
+local GREY = P.ROW
+local GREEN = P.GREEN
 
 local open = button(gui, "Build", Color3.fromRGB(150, 105, 50))
 open.AnchorPoint = Vector2.new(0, 1)
@@ -57,7 +59,7 @@ local bar = Instance.new("Frame")
 bar.AnchorPoint = Vector2.new(0.5, 1)
 bar.Position = UDim2.new(0.5, 0, 1, -8)
 bar.Size = UDim2.new(0.96, 0, 0, 130)
-bar.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+bar.BackgroundColor3 = P.INK
 bar.BackgroundTransparency = 0.2
 bar.Visible = false
 bar.Parent = gui

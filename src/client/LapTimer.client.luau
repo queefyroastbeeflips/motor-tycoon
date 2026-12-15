@@ -8,6 +8,8 @@ local Workspace = game:GetService("Workspace")
 
 local LapRun =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -21,10 +23,10 @@ local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 64)
 label.Size = UDim2.fromOffset(260, 40)
-label.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+label.BackgroundColor3 = P.INK
 label.BackgroundTransparency = 0.15
-label.TextColor3 = Color3.fromRGB(255, 205, 60)
-label.Font = Enum.Font.GothamBold
+label.TextColor3 = P.GOLD
+label.Font = UiKit.FONTS.BOLD
 label.TextScaled = true
 label.Visible = false
 label.Parent = gui

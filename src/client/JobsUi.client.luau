@@ -30,17 +30,19 @@ type JobPayload = {
 	error: string?,
 }
 
-local WHITE = Color3.fromRGB(246, 246, 240)
-local MUTED = Color3.fromRGB(180, 188, 200)
-local DARK = Color3.fromRGB(24, 28, 36)
-local ROW = Color3.fromRGB(42, 47, 60)
-local TRACK = Color3.fromRGB(20, 23, 30)
-local GOLD = Color3.fromRGB(255, 205, 60)
-local GREEN = Color3.fromRGB(50, 145, 85)
-local BLUE = Color3.fromRGB(60, 115, 180)
-local AMBER = Color3.fromRGB(215, 145, 45)
-local RED = Color3.fromRGB(150, 55, 55)
-local DISABLED = Color3.fromRGB(78, 82, 92)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local WHITE = P.TEXT
+local MUTED = P.MUTED
+local DARK = P.INK
+local ROW = P.ROW
+local TRACK = P.TRACK
+local GOLD = P.GOLD
+local GREEN = P.GREEN
+local BLUE = P.BLUE
+local AMBER = P.AMBER
+local RED = P.RED
+local DISABLED = P.DISABLED
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "JobsUi"
@@ -66,7 +68,7 @@ local function makeButton(
 	btn.Position = pos
 	btn.BackgroundColor3 = color
 	btn.TextColor3 = WHITE
-	btn.Font = Enum.Font.GothamBold
+	btn.Font = F.BOLD
 	btn.TextScaled = true
 	btn.Text = labelText
 	btn.Parent = parent
@@ -166,8 +168,8 @@ local titleLabel = makeLabel(
 	frame,
 	UDim2.new(1, -64, 0, 40),
 	UDim2.fromOffset(14, 4),
-	20,
-	Enum.Font.GothamBlack,
+	UiKit.TYPE_SCALE.TITLE,
+	F.TITLE,
 	GOLD
 )
 titleLabel.Text = "Mayor Cho's Daily Jobs"

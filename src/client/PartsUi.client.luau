@@ -18,14 +18,17 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 5 -- over the HUD: on phones the Yard / Codex / Paint row covered the title
 gui.Parent = playerGui
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(520, 440)
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.BackgroundColor3 = P.INK
 frame.Visible = false
 frame.Parent = gui
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 520, 440)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -56,8 +59,8 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
-close.TextColor3 = Color3.new(1, 1, 1)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
 close.TextScaled = true
 close.Text = "X"
 close.Parent = frame
@@ -102,7 +105,7 @@ local function label(
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextColor3 = color
 	l.TextScaled = true
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.Font = if bold then F.BOLD else F.REGULAR
 	l.Text = text
 	l.Parent = parent
 	return l

@@ -8,6 +8,8 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -18,7 +20,7 @@ gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (Q
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.BackgroundColor3 = P.INK
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
@@ -34,7 +36,7 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextScaled = true
-	label.Font = Enum.Font.Gotham
+	label.Font = F.REGULAR
 	label.Text = value
 	label.Parent = parent
 	return label
@@ -44,10 +46,10 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	local made = Instance.new("TextButton")
 	made.Size = size
 	made.Position = position
-	made.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
-	made.TextColor3 = Color3.new(1, 1, 1)
+	made.BackgroundColor3 = P.DISABLED
+	made.TextColor3 = P.TEXT
 	made.TextScaled = true
-	made.Font = Enum.Font.GothamBold
+	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
 	return made
@@ -62,7 +64,7 @@ text(
 )
 local close = button(frame, "X", UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
 close.Name = "Close"
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
+close.BackgroundColor3 = P.RED
 close.Activated:Connect(function()
 	frame.Visible = false
 end)

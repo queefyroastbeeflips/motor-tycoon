@@ -37,10 +37,13 @@ gui.IgnoreGuiInset = false
 gui.Parent = playerGui
 
 -- Every panel: dark ink with a thin gold edge, as on the welcome card.
+local UiKit = require(script:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 local function panelLook(panel: Frame)
-	panel.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+	panel.BackgroundColor3 = P.INK
 	local edge = Instance.new("UIStroke")
-	edge.Color = Color3.fromRGB(255, 205, 60)
+	edge.Color = P.GOLD
 	edge.Transparency = 0.45
 	edge.Thickness = 1.5
 	edge.Parent = panel
@@ -84,7 +87,7 @@ toastLimit.Parent = toast
 local TweenService = game:GetService("TweenService")
 local TOAST_REST = UDim2.new(0.5, 0, 0, 12)
 local TOAST_HIGH = UDim2.new(0.5, 0, 0, -6)
-local formatMoney = require(script:WaitForChild("UiKit")).money
+local formatMoney = UiKit.money
 
 local toastToken = 0
 Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
@@ -180,11 +183,11 @@ titleLimit.Parent = title
 local closeButton = Instance.new("TextButton")
 closeButton.Size = UDim2.fromOffset(44, 44)
 closeButton.Position = UDim2.new(1, -50, 0, 4)
-closeButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+closeButton.BackgroundColor3 = P.RED
 closeButton.Text = "X"
-closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.TextColor3 = P.TEXT
 closeButton.TextScaled = true
-closeButton.Font = Enum.Font.GothamBold
+closeButton.Font = F.BOLD
 closeButton.Parent = shopFrame
 do
 	local round = Instance.new("UICorner")
@@ -1142,11 +1145,11 @@ contractTitleLimit.Parent = contractTitle
 local contractClose = Instance.new("TextButton")
 contractClose.Size = UDim2.fromOffset(44, 44)
 contractClose.Position = UDim2.new(1, -50, 0, 4)
-contractClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+contractClose.BackgroundColor3 = P.RED
 contractClose.Text = "X"
-contractClose.TextColor3 = Color3.new(1, 1, 1)
+contractClose.TextColor3 = P.TEXT
 contractClose.TextScaled = true
-contractClose.Font = Enum.Font.GothamBold
+contractClose.Font = F.BOLD
 contractClose.Parent = contractFrame
 do
 	local round = Instance.new("UICorner")
@@ -1340,11 +1343,11 @@ codexLayout.Parent = codexScroll
 local codexClose = Instance.new("TextButton")
 codexClose.Size = UDim2.fromOffset(44, 44)
 codexClose.Position = UDim2.new(1, -50, 0, 4)
-codexClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+codexClose.BackgroundColor3 = P.RED
 codexClose.Text = "X"
-codexClose.TextColor3 = Color3.new(1, 1, 1)
+codexClose.TextColor3 = P.TEXT
 codexClose.TextScaled = true
-codexClose.Font = Enum.Font.GothamBold
+codexClose.Font = F.BOLD
 codexClose.Parent = codexFrame
 do
 	local round = Instance.new("UICorner")

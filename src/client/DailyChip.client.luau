@@ -3,6 +3,9 @@
 -- sets the DailyStreak / DailyBest / DailyNext player attributes and pays the reward.
 local Players = game:GetService("Players")
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -15,10 +18,10 @@ local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0, 0)
 label.Position = UDim2.fromOffset(12, 205) -- under the chat buttons, clear of the bottom button row
 label.Size = UDim2.fromOffset(230, 26)
-label.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+label.BackgroundColor3 = P.INK
 label.BackgroundTransparency = 0.25
-label.TextColor3 = Color3.fromRGB(255, 220, 120)
-label.Font = Enum.Font.GothamMedium
+label.TextColor3 = P.GOLD
+label.Font = UiKit.FONTS.BODY
 label.TextScaled = true
 label.TextTruncate = Enum.TextTruncate.AtEnd
 label.Visible = false

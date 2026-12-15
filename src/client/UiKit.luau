@@ -13,6 +13,37 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = {}
 
+UiKit.PALETTE = {
+	INK = Color3.fromRGB(24, 28, 36),
+	CARD = Color3.fromRGB(36, 41, 52),
+	ROW = Color3.fromRGB(46, 52, 66),
+	ROW_ALT = Color3.fromRGB(44, 50, 64),
+	ROW_ACTIVE = Color3.fromRGB(48, 66, 92),
+	TRACK = Color3.fromRGB(20, 23, 30),
+	TEXT = Color3.fromRGB(246, 246, 240),
+	MUTED = Color3.fromRGB(175, 182, 196),
+	GOLD = Color3.fromRGB(255, 205, 60),
+	GREEN = Color3.fromRGB(50, 140, 80),
+	BLUE = Color3.fromRGB(60, 110, 170),
+	AMBER = Color3.fromRGB(215, 145, 45),
+	RED = Color3.fromRGB(150, 55, 55),
+	DISABLED = Color3.fromRGB(85, 85, 90),
+}
+
+UiKit.FONTS = {
+	TITLE = Enum.Font.GothamBlack,
+	BOLD = Enum.Font.GothamBold,
+	BODY = Enum.Font.GothamMedium,
+	REGULAR = Enum.Font.Gotham,
+}
+
+UiKit.TYPE_SCALE = {
+	TITLE = 20,
+	HEADING = 16,
+	BODY = 14,
+	CAPTION = 12,
+}
+
 local MIN_TOUCH = 44
 local fittedFrames: { [GuiObject]: Vector2 } = setmetatable({}, { __mode = "k" }) :: any
 local layoutHooked = false
@@ -177,6 +208,10 @@ function UiKit.textScale(): number
 		return 1.4
 	end
 	return 1
+end
+
+function UiKit.fontSize(base: number): number
+	return math.floor(base * UiKit.textScale() + 0.5)
 end
 
 return UiKit

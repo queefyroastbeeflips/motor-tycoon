@@ -3,15 +3,18 @@
 -- "nearly full" is seen without reading. A short line above it takes weather, rush and detector notes. Display only.
 
 local TweenService = game:GetService("TweenService")
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local HudBar = {}
 
-local INK = Color3.fromRGB(24, 28, 36)
-local TRACK = Color3.fromRGB(48, 54, 68)
-local GOLD = Color3.fromRGB(255, 205, 60)
-local ROOM = Color3.fromRGB(62, 140, 92)
-local NEARLY = Color3.fromRGB(205, 140, 40)
-local FULL = Color3.fromRGB(190, 70, 60)
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+local INK = P.INK
+local TRACK = P.ROW
+local GOLD = P.GOLD
+local ROOM = P.GREEN
+local NEARLY = P.AMBER
+local FULL = P.RED
 
 export type Load = { used: number, limit: number, note: string? }
 export type State = { money: number?, carry: Load, truck: Load?, extra: string }
@@ -101,7 +104,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	money.Position = UDim2.fromOffset(4, 4)
 	money.Size = UDim2.new(0.24, -4, 1, -8)
 	money.Parent = frame
-	local moneyText = words(money, Enum.Font.GothamBlack, GOLD)
+	local moneyText = words(money, F.TITLE, GOLD)
 
 	-- Money eases up or down to its new value and flashes green (gain) or red (loss); the change floats off the chip.
 	local shown: number? = nil
@@ -116,8 +119,8 @@ function HudBar.build(frame: Frame): (State) -> ()
 		note.AnchorPoint = Vector2.new(0, 1)
 		note.Position = UDim2.fromOffset(8, -2)
 		note.Size = UDim2.fromOffset(120, 20)
-		note.Font = Enum.Font.GothamBlack
-		note.TextSize = 16
+		note.Font = F.TITLE
+		note.TextSize = UiKit.fontSize(16)
 		note.TextXAlignment = Enum.TextXAlignment.Left
 		note.TextColor3 = if change > 0 then Color3.fromRGB(110, 230, 140) else FULL
 		note.TextStrokeTransparency = 0.5

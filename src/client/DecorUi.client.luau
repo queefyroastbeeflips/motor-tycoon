@@ -17,17 +17,20 @@ gui.Name = "DecorUi"
 gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(540, 470)
-frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+frame.BackgroundColor3 = P.INK
 frame.Visible = false
 frame.Parent = gui
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 end)
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 540, 470)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -58,7 +61,7 @@ local function text(
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextColor3 = color
 	l.TextScaled = true
-	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.Font = if bold then F.BOLD else F.REGULAR
 	l.Text = content
 	l.Parent = parent
 	return l
@@ -77,8 +80,8 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
-close.TextColor3 = Color3.new(1, 1, 1)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
 close.TextScaled = true
 close.Text = "X"
 close.Parent = frame
@@ -140,11 +143,9 @@ local function renderChips()
 		local chip = Instance.new("TextButton")
 		chip.LayoutOrder = slot
 		chip.TextScaled = true
-		chip.Font = Enum.Font.Gotham
-		chip.TextColor3 = Color3.new(1, 1, 1)
-		chip.BackgroundColor3 = if slot == selected
-			then Color3.fromRGB(60, 110, 170)
-			else Color3.fromRGB(46, 49, 58)
+		chip.Font = F.REGULAR
+		chip.TextColor3 = P.TEXT
+		chip.BackgroundColor3 = if slot == selected then P.BLUE else P.ROW
 		chip.Text = string.format("%d: %s", slot, nameOf(state.placed[slot]))
 		chip.Parent = chips
 		local chipCorner = Instance.new("UICorner")

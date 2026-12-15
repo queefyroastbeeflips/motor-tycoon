@@ -9,12 +9,13 @@
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local BODY = Color3.fromRGB(28, 32, 42)
-local EDGE = Color3.fromRGB(255, 205, 60)
-local TEXT = Color3.fromRGB(246, 246, 240)
+local BODY = UiKit.PALETTE.INK
+local EDGE = UiKit.PALETTE.GOLD
+local TEXT = UiKit.PALETTE.TEXT
 local STYLED = "HudDockStyled"
 
 local function isCorner(d: Instance): boolean
