@@ -46,7 +46,7 @@ def build(lane, sid, new, pfile=""):
     if not exe:
         sys.exit("CLI not found: " + lane)
     if lane == "claude":
-        cmd = [exe, "-p", "--output-format", "json", "--permission-mode", "acceptEdits"]
+        cmd = [exe, "-p", "--output-format", "json", "--permission-mode", "bypassPermissions"]
         if sid and not new:
             cmd += ["--resume", sid]
         return cmd
@@ -54,13 +54,14 @@ def build(lane, sid, new, pfile=""):
         base = [exe, "exec"]
         if sid and not new:
             base += ["resume", sid]
-        return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"', "-"]
+        return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="danger-full-access"', "-"]
     if lane == "gemini":
         # Gemini CLI is replaced by Antigravity (agy). It ignores stdin, so it reads the prompt from the file.
         # Headless agy cannot ask for permission, so it auto-denies shell commands unless they are allowed here.
-        # Narrow list: repo tools only. No publishing, no network tools, no deleting.
+        # Wide list so unattended runs never stall. No-publish / no-spend / no-Studio rules are enforced by the prompts, not by this list.
         allow = ["command(git *)", "command(python *)", "command(python3 *)", "command(stylua *)", "command(selene *)",
-                 "command(luau *)", "command(luau-compile *)", "command(rojo *)", "command(dir *)", "command(type *)"]
+                 "command(luau *)", "command(luau-compile *)", "command(rojo *)", "command(dir *)", "command(type *)", "command(node *)", "command(npm *)", "command(pip *)", "command(gh *)",
+                 "command(powershell *)", "command(cmd *)", "command(copy *)", "command(move *)", "command(mkdir *)", "command(echo *)"]
         cmd = [exe, "--output-format", "json", "--mode", "accept-edits", "--add-dir", os.path.dirname(os.path.abspath(pfile)),
                "--settings", json.dumps({"permissions": {"allow": allow}})]
         if sid and not new:

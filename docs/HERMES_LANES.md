@@ -28,3 +28,7 @@ Run powershell -ExecutionPolicy Bypass -File tools\setup_tools.ps1 once (install
 - Never publish to Roblox, never spend money, no credentials in files or prompts.
 - 15 iterations per task, no retry loops. Log a failing lane and move on.
 - Hook files (Remotes, Flags, init.server, Types) get small additions only, pull-rebase before, push after, note in HANDOFF.
+
+## Permissions (Parker asked for no permission stalls)
+- Claude lane: bypassPermissions. Codex lane: approval never, danger-full-access. Gemini (agy CLI): wide allow list. Antigravity app: global preset Turbo; hourly ticket check now every 3 hours.
+- Because tools no longer block anything, the rules are kept in the prompts: never publish to Roblox, never spend money, never touch Studio outside QA with the lock, no deleting outside a ticket's scope.
