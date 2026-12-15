@@ -18,6 +18,19 @@ Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention 
 8. **C44** - Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
 9. **C45** - Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
 10. **C46** - Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
+**PRIORITY (owner): build real game features, not tests. Tests only to protect new code.**
+1. **C47** - BUILD Update 3 winch recovery jobs (V2-12): server job that spawns a stuck truck, rewards a solo winch rescue, pay from the world, behind a flag. Wire WinchService, MudService, JobService, Config keys, remotes, notifications.
+2. **C48** - BUILD recipes (V2-11) end to end: parts become upgrades, consumed once, server grant plus client remote and a Ledger entry, behind a flag.
+3. **C49** - BUILD garage keys (V2-15): one per player per respawn window, opens locked garages and the barn, wired to BarnKeyService and BarnService, behind a flag.
+4. **C50** - BUILD two new tow vehicles for Update 3 with Config stats, shop entry, unlock level and payout curve fitted to the economy sim.
+5. **C51** - BUILD stuck-truck report events from the live-ops calendar: storm weekend that raises stuck trucks per hour, uses WeatherService and MudService.
+6. **C52** - BUILD first-time-player guidance: a short guided first salvage-to-sale path using GuideService and FirstTipService, skipping itself once done.
+7. **C53** - BUILD server-side anti-exploit pass: fail-closed rate limiter for unknown keys, bounds on every remote argument, duplicate-claim guards in payouts.
+8. **C54** - BUILD retention features from the C23 review: daily streak catch-up, comeback gift after 3 days away, behind flags, wired to DailyService and DataService.
+9. **C55** - BUILD DataStore safety: retry with backoff, session lock, save on leave and on shutdown, corrupt-save fallback that never wipes cash or vehicles.
+10. **C56** - BUILD performance pass from the C22 budget: cap part and wreck counts per region, stream far wrecks out, remove per-frame work on the server.
+11. **C57** - BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
+12. **C58** - BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
 
 ## Codex
 

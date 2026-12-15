@@ -46,3 +46,7 @@ Never hard-code run times. The live schedule (next and last run of every job) is
 
 ## Never let a lane run dry
 Each run, count the open items per lane in BACKLOG.md. If a lane has fewer than 6 open items, write at least 8 new concrete ones for it (within its lane in docs/AI_LANES.md, each with a clear exit check), add them to BACKLOG.md and that lane section of MANAGER_READY.md. Gemini finished 12 tasks in about 80 minutes tonight, so refill early.
+
+
+## Owner priority: build features
+The owner cares about real game development more than tests. Build and polish features, systems and content first (behind flags when risky). Write tests only to protect what you just built, keep them short, and never write tests as the main work. When the queue has test-only items, put feature items ahead of them. Manager: fill the Claude and Gemini queues with BUILD items from docs/GAME_BIBLE.md, docs/IDEAS.md and the Update 3 plan, not test or audit items.

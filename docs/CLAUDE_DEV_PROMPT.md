@@ -60,3 +60,7 @@ A run that only verifies, reports "0 done" or lists a "Next:" plan while open it
 
 ## Tests must test real code
 A test must call the real service or helper (require it) and must pass before you commit. Never copy a rule into the test and check the copy, never use helpers that do not exist in the harness, and never commit a failing test. If the harness cannot load a service, add the fake to tests/harness.luau first, or leave the item open and say why. Run python tools/run_tests.py --require-types before every commit.
+
+
+## Owner priority: build features
+The owner cares about real game development more than tests. Build and polish features, systems and content first (behind flags when risky). Write tests only to protect what you just built, keep them short, and never write tests as the main work. When the queue has test-only items, put feature items ahead of them. Manager: fill the Claude and Gemini queues with BUILD items from docs/GAME_BIBLE.md, docs/IDEAS.md and the Update 3 plan, not test or audit items.
