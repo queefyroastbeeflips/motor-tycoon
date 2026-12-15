@@ -139,5 +139,58 @@ check(
 	"GAP pinned: newer version is relabelled down"
 )
 
+-- C17 forward check: a v15 record (before daily jobs) upgrades to v16 with defaults and keeps everything it had.
+D.BACKOFF = { 1 }
+saved = {
+	Player_77 = {
+		data = {
+			schemaVersion = 15,
+			money = 4242,
+			rarityPity = { A = 3 },
+			items = { { id = "x" } },
+			bolts = 9,
+		},
+		lockTime = 0,
+	},
+}
+local v15: any = D._loadProfile(player)
+check(
+	v15 ~= nil and v15.data.schemaVersion == Types.SCHEMA_VERSION,
+	"v15 record is stamped current"
+)
+check(v15 ~= nil and v15.data.money == 4242 and v15.data.bolts == 9, "v15 money and bolts are kept")
+check(
+	v15 ~= nil and v15.data.rarityPity.A == 3 and #v15.data.items == 1,
+	"v15 pity and items are kept"
+)
+check(
+	v15 ~= nil and type(v15.data.jobs) == "table" and v15.data.jobs.rerolled == false,
+	"v16 daily jobs table is filled with defaults"
+)
+-- G19 (pass screens) and G22 (effects) are client only: no pass or skin progress may be persisted until the server
+-- exists. If someone adds such a field to PlayerData they must bump SCHEMA_VERSION and extend this check.
+local fresh: any = Types.defaultPlayerData()
+check(
+	fresh.pass == nil and fresh.skins == nil and fresh.passTier == nil,
+	"no pass or skin fields in the save yet"
+)
+check(Types.SCHEMA_VERSION == 16, "schema is v16; a bump needs a migration test here (C17)")
+-- A future field written by a newer build survives a load and save round trip under the current build.
+saved =
+	{ Player_77 = { data = { schemaVersion = 16, money = 1, pass = { tier = 4 } }, lockTime = 0 } }
+local fut: any = D._loadProfile(player)
+check(
+	fut ~= nil and fut.data.pass ~= nil and fut.data.pass.tier == 4,
+	"unknown future field is kept in memory"
+)
+if fut then
+	fut.dirty = true
+	D._saveProfile(player, fut, false)
+	check(
+		saved.Player_77.data.pass ~= nil and saved.Player_77.data.pass.tier == 4,
+		"and written back, not dropped"
+	)
+end
+
 task.wait = realWait
 warn = realWarn

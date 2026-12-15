@@ -2242,3 +2242,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C15 tests/test_datastore_failures.luau (retries, exhausted budget, corrupt records, version skew; gap: newer schema version is relabelled down). C12 service rejection cases added. C13 tests/test_ledger_kinds.py (call-site kinds vs Ledger.KINDS, ledger test, REVIEWS table). Not verified in Studio.
 
 2026-12-15 (claude): C16 RateLimit.allow now fails closed on an unknown key (src/server/Util/RateLimit.luau); test and REMOTES.md updated. 87 PASS. Not verified in Studio.
+
+2026-12-15 (claude): C15 trade cancel-race tests, C16 docs/TOOLING_STATUS.md (check_all 6/6 PASS), C17 v15->v16 forward check in tests/test_datastore_failures.luau (no pass/skin fields persisted yet). Not verified in Studio.
