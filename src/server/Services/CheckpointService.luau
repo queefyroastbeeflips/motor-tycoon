@@ -59,8 +59,8 @@ local function finishLap(player: Player, route: TimeTrials.Route, seconds: numbe
 	end
 	local key = bestKey(route.id)
 	local best = getNum(data, key)
-	local rounded = math.floor(seconds * 10 + 0.5) / 10
-	if best == nil or rounded < best then
+	local rounded = LapRun.roundTenth(seconds)
+	if LapRun.isBest(best, rounded) then
 		(data.discoveries :: any)[key] = rounded
 		DataService.markDirty(player)
 		player:SetAttribute("LapBest", rounded)
@@ -75,7 +75,7 @@ local function finishLap(player: Player, route: TimeTrials.Route, seconds: numbe
 				"%s: %s  (best %s)",
 				route.name,
 				LapRun.format(rounded),
-				LapRun.format(best)
+				LapRun.format(best :: number)
 			)
 		)
 	end
@@ -156,16 +156,15 @@ local function stepJumps(player: Player, chassis: BasePart, now: number)
 		return
 	end
 	local takeoff = state.takeoff :: Vector3
-	local flat =
-		Vector3.new(chassis.Position.X - takeoff.X, 0, chassis.Position.Z - takeoff.Z).Magnitude
 	jumps[player] = nil
-	local distance = math.floor(flat + 0.5)
-	if distance < 5 then
+	local distance =
+		LapRun.jumpDistance(takeoff.X, takeoff.Z, chassis.Position.X, chassis.Position.Z)
+	if distance < LapRun.MIN_JUMP then
 		return
 	end
 	local data = DataService.get(player)
 	local best = if data then getNum(data, "best_jump") else nil
-	if data and (best == nil or distance > best) then
+	if data and LapRun.isBestJump(best, distance) then
 		(data.discoveries :: any).best_jump = distance
 		DataService.markDirty(player)
 		NotifyService.send(player, string.format("%d studs! NEW BEST JUMP!", distance))

@@ -48,4 +48,24 @@ function LapRun.format(seconds: number): string
 	return string.format("%d:%04.1f", minutes, rest)
 end
 
+-- Pure timing rules shared with CheckpointService (claude C37): rounding, new-best test, jump distance.
+LapRun.MIN_JUMP = 5 -- studs: shorter hops are not reported
+
+function LapRun.roundTenth(seconds: number): number
+	return math.floor(seconds * 10 + 0.5) / 10
+end
+
+function LapRun.isBest(best: number?, value: number): boolean
+	return best == nil or value < best
+end
+
+function LapRun.jumpDistance(fromX: number, fromZ: number, toX: number, toZ: number): number
+	local dx, dz = toX - fromX, toZ - fromZ
+	return math.floor(math.sqrt(dx * dx + dz * dz) + 0.5)
+end
+
+function LapRun.isBestJump(best: number?, distance: number): boolean
+	return best == nil or distance > best
+end
+
 return LapRun

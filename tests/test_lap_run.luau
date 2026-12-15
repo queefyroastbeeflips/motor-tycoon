@@ -39,3 +39,27 @@ check(gone == nil and why ~= nil and why.kind == "dropped", "an abandoned run is
 
 check(LapRun.format(62.4) == "1:02.4", "format minutes")
 check(LapRun.format(9.96) == "0:10.0", "format rounds")
+
+-- Pure helpers used by CheckpointService (claude C37).
+check(
+	LapRun.roundTenth(62.44) == 62.4 and LapRun.roundTenth(62.45) == 62.5,
+	"roundTenth rounds half up"
+)
+check(LapRun.isBest(nil, 70) == true, "first lap is a best")
+check(
+	LapRun.isBest(70, 69.9) == true
+		and LapRun.isBest(70, 70) == false
+		and LapRun.isBest(70, 71) == false,
+	"only strictly faster beats"
+)
+check(LapRun.jumpDistance(0, 0, 3, 4) == 5, "3-4-5 jump is 5 studs")
+check(LapRun.jumpDistance(10, 10, 10, 10) == 0, "no movement is 0")
+check(LapRun.jumpDistance(0, 0, -30, 40) == 50, "negative axes work")
+check(
+	LapRun.jumpDistance(0, 0, 0, 4.4) == 4 and 4 < LapRun.MIN_JUMP,
+	"hops under MIN_JUMP are small"
+)
+check(
+	LapRun.isBestJump(nil, 6) and LapRun.isBestJump(100, 101) and not LapRun.isBestJump(100, 100),
+	"jump best needs to be longer"
+)
