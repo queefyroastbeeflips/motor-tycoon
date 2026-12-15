@@ -161,8 +161,11 @@ function TruckHelpService.handle(player: Player, action: unknown)
 		return
 	end
 	busy[player] = true
-	local message = if action == "flip" then flip(player, vehicle) else recall(player, vehicle)
+	local ok, result = pcall(function(): string
+		return if action == "flip" then flip(player, vehicle) else recall(player, vehicle)
+	end)
 	busy[player] = nil
+	local message: string = if ok then result else "Something went wrong. Try again."
 	if message == "Flipped!" or message == "Your truck is here." then
 		uses[action] = now
 	end
