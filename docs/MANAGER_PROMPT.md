@@ -33,3 +33,5 @@ Run `python tools/run_tests.py --require-types` only if code landed since your l
 
 ## Hard rules
 Never publish or release to Roblox, never spend money, never type or store passwords or tokens or log in to accounts (already signed-in claude, codex, agy, gh and git are allowed). Do not touch Roblox Studio yourself; Studio work happens only in the Studio QA job or lane runs through the lock in docs/STUDIO_LOCK.md. Do not edit game source files. Do not create or edit cron jobs.
+
+Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).

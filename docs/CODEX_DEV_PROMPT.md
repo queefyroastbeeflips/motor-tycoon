@@ -40,3 +40,5 @@ Studio rules: never publish or release, never File > Publish or save over the cl
 
 ## Report at the END of every run (always, even if you did nothing or hit a problem)
 Overwrite docs/tickets/codex/LATEST.md with: run time (UTC); tasks finished with ids and commit hashes; checks run with exit codes; files changed; what you saw in Studio (VERIFIED/FAILED with evidence) or why you did not use it; blocked or skipped items and why; what you learned that changes the plan (a wrong assumption, a number that looks off, a bug found in another lane's files); and your suggestion for the next 3 to 5 tasks, biggest value first, with files and definition of done. Also add one BOARD line "[codex] RUN SUMMARY <time>: <n> done, <n> blocked, see tickets/codex/LATEST.md". Commit this file with your work and push. The Manager reads it first and writes your next orders from it, so an unpushed report is the same as no report. Do not paste secrets into it.
+
+Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).

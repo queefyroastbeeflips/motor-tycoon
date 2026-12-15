@@ -24,3 +24,5 @@ Unattended lanes usually cannot use computer use (the owner must approve app acc
 "Studio: press Connect in the Rojo panel (localhost:34880)" and run the checks that do not need the synced build.
 
 Never use File > Publish, Save to Roblox or Customize anything while doing this.
+
+Pop-ups while doing this: see docs/APPROVALS.md.

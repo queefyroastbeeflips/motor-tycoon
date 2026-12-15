@@ -22,3 +22,5 @@ Before any check, confirm Studio has the latest code. The 22:07 run found the lo
 
 
 Rojo: follow docs/ROJO_CONNECT.md. The one server is port 34880 (tools\studio\start_rojo.ps1); Studio auto-reconnects to it. Never use port 34872 or 34942.
+
+Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).
