@@ -31,3 +31,9 @@ Offline tests are not enough. After your code work and before your final commit,
 4. Release the lock ("owner: none"), commit and push it with your work.
 5. If Studio tools are unavailable or Studio does not open within 3 minutes, release the lock, log "Studio unavailable" in BOARD.md, and queue the checks under "## Studio QA". Never retry in a loop.
 Studio rules: never publish or release, never File > Publish or save over the cloud place, never spend, never type or store passwords or tokens.
+
+## Shared folder rules (all lanes work in one checkout)
+- Run the test harness, but if a failure is in a file or test you did not touch (for example another lane's untracked test), do not stop and do not delete it: note it in HANDOFF and continue with your own checks. Run only your own test file directly when you need a clean signal.
+- `git add` only the exact paths you changed. Never `git add -A` or `git commit -a`. Never stash, reset or clean files you did not create.
+- Do not leave a half-finished test or module untracked in the shared folder at the end of a run: commit it passing, or delete your own scratch. Another lane's run will trip over it.
+- Pull with `git pull --rebase --autostash` before you push; if a push is rejected, pull again and retry once.

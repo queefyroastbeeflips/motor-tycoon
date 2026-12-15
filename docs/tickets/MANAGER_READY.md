@@ -1,20 +1,22 @@
-# Manager-ready tickets — 2026-12-14
+# Manager-ready queue
 
-These are scoped drafts, not dispatched assignments. Do not launch an authenticated or billable worker under this cron run's restrictions. No Studio, publishing, spending, credential use, commits, or pushes in either task.
+Lanes commit and push their own work. The Manager edits this file (and commits it) to hand out the next 3 to 5 big tasks per lane. Take the first task under your heading that is not marked DONE or STARTED; when the list is empty take the first open item in docs/BACKLOG.md. Mark STARTED/DONE here and in docs/BOARD.md.
 
-## Claude — recognize native Windows Luau diagnostics (DONE 2026-12-14, see HANDOFF)
+## Claude
+1. C1 finish: offline tests for every BUILT-but-unverified service in LANE_WORKLIST.md (one test file per service, add to the run_tests list). Done = tests pass with `python tools/run_tests.py --require-types`, exit 0, commit hashes in BOARD.
+2. C2 economy truth: re-run tools/balance_sim.py against the real Config, write corrected tier timing and region payout tables to docs/ECONOMY_CHECK.md, list any Config number that looks wrong with a proposed value (do not change gameplay numbers without a note in HANDOFF).
+3. C5 remote audit: every remote in Remotes.luau has validation, a rate limit and a docs/REMOTES.md entry; add bad-payload tests.
+4. C3 persistence migration tests for every save schema version.
 
-Allowed outputs: `tools/run_tests.py` and, if needed, `tests/test_run_tests_diagnostics.py`. Edit no other files; preserve the baseline and do not make gameplay changes. Work in an isolated checkout. The current diagnostic pattern starts with `(?:.*?/)?(src/[^ ]+)` and does not recognize Windows backslashes. The Windows typed run compiled 269 files with zero require cycles and passed 63 tests, but reported the checker did not run despite diagnostic output. Linux CI passed on committed `63d5aac6c6e2617199a7dbd363002ce14b61ad91`.
+## Codex
+1. X1 finish: offline MapAudit coverage (spawn counts per launch region vs ECONOMY_CHECK, no spots in water or under terrain, from Config data). Keep new tests passing in run_tests; do not leave untracked half-finished test files in the shared folder (commit them passing, or keep them out until the module exists).
+2. X2 road and route connectivity as pure-data tests.
+3. X3 vehicle tuning validation tests.
+4. X4 tow and winch rule tests, then X5 weather config validation.
 
-Done: exercise native Windows and Linux diagnostic samples, including a baseline match, a new diagnostic, and an actual checker execution failure. `python tools/run_tests.py --require-types` must accurately report the Windows diagnostic outcome and preserve Linux behavior. List changed files, check results, and anything unverified. Do not suppress genuine diagnostics or change source to make the parser pass.
-
-## Codex — audit map spawn and route checks
-
-**DONE — static review.** Report: `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`. Built-map and drive checks remain with QA.
-
-Read `src/server/World/MapAudit.luau` and its direct world dependencies only. Verified entry points: `MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }` and `MapAudit.anchors()`. No repository edits; write only `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`.
-
-Done: identify which spawn and route-connectivity conditions are actually checked and any missing condition, with file:line evidence, or state that no gap was found. Give the smallest reproduction or follow-up check for each gap and separate static findings from what would require Studio QA. List the report path and what could not be verified.
+## Gemini
+1. Finish G7 (empty, loading and error states for every panel that fetches data), then G8 (Blender mesh pipeline, headless), then G9 (accessibility and polish).
+2. G10 onward are in docs/BACKLOG.md; take them in order. Always end with docs/tickets/gemini/LATEST.md.
 
 ## Studio QA (claude)
 - Daily streak (flag daily is on): in TEST, fire ServerStorage.DevDaily with "reset", then "next" x3 and x7. Expect toast "Daily streak: day N", teal paint at day 3, gold plate at day 7, no Output errors. Offline test tests/test_daily.luau already passes; Studio only confirms the client chip and plate.

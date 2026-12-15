@@ -19,6 +19,12 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] G7 Empty, loading and error states for every panel that fetches data (Auction, Trade, Roll, Daily, Stats): spinner or message, never a blank box.
 - [ ] G8 Mesh pipeline: run the Blender scripts (car_kit, part_kit, wreck_kit, prop_kit) headless, check mesh_bounds, regenerate MESH_MANIFEST.md, list in docs/CONTENT which meshes are ready for Parker to import (never write mesh ids).
 - [ ] G9 Accessibility and polish: text size setting honoured by all panels, colour-blind safe status colours, sound and reduced-motion toggles wired to Settings.
+- [ ] G10 Shop and Parts screens: item cards with icon, price, owned count, and a clear locked state with the unlock requirement; use the icon sheet; check 360x640, 640x360 and 1920x1080.
+- [ ] G11 Tutorial and first-run guide screens: a short step overlay (drive, tow, sell, upgrade) wired to the existing Guide module, skippable, never blocking input; write the step text to a Config table.
+- [ ] G12 Garage and vehicle inspect UI: stats bars, part slots, condition, paint swatches, rename; no new server remotes (use existing ones, list any missing in docs/REMOTES.md as a request line for Claude).
+- [ ] G13 Store page art pack (tools/art, assets/store): icon 512, banner and 5 screenshot-style key art frames rendered with Pillow or Blender from existing assets, plus a text checklist in docs/OWNER_TODO.md for what Parker must upload himself.
+- [ ] G14 Sound and feedback pass: list every UI action that lacks feedback (click, success, error, cash), add a Config table of sound ids as placeholders, wire the hooks in UiKit so adding real ids later is one edit.
+- [ ] G15 Localisation-ready text: move hard-coded user-facing strings in client UI files into one Strings module, no behaviour change.
 
 ## Claude (systems, economy, tests, design docs)
 - [~] C1 (2026-12-15, claude) Offline tests for every service marked BUILT but unverified in LANE_WORKLIST.md (region spawner, richness, contract scaling, badges, settings, pin, first tips, codes, timing, daily pause). One test file per service, run in the harness. Progress: daily pause done (tests/test_daily.luau); contract scaling already in test_region_economy; remaining: region spawner, badges, settings, first tips, codes, timing recheck.

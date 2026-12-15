@@ -36,3 +36,9 @@ Overwrite docs/tickets/gemini/LATEST.md with:
 - Studio checks needed (also add them under "## Studio QA" in docs/tickets/MANAGER_READY.md)
 - Your suggestion for the next 3 to 5 tickets and anything you want changed in the orders
 Also add one line to docs/BOARD.md ("[gemini] RUN SUMMARY <time>: <n> done, <n> blocked, see tickets/gemini/LATEST.md"). Then commit docs/tickets/gemini/LATEST.md, the DONE result files and BOARD.md together with your work and push (git pull -q --rebase origin main, then git -c push.negotiate=true push -q origin HEAD:main). The Manager and QA read LATEST.md and the DONE results to plan the next orders, so an unpushed report is the same as no report.
+
+## Shared folder rules (all lanes work in one checkout)
+- Run the test harness, but if a failure is in a file or test you did not touch (for example another lane's untracked test), do not stop and do not delete it: note it in HANDOFF and continue with your own checks. Run only your own test file directly when you need a clean signal.
+- `git add` only the exact paths you changed. Never `git add -A` or `git commit -a`. Never stash, reset or clean files you did not create.
+- Do not leave a half-finished test or module untracked in the shared folder at the end of a run: commit it passing, or delete your own scratch. Another lane's run will trip over it.
+- Pull with `git pull --rebase --autostash` before you push; if a push is rejected, pull again and retry once.
