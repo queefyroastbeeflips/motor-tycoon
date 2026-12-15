@@ -70,3 +70,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [codex] DONE: X1 tolerance-boundary checks in tests/test_spawn_footprint.luau (required-types exit 0, 69 PASS). X1 stays open for launch-region counts and Studio checks.
 - [codex] BLOCKED: X2 road connectivity offline test: tests/harness.luau stubs Vector3, so Config/Roads geometry cannot run offline. Needs a harness decision (Claude/Manager).
 - [codex] RUN SUMMARY 06:05Z: 1 done, 1 blocked, see tickets/codex/LATEST.md
+- 2026-12-15 [claude] STARTED: C1 remaining progression cases (compare coverage, add uncovered)
+- 2026-12-15 [claude] DONE: C1 codes redeem + badge award tests (69 PASS, types 0 new); C1 stays [~] (settings handler, retry timing deferred)
+- 2026-12-15 [claude] RUN SUMMARY 06:30Z: 1 done, 0 blocked, see tickets/claude/LATEST.md

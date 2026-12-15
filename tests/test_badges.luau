@@ -29,3 +29,51 @@ end
 for _, key in { "full_load", "team_player", "week_warrior", "rush_hour" } do
 	check(Badges.IDS[key] ~= nil, key .. " is a badge key")
 end
+
+-- BadgeAwardService.award: tried once per key per session, skips unfilled ids, never errors the caller.
+do
+	local calls = {}
+	local fail = false
+	local loadSvc = newServer({}, {
+		BadgeService = {
+			AwardBadge = function(_, userId, id)
+				table.insert(calls, { userId, id })
+				if fail then
+					error("service down")
+				end
+				return true
+			end,
+		},
+		Players = {
+			PlayerAdded = { Connect = function() end },
+			PlayerRemoving = { Connect = function() end },
+		},
+	})
+	local Service = loadSvc("BadgeAwardService")
+	local Cfg = loadSvc("Badges")
+	local ids = Cfg.IDS
+	local savedWelcome, savedFull = ids.welcome, ids.full_load
+	ids.welcome, ids.full_load = 111, 0
+	local p: any = { UserId = 7, Parent = {} }
+	local realSpawn = task.spawn
+	task.spawn = function(f: any, ...)
+		f(...)
+	end
+
+	Service.award(p, "welcome")
+	check(
+		#calls == 1 and calls[1][1] == 7 and calls[1][2] == 111,
+		"award calls the service with user and badge id"
+	)
+	Service.award(p, "welcome")
+	check(#calls == 1, "same key again in a session is not retried")
+	Service.award(p, "full_load")
+	Service.award(p, "no_such_badge")
+	check(#calls == 1, "id 0 and unknown keys are skipped")
+	fail = true
+	ids.full_load = 222
+	local ok = pcall(Service.award, p, "full_load")
+	check(ok, "a failing badge call never errors the caller")
+	task.spawn = realSpawn
+	ids.welcome, ids.full_load = savedWelcome, savedFull
+end

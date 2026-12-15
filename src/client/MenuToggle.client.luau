@@ -6,6 +6,8 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -77,11 +79,11 @@ local grid = Instance.new("Frame")
 grid.Name = "MenuGrid"
 grid.BackgroundTransparency = 1
 grid.Position = UDim2.fromOffset(70, 104)
-grid.Size = UDim2.fromOffset(276, 140) -- three rows: six buttons plus Settings
+grid.Size = UDim2.fromOffset(276, 150) -- three rows: six buttons plus Settings
 grid.Visible = false
 grid.Parent = gui
 local gridLayout = Instance.new("UIGridLayout")
-gridLayout.CellSize = UDim2.fromOffset(88, 42)
+gridLayout.CellSize = UDim2.fromOffset(88, 44)
 gridLayout.CellPadding = UDim2.fromOffset(6, 6)
 gridLayout.SortOrder = Enum.SortOrder.Name
 gridLayout.Parent = grid
@@ -132,6 +134,23 @@ end
 menu.Activated:Connect(function()
 	collapsed = not collapsed
 	apply()
+end)
+
+UiKit.enforce(gui)
+UiKit.focusOnOpen(grid, function(): GuiObject?
+	for _, child in grid:GetChildren() do
+		if child:IsA("GuiButton") and child.Visible then
+			return child
+		end
+	end
+	return menu
+end)
+UiKit.closeOnB(grid)
+grid:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not grid.Visible and not collapsed then
+		collapsed = true
+		apply()
+	end
 end)
 
 -- Other scripts build their buttons at different times; look again now and then (it is a handful of names).
