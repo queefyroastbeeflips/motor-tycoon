@@ -209,3 +209,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G41 Daily jobs board states (JobsHelper, JobsUi, tests/test_jobs_ui.luau; missing DailyJobsActive = OFF)
 - 2026-12-15 [gemini] DONE: G39 Motion.luau reduced-motion router across all src/client tweens/emits/bursts + tests/test_motion.luau
 - 2026-12-15 [gemini] RUN SUMMARY 13:34Z: 8 done (G36-G43), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-15 [claude] DONE: PartsService tests
+- 2026-12-15 [claude] RUN SUMMARY 14:12Z: 1 done, 0 blocked (queue otherwise only parked Codex X items), see tickets/claude/LATEST.md
