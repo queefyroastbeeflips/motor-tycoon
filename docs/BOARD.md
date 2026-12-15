@@ -133,3 +133,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: X8 type errors
 - 2026-12-15 [claude] DONE: X8 type errors
 - 2026-12-15 [claude] STARTED: C10 remote rejection tests
+- 2026-12-15 [claude] DONE: C10 remote payload tests
+- 2026-12-15 [claude] RUN SUMMARY 11:20Z: 2 done (X8, C10), 0 blocked, see tickets/claude/LATEST.md

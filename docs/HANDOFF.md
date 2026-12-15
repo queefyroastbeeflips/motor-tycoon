@@ -2232,3 +2232,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): X6 driving feel config review in MAP_STATUS.md plus mud pins in test_vehicle_tuning. No config changed. Finding: $50k Flatbed is slowest in mud with a full hold (proposal in doc). Steering/brake feel needs a Studio drive. NOT verified in Studio.
 
 2026-12-15 (claude): X8 fixed the 3 baselined type errors at the root (typed empty-default helpers in PartRoutes and RegionLoot, typed odds in PartCatalog) and removed them from tools/analyze_baseline.txt. No behaviour change; 85 PASS. Only the 3 Gemini client errors remain.
+
+2026-12-15 (claude): C10 tests/test_remote_payloads.luau fires the real RedeemCode and PinGoal handlers with 14 junk payloads each (NaN, inf, 100k string, table, function, Vector3, nil): no error, no payout, no profile change; a flood from one player does not block another. Other remotes (Lights, Horn, Sprint, TruckHelp, RollAction) not yet covered. NOT verified in Studio.
