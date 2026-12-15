@@ -12,6 +12,15 @@ export type Tip = { id: string, text: string }
 
 -- In priority order: when two moments happen together, the first one shows.
 FirstTips.LIST = {
+	-- C70: first-10-minutes wins. Reported by EconomyService (sale) and WinchService (tow).
+	{
+		id = "firstSale",
+		text = "First sale! Keep hauling: a full load pays 5% extra, and Contracts pay more.",
+	},
+	{
+		id = "firstTow",
+		text = "Nice rescue! Better cables from the shop pull heavier trucks and reel faster.",
+	},
 	{
 		id = "rare",
 		text = "A rare find! Rares sell high and fill the Codex. Have a look in the Codex.",

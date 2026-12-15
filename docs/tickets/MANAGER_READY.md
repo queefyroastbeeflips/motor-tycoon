@@ -6,6 +6,9 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
+**FIRST (CI red on main at 42cc170 and aef8d41 - selene warnings fail the lint job):** Fix `roblox_manual_fromscale_or_fromoffset` in `src/client/ComebackPopup.client.luau:37` (use `UDim2.fromOffset`) and in `src/client/ReportMenu.client.luau` (same rule, any `UDim2.new(0, x, 0, y)`). Check: `selene src` exit 0 with 0 warnings, `stylua --check src`, `python tools/run_tests.py --require-types`. Commit as "CI: selene fromOffset in C61/C62 UI". Also: `tests/test_trade.luau` has an uncommitted stylua reformat in the shared checkout; the owner of that change commits or drops it, do not lose it.
+C54, C57, C61, C62 are DONE (retention, moderation, comeback popup, report menu; all flags stay OFF). C65 part 1 landed at 9e60390.
+
 
 DECIDED by management 2026-12-15 (owner wants building not blocked; owner can veto later): retention = options A + C (item rewards on day 7/14, one-time comeback bonus after 3+ days); moderation = rely on Roblox's built-in report plus in-game mute/block, reports only logged on the server (no webhook), blocks also hide the player's tag. Build C54, C57, C61, C62 now behind flags. Pacing 25k/90k/250k/500k and the Flatbed buff are now YOURS to decide (owner said choose best, record it in DECISIONS.md): pick using the economy sim and the C30 options, then build.
 1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
@@ -127,3 +130,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: 
 - (claude C64) Force Workspace attribute Weather to Rain then Storm: rain falls around the camera and fades in/out, storm darkens the screen and blinks lightning every 15-40 s; Clear removes it. Low graphics: lighter rain. Reduced motion: lighter rain, no lightning. Check the flash is visible but not harsh, and that it looks fine on phone.
 - (claude C61) With flag retention on and a save last claimed 3+ days ago: claiming the daily shows "Welcome back" popup with the bonus amount and a Thanks button; readable on phone, B/Thanks closes it, no popup for normal claims.
 - (claude C62) With flag moderation on and 2 players: a Report button appears bottom right; the list shows other players with Report and Block; Report asks for a reason then sends; Block flips to Unblock; blocked player cannot be traded with. Check phone size and B/Close.
+- (claude C70) New player, tips on: after the first sale a toast "First sale!" shows once (after the 60 s quiet time); first winch rescue shows "Nice rescue!" once. Neither repeats after rejoin.

@@ -41,6 +41,7 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 	data.stats.totalEarned += earned
 	DataService.markDirty(player)
 	ObjectiveService.report(player, "sell")
+	require(script.Parent.FirstTipService).report(player, "firstSale") -- lazy: loads after this module
 	JobService.note(player, "sell_kg", nil, qty)
 	WeeklyHaulService.note(player, qty * def.weight)
 	ProgressionService.check(player)

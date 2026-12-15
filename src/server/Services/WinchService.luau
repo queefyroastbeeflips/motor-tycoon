@@ -368,6 +368,7 @@ local function finishJob(player: Player, session: Session, job: Job)
 	if paid then
 		DataService.markDirty(player)
 		JobService.note(player, "recover", nil, 1)
+		require(script.Parent.FirstTipService).report(player, "firstTow") -- lazy: loads after this module
 	end
 	session.reeling = false
 	WinchService.release(

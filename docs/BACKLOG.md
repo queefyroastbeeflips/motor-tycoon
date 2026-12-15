@@ -156,7 +156,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C67 Barn find: keys, notification, 12 h window already shipped (BarnKeyService, flag barnKeys); added BarnKeys.ready + player attribute BarnReady for a map ping. Minimap reader is Gemini lane (request in AI_LANES).
 - [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
 - [x] C69 Winch upgrade path: strength tiers already were the 3 cables (rating 800/1600/3000, bought in shop); added reel speed tiers (x1/1.25/1.5) via Winch.reelSpeed, flag winchTiers (off). Tests in test_winch. Paying with salvage instead of cash not done (shop currency is owner call).
-- [ ] C70 BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
+- [x] C70 First-10-minutes tips: firstSale (EconomyService.sellAll) and firstTow (WinchService) join the FirstTips list at top priority; first part tip not added (part pickup hook is Codex lane). Tests in test_first_tips. Needs Studio look.
 
 - [ ] C71 CHANGE 'Bring truck': no longer free and instant. Add a fee scaled by distance, a cooldown, and a short wait; it does not work inside risky wild zones (you walk, winch or earn a recall flare). Keep it Config driven. Owner: game was too easy.
 - [ ] C72 CHANGE guidance: add a Settings option Guidance = Off / Hints / Full. Default Hints: no beams or arrows, only the first-loop tip cards, which fade after the first sale. Full is the old beam for people who want it. Discovery first: the world, bulletin board and radio point the way.
