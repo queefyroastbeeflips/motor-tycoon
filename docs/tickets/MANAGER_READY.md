@@ -6,19 +6,8 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
-1. **C26** - EventService offline tests (Claude's own "next" from run 24): cover event start/end windows, reward payout once per event, and rejection of out-of-window claims, using the harness and fake clock only. Files: tests/test_events.luau (extend or new), src/server/Services/EventService.luau only if a test proves a hole. Done when `python tools/run_tests.py --test test_events.luau` passes and `--require-types` shows no new failures.
-2. **C27** - Fixed-seed economy regression: add a test that runs tools/balance_sim.py with a fixed seed twice and compares output (cmp), so economy drift fails CI. Files: tests/test_balance_sim.luau or tools/ script hook only; no Config edits. Done when two runs match and the test fails on a changed seed.
-3. **C28** - Moderation pure rules (from C20 design): if the C20 doc defines pure mute/block/report-threshold rules, add offline tests for them in tests/test_moderation.luau. Skip any part that needs Roblox APIs and note it. Owner picks for moderation questions are still pending in docs/DESIGN; do not decide them.
 
 Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention A-D, moderation questions.
-4. **C29** - Server authority fixes from the C16 audit: fail-closed rate limiter for unknown keys, with tests.
-5. **C30** - Flatbed vs Heavy Pickup weight/price: propose two balanced options in docs/DESIGN (do not change Config; owner picks).
-6. **C31** - DataStore retry/backoff pure helper with offline tests for budget exhaustion and partial failure.
-7. **C32** - Salvage and tow payout edge-case tests: zero, max, negative, duplicate claim.
-8. **C33** - Trade and auction service tests: double accept, cancel race, expired listing, inventory cap.
-9. **C34** - Daily jobs and streak service tests: day rollover, missed day, reward once per day.
-10. **C35** - Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
-11. **C36** - Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.
 1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
 2. **C38** - Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 3. **C39** - Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.

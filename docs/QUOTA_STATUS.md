@@ -25,3 +25,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 12:18 UTC claude: possible quota message in a short reply: plus your pick on the pacing option. - Blocked: nothing. The 3 type errors are still in another lane's screen files.  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
 
 - 2026-12-15 12:30 UTC gemini usage (manager): 5h 70%, weekly 36%; gemini ACTIVE. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
+
+- 2026-12-15 16:32 UTC gemini usage (manager): 5h 0%, weekly 18% (5h resets 2026-12-15 16:44Z); gemini stays COOLDOWN until above 30%. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
