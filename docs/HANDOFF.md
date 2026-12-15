@@ -2346,3 +2346,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C84 first-sale banner now ends with the next tier goal; offline only.
 
 2026-12-15 (claude): C78 follow-up: server moves (respawn, plot and visit teleports, winch rescue, barn, cadillac, world, permission) now tell the move guard; log-only, flag off.
+
+2026-12-15 (claude): C91 Good Samaritan rescue bonus and title behind flag goodSamaritan (off); offline only.

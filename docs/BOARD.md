@@ -443,3 +443,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-15 22:33 UTC [claude] run 6 ended with 10 open items left; starting the next run now
 - 2026-12-15 22:35 UTC [manager] BLOCKED: C65 part 2 needs owner OK for SCHEMA_VERSION 16 to 17 (additive vehicle.wear). Claude is working C90-C96 meanwhile.
+- 2026-12-15 [claude] STARTED: C91 Good Samaritan
+- 2026-12-15 [claude] DONE: C91 Good Samaritan
+- 2026-12-15 [claude] RUN SUMMARY 22:36Z: 1 done, 0 blocked; C90, C92-C96 still open

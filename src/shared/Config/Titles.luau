@@ -122,6 +122,14 @@ Titles.LIST = {
 			return num(s.discoveries["daily_best"]) >= 7
 		end,
 	},
+	{
+		id = "samaritan",
+		name = "Good Samaritan",
+		how = "Rescue 10 stuck vehicles with the winch.",
+		earned = function(s: Source): boolean
+			return num(s.stats.rescues) >= 10
+		end,
+	},
 	-- From docs/CONTENT/TITLES_TROPHIES.lua.md: the ones saved Codex discoveries or a simple counter already prove.
 	{
 		id = "hauler",

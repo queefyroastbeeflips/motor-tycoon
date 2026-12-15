@@ -368,6 +368,23 @@ local function finishJob(player: Player, session: Session, job: Job)
 	if paid then
 		DataService.markDirty(player)
 		JobService.note(player, "recover", nil, 1)
+		pcall(function() -- C91 Good Samaritan, flag goodSamaritan
+			if not Flags.enabled("goodSamaritan") then
+				return
+			end
+			local GS = require(game:GetService("ReplicatedStorage").Shared.Config.GoodSamaritan)
+			local data = DataService.get(player)
+			if not data then
+				return
+			end
+			local n = (data.stats[GS.STAT] or 0) + 1
+			data.stats[GS.STAT] = n
+			local bonus, titled = GS.rewardFor(n)
+			Ledger.source(player, "recovery", bonus)
+			if titled then
+				require(script.Parent.NotifyService).send(player, "Title earned: Good Samaritan")
+			end
+		end)
 		require(script.Parent.WeeklyRescueService).note(player, 1) -- lazy require like FirstTipService
 		require(script.Parent.FirstTipService).report(player, "firstTow") -- lazy: loads after this module
 	end
