@@ -51,6 +51,56 @@ Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`.
 - **Non-secret regions:** `Westfield` → `Door` (`DOR` / `WF`), `Ironworks` → `Gear` (`MCH` / `IW`), `PineRidge` → `Rack` (`RCK` / `PR`), `CrusherQuarry` → `Cube` (`PRS` / `CQ`), `OldSmokey` → `Torch` (`CUT` / `OS`), `Dustbowl` → `Wheel` (`TIR` / `DB`), `Bogwater` → `Winch` (`WIN` / `BW`).
 - **Secret region fallback (`secret = true`, incl. `WhiteoutValley`):** `SpectralChrome` (`SPC` / `???`).
 
+## Inventory & Part Icon Coverage (G47)
+Added explicit domain lookup tables and helpers (`hasPart`/`keyForPart`, `hasTool`/`keyForTool`, `hasMachine`/`keyForMachine`, `hasVehicle`/`keyForVehicle`, `hasInventoryKind`/`keyForInventory`, and `fallbackGlyph`) in `src/client/IconSheet.luau`, wired per-part resolution into `src/client/PartsUi.client.luau`, and enforced full coverage in `tests/test_icon_coverage.luau`.
+
+### Truck Parts & Slots (`Config/Parts`, 5 slots + 18 parts)
+- **Slots (`SLOT_ICON`):** `tires` → `Wheel` (`TIR`), `engine` → `Engine` (`ENG`), `bed` → `Bed` (`BED`), `bumper` → `Bumper` (`BMP`), `rack` → `Rack` (`RCK`).
+- **Tires (`PART_ICON`):** `StreetTires`, `AllTerrainTires`, `MudTires`, `MonsterTires` → `Wheel` (`TIR`).
+- **Engines (`PART_ICON`):** `StockEngine`, `TunedEngine`, `TurboEngine`, `ApexEngine`, `V8MonsterEngine` → `Engine` (`ENG`).
+- **Beds (`PART_ICON`):** `StockBed`, `HaulerBed`, `HeavyBed` → `Bed` (`BED`).
+- **Bumpers (`PART_ICON`):** `StockBumper`, `BullBar` → `Bumper` (`BMP`); `WinchBumper` → `Winch` (`WIN`).
+- **Roof / Racks (`PART_ICON`):** `NoRack`, `RoofRack` → `Rack` (`RCK`); `LightBar` → `Electrical` (`DET`).
+- **Default (`keyForPart` fallback):** `Gear` (`MCH`).
+
+### Tools (`Config/Tools`, 11 tools)
+- `CuttingTorch`, `PlasmaCutter`, `HydraulicShear`, `DemolitionRig` → `Torch` (`CUT`).
+- `IndustrialShredder` → `Gear` (`MCH`).
+- `WreckingCrane`, `WinchRope`, `SteelCable`, `HeavyWinch` → `Winch` (`WIN`).
+- `HandCart` → `Frame` (`FRK`).
+- `MetalDetector` → `Electrical` (`DET`).
+- **Default (`keyForTool` fallback):** `Torch` (`CUT`).
+
+### Machines (`Config/Machines`, 6 machines)
+- `DismantleBay` → `Door` (`DOR`).
+- `Crusher`, `MetalPress` → `Cube` (`PRS`).
+- `RestorationBench` → `Engine` (`ENG`).
+- `Shredder` → `Gear` (`MCH`).
+- `SortingConveyor` → `SteelSheet` (`CNV`).
+- **Default (`keyForMachine` fallback):** `Gear` (`MCH`).
+
+### Vehicles (`Config/Vehicles`, 8 vehicles)
+- `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`).
+- `UtilityTrailer`, `Flatbed` → `Bed` (`BED`).
+- `TowTruck` → `Winch` (`WIN`).
+- `Forklift` → `Frame` (`FRK`).
+- **Default (`keyForVehicle` fallback):** `Wheel` (`TIR`).
+
+### Generic Inventory Item Kinds (`keyForInventory`, 12 kinds) & Fallback Glyphs (`fallbackGlyph`)
+- `vehicle` → `Wheel` (`TIR`) *(or specific `keyForVehicle(id)` when `id` is mapped)*
+- `part` → `Gear` (`MCH`) *(or specific `keyForPart(id)` when `id` is mapped)*
+- `tool` → `Torch` (`CUT`) *(or specific `keyForTool(id)` when `id` is mapped)*
+- `machine` → `Gear` (`MCH`) *(or specific `keyForMachine(id)` when `id` is mapped)*
+- `crate` → `Bundle` (`BND`)
+- `bolt` → `Bolts` (`ITM`)
+- `cash` → `Coins` (`CSH`)
+- `plate` → `SteelSheet` (`CNV`)
+- `skin` → `Hood` (`HOD`)
+- `decal` → `ChromeTrim` (`TRM`)
+- `bundle` → `Bundle` (`BND`) *(or exact `IconSheet.TILES[id]` such as `CopperBundle` → `CBD` / `AluminiumBundle` → `ABD`)*
+- `wreck` → `MixedScrap` (`SCR`)
+- **Unknown / missing keys (`fallbackGlyph`):** resolves any atlas tile, part/slot, tool, machine, vehicle, inventory kind, pass kind, badge, or region to its short non-empty readable tag, and safely returns `"ITM"` (`FALLBACK_TAG.Bolts`) for unknown, empty, or `nil` keys.
+
 ## Next Owner (Parker) Steps
 1. Upload the 21 `assets/ui/icons/meshy/*.png` assets and desired `assets/ui/icons/icon_*.png` / `assets/ui/minimap/minimap_*.png` assets in Roblox Studio Asset Manager.
 2. Upload `assets/ui/map/region_*.png`, `assets/ui/map/zone_locked_overlay.png`, `assets/ui/map/zone_lock_badge.png`, and `assets/ui/map/legend_*.png` in Studio Asset Manager and paste the resulting `rbxassetid://` strings into `src/client/MapZones.luau` (`assetId` slots; procedural vector badges/overlays remain active whenever `assetId == ""`).

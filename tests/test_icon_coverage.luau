@@ -5,6 +5,10 @@ local Badges = load("Badges")
 local Pass = load("Pass")
 local Shops = load("Shops")
 local Regions = load("Regions")
+local Parts = load("Parts")
+local Tools = load("Tools")
+local Machines = load("Machines")
+local Vehicles = load("Vehicles")
 
 local SHEET_W = IconSheet.COLS * IconSheet.TILE_SIZE
 local SHEET_H = 4 * IconSheet.TILE_SIZE
@@ -164,3 +168,154 @@ check(
 	not IconSheet.hasRegion("__MissingRegion", false),
 	"unmapped non-secret region fails hasRegion"
 )
+check(not IconSheet.hasPart("__missing_part"), "unmapped part fails hasPart")
+check(not IconSheet.hasTool("__missing_tool"), "unmapped tool fails hasTool")
+check(not IconSheet.hasMachine("__missing_machine"), "unmapped machine fails hasMachine")
+check(not IconSheet.hasVehicle("__missing_vehicle"), "unmapped vehicle fails hasVehicle")
+check(
+	not IconSheet.hasInventoryKind("__missing_kind"),
+	"unmapped inventory kind fails hasInventoryKind"
+)
+
+-- 7. Parts: every slot and part ID in Config/Parts must resolve cleanly (G47).
+local partSlotCount = 0
+for _, slot in Parts.SLOTS do
+	partSlotCount += 1
+	local ctx = "PartSlot:" .. slot
+	check(IconSheet.hasPart(slot), ctx .. " has IconSheet part mapping")
+	local tile = IconSheet.keyForPart(slot)
+	checkTileValid(tile, ctx)
+	local glyph = IconSheet.fallbackGlyph(slot)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+check(partSlotCount == 5, "covered all 5 Config/Parts.SLOTS")
+
+local partCount = 0
+for _, part in Parts.LIST do
+	partCount += 1
+	local ctx = "Part:" .. part.id
+	check(IconSheet.hasPart(part.id), ctx .. " has IconSheet part mapping")
+	local tile = IconSheet.keyForPart(part.id)
+	checkTileValid(tile, ctx)
+	check(
+		IconSheet.keyForInventory("part", part.id) == tile,
+		ctx .. " keyForInventory('part', id) matches keyForPart"
+	)
+	local glyph = IconSheet.fallbackGlyph(part.id)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+check(partCount >= 18, "covered all Config/Parts.LIST entries")
+
+-- 8. Tools, Machines, and Vehicles: every entry in Config/{Tools,Machines,Vehicles} must be mapped.
+local toolCount = 0
+for toolId in Tools do
+	toolCount += 1
+	local ctx = "Tool:" .. toolId
+	check(IconSheet.hasTool(toolId), ctx .. " has IconSheet tool mapping")
+	local tile = IconSheet.keyForTool(toolId)
+	checkTileValid(tile, ctx)
+	check(
+		IconSheet.keyForInventory("tool", toolId) == tile,
+		ctx .. " keyForInventory('tool', id) matches keyForTool"
+	)
+	local glyph = IconSheet.fallbackGlyph(toolId)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+check(toolCount >= 11, "covered all Config/Tools entries")
+
+local machineCount = 0
+for machineId in Machines do
+	machineCount += 1
+	local ctx = "Machine:" .. machineId
+	check(IconSheet.hasMachine(machineId), ctx .. " has IconSheet machine mapping")
+	local tile = IconSheet.keyForMachine(machineId)
+	checkTileValid(tile, ctx)
+	check(
+		IconSheet.keyForInventory("machine", machineId) == tile,
+		ctx .. " keyForInventory('machine', id) matches keyForMachine"
+	)
+	local glyph = IconSheet.fallbackGlyph(machineId)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+check(machineCount >= 6, "covered all Config/Machines entries")
+
+local vehicleCount = 0
+for vehicleId in Vehicles do
+	vehicleCount += 1
+	local ctx = "Vehicle:" .. vehicleId
+	check(IconSheet.hasVehicle(vehicleId), ctx .. " has IconSheet vehicle mapping")
+	local tile = IconSheet.keyForVehicle(vehicleId)
+	checkTileValid(tile, ctx)
+	check(
+		IconSheet.keyForInventory("vehicle", vehicleId) == tile,
+		ctx .. " keyForInventory('vehicle', id) matches keyForVehicle"
+	)
+	local glyph = IconSheet.fallbackGlyph(vehicleId)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+check(vehicleCount >= 8, "covered all Config/Vehicles entries (incl. StarterPickup)")
+
+-- 9. Generic inventory item kinds & fallbackGlyph safety tests.
+local INVENTORY_KINDS = {
+	"vehicle",
+	"part",
+	"tool",
+	"machine",
+	"crate",
+	"bolt",
+	"cash",
+	"plate",
+	"skin",
+	"decal",
+	"bundle",
+	"wreck",
+}
+for _, kind in INVENTORY_KINDS do
+	local ctx = "InventoryKind:" .. kind
+	check(IconSheet.hasInventoryKind(kind), ctx .. " mapped in IconSheet")
+	local tile = IconSheet.keyForInventory(kind)
+	checkTileValid(tile, ctx)
+	local glyph = IconSheet.fallbackGlyph(kind)
+	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
+end
+
+check(
+	IconSheet.keyForInventory("Vehicle", "TowTruck") == "Winch",
+	"keyForInventory normalizes kind case and resolves vehicle id"
+)
+check(
+	IconSheet.keyForInventory("part", "WinchBumper") == "Winch",
+	"keyForInventory resolves specific part id"
+)
+check(
+	IconSheet.keyForInventory("bundle", "CopperBundle") == "CopperBundle",
+	"keyForInventory resolves exact tile id for bundle"
+)
+check(
+	IconSheet.keyForInventory("__unknown_kind") == "Bolts",
+	"unknown inventory kind falls back to Bolts"
+)
+
+-- Explicit fallbackGlyph checks for mapped and unknown/missing keys.
+for tileKey in IconSheet.TILES do
+	check(
+		IconSheet.fallbackGlyph(tileKey) == IconSheet.tagFor(tileKey),
+		"fallbackGlyph matches tagFor for tile " .. tileKey
+	)
+end
+check(IconSheet.fallbackGlyph("WinchBumper") == "WIN", "fallbackGlyph(WinchBumper) -> WIN")
+check(IconSheet.fallbackGlyph("LightBar") == "DET", "fallbackGlyph(LightBar) -> DET")
+check(IconSheet.fallbackGlyph("CuttingTorch") == "CUT", "fallbackGlyph(CuttingTorch) -> CUT")
+check(IconSheet.fallbackGlyph("MetalPress") == "PRS", "fallbackGlyph(MetalPress) -> PRS")
+check(IconSheet.fallbackGlyph("StarterPickup") == "TIR", "fallbackGlyph(StarterPickup) -> TIR")
+check(IconSheet.fallbackGlyph("cash") == "CSH", "fallbackGlyph(cash) -> CSH")
+check(IconSheet.fallbackGlyph("wreck") == "SCR", "fallbackGlyph(wreck) -> SCR")
+
+for _, badKey in { "__unknown_key", "NotARealTile", "", nil :: any } do
+	local g = IconSheet.fallbackGlyph(badKey)
+	check(
+		typeof(g) == "string" and #g >= 2 and #g <= 6,
+		"fallbackGlyph returns safe non-empty short glyph for unknown/missing key: "
+			.. tostring(badKey)
+	)
+end

@@ -1,3 +1,4 @@
+--!strict
 -- Truck parts panel (opened by the Starter Garage "Truck parts" prompt, key G). Display only: Buy and Fit go to the
 -- server through PartsAction and the server decides everything. State arrives in PartsState.
 local GuiService = game:GetService("GuiService")
@@ -150,9 +151,10 @@ local function render()
 		rowCorner.CornerRadius = UDim.new(0, 6)
 		rowCorner.Parent = row
 		local iconPos = if compact then UDim2.fromOffset(8, 8) else UDim2.new(0, 8, 0.5, -22)
+		local recipeIconKey = IconSheet.keyForInventory("part", recipe.id)
 		IconSheet.createIconBadge(
 			row,
-			"Gear",
+			recipeIconKey,
 			iconSize,
 			iconPos,
 			if recipe.done then P.GREEN else P.GOLD,
@@ -229,8 +231,10 @@ local function render()
 			true,
 			14
 		)
-		local iconKey = IconSheet.keyForPart(slot)
 		for i, part in slotParts do
+			local iconKey = if IconSheet.hasPart(part.id)
+				then IconSheet.keyForPart(part.id)
+				else IconSheet.keyForPart(slot)
 			local owned = part.price == 0 or state.owned[part.id] == true
 			local fitted = state.fitted[slot] == part.id
 			local locked = not owned and tier < part.unlockTier

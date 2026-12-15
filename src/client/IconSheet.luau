@@ -80,6 +80,27 @@ local SLOT_ICON: { [string]: string } = {
 	rack = "Rack",
 }
 
+local PART_ICON: { [string]: string } = {
+	StreetTires = "Wheel",
+	AllTerrainTires = "Wheel",
+	MudTires = "Wheel",
+	MonsterTires = "Wheel",
+	StockEngine = "Engine",
+	TunedEngine = "Engine",
+	TurboEngine = "Engine",
+	ApexEngine = "Engine",
+	V8MonsterEngine = "Engine",
+	StockBed = "Bed",
+	HaulerBed = "Bed",
+	HeavyBed = "Bed",
+	StockBumper = "Bumper",
+	BullBar = "Bumper",
+	WinchBumper = "Winch",
+	NoRack = "Rack",
+	RoofRack = "Rack",
+	LightBar = "Electrical",
+}
+
 local BADGE_ICON: { [string]: { tile: string, tag: string } } = {
 	welcome = { tile = "VintageBadge", tag = "WL" },
 	first_paycheck = { tile = "Coins", tag = "$1" },
@@ -139,14 +160,18 @@ local REGION_ICON: { [string]: { tile: string, tag: string, secret: boolean? } }
 	},
 }
 
-local SHOP_ITEM_ICON: { [string]: string } = {
+local VEHICLE_ICON: { [string]: string } = {
+	StarterPickup = "Wheel",
+	UtilityTrailer = "Bed",
 	HeavyPickup = "Wheel",
 	Offroad4x4 = "Wheel",
 	TowTruck = "Winch",
-	MudCrawler = "Wheel",
 	Flatbed = "Bed",
+	MudCrawler = "Wheel",
 	Forklift = "Frame",
-	UtilityTrailer = "Bed",
+}
+
+local TOOL_ICON: { [string]: string } = {
 	CuttingTorch = "Torch",
 	PlasmaCutter = "Torch",
 	HydraulicShear = "Torch",
@@ -158,13 +183,38 @@ local SHOP_ITEM_ICON: { [string]: string } = {
 	WinchRope = "Winch",
 	SteelCable = "Winch",
 	HeavyWinch = "Winch",
-	SortingConveyor = "SteelSheet",
-	MetalPress = "Cube",
-	Shredder = "Gear",
+}
+
+local MACHINE_ICON: { [string]: string } = {
+	DismantleBay = "Door",
 	Crusher = "Cube",
 	RestorationBench = "Engine",
-	DismantleBay = "Door",
+	Shredder = "Gear",
+	SortingConveyor = "SteelSheet",
+	MetalPress = "Cube",
 }
+
+local INVENTORY_KIND_ICON: { [string]: string } = {
+	vehicle = "Wheel",
+	part = "Gear",
+	tool = "Torch",
+	machine = "Gear",
+	crate = "Bundle",
+	bolt = "Bolts",
+	cash = "Coins",
+	plate = "SteelSheet",
+	skin = "Hood",
+	decal = "ChromeTrim",
+	bundle = "Bundle",
+	wreck = "MixedScrap",
+}
+
+local SHOP_ITEM_ICON: { [string]: string } = {}
+for _, source in { VEHICLE_ICON, TOOL_ICON, MACHINE_ICON } do
+	for id, tile in source do
+		SHOP_ITEM_ICON[id] = tile
+	end
+end
 
 function IconSheet.hasTile(key: string): boolean
 	return IconSheet.TILES[key] ~= nil
@@ -179,8 +229,78 @@ function IconSheet.rectFor(key: string): (number, number, number)
 	return coord.col * IconSheet.TILE_SIZE, coord.row * IconSheet.TILE_SIZE, IconSheet.TILE_SIZE
 end
 
-function IconSheet.keyForPart(slot: string): string
-	return SLOT_ICON[slot] or "Gear"
+function IconSheet.hasPart(partOrSlot: string): boolean
+	if typeof(partOrSlot) ~= "string" or partOrSlot == "" then
+		return false
+	end
+	return PART_ICON[partOrSlot] ~= nil
+		or SLOT_ICON[partOrSlot] ~= nil
+		or SLOT_ICON[string.lower(partOrSlot)] ~= nil
+end
+
+function IconSheet.keyForPart(partOrSlot: string): string
+	if typeof(partOrSlot) ~= "string" or partOrSlot == "" then
+		return "Gear"
+	end
+	return PART_ICON[partOrSlot]
+		or SLOT_ICON[partOrSlot]
+		or SLOT_ICON[string.lower(partOrSlot)]
+		or "Gear"
+end
+
+function IconSheet.hasTool(toolId: string): boolean
+	return typeof(toolId) == "string" and TOOL_ICON[toolId] ~= nil
+end
+
+function IconSheet.keyForTool(toolId: string): string
+	if typeof(toolId) == "string" and TOOL_ICON[toolId] ~= nil then
+		return TOOL_ICON[toolId]
+	end
+	return "Torch"
+end
+
+function IconSheet.hasMachine(machineId: string): boolean
+	return typeof(machineId) == "string" and MACHINE_ICON[machineId] ~= nil
+end
+
+function IconSheet.keyForMachine(machineId: string): string
+	if typeof(machineId) == "string" and MACHINE_ICON[machineId] ~= nil then
+		return MACHINE_ICON[machineId]
+	end
+	return "Gear"
+end
+
+function IconSheet.hasVehicle(vehicleId: string): boolean
+	return typeof(vehicleId) == "string" and VEHICLE_ICON[vehicleId] ~= nil
+end
+
+function IconSheet.keyForVehicle(vehicleId: string): string
+	if typeof(vehicleId) == "string" and VEHICLE_ICON[vehicleId] ~= nil then
+		return VEHICLE_ICON[vehicleId]
+	end
+	return "Wheel"
+end
+
+function IconSheet.hasInventoryKind(kind: string): boolean
+	return typeof(kind) == "string" and INVENTORY_KIND_ICON[string.lower(kind)] ~= nil
+end
+
+function IconSheet.keyForInventory(kind: string, id: string?): string
+	local normalizedKind = if typeof(kind) == "string" then string.lower(kind) else ""
+	if typeof(id) == "string" and id ~= "" then
+		if normalizedKind == "vehicle" and IconSheet.hasVehicle(id) then
+			return IconSheet.keyForVehicle(id)
+		elseif normalizedKind == "part" and IconSheet.hasPart(id) then
+			return IconSheet.keyForPart(id)
+		elseif normalizedKind == "tool" and IconSheet.hasTool(id) then
+			return IconSheet.keyForTool(id)
+		elseif normalizedKind == "machine" and IconSheet.hasMachine(id) then
+			return IconSheet.keyForMachine(id)
+		elseif IconSheet.TILES[id] ~= nil then
+			return id
+		end
+	end
+	return INVENTORY_KIND_ICON[normalizedKind] or "Bolts"
 end
 
 function IconSheet.hasBadge(badgeKey: string): boolean
@@ -264,6 +384,37 @@ function IconSheet.tagFor(key: string): string
 	return FALLBACK_TAG[key] or "ITM"
 end
 
+function IconSheet.fallbackGlyph(key: string): string
+	if typeof(key) ~= "string" or key == "" then
+		return FALLBACK_TAG.Bolts
+	end
+	local direct = FALLBACK_TAG[key]
+	if direct and direct ~= "" then
+		return direct
+	end
+	local lower = string.lower(key)
+	local resolvedTile = PART_ICON[key]
+		or SLOT_ICON[key]
+		or SLOT_ICON[lower]
+		or TOOL_ICON[key]
+		or MACHINE_ICON[key]
+		or VEHICLE_ICON[key]
+		or INVENTORY_KIND_ICON[lower]
+		or PASS_KIND_ICON[lower]
+	if resolvedTile and FALLBACK_TAG[resolvedTile] and FALLBACK_TAG[resolvedTile] ~= "" then
+		return FALLBACK_TAG[resolvedTile]
+	end
+	local badge = BADGE_ICON[key]
+	if badge and badge.tag ~= "" then
+		return badge.tag
+	end
+	local region = REGION_ICON[key]
+	if region and region.tag ~= "" then
+		return region.tag
+	end
+	return FALLBACK_TAG.Bolts
+end
+
 function IconSheet.unlockRequirement(
 	needTier: number,
 	progression: { any },
@@ -339,7 +490,8 @@ function IconSheet.createIconBadge(
 	tag.TextScaled = true
 	tag.TextColor3 = accent
 	tag.TextTransparency = if locked then 0.35 else 0
-	tag.Text = if locked then "LCK\n" .. IconSheet.tagFor(key) else IconSheet.tagFor(key)
+	local glyph = IconSheet.fallbackGlyph(key)
+	tag.Text = if locked then "LCK\n" .. glyph else glyph
 	tag.Visible = IconSheet.SHEET_ID == ""
 	tag.Parent = box
 	local limit = Instance.new("UITextSizeConstraint")
