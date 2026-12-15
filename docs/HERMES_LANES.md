@@ -32,3 +32,6 @@ Run powershell -ExecutionPolicy Bypass -File tools\setup_tools.ps1 once (install
 ## Permissions (Parker asked for no permission stalls)
 - Claude lane: bypassPermissions. Codex lane: approval never, danger-full-access. Gemini (agy CLI): wide allow list. Antigravity app: global preset Turbo; hourly ticket check now every 3 hours.
 - Because tools no longer block anything, the rules are kept in the prompts: never publish to Roblox, never spend money, never touch Studio outside QA with the lock, no deleting outside a ticket's scope.
+
+## Release plan
+The Manager's plan is docs/RELEASE_PLAN.md (priorities, lane tasks, Studio-only-via-QA, what only Parker can do, finish line). The scheduled Manager job (every 3 hours at :30) reads it each run, 30 min before the Antigravity ticket check.
