@@ -2322,3 +2322,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C67 BarnReady attribute for map ping; offline only.
 
 2026-12-15 (claude): C70 first sale and first tow tips; offline only, Studio check pending.
+
+2026-12-15 (claude): C71 recall fee/wait/refusal behind flag recallFee (off); offline rules tests only, service path not Studio-tested.

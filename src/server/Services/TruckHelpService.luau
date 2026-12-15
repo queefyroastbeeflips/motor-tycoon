@@ -12,11 +12,16 @@ local Flags = require(script.Parent.Parent.Flags)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TruckHelp = require(ReplicatedStorage.Shared.Config.TruckHelp)
+local Regions = require(ReplicatedStorage.Shared.Config.Regions)
+local Terrain = require(ReplicatedStorage.Shared.Config.Terrain)
+local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local VehicleService = require(script.Parent.VehicleService)
 
 local TruckHelpService = {}
 
+local busy: { [Player]: boolean } = {}
 local lastUse: { [Player]: { [string]: number } } = {}
 
 local function rootOf(player: Player): BasePart?
@@ -71,6 +76,42 @@ local function recall(player: Player, vehicle: any): string
 	if seatedIn(player, vehicle.model) then
 		return "You are already in your truck."
 	end
+	local fee = 0
+	if Flags.enabled("recallFee") then
+		local p = root.Position
+		local scale = Workspace:GetAttribute("MudScale")
+		local inMud = Terrain.inMud(p.X, p.Z, if typeof(scale) == "number" then scale else nil)
+		if not TruckHelp.recallAllowed(Regions.at(p.X, p.Z) ~= nil, inMud) then
+			return "Too wild out here. Walk to your truck, winch it, or fire a flare."
+		end
+		local chassis: BasePart? = vehicle.model.PrimaryPart
+		fee = if chassis then TruckHelp.recallFee((chassis.Position - p).Magnitude) else 0
+		if fee > 0 then
+			local data = DataService.get(player)
+			if not data or data.money < fee then
+				return string.format("Calling your truck costs %d. Not enough cash.", fee)
+			end
+		end
+		if fee > 0 or TruckHelp.WAIT_SECONDS > 0 then
+			local start = root.Position
+			NotifyService.send(
+				player,
+				string.format("Your truck is on its way (%d s). Stay put.", TruckHelp.WAIT_SECONDS)
+			)
+			task.wait(TruckHelp.WAIT_SECONDS)
+			local after = rootOf(player)
+			if
+				not after
+				or (after.Position - start).Magnitude > 6
+				or VehicleService.get(player) ~= vehicle
+			then
+				return "You moved. The call was cancelled, no charge."
+			end
+		end
+		if fee > 0 and not Ledger.sink(player, "recall", fee) then
+			return string.format("Calling your truck costs %d. Not enough cash.", fee)
+		end
+	end
 	local ignore: { Instance } = { vehicle.model }
 	if player.Character then
 		table.insert(ignore, player.Character)
@@ -108,12 +149,20 @@ function TruckHelpService.handle(player: Player, action: unknown)
 		lastUse[player] = uses
 	end
 	local now = os.clock()
+	if busy[player] then
+		return
+	end
 	local left = TruckHelp.cooldownLeft(action, uses[action], now)
+	if action == "recall" and Flags.enabled("recallFee") and uses.recall then
+		left = math.max(0, math.ceil(uses.recall + TruckHelp.RECALL_COOLDOWN_FEE - now))
+	end
 	if left > 0 then
 		NotifyService.send(player, string.format("Ready again in %d s.", left))
 		return
 	end
+	busy[player] = true
 	local message = if action == "flip" then flip(player, vehicle) else recall(player, vehicle)
+	busy[player] = nil
 	if message == "Flipped!" or message == "Your truck is here." then
 		uses[action] = now
 	end
@@ -130,6 +179,7 @@ function TruckHelpService.start()
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastUse[player] = nil
+		busy[player] = nil
 	end)
 end
 
