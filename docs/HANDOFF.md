@@ -2268,3 +2268,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C32 tow load edge tests; C34 closed (test_daily already covers rollover, missed day, wrap). No runtime change.
 
 2026-12-15 (claude): tests/test_decor_service.luau; closed duplicate backlog items C28-C31, C33, C36. No runtime change.
+
+2026-12-15 (claude): C37 pure lap/jump helpers in LapRun used by CheckpointService (no behavior change); C38 tests/test_showroom_service.luau.

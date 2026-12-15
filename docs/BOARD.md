@@ -237,3 +237,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-15 16:32 UTC [manager] queued 10 tasks: claude 10 (C37-C46; C26-C36 pruned, done), codex 0 (cooldown to Fri Dec 18 10 PM), gemini 5 open (G46,G48,G49,G52,G53; 5h quota 0% until 16:44Z); CI green on 1a7cc15
 [studio-qa] 10:40 verified 0, failed 0, not tested 0 (skipped: no player-facing changes since last report)
+- 2026-12-15 [claude] DONE: C37 LapRun helpers, C38 Showroom tests
+- 2026-12-15 [claude] RUN SUMMARY 17:15Z: 2 done, 0 blocked, see tickets/claude/LATEST.md

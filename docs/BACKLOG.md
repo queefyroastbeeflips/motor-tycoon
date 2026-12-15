@@ -124,7 +124,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C35 Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
 - [x] C36 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.
 - [x] C37 Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
-- [ ] C38 Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
+- [x] C38 (Showroom tests added; Barn rules already in Config/Barn + test_barn_keys) Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 - [ ] C39 Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
 - [ ] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
 - [ ] C41 Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
