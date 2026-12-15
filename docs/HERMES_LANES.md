@@ -4,13 +4,14 @@ Ownership is in docs/AI_LANES.md. This file is how Hermes drives them. The three
 
 ## Setup
 - One Manager chat in Hermes (project "Motor Tycoon"). Model: Codex (provider openai-codex), fallback Claude Haiku. It never writes game code.
-- Workers run through tools/hermes/lane.py, each with its own saved session so it remembers earlier work: claude (Claude Code CLI), codex (Codex CLI), gemini (Antigravity, agy.exe; the old Gemini CLI is retired).
+- Gemini is the Antigravity desktop app with Parker in the loop (lane gemini-app): the Manager queues tickets with lane.py, Parker says go in the app, results come back as files (docs/tickets/gemini/README.md). Check state with lane.py gemini-app --list. The unattended agy lane (lane gemini) stays for when Parker says to run Gemini without him.
+- Other workers run through tools/hermes/lane.py, each with its own saved session so it remembers earlier work: claude (Claude Code CLI), codex (Codex CLI), gemini (Antigravity, agy.exe; the old Gemini CLI is retired).
 - Shared memory is docs/BOARD.md (every task and result), docs/QUOTA_STATUS.md (cooldowns) and docs/HANDOFF.md.
 
 ## The Manager's loop (runs on its own, a ticket at a time per lane)
 1. Read BOARD, QUOTA_STATUS, HANDOFF, GAME_BIBLE and the open lists in AI_LANES.
 2. If a lane has no ticket, plan one from the whole-game backlog (GAME_BIBLE, MAP_STORY, WORLD_LAYOUT, SYSTEMS_SPEC, QA_CHECKLIST, HANDOFF "not built" lists). Every lane should always have a next ticket.
-3. Write each ticket to a file (scope, files it may edit, files it may not, verified excerpt, definition of done) and run lane.py.
+3. Write each ticket to a file (scope, files it may edit, files it may not, verified excerpt, definition of done) and run lane.py. For Gemini use lane gemini-app; it returns QUEUED, so carry on with the other lanes. When Gemini tickets are waiting, tell Parker in your status ("N Gemini tickets waiting, say go in the Antigravity app"). Read DONE/*.result.md later.
 4. Read the result. Run python tools/run_tests.py --require-types and stylua --check src. Write PASS or FAIL to BOARD.
 5. FAIL: send a fix ticket back to the same lane (session resume keeps its context). PASS: plan the next ticket from what it found.
 6. Run lanes in parallel when their file scopes do not overlap.

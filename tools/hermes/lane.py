@@ -1,7 +1,7 @@
 """Lane dispatcher for Hermes. Sends one task to one AI CLI, keeps that lane's session so it
 remembers earlier work, logs to docs/BOARD.md and flags quota errors in docs/QUOTA_STATUS.md.
 
-Usage:  python tools/hermes/lane.py <claude|codex|gemini> <prompt-file> [--repo PATH] [--new]   (gemini = Antigravity, agy.exe)
+Usage:  python tools/hermes/lane.py <claude|codex|gemini|gemini-app> <prompt-file|--list> [--repo PATH] [--new]   (gemini = Antigravity, agy.exe)
 Exit codes: 0 ok, 75 quota/cooldown (re-route the ticket), 1 other error.
 The prompt goes in a FILE (quotes break on the command line). Result text is printed to stdout.
 """
@@ -86,12 +86,38 @@ def parse(lane, out):
         return None, out
 
 
+def queue_app(pfile, repo):
+    """gemini-app lane: the Antigravity desktop app has no automation hook, so the ticket is left in a folder
+    and Parker tells the app 'go'. Results come back as files in DONE. Use --list to see the state."""
+    base = os.path.join(repo, "docs", "tickets", "gemini")
+    op, dn = os.path.join(base, "OPEN"), os.path.join(base, "DONE")
+    os.makedirs(op, exist_ok=True)
+    os.makedirs(dn, exist_ok=True)
+    board = os.path.join(repo, "docs", "BOARD.md")
+    if pfile == "--list":
+        opens = sorted(f for f in os.listdir(op) if f.startswith("T-"))
+        results = sorted(f for f in os.listdir(dn) if f.endswith(".result.md"))
+        print("OPEN: %d %s" % (len(opens), opens))
+        print("DONE: %d %s" % (len(results), results))
+        return
+    with open(pfile, encoding="utf-8") as f:
+        text = f.read()
+    tid = "T-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    title = re.sub(r"\s+", " ", text.strip().splitlines()[0])[:80] if text.strip() else "ticket"
+    with open(os.path.join(op, tid + ".md"), "w", encoding="utf-8") as f:
+        f.write("# " + tid + "\nCreated: " + now() + "\nStatus: OPEN\n\n" + text)
+    append(board, f"- {now()} [gemini-app] QUEUED {tid}: {title}")
+    print(f"QUEUED {tid} (waiting for Parker to say go in the Antigravity app)")
+
+
 def main():
     args = sys.argv[1:]
     if len(args) < 2:
         sys.exit(__doc__)
     lane, pfile = args[0], args[1]
     repo = args[args.index("--repo") + 1] if "--repo" in args else os.getcwd()
+    if lane == "gemini-app":
+        return queue_app(pfile, repo)
     new = "--new" in args
     status = os.path.join(repo, "docs", "QUOTA_STATUS.md")
     board = os.path.join(repo, "docs", "BOARD.md")
