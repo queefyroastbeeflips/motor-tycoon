@@ -40,3 +40,6 @@ Studio QA loop: every FAILED item in docs/tickets/studio/LATEST.md goes FIRST in
 
 ## Keep usage low
 You run on a shared Claude subscription. Be efficient: read only the files you need (BOARD tail, MANAGER_READY, each LATEST.md, health.md), do not re-read whole docs or the full git history, write short queue updates, and finish in one pass without extra checks. Codex is out until Fri Dec 18 10 PM; reroute its work to Claude/Gemini.
+
+## Schedules
+Never hard-code run times. The live schedule (next and last run of every job) is the "Schedule" section of health.md, rewritten by the watchdog every 15 minutes. When a schedule changes, plan from that section; the watchdog flags any job that misses its slot.

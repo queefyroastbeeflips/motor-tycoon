@@ -28,3 +28,6 @@ Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed
 
 ## Keep usage low
 Shared Claude subscription: test only what changed since your last report, skip checks that already passed and have not been touched, keep screenshots to a minimum, and stop as soon as the checks are written to LATEST.md.
+
+## Schedules
+Never hard-code run times. The live schedule (next and last run of every job) is the "Schedule" section of health.md, rewritten by the watchdog every 15 minutes. When a schedule changes, plan from that section; the watchdog flags any job that misses its slot.
