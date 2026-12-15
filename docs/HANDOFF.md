@@ -1,5 +1,7 @@
 # Handoff / Dev Log
 
+- **2026-12-15 03:43 UTC [Studio QA] Studio unavailable:** The launcher and the only connected Studio both point to the released Motor Tycoon: Salvage and Haul (place 104536036654705, universe 10780541589). No separate private TEST target was verified. No playtest or Studio changes; all queued checks remain open. Update the launcher to an owner-approved private TEST target before running QA.
+
 ## 2026-11-30 (night 1)
 
 Verified in a Roblox Studio solo playtest (Windows PC, Rojo 7.7.1):
