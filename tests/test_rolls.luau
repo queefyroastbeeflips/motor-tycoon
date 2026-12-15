@@ -107,6 +107,39 @@ check(
 	"bad crate"
 )
 
+-- Junk straight from the RollAction handler (claude C10): wrong types and odd strings never charge, never error.
+do
+	local junk: { any } = {
+		0 / 0,
+		math.huge,
+		-1,
+		true,
+		{},
+		{ "Parts" },
+		function() end,
+		string.rep("P", 100000),
+		"",
+		"parts",
+		"PARTS ",
+		"__index",
+		"ORDER",
+		"CRATES",
+		Vector3.new(1, 2, 3),
+	}
+	local startBolts, startStash, startItems = data.bolts, #data.stash, #data.items
+	for i, bad in junk do
+		check(pcall(Service.action, p, bad, "Parts"), "junk action #" .. i .. " does not error")
+		check(pcall(Service.action, p, "roll", bad), "junk crate #" .. i .. " does not error")
+		check(pcall(Service.roll, p, bad), "junk roll #" .. i .. " does not error")
+	end
+	check(pcall(Service.action, p), "missing arguments do not error")
+	check(
+		data.bolts == startBolts and #data.stash == startStash and #data.items == startItems,
+		"junk requests charge nothing and give nothing"
+	)
+	check(#data.rolls.log == 0, "junk requests write no roll log")
+end
+
 local got = Service.roll(p, "Parts")
 check(got and got.r == 1 and got.i == "id1" and got.v > 0, "a part with an id")
 check(
