@@ -44,3 +44,10 @@ Overwrite docs/tickets/codex/LATEST.md with: run time (UTC); tasks finished with
 Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).
 
 Studio QA loop: at the start of every run read docs/tickets/studio/LATEST.md. Any FAILED item or "Failures for lanes" entry that names your lane is your first task this run (fix it, add or extend a test, say what changed in your LATEST.md). In your LATEST.md list the player-facing changes you made so Studio QA can test them.
+
+## Final reply (what Parker reads in the chat)
+Parker reads this chat on a phone and finds long replies confusing. Your LAST message of every run must be at most 5 short plain-English lines, nothing else:
+- Done: what you finished, in everyday words (what a player or the project gets).
+- Next: what you will do next run.
+- Blocked: only if something needs a person or is stuck; otherwise leave this line out.
+No commit ids, no file names, no test counts, no logs, no tables. All the detail goes in your docs/tickets/<lane>/LATEST.md, written before you reply. If you hit a usage limit, say that in one line.
