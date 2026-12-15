@@ -1,5 +1,7 @@
 --!strict
--- Paint, finish, decal, and plate metadata matching assets/ui/skins/manifest.json & Config/VehicleSkins (G21).
+-- Paint, finish, decal, and plate metadata matching assets/ui/skins/manifest.json & Config/VehicleSkins (G21/G34).
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
 local SkinSwatches = {}
 
 local BASE_COLOR = Color3.fromRGB(95, 105, 125)
@@ -25,6 +27,66 @@ SkinSwatches.RARITY_LABELS = {
 } :: { [number]: string }
 
 export type PlatePreset = { id: string, code: string, tag: string, bg: Color3, fg: Color3 }
+export type DecalPreset = { id: string, name: string, tag: string, file: string, accent: Color3 }
+
+SkinSwatches.DECALS = {
+	{
+		id = "decal_racing_double",
+		name = "Dual Racing Stripes",
+		tag = "2X",
+		file = "assets/ui/skins/decal_racing_double.png",
+		accent = Color3.fromRGB(242, 240, 230),
+	},
+	{
+		id = "decal_hazard_chevron",
+		name = "Safety Hazard Chevron",
+		tag = "HZ",
+		file = "assets/ui/skins/decal_hazard_chevron.png",
+		accent = Color3.fromRGB(255, 195, 35),
+	},
+	{
+		id = "decal_twotone_roof",
+		name = "Two-Tone Contrast Roof",
+		tag = "2T",
+		file = "assets/ui/skins/decal_twotone_roof.png",
+		accent = Color3.fromRGB(170, 60, 40),
+	},
+	{
+		id = "decal_guild_emblem",
+		name = "Salvage Guild Crest",
+		tag = "GL",
+		file = "assets/ui/skins/decal_guild_emblem.png",
+		accent = Color3.fromRGB(40, 90, 60),
+	},
+	{
+		id = "decal_star_sprinkle",
+		name = "Starburst Specks",
+		tag = "ST",
+		file = "assets/ui/skins/decal_star_sprinkle.png",
+		accent = Color3.fromRGB(160, 235, 255),
+	},
+	{
+		id = "decal_crack_ember",
+		name = "Molten Crack Overlay",
+		tag = "CR",
+		file = "assets/ui/skins/decal_crack_ember.png",
+		accent = Color3.fromRGB(255, 110, 20),
+	},
+	{
+		id = "decal_flames_side",
+		name = "Side Flame Graphics",
+		tag = "FL",
+		file = "assets/ui/skins/decal_flames_side.png",
+		accent = Color3.fromRGB(235, 62, 24),
+	},
+	{
+		id = "decal_number_roundel",
+		name = "Speedway Number Roundel",
+		tag = "07",
+		file = "assets/ui/skins/decal_number_roundel.png",
+		accent = Color3.fromRGB(244, 240, 228),
+	},
+} :: { DecalPreset }
 
 SkinSwatches.PLATES = {
 	{
@@ -148,6 +210,121 @@ function SkinSwatches.decorateSwatch(
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, 4)
 	c.Parent = badge
+end
+
+function SkinSwatches.decalById(decalId: string?): DecalPreset?
+	if typeof(decalId) ~= "string" then
+		return nil
+	end
+	for _, decal in SkinSwatches.DECALS do
+		if decal.id == decalId then
+			return decal
+		end
+	end
+	return nil
+end
+
+-- Client-only 44 px decal picker row using UiKit.PALETTE dark ink + gold selection ring.
+function SkinSwatches.createDecalPickerRow(
+	parent: Instance?,
+	selectedDecalId: string?,
+	onSelect: ((DecalPreset) -> ())?
+): Frame
+	local P = UiKit.PALETTE
+	local F = UiKit.FONTS
+
+	local row = Instance.new("Frame")
+	row.Name = "DecalPickerRow"
+	row.Size = UDim2.fromScale(1, 0)
+	row.AutomaticSize = Enum.AutomaticSize.Y
+	row.BackgroundColor3 = P.INK
+	row.BorderSizePixel = 0
+
+	local rowCorner = Instance.new("UICorner")
+	rowCorner.CornerRadius = UDim.new(0, 8)
+	rowCorner.Parent = row
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 6)
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.Parent = row
+
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(44, 44)
+	grid.CellPadding = UDim2.fromOffset(6, 6)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = row
+
+	local strokesById: { [string]: UIStroke } = {}
+	local activeId = selectedDecalId
+
+	local function applySelection(nextId: string?)
+		activeId = nextId
+		for id, stroke in strokesById do
+			local picked = id == activeId
+			stroke.Color = if picked then P.GOLD else P.MUTED
+			stroke.Thickness = if picked then 2.5 else 1.5
+			stroke.Transparency = if picked then 0 else 0.45
+		end
+	end
+
+	for idx, decal in SkinSwatches.DECALS do
+		local btn = Instance.new("TextButton")
+		btn.Name = "Decal_" .. decal.id
+		btn.LayoutOrder = idx
+		btn.Size = UDim2.fromOffset(44, 44)
+		btn.BackgroundColor3 = P.CARD
+		btn.BorderSizePixel = 0
+		btn.AutoButtonColor = true
+		btn.Font = F.BOLD
+		btn.TextColor3 = P.TEXT
+		btn.TextScaled = true
+		btn.Text = decal.tag
+		btn:SetAttribute("DecalId", decal.id)
+		btn:SetAttribute("DecalFile", decal.file)
+		btn.Parent = row
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 6)
+		corner.Parent = btn
+
+		local textLim = Instance.new("UITextSizeConstraint")
+		textLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		textLim.MaxTextSize = 12
+		textLim.Parent = btn
+
+		local accent = Instance.new("Frame")
+		accent.Name = "Accent"
+		accent.Size = UDim2.new(1, -8, 0, 4)
+		accent.Position = UDim2.new(0, 4, 1, -6)
+		accent.BackgroundColor3 = decal.accent
+		accent.BorderSizePixel = 0
+		accent.ZIndex = btn.ZIndex + 1
+		accent.Parent = btn
+		local accentCorner = Instance.new("UICorner")
+		accentCorner.CornerRadius = UDim.new(0, 2)
+		accentCorner.Parent = accent
+
+		local stroke = Instance.new("UIStroke")
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = btn
+		strokesById[decal.id] = stroke
+
+		btn.Activated:Connect(function()
+			applySelection(decal.id)
+			if typeof(onSelect) == "function" then
+				onSelect(decal)
+			end
+		end)
+	end
+
+	applySelection(activeId)
+	if parent then
+		row.Parent = parent
+	end
+	return row
 end
 
 return SkinSwatches

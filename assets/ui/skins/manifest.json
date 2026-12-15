@@ -14,7 +14,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_red.png"
+      "file": "assets/ui/skins/swatch_base_red.png",
+      "hash": "836ca33eed9b35799245694c693fbc0ca34fcac1ea4f80ca6bb1203c97f84f2a",
+      "fileSha256": "ecf9c3b7edfe69744146c75c6f5a4376329f45f1f70337e656989c6c14bfc1fb"
     },
     {
       "id": "base_blue",
@@ -30,7 +32,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_blue.png"
+      "file": "assets/ui/skins/swatch_base_blue.png",
+      "hash": "5c8142ba0be065683c370ae7cdcf13981ce82e4d9a22e220de5a6f79df4315d0",
+      "fileSha256": "356c9d4f5d97e752e2994ec084a89742be68d207aa4ff87a26075b9ab1cc3b8b"
     },
     {
       "id": "base_green",
@@ -46,7 +50,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_green.png"
+      "file": "assets/ui/skins/swatch_base_green.png",
+      "hash": "c7093b1ea95316b80c05a7581b53b8e112be2fd52ef7c07042341546b02a9a17",
+      "fileSha256": "c4affe2228b7f117982da365c5e92bb73b05690a53923257f292972b55585c52"
     },
     {
       "id": "base_yellow",
@@ -62,7 +68,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_yellow.png"
+      "file": "assets/ui/skins/swatch_base_yellow.png",
+      "hash": "990935b4330a54b58c388620e4347202a27852a142dbc05ceff0b75cba5144bd",
+      "fileSha256": "d77ebbe2d1be99d92f29c0aa8e2405145a6244c84d414b92861e13d68e13d3d7"
     },
     {
       "id": "base_midnight",
@@ -78,7 +86,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_midnight.png"
+      "file": "assets/ui/skins/swatch_base_midnight.png",
+      "hash": "d878c837be844042c6e2c52ef3af040ddc01a171272f8b333b67a80d3921eebc",
+      "fileSha256": "063db24646518b5f778b4517778f0d120f1eaecfc3bc696871b2b3eaad7de48c"
     },
     {
       "id": "base_pearl",
@@ -94,7 +104,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_base_pearl.png"
+      "file": "assets/ui/skins/swatch_base_pearl.png",
+      "hash": "a346aca567777775bf433b9c9e8fa5f55c77283418eb355ee3679e3570f34cea",
+      "fileSha256": "964205ed87a651711d3d1b4049b537ac211dffcab84a6a835bb01644a85ae22d"
     },
     {
       "id": "earn_rush",
@@ -110,7 +122,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_earn_rush.png"
+      "file": "assets/ui/skins/swatch_earn_rush.png",
+      "hash": "c78ec21aa2cadad624f6db62e5957b0985b268f8accae986eb06642f17c5f547",
+      "fileSha256": "346ee924befc389c471f74166b33eace31679ac1c17d08641fb5809da8f4d71f"
     },
     {
       "id": "earn_teal",
@@ -126,7 +140,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_earn_teal.png"
+      "file": "assets/ui/skins/swatch_earn_teal.png",
+      "hash": "901245a4483b36248a39c76e7ec4bc6719fcb66a7e6f81914531453a5b2e1d48",
+      "fileSha256": "5dabf8022372d19cca495c3b422f9cfa8e39e2f1ec36ee7ee7471fe714c554d0"
     },
     {
       "id": "earn_tailfin",
@@ -142,7 +158,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_earn_tailfin.png"
+      "file": "assets/ui/skins/swatch_earn_tailfin.png",
+      "hash": "27489a2b0b1b55a793f6063b00fe55ceadff4a8ec6bd277b0b99a12f73845b2c",
+      "fileSha256": "a5d61ae10e633dbae9694832920419db1385ee990d2b4393d64e2a9b9446dcb0"
     },
     {
       "id": "earn_gold",
@@ -158,7 +176,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_earn_gold.png"
+      "file": "assets/ui/skins/swatch_earn_gold.png",
+      "hash": "0f42e8580c6d09453b09c24baf6423f556cdc0f5cbdfdcc4ca33f47eb9013fd0",
+      "fileSha256": "ce522eab5c245cfd5056c8fc91f1d73d61b675be18f98df991d02b87ab318459"
     },
     {
       "id": "c_sandstorm",
@@ -174,7 +194,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_c_sandstorm.png"
+      "file": "assets/ui/skins/swatch_c_sandstorm.png",
+      "hash": "d1d941648f6706708eb01c1a065ecd1b30842bed1cc2ad322841756427afefb5",
+      "fileSha256": "70284ffb198134f7b074fe82652a974cd04053fbe579746493185b0e9284b682"
     },
     {
       "id": "c_olive",
@@ -190,7 +212,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_c_olive.png"
+      "file": "assets/ui/skins/swatch_c_olive.png",
+      "hash": "a0186fed47143baf99f8e7c5c9f41550a14b1aa4b33e3c58ff82c3c3bb0acac2",
+      "fileSha256": "9a35c12050124df1f1be04fc296e88367b6b68085e5d92bf5cb8894592c1c1b3"
     },
     {
       "id": "c_primer",
@@ -206,7 +230,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_c_primer.png"
+      "file": "assets/ui/skins/swatch_c_primer.png",
+      "hash": "135c5fb338084707b0c1fdfd88bef0f8f99687d75e8b74d17c4fbdb978f7f8c4",
+      "fileSha256": "296af350161bf3bd631b2d55f555eefd50962224ce35faaad038a25a04793dab"
     },
     {
       "id": "c_barn",
@@ -222,7 +248,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_c_barn.png"
+      "file": "assets/ui/skins/swatch_c_barn.png",
+      "hash": "8fe8e0f9bc415a44b15d01eaf12e4560f677c260e57342891ba26f3c3a3b5ed8",
+      "fileSha256": "25f25316858759d9c95cdc477ce6d90a5440fc1700862756cfee1fc819f21cd3"
     },
     {
       "id": "u_candy",
@@ -238,7 +266,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_u_candy.png"
+      "file": "assets/ui/skins/swatch_u_candy.png",
+      "hash": "e3f9e8ae2c46391370224818b991bf002161a61940197a44a0a18c517fdfe298",
+      "fileSha256": "b779a455fe85c4040a3937551bdaa4069496d6b6528aa97a21f5156e96e4e2aa"
     },
     {
       "id": "u_teal",
@@ -254,7 +284,9 @@
       ],
       "stripe": null,
       "glow": null,
-      "file": "assets/ui/skins/swatch_u_teal.png"
+      "file": "assets/ui/skins/swatch_u_teal.png",
+      "hash": "022e17e3e7abdde36a2f37cb932d4f0bd3f86362e8e502ad289df0b78355bb85",
+      "fileSha256": "e66f13a49ee7365a80752c726805638408a42dfd51cc367b2a8079abf7382d6e"
     },
     {
       "id": "u_hazard",
@@ -274,7 +306,9 @@
         32
       ],
       "glow": null,
-      "file": "assets/ui/skins/swatch_u_hazard.png"
+      "file": "assets/ui/skins/swatch_u_hazard.png",
+      "hash": "36333bd390ba5371fdb5dd4d90047e6ab3aeb056431688c65ce3cff4051303c8",
+      "fileSha256": "9b5760c9378dd026e508f99c63375c3701d1f346f1446830424fa0f867a26c2d"
     },
     {
       "id": "r_racing",
@@ -298,7 +332,9 @@
         130,
         230
       ],
-      "file": "assets/ui/skins/swatch_r_racing.png"
+      "file": "assets/ui/skins/swatch_r_racing.png",
+      "hash": "3766bf0bc4bb9d2859a9dc2caebe36e2d7251df9ffa8c67708670c822f02622d",
+      "fileSha256": "6098f581e9407dd7de37f0ec659bf89e51f637e4de8673b1b97ebba1ba2eff20"
     },
     {
       "id": "r_twotone",
@@ -322,7 +358,9 @@
         130,
         230
       ],
-      "file": "assets/ui/skins/swatch_r_twotone.png"
+      "file": "assets/ui/skins/swatch_r_twotone.png",
+      "hash": "aaacff5a9c31e9401886726803c668688a01cf1b52e6c474f319d369dd8ca539",
+      "fileSha256": "5624efb318f449452d9dfcb2516352086552611bf5af3aa6a3e67039736d6e7e"
     },
     {
       "id": "r_guild",
@@ -346,7 +384,9 @@
         130,
         230
       ],
-      "file": "assets/ui/skins/swatch_r_guild.png"
+      "file": "assets/ui/skins/swatch_r_guild.png",
+      "hash": "64153432b9ac49e398bc67a6395decd4d2f01abf4a5349cd32af898777c1c27f",
+      "fileSha256": "736ab599e59b39f818801cedca867c0d4265d391e707f2dc9ecf5f54a6e7ed95"
     },
     {
       "id": "e_chrome",
@@ -366,7 +406,9 @@
         90,
         230
       ],
-      "file": "assets/ui/skins/swatch_e_chrome.png"
+      "file": "assets/ui/skins/swatch_e_chrome.png",
+      "hash": "b5b2c66b0d4281741f19922f2287f0f8276c8319c08ab92df2d6e279b41a0c13",
+      "fileSha256": "920bb6166c0f0adf07bfa177f6b85c3d664b5ee5ab876365cbd2a41d51c93395"
     },
     {
       "id": "e_pearl",
@@ -386,7 +428,9 @@
         90,
         230
       ],
-      "file": "assets/ui/skins/swatch_e_pearl.png"
+      "file": "assets/ui/skins/swatch_e_pearl.png",
+      "hash": "d98c70e0b62b6742acab0b6dc9afb9997145f985722b795233d5b0460e80af24",
+      "fileSha256": "07815021bed08e7e1700c5fc5337bd32a332a70634fb4ced13309fb9b7754d7c"
     },
     {
       "id": "e_night",
@@ -410,7 +454,9 @@
         90,
         230
       ],
-      "file": "assets/ui/skins/swatch_e_night.png"
+      "file": "assets/ui/skins/swatch_e_night.png",
+      "hash": "cec33dec807451b0e974fd2b2d691c984040ccdf01aa425b47aa9348b47b2e73",
+      "fileSha256": "122d76055f782aa9644f492fa40f06107d359619dea11b5570cc498c5a2c02f7"
     },
     {
       "id": "l_hubcap",
@@ -434,7 +480,9 @@
         170,
         30
       ],
-      "file": "assets/ui/skins/swatch_l_hubcap.png"
+      "file": "assets/ui/skins/swatch_l_hubcap.png",
+      "hash": "1f211c82453b31230847ebcf38ab7a8763c21c6175b0ac83a5b5e9c0a4c3bf08",
+      "fileSha256": "5c19460c1039741ce676abd8f6bbe8a8bef4a3260cb153eacd370ac4f0d9a447"
     },
     {
       "id": "l_ghostneon",
@@ -458,7 +506,9 @@
         170,
         30
       ],
-      "file": "assets/ui/skins/swatch_l_ghostneon.png"
+      "file": "assets/ui/skins/swatch_l_ghostneon.png",
+      "hash": "2ab917c63bc76ff44364db049a9b18cd8d3d37b4cdc1829ff64b221a2c504072",
+      "fileSha256": "09c579a943fd5262dcb756665ac846eb96fe0dd887826d8292c15ec4b0b13e00"
     },
     {
       "id": "m_gold",
@@ -482,7 +532,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_gold.png"
+      "file": "assets/ui/skins/swatch_m_gold.png",
+      "hash": "3e2ad269fd509532e803bc34c9f306d586e75116fff9e773ae54d316906dce75",
+      "fileSha256": "336435a1af84edef1beb7682aefe9789fde3dcae7376099b641b3b9c7c0d4ba1"
     },
     {
       "id": "m_aurora",
@@ -506,7 +558,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_aurora.png"
+      "file": "assets/ui/skins/swatch_m_aurora.png",
+      "hash": "f584c57fe1016eddcfe06dca20a68ebc8abcf72147f9305a7d515cc2dd5dc0da",
+      "fileSha256": "f09c92cf0340e6093d63582e8da843bd72aa84470b924734beb98583eac2e0db"
     },
     {
       "id": "m_blackhole",
@@ -530,7 +584,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_blackhole.png"
+      "file": "assets/ui/skins/swatch_m_blackhole.png",
+      "hash": "0ef9bd0b96731abb92cb6fd08933cf041108f6133cbf8272cb730d4482a6e15c",
+      "fileSha256": "61777a1c48d87d57b308bb8d05f7219e9b993663c64cd99b7d4b44e37b04a71d"
     },
     {
       "id": "m_lava",
@@ -554,7 +610,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_lava.png"
+      "file": "assets/ui/skins/swatch_m_lava.png",
+      "hash": "dd03e89d3b13baf9268b045c7901f86092229c5ec434d0047ae153582c7e66ae",
+      "fileSha256": "cfb0673feec096a9fef2f7a9af9bf52fffbb3ee1dc5ace158436163947e6c5a3"
     },
     {
       "id": "m_galaxy",
@@ -578,7 +636,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_galaxy.png"
+      "file": "assets/ui/skins/swatch_m_galaxy.png",
+      "hash": "fb214a0d2cd6ccdcf614ba84ee607ac931e32e2948b15d6bb3e21fbed1856aa9",
+      "fileSha256": "4a5bc39c6501d93fbfdc55f9367b73e903be8324fde6a1e3ac50a3fe27f80811"
     },
     {
       "id": "m_glass",
@@ -598,7 +658,9 @@
         80,
         120
       ],
-      "file": "assets/ui/skins/swatch_m_glass.png"
+      "file": "assets/ui/skins/swatch_m_glass.png",
+      "hash": "e038fe019c03cb56724a2b66d04591baa7ffb10cfddd4e9fcf5c84ebc17a1293",
+      "fileSha256": "8e04137488894c22a0815052a06b16c42edef6f99f784b7e6cdae3eaeefa388f"
     },
     {
       "id": "founder",
@@ -622,39 +684,67 @@
         205,
         60
       ],
-      "file": "assets/ui/skins/swatch_founder.png"
+      "file": "assets/ui/skins/swatch_founder.png",
+      "hash": "6208ea04c94076ccb301985a0c27ad1b91a2aef3d11be702279e7bf8c9c34f6f",
+      "fileSha256": "77f314807ffd7b967d248970a55b3198575a689a2edec81fd3bd8c22a0e446dc"
     }
   ],
   "decals": [
     {
       "id": "decal_racing_double",
       "name": "Dual Racing Stripes",
-      "file": "assets/ui/skins/decal_racing_double.png"
+      "file": "assets/ui/skins/decal_racing_double.png",
+      "hash": "5469ffd34cf89535fd61d6ca530d12b2bce9038f0b138df9c3d32fc0be6da46e",
+      "fileSha256": "05229320dd8e59344d880f8dffde0385194261b28ad58cb6005870bc4969f135"
     },
     {
       "id": "decal_hazard_chevron",
       "name": "Safety Hazard Chevron",
-      "file": "assets/ui/skins/decal_hazard_chevron.png"
+      "file": "assets/ui/skins/decal_hazard_chevron.png",
+      "hash": "066c8090a6787787aacc0153effbafd184a5391d48853bffac53eaf3cc294ddb",
+      "fileSha256": "f11f71f3f81c1116a6e706b0c795bac0054c4ffc77d7a6b395de132275e40675"
     },
     {
       "id": "decal_twotone_roof",
       "name": "Two-Tone Contrast Roof",
-      "file": "assets/ui/skins/decal_twotone_roof.png"
+      "file": "assets/ui/skins/decal_twotone_roof.png",
+      "hash": "e95b187a1005d415aa7646887ffe90c06b0534f24271f2900f9a32ed5ad61e8b",
+      "fileSha256": "8d18a6c37004076801c69d1a607a3b621d784373926869656f1d2db6fc5f0dd0"
     },
     {
       "id": "decal_guild_emblem",
       "name": "Salvage Guild Crest",
-      "file": "assets/ui/skins/decal_guild_emblem.png"
+      "file": "assets/ui/skins/decal_guild_emblem.png",
+      "hash": "e2b49c7df2f19b02a8fff6cba457b062e0b530b011ec5244a040d4cc7738d63c",
+      "fileSha256": "1b6f4f58bcc262ffef1ff83d16dc954b4afba971d8a0135dc3e274f4f4a9c57e"
     },
     {
       "id": "decal_star_sprinkle",
       "name": "Starburst Specks",
-      "file": "assets/ui/skins/decal_star_sprinkle.png"
+      "file": "assets/ui/skins/decal_star_sprinkle.png",
+      "hash": "152088d686b80da075758b437e16466909c3dcfa05cf1520df322c070ec7703f",
+      "fileSha256": "c4e82ccc2e3e98a859315e078a012ba8ddc7825e130d7c0942e21a48fd99b4f5"
     },
     {
       "id": "decal_crack_ember",
       "name": "Molten Crack Overlay",
-      "file": "assets/ui/skins/decal_crack_ember.png"
+      "file": "assets/ui/skins/decal_crack_ember.png",
+      "hash": "e450d3cd383557f7471ce35dabcb72a1d018d68962ab844f31d9c1a9951701c2",
+      "fileSha256": "c244f5a7d147af813ab28b97a21bd2128eb8018730afb116dadcf55635c27075"
+    },
+    {
+      "id": "decal_flames_side",
+      "name": "Side Flame Graphics",
+      "file": "assets/ui/skins/decal_flames_side.png",
+      "hash": "67db7ff06abd1cf5a7d697da757594d6d0954752c0dfe0b994d4f3a5869f29a4",
+      "fileSha256": "70708f78a03dc92d89751752e37ece4644c9007472bb8c729afd3fd38a6d6054"
+    },
+    {
+      "id": "decal_number_roundel",
+      "name": "Speedway Number Roundel",
+      "file": "assets/ui/skins/decal_number_roundel.png",
+      "hash": "783437ff7029a1446eeb31a2f67a25cb6fe8dffca62dca2eadce2bbcfc071f89",
+      "fileSha256": "b566e8ec64012ad259b5dc7be8b07f1a5707bc0e26d1a482d3f910cb932f5c88"
     }
   ],
   "plates": [
@@ -662,32 +752,45 @@
       "id": "plate_westfield",
       "name": "Westfield Plate",
       "code": "WF-0100",
-      "file": "assets/ui/skins/plate_westfield.png"
+      "file": "assets/ui/skins/plate_westfield.png",
+      "hash": "16cfa1176d0c94bf09b372c2f7ec0f844558f0e93ad27ab8ba80fa485d807ca6",
+      "fileSha256": "d2bae65461eb33e4993e68785a6f7da5ed70065325bed07f4daef034951fd7d3"
     },
     {
       "id": "plate_ironworks",
       "name": "Ironworks Plate",
       "code": "IW-404",
-      "file": "assets/ui/skins/plate_ironworks.png"
+      "file": "assets/ui/skins/plate_ironworks.png",
+      "hash": "eb04764ec2de617539086f8b04f43b7b80703f975f8f361610f79b9fc3b81558",
+      "fileSha256": "ef84dbc274fe3260ecf2d5234ef5e6af6dea297ddb8c0ec39f575c353c72da77"
     },
     {
       "id": "plate_pineridge",
       "name": "Pine Ridge Plate",
       "code": "PR-772",
-      "file": "assets/ui/skins/plate_pineridge.png"
+      "file": "assets/ui/skins/plate_pineridge.png",
+      "hash": "bd562705b997ca6266dbe64d41a10ec2af7898712e4f0ff8bd12b2fa43dc83de",
+      "fileSha256": "6c714d8ebf3b44b2b1d51ce07da36ee6fa22b54785fe8dcb9d5746a84b35c762"
     },
     {
       "id": "plate_gold",
       "name": "Collector Gold Plate",
       "code": "GOLD-1",
-      "file": "assets/ui/skins/plate_gold.png"
+      "file": "assets/ui/skins/plate_gold.png",
+      "hash": "ce0d1b54f3db405a84991947f03fcc5ca3b456ab700db43201b34b1357adb988",
+      "fileSha256": "a81bf4b0abebc866e5e50e93a4be91600cc332e349dac61825b579de0bd813da"
     },
     {
       "id": "plate_founder",
       "name": "Founder Plate",
       "code": "LNCH-1",
-      "file": "assets/ui/skins/plate_founder.png"
+      "file": "assets/ui/skins/plate_founder.png",
+      "hash": "41a774d3ee1131a8ac1bb0312dbe893b3137e0e59819a173990503d3c3383e63",
+      "fileSha256": "52ab0ee342b3e7a29ee38d7935cbbfc3beb17b8748828f96b62501222812fffa"
     }
   ],
-  "contactSheet": "assets/ui/skins/skins_sheet.png"
+  "contactSheet": "assets/ui/skins/skins_sheet.png",
+  "contactSheetHash": "6f83949c1632e4fff92d519699d95fbf24efebb58cd005289d8246870d1b232b",
+  "contactSheetSha256": "5697765cfb7221dbbf1dd876dadb79f94dbdff8798db190980b3184b4cf4bada",
+  "contactSheetJpgSha256": "97ac3d2cae56693a86e933cfc485adb759685efd326c5892eb0f2b70975415dd"
 }

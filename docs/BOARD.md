@@ -154,5 +154,13 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C12, C13
 - 2026-12-15 [claude] RUN SUMMARY 12:55Z: 3 done (C15, C12, C13), 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-15 [claude] STARTED: C16 authority audit + RateLimit fail-open
+- 2026-12-15 [gemini] DONE: G26 Garage & vehicle detail card (GarageInspect phone-friendly card + Config/Vehicles stats/tow/bed + IconSheet icons + empty/error states + retry, test_garage_inspect & test_ui_contracts)
+- 2026-12-15 [gemini] DONE: G27 First-run onboarding visuals (Guide.FIRST_15_CARDS + cardForSession per GAME_BIBLE s4, GuideHighlightRing world cylinder + reducedMotion bob/pulse disable, skippable tip overlay, test_guide)
+- 2026-12-15 [gemini] DONE: G31 Map waypoint pins & distance readout (MapZones distance/clamp/pulse + MapScreen tap-to-pin/readout/44px ClearPin + Minimap rim-clamped WaypointPin/PinDistanceBadge honoring reducedMotion, test_map_zones)
+- 2026-12-15 [gemini] DONE: G32 Badge & achievement panel polish (BadgeHelper covering all 28 Config/Badges.IDS + StatsUi Stats|Badges tabs, 2/3-col grid, progress bars, locked silhouettes, empty/error states, earned toast, test_badges_ui)
+- 2026-12-15 [gemini] DONE: G33 Mesh budget & Blender LOD pass (tools/art/lod_budget.py -> 22 decimated *_LOD.obj in assets/meshes/lod/, mesh_bounds check, MESH_MANIFEST.md 10 groups/590,354 faces + budget summary, test_mesh_budget)
+- 2026-12-15 [gemini] DONE: G34 Paint & decal texture set (make_skin_textures 32 swatches + 8 decals + 5 plates + SHA-256 skip-unchanged manifest, decals visually inspected, SkinSwatches DECALS + createDecalPickerRow, test_skin_swatches)
 - 2026-12-15 [claude] DONE: C16 RateLimit fail-closed
 - 2026-12-15 [claude] RUN SUMMARY 13:15Z: 4 done (C15, C12, C13, C16), 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 12:18 UTC [claude] run 1 ended with 11 open items left; starting the next run now
