@@ -15,3 +15,6 @@ Done: exercise native Windows and Linux diagnostic samples, including a baseline
 Read `src/server/World/MapAudit.luau` and its direct world dependencies only. Verified entry points: `MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }` and `MapAudit.anchors()`. No repository edits; write only `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`.
 
 Done: identify which spawn and route-connectivity conditions are actually checked and any missing condition, with file:line evidence, or state that no gap was found. Give the smallest reproduction or follow-up check for each gap and separate static findings from what would require Studio QA. List the report path and what could not be verified.
+
+## Studio QA (claude)
+- Daily streak (flag daily is on): in TEST, fire ServerStorage.DevDaily with "reset", then "next" x3 and x7. Expect toast "Daily streak: day N", teal paint at day 3, gold plate at day 7, no Output errors. Offline test tests/test_daily.luau already passes; Studio only confirms the client chip and plate.
