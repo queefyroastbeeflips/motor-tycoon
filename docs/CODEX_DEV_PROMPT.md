@@ -55,3 +55,7 @@ No commit ids, no file names, no test counts, no logs, no tables. All the detail
 
 ## Never wait for the owner (owner decision 2026-12-15)
 The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.
+
+
+## CI must stay green (selene)
+Before starting work: run `gh run list --limit 1 --json conclusion` (gh is signed in). If it is not success, fix the failing check FIRST, then continue. Before every commit run the offline tests, and write UI code the way selene wants: use UDim2.fromOffset(x, y) / UDim2.fromScale(x, y) instead of UDim2.new when only offsets or only scales are set; no unused variables; no shadowing. Never leave main red across more than one commit.
