@@ -52,4 +52,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import time as _t, traceback as _tb
+    for _i in range(3):
+        try:
+            main()
+            break
+        except SystemExit:
+            raise
+        except Exception:
+            # usually a git lock or a file another lane is writing right now: wait and retry, keep the last line short
+            _err = _tb.format_exc().strip().splitlines()[-1]
+            if _i == 2:
+                raise SystemExit("push_shared error after 3 tries: " + _err[:200])
+            _t.sleep(8)
