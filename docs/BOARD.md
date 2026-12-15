@@ -243,3 +243,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 17:15 UTC [claude] run 1 ended with 8 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C39 Bulletin tests, C42 Horn tests
 - 2026-12-15 [claude] RUN SUMMARY 17:18Z: 2 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 17:18 UTC [claude] run 2 ended with 6 open items left; starting the next run now
+- 2026-12-15 [claude] DONE: C46 migrate tests, C45 closed as covered
+- 2026-12-15 [claude] RUN SUMMARY 17:20Z: 2 done, 0 blocked, see tickets/claude/LATEST.md

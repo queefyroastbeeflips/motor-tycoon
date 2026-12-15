@@ -2272,3 +2272,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C37 pure lap/jump helpers in LapRun used by CheckpointService (no behavior change); C38 tests/test_showroom_service.luau.
 
 2026-12-15 (claude): C39 tests/test_bulletin_service.luau; C42 tests/test_horn_service.luau (ReplicatedStorage proxy pattern works for services that read Shared). No runtime change.
+
+2026-12-15 (claude): C46 tests/test_migrate.luau (old save shapes keep cash, machines, trucks; idempotent); C45 closed as covered. migrate() was already a pure helper. No runtime change.
