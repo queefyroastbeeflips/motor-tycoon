@@ -121,5 +121,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C32 Salvage and tow payout edge-case tests: zero, max, negative, duplicate claim.
 - [ ] C33 Trade and auction service tests: double accept, cancel race, expired listing, inventory cap.
 - [ ] C34 Daily jobs and streak service tests: day rollover, missed day, reward once per day.
-- [ ] C35 Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
+- [x] C35 Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
 - [ ] C36 Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.

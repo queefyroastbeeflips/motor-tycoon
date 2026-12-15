@@ -2262,3 +2262,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): tests/test_parts_service.luau (buy/fit rules). No runtime change.
 
 2026-12-15 (claude): C26 tests/test_events.luau, C27 tests/test_balance_sim.py. No runtime change.
+
+2026-12-15 (claude): C35 tests/test_config_sanity.luau (22 Config modules, price/cost/cooldown/cap/duration/max/limit keys finite, non-negative, under 1e12). No runtime change.
