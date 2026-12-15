@@ -211,3 +211,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] RUN SUMMARY 13:34Z: 8 done (G36-G43), 0 blocked, see tickets/gemini/LATEST.md
 - 2026-12-15 [claude] DONE: PartsService tests
 - 2026-12-15 [claude] RUN SUMMARY 14:12Z: 1 done, 0 blocked (queue otherwise only parked Codex X items), see tickets/claude/LATEST.md
+- 2026-12-15 [gemini] DONE: G44 Garage vehicle stat bars (GarageInspect + Motion + colorblind-safe tests)
+- 2026-12-15 [gemini] DONE: G45 Tutorial step highlights (GuideHelper + Guide + reduced-motion pulse tests)
+- 2026-12-15 [gemini] DONE: G47 Inventory/part icons second pass (Parts/Tools/Machines/Vehicles + fallback glyphs)
+- 2026-12-15 [gemini] DONE: G50 Map legend & pin filter UI (MapZones session filters + MapScreen toggles + tests)
+- 2026-12-15 [gemini] DONE: G51 Pass screen reward track polish (PassHelper + PassUi claimed/locked/next + tests)

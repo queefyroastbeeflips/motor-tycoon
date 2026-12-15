@@ -14,6 +14,8 @@ local Pass = require(Config:WaitForChild("Pass"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
+local PassHelper = require(script.Parent:WaitForChild("PassHelper"))
 
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -192,6 +194,7 @@ footerNote.Text = "Client preview (mock track; server PassService requested in d
 local state = Pass.mockState()
 local showOnlyUnclaimed = false
 local primaryControl: GuiObject? = nil
+local activeFillTween: Tween? = nil
 
 UiKit.focusOnOpen(frame, function()
 	return primaryControl or close
@@ -221,25 +224,25 @@ local function makeRewardCell(
 	tierLevel: number,
 	track: "free" | "premium"
 )
-	local unlocked = tierLevel <= state.level and (track == "free" or state.hasPremium)
 	local claimed = if track == "free"
 		then state.claimedFree[tierLevel] == true
 		else state.claimedPremium[tierLevel] == true
-	local canClaim = Pass.canClaim(state, tierLevel, track)
+	local isPremium = track == "premium"
+	local cellState =
+		PassHelper.tierState(tierLevel, state.level, claimed, state.hasPremium, isPremium)
+	local display = PassHelper.tierDisplay(cellState, isPremium)
 
 	local cell = Instance.new("Frame")
+	cell.Name = if isPremium then "PremiumReward" else "FreeReward"
 	cell.Position = pos
 	cell.Size = size
-	cell.BackgroundColor3 = if claimed
-		then Color3.fromRGB(36, 52, 44)
-		elseif track == "premium" then Color3.fromRGB(48, 44, 34)
-		else P.CARD
+	cell.BackgroundColor3 = display.cardBg
 	cell.Parent = parent
 	round(cell, 6)
 	local cStroke = Instance.new("UIStroke")
-	cStroke.Thickness = 1
-	cStroke.Color = if claimed then P.GREEN elseif track == "premium" then P.GOLD else P.ROW_ALT
-	cStroke.Transparency = if canClaim then 0.1 else 0.5
+	cStroke.Thickness = if cellState == "claimable" or cellState == "next" then 1.5 else 1
+	cStroke.Color = display.accent
+	cStroke.Transparency = display.strokeTransparency
 	cStroke.Parent = cell
 
 	IconSheet.createIconBadge(
@@ -247,8 +250,8 @@ local function makeRewardCell(
 		reward.iconKey,
 		34,
 		UDim2.fromOffset(6, 8),
-		if track == "premium" then P.GOLD else P.BLUE,
-		not unlocked
+		display.accent,
+		display.dimIcon
 	)
 
 	local lbl = makeLabel(
@@ -257,18 +260,23 @@ local function makeRewardCell(
 		UDim2.fromOffset(46, 6),
 		12,
 		F.BODY,
-		if unlocked then P.TEXT else P.MUTED
+		display.labelColor
 	)
 	lbl.TextWrapped = true
 	lbl.Text = string.format("[%s] %s", if track == "free" then "FREE" else "PASS", reward.label)
 
 	local btn = Instance.new("TextButton")
+	btn.Name = "ActionButton"
 	btn.AnchorPoint = Vector2.new(1, 0.5)
 	btn.Position = UDim2.new(1, -6, 0.5, 0)
 	btn.Size = UDim2.fromOffset(82, 44)
 	btn.Font = F.BOLD
 	btn.TextScaled = true
-	btn.TextColor3 = P.TEXT
+	btn.TextColor3 = display.buttonTextColor
+	btn.BackgroundColor3 = display.buttonBg
+	btn.Text = display.label
+	btn.AutoButtonColor = display.interactable
+	btn.Active = display.interactable
 	btn.Parent = cell
 	round(btn, 6)
 	local bLim = Instance.new("UITextSizeConstraint")
@@ -276,13 +284,7 @@ local function makeRewardCell(
 	bLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	bLim.Parent = btn
 
-	if claimed then
-		btn.Text = "Claimed"
-		btn.BackgroundColor3 = P.DISABLED
-		btn.AutoButtonColor = false
-	elseif canClaim then
-		btn.Text = "Claim"
-		btn.BackgroundColor3 = P.GREEN
+	if display.interactable then
 		if not primaryControl then
 			primaryControl = btn
 		end
@@ -290,10 +292,7 @@ local function makeRewardCell(
 			claimReward(tierLevel, track)
 		end)
 	else
-		btn.Text = Strings.t("LOCKED")
-		btn.BackgroundColor3 = P.DISABLED
-		btn.AutoButtonColor = false
-		UiKit.wireFeedback(btn, "error")
+		UiKit.wireFeedback(btn, if cellState == "claimed" then "click" else "error")
 	end
 end
 
@@ -305,17 +304,46 @@ render = function()
 	end
 	primaryControl = nil
 
-	local needed = Pass.xpForLevel(state.level)
-	xpSummary.Text = string.format(
-		"Tier %d / %d  \u{00B7}  XP %d / %d  \u{00B7}  Weekly %d / %d",
-		state.level,
-		Pass.MAX_LEVEL,
-		state.xp,
-		needed,
-		state.weeklyXp,
-		state.weeklyCap
-	)
-	xpFill.Size = UDim2.fromScale(Pass.xpRatio(state.level, state.xp), 1)
+	local totalPoints = PassHelper.pointsForState(state.level, state.xp)
+	local progress = PassHelper.progressForPoints(totalPoints)
+	local pct = math.floor(progress.ratio * 100 + 0.5)
+	if progress.isMax then
+		xpSummary.Text = string.format(
+			"Tier %d / %d (MAX)  \u{00B7}  Season %d / %d XP  \u{00B7}  Weekly %d / %d",
+			progress.tier,
+			progress.maxTier,
+			progress.points,
+			progress.totalPoints,
+			state.weeklyXp,
+			state.weeklyCap
+		)
+	else
+		xpSummary.Text = string.format(
+			"Tier %d / %d  \u{00B7}  XP %d / %d (%d%% Season)  \u{00B7}  Weekly %d / %d",
+			progress.tier,
+			progress.maxTier,
+			progress.xpIntoTier,
+			progress.xpNeeded,
+			pct,
+			state.weeklyXp,
+			state.weeklyCap
+		)
+	end
+
+	local targetSize = UDim2.fromScale(math.clamp(progress.ratio, 0, 1), 1)
+	if activeFillTween then
+		activeFillTween:Cancel()
+		activeFillTween = nil
+	end
+	if frame.Visible then
+		activeFillTween = Motion.tween(
+			xpFill,
+			TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Size = targetSize }
+		)
+	else
+		xpFill.Size = targetSize
+	end
 
 	allBtn.BackgroundColor3 = if not showOnlyUnclaimed then P.BLUE else P.ROW
 	unclaimedBtn.BackgroundColor3 = if showOnlyUnclaimed then P.BLUE else P.ROW
@@ -336,29 +364,48 @@ render = function()
 			continue
 		end
 		shown += 1
+		local isNextTier = tierData.level == state.level + 1
+		local isUnlockedTier = tierData.level <= state.level
 		local rowHeight = if compact then 134 else 62
 		local row = Instance.new("Frame")
 		row.Name = "Tier" .. tierData.level
 		row.LayoutOrder = tierData.level
 		row.Size = UDim2.new(1, -6, 0, rowHeight)
-		row.BackgroundColor3 = if tierData.level <= state.level
+		row.BackgroundColor3 = if isUnlockedTier
 			then P.ROW
-			else Color3.fromRGB(34, 38, 48)
+			elseif isNextTier then P.ROW_ACTIVE
+			else P.CARD
 		row.Parent = list
 		round(row, 8)
+		if isNextTier then
+			local rowStroke = Instance.new("UIStroke")
+			rowStroke.Thickness = 1.5
+			rowStroke.Color = P.BLUE
+			rowStroke.Transparency = 0.2
+			rowStroke.Parent = row
+		end
 
 		local lvlBadge = makeLabel(
 			row,
 			if compact then UDim2.new(1, -16, 0, 20) else UDim2.fromOffset(44, 48),
 			UDim2.fromOffset(6, 4),
-			14,
+			if isNextTier and not compact then 12 else 14,
 			F.TITLE,
-			if tierData.level <= state.level then P.GOLD else P.MUTED,
+			if isUnlockedTier then P.GOLD elseif isNextTier then P.INFO_TEXT else P.MUTED,
 			if compact then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 		)
 		lvlBadge.Text = if compact
-			then string.format("Tier %d (%d XP)", tierData.level, tierData.xpNeeded)
-			else string.format("T%d", tierData.level)
+			then (if isNextTier
+				then string.format(
+					"Tier %d \u{00B7} %s (%d XP)",
+					tierData.level,
+					Strings.t("NEXT"),
+					tierData.xpNeeded
+				)
+				else string.format("Tier %d (%d XP)", tierData.level, tierData.xpNeeded))
+			else (if isNextTier
+				then string.format("T%d\n%s", tierData.level, Strings.t("NEXT"))
+				else string.format("T%d", tierData.level))
 
 		if compact then
 			makeRewardCell(
