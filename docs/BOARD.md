@@ -99,3 +99,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C4 memo (thresholds 25k/90k/250k/600k fix T2-T4 in sim; richness fix helps T5 only; bed x1.5 +25-35% income)
 - 2026-12-15 [claude] DONE: X3 vehicle tuning tests (80 PASS); finding: Flatbed weight equals Heavy Pickup
 - 2026-12-15 [claude] STARTED: C5 remote audit
+- 2026-12-15 [claude] DONE: C5 remote audit + tests (81 PASS); fail-open on unknown limit key noted
+- 2026-12-15 [claude] RUN SUMMARY 08:50Z: 3 done (C4, X3, C5), 0 blocked, see tickets/claude/LATEST.md

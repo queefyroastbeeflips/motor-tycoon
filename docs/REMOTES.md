@@ -72,3 +72,26 @@ Trading (flag trading, ships OFF, docs/TRADING_SPEC.md): six client to server re
 ## Requested Remotes (Gemini G19 -> Claude)
 - **Request: `PassAction` (client -> server, 2/s burst 4)** — `"open" | "claim"` with `(level: number, track: "free" | "premium")`. Validates `Flags.Pass`, `level <= state.level`, `track == "premium"` checks `MarketplaceService:UserOwnsGamePassAsync` idempotently before granting reward in Ledger/PlayerData, enforcing weekly XP caps server-side.
 - **Request: `PassState` (server -> client) + `PassActive` attribute on `ReplicatedStorage`** — Payload `{ xp: number, level: number, weeklyXp: number, weeklyCap: number, hasPremium: boolean, claimedFree: { [number]: boolean }, claimedPremium: { [number]: boolean }, open?: boolean }` matching `Config/Pass.PassState` so `PassUi.client.luau` replaces its `Config/Pass.mockState()` preview automatically.
+
+## C5 audit (claude, 2026-12-15)
+Every one of the 28 client to server remotes in `Remotes.NAMES` has a `RateLimit.LIMITS` entry and calls
+`RateLimit.allow` in its handler (TradeService through its `limitKey`, Purchase in `init.server`). Pinned by
+`tests/test_remote_validation.luau`. Rows missing from the table above:
+
+| Remote | Limit (rate/s, burst) | Validation before the service sees it | Handler |
+|---|---|---|---|
+| PartsAction | 4, 6 | `kind` exactly "buy", "fit", "build" or "open", anything else is ignored; part or recipe id checked in PartsService / RecipeService (ownership, cost, Stash) | PartsService |
+| DecorAction | 4, 6 | `kind` exactly "buy" or "place", anything else ignored; item id and slot 1..8 checked in DecorService (owned, own yard) | DecorService |
+| TitleAction | 4, 6 | `kind` "select" or "open"; title id must be an earned title (TitleService.select) | TitleService |
+
+**Gaps found (nothing changed in runtime files; for the owning lane):**
+1. `RateLimit.allow` with a key that has no `LIMITS` entry warns and returns true (fail-open). A new remote with a typo in
+   its key is unlimited. The new test lists all client remotes so a missing entry fails offline; a stricter option is
+   to return false for unknown keys (Codex/server lane decision).
+2. Handlers take `unknown` payloads and validate by type in the services; the checks are spread over 20 files, with no
+   shared "payload shape" helper. Good for now, but an audit per handler is by reading, not by test. A table-driven test
+   per service with a fake remote would be the next step (needs a harness that exposes OnServerEvent).
+3. Flood flag timing (3 flood seconds in 60 s) is only Studio-verified (2026-12-01); the harness cannot fake `os.clock`
+   (`os` is read-only), so it is not covered offline.
+4. Requested remotes (RenameVehicle, RepairVehicle, PassAction, PassState below) are not built; they need a limit entry
+   and a row here when they are.
