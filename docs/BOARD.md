@@ -218,3 +218,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G51 Pass screen reward track polish (PassHelper + PassUi claimed/locked/next + tests)
 
 - 2026-12-15 [manager] 14:32Z queued 3 tasks: claude 3 (C26-C28, queue was empty), codex 0 (COOLDOWN to 2026-12-18 22:01 local), gemini 5 open (G46, G48, G49, G52, G53; gemini parked, 5h quota 0%)
+- 2026-12-15 [claude] DONE: C26 event tests, C27 sim drift test
+- 2026-12-15 [claude] RUN SUMMARY 15:12Z: 2 done, 0 blocked, see tickets/claude/LATEST.md

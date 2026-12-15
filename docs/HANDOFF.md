@@ -2260,3 +2260,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): tests/test_salvage_pay.luau (Sinister payout and daily cap, bay and common scaling). No runtime change.
 
 2026-12-15 (claude): tests/test_parts_service.luau (buy/fit rules). No runtime change.
+
+2026-12-15 (claude): C26 tests/test_events.luau, C27 tests/test_balance_sim.py. No runtime change.
