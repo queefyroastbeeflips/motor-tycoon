@@ -147,3 +147,11 @@ spoil the quest: "Something is hidden in Pine Ridge."
 ## B5. Release (Update 3)
 Two-player tests for winch jobs, flares and rescues; a fresh profile reaches a barn key and opens the garage; patch
 notes with a winch clip.
+
+## B6. Help flare addendum: numbers and edges (claude C21, 2026-12-15)
+Numbers live in `src/shared/Config/Flare.luau` (pure rules, tested by `tests/test_flare.luau`, nothing wired).
+- Cooldown 180 s; one active flare per player; expires after 300 s; reason chosen by the server (mud, flipped, bed full, else needs a hand).
+- Asker must be stuck or nearly stationary (speed under 2); a moving player cannot flare.
+- Rescuer: not the asker, within 25 studs for at least 20 s. Pay 100 x rescuer tier (1-5), at most 5 paid per hour per rescuer, one paid rescue per asker/helper pair per day. Ledger kind "event"; paid by the world.
+- Good Samaritan at 10 rescues. Mentor I/II/III at 5/25/100 rescues, counted only when a tier 4+ helper aids a tier 0-2 asker.
+- Edges still to decide when wiring: asker leaves mid-flare (cancel, pay nobody), rescuer leaves before "Thanks!" (no pay), two askers close together (each flare tracked separately), "Thanks!" spam (ignored after first). Needs a new remote with rate limit and validation, a flag, and a saved rescue counter (bump SCHEMA_VERSION). Studio check: flare visible from far, toast, arrow, two-player rescue.

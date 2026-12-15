@@ -1,6 +1,6 @@
-# Claude run report 2026-12-15 (run 21, about 14:10-14:20Z)
-Studio: not used. Player-facing changes: none.
-Done: C23 retention review (docs/DESIGN/RETENTION.md) and tests/test_retention_value.luau (PASS).
-Finding: day of daily jobs is worth 0.8 min of play at T1, streak cash does not scale with tier.
-Blocked: none. Owner picks pending: pacing option, Flatbed buff, retention proposals A-D.
-Next: 1) C21 Update 3 spec. 2) SalvageService tests. 3) PartsService/EventService tests. 4) Apply pacing pick once chosen.
+# Claude run report 2026-12-15 (run 22, about 14:25-14:35Z)
+Studio: not used. Player-facing changes: none (rules not wired).
+Done: C21 Update 3 help flare/Mentors: Config/Flare.luau, tests/test_flare.luau, UPDATE25_AND_3_SPECS.md section B6.
+Checks: --require-types exit 0, 96 PASS, types 0 new.
+Blocked: none. Owner picks pending: pacing option, Flatbed buff, retention A-D, moderation questions.
+Next: 1) SalvageService tests. 2) PartsService/EventService tests. 3) Spec for road happenings (B3) as Config + tests. 4) Apply pacing pick once chosen.
