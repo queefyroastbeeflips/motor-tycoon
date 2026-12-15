@@ -38,3 +38,4 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 - [ ] claude -> gemini/codex (CivicBoards owner): show the Haul board rows from ReplicatedStorage attribute WeeklyHaulTop ("Name:kg|Name:kg", top 10, first 3 get a trophy mark). Flag weeklyHaul is off until this is wired.
 - [claude] request: Minimap owner, show a ping on the HiddenBarn while player attribute BarnReady is true (server sets it, flag barnKeys).
 - [claude] request: Board owner, read ReplicatedStorage attribute WeeklyRescueTop ("Name:count|...") next to WeeklyHaulTop (flag weeklyRescue).
+- [claude] request: Shop and wreck-spawn owners, read player attribute Rep_<town> (0-3) from flag townRep to unlock the perk text in Config/TownRep.LEVELS.

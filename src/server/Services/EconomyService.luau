@@ -41,6 +41,17 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 	data.stats.totalEarned += earned
 	DataService.markDirty(player)
 	ObjectiveService.report(player, "sell")
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local pos = if root and root:IsA("BasePart") then root.Position else nil
+	if pos and typeof(pos.X) == "number" and typeof(pos.Z) == "number" then
+		local region = require(game.ReplicatedStorage.Shared.Config.Regions).at(pos.X, pos.Z)
+		require(script.Parent.TownRepService).report(
+			player,
+			if region then region.id else nil,
+			earned
+		) -- lazy, C76
+	end
 	require(script.Parent.FirstTipService).report(player, "firstSale") -- lazy: loads after this module
 	JobService.note(player, "sell_kg", nil, qty)
 	WeeklyHaulService.note(player, qty * def.weight)

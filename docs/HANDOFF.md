@@ -2334,3 +2334,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C73 radio clue text behind flag radioClues (off); offline only; rare bonus pay and bulletin clues still open.
 
 2026-12-15 (claude): C74 wreck stories behind flag wreckStories (off); offline only; toast only, no logbook screen.
+
+2026-12-15 (claude): C76 town reputation behind flag townRep (off); offline only; perks not wired.
