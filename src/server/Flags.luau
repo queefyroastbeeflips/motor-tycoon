@@ -33,6 +33,7 @@ local state: { [string]: boolean } = {
 	vehicleSkins = false, -- vehicle skin crate and garage preview (docs/DESIGN/VEHICLE_SKINS.md)
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
 	auction = false, -- the auction house on one server (AuctionService)
+	moderation = false, -- C57: report/block remotes and trade block check (ModerationService)
 	retention = false, -- C54: day-14 bolts and the come-back bonus in DailyService (Config/DailyRetention)
 	dailyJobs = false, -- U5: Mayor Cho's daily jobs (JobService, Config/Jobs); needs the board UI before it goes on
 	trading = false, -- player to player trading, no coins (TradeService, docs/TRADING_SPEC.md); OFF until the two-account Studio test passes

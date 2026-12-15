@@ -341,7 +341,7 @@ local knownRemotes: { [string]: boolean } = {}
 for _, name in Remotes.NAMES do
 	knownRemotes[name] = true
 end
-check(#Remotes.NAMES == 48, "Remotes.NAMES count unchanged (48)")
+check(#Remotes.NAMES == 49, "Remotes.NAMES count unchanged (49)")
 check(
 	knownRemotes.Purchase == true and knownRemotes.PinGoal == true and knownRemotes.OpenShop == true,
 	"shop remotes intact"

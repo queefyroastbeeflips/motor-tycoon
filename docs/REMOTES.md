@@ -82,6 +82,7 @@ Every one of the 28 client to server remotes in `Remotes.NAMES` has a `RateLimit
 |---|---|---|---|
 | PartsAction | 4, 6 | `kind` exactly "buy", "fit", "build" or "open", anything else is ignored; part or recipe id checked in PartsService / RecipeService (ownership, cost, Stash) | PartsService |
 | DecorAction | 4, 6 | `kind` exactly "buy" or "place", anything else ignored; item id and slot 1..8 checked in DecorService (owned, own yard) | DecorService |
+| ModerationAction | 2, 4 | `kind` exactly "report", "block" or "unblock"; flag moderation; report id and reason checked by Config/Moderation.canReport (cooldown 30 s, 5/h, once per target per day, fixed reasons); block list max 50 | ModerationService |
 | TitleAction | 4, 6 | `kind` "select" or "open"; title id must be an earned title (TitleService.select) | TitleService |
 
 **Gaps found (nothing changed in runtime files; for the owning lane):**

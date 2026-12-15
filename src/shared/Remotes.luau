@@ -28,6 +28,7 @@ Remotes.NAMES = {
 	"DecorState", -- server -> client: { owned = { [id] = true }, placed = { [slot] = id }, open = boolean? }
 	"Celebrate", -- server -> client: { title, subtitle } joyful-moment banner with confetti
 	"TitleAction", -- client -> server: "open" | "select", title id (over-head title and Stats panel)
+	"ModerationAction", -- client -> server: "report" userId reason id | "block" userId | "unblock" userId (flag moderation)
 	"TitleState", -- server -> client: { titles = { { id, name, how, earned } }, selected, stats numbers, open = boolean? }
 	"BuildAction", -- client -> server: "place" piece id, x, z, level, turn | "remove" piece code (flag building)
 	"PlotAccess", -- client -> server: "set" userId role | "clear" (who can visit your yard, flag plotAccess)

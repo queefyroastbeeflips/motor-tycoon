@@ -22,6 +22,7 @@ local Trade = require(ReplicatedStorage.Shared.Config.Trade)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Flags = require(script.Parent.Parent.Flags)
+local ModerationService = require(script.Parent.ModerationService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local Items = require(script.Parent.Items)
@@ -369,6 +370,10 @@ function TradeService.request(player: Player, targetId: unknown)
 		Settings.get(target, "allowTrades") ~= true
 		or Settings.get(player, "allowTrades") ~= true
 	then
+		toast(player, "nobody")
+		return
+	end
+	if ModerationService.blocked(player, target) or ModerationService.hidden(player.UserId) then
 		toast(player, "nobody")
 		return
 	end

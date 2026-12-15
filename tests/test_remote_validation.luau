@@ -15,6 +15,7 @@ local CLIENT_TO_SERVER = {
 	"PartsAction",
 	"DecorAction",
 	"TitleAction",
+	"ModerationAction",
 	"BuildAction",
 	"PlotAccess",
 	"Sprint",
