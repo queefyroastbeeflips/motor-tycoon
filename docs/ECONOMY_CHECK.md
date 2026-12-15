@@ -5,6 +5,49 @@ targets (section 3 tier times, section 23.7 rung times), from the real Config va
 `python tools/planner/pace_model.py` (runs on Parker's PC; numbers copied from Config on 2026-12-08). A timed run with
 the [Pace] log always beats this model; use it to correct the model's assumptions.
 
+## C2. Offline sim against the real Config (claude, 2026-12-15) - read this before E0-E5
+`python tools/balance_sim.py [--seed N] [--runs N] [--bed-mult X] [--json]` replaces the old hard-coded model. It
+PARSES `src/shared/Config` (Progression, Shops tool prices and unlockTier, ToolLadder, Materials, SalvageObjects,
+RegionLoot, RegionEconomy richness and extras, Vehicles bed weight), so a Config change shows up on the next run.
+E0-E5 below were written before the region spawner existed (Studio QA now sees RegionSpawn filling 20-35 spots per
+region), so their "almost no salvage" claim is out of date; the richness numbers in Config now carry the pacing.
+
+**Inputs not in Config (ASSUMPTIONS block in the tool, change and re-run):** 1.2 s per dismantle step, 12 s / 7 s walk
+between wrecks / small objects, 20 s to sell, best region per tier Westfield, Ironworks, Pine Ridge, Old Smokey,
+Dustbowl, Bogwater, round-trip drive 30/90/150/180/240/300 s, Starter Pickup bed then Heavy Pickup (1400 kg) once
+bought, sold at Materials rawValue. One player, one loop, 25 seeded runs, medians. Same seed twice gives identical
+output (checked: `cmp` of two runs, seed 20261215).
+
+**Result (seed 20261215, bed x1.0), hours to reach the tier vs bible section 3:**
+| Tier | Sim | Bible | Verdict |
+|---|---|---|---|
+| T1 | 0.24 h | 0.15-0.25 h | on target |
+| T2 | 2.3 h | ~1 h | slow x2.1 |
+| T3 | 11.9 h | 3.5-4 h | slow x3.0 |
+| T4 | 32.7 h | ~10 h | slow x3.0 |
+| T5 | 128 h | 25-30 h | slow x4.3 |
+First upgrade timing: Cutting Torch $150 at about 0.1 h, Heavy Pickup $4,000 at 0.5 h, Plasma Cutter $2,500 at 0.3 h,
+Hydraulic Shear $40k at 2.3 h, Demolition Rig $300k at 13.9 h, Shredder $600k at 41.7 h, the sim stops at T5, so the
+Wrecking Crane purchase is not modelled.
+Income per tier loop (coins/min): T0 122, T1 473, T2 420, T3 402, T4 298. **The curve is flat after tier 1 while the
+T2 to T5 thresholds grow 40x**, so the late tiers stretch. Sensitivity: doubling every bed (`--bed-mult 2`) gives
+T2 1.8 h, T3 8.1 h, T4 21.6 h, T5 81 h: still slow, so bed size alone does not fix it.
+
+**Outliers (Config numbers, for Codex or Parker to decide; this task changed no Config):**
+1. `RegionEconomy.RICHNESS` Dustbowl 1.4 and Bogwater 0.95 (Whiteout 0.95) are the LOWEST frontier values, below
+   Westfield-adjacent Lake Rust 2.5, yet they are the T4/T5 loops. Income falls from 402 to 298 coins/min at T4.
+   Suggested: raise Dustbowl and Bogwater into the 3-4.5 band (Old Smokey is 3.9, Ironworks 4.5) or add region extras.
+2. `Progression.earned` T2 60,000, T3 300,000, T4 800,000, T5 2,500,000 versus about 400-470 coins/min. To meet the
+   bible with today's income, thresholds would need to be about x0.45 (T2), x0.31 (T3), x0.31 (T4), x0.21 (T5) of
+   today, or income about x2.2 / 3.2 / 3.3 / 4.7 higher at those tiers. A mix is likely (richer late regions plus
+   thresholds near 35k / 150k / 450k / 1.2M); the planner should pick, then re-run the sim.
+3. `ToolLadder` yield only scales car wrecks, and the Heavy Pickup bed is 1400 kg for every tier from 1 up, so the
+   haul time, not the tool, caps income. A late bed above 1400 kg (the Forklift is 2000 but is not a hauler) is the
+   missing income lever.
+4. Tool rungs follow the same stretch: Demolition Rig lands at 13.9 h and Industrial Shredder at 41.7 h. The sim stops at T5, so the Wrecking Crane purchase is not modelled. Compare with the 23.7 rung bands after any change above.
+**Caveat:** every absolute hour above depends on the ASSUMPTIONS; the shape (flat income, low frontier richness) holds
+for both bed sizes. A timed [Pace] run in Studio wins over this sim.
+
 ## E0. Summary (read this if nothing else)
 1. **The world has almost no salvage.** WorldService places 14 small objects and 4 car wrecks around the Westfield
    field, and that is all the regular salvage in the game (`WorldService.luau` lines 566-577). Ironworks, Pine Ridge,

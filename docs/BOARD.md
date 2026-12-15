@@ -77,3 +77,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 [studio-qa] 06:43Z verified 4, failed 0, not tested 5
 - 2026-12-15 [claude] STARTED: H1 Vector3 mock in tests/harness.luau
 - 2026-12-15 [claude] DONE: H1 Vector3 mock + test_harness_vector3 (70 PASS). Codex X2 is unblocked.
+- 2026-12-15 [claude] STARTED: C2 balance_sim
+- 2026-12-15 [claude] DONE: C2 balance_sim.py on real Config + ECONOMY_CHECK C2 (T2-T5 slow x2-4 vs bible; Dustbowl/Bogwater richness lowest)
