@@ -32,6 +32,10 @@ local load = newServer({
 	},
 	Players = {
 		PlayerRemoving = { Connect = function() end },
+		PlayerAdded = { Connect = function() end },
+		GetPlayers = function()
+			return {}
+		end,
 	},
 }, {
 	ReplicatedStorage = setmetatable({}, {

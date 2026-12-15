@@ -156,6 +156,13 @@ function ModerationService.start()
 				ModerationService.unblock(player, id)
 			end
 		end)
+	local function mark(player: Player)
+		player:SetAttribute("ModerationOn", Flags.enabled("moderation"))
+	end
+	Players.PlayerAdded:Connect(mark)
+	for _, p in Players:GetPlayers() do
+		mark(p)
+	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		histories[player.UserId] = nil
 		blocks[player.UserId] = nil

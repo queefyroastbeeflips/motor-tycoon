@@ -30,6 +30,7 @@ local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
 local MODAL_PANELS: { [string]: boolean } = {
 	["AuctionUi.client.luau"] = true,
 	["ComebackPopup.client.luau"] = true,
+	["ReportMenu.client.luau"] = true,
 	["ConvoyUi.client.luau"] = true,
 	["DecorUi.client.luau"] = true,
 	["init.client.luau"] = true,
@@ -120,7 +121,7 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
-	check(checkedModals == 16, "all 16 modal panels checked (" .. tostring(checkedModals) .. ")")
+	check(checkedModals == 17, "all 17 modal panels checked (" .. tostring(checkedModals) .. ")")
 
 	for _, hudFile in ENFORCED_HUD_WIDGETS do
 		local src = CLIENT_SOURCES[hudFile]

@@ -2312,3 +2312,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C61 comeback popup; offline checks only, NOT verified in Studio (queued).
 
 2026-12-15 (claude): C57 moderation server part behind flag moderation (off); offline tests only. Blocks are session-only (no schema change).
+
+2026-12-15 (claude): C62 report/block menu; offline checks only, NOT verified in Studio (queued). Server sets ModerationOn attribute.

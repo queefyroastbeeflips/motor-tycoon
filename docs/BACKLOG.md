@@ -148,7 +148,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C59 Winch client: src/client/WinchMarkers.client.luau (STUCK TRUCK tag with distance + outline pulse, reduced-motion safe, flag winch); tension/progress meter and hook buttons already in WinchUi; payout toast already via NotifyService. Needs Studio look.
 - [x] C60 Garage keys badge in the parts panel (BarnKeyService publishes player attribute BarnKeys; PartsUi shows "Garage keys: n"); recipe list and Build button already existed. Needs Studio look.
 - [x] C61 Comeback popup: src/client/ComebackPopup.client.luau reads attribute DailyComeback (set by DailyService, flag retention); Thanks button; reduced motion = no slide. Needs Studio look.
-- [~] C62 BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
+- [x] C62 Report/block menu: src/client/ReportMenu.client.luau, opener shows only when player attribute ModerationOn (flag moderation). Fixed reasons, confirm step. Needs Studio look.
 - [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
 - [x] C64 Rain and storm visuals: src/client/RainStorm.client.luau (rain particles + screen dim from Config/Weather, storm lightning blink, low graphics halves rain, reduced motion = gentler rain, no flash). Needs Studio look; flash is one frame, may need tuning.
 - [ ] C65 BUILD vehicle damage and repair loop: wear on tow/haul stress, repair cost sink at the garage, flag-gated, tuned against the economy sim.
