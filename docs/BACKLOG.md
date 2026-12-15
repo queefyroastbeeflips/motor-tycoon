@@ -118,8 +118,8 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C29 Server authority fixes from the C16 audit: fail-closed rate limiter for unknown keys, with tests.
 - [ ] C30 Flatbed vs Heavy Pickup weight/price: propose two balanced options in docs/DESIGN (do not change Config; owner picks).
 - [ ] C31 DataStore retry/backoff pure helper with offline tests for budget exhaustion and partial failure.
-- [ ] C32 Salvage and tow payout edge-case tests: zero, max, negative, duplicate claim.
+- [~] C32 Salvage and tow payout edge-case tests: zero, max, negative, duplicate claim.
 - [ ] C33 Trade and auction service tests: double accept, cancel race, expired listing, inventory cap.
-- [ ] C34 Daily jobs and streak service tests: day rollover, missed day, reward once per day.
+- [x] C34 Daily jobs and streak service tests: day rollover, missed day, reward once per day.
 - [x] C35 Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
 - [ ] C36 Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.
