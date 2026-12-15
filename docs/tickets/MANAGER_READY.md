@@ -44,6 +44,7 @@ Parked for Codex (not active), in order:
 Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardrails -> Claude; X4 tow/winch coverage and X5 weather/atmosphere config coverage -> Gemini (after restore).
 
 ## Gemini
+Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: weekly remaining 9%, under the 10% rule). Gemini items below stay queued and are not rerouted in this run.
 
 **DONE (17:25Z): `G44`–`G53` all landed on `main` (`81747a5`..`6fa21dc`); all Gemini items (`G1`–`G53`) in `docs/BACKLOG.md` are marked `[x]`. Ready for new queue (`G54`+ in `docs/tickets/gemini/LATEST.md`).**
 
