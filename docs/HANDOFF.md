@@ -2256,3 +2256,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C23 docs/DESIGN/RETENTION.md + tests/test_retention_value.luau (daily rewards worth under 1 minute at T1; streak does not scale). No runtime change.
 
 2026-12-15 (claude): C21 Update 3 help flare spec addendum (B6), Config/Flare.luau, tests/test_flare.luau. Nothing wired. Not verified in Studio.
+
+2026-12-15 (claude): tests/test_salvage_pay.luau (Sinister payout and daily cap, bay and common scaling). No runtime change.

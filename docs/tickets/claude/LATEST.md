@@ -1,6 +1,7 @@
-# Claude run report 2026-12-15 (run 22, about 14:25-14:35Z)
-Studio: not used. Player-facing changes: none (rules not wired).
-Done: C21 Update 3 help flare/Mentors: Config/Flare.luau, tests/test_flare.luau, UPDATE25_AND_3_SPECS.md section B6.
-Checks: --require-types exit 0, 96 PASS, types 0 new.
-Blocked: none. Owner picks pending: pacing option, Flatbed buff, retention A-D, moderation questions.
-Next: 1) SalvageService tests. 2) PartsService/EventService tests. 3) Spec for road happenings (B3) as Config + tests. 4) Apply pacing pick once chosen.
+# Claude run report 2026-12-15 (run 23, 13:13Z)
+Studio: not used. Player-facing changes: none.
+Done: tests/test_salvage_pay.luau (Sinister first/repeat/daily cap, old-day key cleanup, bay +25% and common scaling, rares untouched).
+Checks: --require-types exit 0, stylua --check src exit 0.
+Blocked: none. Claude queue (C12-C25) is empty; remaining open items are Codex's parked X items.
+Owner picks pending: pacing option (25k/90k/250k/500k), Flatbed buff, retention A-D, moderation questions.
+Next: 1) PartsService/EventService tests. 2) Road happenings (B3) Config + tests. 3) Apply pacing pick once chosen.
