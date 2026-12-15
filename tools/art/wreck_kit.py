@@ -39,12 +39,14 @@ def build(name, car, seed, out):
     objs = ck.build_car(name, car, clear=False)
     keep = {}
     for key in ("Body", "Trim", "Interior"):
-        keep[key] = objs[key]
-    for key in ("Glass", "LampF", "LampR", "Stripe", "Boom"):
         if key in objs:
-            bpy.data.objects.remove(objs[key], do_unlink=True)
+            keep[key] = objs[key]
+    for key, obj in list(objs.items()):
+        if key not in keep:
+            bpy.data.objects.remove(obj, do_unlink=True)
     deform(keep["Body"], seed, 0.55)
-    deform(keep["Trim"], seed + 1, 0.35)
+    if "Trim" in keep:
+        deform(keep["Trim"], seed + 1, 0.35)
     keep["Body"].data.materials.clear()
     keep["Body"].data.materials.append(ck.material("rust", RUST[seed % len(RUST)], 0.9, 0.2))
     tri = ck.export({f"{name}_{k}": o for k, o in keep.items()}, out, "Wreck")
@@ -72,6 +74,8 @@ def main(out, names):
         print(n, "wreck triangles", tri)
         placed.append(keep)
     # sheet: line the wrecks up on blocks
+    if os.environ.get("NOPREVIEW") == "1":
+        return
     for i, keep in enumerate(placed):
         for o in keep.values():
             o.location = Vector(ck.B(-28 + i * 14, 0.0, 0.0))
@@ -90,4 +94,5 @@ def main(out, names):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:] or ["Hatchback", "Sedan", "Coupe", "Wagon"])
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    main(args[0] if args else "wrecks_out", args[1:] or ["Hatchback", "Sedan", "Coupe", "Wagon"])

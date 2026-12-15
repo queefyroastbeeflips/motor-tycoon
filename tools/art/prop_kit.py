@@ -435,7 +435,7 @@ def sign_post():
     return {"Post": post, "Board": obj_of("Board", bm2, (0.96, 0.78, 0.08), 0.5, 0.0, 0.05)}
 
 
-WRECK_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "meshes", "wrecks", "Wreck_Sedan_Lite.obj")
+WRECK_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "meshes", "wrecks", "Wreck_Sedan_Lite.obj"))
 
 
 def wreck():
@@ -502,18 +502,21 @@ PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crat
 
 
 
-def main(out):
+def main(out, only=None):
     os.makedirs(out, exist_ok=True)
+    names = list(only) if only else list(PROPS)
     lines = []
-    for name, fn in PROPS.items():
+    for name in names:
+        fn = PROPS[name]
         ck.reset()
         objs = fn()
         tri = ck.export(objs, out, "prop_" + name)
         lines.append(f"{name}: {tri} triangles")
     print("\n".join(lines))
+    if os.environ.get("NOPREVIEW") == "1":
+        return
     # sheet: every prop in a row
     ck.reset()
-    names = list(PROPS)
     for i, name in enumerate(names):
         col, row = i % 7, i // 7
         for o in PROPS[name]().values():
@@ -533,4 +536,5 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "props_out")
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    main(args[0] if args else "props_out", args[1:] or None)
