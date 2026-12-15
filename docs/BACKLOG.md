@@ -157,3 +157,10 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
 - [ ] C69 BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
 - [ ] C70 BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
+
+- [ ] C71 CHANGE 'Bring truck': no longer free and instant. Add a fee scaled by distance, a cooldown, and a short wait; it does not work inside risky wild zones (you walk, winch or earn a recall flare). Keep it Config driven. Owner: game was too easy.
+- [ ] C72 CHANGE guidance: add a Settings option Guidance = Off / Hints / Full. Default Hints: no beams or arrows, only the first-loop tip cards, which fade after the first sale. Full is the old beam for people who want it. Discovery first: the world, bulletin board and radio point the way.
+- [ ] C73 BUILD radio clue system: instead of markers, the radio and bulletin board give vague spoken-style clues ('rattling near the old quarry'); players find wrecks by exploring. Rare clues give big finds. Config driven, behind a flag.
+- [ ] C74 BUILD wreck stories: each wreck gets a short found-history (plate, owner note, cause) revealed when salvaged; collecting stories fills a logbook with a small reward. Makes finds feel unique.
+- [ ] C75 BUILD winch and haul risk: rope strain and snap chance on heavy pulls and mud, weather raises it, a lost rope costs a little; skill matters. Tuned so it is tense, not frustrating.
+- [ ] C76 BUILD reputation with the three towns or yards: doing jobs for a town unlocks its gear and wrecks; gives long-term goals beyond cash.

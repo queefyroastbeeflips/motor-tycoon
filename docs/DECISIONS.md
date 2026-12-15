@@ -25,3 +25,5 @@ Light pay-to-win, a rare paid currency (Gold Bolts), season pass, rolls with sho
 almost everything trades for coins. Details: DESIGN/ROLLS_AUCTION_PREMIUM.md. Plan first, then build behind flags.
 
 - 2026-12-15 (management, owner wants no blocking): retention = A+C; moderation = Roblox built-in report + in-game mute/block, server-log reports, blocks hide tag. Owner may veto.
+
+- 2026-12-15 (owner): game must not be too easy. Bring truck gets a cost, cooldown and range limits. Guidance beams and arrows become optional (default off or hints only). Prefer discovery: radio clues, bulletin board, wreck stories, rope risk, town reputation. Keep it unique.
