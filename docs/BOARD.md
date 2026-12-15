@@ -391,3 +391,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C76 town reputation
 - 2026-12-15 [claude] DONE: C76 town reputation
 - 2026-12-15 [claude] RUN SUMMARY 21:26Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 21:26 UTC [claude] run 5 ended with 1 open items left; starting the next run now
+- 2026-12-15 [claude] BLOCKED: C65 wiring: needs owner OK for SCHEMA_VERSION 16 to 17 (saved vehicle wear)
+- 2026-12-15 [claude] RUN SUMMARY 21:28Z: 0 done, 1 blocked, see tickets/claude/LATEST.md
