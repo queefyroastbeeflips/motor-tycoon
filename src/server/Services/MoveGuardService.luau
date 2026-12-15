@@ -26,6 +26,14 @@ function MoveGuardService.grace(player: Player)
 end
 
 -- One sample. Returns the reason that was logged, if any.
+-- C78 follow-up: callers that move a character on the server (spawn, travel, rescue) call this just before the move.
+function MoveGuardService.graceChar(character: Instance?)
+	local player = if character then Players:GetPlayerFromCharacter(character :: Model) else nil
+	if player then
+		MoveGuardService.grace(player)
+	end
+end
+
 function MoveGuardService.step(player: Player, x: number, z: number, now: number): string?
 	if not Flags.enabled("moveGuard") then
 		return nil
@@ -50,6 +58,11 @@ function MoveGuardService.start()
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		states[player] = nil
+	end)
+	Players.PlayerAdded:Connect(function(player: Player)
+		player.CharacterAdded:Connect(function()
+			MoveGuardService.grace(player) -- respawn is a server move
+		end)
 	end)
 	task.spawn(function()
 		while true do

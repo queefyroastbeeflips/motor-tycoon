@@ -1054,6 +1054,9 @@ function WorldService.start()
 			if action == "teleport" then
 				local at = BarnService.getSpot()
 				if at and player.Character then
+					pcall(function() -- C78: tell the move guard this is a server move
+						require(script.Parent.MoveGuardService).graceChar(player.Character)
+					end)
 					player.Character:PivotTo(CFrame.new(at + Vector3.new(0, 4, 11)))
 				end
 			elseif action == "restore" then

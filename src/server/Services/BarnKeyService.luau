@@ -179,6 +179,9 @@ function BarnKeyService.start()
 				local door = Workspace:FindFirstChild("LockedGarage", true) :: BasePart?
 				local character = player.Character
 				if door and character then
+					pcall(function() -- C78: tell the move guard this is a server move
+						require(script.Parent.MoveGuardService).graceChar(character)
+					end)
 					character:PivotTo(CFrame.new(door.Position + Vector3.new(0, 1, 6)))
 				end
 			end

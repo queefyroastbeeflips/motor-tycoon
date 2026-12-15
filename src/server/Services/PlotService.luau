@@ -603,6 +603,9 @@ function PlotService.teleportToYard(player: Player)
 		return
 	end
 	local size = state.cells * Yard.CELL
+	pcall(function() -- C78: tell the move guard this is a server move
+		require(script.Parent.MoveGuardService).graceChar(character)
+	end)
 	character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2, 5, size + 4)))
 end
 

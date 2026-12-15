@@ -77,6 +77,9 @@ function VisitService.visit(visitor: Player): (boolean, string)
 			lastVisit[visitor] = now
 			local size = state.cells * 4
 			-- Guest spot: on the front (+Z) side, to the right of the owner's spawn, outside the pad.
+			pcall(function() -- C78: tell the move guard this is a server move
+				require(script.Parent.MoveGuardService).graceChar(character)
+			end)
 			character:PivotTo(CFrame.new(state.origin + Vector3.new(size / 2 + 10, 5, size + 12)))
 			NotifyService.send(
 				visitor,

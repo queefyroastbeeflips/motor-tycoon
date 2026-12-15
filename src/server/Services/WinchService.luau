@@ -571,11 +571,17 @@ local function devHook()
 			-- Your truck in the middle of South Pond, you beside it.
 			VehicleService.spawnPickup(player, CFrame.new(45, 0.5, 120))
 			if player.Character then
+				pcall(function() -- C78: tell the move guard this is a server move
+					require(script.Parent.MoveGuardService).graceChar(player.Character)
+				end)
 				player.Character:PivotTo(CFrame.new(53, 4, 120))
 			end
 		elseif action == "job" then
 			local site = Winch.site(if typeof(value) == "string" then value else "")
 			if site and player.Character then
+				pcall(function() -- C78: tell the move guard this is a server move
+					require(script.Parent.MoveGuardService).graceChar(player.Character)
+				end)
 				player.Character:PivotTo(CFrame.new(site.postX + 5, 4, site.postZ))
 			end
 		end

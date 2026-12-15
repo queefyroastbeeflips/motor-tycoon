@@ -159,6 +159,9 @@ local function eject(owner: Player, guest: Player, origin: Vector3, size: number
 				weld:Destroy()
 			end
 		end
+		pcall(function() -- C78: tell the move guard this is a server move
+			require(script.Parent.MoveGuardService).graceChar(character)
+		end)
 		character:PivotTo(CFrame.new(target))
 	end
 	if os.clock() - (warned[guest] or -WARN_GAP) >= WARN_GAP then

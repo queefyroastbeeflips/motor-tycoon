@@ -151,6 +151,9 @@ function BuriedCadillacService.start()
 		dev.Event:Connect(function(player: Player, action: string)
 			local data = DataService.get(player)
 			if action == "teleport" and fin and player.Character then
+				pcall(function() -- C78: tell the move guard this is a server move
+					require(script.Parent.MoveGuardService).graceChar(player.Character)
+				end)
 				player.Character:PivotTo(CFrame.new(fin.Position + Vector3.new(0, 3, 6)))
 			elseif action == "dig" then
 				print("[DevCadillac] dig ->", BuriedCadillacService.dig(player))
