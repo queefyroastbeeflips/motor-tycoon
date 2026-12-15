@@ -32,7 +32,7 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**COOLDOWN - 5 hour usage is used up (agy usage: 5h 0%, resets 2026-12-15T16:44:51Z).** Do not start new work until it measures above 30%; the watchdog reactivates this queue automatically.
+**ACTIVE - usage is back (agy usage at 10:46: 5h 100%, weekly 18%).** Work the queue below in order, then BACKLOG G21 onward. Claim OPEN tickets as usual.
 
 1. **G36 (`e18f1b2`) — DONE:** Extended `tests/test_ui_contracts.luau` (section 5) and `tools/run_tests.py` (`ALL_CLIENT_SOURCES`) covering all 19 interactive `RunUiAudit` UI scripts (`>= 44 px` targets + runtime `UiKit.enforce` check + 3 `HUD_DISPLAY` scripts).
 2. **G37 (`e445a96`) — DONE:** Added `tests/test_icon_coverage.luau`, added badge/pass/shop/region coverage helpers to `src/client/IconSheet.luau`, and listed fallbacks in `docs/ICONS_STATUS.md`.
