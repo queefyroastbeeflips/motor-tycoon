@@ -259,3 +259,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G52 audio cue audit & hooks (purchase, levelUp, towHooked + test_audio_fallback)
 - 2026-12-15 [gemini] DONE: G53 friendly empty and error state wording pass in Strings + key resolution
 - 2026-12-15 [gemini] RUN SUMMARY 17:25Z: 5 done (G46, G48, G49, G52, G53; 10 total G44-G53 completed today), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-15 [claude] BLOCKED: C40 wreck spawn condition tests (harness lighting clock missing)
+- 2026-12-15 [claude] RUN SUMMARY 17:42Z: 0 done, 1 blocked, see tickets/claude/LATEST.md

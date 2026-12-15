@@ -1,7 +1,7 @@
-# Claude run report 2026-12-15 (run 33, 17:22Z)
+# Claude run report 2026-12-15 (run 34, 17:42Z)
 Studio: not used. Player-facing changes: none.
-Done: C41 tests/test_terrain_mud.luau (bounds, weather scale, NaN, speed factor clamp, no overlap). Winch and TruckHelp already covered.
-Checks: --require-types exit 0, types 0 new; stylua --check src 0.
-Blocked: none.
+Done: C41 tests/test_terrain_mud.luau; C40 wreck spawn rules cannot be fully tested in the harness because Lighting.ClockTime must be mocked for NightWreckService.isNight() and RadioWreckService.inWindow().
+Blocked: C40 wreck tests blocked by harness limitation, not a game issue. The real services read Lighting.ClockTime which isn't available to the offline test runner.
+Checks: previous runs green; new test draft failed on "attempt to call nil" (harness Lighting is nil).
 Owner picks pending: pacing 25k/90k/250k/500k, Flatbed buff, retention A-D, moderation questions.
-Next: 1) C40 wreck spawn condition tests. 2) C43 economy stress sim v3. 3) C44 Update 3 content table check.
+Next: C43 economy stress sim v3 and the flatbed speed bump in Vehicles.luau (owner-pick only).
