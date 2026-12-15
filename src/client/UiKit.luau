@@ -17,24 +17,125 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = {}
 
-UiKit.PALETTE = {
-	INK = Color3.fromRGB(24, 28, 36),
-	CARD = Color3.fromRGB(36, 41, 52),
-	ROW = Color3.fromRGB(46, 52, 66),
-	ROW_ALT = Color3.fromRGB(44, 50, 64),
-	ROW_ACTIVE = Color3.fromRGB(48, 66, 92),
-	TRACK = Color3.fromRGB(20, 23, 30),
-	TEXT = Color3.fromRGB(246, 246, 240),
-	MUTED = Color3.fromRGB(175, 182, 196),
-	GOLD = Color3.fromRGB(255, 205, 60),
-	GREEN = Color3.fromRGB(50, 140, 80),
-	BLUE = Color3.fromRGB(60, 110, 170),
-	AMBER = Color3.fromRGB(215, 145, 45),
-	RED = Color3.fromRGB(150, 55, 55),
-	DISABLED = Color3.fromRGB(85, 85, 90),
-	ON_GOLD = Color3.fromRGB(24, 28, 36),
-	ERROR = Color3.fromRGB(255, 140, 130),
-}
+export type RgbTriplet = { number }
+
+UiKit.PALETTE_RGB = {
+	INK = { 24, 28, 36 },
+	CARD = { 36, 41, 52 },
+	ROW = { 46, 52, 66 },
+	ROW_ALT = { 44, 50, 64 },
+	ROW_ACTIVE = { 48, 66, 92 },
+	TRACK = { 20, 23, 30 },
+	TEXT = { 246, 246, 240 },
+	MUTED = { 182, 190, 204 },
+	GOLD = { 255, 205, 60 },
+	GREEN = { 34, 126, 66 },
+	BLUE = { 54, 106, 168 },
+	AMBER = { 166, 92, 16 },
+	RED = { 150, 55, 55 },
+	DISABLED = { 85, 85, 90 },
+	ON_GOLD = { 24, 28, 36 },
+	ERROR = { 255, 148, 138 },
+	SUCCESS_TEXT = { 106, 222, 146 },
+	INFO_TEXT = { 132, 194, 255 },
+	WARN_TEXT = { 255, 196, 88 },
+} :: { [string]: RgbTriplet }
+
+-- Okabe-Ito-inspired colorblind-safe tokens: zero red-green confusion while meeting >= 4.5:1 WCAG AA contrast.
+UiKit.COLORBLIND_RGB = {
+	INK = { 22, 26, 34 },
+	CARD = { 34, 39, 50 },
+	ROW = { 44, 50, 64 },
+	ROW_ALT = { 42, 48, 62 },
+	ROW_ACTIVE = { 46, 64, 90 },
+	TRACK = { 18, 22, 28 },
+	TEXT = { 248, 248, 244 },
+	MUTED = { 188, 196, 210 },
+	GOLD = { 240, 210, 70 },
+	GREEN = { 0, 124, 116 }, -- teal-cyan replaces grass green
+	BLUE = { 34, 104, 174 },
+	AMBER = { 176, 84, 14 },
+	RED = { 174, 52, 38 }, -- vermilion distinct from teal-green
+	DISABLED = { 85, 85, 90 },
+	ON_GOLD = { 22, 26, 34 },
+	ERROR = { 255, 172, 118 },
+	SUCCESS_TEXT = { 104, 226, 210 },
+	INFO_TEXT = { 128, 200, 255 },
+	WARN_TEXT = { 255, 192, 96 },
+} :: { [string]: RgbTriplet }
+
+local function buildPalette(rgbMap: { [string]: RgbTriplet }): { [string]: Color3 }
+	local out: { [string]: Color3 } = {}
+	for key, c in rgbMap do
+		out[key] = Color3.fromRGB(c[1], c[2], c[3])
+	end
+	return out
+end
+
+UiKit.STANDARD_PALETTE = buildPalette(UiKit.PALETTE_RGB)
+UiKit.COLORBLIND_PALETTE = buildPalette(UiKit.COLORBLIND_RGB)
+UiKit.PALETTE = buildPalette(UiKit.PALETTE_RGB)
+
+local function linearChannel(c255: number): number
+	local v = math.clamp(c255, 0, 255) / 255
+	return if v <= 0.03928 then v / 12.92 else ((v + 0.055) / 1.055) ^ 2.4
+end
+
+function UiKit.luminance(rgb: RgbTriplet): number
+	return 0.2126 * linearChannel(rgb[1])
+		+ 0.7152 * linearChannel(rgb[2])
+		+ 0.0722 * linearChannel(rgb[3])
+end
+
+function UiKit.contrastRatioRgb(a: RgbTriplet, b: RgbTriplet): number
+	local la = UiKit.luminance(a)
+	local lb = UiKit.luminance(b)
+	local hi = math.max(la, lb)
+	local lo = math.min(la, lb)
+	return (hi + 0.05) / (lo + 0.05)
+end
+
+local colorblindEnabled = false
+local paletteListeners: { (boolean) -> () } = {}
+
+function UiKit.isColorblindSafe(): boolean
+	local player = Players.LocalPlayer
+	if player then
+		local attr = player:GetAttribute("Client_ColorblindSafe")
+		if typeof(attr) == "boolean" then
+			return attr
+		end
+	end
+	return colorblindEnabled
+end
+
+function UiKit.activePalette(colorblindSafe: boolean?): { [string]: Color3 }
+	local useCb = if typeof(colorblindSafe) == "boolean"
+		then colorblindSafe
+		else UiKit.isColorblindSafe()
+	return if useCb then UiKit.COLORBLIND_PALETTE else UiKit.STANDARD_PALETTE
+end
+
+function UiKit.setColorblindSafe(enabled: boolean)
+	colorblindEnabled = enabled == true
+	local player = Players.LocalPlayer
+	if player and typeof(player.SetAttribute) == "function" then
+		pcall(function()
+			player:SetAttribute("Client_ColorblindSafe", colorblindEnabled)
+		end)
+	end
+	local source = if colorblindEnabled then UiKit.COLORBLIND_PALETTE else UiKit.STANDARD_PALETTE
+	for key, col in source do
+		UiKit.PALETTE[key] = col
+	end
+	for _, listener in paletteListeners do
+		listener(colorblindEnabled)
+	end
+end
+
+function UiKit.onPaletteChanged(callback: (boolean) -> ())
+	table.insert(paletteListeners, callback)
+end
 
 UiKit.FONTS = {
 	TITLE = Enum.Font.GothamBlack,

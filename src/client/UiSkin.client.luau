@@ -190,3 +190,58 @@ playerGui.ChildAdded:Connect(watch)
 for _, gui in playerGui:GetChildren() do
 	watch(gui)
 end
+
+local function closeColorSq(a: Color3, b: Color3): boolean
+	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.05
+end
+
+local function retintGui(colorblind: boolean)
+	local fromPal = if colorblind then UiKit.STANDARD_PALETTE else UiKit.COLORBLIND_PALETTE
+	local toPal = if colorblind then UiKit.COLORBLIND_PALETTE else UiKit.STANDARD_PALETTE
+	local swapKeys = {
+		"INK",
+		"CARD",
+		"ROW",
+		"ROW_ALT",
+		"ROW_ACTIVE",
+		"TRACK",
+		"GOLD",
+		"GREEN",
+		"BLUE",
+		"AMBER",
+		"RED",
+	}
+	for _, gui in playerGui:GetChildren() do
+		if gui:IsA("ScreenGui") and not SKIP_GUIS[gui.Name] then
+			for _, obj in gui:GetDescendants() do
+				if obj:IsA("GuiObject") then
+					for _, key in swapKeys do
+						if closeColorSq(obj.BackgroundColor3, fromPal[key]) then
+							obj.BackgroundColor3 = toPal[key]
+							break
+						end
+					end
+					if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+						if closeColorSq((obj :: TextLabel).TextColor3, fromPal.ERROR) then
+							(obj :: TextLabel).TextColor3 = toPal.ERROR
+						elseif closeColorSq((obj :: TextLabel).TextColor3, fromPal.GOLD) then
+							(obj :: TextLabel).TextColor3 = toPal.GOLD
+						end
+					end
+				elseif obj:IsA("UIStroke") and closeColorSq(obj.Color, fromPal.GOLD) then
+					obj.Color = toPal.GOLD
+				end
+			end
+		end
+	end
+end
+
+player:GetAttributeChangedSignal("Client_ColorblindSafe"):Connect(function()
+	local enabled = player:GetAttribute("Client_ColorblindSafe") == true
+	UiKit.setColorblindSafe(enabled)
+	retintGui(enabled)
+end)
+if player:GetAttribute("Client_ColorblindSafe") == true then
+	UiKit.setColorblindSafe(true)
+	retintGui(true)
+end
