@@ -2,7 +2,17 @@
 -- Goal marker: shows where the current objective is and how far. Off screen it sits at the edge, on the side to turn
 -- to. Display only; GuideService picks the place.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Guide = require(Config:WaitForChild("Guide"))
+local Objectives = require(Config:WaitForChild("Objectives"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 
@@ -35,6 +45,236 @@ markerLimit.Parent = marker
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = marker
+
+-- First-run step overlay (G11): wired to Config/Guide.STEPS, skippable, never blocks input.
+do
+	UiKit.enforce(gui)
+
+	local overlay = Instance.new("Frame")
+	overlay.Name = "TutorialOverlay"
+	overlay.Active = false
+	overlay.AnchorPoint = Vector2.new(0.5, 0)
+	overlay.Position = UDim2.new(0.5, 0, 0, 62)
+	overlay.Size = UDim2.fromOffset(360, 94)
+	overlay.BackgroundColor3 = P.INK
+	overlay.BackgroundTransparency = 0.08
+	overlay.Visible = false
+	overlay.Parent = gui
+
+	local oCorner = Instance.new("UICorner")
+	oCorner.CornerRadius = UDim.new(0, 10)
+	oCorner.Parent = overlay
+
+	local oStroke = Instance.new("UIStroke")
+	oStroke.Thickness = 1.5
+	oStroke.Color = P.GOLD
+	oStroke.Transparency = 0.2
+	oStroke.Parent = overlay
+
+	local stepLabel = Instance.new("TextLabel")
+	stepLabel.Size = UDim2.new(1, -112, 0, 22)
+	stepLabel.Position = UDim2.fromOffset(10, 6)
+	stepLabel.BackgroundTransparency = 1
+	stepLabel.TextXAlignment = Enum.TextXAlignment.Left
+	stepLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	stepLabel.Font = F.BOLD
+	stepLabel.TextColor3 = P.GOLD
+	stepLabel.TextScaled = true
+	stepLabel.Active = false
+	stepLabel.Parent = overlay
+	local sLimit = Instance.new("UITextSizeConstraint")
+	sLimit.MaxTextSize = 15
+	sLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	sLimit.Parent = stepLabel
+
+	local bodyLabel = Instance.new("TextLabel")
+	bodyLabel.Size = UDim2.new(1, -112, 1, -46)
+	bodyLabel.Position = UDim2.fromOffset(10, 28)
+	bodyLabel.BackgroundTransparency = 1
+	bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+	bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+	bodyLabel.TextWrapped = true
+	bodyLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	bodyLabel.Font = F.REGULAR
+	bodyLabel.TextColor3 = P.TEXT
+	bodyLabel.TextScaled = true
+	bodyLabel.Active = false
+	bodyLabel.Parent = overlay
+	local bLimit = Instance.new("UITextSizeConstraint")
+	bLimit.MaxTextSize = 13
+	bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	bLimit.Parent = bodyLabel
+
+	local dotsRow = Instance.new("Frame")
+	dotsRow.Size = UDim2.new(1, -112, 0, 8)
+	dotsRow.Position = UDim2.new(0, 10, 1, -14)
+	dotsRow.BackgroundTransparency = 1
+	dotsRow.Active = false
+	dotsRow.Parent = overlay
+	local dots: { Frame } = {}
+	for i = 1, #Guide.STEPS do
+		local dot = Instance.new("Frame")
+		dot.Size = UDim2.fromOffset(18, 5)
+		dot.Position = UDim2.fromOffset((i - 1) * 24, 0)
+		dot.BackgroundColor3 = P.DISABLED
+		dot.Active = false
+		dot.Parent = dotsRow
+		local dCorner = Instance.new("UICorner")
+		dCorner.CornerRadius = UDim.new(1, 0)
+		dCorner.Parent = dot
+		dots[i] = dot
+	end
+
+	local nextBtn = Instance.new("TextButton")
+	nextBtn.Name = "NextStep"
+	nextBtn.AnchorPoint = Vector2.new(1, 0)
+	nextBtn.Size = UDim2.fromOffset(92, 44)
+	nextBtn.Position = UDim2.new(1, -6, 0, 4)
+	nextBtn.BackgroundColor3 = P.BLUE
+	nextBtn.Font = F.BOLD
+	nextBtn.TextColor3 = P.TEXT
+	nextBtn.TextScaled = true
+	nextBtn.Text = "Next"
+	nextBtn.Parent = overlay
+	local nCorner = Instance.new("UICorner")
+	nCorner.CornerRadius = UDim.new(0, 8)
+	nCorner.Parent = nextBtn
+	local nLimit = Instance.new("UITextSizeConstraint")
+	nLimit.MaxTextSize = 14
+	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nLimit.Parent = nextBtn
+
+	local skipBtn = Instance.new("TextButton")
+	skipBtn.Name = "SkipGuide"
+	skipBtn.AnchorPoint = Vector2.new(1, 1)
+	skipBtn.Size = UDim2.fromOffset(92, 44)
+	skipBtn.Position = UDim2.new(1, -6, 1, -4)
+	skipBtn.BackgroundColor3 = P.ROW
+	skipBtn.Font = F.BODY
+	skipBtn.TextColor3 = P.MUTED
+	skipBtn.TextScaled = true
+	skipBtn.Text = "Skip"
+	skipBtn.Parent = overlay
+	local kCorner = Instance.new("UICorner")
+	kCorner.CornerRadius = UDim.new(0, 8)
+	kCorner.Parent = skipBtn
+	local kLimit = Instance.new("UITextSizeConstraint")
+	kLimit.MaxTextSize = 14
+	kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	kLimit.Parent = skipBtn
+
+	local currentStep = 1
+	local manualStep = false
+	local skipped = false
+	local currentGoalId: string? = nil
+
+	local function layoutOverlay()
+		local cam = workspace.CurrentCamera
+		local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
+		local narrow = view.X < 460
+		local short = view.Y < 500
+		if narrow then
+			overlay.Size = UDim2.fromOffset(math.min(328, view.X - 24), 104)
+			overlay.Position = UDim2.new(0.5, 0, 0, 100)
+		elseif short then
+			overlay.Size = UDim2.fromOffset(348, 96)
+			overlay.Position = UDim2.new(0.5, 0, 0, 98)
+		else
+			overlay.Size = UDim2.fromOffset(370, 96)
+			overlay.Position = UDim2.new(0.5, 0, 0, 62)
+		end
+	end
+
+	local function renderStep(index: number)
+		local total = #Guide.STEPS
+		if total == 0 then
+			overlay.Visible = false
+			return
+		end
+		currentStep = math.clamp(index, 1, total)
+		local step = Guide.STEPS[currentStep]
+		stepLabel.Text = step.title
+		bodyLabel.Text = step.body
+		nextBtn.Text = if currentStep >= total then "Done" else "Next"
+		for i, dot in dots do
+			dot.BackgroundColor3 = if i == currentStep
+				then P.GOLD
+				elseif i < currentStep then P.GREEN
+				else P.DISABLED
+		end
+	end
+
+	local function syncFromGuide()
+		if skipped then
+			overlay.Visible = false
+			return
+		end
+		local tierAttr = player:GetAttribute("Tier")
+		local tier = if typeof(tierAttr) == "number" then tierAttr else 0
+		local guideName = player:GetAttribute("GuideName")
+		local nameStr = if typeof(guideName) == "string" then guideName else nil
+		local matched = Guide.stepForGoal(currentGoalId, nameStr)
+		if tier >= 1 and player:GetAttribute("NewDriver") ~= true and not manualStep then
+			overlay.Visible = false
+			return
+		end
+		if matched and not manualStep then
+			renderStep(matched)
+			overlay.Visible = true
+		elseif player:GetAttribute("NewDriver") == true then
+			renderStep(currentStep)
+			overlay.Visible = true
+		elseif not manualStep then
+			overlay.Visible = false
+		end
+	end
+
+	nextBtn.Activated:Connect(function()
+		if currentStep >= #Guide.STEPS then
+			skipped = true
+			overlay.Visible = false
+		else
+			manualStep = true
+			renderStep(currentStep + 1)
+			overlay.Visible = true
+		end
+	end)
+
+	skipBtn.Activated:Connect(function()
+		skipped = true
+		overlay.Visible = false
+	end)
+
+	Remotes.get("Objective").OnClientEvent:Connect(function(payload: unknown)
+		if typeof(payload) == "table" then
+			local data = payload :: { index: unknown, upgrade: unknown }
+			if typeof(data.upgrade) == "table" then
+				currentGoalId = "upgrade"
+			elseif typeof(data.index) == "number" and Objectives[data.index] then
+				currentGoalId = Objectives[data.index].id
+			end
+			manualStep = false
+			syncFromGuide()
+		end
+	end)
+
+	player:GetAttributeChangedSignal("GuideName"):Connect(function()
+		if not skipped then
+			syncFromGuide()
+		end
+	end)
+	player:GetAttributeChangedSignal("NewDriver"):Connect(function()
+		if not skipped then
+			syncFromGuide()
+		end
+	end)
+
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOverlay)
+	end
+	layoutOverlay()
+	syncFromGuide()
+end
 
 -- Once, for a brand new player: turn the camera from the shop wall in front of the spawn towards the first crate.
 task.spawn(function()

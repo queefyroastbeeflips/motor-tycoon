@@ -85,4 +85,93 @@ function Guide.pick(
 	return FIXED[goal]
 end
 
+export type TutorialStep = {
+	id: string,
+	title: string,
+	body: string,
+	goals: { string },
+	place: string,
+}
+
+-- First-run step overlay text (drive, tow, sell, upgrade): wired to Guide.client.luau.
+Guide.STEPS = {
+	{
+		id = "drive",
+		title = "1. Drive Your Truck",
+		body = "Claim your free truck at the Starter Garage and drive toward a glowing Crate or Wreck marker.",
+		goals = { "salvage", "strip_more", "get_pickup" },
+		place = "StarterGarage",
+	},
+	{
+		id = "tow",
+		title = "2. Tow & Haul Wrecks",
+		body = "Back up to a Car Wreck and use Tow / Winch (or fill your bed) to haul heavy salvage.",
+		goals = { "haul" },
+		place = "Wreck",
+	},
+	{
+		id = "sell",
+		title = "3. Sell at the Dealer",
+		body = "Follow the Scrap Dealer arrow and park on the pad to cash in your load and unlock Tier 1.",
+		goals = { "sell", "sell_load", "reach_tier1", "first_contract" },
+		place = "LocalScrapDealer",
+	},
+	{
+		id = "upgrade",
+		title = "4. Upgrade & Expand",
+		body = "Spend cash on cutting tools, yard machines, and new truck parts at the Shops and Garage.",
+		goals = {
+			"buy_tool",
+			"use_torch",
+			"buy_machine",
+			"place_machine",
+			"process",
+			"buy_trailer",
+			"buy_press",
+			"buy_big_truck",
+			"upgrade",
+		},
+		place = "IronworksEquipment",
+	},
+} :: { TutorialStep }
+
+local STEP_BY_PLACE: { [string]: number } = {
+	Crate = 1,
+	StarterGarage = 1,
+	Wreck = 2,
+	LocalScrapDealer = 3,
+	ContractBoard = 3,
+	Yard = 4,
+	Machine = 4,
+	IronworksEquipment = 4,
+	MillersHardware = 4,
+	WestfieldMotors = 4,
+	CountyTrailerSales = 4,
+}
+
+-- Matches either an active Objective id or GuideName attribute to one of the 4 tutorial steps.
+function Guide.stepForGoal(goalId: string?, guideName: string?): number?
+	if typeof(goalId) == "string" and goalId ~= "" then
+		for index, step in Guide.STEPS do
+			for _, id in step.goals do
+				if id == goalId then
+					return index
+				end
+			end
+		end
+	end
+	if typeof(guideName) == "string" and guideName ~= "" then
+		local direct = STEP_BY_PLACE[guideName]
+		if direct then
+			return direct
+		end
+		for place, displayName in Guide.NAMES do
+			if displayName == guideName and STEP_BY_PLACE[place] then
+				return STEP_BY_PLACE[place]
+			end
+		end
+	end
+	return nil
+end
+
 return Guide
