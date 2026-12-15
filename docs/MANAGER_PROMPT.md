@@ -62,3 +62,7 @@ The release plan is docs/RELEASE_PLAN.md. Release-gate items (C77+ marked RELEAS
 
 ## Base design on research
 Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboarding, retention and discovery guidance). Prefer proven patterns: fast first fun, a joyful moment after the first loop, long-term goals, optional cosmetic monetization, no pay to win. Manager: when you have web search, add new findings to that file each week.
+
+
+## Usage saver (management 2026-12-15)
+Before doing anything, run git log since your last run (BOARD line time). If there are no new commits AND every lane queue in MANAGER_READY has at least 6 open numbered items AND docs/RELEASE_PLAN.md status is current, reply with one line ("no change, queues full") and STOP: no edits, no web search. Do real work only when commits changed or a queue is under 6. Keep web research to the weekly C89 reread. Use Haiku-level brevity: short notes, no repeating old text.

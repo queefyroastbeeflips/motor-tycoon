@@ -80,3 +80,7 @@ The release plan is docs/RELEASE_PLAN.md. Release-gate items (C77+ marked RELEAS
 
 ## Base design on research
 Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboarding, retention and discovery guidance). Prefer proven patterns: fast first fun, a joyful moment after the first loop, long-term goals, optional cosmetic monetization, no pay to win. Manager: when you have web search, add new findings to that file each week.
+
+
+## Usage saver (management 2026-12-15)
+Read only the files your current item needs; do not reread whole docs every run. One short report at the end (5 lines). Do not re-verify work that CI already checks (the offline tests run once per commit batch, not after every edit). Do not paste long outputs into reports or the chat. When the queue is empty after refill rules, stop instead of re-auditing.

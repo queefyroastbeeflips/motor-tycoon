@@ -24,3 +24,7 @@ Before starting work: run `gh run list --limit 1 --json conclusion` (gh is signe
 
 ## Base design on research
 Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboarding, retention and discovery guidance). Prefer proven patterns: fast first fun, a joyful moment after the first loop, long-term goals, optional cosmetic monetization, no pay to win. Manager: when you have web search, add new findings to that file each week.
+
+
+## When parked, do nothing (usage saver, management 2026-12-15)
+First read only the "## Gemini" header in docs/tickets/MANAGER_READY.md. If it says COOLDOWN, Paused, or parked: reply with the single line "parked, no work" and STOP. Do not edit any file, do not write a report, do not commit, do not read other docs. The watchdog un-parks you. Every parked check that writes anything wastes the weekly allowance you are saving.
