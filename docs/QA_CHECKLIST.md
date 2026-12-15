@@ -1,5 +1,7 @@
 # Motor Tycoon QA checklist (planner, 2026-12-02)
 
+**Studio QA, 2026-12-15:** Daily Streak day-3/day-7 HUD and toast plus the gold pickup plate verified; garage application and clean Output not confirmed. X1 spawn, marker totals and quarry center support verified; full launch-region drive remains open. Checks 51–54 remain open (client viewport `1×1`); convoy receipt and jobs board were absent from the loaded snapshot. G5 local sheets opened; visual acceptance remains open. See `HANDOFF.md` for evidence.
+
 Everything the build lane marked "NOT verified" in HANDOFF.md, turned into steps you can follow. Tick a box, write what
 you saw, and tell the planner chat (or put it in docs/QA_RESULTS.md). One failed box becomes a fix in the build queue.
 

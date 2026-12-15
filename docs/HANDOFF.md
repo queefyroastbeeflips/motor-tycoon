@@ -1,5 +1,12 @@
 # Handoff / Dev Log
 
+## 2026-12-15 04:06 UTC [Studio QA]
+
+- Used the owner-approved dev place `104536036654705` in solo Studio Play with a fresh in-memory profile. Day 3 showed the Daily Teal toast; day 7 showed the gold-plate toast and the starter pickup plate was gold (RGB 212/175/55). Garage paint application and a clean Output were not confirmed.
+- X1: join and respawn landed on the supported Westfield pad at `(-14, 3.375, -68)`; launch-region counts were `45/30/35/30/20`. All 32 Crusher Quarry marker centers were dry and supported. `MapAudit` reported 664 passed, 0 failed. The loop driver reached the Ironworks gate checkpoint, but full four-region traversal was not confirmed.
+- G2/G4 blocked: the loaded build lacked `ConvoyUi`, `JobsUi` and `convoyV2`. G1/G2/G3/G6 device/controller checks were not verified: the simulated client viewport remained `1×1`. Neither observation establishes a gameplay regression on the current repo build.
+- G5: opened the local icon and badge sheets (1792×1024 each) and minimap sheet (1024×128). Visual acceptance and asset wiring are still open; nothing uploaded or published. Play stopped, `FreshProfile` was restored to unset, and the simulator was returned to default.
+
 - **2026-12-15 03:43 UTC [Studio QA] Studio unavailable:** The launcher and the only connected Studio both point to the released Motor Tycoon: Salvage and Haul (place 104536036654705, universe 10780541589). No separate private TEST target was verified. No playtest or Studio changes; all queued checks remain open. Update the launcher to an owner-approved private TEST target before running QA.
 
 ## 2026-11-30 (night 1)

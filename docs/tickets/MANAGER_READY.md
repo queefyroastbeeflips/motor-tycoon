@@ -34,6 +34,8 @@ Take items in order, one at a time. Continue the in-flight first item before cla
 
 ## Gemini
 
+- **Studio QA follow-up (2026-12-15; G1–G4/G6):** Compare the current UI build against the loaded Studio snapshot, which lacked `ConvoyUi`, `JobsUi` and `convoyV2`. Hand QA the exact candidate revision and reproduce with an actual non-`1×1` client viewport before rerunning the receipt, jobs board and phone/controller acceptance checks below. Keep Claude's C1 server contract separate; this run did not establish a gameplay regression.
+
 `docs/tickets/gemini/LATEST.md` reports G1–G6 done. Check `DONE/` for evidence, not the older `docs/GEMINI_NEXT.md` instructions. Phone/controller QA is still pending. The G4 `DailyJobsActive` server attribute is assigned to Claude under C1; do not edit server files. Open the checkout on current `main` in Antigravity and say `go`. Work in this order, one ticket at a time: **G7 (CI lint first), G8a, G8b, G9b, G9a**. G8/G9 each need both subtickets before ticking the parent. No Studio, Roblox uploads, publishing or pushing.
 
 Continue with G10 onward in `docs/BACKLOG.md` in order, subject to the shared-folder rule. Always end a run with `docs/tickets/gemini/LATEST.md`.
