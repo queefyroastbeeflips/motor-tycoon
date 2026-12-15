@@ -144,14 +144,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C55 BUILD DataStore safety: already shipped (retry with backoff, session lock, save on leave and BindToClose in DataService; tests test_datastore_failures, test_game_data, test_migrate). Known gap: newer-schema relabel, reported to the DataService lane.
 - [x] C56 Performance pass: caps already exist (12 loose parts per player, 150 per server, 2 live night/storm wrecks, parts tick at 1 Hz, no server per-frame part work); added server-cap test in test_part_world
 - [ ] C57 BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
-- [ ] C58 BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
-- [ ] G54 BUILD winch rescue UI for the new Winch daily job: stuck-truck marker, rope/tension indicator, rescue progress bar and payout toast, flag-gated, phone-safe.
-- [ ] G55 BUILD icons and garage cards for the new Recovery Buggy and Heavy Wrecker tow vehicles (icon keys, shop entries, stat bars).
-- [ ] G56 BUILD 3D look for Recovery Buggy and Heavy Wrecker: simple low-poly models or recolored existing rigs with wheels, wired like other vehicles.
-- [ ] G57 BUILD recipes and garage keys UI: recipe list with owned parts, craft button with confirm, key badge on locked garages.
-- [ ] G58 BUILD storm weekend visuals: rain/dust particles, darker sky tint, wind sound cue, respects low graphics and reduced motion.
-- [ ] G59 BUILD comeback gift and streak catch-up popup: friendly card, claim button, reduced-motion safe.
-- [ ] G60 BUILD report/mute/block UI for chat and trade: small menu on player names, confirm step, clear feedback.
-- [ ] G61 BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop.
-- [ ] G62 POLISH garage and shop: smooth card transitions, better empty states, vehicle turntable preview in the garage.
-- [ ] G63 POLISH map: region unlock celebration, route line to the next objective, nicer pins for jobs and winch rescues.
+- [~] C58 BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
