@@ -232,3 +232,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 15:16 UTC [claude] run 3 ended with 6 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: DecorService tests; duplicates C28-C31,C33,C36 closed
 - 2026-12-15 [claude] RUN SUMMARY 15:18Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] BLOCKED: HornService test: harness cannot load it (VehicleService/Audio require path, "index nil with Config"); needs a harness fake, dropped
+- 2026-12-15 [claude] RUN SUMMARY 16:12Z: 0 done, 1 blocked, see tickets/claude/LATEST.md
