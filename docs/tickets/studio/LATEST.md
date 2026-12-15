@@ -30,3 +30,9 @@ Lock: taken at 08:42Z (owner: qa), released at the end of this run.
 - Add a dev hook that opens each panel (Auction, Trade, Roll, Daily, Stats) and stalls the remote, so G7 can be checked without a human.
 - Add a dev hook for Celebrate so reducedMotion can be checked.
 - Clean up the stray Rojo servers on 34872 and 34942 (owner or lane decision; not touched).
+
+## Studio QA run 2026-12-15T10:42Z (smoke only)
+- Studio: place 104536036654705 / universe 10780541589, Edit then Play, lock taken and released, nothing published or saved.
+- PASSED: Play starts; console shows server and client started, MapAudit SUMMARY ALL PASS (572 pass, 0 fail, 25364 parts, busiest chunk 364, 921 road parts); 33 ScreenGuis load on the client; no errors or warnings in console.
+- NOT VERIFIED: G10/G11/G12/G17 size checks (viewport reads 1x1). G7, G9, G8/G13/G14 uploads not tested (need dev hooks / owner uploads). Driving routes not tested.
+- Note: the client has no "Loading" ScreenGui at 25s in; G17 title/loading screens (commit 8499905) not confirmed as shown in Studio, since Studio has no real viewport.
