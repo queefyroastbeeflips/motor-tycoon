@@ -95,3 +95,6 @@ Every one of the 28 client to server remotes in `Remotes.NAMES` has a `RateLimit
    (`os` is read-only), so it is not covered offline.
 4. Requested remotes (RenameVehicle, RepairVehicle, PassAction, PassState below) are not built; they need a limit entry
    and a row here when they are.
+
+### C16 update (claude, 2026-12-15)
+Gap 1 is closed: `RateLimit.allow` now refuses (returns false, warns) a key with no `LIMITS` entry instead of allowing it. Every shipped key, including the six Trade keys, has an entry and is pinned in `tests/test_remote_validation.luau`. Prompts pass an explicit limit, so they are unaffected. Not verified in Studio.

@@ -91,12 +91,14 @@ local function recordDrop(player: Player, s: PlayerState, key: string, now: numb
 	end
 end
 
--- True if the request may run. `limit` overrides the table entry (used for prompts).
+-- True if the request may run. `limit` overrides the table entry (used for prompts). Unknown key: false.
 function RateLimit.allow(player: Player, key: string, limit: Limit?): boolean
 	local l = limit or RateLimit.LIMITS[key]
 	if not l then
-		warn("[RateLimit] no limit for key " .. key .. "; allowing")
-		return true
+		-- Fail closed: a typo'd or forgotten key must not leave a remote unlimited. tests/test_remote_validation.luau
+		-- pins every shipped key, so this only fires for a key nobody registered.
+		warn("[RateLimit] no limit for key " .. key .. "; refusing")
+		return false
 	end
 	local s = stateFor(player)
 	local now = os.clock()

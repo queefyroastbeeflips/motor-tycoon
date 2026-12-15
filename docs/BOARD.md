@@ -153,3 +153,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C12 settings validation
 - 2026-12-15 [claude] DONE: C12, C13
 - 2026-12-15 [claude] RUN SUMMARY 12:55Z: 3 done (C15, C12, C13), 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: C16 authority audit + RateLimit fail-open
+- 2026-12-15 [claude] DONE: C16 RateLimit fail-closed
+- 2026-12-15 [claude] RUN SUMMARY 13:15Z: 4 done (C15, C12, C13, C16), 0 blocked, see tickets/claude/LATEST.md

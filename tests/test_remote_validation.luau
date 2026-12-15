@@ -42,7 +42,7 @@ end
 for _, n in CLIENT_TO_SERVER do
 	check(names[n] == true, n .. " is a registered remote")
 	local l = RateLimit.LIMITS[n]
-	check(l ~= nil, n .. " has a rate limit (an unknown key is allowed through, see below)")
+	check(l ~= nil, n .. " has a rate limit (an unknown key is refused, see below)")
 	check(
 		l.rate > 0 and l.rate <= 10 and l.burst >= 1 and l.burst <= 10,
 		n .. " limit is positive and tight"
@@ -100,8 +100,9 @@ check(
 check(RateLimit.dropped(c) >= 190, "the rest are counted as dropped")
 check(player(4):GetAttribute("FloodFlag") == nil, "other players are not flagged")
 
--- Pinned known gap (fail-open): a key with no limit warns and ALLOWS. The list above is what guards against it.
+-- Fail closed (C16): a key with no limit is refused, not allowed. An explicit limit still works for prompts.
+check(RateLimit.allow(player(5), "NoSuchRemote") == false, "unknown key is refused (fail closed)")
 check(
-	RateLimit.allow(player(5), "NoSuchRemote") == true,
-	"unknown key is allowed (documented fail-open)"
+	RateLimit.allow(player(5), "adhoc", { rate = 1, burst = 1 }) == true,
+	"an explicit limit still applies"
 )
