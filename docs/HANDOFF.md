@@ -2276,3 +2276,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C46 tests/test_migrate.luau (old save shapes keep cash, machines, trucks; idempotent); C45 closed as covered. migrate() was already a pure helper. No runtime change.
 
 2026-12-15 (claude): C41 tests/test_terrain_mud.luau. No runtime change.
+
+2026-12-15 (gemini): G44-G53 client polish, icons, HUD count-up/toasts, map pin filters, Pass track polish, audio cue hooks, tablet/phone 14 px contracts, and Strings wording pass all landed (offline tests 111/111 PASS; unrelated untracked Claude test `tests/test_radio_night_wreck.luau` failed with `positionForWeek` `attempt to index nil with 'new'`, left untouched).

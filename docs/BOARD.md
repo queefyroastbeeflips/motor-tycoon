@@ -251,3 +251,11 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 17:20 UTC [claude] run 3 ended with 4 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C41 mud rule tests
 - 2026-12-15 [claude] RUN SUMMARY 17:22Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 17:22 UTC [claude] run 4 ended with 3 open items left; starting the next run now
+- 2026-12-15 [gemini] DONE: G46 notification toast queue (max 3 visible, dedupe, 4 s life + test_toast_queue)
+- 2026-12-15 [gemini] DONE: G48 HUD cash/XP count-up animation helper (HudCountUp 0.4 s cap + Motion skip)
+- 2026-12-15 [gemini] DONE: G49 tablet and phone layout contracts (UiKit safeAreaInsets/fitRect + 14 px min text)
+- 2026-12-15 [gemini] DONE: G52 audio cue audit & hooks (purchase, levelUp, towHooked + test_audio_fallback)
+- 2026-12-15 [gemini] DONE: G53 friendly empty and error state wording pass in Strings + key resolution
+- 2026-12-15 [gemini] RUN SUMMARY 17:25Z: 5 done (G46, G48, G49, G52, G53; 10 total G44-G53 completed today), 0 blocked, see tickets/gemini/LATEST.md

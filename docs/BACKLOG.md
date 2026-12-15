@@ -107,14 +107,14 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] X17 (2026-12-15 manager, queued, parked) Weather and region atmosphere regression test: transitions from every region to every neighbour stay legal (follows X5).
 - [x] G44 (2026-12-15, gemini) Garage vehicle stat bars: animated stat bars (speed, haul, toughness) with colorblind-safe palette, tests for bar math at 0 and max. See `docs/tickets/gemini/DONE/G44-garage-vehicle-stat-bars.result.md`.
 - [x] G45 (2026-12-15, gemini) Tutorial step highlights: pulsing outline helper for the first-run steps, respects Motion reduced mode, offline test for step order. See `docs/tickets/gemini/DONE/G45-tutorial-step-highlights.result.md`.
-- [~] G46 (2026-12-15, gemini) Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow.
+- [x] G46 (2026-12-15, gemini) Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow. See `docs/tickets/gemini/DONE/G46-notification-toast-queue.result.md`.
 - [x] G47 (2026-12-15, gemini) Inventory/part icons second pass: fill any missing icon keys, add fallback glyph test, update IconSheet coverage. See `docs/tickets/gemini/DONE/G47-inventory-part-icons-pass2.result.md`.
-- [~] G48 (2026-12-15, gemini) HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests.
-- [~] G49 (2026-12-15, gemini) Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel.
+- [x] G48 (2026-12-15, gemini) HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests. See `docs/tickets/gemini/DONE/G48-hud-cash-xp-countup.result.md`.
+- [x] G49 (2026-12-15, gemini) Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel. See `docs/tickets/gemini/DONE/G49-tablet-phone-layout-contracts.result.md`.
 - [x] G50 (2026-12-15, gemini) Map legend and pin filter UI: toggle by pin type, remembers choice for the session, tests for filter logic. See `docs/tickets/gemini/DONE/G50-map-legend-pin-filter.result.md`.
 - [x] G51 (2026-12-15, gemini) Pass screen reward track polish: claimed/locked/next states, progress bar math tests, strings keys. See `docs/tickets/gemini/DONE/G51-pass-screen-track-polish.result.md`.
-- [~] G52 (2026-12-15, gemini) Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests.
-- [~] G53 (2026-12-15, gemini) Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green.
+- [x] G52 (2026-12-15, gemini) Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests. See `docs/tickets/gemini/DONE/G52-sound-cue-audit-hooks.result.md`.
+- [x] G53 (2026-12-15, gemini) Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green. See `docs/tickets/gemini/DONE/G53-empty-error-wording-pass.result.md`.
 - [x] C29 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) Server authority fixes from the C16 audit: fail-closed rate limiter for unknown keys, with tests.
 - [x] C30 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) Flatbed vs Heavy Pickup weight/price: propose two balanced options in docs/DESIGN (do not change Config; owner picks).
 - [x] C31 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) DataStore retry/backoff pure helper with offline tests for budget exhaustion and partial failure.
@@ -126,7 +126,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C37 Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
 - [x] C38 (Showroom tests added; Barn rules already in Config/Barn + test_barn_keys) Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 - [x] C39 (Bulletin test added; Guide and FirstTip already in test_guide, test_first_tips) Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
-- [ ] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
+- [~] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
 - [x] C41 (Terrain mud test added; Winch and TruckHelp already in test_winch, test_truck_help) Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
 - [x] C42 Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
 - [ ] C43 Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.

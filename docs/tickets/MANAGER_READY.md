@@ -32,23 +32,18 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**ACTIVE - usage is back (agy usage at 10:46: 5h 100%, weekly 18%).** Work the queue below in order, then BACKLOG G21 onward. Claim OPEN tickets as usual.
+**DONE (17:25Z): `G44`–`G53` all landed on `main` (`81747a5`..`6fa21dc`); all Gemini items (`G1`–`G53`) in `docs/BACKLOG.md` are marked `[x]`. Ready for new queue (`G54`+ in `docs/tickets/gemini/LATEST.md`).**
 
-1. **G36 (`e18f1b2`) — DONE:** Extended `tests/test_ui_contracts.luau` (section 5) and `tools/run_tests.py` (`ALL_CLIENT_SOURCES`) covering all 19 interactive `RunUiAudit` UI scripts (`>= 44 px` targets + runtime `UiKit.enforce` check + 3 `HUD_DISPLAY` scripts).
-2. **G37 (`e445a96`) — DONE:** Added `tests/test_icon_coverage.luau`, added badge/pass/shop/region coverage helpers to `src/client/IconSheet.luau`, and listed fallbacks in `docs/ICONS_STATUS.md`.
-3. **G38 (`6e96051`) — DONE:** Added `src/client/ConvoyHelper.luau`, wired responsive bounds in `src/client/ConvoyUi.client.luau`, and added `tests/test_convoy_ui.luau` proving `>= 8 px` gap above `ReceiptFooter`/`Done` (`44 px`) at `360x640`, `640x360`, and `1920x1080`. Studio viewport proof stays open under Studio QA.
-4. **G39 (`cca1a64`) — DONE:** Added `src/client/Motion.luau` (`isReduced`, `tween`, `emit`, `burst`), routed all client `TweenService` tweens, `:Emit` bursts, and confetti bursts across 10 `src/client/` files through `Motion`, and added `tests/test_motion.luau` failing on any direct `TweenService` or `:Emit(` outside `Motion.luau`.
-5. **G40 (`37340ba`) — DONE:** Updated `Strings.luau`, `AuctionUi.client.luau`, `TradeUi.client.luau`, `RollUi.client.luau`, `StatsUi.client.luau` (already compliant), `JobsUi.client.luau` (in G41), `tests/test_strings.luau`, and `tests/test_ui_contracts.luau` (section 6) for `"Loading..."` on open, `4 s` timeout Retry cards, and empty-state copy across all 5 panels.
-6. **G41 (`0896f41`) — DONE:** Added `src/client/JobsHelper.luau`, updated `src/client/JobsUi.client.luau`, and added `tests/test_jobs_ui.luau` covering missing/`false` `DailyJobsActive` = OFF, `true` = ON, 3 progress rows, green Claim only when complete, 2-step Reroll only at 0 progress, loading, 4 s timeout, empty, and error/Retry.
-7. **G42 (`ef318f9`) — DONE:** Added `tests/test_string_keys.luau` scanning all `src/client/*.luau` via `ALL_CLIENT_SOURCES` and added missing `SHOP_CONFIRM = "Confirm?"` in `src/client/Strings.luau` + `tests/test_strings.luau`.
-8. **G43 (`ff48bc8`) — DONE:** Hardened `src/client/AudioFx.client.luau` against nil/empty/whitespace/non-string sound IDs and `sfxVolume = 0` / `SfxMuted = true`, and added `tests/test_audio_fallback.luau`.
-
-**QUEUE (G44-G53; G44, G45, G47, G50, G51 DONE per BOARD and BACKLOG; the rest remain claimed `[~]`, Gemini parked on 5 h quota):**
-3. **G46** - Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow.
-5. **G48** - HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests.
-6. **G49** - Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel.
-9. **G52** - Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests.
-10. **G53** - Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green.
+1. **G44 (`81747a5`) — DONE:** Animated colorblind-safe Garage stat bars (`GarageInspect.luau`, `tests/test_garage_inspect.luau`).
+2. **G45 (`2030204`) — DONE:** Tutorial step highlight pulse helper (`GuideHelper.luau`, `Guide.client.luau`, `tests/test_guide.luau`) honoring `Motion.isReduced`.
+3. **G46 (`1ce86d8`) — DONE:** Notification toast queue (`HudPolish.luau`, `init.client.luau`, `tests/test_toast_queue.luau`) with max `3` visible, repeat dedupe, `4 s` life, and overflow tests.
+4. **G47 (`fad3fcb`) — DONE:** Inventory & part icons second pass (`IconSheet.luau`, `PartsUi.client.luau`, `tests/test_icon_coverage.luau`, `docs/ICONS_STATUS.md`).
+5. **G48 (`1bec5fb`) — DONE:** HUD cash/XP count-up helper (`HudCountUp.luau`, `HudBar.luau`, `tests/test_hud_countup.luau`) with `0.4 s` cap and reduced-motion skip.
+6. **G49 (`9225ad2`) — DONE:** Tablet & phone layout contracts (`UiKit.luau`, `tests/test_ui_contracts.luau`) checking safe-area fit across 5 viewports and `>= 14 px` text minimum.
+7. **G50 (`d2753dc`) — DONE:** Map legend & pin filter UI (`MapZones.luau`, `MapScreen.client.luau`, `tests/test_map_zones.luau`) with session persistence.
+8. **G51 (`11d1b7f`) — DONE:** Pass screen reward track polish (`PassHelper.luau`, `PassUi.client.luau`, `tests/test_pass_ui.luau`) for claimed/claimable/next/locked & progress math.
+9. **G52 (`954c95c`) — DONE:** Audio cue audit & event hooks (`Config/Audio.luau`, `AudioFx.client.luau`, `tests/test_audio_fallback.luau`, `docs/UI_SOUND_AUDIT.md`) for `purchase`, `levelUp`, `towHooked`.
+10. **G53 (`6fa21dc`) — DONE:** Friendly empty/error wording pass (`Strings.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`).
 
 ## Studio QA
 - **Preflight:** Use the current synced build on Rojo port `34880` per `docs/ROJO_CONNECT.md`; confirm JobsUi, ConvoyUi and Strings exist and the viewport can actually be exercised. If stale or unavailable, log the blocker in HANDOFF and leave device checks open.
@@ -78,3 +73,4 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 - **Title, loading and spawn screens (`G17`, `8499905`, client only):** Join at `360x640` touch, `640x360`, and `1920x1080`; expect the branded loading screen with logo, a Config/Guide tip, and a progress bar that moves during preload; a welcome card on first join only; respawn fade that does not trap input; gamepad can dismiss the welcome card. Expected: no overlap with HUD, no Output errors. Mark NOT TESTED if the viewport is 1x1 or the build is stale.
 - **G26-G35 panels (client, player-facing):** Open Garage detail (G26), first-run onboarding ring and tip cards (G27), Shop rarity cards and 2-step confirm (G28), controller focus across modals (G29), colorblind palette toggle (G30), map waypoint pin and distance (G31), Badge grid and earned toast (G32), Settings rows at 360x640 (G35). Expect no clipped text, no overlap with HUD, gamepad `B` to close. Mark NOT TESTED if the viewport reads 1x1.
 - **G36-G43 client polish & reduced-motion confirmation (client only; offline tests green `103/103`):** Re-confirm in a live viewport (when `>= 1x1`) that Convoy receipt layout (`G38`) keeps `>= 8 px` clearance above `ReceiptFooter`/`Done` with scrolling for 6+ rows at `360x640`, `640x360`, and `1920x1080`, `JobsUi` (`G41`) stays hidden when `DailyJobsActive` is missing/OFF and enables green Claim / 2-step Reroll when ON, and toggling `reducedMotion` suppresses `Celebrate` confetti bursts and snaps `Motion.tween` transitions (`G39`).
+- **G44-G53 client polish, HUD, map filters, and audio confirmation (client only; offline checks green `111/111`):** In a live viewport (`>= 1x1`), inspect `GarageInspect` animated colorblind stat bars (`G44`), `Guide` pulsing highlight outline & `reducedMotion` (`G45`), toast queue 3-slot stacking / dedupe / `4 s` life (`G46`), `HudBar` `0.4 s` count-up & reducedMotion skip (`G48`), phone/tablet safe-area & `14 px` text readability (`G49`), `MapScreen` pin filters + session persistence (`G50`), `PassUi` track states & progress bar (`G51`), new audio cues (`G52` once IDs are added), and friendly empty/error states (`G53`).
