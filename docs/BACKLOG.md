@@ -134,8 +134,8 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C45 (covered by test_remote_validation C5 + test_remote_payloads C10) Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
 - [x] C46 Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
 - [x] C47 BUILD winch recovery jobs: WinchService, Winch config and flag already existed; added a daily job "Winch a stuck truck out" (flag-gated, wired to finishJob via JobService.note)
-- [~] C48 BUILD recipes (V2-11) end to end: parts become upgrades, consumed once, server grant plus client remote and a Ledger entry, behind a flag.
-- [ ] C49 BUILD garage keys (V2-15): one per player per respawn window, opens locked garages and the barn, wired to BarnKeyService and BarnService, behind a flag.
+- [x] C48 BUILD recipes: already shipped (RecipeService, Config/Recipes, PartsUi, flag recipes off, Ledger sink parts, tests/test_recipes). Nothing to add.
+- [x] C49 BUILD garage keys: already shipped (BarnKeyService, Config/BarnKeys, flag barnKeys off, tests/test_barn_keys). Nothing to add.
 - [ ] C50 BUILD two new tow vehicles for Update 3 with Config stats, shop entry, unlock level and payout curve fitted to the economy sim.
 - [ ] C51 BUILD stuck-truck report events from the live-ops calendar: storm weekend that raises stuck trucks per hour, uses WeatherService and MudService.
 - [ ] C52 BUILD first-time-player guidance: a short guided first salvage-to-sale path using GuideService and FirstTipService, skipping itself once done.
