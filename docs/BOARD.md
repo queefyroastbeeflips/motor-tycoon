@@ -102,3 +102,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C5 remote audit + tests (81 PASS); fail-open on unknown limit key noted
 - 2026-12-15 [claude] RUN SUMMARY 08:50Z: 3 done (C4, X3, C5), 0 blocked, see tickets/claude/LATEST.md
 [studio-qa] 2026-12-15T08:46Z verified 2, failed 0, not tested 10 (build current, MapAudit pass; size checks not verified: viewport)
+- 2026-12-15 [claude] STARTED: G25 offline UI contract audit
+- 2026-12-15 [claude] DONE: G25 found already complete (test passes); BLOCKED-lite: 3 new type errors from uncommitted Minimap/StatsUi edits by another lane
+- 2026-12-15 [claude] RUN SUMMARY 09:30Z: 0 new tasks (G25 already done), 0 blocked, see tickets/claude/LATEST.md
