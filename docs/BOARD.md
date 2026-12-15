@@ -139,3 +139,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 11:18 UTC [claude] run 1 ended with 7 open items left; starting the next run now
 - 2026-12-15 [claude] DONE: C11 badge retry exhausted
 - 2026-12-15 [claude] STARTED: C14 threshold memo
+- 2026-12-15 [claude] DONE: C14 threshold memo
+- 2026-12-15 [claude] RUN SUMMARY 11:45Z: 2 done (C11, C14), 0 blocked, see tickets/claude/LATEST.md

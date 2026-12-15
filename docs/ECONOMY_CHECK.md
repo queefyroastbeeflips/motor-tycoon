@@ -74,6 +74,24 @@ T4 32.67 / T5 128.04 h (bible 1 / 3.5-4 / 9-11 / 25-30).
 **Recommended order for the lead:** 2b (or 2a), then 1, then re-run the sim; add a late hauler only if T4/T5 still run
 long in a Studio [Pace] session. Nothing here is ticked in BACKLOG.
 
+### C14. Progression threshold memo (claude, 2026-12-15) - PROPOSALS for Parker/lead, no Config edited
+Method as C4: scratch copy of `src/shared/Config`, one change, `tools/balance_sim.py --seed 20261215` (25-run medians). Each variant was run twice and the two outputs were byte-identical (checked in code, same as `cmp`). Same ASSUMPTIONS as C2, so read the shape, not the absolute hours. Current thresholds: T2 60,000 / T3 300,000 / T4 800,000 / T5 2,500,000 earned. Bible: 1 / 3.5-4 / 9-11 / 25-30 h.
+
+| Option | Earned T2 / T3 / T4 / T5 | T2 h | T3 h | T4 h | T5 h | Bible check |
+|---|---|---|---|---|---|---|
+| Today | 60k / 300k / 800k / 2.5M | 2.31 | 11.89 | 32.67 | 128.04 | all four slow (x2.1 to x4.3) |
+| PROPOSAL A "gentle" | 40k / 160k / 400k / 1.0M | 1.66 | 6.44 | 16.75 | 53.36 | still x1.5-1.8 over at every tier |
+| PROPOSAL B "bible pace" | 30k / 110k / 300k / 800k, plus RegionEconomy Dustbowl 3.0, Bogwater 3.4 | 1.31 | 4.55 | 12.78 | 38.68 | sim reports no outliers |
+
+Reading it:
+1. A keeps thresholds high for long-term play but does not reach the bible; it would need a bed or yield change as well (see C4 proposal 3).
+2. B is the only option here the sim calls on pace. Its T3-T5 are still above the bible numbers by 0.5-3 h and 8-13 h; treat it as the upper bound of acceptable. The region richness change carries part of it and is independent of the thresholds.
+3. C4 proposal 2b (25k / 90k / 250k / 600k, no richness) remains the closest to the bible numbers: 1.17 / 3.79 / 10.73 / 32.8.
+4. Order the lead might use: take 2b or B for thresholds, ship the region richness regardless, then judge with a timed Studio [Pace] session before touching thresholds again. The ASSUMPTIONS in the sim are not Studio-measured.
+
+Side effects to check before any threshold change (not tested here): tier-gated unlock messages and the Progression tests (`tests/test_tiers.luau`-style pins), tier rewards, and saved players who already hold a tier (thresholds only gate future tiers; nobody loses one).
+Nothing was ticked in a Config file; Parker/lead decides.
+
 ## E0. Summary (read this if nothing else)
 1. **The world has almost no salvage.** WorldService places 14 small objects and 4 car wrecks around the Westfield
    field, and that is all the regular salvage in the game (`WorldService.luau` lines 566-577). Ironworks, Pine Ridge,

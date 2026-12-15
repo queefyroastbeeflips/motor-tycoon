@@ -2234,3 +2234,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): X8 fixed the 3 baselined type errors at the root (typed empty-default helpers in PartRoutes and RegionLoot, typed odds in PartCatalog) and removed them from tools/analyze_baseline.txt. No behaviour change; 85 PASS. Only the 3 Gemini client errors remain.
 
 2026-12-15 (claude): C10 tests/test_remote_payloads.luau fires the real RedeemCode and PinGoal handlers with 14 junk payloads each (NaN, inf, 100k string, table, function, Vector3, nil): no error, no payout, no profile change; a flood from one player does not block another. Other remotes (Lights, Horn, Sprint, TruckHelp, RollAction) not yet covered. NOT verified in Studio.
+
+2026-12-15 (claude): C14 two threshold proposals simulated (same seed, byte-identical twice): A 40k/160k/400k/1.0M gives 1.66/6.44/16.75/53.36 h; B 30k/110k/300k/800k plus region richness gives 1.31/4.55/12.78/38.68 h (no sim outliers). Memo in ECONOMY_CHECK.md. No Config edited. Needs owner decision and a Studio [Pace] run. C11 badge retry-exhausted test added (3 calls cap, one warning).
