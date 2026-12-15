@@ -39,18 +39,7 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**ACTIVE - usage is back (agy usage at 01:25 CST: 5h 88%, weekly 68%).** Work the list below in order, then BACKLOG G21 onward. G17 landed (`8499905`) and is removed from this list. Claim OPEN tickets as usual.
-
-Queue, in order:
-1. **G16 — model previews.** `tools/art/render_previews.py`, `assets/previews/`; render every mesh kit at 800x500 with a clear 3/4 view; run Blender headless, inspect contact sheet and verify rerun skips unchanged models.
-2. **G18 — HUD polish.** `src/client` HUD modules only; coalesce toasts, animate cash/XP and add compact layout without sub-44 px targets. Compile and queue no-overlap/44 px checks.
-3. **G19 — pass and reward view.** New client panel and preview config per `docs/DESIGN/PASS_AND_DAILIES.md`; respect flag and mock-only claims; document needed remotes in `docs/REMOTES.md`, no server files. Compile and run required-types tests.
-4. **G20 — map art.** MapScreen, Minimap, `tools/art`, `assets/ui/map` and `docs/ICONS_STATUS.md`; regenerate map legend, icons and locked overlays, inspect previews and compile changed client files.
-
-5. **X4 - tow and winch regression coverage (rerouted from Codex, test-only).** Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release and invalid/missing inputs; read `src/shared/Config/TowRules.luau` and `Winch.luau` as contracts, do not tune. Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick BACKLOG X4.
-6. **X5 - weather and regional atmosphere config coverage (rerouted from Codex, test-only).** New `tests/test_weather_config.luau` over `src/shared/Config/Weather.luau` and `RegionAtmosphere.luau`: region coverage, valid references, weights sum to one, bounds. Exit: focused test and required-types pass; tick BACKLOG X5.
-
-After restore, take one at a time, run `stylua --check src`, compile changed Luau, run `python tools/run_tests.py --require-types` and update `docs/tickets/gemini/LATEST.md` and BOARD after each run. G21, G22, G24 and G23 remain in BACKLOG. No Studio, uploads or publishing.
+**Queue complete (2026-12-15 07:58 UTC):** All `MANAGER_READY` items (`G16`, `G18`, `G19`, `G20`, `X4`, `X5`) plus `G17` and all remaining Gemini `BACKLOG` items (`G21`, `G22`, `G23`, `G24`, `G25`) are DONE and verified offline. Every Gemini item in `docs/BACKLOG.md` is marked `[x]`. Ready for Studio asset uploads (`docs/OWNER_TODO.md`) and Studio QA verification below.
 
 ## Studio QA
 - **Preflight:** Use the current synced build on Rojo port `34880` per `docs/ROJO_CONNECT.md`; confirm JobsUi, ConvoyUi and Strings exist and the viewport can actually be exercised. If stale or unavailable, log the blocker in HANDOFF and leave device checks open.
@@ -58,6 +47,13 @@ After restore, take one at a time, run `stylua --check src`, compile changed Lua
 - **Published save/rejoin — blocked:** First record a distinct private TEST universe ID and confirm audience is private; never use public universe `10780541589`. With a disposable test profile in the verified private environment, earn and spend progress, leave/rejoin and verify balances, unlocks and truck persist without duplicate rewards; separately record shutdown coverage. Do not publish or touch live player data.
 - **Convoy receipt (`ConvoyUi.client.luau`, `T-20261214-203723`, `G2`):** Enable `convoyV2` in Studio (`DevFlag`), open Convoy receipt with 1 row and 6+ rows at `360x640`, `640x360`, and `1920x1080`. Expect `scrollList` clipped inside its bounds with an `8 px` gap above `ReceiptFooter`/`Done` (`44 px`), `ConvoyChip` stacked cleanly below `Minimap` + `ExploredLabel`, and gamepad focus on `Done` with `B` to close.
 - **Phone & controller sweep (`G1`, `G2`, `G3`, `G6`, QA 51-54):** At `360x640`, `640x360` (touch & non-touch), and `1920x1080`, set `RunUiAudit` on `LocalPlayer` and open each panel (`Shop`, `Contract Board`, `Settings`, `Stats`, `Codex`, `Trade`, `Auction`, `Roll`, `MapScreen`, `Yard`, `Decor`, `Parts`, `PlotAccess`, `Route`) plus `Build`, `Winch`, `DriveHud`, `LapTimer`, `DailyChip`, `Guide`, `MenuToggle`. Expect `0` buttons `< 44 px`, zero overlap with `CarryHud` / bottom buttons / top-right minimap column, unified `UiKit.PALETTE` dark ink + gold edge look, and gamepad `SelectionGroup` containment + `B` to close.
+- **Loading, HUD & Pass/Trade/FX polish (`G17`, `G18`, `G19`, `G20`, `G21`, `G22`, `G24`):**
+  - `G17`: Verify `LoadingUi` preload bar + tips cleanly fade out on join, `Starter` welcome card scales cleanly on phone/desktop, and respawn fade doesn't stick.
+  - `G18`: Verify cash/XP counters animate smoothly, toast queue stacks without overlap, celebrate glow honors `reducedMotion`, and `HudCompact` toggle clears bottom bar on `360x640` / `640x360`.
+  - `G19` & `G24`: Open Pass track (`PassUi`, flag-gated), Trade, and Auction panels; verify icon-badged item cards, rarity borders, 2-step arm/confirm/cancel flows, empty/error cards, and gamepad D-pad focus order.
+  - `G20` & `G21`: Check `MapScreen` region badges, locked frontier overlays (`OldSmokey`/`Dustbowl`/`Bogwater`), responsive 7-tile legend, `Minimap` zone accent badge, and `GarageInspect` skin swatch selector (`SkinSwatches`).
+  - `G22`: Trigger dismantle (`DismantleStep`), haul/winch (`WinchState` tow beam), sale (`moneyPop`), and truck driving dust/smoke; confirm `lowGraphics` suppresses dust and reduces burst counts.
+  - `G16` & `G23` & Studio uploads: Review `assets/previews/` renders (99 PNGs including `D1..D3` wrecks & 7 extra props) and upload Asset IDs per `docs/OWNER_TODO.md` & `docs/ICONS_STATUS.md`.
 - **Daily jobs board (`JobsUi.client.luau`, `G4`):** Use separate play sessions with `dailyJobs` OFF and ON at startup (the server sets `DailyJobsActive` at startup). OFF: JobsButton hidden. ON: three rows with progress bars, green Claim when complete, two-step Reroll only at zero progress, UTC reset and error/retry at `360x640`, `640x360`, `1920x1080`.
 - **Icons, badges & minimap (`G5`):** Inspect `assets/ui/icons/icons_sheet.png`, `assets/ui/badges/badges_sheet.png`, and `assets/ui/minimap/minimap_sheet.png` (for Parker's Studio upload; no Roblox asset IDs wired yet).
 - **Codex X1 — spawn pads, salvage, and road links:** Existing built-map evidence reports region counts at 45/30/35/30/20 minima, 32 dry quarry markers, and 664 Rojo outputs; do not treat this as a runtime pass. In the synced build, join and respawn at the actual Westfield pad without clipping; drive from Westfield to Open Country, Ironworks, Pine Ridge and Lake Rust on traversable surfaces without blockers. Record any route/marker failure and location; recheck counts if geometry changed.
