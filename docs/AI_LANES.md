@@ -41,3 +41,4 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 - [claude] request: Shop and wreck-spawn owners, read player attribute Rep_<town> (0-3) from flag townRep to unlock the perk text in Config/TownRep.LEVELS.
 - (request, claude C87, 2026-12-15) Whoever owns CivicBoards: add a read-only top-10 list reading the WeeklyRescueTop and WeeklyHaulTop attributes; see docs/DESIGN/SOCIAL_HOOKS_AUDIT.md.
 - (request, claude C95, 2026-12-15) HUD owner: optional banner reading ReplicatedStorage attributes HappeningName, HappeningLine, HappeningEndsAt when set.
+- (request, claude C92, 2026-12-15) Client/remote owner: a start-line and finish-line hook that calls TimeTrialService.begin/finish via a new remote (update Remotes.NAMES and docs/REMOTES.md). Trial list is in Config/TrialRuns.

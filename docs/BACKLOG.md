@@ -184,7 +184,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [~] C65 part 2 (manager, HOLD): wire Config/VehicleWear into garage repair and tow/haul wear. Needs owner OK for the SCHEMA_VERSION 16 to 17 bump first (BOARD line 396); flag vehicleWear OFF.
 - [x] C90 tests/test_road_connectivity: hub reaches loop highway, Westfield, Ironworks, Pine Ridge, Quarry and Lake Rust by road (24 stud junction tolerance); frontier areas stay closed. No Config change needed.
 - [x] C91 Good Samaritan: Config/GoodSamaritan (+40 coins world-paid per rescue, title at 10), stats.rescues (no schema bump), WinchService hook, flag goodSamaritan OFF, test_good_samaritan.
-- [~] C92 (manager, queued): time trials per region, server-validated timer; flag timeTrials OFF.
+- [x] C92 Config/TrialRuns + TimeTrialService (server clock, distance and speed-cap checks, cooldown, best time and daily $60 for beating par), flag timeTrials OFF; no remote or client yet (separate from the existing CheckpointService stunt routes). test_trial_runs.
 - [~] C93 (manager, queued): Legend quest, three chained objectives after tier 3; flag legendQuest OFF.
 - [~] C94 (manager, queued): free cosmetic track, play-earned only; flag cosmeticTrack OFF.
 - [x] C95 Config/Happenings (4 rotating weekly themes by UTC date, Monday start) + HappeningsService publishes HappeningName/Line/EndsAt attributes, flag happenings OFF, display only; banner UI hook still needed (client lane). test_happenings.
