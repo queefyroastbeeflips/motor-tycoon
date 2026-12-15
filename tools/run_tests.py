@@ -58,6 +58,32 @@ def require_cycles(root):
     return sorted(cycles)
 
 
+DIAGNOSTIC = re.compile(r"^(?P<path>.+?) \[[^\]]*\]\(\d+,\d+\): (?P<msg>.*)$")
+SRC_PATH = re.compile(r"(?:^|.*?/)(src/[^ ]+)$")
+
+
+def parse_diagnostics(output):
+    """Returns (found, unparsed, seen). Accepts Linux and native Windows (backslash, drive letter) paths.
+
+    found: set of "src/file | message" keys. unparsed: diagnostic-shaped lines whose path is outside src/.
+    seen: how many diagnostic-shaped lines there were at all (including the ignored cycle notice).
+    """
+    found, unparsed, seen = set(), [], 0
+    for line in output.splitlines():
+        m = DIAGNOSTIC.match(line.strip())
+        if not m:
+            continue
+        seen += 1
+        path = SRC_PATH.match(m.group("path").replace("\\", "/"))
+        message = m.group("msg").strip()
+        if not path:
+            unparsed.append(line.strip()[:200])
+        # The cycle notice names whichever modules were visited first, so it is not stable.
+        elif "Cyclic dependencies" not in message:
+            found.add(path.group(1) + " | " + message[:160])
+    return found, unparsed, seen
+
+
 def type_check(update, required):
     """Returns the number of failures. Line numbers are dropped so unrelated edits do not trip it."""
     lsp, rojo = find("luau-lsp"), find("rojo")
@@ -71,15 +97,15 @@ def type_check(update, required):
                        capture_output=True)
         r = subprocess.run([lsp, "analyze", f"--sourcemap={sourcemap}", f"--definitions={types}", "src"],
                            cwd=ROOT, capture_output=True, text=True, timeout=600)
-    found = set()
-    for line in (r.stdout + r.stderr).splitlines():
-        m = re.match(r"(?:.*?/)?(src/[^ ]+) \[[^\]]*\]\(\d+,\d+\): (.*)", line)
-        # The cycle notice names whichever modules were visited first, so it is not stable.
-        if m and "Cyclic dependencies" not in m.group(2):
-            found.add(m.group(1) + " | " + m.group(2).strip()[:160])
-    if not found and r.returncode:
+    found, unparsed, seen = parse_diagnostics(r.stdout + r.stderr)
+    if r.returncode and not seen:
         print("types: the checker failed to run\n" + (r.stdout + r.stderr)[-2000:])
         return 1
+    if unparsed:
+        # Diagnostic-shaped output we could not map to a src/ file must never be silently dropped.
+        for line in unparsed:
+            print("UNRECOGNIZED TYPE MESSAGE", line)
+        return len(unparsed)
     if update:
         BASELINE.write_text("\n".join(sorted(found)) + "\n", encoding="utf-8")
         print(f"types: baseline written, {len(found)} known messages")
@@ -130,4 +156,5 @@ def main():
     sys.exit(1 if failed else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
