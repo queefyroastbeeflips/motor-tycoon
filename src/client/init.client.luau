@@ -2020,7 +2020,8 @@ do
 				closeOpen,
 				false,
 				2500,
-				Enum.KeyCode.ButtonB
+				Enum.KeyCode.ButtonB,
+				Enum.KeyCode.Escape
 			)
 		else
 			ContextActionService:UnbindAction("MotorClosePanel")

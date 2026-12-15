@@ -259,25 +259,69 @@ function UiKit.enforce(gui: Instance)
 	gui.DescendantAdded:Connect(fix)
 end
 
+function UiKit.wireFocusOrder(items: { GuiObject }, columns: number?, wrap: boolean?)
+	local count = #items
+	if count == 0 then
+		return
+	end
+	local cols = if typeof(columns) == "number" and columns >= 1 then math.floor(columns) else 1
+	local shouldWrap = wrap == true
+	for i, item in items do
+		if cols == 1 then
+			local prevItem: GuiObject? = if i > 1
+				then items[i - 1]
+				elseif shouldWrap then items[count]
+				else nil
+			local nextItem: GuiObject? = if i < count
+				then items[i + 1]
+				elseif shouldWrap then items[1]
+				else nil
+			item.NextSelectionUp = prevItem :: any
+			item.NextSelectionDown = nextItem :: any
+		else
+			local leftItem: GuiObject? = if i > 1 then items[i - 1] else nil
+			local rightItem: GuiObject? = if i < count then items[i + 1] else nil
+			local upIdx = i - cols
+			local downIdx = i + cols
+			item.NextSelectionLeft = leftItem :: any
+			item.NextSelectionRight = rightItem :: any
+			item.NextSelectionUp = (if upIdx >= 1 then items[upIdx] else nil) :: any
+			item.NextSelectionDown = (if downIdx <= count then items[downIdx] else nil) :: any
+		end
+	end
+end
+
 function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
 	frame.SelectionGroup = true
 	frame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
 	frame.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 	frame.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 	frame.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-	for _, d in frame:GetDescendants() do
-		if d:IsA("ScrollingFrame") then
-			d.Selectable = false
+	local function disableScrollFocus(inst: Instance)
+		if inst:IsA("ScrollingFrame") then
+			inst.Selectable = false
 		end
 	end
+	for _, d in frame:GetDescendants() do
+		disableScrollFocus(d)
+	end
+	frame.DescendantAdded:Connect(disableScrollFocus)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not UserInputService.GamepadEnabled then
-			return
-		end
 		if frame.Visible then
-			task.defer(function()
-				GuiService.SelectedObject = pick()
-			end)
+			local inputName = UserInputService:GetLastInputType().Name
+			local isNav = UserInputService.GamepadEnabled
+				or string.sub(inputName, 1, 7) == "Gamepad"
+				or inputName == "Keyboard"
+			if isNav then
+				task.defer(function()
+					if frame.Visible then
+						local target = pick()
+						if target then
+							GuiService.SelectedObject = target
+						end
+					end
+				end)
+			end
 		elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame) then
 			GuiService.SelectedObject = nil
 		end
@@ -292,13 +336,32 @@ function UiKit.closeOnB(frame: GuiObject)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not frame.Visible then
 			ContextActionService:UnbindAction(name)
-		elseif UserInputService.GamepadEnabled then
-			ContextActionService:BindActionAtPriority(name, function(_, state: Enum.UserInputState)
-				if state == Enum.UserInputState.Begin then
+		else
+			ContextActionService:BindActionAtPriority(
+				name,
+				function(_, state: Enum.UserInputState, input: InputObject?)
+					if state ~= Enum.UserInputState.Begin then
+						return Enum.ContextActionResult.Pass
+					end
+					if
+						input
+						and input.KeyCode == Enum.KeyCode.Escape
+						and UserInputService:GetFocusedTextBox() ~= nil
+					then
+						local box = UserInputService:GetFocusedTextBox()
+						if box then
+							box:ReleaseFocus()
+						end
+						return Enum.ContextActionResult.Sink
+					end
 					frame.Visible = false
-				end
-				return Enum.ContextActionResult.Sink
-			end, false, Enum.ContextActionPriority.High.Value + 1, Enum.KeyCode.ButtonB)
+					return Enum.ContextActionResult.Sink
+				end,
+				false,
+				Enum.ContextActionPriority.High.Value + 1,
+				Enum.KeyCode.ButtonB,
+				Enum.KeyCode.Escape
+			)
 		end
 	end)
 end

@@ -93,6 +93,18 @@ if type(CLIENT_SOURCES) == "table" then
 				or string.find(source, "ButtonB", 1, true) ~= nil
 				or string.find(source, ".Activated", 1, true) ~= nil
 			check(hasClose, filename .. " has a close / dismiss path")
+			-- Controller & keyboard navigation contracts (G29): focus group, back key, no ScrollingFrame trap
+			local hasFocusNav = string.find(source, "UiKit.focusOnOpen", 1, true) ~= nil
+				or string.find(source, "SelectionGroup", 1, true) ~= nil
+			check(hasFocusNav, filename .. " configures SelectionGroup / UiKit.focusOnOpen")
+			local hasBackKey = string.find(source, "UiKit.closeOnB", 1, true) ~= nil
+				or string.find(source, "ButtonB", 1, true) ~= nil
+			check(hasBackKey, filename .. " binds ButtonB / Escape back action")
+			if string.find(source, "ScrollingFrame", 1, true) ~= nil then
+				local noScrollTrap = string.find(source, "Selectable = false", 1, true) ~= nil
+					or string.find(source, "UiKit.focusOnOpen", 1, true) ~= nil
+				check(noScrollTrap, filename .. " disables ScrollingFrame focus trap")
+			end
 		elseif createsGui then
 			check(
 				HUD_WIDGETS[filename] == true,
@@ -164,3 +176,28 @@ for _, slot in Parts.SLOTS do
 		"GarageInspect part icon tile exists for " .. slot
 	)
 end
+
+-- 4. Controller & keyboard navigation contracts (G29).
+check(typeof(UiKit.wireFocusOrder) == "function", "UiKit.wireFocusOrder exported")
+local btnA, btnB, btnC = {} :: any, {} :: any, {} :: any
+UiKit.wireFocusOrder({ btnA :: GuiObject, btnB :: GuiObject, btnC :: GuiObject }, 1, false)
+check(
+	btnA.NextSelectionDown == btnB and btnB.NextSelectionUp == btnA,
+	"linear focus order links A <-> B"
+)
+check(
+	btnB.NextSelectionDown == btnC and btnC.NextSelectionDown == nil,
+	"non-wrapping focus ends cleanly at C"
+)
+
+UiKit.wireFocusOrder({ btnA :: GuiObject, btnB :: GuiObject, btnC :: GuiObject }, 1, true)
+check(
+	btnC.NextSelectionDown == btnA and btnA.NextSelectionUp == btnC,
+	"wrapping focus loops C <-> A"
+)
+
+local uiKitSrc = CLIENT_SOURCES["init.client.luau"]
+check(
+	uiKitSrc ~= nil and string.find(uiKitSrc, "Enum.KeyCode.Escape", 1, true) ~= nil,
+	"init.client.luau binds Escape alongside ButtonB for modal back navigation"
+)
