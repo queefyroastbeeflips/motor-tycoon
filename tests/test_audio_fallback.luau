@@ -101,9 +101,25 @@ local ok, err = pcall(function()
 	attrs[Settings.ATTR .. "sfxVolume"] = 0.8
 	attrs.SfxMuted = false
 
+	for _, key in
+		{ "click", "toggle", "success", "error", "cash", "purchase", "levelUp", "towHooked" }
+	do
+		local spec = Audio.UI_SOUNDS[key]
+		check(spec ~= nil, "Audio.UI_SOUNDS defines " .. key)
+		check(typeof(spec.id) == "string", key .. " id is string")
+		check(
+			typeof(spec.volume) == "number" and spec.volume > 0 and spec.volume <= 1,
+			key .. " volume in (0,1]"
+		)
+		check(typeof(spec.pitch) == "number" and spec.pitch > 0, key .. " pitch > 0")
+	end
+
 	check(Audio.UI_SOUNDS.success.id == "", "success placeholder id starts empty")
 	check(Audio.UI_SOUNDS.error.id == "", "error placeholder id starts empty")
 	check(Audio.UI_SOUNDS.cash.id == "", "cash placeholder id starts empty")
+	check(Audio.UI_SOUNDS.purchase.id == "", "purchase placeholder id starts empty")
+	check(Audio.UI_SOUNDS.levelUp.id == "", "levelUp placeholder id starts empty")
+	check(Audio.UI_SOUNDS.towHooked.id == "", "towHooked placeholder id starts empty")
 
 	UiKit.playFeedback(nil :: any)
 	UiKit.playFeedback("")
@@ -111,6 +127,9 @@ local ok, err = pcall(function()
 	UiKit.playFeedback("success")
 	UiKit.playFeedback("error")
 	UiKit.playFeedback("cash")
+	UiKit.playFeedback("purchase")
+	UiKit.playFeedback("levelUp")
+	UiKit.playFeedback("towHooked")
 	check(UiKit.notifyFeedback("Unlocked Tier 1!") == "success", "notifyFeedback success")
 	check(UiKit.notifyFeedback("Not enough money!") == "error", "notifyFeedback error")
 	check(UiKit.notifyFeedback("Sold load for +$450!") == "cash", "notifyFeedback cash")
@@ -193,6 +212,64 @@ local ok, err = pcall(function()
 	check(#createdSounds == beforeNoGroup + 1, "sound still plays when SoundGroup is absent")
 	check(createdSounds[#createdSounds].SoundGroup == nil, "SoundGroup nil when absent")
 	fireEnded(createdSounds[#createdSounds])
+
+	-- 4b. G52 cues (purchase, levelUp, towHooked): silent fallback on empty/nil/invalid/muted/zero-volume,
+	-- and 1 valid Sound instance created when configured with a test rbxassetid:// and non-zero sfxVolume.
+	sfxGroup = makeSoundGroup()
+	local g52Cues = { "purchase", "levelUp", "towHooked" }
+	for _, cue in g52Cues do
+		local origSpec = Audio.UI_SOUNDS[cue]
+		local origId = origSpec.id
+
+		attrs[Settings.ATTR .. "sfxVolume"] = 0.8
+		attrs.SfxMuted = false
+		local beforeInvalid = #createdSounds
+		Audio.UI_SOUNDS[cue].id = ""
+		UiKit.playFeedback(cue)
+		Audio.UI_SOUNDS[cue].id = nil :: any
+		UiKit.playFeedback(cue)
+		Audio.UI_SOUNDS[cue].id = 12345 :: any
+		UiKit.playFeedback(cue)
+		Audio.UI_SOUNDS[cue] = nil :: any
+		UiKit.playFeedback(cue)
+		check(#createdSounds == beforeInvalid, cue .. " empty/nil/invalid creates zero Sounds")
+
+		Audio.UI_SOUNDS[cue] = origSpec
+		local testId = "rbxassetid://9990001"
+		Audio.UI_SOUNDS[cue].id = testId
+
+		attrs[Settings.ATTR .. "sfxVolume"] = 0
+		attrs.SfxMuted = false
+		UiKit.playFeedback(cue)
+		check(#createdSounds == beforeInvalid, cue .. " with sfxVolume = 0 creates zero Sounds")
+
+		attrs[Settings.ATTR .. "sfxVolume"] = 0.8
+		attrs.SfxMuted = true
+		UiKit.playFeedback(cue)
+		check(#createdSounds == beforeInvalid, cue .. " with SfxMuted = true creates zero Sounds")
+
+		attrs[Settings.ATTR .. "sfxVolume"] = 0.5
+		attrs.SfxMuted = false
+		UiKit.playFeedback(cue)
+		check(
+			#createdSounds == beforeInvalid + 1,
+			cue .. " with valid test id and non-zero sfxVolume creates 1 Sound"
+		)
+		local cueSound = createdSounds[#createdSounds]
+		check(cueSound.Name == "UiFeedback_" .. cue, cue .. " sound named UiFeedback_" .. cue)
+		check(cueSound.SoundId == testId, cue .. " uses configured test SoundId")
+		check(
+			math.abs(cueSound.Volume - origSpec.volume * 0.5) < 1e-6,
+			cue .. " volume scaled by sfxVolume"
+		)
+		check(cueSound.PlaybackSpeed == origSpec.pitch, cue .. " uses configured pitch")
+		check(cueSound.SoundGroup == sfxGroup, cue .. " attached to MotorTycoonSfx SoundGroup")
+		check(cueSound.Parent == fakeSoundService, cue .. " parented to SoundService")
+		check(cueSound._played == 1, cue .. " sound:Play() called once")
+
+		fireEnded(cueSound)
+		Audio.UI_SOUNDS[cue].id = origId
+	end
 end)
 
 if sfxGroup then
@@ -226,4 +303,7 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["AudioFx.client.luau"
 		"AudioFx guards zero/negative group volume"
 	)
 	check(string.find(audioFxSrc, "SfxMuted", 1, true) ~= nil, "AudioFx checks SfxMuted attribute")
+	check(string.find(audioFxSrc, '"purchase"', 1, true) ~= nil, "AudioFx hooks purchase cue")
+	check(string.find(audioFxSrc, '"levelUp"', 1, true) ~= nil, "AudioFx hooks levelUp cue")
+	check(string.find(audioFxSrc, '"towHooked"', 1, true) ~= nil, "AudioFx hooks towHooked cue")
 end

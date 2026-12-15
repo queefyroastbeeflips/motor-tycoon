@@ -1,6 +1,6 @@
-# UI Sound & Feedback Audit (G14)
+# UI Sound & Feedback Audit (G14 / G52)
 
-Every UI feedback cue is configured in one table (`Audio.UI_SOUNDS` in `src/shared/Config/Audio.luau`) and routed through `UiKit.playFeedback(kind)`, `UiKit.wireFeedback(button, kind)`, and `UiKit.notifyFeedback(text)` in `src/client/UiKit.luau`. Replacing any placeholder `""` `SoundId` in `Audio.UI_SOUNDS` enables that cue globally in one edit.
+Every UI and gameplay feedback cue is configured in one table (`Audio.UI_SOUNDS` in `src/shared/Config/Audio.luau`) and routed through `UiKit.playFeedback(kind)`, `UiKit.wireFeedback(button, kind)`, and `UiKit.notifyFeedback(text)` in `src/client/UiKit.luau`, or `playCue(cueName)` in `src/client/AudioFx.client.luau`. Replacing any placeholder `""` `SoundId` in `Audio.UI_SOUNDS` enables that cue globally in one edit without code changes.
 
 ## Configured Cues (`Config/Audio.UI_SOUNDS`)
 | Key | Status | SoundId | Trigger Hooks |
@@ -10,6 +10,9 @@ Every UI feedback cue is configured in one table (`Audio.UI_SOUNDS` in `src/shar
 | `success` | Placeholder (`""`) | `""` | `UiKit.notifyFeedback(text)` on `bought`, `unlocked`, `complete`, `delivered`, `fitted` toasts + `Celebrate.client.luau` banner (`Audio.IDS.celebrate`). |
 | `error` | Placeholder (`""`) | `""` | `UiKit.notifyFeedback(text)` on `not enough`, `can't`, `cannot`, `full`, `too `, `failed`, `expired`, `locked` toasts + locked Shop & Parts card buttons (`UiKit.wireFeedback(..., "error")`). |
 | `cash` | Placeholder (`""`) | `""` | Automatic positive `leaderstats.Money` delta listener in `AudioFx.client.luau` + `UiKit.notifyFeedback(text)` on `+$`, `sold`, `paid`. |
+| `purchase` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("purchase")` on `Notify` purchase/unlock messages (`Purchased!`, `Bought ...`, reward `unlocked`, excluding errors/sales/`Not unlocked yet`). |
+| `levelUp` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("levelUp")` when `player:GetAttribute("Tier")` advances above the player's joined baseline tier. |
+| `towHooked` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("towHooked")` on `WinchState` `active` `false/nil -> true`, vehicle `TowLoad` `0/nil -> > 0`, and vehicle `TrailerHitched` `false -> true`. |
 
 ## Client UI Action Inventory (Gaps vs Wired Hooks)
 | Screen / File | UI Action | Feedback Kind | Before G14 | After G14 Hook |
@@ -29,5 +32,14 @@ Every UI feedback cue is configured in one table (`Audio.UI_SOUNDS` in `src/shar
 | Winch, TruckHelp, Headlights, Horn (`WinchUi`, `TruckHelp`, `Headlights`) | Hook / Reel / Flip / Recall / Lights / Horn | `click`, `toggle`, `error` | Click only (horn uses `Audio.IDS.horn`) | Action refusals fire `Notify` `"error"`. |
 | Celebration Banner (`Celebrate.client.luau`) | Major milestone / first sale | `celebrate` | Wired to `Audio.IDS.celebrate` | Preserved (`Audio.IDS.celebrate`). |
 
+## G52 Sound Pass Audit (`AudioFx.client.luau` Cue List vs Gameplay Events)
+- **Audited `Audio.UI_SOUNDS` vs live gameplay events:** `click`, `toggle`, `success`, `error`, and `cash` were covered by G14, while shop/part/decor purchases, yard tier advancements (`Tier`), and tow/winch hook transitions (`WinchState`, `TowLoad`, `TrailerHitched`) had no dedicated cue entries or `AudioFx.client.luau` listeners.
+- **Added `playCue(cueName)` helper:** Routes `Audio.UI_SOUNDS[cueName]` through `oneShot(spec.id, spec.volume, spec.pitch)`, guaranteeing 0 `Sound` instances and 0 errors when `id == ""`, `nil`, invalid, `sfxVolume == 0`, or `SfxMuted == true`.
+- **Non-duplicative event hooks:**
+  - `purchase`: Listens to `Remotes.get("Notify").OnClientEvent` for confirmed purchase/unlock notices (`Purchased!`, `Bought ...`, `unlocked` excluding `Not unlocked yet`, `bought your`, `Purchase failed`, and `error`/`cash` classifications), leaving `click` and `cash` (`leaderstats.Money` delta) untouched.
+  - `levelUp`: Listens to `player:GetAttributeChangedSignal("Tier")` and triggers only when the tier increases above the player's joined baseline (avoiding false triggers on login and avoiding overlap with `Celebrate.client.luau`).
+  - `towHooked`: Listens to `Remotes.get("WinchState")` (`active` transitioning from `false`/`nil` to `true`), plus owned vehicle `TowLoad` (`0`/`nil` -> `> 0`) and `TrailerHitched` (`false` -> `true`) transitions.
+- **Offline safety coverage (`tests/test_audio_fallback.luau`):** Verifies all 8 `Audio.UI_SOUNDS` entries, silent fallback for `purchase`/`levelUp`/`towHooked` on empty/nil/invalid ids and zero/muted volume, 1 valid `Sound` creation with a test `rbxassetid://`, and static presence of the 3 hooks in `AudioFx.client.luau`.
+
 ## Next Owner Step
-Upload short CC0 sound effects (`success`, `error`, `cash` — plus `horn` if still unset) in Roblox Studio Asset Manager and paste their `rbxassetid://...` strings into `Audio.UI_SOUNDS` in `src/shared/Config/Audio.luau`. No client UI code changes needed.
+Upload short CC0 sound effects (`success`, `error`, `cash`, `purchase`, `levelUp`, `towHooked` — plus `horn` if still unset) in Roblox Studio Asset Manager and paste their `rbxassetid://...` strings into `Audio.UI_SOUNDS` in `src/shared/Config/Audio.luau`. No client UI code changes needed.

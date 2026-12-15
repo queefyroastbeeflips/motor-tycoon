@@ -8,14 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
-local Audio =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Audio"))
-local Headlights = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Headlights")
-)
-local Settings = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
-)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
+local Headlights = require(Shared:WaitForChild("Config"):WaitForChild("Headlights"))
+local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -84,6 +81,17 @@ local function oneShot(id: unknown, volume: number, speed: number)
 	sound:Play()
 	Debris:AddItem(sound, 3)
 	task.delay(3, free) -- Ended may never fire for a sound that failed to load
+end
+
+local function playCue(cueName: string)
+	local sounds = Audio.UI_SOUNDS :: { [string]: any }?
+	local spec = if typeof(sounds) == "table" then sounds[cueName] else nil
+	if typeof(spec) ~= "table" then
+		return
+	end
+	local volume = if typeof(spec.volume) == "number" then spec.volume else 0.5
+	local pitch = if typeof(spec.pitch) == "number" then spec.pitch else 1.0
+	oneShot(spec.id, volume, pitch)
 end
 
 -- Engine ---------------------------------------------------------------------------------------------------
@@ -188,6 +196,110 @@ task.spawn(function()
 		end)
 	end
 end)
+
+-- Gameplay feedback cues (G52): purchase, levelUp, towHooked -----------------------------------------------
+local function isPurchaseNotify(text: string): boolean
+	local lower = string.lower(text)
+	if Audio.classifyNotify(text) == "error" or Audio.classifyNotify(text) == "cash" then
+		return false
+	end
+	if
+		string.find(lower, "not unlocked", 1, true) ~= nil
+		or string.find(lower, "bought your", 1, true) ~= nil
+		or string.find(lower, "purchase failed", 1, true) ~= nil
+	then
+		return false
+	end
+	return string.find(lower, "purchased", 1, true) ~= nil
+		or string.find(lower, "bought", 1, true) ~= nil
+		or string.find(lower, "unlocked", 1, true) ~= nil
+end
+
+Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
+	if typeof(text) == "string" and isPurchaseNotify(text) then
+		playCue("purchase")
+	end
+end)
+
+local rawTier = player:GetAttribute("Tier")
+local lastTier: number? = if typeof(rawTier) == "number" then rawTier else nil
+player:GetAttributeChangedSignal("Tier"):Connect(function()
+	local nextTier = player:GetAttribute("Tier")
+	if typeof(nextTier) ~= "number" then
+		return
+	end
+	if lastTier == nil then
+		lastTier = nextTier
+		return
+	end
+	if nextTier > lastTier then
+		playCue("levelUp")
+	end
+	lastTier = nextTier
+end)
+
+local winchActive = false
+Remotes.get("WinchState").OnClientEvent:Connect(function(state: unknown)
+	local isActive = typeof(state) == "table" and (state :: any).active == true
+	if isActive and not winchActive then
+		playCue("towHooked")
+	end
+	winchActive = isActive
+end)
+
+local watchedVehicles: { [Model]: boolean } = {}
+local function watchVehicle(model: Instance)
+	if not model:IsA("Model") or watchedVehicles[model] then
+		return
+	end
+	if
+		model:GetAttribute("OwnerUserId") ~= player.UserId
+		or model:GetAttribute("VehicleType") == nil
+	then
+		return
+	end
+	watchedVehicles[model] = true
+	local initLoad = model:GetAttribute("TowLoad")
+	local wasTowHooked = typeof(initLoad) == "number" and initLoad > 0
+	local prevHitched: boolean? = if typeof(model:GetAttribute("TrailerHitched")) == "boolean"
+		then model:GetAttribute("TrailerHitched") :: boolean
+		else nil
+
+	local towConn = model:GetAttributeChangedSignal("TowLoad"):Connect(function()
+		local load = model:GetAttribute("TowLoad")
+		local hookedNow = typeof(load) == "number" and load > 0
+		if hookedNow and not wasTowHooked then
+			playCue("towHooked")
+		end
+		wasTowHooked = hookedNow
+	end)
+
+	local hitchConn = model:GetAttributeChangedSignal("TrailerHitched"):Connect(function()
+		local hitchedNow = model:GetAttribute("TrailerHitched")
+		if typeof(hitchedNow) ~= "boolean" then
+			return
+		end
+		if hitchedNow and prevHitched == false then
+			playCue("towHooked")
+		end
+		prevHitched = hitchedNow
+	end)
+
+	local ancestryConn: RBXScriptConnection
+	ancestryConn = model.AncestryChanged:Connect(function(_, parent)
+		if not parent then
+			watchedVehicles[model] = nil
+			towConn:Disconnect()
+			hitchConn:Disconnect()
+			ancestryConn:Disconnect()
+		end
+	end)
+end
+
+for _, child in workspace:GetChildren() do
+	watchVehicle(child)
+end
+workspace.ChildAdded:Connect(watchVehicle)
 
 -- Mute button ------------------------------------------------------------------------------------------------
 local gui = Instance.new("ScreenGui")

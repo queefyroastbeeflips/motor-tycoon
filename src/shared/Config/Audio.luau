@@ -21,13 +21,16 @@ export type UiSoundSpec = {
 	pitch: number,
 }
 
--- Centralized UI feedback placeholders (G14): updating an id here takes effect everywhere via UiKit.playFeedback.
+-- Centralized UI feedback placeholders (G14/G52): updating an id here takes effect everywhere via UiKit.playFeedback or AudioFx.
 Audio.UI_SOUNDS = {
 	click = { id = Audio.IDS.uiClick, volume = 0.35, pitch = 1.0 },
 	toggle = { id = Audio.IDS.toggle, volume = 0.4, pitch = 1.0 },
 	success = { id = "", volume = 0.55, pitch = 1.0 }, -- placeholder for unlocks, fits, builds, claims, deliveries
 	error = { id = "", volume = 0.55, pitch = 1.0 }, -- placeholder for locked items, full cargo, bad inputs, failures
 	cash = { id = "", volume = 0.6, pitch = 1.0 }, -- placeholder for sales, payouts, coin gains
+	purchase = { id = "", volume = 0.55, pitch = 1.0 }, -- placeholder for shop, parts, decor, and auction purchases
+	levelUp = { id = "", volume = 0.65, pitch = 1.0 }, -- placeholder for yard tier advancements
+	towHooked = { id = "", volume = 0.5, pitch = 1.0 }, -- placeholder for winch/tow/trailer hook transitions
 } :: { [string]: UiSoundSpec }
 
 function Audio.classifyNotify(text: string): "cash" | "error" | "success" | "info"
