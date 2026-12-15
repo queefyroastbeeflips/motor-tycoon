@@ -5,6 +5,12 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local LoadingHelper = require(script.Parent:WaitForChild("LoadingHelper"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -14,121 +20,284 @@ gui.Name = "StarterUi"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 20
 gui.Parent = playerGui
+UiKit.enforce(gui)
 
-local GOLD = Color3.fromRGB(255, 205, 60)
-
-local function text(
-	parent: Instance,
-	content: string,
-	y: number,
-	height: number,
-	size: number
-): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(16, y)
-	label.Size = UDim2.new(1, -32, 0, height)
-	label.Font = Enum.Font.GothamMedium
-	label.TextSize = size
-	label.TextColor3 = Color3.fromRGB(240, 240, 240)
-	label.TextWrapped = true
-	label.Text = content
-	label.Parent = parent
-	return label
+local function currentViewport(): (number, number)
+	local camera = Workspace.CurrentCamera
+	if camera and camera.ViewportSize.X > 100 and camera.ViewportSize.Y > 100 then
+		return camera.ViewportSize.X, camera.ViewportSize.Y
+	end
+	return 1280, 720
 end
 
 local function welcome(again: boolean?)
+	if gui:FindFirstChild("Welcome") then
+		return
+	end
+
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
+	local vw, vh = currentViewport()
+	local initialLayout = LoadingHelper.welcomeLayout(vw, vh, UiKit.textScale())
+
 	local card = Instance.new("Frame")
 	card.Name = "Welcome"
-	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.Position = UDim2.fromScale(0.5, 0.55)
-	card.Size = UDim2.fromOffset(420, 264)
-	card.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-	card.BackgroundTransparency = 0.05
+	card.Visible = false
+	card.BackgroundColor3 = P.INK
+	card.BackgroundTransparency = 0.04
+	card.BorderSizePixel = 0
 	card.Parent = gui
+
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 14)
 	corner.Parent = card
+
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = GOLD
+	stroke.Color = P.GOLD
 	stroke.Thickness = 2
 	stroke.Parent = card
-	local scale = Instance.new("UIScale")
-	scale.Parent = card
 
-	-- Short phones: shrink the card so it never runs off the screen. The screen size reads as 1 x 1 for a moment at
-	-- start, so follow it rather than reading it once.
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function fit()
-			local height = camera.ViewportSize.Y
-			scale.Scale = if height > 100 then math.clamp((height - 90) / 264, 0.6, 1) else 1
-		end
-		fit()
-		local watching = camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-		card.Destroying:Connect(function()
-			watching:Disconnect()
-		end)
-	end
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 14)
+	padding.PaddingRight = UDim.new(0, 14)
+	padding.PaddingTop = UDim.new(0, 10)
+	padding.PaddingBottom = UDim.new(0, 10)
+	padding.Parent = card
 
-	local title = text(card, if again then "HOW TO PLAY" else "WELCOME TO MOTOR TYCOON", 12, 30, 22)
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = GOLD
-	text(card, "Turn junk into money, then into a bigger yard and better trucks.", 46, 40, 15)
+	-- Header: brand monogram + title
+	local header = Instance.new("Frame")
+	header.Name = "Header"
+	header.Size = UDim2.new(1, 0, 0, 32)
+	header.BackgroundTransparency = 1
+	header.Parent = card
+
+	local emblem = Instance.new("TextLabel")
+	emblem.Name = "Badge"
+	emblem.AnchorPoint = Vector2.new(0, 0.5)
+	emblem.Position = UDim2.fromScale(0, 0.5)
+	emblem.Size = UDim2.fromOffset(30, 24)
+	emblem.BackgroundColor3 = P.GOLD
+	emblem.Font = F.TITLE
+	emblem.TextSize = 12
+	emblem.TextColor3 = P.ON_GOLD
+	emblem.Text = "MT"
+	emblem.Parent = header
+	local emblemCorner = Instance.new("UICorner")
+	emblemCorner.CornerRadius = UDim.new(0, 6)
+	emblemCorner.Parent = emblem
+
+	local title = Instance.new("TextLabel")
+	title.Name = "Title"
+	title.Position = UDim2.fromOffset(38, 0)
+	title.Size = UDim2.new(1, -38, 1, 0)
+	title.BackgroundTransparency = 1
+	title.Font = F.TITLE
+	title.TextColor3 = P.GOLD
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextScaled = true
+	title.Text = if again then "HOW TO PLAY" else "WELCOME TO MOTOR TYCOON"
+	title.Parent = header
+	local titleLimit = Instance.new("UITextSizeConstraint")
+	titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	titleLimit.MaxTextSize = initialLayout.titleSize
+	titleLimit.Parent = title
+
+	-- Scrollable body keeps all 3 steps + controls hint readable across 360x640, 640x360, and 1920x1080.
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "Body"
+	body.Selectable = false
+	body.Position = UDim2.fromOffset(0, 38)
+	body.Size = UDim2.new(1, 0, 1, -(38 + initialLayout.buttonHeight + 10))
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.ScrollBarThickness = 4
+	body.ScrollBarImageColor3 = P.GOLD
+	body.CanvasSize = UDim2.new()
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	body.Parent = card
+
+	local bodyList = Instance.new("UIListLayout")
+	bodyList.FillDirection = Enum.FillDirection.Vertical
+	bodyList.SortOrder = Enum.SortOrder.LayoutOrder
+	bodyList.Padding = UDim.new(0, 6)
+	bodyList.Parent = body
+
+	local tagline = Instance.new("TextLabel")
+	tagline.LayoutOrder = 1
+	tagline.Size = UDim2.new(1, -6, 0, 0)
+	tagline.AutomaticSize = Enum.AutomaticSize.Y
+	tagline.BackgroundTransparency = 1
+	tagline.Font = F.BODY
+	tagline.TextSize = initialLayout.bodySize
+	tagline.TextColor3 = P.TEXT
+	tagline.TextXAlignment = Enum.TextXAlignment.Left
+	tagline.TextWrapped = true
+	tagline.Text = "Turn junk into money, then into a bigger yard and better trucks."
+	tagline.Parent = body
+
 	local steps: { string } = if again
 		then {
-			"1.  Take things apart, then sell at the Scrap Dealer",
-			"2.  Buy machines, then place them with the Yard button",
-			"3.  Free truck at the Starter Garage (again if stuck)",
+			"Take things apart, then sell at the Scrap Dealer",
+			"Buy machines, then place them with the Yard button",
+			"Free truck at the Starter Garage (again if stuck)",
 		}
 		else {
-			"1.  Take apart the crate in front of you (two holds)",
-			"2.  Sell the materials at the Local Scrap Dealer",
-			"3.  Buy machines and put them in your yard",
+			"Take apart the crate in front of you (two holds)",
+			"Sell the materials at the Local Scrap Dealer",
+			"Buy machines and put them in your yard",
 		}
-	for index, step in ipairs(steps) do
-		local line = text(card, step, 70 + index * 24, 22, 15)
+
+	local stepLabels: { TextLabel } = {}
+	for index, stepText in steps do
+		local row = Instance.new("Frame")
+		row.LayoutOrder = 1 + index
+		row.Size = UDim2.new(1, -6, 0, 0)
+		row.AutomaticSize = Enum.AutomaticSize.Y
+		row.BackgroundColor3 = P.CARD
+		row.BorderSizePixel = 0
+		row.Parent = body
+		local rowCorner = Instance.new("UICorner")
+		rowCorner.CornerRadius = UDim.new(0, 8)
+		rowCorner.Parent = row
+		local rowPad = Instance.new("UIPadding")
+		rowPad.PaddingLeft = UDim.new(0, 8)
+		rowPad.PaddingRight = UDim.new(0, 8)
+		rowPad.PaddingTop = UDim.new(0, 6)
+		rowPad.PaddingBottom = UDim.new(0, 6)
+		rowPad.Parent = row
+
+		local num = Instance.new("TextLabel")
+		num.Size = UDim2.fromOffset(22, 22)
+		num.BackgroundColor3 = P.GOLD
+		num.Font = F.TITLE
+		num.TextSize = 12
+		num.TextColor3 = P.ON_GOLD
+		num.Text = tostring(index)
+		num.Parent = row
+		local numCorner = Instance.new("UICorner")
+		numCorner.CornerRadius = UDim.new(0, 6)
+		numCorner.Parent = num
+
+		local line = Instance.new("TextLabel")
+		line.Position = UDim2.fromOffset(30, 1)
+		line.Size = UDim2.new(1, -30, 0, 0)
+		line.AutomaticSize = Enum.AutomaticSize.Y
+		line.BackgroundTransparency = 1
+		line.Font = F.BODY
+		line.TextSize = initialLayout.bodySize
+		line.TextColor3 = P.TEXT
 		line.TextXAlignment = Enum.TextXAlignment.Left
+		line.TextWrapped = true
+		line.Text = stepText
+		line.Parent = row
+		table.insert(stepLabels, line)
 	end
-	text(
-		card,
-		if touch
-			then "Hold the on-screen button to take things apart. Follow the yellow marker."
-			else "Hold E to take things apart. Hold Shift to sprint. Follow the yellow marker.",
-		170,
-		36,
-		13
-	).TextColor3 =
-		Color3.fromRGB(180, 190, 205)
+
+	local hint = Instance.new("TextLabel")
+	hint.LayoutOrder = 6
+	hint.Size = UDim2.new(1, -6, 0, 0)
+	hint.AutomaticSize = Enum.AutomaticSize.Y
+	hint.BackgroundTransparency = 1
+	hint.Font = F.REGULAR
+	hint.TextSize = initialLayout.hintSize
+	hint.TextColor3 = P.MUTED
+	hint.TextXAlignment = Enum.TextXAlignment.Left
+	hint.TextWrapped = true
+	hint.Text = if touch
+		then "Hold the on-screen button to take things apart. Follow the yellow marker."
+		elseif pad then "Hold X to take things apart. Follow the yellow marker. Press B to close."
+		else "Hold E to take things apart. Hold Shift to sprint. Follow the yellow marker."
+	hint.Parent = body
 
 	local go = Instance.new("TextButton")
 	go.Name = "Go"
 	go.AnchorPoint = Vector2.new(0.5, 1)
-	go.Position = UDim2.new(0.5, 0, 1, -12)
-	go.Size = UDim2.fromOffset(220, 44)
-	go.BackgroundColor3 = Color3.fromRGB(60, 150, 80)
-	go.Font = Enum.Font.GothamBlack
-	go.TextSize = 20
-	go.TextColor3 = Color3.new(1, 1, 1)
+	go.Position = UDim2.fromScale(0.5, 1)
+	go.Size = UDim2.new(1, 0, 0, initialLayout.buttonHeight)
+	go.BackgroundColor3 = P.GREEN
+	go.Font = F.TITLE
+	go.TextSize = math.clamp(UiKit.fontSize(18), 14, 22)
+	go.TextColor3 = P.TEXT
 	go.Text = if again then "GOT IT" else "LET'S GO"
 	go.Parent = card
-	Instance.new("UICorner").Parent = go
+	local goCorner = Instance.new("UICorner")
+	goCorner.CornerRadius = UDim.new(0, 10)
+	goCorner.Parent = go
+	local goLimit = Instance.new("UISizeConstraint")
+	goLimit.MaxSize = Vector2.new(240, 60)
+	goLimit.MinSize = Vector2.new(140, 44)
+	goLimit.Parent = go
+	UiKit.wireFeedback(go, "click")
+
+	local function refreshLayout()
+		local w, h = currentViewport()
+		local layout = LoadingHelper.welcomeLayout(w, h, UiKit.textScale())
+		UiKit.fit(card, layout.maxW, layout.maxH)
+		titleLimit.MaxTextSize = layout.titleSize
+		tagline.TextSize = layout.bodySize
+		for _, label in stepLabels do
+			label.TextSize = layout.bodySize
+		end
+		hint.TextSize = layout.hintSize
+		go.Size = UDim2.new(1, 0, 0, layout.buttonHeight)
+		go.TextSize = math.clamp(UiKit.fontSize(18), 14, 22)
+		body.Size = UDim2.new(1, 0, 1, -(38 + layout.buttonHeight + 10))
+	end
+
+	refreshLayout()
 
 	local function close()
-		if card.Parent then
-			if GuiService.SelectedObject == go then
-				GuiService.SelectedObject = nil
-			end
-			card:Destroy()
+		if card.Parent and card.Visible then
+			card.Visible = false
 		end
 	end
+
+	UiKit.focusOnOpen(card, function(): GuiObject?
+		return go
+	end)
+	UiKit.closeOnB(card)
+
+	card:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not card.Visible then
+			task.defer(function()
+				if card.Parent then
+					card:Destroy()
+				end
+			end)
+		end
+	end)
+
 	go.Activated:Connect(close)
 	-- Someone who just starts playing should not have it in the way.
-	player:GetAttributeChangedSignal("GoalIndex"):Connect(close)
-	if UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then
-		GuiService.SelectedObject = go
+	local goalConn = player:GetAttributeChangedSignal("GoalIndex"):Connect(close)
+	local prefConn = GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(refreshLayout)
+	local camConn: RBXScriptConnection? = nil
+	local function bindCam(camera: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if camera then
+			camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(refreshLayout)
+		end
 	end
+	bindCam(Workspace.CurrentCamera)
+	local camWatchConn = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCam(Workspace.CurrentCamera)
+		refreshLayout()
+	end)
+
+	card.Destroying:Connect(function()
+		goalConn:Disconnect()
+		prefConn:Disconnect()
+		camWatchConn:Disconnect()
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+	end)
+
+	card.Visible = true
 end
 
 task.spawn(function()
@@ -150,7 +319,7 @@ local function pop(amount: number)
 	label.Position = UDim2.new(0.5, 0, 1, -110)
 	label.Size = UDim2.fromOffset(200, 36)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBlack
+	label.Font = F.TITLE
 	label.TextSize = 30
 	label.TextColor3 = Color3.fromRGB(120, 235, 130)
 	label.TextStrokeTransparency = 0.3
@@ -204,7 +373,7 @@ local LATER = {
 }
 task.spawn(function()
 	while true do
-		local camera = workspace.CurrentCamera
+		local camera = Workspace.CurrentCamera
 		local compact = UserInputService.TouchEnabled
 			and camera ~= nil
 			and camera.ViewportSize.Y < 500
@@ -243,17 +412,21 @@ local function driveHint()
 	label.Name = "DriveHint"
 	label.AnchorPoint = Vector2.new(0.5, 0)
 	label.Position = UDim2.new(0.5, 0, 0, 100)
-	label.Size = UDim2.fromOffset(440, 34)
-	label.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+	label.Size = UDim2.new(0.9, 0, 0, 34)
+	label.BackgroundColor3 = P.INK
 	label.BackgroundTransparency = 0.15
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 15
-	label.TextColor3 = GOLD
+	label.Font = F.BOLD
+	label.TextSize = math.clamp(UiKit.fontSize(15), 12, 19)
+	label.TextColor3 = P.GOLD
+	label.TextWrapped = true
 	label.Text = if touch
 		then "Thumbstick drives and steers. Jump button gets you out."
 		elseif pad then "Triggers drive, left stick steers. A gets you out."
 		else "W / S drive    A / D steer    Space gets you out"
 	label.Parent = gui
+	local hintLimit = Instance.new("UISizeConstraint")
+	hintLimit.MaxSize = Vector2.new(440, 48)
+	hintLimit.Parent = label
 	Instance.new("UICorner").Parent = label
 	task.delay(9, function()
 		label:Destroy()
@@ -284,16 +457,17 @@ help.Name = "HelpButton"
 help.Position = UDim2.fromOffset(12, 52)
 help.Size = UDim2.fromOffset(44, 44)
 help.BackgroundColor3 = Color3.fromRGB(45, 60, 95)
-help.Font = Enum.Font.GothamBlack
+help.Font = F.TITLE
 help.TextSize = 24
-help.TextColor3 = Color3.new(1, 1, 1)
+help.TextColor3 = P.TEXT
 help.Text = "?"
 help.Parent = gui
 Instance.new("UICorner").Parent = help
+UiKit.wireFeedback(help, "click")
 help.Activated:Connect(function()
 	local open = gui:FindFirstChild("Welcome")
-	if open then
-		open:Destroy()
+	if open and open:IsA("GuiObject") then
+		open.Visible = false
 	else
 		welcome(true)
 	end
