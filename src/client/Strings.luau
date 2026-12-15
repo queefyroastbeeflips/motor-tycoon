@@ -76,6 +76,7 @@ Strings.TEXT = {
 	PLOT_BLOCKED = "Blocked",
 
 	-- Shop & Truck Parts
+	SHOP_CONFIRM = "Confirm?",
 	SHOP_SHORT_FMT = "%s short",
 	SHOP_OWNED_COUNT_FMT = "Owned: %d",
 	SHOP_OWNED_ONCE = "Owned: 1/1",

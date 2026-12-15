@@ -31,6 +31,7 @@ local ELLIPSIS_OR_SPECIAL_END: { [string]: boolean } = {
 	ROLL_WAIT = true,
 	ROLL_BOLTS_NONE = true,
 	CELEBRATE_DEFAULT_TITLE = true,
+	SHOP_CONFIRM = true,
 }
 
 -- 1. Zero empty strings, clean spacing, and punctuation consistency across Strings.TEXT.
