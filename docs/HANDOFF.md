@@ -2248,3 +2248,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C18 src/shared/Config/Telemetry.luau (pure event table and validator), tests/test_telemetry.luau, docs/DESIGN/TELEMETRY.md. Nothing sends yet. Not verified in Studio.
 
 2026-12-15 (claude): C17 economy v2 (tools/balance_sim.py --tiers; 2b with T5 500k fits the bible), C19 docs/DESIGN/LIVE_OPS.md, C22 tools/perf_budget.py + tests/test_perf_budget.py. No runtime change. Not verified in Studio.
+
+2026-12-15 (claude): C24 tools/coverage_list.py, tests/test_title_service.luau, REVIEWS section (28 services untested; SalvageService next). No runtime change. Not verified in Studio.
