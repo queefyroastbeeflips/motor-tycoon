@@ -15,7 +15,7 @@ Pull first (`git pull --rebase --autostash origin main`). If nothing new has lan
 5. CI for the newest main commit: `gh run list --limit 3`; for a red run read the failing step.
 
 ## 2. Quota
-Run `C:\Users\Parker\AppData\Local\agy\bin\agy.exe usage`, add one line to docs/QUOTA_STATUS.md ("<time> gemini usage: 5h X%, weekly Y%") and follow "Quota and rerouting" in docs/RELEASE_PLAN.md. Also act on COOLDOWN, RUN FAILED and RUN STOPPED lines the Claude and Codex wrappers wrote to QUOTA_STATUS.md and BOARD.md.
+Run `C:\Users\Parker\AppData\Local\agy\bin\agy.exe usage`, add one line to docs/QUOTA_STATUS.md ("<time> gemini usage: 5h X%, weekly Y%") and follow "Quota and rerouting" in docs/RELEASE_PLAN.md. Codex and Claude have no usage command, so the watchdog measures them from HTTP 429 errors in the Hermes log: health.md (see section 1) has a line "QUOTA <lane>: COOLDOWN until <time>" while a lane is limited, and QUOTA_STATUS.md gets COOLDOWN and RESTORED lines. While a lane is in COOLDOWN its scheduled runs skip themselves (no usage is wasted); move its plain code or text tasks to a lane with quota (tagged "(rerouted from <lane>)") and keep the rest queued; when RESTORED, move them back. If every lane is cooled, write one line and stop. Also act on COOLDOWN, RUN FAILED and RUN STOPPED lines the Claude and Codex wrappers wrote to QUOTA_STATUS.md and BOARD.md.
 
 ## 3. Adapt the orders ("Adaptive orders" in docs/RELEASE_PLAN.md)
 For each lane write its next 3 to 5 big tasks (30 to 60 minutes each, files named, definition of done, check to run) into docs/tickets/MANAGER_READY.md under "## Claude", "## Codex", "## Gemini":
