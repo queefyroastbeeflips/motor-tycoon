@@ -2252,3 +2252,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C24 tools/coverage_list.py, tests/test_title_service.luau, REVIEWS section (28 services untested; SalvageService next). No runtime change. Not verified in Studio.
 
 2026-12-15 (claude): C20 Config/Moderation.luau (pure report/block rules), tests/test_moderation.luau, docs/DESIGN/MODERATION.md. Nothing wired. C25 was already done (H1). Not verified in Studio.
+
+2026-12-15 (claude): C23 docs/DESIGN/RETENTION.md + tests/test_retention_value.luau (daily rewards worth under 1 minute at T1; streak does not scale). No runtime change.
