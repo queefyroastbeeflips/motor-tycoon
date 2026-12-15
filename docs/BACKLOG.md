@@ -171,7 +171,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C80 Kill switch: Flags.tradingKill (default false). True makes Flags.enabled("trading") and ("auction") false, with a "switched off for now" toast on request or open. Flip: set tradingKill = true in src/server/Flags.luau and publish, or DevFlag in Studio. Tests in test_trade_kill.
 - [ ] C81 RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
 - [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
-- [ ] C83 RELEASE: write docs/RELEASE_CHECKLIST_FOR_OWNER.md, a short plain list for the owner: settings to check, the order to publish, what to watch the first hour, how to roll back.
+- [x] C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md written: settings, publish order, first-hour watch list, rollback steps, open owner decisions.
 
 - [ ] C84 RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
 - [ ] C85 RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
