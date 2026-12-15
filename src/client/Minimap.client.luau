@@ -4,6 +4,7 @@
 -- the GuideTarget attribute GuideService sets), wrecks within 300 studs (grey dots, at most 30), current zone colour
 -- accent/badge, and a locked-frontier alert dot. Tap or click it to open the full map (MapScreen).
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -13,7 +14,18 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Minimap = require(config:WaitForChild("Minimap"))
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Settings = require(config:WaitForChild("Settings") :: ModuleScript) :: any
 local MapZones = require(script.Parent:WaitForChild("MapZones"))
+
+local function isReducedMotion(): boolean
+	if Settings.get(Players.LocalPlayer, "reducedMotion") == true then
+		return true
+	end
+	local ok, val = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and val == true
+end
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -135,6 +147,30 @@ local function positionFrontierDot()
 	frontierDot.Position = UDim2.new(1, -14 - SIZE + rimOffset, 0, 14 + rimOffset)
 end
 positionFrontierDot()
+
+-- Waypoint pin distance readout badge docked cleanly beside the bottom-left edge of the minimap ring (G31).
+local pinDistBadge = Instance.new("TextLabel")
+pinDistBadge.Name = "PinDistanceBadge"
+pinDistBadge.AnchorPoint = Vector2.new(1, 1)
+pinDistBadge.Position = UDim2.new(1, -14 - SIZE - 6, 0, 14 + SIZE - 4)
+pinDistBadge.Size = UDim2.fromOffset(72, 18)
+pinDistBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+pinDistBadge.BackgroundTransparency = 0.18
+pinDistBadge.Font = Enum.Font.GothamBold
+pinDistBadge.TextSize = 10
+pinDistBadge.TextColor3 = GOLD
+pinDistBadge.Text = ""
+pinDistBadge.Visible = false
+pinDistBadge.ZIndex = 10
+pinDistBadge.Parent = gui
+Instance.new("UICorner", pinDistBadge).CornerRadius = UDim.new(0, 6)
+do
+	local ps = Instance.new("UIStroke")
+	ps.Color = GOLD
+	ps.Thickness = 1
+	ps.Transparency = 0.4
+	ps.Parent = pinDistBadge
+end
 
 local function marker(
 	name: string,
@@ -354,6 +390,36 @@ while true do
 	put(yardIcon, from, positionOf(Workspace:FindFirstChild("Yard_" .. player.UserId)))
 	local goal = player:GetAttribute("GuideTarget")
 	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
+
+	-- Waypoint pin indicator (clamped to rim edge when outside range) + distance readout (G31).
+	local pinAttr = player:GetAttribute("MapPinPos")
+	local pinIcon = ring:FindFirstChild("WaypointPin") :: GuiObject?
+	if not pinIcon then
+		pinIcon = marker("WaypointPin", 13, Color3.fromRGB(255, 205, 60), "P", 7)
+		local sc = Instance.new("UIScale")
+		sc.Name = "PinScale"
+		sc.Parent = pinIcon
+	end
+	if typeof(pinAttr) == "Vector3" and pinIcon then
+		local pv = pinAttr :: Vector3
+		local px, py = Minimap.place(pv.X - from.X, pv.Z - from.Z, SIZE)
+		local half = SIZE * 0.5
+		pinIcon.Position = UDim2.fromOffset(half + px, half + py)
+		pinIcon.Visible = true
+		local sc = pinIcon:FindFirstChild("PinScale")
+		if sc and sc:IsA("UIScale") then
+			sc.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
+		end
+		pinDistBadge.Position = UDim2.new(1, -14 - SIZE - 6, 0, 14 + SIZE - 4)
+		pinDistBadge.Text =
+			string.format("%d m", MapZones.distanceMeters(pv.X - from.X, pv.Z - from.Z))
+		pinDistBadge.Visible = true
+	else
+		if pinIcon then
+			pinIcon.Visible = false
+		end
+		pinDistBadge.Visible = false
+	end
 	-- Wrecks: tagged salvage whose type is a wreck, nearest 30 within range.
 	local wrecks: { { p: Vector3, rare: boolean } } = {}
 	for _, inst in CollectionService:GetTagged("Salvage") do

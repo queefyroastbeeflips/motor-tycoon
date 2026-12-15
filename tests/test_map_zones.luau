@@ -93,3 +93,22 @@ for i, item in legend do
 	)
 	check(#item.swatchRgb == 3, item.key .. " has RGB swatch")
 end
+
+-- 5. Waypoint pin & distance readout helpers (G31)
+check(MapZones.distanceMeters(0, 0) == 0, "0 studs == 0 m")
+check(MapZones.distanceMeters(100, 0) == 28, "100 studs == 28 m")
+check(
+	MapZones.formatPinDistance(0, 0, 100, 0, "Westfield") == "Pin: Westfield - 28 m",
+	"formatPinDistance includes pin label and distance"
+)
+check(
+	MapZones.formatPinDistance(0, 0, 100, 0, nil) == "Pin: 28 m",
+	"formatPinDistance handles nil pin label"
+)
+local cx, cz = MapZones.clampToWorld(999999, -999999)
+check(
+	cx <= Regions.MAP.maxX and cz >= Regions.MAP.minZ,
+	"clampToWorld bounds coordinates inside MAP"
+)
+check(MapZones.pinPulseScale(1.25, true) == 1, "reducedMotion freezes pin pulse scale to 1")
+check(MapZones.pinPulseScale(0.4, false) >= 0.9, "normal mode computes valid pin pulse scale")

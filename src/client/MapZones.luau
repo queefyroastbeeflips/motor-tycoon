@@ -202,4 +202,37 @@ function MapZones.hasFullCoverage(): (boolean, string?)
 	return true, nil
 end
 
+-- Waypoint pin & distance readout helpers (G31)
+function MapZones.distanceMeters(dx: number, dz: number): number
+	local dist = math.sqrt(dx * dx + dz * dz)
+	return math.floor(dist * 0.28 + 0.5)
+end
+
+function MapZones.formatPinDistance(
+	fromX: number,
+	fromZ: number,
+	pinX: number,
+	pinZ: number,
+	pinName: string?
+): string
+	local meters = MapZones.distanceMeters(pinX - fromX, pinZ - fromZ)
+	if typeof(pinName) == "string" and pinName ~= "" then
+		return string.format("Pin: %s - %d m", pinName, meters)
+	end
+	return string.format("Pin: %d m", meters)
+end
+
+function MapZones.clampToWorld(x: number, z: number): (number, number)
+	local map = Regions.MAP
+	return math.clamp(x, map.minX, map.maxX), math.clamp(z, map.minZ, map.maxZ)
+end
+
+function MapZones.pinPulseScale(clockSec: number, reducedMotion: boolean): number
+	if reducedMotion then
+		return 1
+	end
+	local wave = 0.5 + 0.5 * math.sin(clockSec * 4)
+	return 0.9 + wave * 0.2
+end
+
 return MapZones

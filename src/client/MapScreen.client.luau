@@ -3,6 +3,7 @@
 -- from shared config, zone accent bands & icon badges, shaded locked-frontier overlays, a responsive collapsible/docked
 -- 7-tile Map Legend, a dot for you, and a "?" on the blank square.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -12,6 +13,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
+local Settings = require(config:WaitForChild("Settings") :: ModuleScript) :: any
 local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
 
 local client = script.Parent
@@ -21,6 +23,16 @@ local UiKit = require(client:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+local function isReducedMotion(): boolean
+	if Settings.get(player, "reducedMotion") == true then
+		return true
+	end
+	local ok, val = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and val == true
+end
 
 local function computeMapSize(viewport: Vector2): number
 	local maxHeight = if viewport.Y < 500
@@ -531,6 +543,73 @@ legendToggleStroke.Thickness = 1
 legendToggleStroke.Transparency = 0.5
 legendToggleStroke.Parent = legendToggle
 
+-- Waypoint pin marker, tap-to-pin surface, readout pill, and 44 px clear button (G31).
+local pinMarker = Instance.new("Frame")
+pinMarker.Name = "WaypointPin"
+pinMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+pinMarker.Size = UDim2.fromOffset(18, 18)
+pinMarker.BackgroundColor3 = UiKit.PALETTE.GOLD
+pinMarker.Visible = false
+pinMarker.ZIndex = 11
+pinMarker.Parent = canvas
+Instance.new("UICorner", pinMarker).CornerRadius = UDim.new(1, 0)
+local pinScale = Instance.new("UIScale")
+pinScale.Parent = pinMarker
+do
+	local pStroke = Instance.new("UIStroke")
+	pStroke.Color = UiKit.PALETTE.INK
+	pStroke.Thickness = 2
+	pStroke.Parent = pinMarker
+	local pInner = Instance.new("TextLabel")
+	pInner.BackgroundTransparency = 1
+	pInner.Size = UDim2.fromScale(1, 1)
+	pInner.Font = UiKit.FONTS.TITLE
+	pInner.TextSize = 11
+	pInner.TextColor3 = UiKit.PALETTE.INK
+	pInner.Text = "P"
+	pInner.ZIndex = 12
+	pInner.Parent = pinMarker
+end
+
+local pinReadout = Instance.new("TextLabel")
+pinReadout.Name = "PinReadout"
+pinReadout.BackgroundColor3 = UiKit.PALETTE.INK
+pinReadout.BackgroundTransparency = 0.2
+pinReadout.Position = UDim2.fromOffset(12, 16)
+pinReadout.Size = UDim2.new(1, -220, 0, 22)
+pinReadout.Font = UiKit.FONTS.BOLD
+pinReadout.TextSize = 11
+pinReadout.TextXAlignment = Enum.TextXAlignment.Left
+pinReadout.TextTruncate = Enum.TextTruncate.AtEnd
+pinReadout.TextColor3 = UiKit.PALETTE.GOLD
+pinReadout.Text = "Tap map to set pin"
+pinReadout.ZIndex = 12
+pinReadout.Parent = panel
+Instance.new("UICorner", pinReadout).CornerRadius = UDim.new(0, 6)
+
+local clearPinBtn = Instance.new("TextButton")
+clearPinBtn.Name = "ClearPin"
+clearPinBtn.Size = UDim2.fromOffset(72, 44)
+clearPinBtn.Position = UDim2.new(1, -200, 0, 4)
+clearPinBtn.BackgroundColor3 = UiKit.PALETTE.ROW
+clearPinBtn.TextColor3 = UiKit.PALETTE.TEXT
+clearPinBtn.Font = UiKit.FONTS.BOLD
+clearPinBtn.TextSize = 11
+clearPinBtn.Text = "Clear Pin"
+clearPinBtn.Visible = false
+clearPinBtn.ZIndex = 12
+clearPinBtn.Parent = panel
+Instance.new("UICorner", clearPinBtn).CornerRadius = UDim.new(0, 8)
+
+local pinSurface = Instance.new("TextButton")
+pinSurface.Name = "PinTapSurface"
+pinSurface.BackgroundTransparency = 1
+pinSurface.Text = ""
+pinSurface.AutoButtonColor = false
+pinSurface.Size = UDim2.fromScale(1, 1)
+pinSurface.ZIndex = 9
+pinSurface.Parent = canvas
+
 local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
@@ -807,6 +886,63 @@ panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
 end)
 
+local function updatePinVisuals()
+	local pinVal = player:GetAttribute("MapPinPos")
+	if typeof(pinVal) ~= "Vector3" then
+		pinMarker.Visible = false
+		clearPinBtn.Visible = false
+		pinReadout.Text = "Tap map to set pin"
+		return
+	end
+	local pin = pinVal :: Vector3
+	local cPos = toCanvas(pin.X, pin.Z)
+	pinMarker.Position =
+		UDim2.fromOffset(math.clamp(cPos.X, 0, MAP_SIZE), math.clamp(cPos.Y, 0, MAP_SIZE))
+	pinMarker.Visible = true
+	clearPinBtn.Visible = true
+	pinScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
+
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local pinNameAttr = player:GetAttribute("MapPinName")
+	local pinLabel = if typeof(pinNameAttr) == "string" then pinNameAttr else nil
+	if root and root:IsA("BasePart") then
+		pinReadout.Text =
+			MapZones.formatPinDistance(root.Position.X, root.Position.Z, pin.X, pin.Z, pinLabel)
+	else
+		pinReadout.Text = if pinLabel then ("Pin: " .. pinLabel) else "Pin active"
+	end
+end
+
+pinSurface.Activated:Connect(function(inputObject: InputObject?)
+	local pos = if inputObject and inputObject.Position
+		then Vector2.new(inputObject.Position.X, inputObject.Position.Y)
+		else UserInputService:GetMouseLocation()
+	local absPos = canvas.AbsolutePosition
+	local absSize = canvas.AbsoluteSize
+	if absSize.X <= 1 or absSize.Y <= 1 then
+		return
+	end
+	local rx = math.clamp((pos.X - absPos.X) / absSize.X, 0, 1)
+	local ry = math.clamp((pos.Y - absPos.Y) / absSize.Y, 0, 1)
+	local wx = MAP.minX + rx * (MAP_SIZE / scale)
+	local wz = MAP.maxZ - ry * (MAP_SIZE / scale)
+	local cx, cz = MapZones.clampToWorld(wx, wz)
+	local r = Regions.at(cx, cz)
+	local labelName = if r and not r.secret then r.name else "Waypoint"
+	player:SetAttribute("MapPinPos", Vector3.new(cx, 0, cz))
+	player:SetAttribute("MapPinName", labelName)
+	updatePinVisuals()
+end)
+
+clearPinBtn.Activated:Connect(function()
+	player:SetAttribute("MapPinPos", nil)
+	player:SetAttribute("MapPinName", nil)
+	updatePinVisuals()
+end)
+
+player:GetAttributeChangedSignal("MapPinPos"):Connect(updatePinVisuals)
+
 local function updateDot()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -817,6 +953,7 @@ local function updateDot()
 			math.clamp(position.Y, 0, MAP_SIZE)
 		)
 	end
+	updatePinVisuals()
 end
 
 local function toggle()
