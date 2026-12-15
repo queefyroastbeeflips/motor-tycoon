@@ -1,21 +1,28 @@
 """Rewrites the GEOMETRY table in src/shared/Config/CarMeshes.luau from assets/meshes/cars, cars_lite and cars_narrow_lite (via mesh_bounds.py).
 Lite sets get the suffix Lite on the set name (TowTruckLite, SedanLite, ...), so SET_OF can point a vehicle at any of them.
-Usage: python3 tools/art/update_car_meshes.py   (keeps line endings; leaves IDS, SET_OF and LOOK alone)"""
+Usage: python3 tools/art/update_car_meshes.py [--dry-run]   (keeps line endings; leaves IDS, SET_OF and LOOK alone)"""
 import os
 import re
-import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import car_kit as ck  # noqa: E402
+import mesh_bounds  # noqa: E402
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+dry_run = "--dry-run" in argv
 
 root = os.path.join(os.path.dirname(__file__), "..", "..")
 path = os.path.join(root, "src", "shared", "Config", "CarMeshes.luau")
-raw = open(path, newline="").read()
+with open(path, newline="") as fh:
+    raw = fh.read()
 crlf = "\r\n" in raw
 src = raw.replace("\r\n", "\n")
 SETS = [("cars", ""), ("work", ""), ("cars_lite", "Lite"), ("cars_narrow_lite", "Lite"), ("cars_game_lite", "GameLite")]  # folder under assets/meshes, suffix on the set name
 
 
 def one_set(folder, suffix):
-    out = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "mesh_bounds.py"), os.path.join(root, "assets", "meshes", folder)], capture_output=True, text=True, check=True, cwd=root).stdout.replace("\r\n", "\n")
+    out = mesh_bounds.format_geometry(os.path.join(root, "assets", "meshes", folder)).replace("\r\n", "\n")
     lines = out.strip("\n").split("\n")[1:-1]  # drop "local GEOMETRY = {" and the closing brace
     if suffix:
         lines = [re.sub(r"^\t(\w+) = \{$", lambda m: "\t" + m.group(1) + suffix + " = {", l) for l in lines]
@@ -35,10 +42,8 @@ a = src.index("CarMeshes.GEOMETRY = {")
 b = src.index("} :: { [string]: { [string]: { size")
 src = src[:a] + geom + src[b + 1 :]
 
-# Seat table from the car specs (needs bpy, which car_kit imports).
+# Seat table from the car specs (pure-Python specs in car_kit).
 os.environ["NARROW"] = "1"
-sys.path.insert(0, os.path.dirname(__file__))
-import car_kit as ck  # noqa: E402
 
 rows = []
 for name, spec in ck.CARS.items():
@@ -51,5 +56,10 @@ seat = "CarMeshes.SEAT = {\n" + "\n".join(rows) + "\n} :: { [string]: { y: numbe
 sa = src.index("CarMeshes.SEAT = {")
 sb = src.index("-- SEAT end")
 src = src[:sa] + seat + src[sb:]
-open(path, "w", newline="").write(src.replace("\n", "\r\n") if crlf else src)
-print("GEOMETRY and SEAT updated")
+if dry_run:
+    changed = src != raw.replace("\r\n", "\n")
+    print(f"DRY RUN: {len(all_lines)} geometry lines, {len(rows)} seat entries, changed={changed}")
+else:
+    with open(path, "w", newline="") as fh:
+        fh.write(src.replace("\n", "\r\n") if crlf else src)
+    print("GEOMETRY and SEAT updated")

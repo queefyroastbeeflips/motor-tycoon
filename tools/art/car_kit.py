@@ -13,9 +13,14 @@ import math
 import os
 import sys
 
-import bpy
-import bmesh
-from mathutils import Vector
+try:
+    import bpy
+    import bmesh
+    from mathutils import Vector
+except ImportError:
+    bpy = None
+    bmesh = None
+    Vector = None
 
 BELLY, SHOULDER = -1.25, 1.55
 TRACK, WHEEL_R, WHEEL_Y = 3.9, 1.5, -1.0
@@ -297,8 +302,8 @@ def bed_walls(car):
     bm = bmesh.new()
     z0, z1 = car["bed"]
     w = HW - 0.1
-    box(bm, -w, -w + 0.45, 1.6, 2.75, z0, z1)
-    box(bm, w - 0.45, w, 1.6, 2.75, z0, z1)
+    box(bm, -w, -w + 0.45, 1.6, 2.75, z0 + 0.35, z1 - 0.3)
+    box(bm, w - 0.45, w, 1.6, 2.75, z0 + 0.35, z1 - 0.3)
     box(bm, -w, w, 1.6, 2.75, z1 - 0.3, z1)
     box(bm, -w, w, 1.6, 3.0, z0, z0 + 0.35)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -325,7 +330,9 @@ def cut_arches(body):
             bpy.data.objects.remove(cutter, do_unlink=True)
 
 
-def quad_out(bm, pts, centre=Vector((0, 0, 1.5))):
+def quad_out(bm, pts, centre=None):
+    if centre is None:
+        centre = Vector((0, 0, 1.5))
     vs = [bm.verts.new(B(*p)) for p in pts]
     face = bm.faces.new(vs)
     face.normal_update()
@@ -362,11 +369,13 @@ def glass(car):
     for z0, z1 in (car["screen"], car["rear"]):
         if z1 - z0 < 0.2:
             continue
-        ya, wa = interp(top, z0)
-        yb, wb = interp(top, z1)
-        wa, wb = wa + 0.12, wb + 0.12  # a little inside the roof edge (the body top is w + 0.45 wide)
+        zs = [z0 + 0.03] + [z for z, _, _ in top if z0 + 0.05 < z < z1 - 0.05] + [z1 - 0.03]
         lift = 0.07
-        quad_out(bm, [(-wa, ya + lift, z0 + 0.03), (wa, ya + lift, z0 + 0.03), (wb, yb + lift, z1 - 0.03), (-wb, yb + lift, z1 - 0.03)], centre)
+        for za, zb in zip(zs, zs[1:]):
+            ya, wa = interp(top, za)
+            yb, wb = interp(top, zb)
+            wa, wb = wa + 0.12, wb + 0.12  # a little inside the roof edge (the body top is w + 0.45 wide)
+            quad_out(bm, [(-wa, ya + lift, za), (wa, ya + lift, za), (wb, yb + lift, zb), (-wb, yb + lift, zb)], centre)
     return bm
 
 
@@ -444,14 +453,17 @@ def trim(car):
     if car.get("scoop"):
         box(bm, -0.9, 0.9, 2.1, 2.45, -4.0, -2.4)
     if car.get("rack"):
-        ytop, wtop = interp(top, (car["rear"][0] + car["screen"][1]) / 2)
         z0, z1 = car["screen"][1] + 0.6, car["rear"][0] - 0.2
+        samples = (z0, (z0 + z1) / 2, z1)
+        ytop = max(interp(top, z)[0] for z in samples)
+        _, wtop = interp(top, (z0 + z1) / 2)
         for sx in (-1, 1):
-            box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.28, ytop + 0.42, z0, z1)
-            for z in (z0 + 0.1, (z0 + z1) / 2, z1 - 0.1):
-                box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.45, ytop + 0.65, z - 0.05, z + 0.05) if False else None
-        for z in (z0, (z0 + z1) / 2, z1):
-            box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.3, ytop + 0.42, z - 0.08, z + 0.08)
+            box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, ytop + 0.14, ytop + 0.26, z0, z1)
+            for z in (z0 + 0.15, (z0 + z1) / 2, z1 - 0.15):
+                yz, _ = interp(top, z)
+                box(bm, sx * (wtop + 0.2) - 0.1, sx * (wtop + 0.2) + 0.1, yz - 0.05, ytop + 0.14, z - 0.06, z + 0.06)
+        for z in samples:
+            box(bm, -wtop - 0.3, wtop + 0.3, ytop + 0.15, ytop + 0.26, z - 0.08, z + 0.08)
     if car.get("blower"):  # exposed supercharger on the hood and chrome side pipes
         zb = car["screen"][0] - 1.1
         yb, _ = interp(top, zb)
@@ -477,8 +489,9 @@ def trim(car):
         zt = top[-1][0]
         cyl_z(bm, 0.0, top[-1][1] - 0.2, 1.35, zt, zt + 0.7, 14)
         zs = car["screen"][0]
-        box(bm, HW - 0.3, HW - 0.05, 0.6, car["top"][3][1] + 0.15, zs - 0.3, zs - 0.1)
-        box(bm, HW - 0.3, HW - 0.05, car["top"][3][1] - 0.05, car["top"][3][1] + 0.25, zs - 0.3, zs + 0.5)
+        yroof, _ = interp(top, car["screen"][1])
+        box(bm, HW - 0.3, HW - 0.05, 0.6, yroof + 0.15, zs - 0.3, zs - 0.1)
+        box(bm, HW - 0.3, HW - 0.05, yroof - 0.05, yroof + 0.25, zs - 0.3, zs + 0.5)
     if car.get("winch"):  # heavy front bumper with a winch drum and fairlead
         zf = top[0][0]
         box(bm, -HW, HW, -0.5, 0.7, zf - 0.9, zf - 0.2)
@@ -635,12 +648,10 @@ def lamps(car, front):
         else:
             box(bm, s * (HW - 1.4) - 0.8, s * (HW - 1.4) + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
     if front and car.get("lightbar"):
-        zr0, y0, _ = car["top"][1]
-        zroof = car["top"][2][0]
-        yroof = car["top"][3][1]
-        zl = car["screen"][0] + 0.3
+        zl = car["screen"][1] + 0.4
+        yroof, _ = interp(car["top"], zl)
         for k in range(5):
-            cyl_z(bm, -1.4 + k * 0.7, yroof + 0.45, 0.28, zl - 0.35, zl + 0.05, 8)
+            cyl_z(bm, -1.4 + k * 0.7, yroof + 0.3, 0.28, zl - 0.35, zl + 0.05, 8)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -843,17 +854,21 @@ ANGLES = ("front", "rear", "side")
 
 
 def main():
-    outdir = sys.argv[1] if len(sys.argv) > 1 else "."
-    names = sys.argv[2:] or list(CARS)
+    if bpy is None:
+        raise RuntimeError("car_kit.py requires Blender (blender --background --python tools/art/car_kit.py -- OUTDIR [car ...]) or the bpy package")
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    outdir = argv[0] if len(argv) > 0 else "."
+    names = argv[1:] or list(CARS)
     os.makedirs(outdir, exist_ok=True)
     for name in names:
         objs = build_car(name, CARS[name])
         tris = export(objs, outdir, name)
         print(name, "triangles", tris)
-        for angle in ANGLES:
-            if angle != "front":
-                objs = build_car(name, CARS[name])
-            preview(name, outdir, objs, angle)
+        if not os.environ.get("NOPREVIEW"):
+            for angle in ANGLES:
+                if angle != "front":
+                    objs = build_car(name, CARS[name])
+                preview(name, outdir, objs, angle)
 
 
 if __name__ == "__main__":
