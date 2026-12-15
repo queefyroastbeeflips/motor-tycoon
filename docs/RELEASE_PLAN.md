@@ -102,3 +102,11 @@ Roblox Studio has a built-in MCP server (Assistant > Manage MCP Servers). Hermes
 - Do not call `save_place` or `close_place`, and never publish or File > Publish (the owner does the release click). Leave Studio open when you finish. Edits to game code go through the repo and Rojo, not by editing scripts in Studio; use `execute_luau` for audits and flag toggles only.
 - Playtest results can say Pass when evidence says otherwise: always read the console and a screenshot before writing VERIFIED.
 - Computer use (mouse and keyboard) is the last resort, only while holding the Studio lock, and only if the MCP tools are unavailable.
+
+## Adaptive orders (how the next task is chosen)
+Every lane ends each run by pushing docs/tickets/<lane>/LATEST.md (claude, codex, gemini). Each Manager run reads all three, plus `git log --since="3 hours ago" --stat` and the new BOARD and HANDOFF lines, then rewrites each lane's section in docs/tickets/MANAGER_READY.md:
+- Finished and verified: drop it and take the next backlog item, or the follow-up the lane suggested if it is higher value.
+- Failed or blocked: write a smaller first step that removes the blocker, or move the work to the lane that owns the files and say why.
+- A lane found a problem in another lane's files: add it as the first item of the owning lane, quoting the finding.
+- A lane's report is missing, stale, or says "nothing done" twice in a row: read its log and fix the cause (prompt, lock, quota) before giving it new work.
+- Never repeat an order that a LATEST.md says is already done. Orders name the previous result they build on.

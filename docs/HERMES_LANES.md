@@ -48,3 +48,5 @@ All output shows in `hermes cron runs`; the Manager still reads results from doc
 
 ## Update: Claude and Codex run inside Hermes chats
 The Claude Dev and Codex Dev jobs now post the standing prompt into the existing Hermes sessions "Claude Chat" (claude-sonnet-5-5, subscription) and "Codex Chat" with hermes chat --resume <session id> --query-file <prompt> --oneshot --yolo, so each AI keeps one chat visible in Hermes. Script: %LOCALAPPDATA%\hermes\scripts\run_lane.py.
+
+Run reports: each lane overwrites docs/tickets/<lane>/LATEST.md at the end of every run; the Manager reads them and writes adapted next orders (see RELEASE_PLAN.md, Adaptive orders).
