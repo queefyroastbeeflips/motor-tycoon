@@ -23,3 +23,16 @@ Work continuously through the whole OPEN queue like a /goal: do not wrap up afte
 If docs/tickets/gemini/OPEN and docs/GEMINI_NEXT.md have nothing, take the first Gemini item in docs/BACKLOG.md that is not [x] or [~], mark it [~] (date, gemini), do it as one big ticket with its checks, write docs/tickets/gemini/DONE/<id>.result.md, mark it [x] with the commit, and continue with the next. Never reply with only "no tickets" while the backlog has an open Gemini item.
 
 Gemini cannot drive Studio. For every UI or mesh ticket you finish, add the checks that need Studio (which screen, size, expected look) under "## Studio QA" in docs/tickets/MANAGER_READY.md so the Studio runner verifies them.
+
+## Read the live instructions at the start of EVERY run
+Instructions change between runs, so before any work re-read, in this order: docs/AI_LANES.md (ownership and request lines), docs/RELEASE_PLAN.md, the "## Gemini" section of docs/tickets/MANAGER_READY.md (the Manager's notes and priorities for you), docs/tickets/gemini/OPEN and docs/GEMINI_NEXT.md, then docs/BACKLOG.md. If they disagree with this file or with the automation text, the repo files win.
+
+## Report at the END of every run (always, even if you did nothing or hit a problem)
+Overwrite docs/tickets/gemini/LATEST.md with:
+- Run time (UTC), tickets and backlog items finished, with ids and commit hashes
+- Checks you ran and their exit codes (stylua, luau-compile, tests, art scripts) and what you saw in generated images
+- Files changed
+- BLOCKED or skipped items and why
+- Studio checks needed (also add them under "## Studio QA" in docs/tickets/MANAGER_READY.md)
+- Your suggestion for the next 3 to 5 tickets and anything you want changed in the orders
+Also add one line to docs/BOARD.md ("[gemini] RUN SUMMARY <time>: <n> done, <n> blocked, see tickets/gemini/LATEST.md"). Then commit docs/tickets/gemini/LATEST.md, the DONE result files and BOARD.md together with your work and push (git pull -q --rebase origin main, then git -c push.negotiate=true push -q origin HEAD:main). The Manager and QA read LATEST.md and the DONE results to plan the next orders, so an unpushed report is the same as no report.

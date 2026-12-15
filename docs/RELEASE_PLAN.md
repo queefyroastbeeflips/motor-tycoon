@@ -90,3 +90,6 @@ Studio checks are run by the Studio QA job (docs/STUDIO_QA_PROMPT.md), not the M
 
 ## Studio use (updated)
 Every Claude and Codex run ends with a Studio check of its own work (see the Studio check section of their prompts). The lock in docs/STUDIO_LOCK.md decides who is in Studio; a busy lock means queue under "## Studio QA", never wait. The Studio QA job (every 3 hours at :40) drains the queue and checks Gemini's UI work. Nothing is ever published from Studio.
+
+## Reading Gemini's results
+Gemini ends every run by pushing docs/tickets/gemini/LATEST.md (run report, blocked items, Studio checks, suggested next tickets), the per-ticket DONE/*.result.md files, and a BOARD.md line. The Manager reads LATEST.md and new DONE results at the start of every run, adjusts the "## Gemini" section of MANAGER_READY.md and the OPEN queue from them, and treats a missing or stale LATEST.md (older than the last Gemini run) as a problem to log. Gemini re-reads the repo orders at the start of every run, so changing the files changes its behavior on the next run.
