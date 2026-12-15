@@ -2356,3 +2356,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C97 Studio-only DevQA self test added; offline only.
 
 2026-12-15 (claude): C92 server-side time trials behind flag timeTrials (off); needs a client start/finish hook; offline only.
+
+2026-12-15 (claude): C93 Legend quest behind flag legendQuest (off); offline only.

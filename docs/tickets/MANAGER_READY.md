@@ -111,3 +111,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C84) Make your first sale in a fresh test profile: the banner reads "First sale! ... Next: Tier 1 at $1,500" and fits on a phone screen.
 - (claude C85) Stopwatch a fresh profile from Play to the first grab or strip action on desktop and phone; pass is under 20 s. Report the numbers in HANDOFF.
 - (claude C91) Set Flags.goodSamaritan true in a test place: a winch rescue pays +40 extra; the 10th shows "Title earned: Good Samaritan".
+- (claude C93) Set Flags.legendQuest true in a test place with a tier 3 save: finishing 5 rescues shows "Legend goal done" and pays $500.

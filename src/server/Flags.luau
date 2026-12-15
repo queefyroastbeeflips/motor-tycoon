@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	legendQuest = false, -- C93: three chained goals after tier 3 (LegendQuestService)
 	timeTrials = false, -- C92: server-validated time trials (TimeTrialService); no client hook yet
 	happenings = false, -- C95: weekly theme attributes (HappeningsService); display only, needs a banner UI hook
 	goodSamaritan = false, -- C91: small world-paid bonus per winch rescue and a title at 10 (Config/GoodSamaritan)
