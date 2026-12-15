@@ -57,6 +57,17 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 8. **G51 (`11d1b7f`) — DONE:** Pass screen reward track polish (`PassHelper.luau`, `PassUi.client.luau`, `tests/test_pass_ui.luau`) for claimed/claimable/next/locked & progress math.
 9. **G52 (`954c95c`) — DONE:** Audio cue audit & event hooks (`Config/Audio.luau`, `AudioFx.client.luau`, `tests/test_audio_fallback.luau`, `docs/UI_SOUND_AUDIT.md`) for `purchase`, `levelUp`, `towHooked`.
 10. **G53 (`6fa21dc`) — DONE:** Friendly empty/error wording pass (`Strings.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`).
+**NEW (G54-G63): build these next, in order, commit per task. Owner wants real features and polish, not tests.**
+1. **G54** - BUILD winch rescue UI for the new Winch daily job: stuck-truck marker, rope/tension indicator, rescue progress bar and payout toast, flag-gated, phone-safe.
+2. **G55** - BUILD icons and garage cards for the new Recovery Buggy and Heavy Wrecker tow vehicles (icon keys, shop entries, stat bars).
+3. **G56** - BUILD 3D look for Recovery Buggy and Heavy Wrecker: simple low-poly models or recolored existing rigs with wheels, wired like other vehicles.
+4. **G57** - BUILD recipes and garage keys UI: recipe list with owned parts, craft button with confirm, key badge on locked garages.
+5. **G58** - BUILD storm weekend visuals: rain/dust particles, darker sky tint, wind sound cue, respects low graphics and reduced motion.
+6. **G59** - BUILD comeback gift and streak catch-up popup: friendly card, claim button, reduced-motion safe.
+7. **G60** - BUILD report/mute/block UI for chat and trade: small menu on player names, confirm step, clear feedback.
+8. **G61** - BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop.
+9. **G62** - POLISH garage and shop: smooth card transitions, better empty states, vehicle turntable preview in the garage.
+10. **G63** - POLISH map: region unlock celebration, route line to the next objective, nicer pins for jobs and winch rescues.
 
 ## Studio QA
 - **Preflight:** Use the current synced build on Rojo port `34880` per `docs/ROJO_CONNECT.md`; confirm JobsUi, ConvoyUi and Strings exist and the viewport can actually be exercised. If stale or unavailable, log the blocker in HANDOFF and leave device checks open.
