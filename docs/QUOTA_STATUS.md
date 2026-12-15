@@ -23,3 +23,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 11:45 UTC gemini: RESTORED (agy usage 5h 100%, weekly 44%); watchdog reactivated its queue
 
 - 2026-12-15 12:18 UTC claude: possible quota message in a short reply: plus your pick on the pacing option. - Blocked: nothing. The 3 type errors are still in another lane's screen files.  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-15 12:30 UTC gemini usage (manager): 5h 70%, weekly 36%; gemini ACTIVE. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.

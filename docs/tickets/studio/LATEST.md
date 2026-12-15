@@ -36,3 +36,9 @@ Lock: taken at 08:42Z (owner: qa), released at the end of this run.
 - PASSED: Play starts; console shows server and client started, MapAudit SUMMARY ALL PASS (572 pass, 0 fail, 25364 parts, busiest chunk 364, 921 road parts); 33 ScreenGuis load on the client; no errors or warnings in console.
 - NOT VERIFIED: G10/G11/G12/G17 size checks (viewport reads 1x1). G7, G9, G8/G13/G14 uploads not tested (need dev hooks / owner uploads). Driving routes not tested.
 - Note: the client has no "Loading" ScreenGui at 25s in; G17 title/loading screens (commit 8499905) not confirmed as shown in Studio, since Studio has no real viewport.
+
+## Studio QA run 2026-12-15T12:45Z (smoke only, repeat of 10:42Z)
+- Edit then Play on place 104536036654705; lock taken and released; nothing published or saved.
+- PASSED: server and client started; MapAudit ALL PASS (572 pass, 0 fail, 25364 parts, 921 road parts); salvage spots filled per region (Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, LakeRust 20); 35 ScreenGuis present incl. MapScreen, SettingsUi, JobsUi; no errors/warnings in console.
+- NOT VERIFIED: all G10-G35 / G17 size and layout checks. Play-mode viewport is still 1x1 even after resizing the Studio window (window.ps1 gave 640x760, the client camera still reports 1,1), so the layout checks cannot run this way.
+- Needs owner or lane decision: a real viewport (Studio's own device emulator, or Parker watching a live playtest) and dev hooks to open each panel. Re-running this smoke test every 3 hours adds nothing until then.
