@@ -192,7 +192,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 
 - [x] C97 DevQAService: Studio-only ServerStorage.DevQA BindableFunction, 11 headless config checks with a PASS/FAIL table (Studio QA prompt updated). DataStore round trip not covered (needs a test store; left for QA). tests/test_devqa_checks mirrors the checks.
 
-- [ ] C98 BUILD Season 1 S4 Skill Ranks (docs/SEASON1_SPECS.md S4): four skills with ranks, server-side XP and rank-up, Config driven, flag-gated, wired to jobs and salvage; save fields with migration.
+- [x] C98 Config/SkillRanks + SkillService (4 skills x 5 ranks from saved counts, ranks given at once to existing saves, toast per rank, perks published as SkillPerk_* attributes), flag skillRanks OFF, counts in free stats dict (no schema bump). Perk application in strip time, bed capacity, machine speed, off-road speed and the Stats panel bars are still to do (AI_LANES). test_skill_ranks.
 - [ ] C99 BUILD Season 1 S5 Yard Crew and yard storage (S5): hire crew, passive scrap income with a cap and offline catch-up, storage slots, Config driven, flag-gated, save fields with migration.
 - [ ] C100 BUILD Season 1 S6 Legacy stars (S6) and S7 Legend Contract: the Ironworks Teardown (S7), server logic, rewards and Config, flag-gated.
 - [ ] C101 BUILD Season 1 S1 The Dustbowl opens (S1): region gating, wrecks, events and weather rules in Config and the services that read them, behind the existing region flags.

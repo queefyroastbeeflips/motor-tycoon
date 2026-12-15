@@ -126,3 +126,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C91) Set Flags.goodSamaritan true in a test place: a winch rescue pays +40 extra; the 10th shows "Title earned: Good Samaritan".
 - (claude C93) Set Flags.legendQuest true in a test place with a tier 3 save: finishing 5 rescues shows "Legend goal done" and pays $500.
 - (claude C94) Set Flags.cosmeticTrack true in a test place: at $25,000 earned the toast "New paint unlocked" shows and Track Slate appears in the garage paint list.
+- (claude C98) Set Flags.skillRanks true on a tier 2 save: within 5 s a "Skill rank: ..." toast appears per earned rank; sell some scrap and check player attribute SkillRank_hauling.

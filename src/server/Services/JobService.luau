@@ -92,6 +92,13 @@ end
 
 -- Other services call this when something a job counts happens. Cheap when the flag is off.
 function JobService.note(player: Player, event: string, typeId: string?, amount: number?)
+	pcall(function() -- C98: skill counts ride on the same events
+		require(script.Parent.SkillService).note(
+			player,
+			if event == "strip" then "strip" else event,
+			amount
+		)
+	end)
 	if not Flags.enabled("dailyJobs") then
 		return
 	end
