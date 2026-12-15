@@ -35,3 +35,6 @@ Run powershell -ExecutionPolicy Bypass -File tools\setup_tools.ps1 once (install
 
 ## Release plan
 The Manager's plan is docs/RELEASE_PLAN.md (priorities, lane tasks, Studio-only-via-QA, what only Parker can do, finish line). The scheduled Manager job (every 3 hours at :30) reads it each run, 30 min before the Antigravity ticket check.
+
+## Art tools on the PC
+Pillow is installed (python). Blender 5.3.1: "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" (not on PATH; call it by full path, e.g. blender.exe --background --python tools/art/car_kit.py).
