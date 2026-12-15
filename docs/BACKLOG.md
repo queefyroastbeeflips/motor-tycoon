@@ -191,3 +191,16 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C96 Config/CarShow (score = 10 per paint + 5 per item, top 5, ties to lower userId), pure, flag carShow OFF. Service and display not built (needs weekly data store of garages and a UI owner). test_car_show.
 
 - [x] C97 DevQAService: Studio-only ServerStorage.DevQA BindableFunction, 11 headless config checks with a PASS/FAIL table (Studio QA prompt updated). DataStore round trip not covered (needs a test store; left for QA). tests/test_devqa_checks mirrors the checks.
+
+- [ ] C98 BUILD Season 1 S4 Skill Ranks (docs/SEASON1_SPECS.md S4): four skills with ranks, server-side XP and rank-up, Config driven, flag-gated, wired to jobs and salvage; save fields with migration.
+- [ ] C99 BUILD Season 1 S5 Yard Crew and yard storage (S5): hire crew, passive scrap income with a cap and offline catch-up, storage slots, Config driven, flag-gated, save fields with migration.
+- [ ] C100 BUILD Season 1 S6 Legacy stars (S6) and S7 Legend Contract: the Ironworks Teardown (S7), server logic, rewards and Config, flag-gated.
+- [ ] C101 BUILD Season 1 S1 The Dustbowl opens (S1): region gating, wrecks, events and weather rules in Config and the services that read them, behind the existing region flags.
+- [ ] C102 BUILD Season 1 S2 season pass 1 Desert Heat (S2): levels, free and cosmetic tracks, XP sources from jobs and tows, server grant, flag-gated, no pay to win.
+- [ ] C103 BUILD Season 1 S3 three new vehicles (S3): Config stats, shop entries, unlock levels, payout fit to the economy sim, icon keys, string keys.
+- [ ] C104 BUILD story quests (Q section of SEASON1_SPECS.md): quest runner service with steps, rewards, save progress, and the first two quests.
+- [ ] C105 BUILD Car Show and Scrap Rush polish: scoring, rewards, anti-cheese rules, and a short in-world announcement hook using existing UI.
+- [ ] C106 BUILD server health: periodic server-side sanity sweeps (negative cash, impossible vehicle counts, stuck busy flags) that log and self-repair, with a Studio DevQA check.
+- [ ] C107 BUILD a player-facing codex and achievements sweep: every new feature (stories, reputation, rescues) feeds the Codex and badges with local fallback until badge IDs exist.
+- [ ] C108 BUILD C65 part 2 (APPROVED by management: schema 16 to 17 bump is fine): persist vehicle wear with a migration, DevQA round trip, keep flag-gated; repair loop finish at the garage.
+- [ ] C109 RELEASE: update docs/RELEASE_PLAN.md status column from the real state of the repo and flags, list what is still missing for each gate, and queue the missing pieces as new C items.

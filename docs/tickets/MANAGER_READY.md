@@ -3,6 +3,19 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**QUEUE REFILL (management 17:52): the old list was empty. DECISIONS: the schema 16 to 17 bump for wear is APPROVED. Do C98-C109 in order, commit per task, keep going until empty; if empty again, read docs/RELEASE_PLAN.md and docs/GAME_BIBLE.md and write 8 new BUILD items yourself, then continue. Never stop with only 'queue empty'.**
+1. **C98** - BUILD Season 1 S4 Skill Ranks (docs/SEASON1_SPECS.md S4): four skills with ranks, server-side XP and rank-up, Config driven, flag-gated, wired to jobs and salvage; save fields with migration.
+2. **C99** - BUILD Season 1 S5 Yard Crew and yard storage (S5): hire crew, passive scrap income with a cap and offline catch-up, storage slots, Config driven, flag-gated, save fields with migration.
+3. **C100** - BUILD Season 1 S6 Legacy stars (S6) and S7 Legend Contract: the Ironworks Teardown (S7), server logic, rewards and Config, flag-gated.
+4. **C101** - BUILD Season 1 S1 The Dustbowl opens (S1): region gating, wrecks, events and weather rules in Config and the services that read them, behind the existing region flags.
+5. **C102** - BUILD Season 1 S2 season pass 1 Desert Heat (S2): levels, free and cosmetic tracks, XP sources from jobs and tows, server grant, flag-gated, no pay to win.
+6. **C103** - BUILD Season 1 S3 three new vehicles (S3): Config stats, shop entries, unlock levels, payout fit to the economy sim, icon keys, string keys.
+7. **C104** - BUILD story quests (Q section of SEASON1_SPECS.md): quest runner service with steps, rewards, save progress, and the first two quests.
+8. **C105** - BUILD Car Show and Scrap Rush polish: scoring, rewards, anti-cheese rules, and a short in-world announcement hook using existing UI.
+9. **C106** - BUILD server health: periodic server-side sanity sweeps (negative cash, impossible vehicle counts, stuck busy flags) that log and self-repair, with a Studio DevQA check.
+10. **C107** - BUILD a player-facing codex and achievements sweep: every new feature (stories, reputation, rescues) feeds the Codex and badges with local fallback until badge IDs exist.
+11. **C108** - BUILD C65 part 2 (APPROVED by management: schema 16 to 17 bump is fine): persist vehicle wear with a migration, DevQA round trip, keep flag-gated; repair loop finish at the garage.
+12. **C109** - RELEASE: update docs/RELEASE_PLAN.md status column from the real state of the repo and flags, list what is still missing for each gate, and queue the missing pieces as new C items.
 **TOP PRIORITY (management 16:55): C97 QA self-test harness before anything else; QA keeps reporting NOT TESTED.**
 1. **C97** - QA HARNESS (do first): build a Studio-only in-Play self test, guarded by RunService:IsStudio(), exposed as a ServerStorage BindableFunction named DevQA. One call runs headless server-side checks and returns a plain PASS/FAIL table, covering: DataService save then reload round trip through the _TEST store for a test player (cash and vehicles survive, fresh profile works, migrate old shape), recall fee and cooldown (TruckHelp), radio clue text, wreck story reveal, rope strain multiplier in rain, town rep gain, retention comeback bonus, moderation block hides trade, trading kill switch, Good Samaritan, MoveGuard grace. Print the table to the Output and return it. Add it to docs/STUDIO_QA_PROMPT.md as the first thing QA runs in Play. This replaces most 'NOT TESTED' lines.
 **Owner priority (2026-12-15): build real features, tests only to protect them. Check docs/BOARD.md before starting an item; if it is already built, drop it and say so.** Commit per task. Checks each time: `python tools/run_tests.py --require-types`, `stylua --check src`, `selene src`.

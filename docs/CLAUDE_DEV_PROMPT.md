@@ -84,3 +84,7 @@ Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboa
 
 ## Usage saver (management 2026-12-15)
 Read only the files your current item needs; do not reread whole docs every run. One short report at the end (5 lines). Do not re-verify work that CI already checks (the offline tests run once per commit batch, not after every edit). Do not paste long outputs into reports or the chat. When the queue is empty after refill rules, stop instead of re-auditing.
+
+
+## Never stop on an empty queue (management 2026-12-15)
+If your queue is empty or blocked on an owner pick: decide it yourself (see Never wait for the owner), then take the next item. If nothing is left, read docs/RELEASE_PLAN.md and docs/GAME_BIBLE.md, write at least 8 new BUILD items into MANAGER_READY.md and BACKLOG.md, and start the first. A run that ends with 'queue empty' and no new work is a failed run.
