@@ -58,3 +58,7 @@ The owner cannot see questions asked in the Hermes chats. When you reach a choic
 
 ## Release plan
 The release plan is docs/RELEASE_PLAN.md. Release-gate items (C77+ marked RELEASE) come before polish and new ideas. Manager: update the Status column and the gate table every run; each run write one plain line in docs/BOARD.md: how many of the 12 gates are done.
+
+
+## Base design on research
+Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboarding, retention and discovery guidance). Prefer proven patterns: fast first fun, a joyful moment after the first loop, long-term goals, optional cosmetic monetization, no pay to win. Manager: when you have web search, add new findings to that file each week.

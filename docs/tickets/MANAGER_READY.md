@@ -3,6 +3,13 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**RESEARCH-BASED (owner wants it perfected from research and good ideas): after C77-C83, do C84-C89. Read docs/DESIGN/RESEARCH_2026-12.md first.**
+1. **C84** - RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
+2. **C85** - RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
+3. **C86** - RESEARCH: 28-day arc: use tools/pace_model.py and the C43 sim to confirm the top tier takes weeks, and that there is always a 1-day, 1-week and 4-week goal; fix Config if the top tier is too fast.
+4. **C87** - RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
+5. **C88** - RESEARCH: write docs/DESIGN/MONETIZATION.md for the owner: cosmetic-first ideas (skins, decals, horn sounds, garage themes, a cosmetic season pass), never pay to win, no paid randomness, with price points and what stays free.
+6. **C89** - RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.
 **RELEASE PLAN (owner asked 2026-12-15): follow docs/RELEASE_PLAN.md. Do C77-C83 FIRST, then everything else. Manager: update the Status column of docs/RELEASE_PLAN.md every run and keep 6+ release or feature items for Claude.**
 1. **C77** - RELEASE G2: complete docs/REMOTES.md so every remote is listed with validation and rate limit; audit that no debug or Studio-only remote can run outside Studio; fix gaps.
 2. **C78** - RELEASE G3: speed and teleport guard in log-only mode plus a wallet-jump log line (cash gained per minute over a threshold), flag-gated, pure rule helper.

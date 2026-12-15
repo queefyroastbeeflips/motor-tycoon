@@ -20,3 +20,7 @@ The owner cannot see questions asked in the Hermes chats. When you reach a choic
 
 ## CI must stay green (selene)
 Before starting work: run `gh run list --limit 1 --json conclusion` (gh is signed in). If it is not success, fix the failing check FIRST, then continue. Before every commit run the offline tests, and write UI code the way selene wants: use UDim2.fromOffset(x, y) / UDim2.fromScale(x, y) instead of UDim2.new when only offsets or only scales are set; no unused variables; no shadowing. Never leave main red across more than one commit.
+
+
+## Base design on research
+Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboarding, retention and discovery guidance). Prefer proven patterns: fast first fun, a joyful moment after the first loop, long-term goals, optional cosmetic monetization, no pay to win. Manager: when you have web search, add new findings to that file each week.

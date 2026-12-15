@@ -172,3 +172,10 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C81 RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
 - [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
 - [ ] C83 RELEASE: write docs/RELEASE_CHECKLIST_FOR_OWNER.md, a short plain list for the owner: settings to check, the order to publish, what to watch the first hour, how to roll back.
+
+- [ ] C84 RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
+- [ ] C85 RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
+- [ ] C86 RESEARCH: 28-day arc: use tools/pace_model.py and the C43 sim to confirm the top tier takes weeks, and that there is always a 1-day, 1-week and 4-week goal; fix Config if the top tier is too fast.
+- [ ] C87 RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
+- [ ] C88 RESEARCH: write docs/DESIGN/MONETIZATION.md for the owner: cosmetic-first ideas (skins, decals, horn sounds, garage themes, a cosmetic season pass), never pay to win, no paid randomness, with price points and what stays free.
+- [ ] C89 RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.
