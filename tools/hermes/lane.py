@@ -87,6 +87,8 @@ def main():
     p = subprocess.run(build(lane, sid, new), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace")
     out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
     new_sid, text = parse(lane, p.stdout or out)
+    if lane == "codex" and not new_sid:
+        new_sid = parse(lane, out)[0]  # codex prints its session id on stderr
     title = prompt.strip().splitlines()[0][:80] if prompt.strip() else "task"
     if p.returncode != 0 and QUOTA.search(out):
         append(status, f"- {now()} {lane}: COOLDOWN (quota or rate limit). Ticket not done: {title}")
