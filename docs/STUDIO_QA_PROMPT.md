@@ -44,3 +44,6 @@ Resizing the Studio window does not change the Play viewport that MCP reads (the
 
 ## Test place publishing (owner decision 2026-12-15)
 Read docs/TEST_PLACE.md. If TEST_PLACE_ID there has a number and the open Studio place ID matches it, QA may publish to that place only, to test save, rejoin and multiplayer. Otherwise never publish. Never publish to the live place.
+
+## Save and rejoin in Studio (owner decision 2026-12-15)
+Test saving and rejoining in the main dev place in Studio (no publishing). DataService already uses the separate PlayerData_v1_TEST store in Studio, so live saves are never touched. Each full run: Play, earn cash and buy or tow something, stop Play, Play again, confirm cash and vehicles came back. Also test a fresh profile (FreshProfile attribute). If DataStore errors appear, note whether "Enable Studio Access to API Services" is off. What Studio cannot prove (shutdown save, two servers, real rejoin timing) goes under "## Needs a published test place" in the report.
