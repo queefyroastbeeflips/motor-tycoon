@@ -39,3 +39,4 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 - [claude] request: Minimap owner, show a ping on the HiddenBarn while player attribute BarnReady is true (server sets it, flag barnKeys).
 - [claude] request: Board owner, read ReplicatedStorage attribute WeeklyRescueTop ("Name:count|...") next to WeeklyHaulTop (flag weeklyRescue).
 - [claude] request: Shop and wreck-spawn owners, read player attribute Rep_<town> (0-3) from flag townRep to unlock the perk text in Config/TownRep.LEVELS.
+- (request, claude C87, 2026-12-15) Whoever owns CivicBoards: add a read-only top-10 list reading the WeeklyRescueTop and WeeklyHaulTop attributes; see docs/DESIGN/SOCIAL_HOOKS_AUDIT.md.

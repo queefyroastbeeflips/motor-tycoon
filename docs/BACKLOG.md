@@ -176,6 +176,6 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C84 The celebration (sound, confetti, reduced-motion safe) already existed; added the next-goal line: Config/NextGoal, CelebrateService appends "Next: Tier 1 at $1,500" to the first-sale banner. Tests in test_next_goal. No new client code.
 - [x] C85 Done as a code reading: docs/DESIGN/FIRST_PLAY_TIMING.md. Loading 2.5 to 8 s, tips already 1 per 45 s after 60 s quiet, no trim needed. Real timing NOT measured; Studio stopwatch check queued.
 - [x] C86 Done: docs/DESIGN/ARC_28_DAY.md. Top tier takes months at 1 h a day; no Config change. Gap: heavy players run out of goals around week 3 (owner pick).
-- [ ] C87 RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
+- [x] C87 Audit in docs/DESIGN/SOCIAL_HOOKS_AUDIT.md: friends bonus on; convoy v2 and the weekly boards are built but flag-off; board screens and garage-inspect check need other lanes and a two-account Studio test. Trading stays behind tradingKill.
 - [x] C88 Done: docs/DESIGN/MONETIZATION.md (cosmetics, cosmetic season pass, optional bible extras). Notes the conflict with bible section 11; owner picks.
 - [ ] C89 RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.
