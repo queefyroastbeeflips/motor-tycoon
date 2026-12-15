@@ -2166,3 +2166,6 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 
 - DONE U5 (server side, flag dailyJobs OFF): Config/Jobs (pool, pick by UTC day + user id, tier scale, claim, one reroll, day-change auto-claim), JobService, remote JobAction (rate limited, row in REMOTES.md), save field jobs (schema v16), pay is Ledger kind daily. Wired events: strip (Appliance, MetalCrate, CarWreck/PileupWreck), machine batches, units sold. Offline tests: tests/test_jobs.luau, tests/test_job_service.luau.
 - U5 NOT built: the board outside the Yard Office and the Jobs tab (client), pass XP (does not exist), and the unwired jobs listed in Config/Jobs (copper wire, full load, contract, convoy, tow, rare, region, storm strip, night strip, combo, jump, lap, bundle, drive 2 miles). 'Sell 500 kg' counts units sold, check that a unit is a kg. minTier values per job are my guess, tune them.
+
+
+2026-12-14 (planner): Ownership change. Gemini now owns 3D models and UI; Claude no longer edits tools/art, assets, UI files or the mesh docs. Full table, rules and a request list are in docs/AI_LANES.md. Read it before touching anything.
