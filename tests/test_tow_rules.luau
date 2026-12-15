@@ -54,3 +54,16 @@ check(Rules.loadClass("") == Rules.DEFAULT_CLASS, "empty class uses default clas
 check(Rules.rating("") == 0, "empty vehicle has rating 0")
 check(Rules.loadFor(0.2, 0) == 1, "zero speed factor clamps loadFor to 1")
 check(Rules.loadFor(0.4, 1.5) == 0.4, "speed factor above 1 preserves original load")
+
+-- Edge cases (claude C32): zero, max, negative and junk values stay inside 0..1 or are refused.
+check(Rules.loadFor(0, 0) == 1, "zero load at zero speed factor clamps to 1")
+check(Rules.loadFor(1, 0.65) == 1, "full load stays 1")
+check(Rules.loadFor(-0.5, 0.65) >= 0 and Rules.loadFor(-0.5, 0.65) <= 1, "negative load is clamped")
+check(Rules.loadFor(5, 0.65) == 1, "oversized load is clamped to 1")
+check(Rules.loadFor(0.2, -3) == 1, "negative factor clamps to 1")
+check(Rules.loadFor(0.2, 7) == 0.2, "factor above 1 leaves the load alone")
+ok, f = Rules.check("", "Sedan")
+check(not ok and f == 0, "empty vehicle id is refused with factor 0")
+ok, f = Rules.check("TowTruck", "")
+check(ok == true and f > 0, "empty class falls back to the default class")
+check(Rules.rating("") == 0, "empty id rates 0")
