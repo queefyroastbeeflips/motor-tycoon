@@ -143,11 +143,20 @@ def main():
         while f"]{eq}]" in raw:
             eq += "="
         client_texts.append(f'CLIENT_UI_SOURCES["{f.name}"] = [{eq}[\n{raw}\n]{eq}]\n')
+    all_client_texts = []
+    for f in sorted((ROOT / "src/client").glob("*.luau")):
+        raw = f.read_text(encoding="utf-8")
+        eq = "=" * 6
+        while f"]{eq}]" in raw:
+            eq += "="
+        all_client_texts.append(f'ALL_CLIENT_SOURCES["{f.name}"] = [{eq}[\n{raw}\n]{eq}]\n')
     prelude = (
         "local SOURCES = {}\n"
         + "".join(modules)
         + "local CLIENT_UI_SOURCES = {}\n"
         + "".join(client_texts)
+        + "local ALL_CLIENT_SOURCES = {}\n"
+        + "".join(all_client_texts)
         + (ROOT / "tests/harness.luau").read_text()
     )
 

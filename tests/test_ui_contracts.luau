@@ -201,3 +201,97 @@ check(
 	uiKitSrc ~= nil and string.find(uiKitSrc, "Enum.KeyCode.Escape", 1, true) ~= nil,
 	"init.client.luau binds Escape alongside ButtonB for modal back navigation"
 )
+
+-- 5. Panel button size contract (44 px) across every RunUiAudit UI file (G36).
+local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
+	"AuctionUi.client.luau",
+	"BuildUi.client.luau",
+	"ConvoyUi.client.luau",
+	"DecorUi.client.luau",
+	"Guide.client.luau",
+	"init.client.luau",
+	"JobsUi.client.luau",
+	"MapScreen.client.luau",
+	"MenuToggle.client.luau",
+	"PartsUi.client.luau",
+	"PassUi.client.luau",
+	"PlotAccessUi.client.luau",
+	"RollUi.client.luau",
+	"RouteUi.client.luau",
+	"SettingsUi.client.luau",
+	"Starter.client.luau",
+	"StatsUi.client.luau",
+	"TradeUi.client.luau",
+	"WinchUi.client.luau",
+}
+
+local RUN_UI_AUDIT_HUD_DISPLAY: { string } = {
+	"DailyChip.client.luau",
+	"DriveHud.client.luau",
+	"LapTimer.client.luau",
+}
+
+local function checkStaticButtonSizes(filename: string, source: string)
+	local lines = string.split(source, "\n")
+	for idx, lineText in lines do
+		local isBtn = string.find(lineText, 'Instance.new("TextButton"', 1, true) ~= nil
+			or string.find(lineText, 'Instance.new("ImageButton"', 1, true) ~= nil
+			or string.find(lineText, "makeButton(", 1, true) ~= nil
+		if isBtn then
+			local windowParts: { string } = {}
+			for j = idx, math.min(#lines, idx + 8) do
+				table.insert(windowParts, lines[j])
+			end
+			local block = table.concat(windowParts, "\n")
+			local wStr, hStr =
+				string.match(block, "Size%s*=%s*UDim2%.fromOffset%(%s*(%d+)%s*,%s*(%d+)%s*%)")
+			if wStr and hStr then
+				local w, h = tonumber(wStr) :: number, tonumber(hStr) :: number
+				check(
+					w >= 44 and h >= 44,
+					string.format("%s:%d button literal size %dx%d < 44 px", filename, idx, w, h)
+				)
+			end
+		end
+	end
+end
+
+if type(CLIENT_SOURCES) == "table" then
+	for _, f in RUN_UI_AUDIT_BUTTON_FILES do
+		local src = CLIENT_SOURCES[f]
+		check(src ~= nil, "RunUiAudit file present: " .. f)
+		check(
+			string.find(src, "UiKit.enforce", 1, true) ~= nil,
+			f .. " invokes UiKit.enforce for 44 px touch targets"
+		)
+		checkStaticButtonSizes(f, src)
+	end
+	for _, f in RUN_UI_AUDIT_HUD_DISPLAY do
+		check(CLIENT_SOURCES[f] ~= nil, "RunUiAudit display HUD present: " .. f)
+	end
+end
+
+-- Runtime mock check: UiKit.enforce clamps any button below 44 px up to >= 44 px.
+local function mockUDim2(xs: number, xo: number, ys: number, yo: number): any
+	return { X = { Scale = xs, Offset = xo }, Y = { Scale = ys, Offset = yo } }
+end
+local savedUDim2New = (UDim2 :: any).new;
+(UDim2 :: any).new = mockUDim2
+local mockBtn: any = {
+	Size = mockUDim2(0, 24, 0, 28),
+	IsA = function(_, cls: string)
+		return cls == "GuiButton"
+	end,
+}
+local mockGui: any = {
+	GetDescendants = function()
+		return { mockBtn }
+	end,
+	DescendantAdded = { Connect = function() end },
+}
+UiKit.enforce(mockGui);
+(UDim2 :: any).new = savedUDim2New
+check(
+	mockBtn.Size.X.Offset >= 44 and mockBtn.Size.Y.Offset >= 44,
+	"UiKit.enforce grows undersized buttons to >= 44x44 px"
+)
