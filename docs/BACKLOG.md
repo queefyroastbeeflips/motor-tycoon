@@ -170,7 +170,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C79 Rerun done, see docs/DESIGN/ECONOMY_RERUN_2026-12-15.md: new bonuses are one-time and small, no runaway; late game still lacks a sink (C65 repairs). No Config changed.
 - [x] C80 Kill switch: Flags.tradingKill (default false). True makes Flags.enabled("trading") and ("auction") false, with a "switched off for now" toast on request or open. Flip: set tradingKill = true in src/server/Flags.luau and publish, or DevFlag in Studio. Tests in test_trade_kill.
 - [x] C81 TelemetryService (flag telemetry, off): log-only lines for sessionStart, firstSale, saveFailed, walletJump; no network, no names or UserIds; capped per session; callers wrapped in pcall. Other funnel events (firstDismantle, firstHaul, firstMachine, tierUp, sessionEnd) not hooked yet.
-- [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
+- [x] C82 Launch kit refreshed: new PATCH_NOTES.md (lines tagged by flag, with a not-in-build list), FIRST_WEEK.md points to tradingKill and the log lines. STORE_PAGE copy unchanged (still claims only existing features).
 - [x] C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md written: settings, publish order, first-hour watch list, rollback steps, open owner decisions.
 
 - [ ] C84 RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
