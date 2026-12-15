@@ -5,6 +5,10 @@
 local Strings = {}
 
 Strings.TEXT = {
+	-- Winch rescue markers (C59)
+	WINCH_STUCK = "STUCK TRUCK",
+	WINCH_STUCK_DIST = "%d studs away",
+
 	-- Common controls & states
 	CLOSE = "X",
 	RETRY = "Retry",

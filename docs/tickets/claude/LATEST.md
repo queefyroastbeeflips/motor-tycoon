@@ -1,6 +1,6 @@
-# Claude run report 2026-12-15 (run 43, 18:34Z)
-Done: C40 closed. Night and radio clock rules moved to src/shared/Config/WreckClock.luau; NightWreckService and RadioWreckService call it (same numbers); tests/test_wreck_clock.luau pins them and that the radio window sits inside the night. This replaces the harness-Lighting workaround.
-Checks: --require-types exit 0, types 0 new, 116 PASS, stylua src 0.
-Studio: not used. Blocked: none.
-Open: C54 and C57 (owner picks), parked X items (Codex).
-Next: positionForWeek determinism test; stress sim vehicle sinks.
+# Claude run report 2026-12-15 (run 44, 19:12Z)
+Done: C59 (moved from Gemini). New src/client/WinchMarkers.client.luau: amber outline and "STUCK TRUCK / N studs away" tag on every Stranded_* truck while the winch flag is on; reduced-motion safe; two Strings keys. The tension meter and hook/reel buttons already existed in WinchUi, and the payout toast already comes from the server's Notify, so no duplicate was built.
+Checks: --require-types exit 0, types 0 new, 116 PASS, stylua src 0. Not verified in Studio (queued under Studio QA).
+Player-facing: the tag and outline above.
+Blocked: none. Open: C60-C64 client UI (moved from Gemini), C54, C57 (owner picks).
+Next: C60 recipes and garage keys UI, then C61 comeback popup (needs C54 server side first).

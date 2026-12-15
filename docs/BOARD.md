@@ -297,3 +297,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 [manager] 2026-12-15 18:35 UTC queued 0 new tasks (no orders changed): claude 22 open, codex 3 open (codex parked), gemini paused for quota. CI green on main e358b4f.
 - 2026-12-15 [claude] DONE: C40 wreck clock rules extracted and tested
 - 2026-12-15 [claude] RUN SUMMARY 18:34Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: C59 winch client UI
+- 2026-12-15 [claude] DONE: C59 winch stuck-truck markers
+- 2026-12-15 [claude] RUN SUMMARY 19:12Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
