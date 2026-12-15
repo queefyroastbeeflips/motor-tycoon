@@ -37,3 +37,38 @@ check(Guide.stepForGoal("upgrade", nil) == 4, "upgrade maps to step 4")
 check(Guide.stepForGoal(nil, "Car wreck") == 2, "GuideName Car wreck maps to tow step")
 check(Guide.stepForGoal(nil, "Scrap dealer") == 3, "GuideName Scrap dealer maps to sell step")
 check(Guide.stepForGoal(nil, nil) == nil, "nil objective and guide name returns nil step")
+
+-- First-15-minute session tip cards (G27) & reducedMotion visual helpers
+check(#Guide.FIRST_15_CARDS == 8, "Guide.FIRST_15_CARDS covers 8 session-1 milestones")
+local lastMin = -1
+for _, card in Guide.FIRST_15_CARDS do
+	check(typeof(card.id) == "string" and #card.id > 0, "card has id")
+	check(typeof(card.timeLabel) == "string" and #card.timeLabel > 0, card.id .. " has timeLabel")
+	check(
+		card.minSeconds >= lastMin and card.maxSeconds > card.minSeconds,
+		card.id .. " chronological bounds"
+	)
+	check(Guide.NAMES[card.place] ~= nil, card.id .. " place matches Guide.NAMES")
+	lastMin = card.minSeconds
+end
+
+check(
+	Guide.cardForSession(10, "salvage", 0).id == "first_strip",
+	"0:10 salvage matches first_strip"
+)
+check(
+	Guide.cardForSession(125, "get_pickup", 0).id == "free_pickup",
+	"2:05 pickup matches free_pickup"
+)
+check(
+	Guide.cardForSession(400, nil, 0).id == "cutting_torch",
+	"time fallback at 400s matches cutting_torch"
+)
+check(Guide.cardForSession(1200, "salvage", 0) == nil, "session card expires after 15 minutes")
+check(Guide.cardForSession(100, "salvage", 2) == nil, "session card hidden once Tier >= 2")
+
+check(Guide.motionBobOffset(1.2, true) == 0, "reducedMotion freezes arrow bob offset at 0")
+local sScale, sAlpha = Guide.ringPulseScale(2.5, true)
+check(sScale == 1 and sAlpha == 0.35, "reducedMotion freezes ring scale cleanly")
+local pScale, pAlpha = Guide.ringPulseScale(0.45, false)
+check(pScale > 0.9 and pAlpha > 0, "normal motion pulses highlight ring")

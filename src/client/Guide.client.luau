@@ -1,6 +1,7 @@
 --!strict
 -- Goal marker: shows where the current objective is and how far. Off screen it sits at the edge, on the side to turn
 -- to. Display only; GuideService picks the place.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Guide = require(Config:WaitForChild("Guide"))
 local Objectives = require(Config:WaitForChild("Objectives"))
+local Settings = require(Config:WaitForChild("Settings"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -16,6 +18,18 @@ local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
+
+local function isReducedMotion(): boolean
+	if Settings.get(player, "reducedMotion") == true then
+		return true
+	end
+	local ok, value = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and value == true
+end
+
+local sessionStartedAt = os.clock()
 
 local HIDE_WITHIN = 14 -- studs: close enough that the thing itself and its prompt are visible
 local HIDE_YARD = 34
@@ -32,13 +46,18 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local marker = Instance.new("TextLabel")
 marker.AnchorPoint = Vector2.new(0.5, 0.5)
 marker.Size = UDim2.fromOffset(150, 50)
-marker.BackgroundColor3 = Color3.fromRGB(240, 190, 40)
-marker.BackgroundTransparency = 0.1
-marker.TextColor3 = Color3.fromRGB(20, 20, 20)
-marker.Font = Enum.Font.GothamBold
+marker.BackgroundColor3 = P.INK
+marker.BackgroundTransparency = 0.08
+marker.TextColor3 = P.GOLD
+marker.Font = F.BOLD
 marker.TextScaled = true
 marker.Visible = false
 marker.Parent = gui
+local markerStroke = Instance.new("UIStroke")
+markerStroke.Color = P.GOLD
+markerStroke.Thickness = 2
+markerStroke.Transparency = 0.15
+markerStroke.Parent = marker
 local markerLimit = Instance.new("UITextSizeConstraint")
 markerLimit.MaxTextSize = 14
 markerLimit.MinTextSize = 10
@@ -194,8 +213,19 @@ do
 		end
 		currentStep = math.clamp(index, 1, total)
 		local step = Guide.STEPS[currentStep]
-		stepLabel.Text = step.title
-		bodyLabel.Text = step.body
+		local tierAttr = player:GetAttribute("Tier")
+		local tier = if typeof(tierAttr) == "number" then tierAttr else 0
+		local elapsed = math.max(0, os.clock() - sessionStartedAt)
+		local sessionCard = if not manualStep
+			then Guide.cardForSession(elapsed, currentGoalId, tier)
+			else nil
+		if sessionCard then
+			stepLabel.Text = string.format("[%s] %s", sessionCard.timeLabel, sessionCard.title)
+			bodyLabel.Text = sessionCard.body
+		else
+			stepLabel.Text = step.title
+			bodyLabel.Text = step.body
+		end
 		nextBtn.Text = if currentStep >= total then Strings.t("DONE") else Strings.t("NEXT")
 		for i, dot in dots do
 			dot.BackgroundColor3 = if i == currentStep
@@ -333,6 +363,19 @@ beacon.MaxDistance = 90
 beacon.Enabled = false
 beacon.Parent = spot
 
+local ringPart = Instance.new("Part")
+ringPart.Name = "GuideHighlightRing"
+ringPart.Shape = Enum.PartType.Cylinder
+ringPart.Anchored = true
+ringPart.CanCollide = false
+ringPart.CanQuery = false
+ringPart.CanTouch = false
+ringPart.Material = Enum.Material.Neon
+ringPart.Color = P.GOLD
+ringPart.Transparency = 1
+ringPart.Size = Vector3.new(0.25, 8, 8)
+ringPart.Parent = workspace
+
 local pointer = Instance.new("TextLabel")
 pointer.BackgroundTransparency = 1
 pointer.Size = UDim2.fromScale(1, 1)
@@ -349,9 +392,24 @@ RunService.RenderStepped:Connect(function()
 	local shown = typeof(goal) == "Vector3" and goalName ~= "Your yard"
 	beacon.Enabled = shown
 	if shown then
+		local now = os.clock()
+		local reduced = isReducedMotion()
 		-- Stands are taller than crates; both carry a name tag the arrow has to clear.
 		local lift = if goalName == "Crate" or goalName == "Car wreck" then 8 else 9
-		spot.Position = (goal :: Vector3) + Vector3.new(0, lift + math.sin(os.clock() * 4) * 0.6, 0)
+		spot.Position = (goal :: Vector3)
+			+ Vector3.new(0, lift + Guide.motionBobOffset(now, reduced), 0)
+		local baseRadius = if goalName == "Car wreck"
+			then 11
+			elseif goalName == "Crate" then 6.5
+			else 8.5
+		local scale, alpha = Guide.ringPulseScale(now, reduced)
+		local diameter = baseRadius * scale
+		ringPart.Size = Vector3.new(0.22, diameter, diameter)
+		ringPart.CFrame = CFrame.new((goal :: Vector3) + Vector3.new(0, 0.22, 0))
+			* CFrame.Angles(0, 0, math.rad(90))
+		ringPart.Transparency = alpha
+	else
+		ringPart.Transparency = 1
 	end
 end)
 

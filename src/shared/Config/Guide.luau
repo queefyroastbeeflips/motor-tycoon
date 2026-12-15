@@ -174,4 +174,143 @@ function Guide.stepForGoal(goalId: string?, guideName: string?): number?
 	return nil
 end
 
+export type SessionCard = {
+	id: string,
+	timeLabel: string,
+	minSeconds: number,
+	maxSeconds: number,
+	title: string,
+	body: string,
+	goals: { string },
+	place: string,
+}
+
+-- First 15 minutes onboarding cards synced to docs/GAME_BIBLE.md section 4 (client-only visuals, skippable).
+Guide.FIRST_15_WINDOW_SECONDS = 900
+Guide.FIRST_15_CARDS = {
+	{
+		id = "first_strip",
+		timeLabel = "0:00",
+		minSeconds = 0,
+		maxSeconds = 45,
+		title = "First Strip",
+		body = "Hold E on a crate nearby (2 holds) for quick sparks and your first scrap.",
+		goals = { "salvage", "strip_more" },
+		place = "Crate",
+	},
+	{
+		id = "fill_carry",
+		timeLabel = "0:45",
+		minSeconds = 45,
+		maxSeconds = 90,
+		title = "Fill Your Carry",
+		body = "Strip 2 or 3 more objects on foot to load your carry bag before heading back.",
+		goals = { "strip_more" },
+		place = "Crate",
+	},
+	{
+		id = "first_sale",
+		timeLabel = "1:30",
+		minSeconds = 90,
+		maxSeconds = 120,
+		title = "First Sale",
+		body = "Follow the Scrap Dealer marker and park on the sell pad for your first cash payout.",
+		goals = { "sell", "sell_load" },
+		place = "LocalScrapDealer",
+	},
+	{
+		id = "free_pickup",
+		timeLabel = "2:00",
+		minSeconds = 120,
+		maxSeconds = 180,
+		title = "Free Starter Truck",
+		body = "Grab your free Starter Pickup at the Starter Garage to haul heavy roadside salvage.",
+		goals = { "get_pickup" },
+		place = "StarterGarage",
+	},
+	{
+		id = "first_wreck",
+		timeLabel = "3:00",
+		minSeconds = 180,
+		maxSeconds = 360,
+		title = "Roadside Wrecks",
+		body = "Drive out to Open Country wrecks and tow or load bigger salvage back to the Dealer.",
+		goals = { "haul" },
+		place = "Wreck",
+	},
+	{
+		id = "cutting_torch",
+		timeLabel = "6:00",
+		minSeconds = 360,
+		maxSeconds = 480,
+		title = "First Tool Upgrade",
+		body = "Buy the Cutting Torch ($150) at Miller's Hardware to cut every wreck in fewer steps.",
+		goals = { "buy_tool", "use_torch" },
+		place = "MillersHardware",
+	},
+	{
+		id = "first_yard",
+		timeLabel = "8:00",
+		minSeconds = 480,
+		maxSeconds = 720,
+		title = "Your Yard Machine",
+		body = "Get a Sorting Conveyor or Utility Trailer and place your first machine in your Yard.",
+		goals = { "buy_machine", "place_machine", "process", "buy_trailer", "buy_press" },
+		place = "Yard",
+	},
+	{
+		id = "tier1_horizon",
+		timeLabel = "12:00",
+		minSeconds = 720,
+		maxSeconds = 900,
+		title = "Tier 1 & New Roads",
+		body = "Push over Tier 1 to unlock Contracts, bigger shop rigs, and open-world routes.",
+		goals = { "reach_tier1", "first_contract", "buy_big_truck", "upgrade" },
+		place = "LocalScrapDealer",
+	},
+} :: { SessionCard }
+
+function Guide.cardForSession(elapsedSeconds: number, goalId: string?, tier: number?): SessionCard?
+	if typeof(tier) == "number" and tier >= 2 then
+		return nil
+	end
+	if
+		typeof(elapsedSeconds) ~= "number"
+		or elapsedSeconds < 0
+		or elapsedSeconds > Guide.FIRST_15_WINDOW_SECONDS
+	then
+		return nil
+	end
+	if typeof(goalId) == "string" and goalId ~= "" then
+		for _, card in Guide.FIRST_15_CARDS do
+			for _, g in card.goals do
+				if g == goalId then
+					return card
+				end
+			end
+		end
+	end
+	for _, card in Guide.FIRST_15_CARDS do
+		if elapsedSeconds >= card.minSeconds and elapsedSeconds < card.maxSeconds then
+			return card
+		end
+	end
+	return Guide.FIRST_15_CARDS[#Guide.FIRST_15_CARDS]
+end
+
+function Guide.motionBobOffset(clockSeconds: number, reducedMotion: boolean): number
+	if reducedMotion then
+		return 0
+	end
+	return math.sin(clockSeconds * 4) * 0.6
+end
+
+function Guide.ringPulseScale(clockSeconds: number, reducedMotion: boolean): (number, number)
+	if reducedMotion then
+		return 1, 0.35
+	end
+	local wave = 0.5 + 0.5 * math.sin(clockSeconds * 3.5)
+	return 0.94 + wave * 0.14, 0.25 + wave * 0.25
+end
+
 return Guide
