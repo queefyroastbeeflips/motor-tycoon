@@ -119,7 +119,8 @@ RunService.Heartbeat:Connect(function(dt: number)
 	lastSpeed = speed
 end)
 
--- UI clicks ------------------------------------------------------------------------------------------------
+-- UI clicks & cash chimes ------------------------------------------------------------------------------------
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local hooked: { [Instance]: boolean } = {}
 local function hook(button: Instance)
 	if hooked[button] or not button:IsA("GuiButton") then
@@ -127,13 +128,29 @@ local function hook(button: Instance)
 	end
 	hooked[button] = true
 	button.Activated:Connect(function()
-		oneShot(Audio.IDS.uiClick, 0.35, 1)
+		if button:GetAttribute("UiFeedbackCustom") ~= true then
+			oneShot(Audio.IDS.uiClick, 0.35, 1)
+		end
 	end)
 end
 for _, d in playerGui:GetDescendants() do
 	hook(d)
 end
 playerGui.DescendantAdded:Connect(hook)
+
+task.spawn(function()
+	local stats = player:WaitForChild("leaderstats", 15)
+	local money = stats and stats:WaitForChild("Money", 15)
+	if money and money:IsA("IntValue") then
+		local prev = money.Value
+		money.Changed:Connect(function(now: number)
+			if now > prev then
+				UiKit.playFeedback("cash")
+			end
+			prev = now
+		end)
+	end
+end)
 
 -- Mute button ------------------------------------------------------------------------------------------------
 local gui = Instance.new("ScreenGui")

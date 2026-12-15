@@ -327,6 +327,7 @@ local function render()
 				button.Text = "Locked"
 				button.BackgroundColor3 = P.DISABLED
 				button.AutoButtonColor = false
+				UiKit.wireFeedback(button, "error")
 			else
 				button.Text = "Buy " .. UiKit.money(part.price)
 				button.BackgroundColor3 = P.GREEN

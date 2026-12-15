@@ -100,27 +100,11 @@ Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
 	local mine = toastToken
 	toast.Text = text
 	-- Edge colour says the mood at a glance: green for money and wins, red for "no", plain otherwise.
-	local lower = string.lower(text)
+	local kind = UiKit.notifyFeedback(text)
 	local tone = Color3.fromRGB(235, 240, 255)
-	if
-		string.find(lower, "not enough", 1, true)
-		or string.find(lower, "can't", 1, true)
-		or string.find(lower, "cannot", 1, true)
-		or string.find(lower, "full", 1, true)
-		or string.find(lower, "too ", 1, true)
-		or string.find(lower, "failed", 1, true)
-		or string.find(lower, "expired", 1, true)
-	then
+	if kind == "error" then
 		tone = Color3.fromRGB(255, 110, 100)
-	elseif
-		string.find(text, "+$", 1, true)
-		or string.find(lower, "sold", 1, true)
-		or string.find(lower, "unlocked", 1, true)
-		or string.find(lower, "complete", 1, true)
-		or string.find(lower, "delivered", 1, true)
-		or string.find(lower, "bought", 1, true)
-		or string.find(lower, "paid", 1, true)
-	then
+	elseif kind == "cash" or kind == "success" then
 		tone = Color3.fromRGB(120, 235, 150)
 	end
 	local toastEdge = toast:FindFirstChildOfClass("UIStroke")
@@ -420,6 +404,9 @@ local function renderShop(shopId: string)
 			buy.Text = if owned then "Owned" else "Locked"
 			buy.BackgroundColor3 = P.DISABLED
 			buy.AutoButtonColor = false
+			if locked then
+				UiKit.wireFeedback(buy, "error")
+			end
 		else
 			-- Dim, with what is missing, but still pressable: the server has the real balance.
 			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"

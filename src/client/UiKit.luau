@@ -6,7 +6,11 @@
 --   UiKit.closeOnB(frame)          while the frame is open on a gamepad, B closes it
 --   UiKit.textScale()              GuiService.PreferredTextSize as a multiplier (1 normal)
 local ContextActionService = game:GetService("ContextActionService")
+local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 
 local Workspace = game:GetService("Workspace")
@@ -216,6 +220,97 @@ end
 
 function UiKit.fontSize(base: number): number
 	return math.floor(base * UiKit.textScale() + 0.5)
+end
+
+local activeUiShots = 0
+
+-- Plays a UI feedback cue configured in Config/Audio.UI_SOUNDS (click, toggle, success, error, cash).
+-- No-op when muted, volume is 0, or the placeholder id in Config/Audio is still "".
+function UiKit.playFeedback(kind: string)
+	local okCfg, Audio = pcall(function()
+		local cfg = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+		return require(cfg:WaitForChild("Audio")) :: any
+	end)
+	if not (okCfg and typeof(Audio) == "table") then
+		return
+	end
+	local spec = Audio.UI_SOUNDS and Audio.UI_SOUNDS[kind]
+	if not spec or typeof(spec.id) ~= "string" or spec.id == "" then
+		return
+	end
+	local player = Players.LocalPlayer
+	if player and player:GetAttribute("SfxMuted") == true then
+		return
+	end
+	local volScale = 1
+	if player then
+		local okS, Settings = pcall(function()
+			local cfg = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+			return require(cfg:WaitForChild("Settings")) :: any
+		end)
+		if okS and typeof(Settings) == "table" and typeof(Settings.get) == "function" then
+			local raw = Settings.get(player, "sfxVolume")
+			if typeof(raw) == "number" then
+				volScale = raw
+			end
+		end
+	end
+	if volScale <= 0 or activeUiShots >= (Audio.MAX_ONE_SHOTS or 6) then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "UiFeedback_" .. kind
+	sound.SoundId = spec.id
+	sound.Volume = (spec.volume or 0.5) * volScale
+	sound.PlaybackSpeed = spec.pitch or 1
+	local sfxGroup = SoundService:FindFirstChild("MotorTycoonSfx")
+	if sfxGroup and sfxGroup:IsA("SoundGroup") then
+		sound.SoundGroup = sfxGroup
+	end
+	sound.Parent = SoundService
+	activeUiShots += 1
+	local freed = false
+	local function free()
+		if not freed then
+			freed = true
+			activeUiShots = math.max(0, activeUiShots - 1)
+		end
+	end
+	sound.Ended:Once(free)
+	sound:Play()
+	Debris:AddItem(sound, 3)
+	task.delay(3, free)
+end
+
+-- Wires a button to play the given feedback kind once, marking it so AudioFx does not double-play click.
+function UiKit.wireFeedback(button: GuiButton, kind: string?)
+	if button:GetAttribute("UiFeedbackHooked") then
+		return
+	end
+	local cue = kind or "click"
+	button:SetAttribute("UiFeedbackHooked", cue)
+	if cue ~= "click" then
+		button:SetAttribute("UiFeedbackCustom", true)
+	end
+	button.Activated:Connect(function()
+		UiKit.playFeedback(cue)
+	end)
+end
+
+-- Classifies a server Notify string and triggers the matching feedback hook (error / cash / success).
+function UiKit.notifyFeedback(text: string): string
+	local okCfg, Audio = pcall(function()
+		local cfg = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+		return require(cfg:WaitForChild("Audio")) :: any
+	end)
+	if not (okCfg and typeof(Audio) == "table" and typeof(Audio.classifyNotify) == "function") then
+		return "info"
+	end
+	local kind = Audio.classifyNotify(text)
+	if kind ~= "info" then
+		UiKit.playFeedback(kind)
+	end
+	return kind
 end
 
 return UiKit
