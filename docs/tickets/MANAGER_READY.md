@@ -39,7 +39,18 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**Queue complete (2026-12-15 07:58 UTC):** All `MANAGER_READY` items (`G16`, `G18`, `G19`, `G20`, `X4`, `X5`) plus `G17` and all remaining Gemini `BACKLOG` items (`G21`, `G22`, `G23`, `G24`, `G25`) are DONE and verified offline. Every Gemini item in `docs/BACKLOG.md` is marked `[x]`. Ready for Studio asset uploads (`docs/OWNER_TODO.md`) and Studio QA verification below.
+**ACTIVE.** Previous queue finished. Work these in order (details in docs/BACKLOG.md under Gemini); keep committing per task and refresh your LATEST.md.
+
+1. **G26** - Garage and vehicle detail card: stats, paint, parts and condition in one phone-friendly panel using Config/Vehicles numbers; icons from IconSheet; empty and error states; offline UI contract test updated.
+2. **G27** - First-run onboarding visuals: objective arrow, highlight ring and short tip cards for the first 15 minutes per docs/GAME_BIBLE.md section 4; client only, skippable, honors reducedMotion.
+3. **G28** - Shop and store panel polish: item cards with rarity, price formatting, locked and owned states, 2-step confirm; no new remotes; contract test covers every state.
+4. **G29** - Controller and keyboard navigation pass across all modal panels: focus order, back button, no traps; add checks to test_ui_contracts.
+5. **G30** - Colorblind-safe palette option and contrast audit of every UI color token in UiKit/UiSkin; report failing pairs in docs/ICONS_STATUS.md or a new UI_AUDIT.md and fix them.
+6. **G31** - Map waypoint pins and distance readout: set, clear and show a pin on MapScreen and Minimap; pure client; reducedMotion respected.
+7. **G32** - Badge and achievement panel polish: grid, progress bars, locked silhouettes, earned toast using existing badge art; empty and error states.
+8. **G33** - Mesh budget and LOD pass in Blender: triangle counts per kit, simple LOD meshes for the heaviest wrecks and props, update MESH_MANIFEST.md and the bounds check.
+9. **G34** - Paint and decal texture set: 12 body paint swatches and 8 decals as small textures plus a manifest, and the picker UI hook (client only); rerun skips unchanged files.
+10. **G35** - Settings panel polish and a final UI string pass: every visible string through Strings, consistent punctuation, no clipped text at 360x640 per the UI contract test.
 
 ## Studio QA
 - **Preflight:** Use the current synced build on Rojo port `34880` per `docs/ROJO_CONNECT.md`; confirm JobsUi, ConvoyUi and Strings exist and the viewport can actually be exercised. If stale or unavailable, log the blocker in HANDOFF and leave device checks open.
