@@ -173,7 +173,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C82 Launch kit refreshed: new PATCH_NOTES.md (lines tagged by flag, with a not-in-build list), FIRST_WEEK.md points to tradingKill and the log lines. STORE_PAGE copy unchanged (still claims only existing features).
 - [x] C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md written: settings, publish order, first-hour watch list, rollback steps, open owner decisions.
 
-- [ ] C84 RESEARCH: add a joyful moment right after the first sale (sound, short celebration, one line) plus a preview of the next goal ('Next: Tier 1 at $1,500'); client plus server hook, short, reduced-motion safe.
+- [x] C84 The celebration (sound, confetti, reduced-motion safe) already existed; added the next-goal line: Config/NextGoal, CelebrateService appends "Next: Tier 1 at $1,500" to the first-sale banner. Tests in test_next_goal. No new client code.
 - [ ] C85 RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
 - [x] C86 Done: docs/DESIGN/ARC_28_DAY.md. Top tier takes months at 1 h a day; no Config change. Gap: heavy players run out of goals around week 3 (owner pick).
 - [ ] C87 RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.

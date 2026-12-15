@@ -26,8 +26,19 @@ local MESSAGES: { [number]: { string } } = {
 function CelebrateService.celebrate(player: Player, step: number)
 	local message = MESSAGES[step]
 	if message and player.Parent then
+		local subtitle = message[2]
+		if step == 3 then -- C84: show the next goal after the first sale; never blocks the banner
+			pcall(function()
+				local data = require(script.Parent.DataService).get(player)
+				local earned = if data then data.stats.totalEarned else 0
+				local line = require(game.ReplicatedStorage.Shared.Config.NextGoal).line(earned)
+				if line then
+					subtitle = subtitle .. " " .. line
+				end
+			end)
+		end
 		Remotes.get("Celebrate")
-			:FireClient(player, { title = message[1], subtitle = message[2], step = step })
+			:FireClient(player, { title = message[1], subtitle = subtitle, step = step })
 	end
 end
 

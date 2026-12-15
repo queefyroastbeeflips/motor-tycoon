@@ -421,3 +421,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C86 28-day arc
 - 2026-12-15 [claude] DONE: C88 monetization doc
 - 2026-12-15 [claude] RUN SUMMARY 22:24Z: 2 done (C86, C88), 0 blocked
+- 2026-12-15 [claude] DONE: C84 next goal on first sale
+- 2026-12-15 [claude] RUN SUMMARY 22:27Z: 3 done (C86, C88, C84), 0 blocked
