@@ -113,3 +113,16 @@ check(
 )
 check(Winch.respawnFor(100, "Storm") == Winch.MIN_RESPAWN, "the floor holds")
 check(Winch.respawnFor(240, "Fog") == 240, "unknown weather is the base wait")
+
+-- C69 reel speed tiers
+check(
+	Winch.reelSpeed("HeavyWinch", false) == Winch.REEL_SPEED,
+	"tiers off: base speed for every cable"
+)
+check(Winch.reelSpeed(nil, true) == Winch.REEL_SPEED, "no cable: base speed")
+check(Winch.reelSpeed("WinchRope", true) == Winch.REEL_SPEED, "rope is tier 1")
+check(
+	Winch.reelSpeed("SteelCable", true) < Winch.reelSpeed("HeavyWinch", true),
+	"better cable reels faster"
+)
+check(Winch.reelSpeed("Unknown", true) == Winch.REEL_SPEED, "unknown cable falls back to base")

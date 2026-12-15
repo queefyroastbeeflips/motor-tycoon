@@ -342,3 +342,11 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C66 convoy bonus
 - 2026-12-15 [claude] DONE: C66 (already shipped), C65 part 1 wear rules
 - 2026-12-15 [claude] RUN SUMMARY 20:35Z: 2 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 20:36 UTC [claude] run 5 ended with 11 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C69 tow upgrade path
+
+- 2026-12-15 20:37Z [manager] CI red on 42cc170 (selene roblox_manual_fromscale_or_fromoffset in ComebackPopup/ReportMenu); fix queued first for claude
+- 2026-12-15 20:37Z [manager] queued 12 tasks: claude 12 (CI fix first), codex 3 parked (COOLDOWN to Dec 18), gemini 0 active (paused to Dec 20)
+- 2026-12-15 [claude] DONE: C69 winch speed tiers
+- 2026-12-15 [claude] RUN SUMMARY 20:38Z: 1 done, 0 blocked, see tickets/claude/LATEST.md

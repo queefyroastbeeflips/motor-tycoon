@@ -392,7 +392,10 @@ local function stepJob(player: Player, session: Session, job: Job, dt: number)
 		local offset = job.post.Position - pivot.Position
 		local direction = Vector3.new(offset.X, 0, offset.Z)
 		if direction.Magnitude > 0.01 then
-			local move = math.min(Winch.REEL_SPEED * dt, direction.Magnitude)
+			local move = math.min(
+				Winch.reelSpeed(session.cableId, Flags.enabled("winchTiers")) * dt,
+				direction.Magnitude
+			)
 			wreck:PivotTo(pivot + direction.Unit * move)
 		end
 	end
@@ -430,7 +433,7 @@ local function stepTruck(player: Player, session: Session, dt: number): boolean
 		rope.Length = math.max(
 			Winch.DONE_LENGTH,
 			rope.CurrentDistance - 1.5,
-			rope.Length - Winch.REEL_SPEED * dt
+			rope.Length - Winch.reelSpeed(session.cableId, Flags.enabled("winchTiers")) * dt
 		)
 	end
 	session.length = rope.CurrentDistance

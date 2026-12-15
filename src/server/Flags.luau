@@ -33,6 +33,7 @@ local state: { [string]: boolean } = {
 	vehicleSkins = false, -- vehicle skin crate and garage preview (docs/DESIGN/VEHICLE_SKINS.md)
 	winch = false, -- V2-12: winch your truck out of mud, and recovery jobs (WinchService)
 	auction = false, -- the auction house on one server (AuctionService)
+	winchTiers = false, -- C69: better cables also reel faster (Config/Winch.SPEED_MULT)
 	moderation = false, -- C57: report/block remotes and trade block check (ModerationService)
 	retention = false, -- C54: day-14 bolts and the come-back bonus in DailyService (Config/DailyRetention)
 	dailyJobs = false, -- U5: Mayor Cho's daily jobs (JobService, Config/Jobs); needs the board UI before it goes on

@@ -155,7 +155,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C66 Already shipped: Config/Convoys.teamBonus (5% per extra contributor, cap TEAM_BONUS_MAX 0.15, min share 5%), paid by ConvoyService behind flag convoyV2 (off); tests in test_convoy_v2.
 - [ ] C67 BUILD rare 'barn find' wreck events tied to garage keys, once per respawn window, with a notification and map ping.
 - [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
-- [ ] C69 BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
+- [x] C69 Winch upgrade path: strength tiers already were the 3 cables (rating 800/1600/3000, bought in shop); added reel speed tiers (x1/1.25/1.5) via Winch.reelSpeed, flag winchTiers (off). Tests in test_winch. Paying with salvage instead of cash not done (shop currency is owner call).
 - [ ] C70 BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
 
 - [ ] C71 CHANGE 'Bring truck': no longer free and instant. Add a fee scaled by distance, a cooldown, and a short wait; it does not work inside risky wild zones (you walk, winch or earn a recall flare). Keep it Config driven. Owner: game was too easy.

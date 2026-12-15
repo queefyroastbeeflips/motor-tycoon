@@ -87,6 +87,15 @@ function Winch.best(unlocks: { [string]: boolean }): Cable?
 	return found
 end
 
+-- Reel speed tiers (C69): a better cable also reels faster. Used only when flag winchTiers is on; otherwise REEL_SPEED.
+Winch.SPEED_MULT = { WinchRope = 1, SteelCable = 1.25, HeavyWinch = 1.5 } :: { [string]: number }
+function Winch.reelSpeed(cableId: string?, tiers: boolean): number
+	if not tiers or cableId == nil then
+		return Winch.REEL_SPEED
+	end
+	return Winch.REEL_SPEED * (Winch.SPEED_MULT[cableId] or 1)
+end
+
 function Winch.cable(id: string): Cable?
 	for _, cable in Winch.CABLES do
 		if cable.id == id then
