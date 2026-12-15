@@ -101,3 +101,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C5 remote audit
 - 2026-12-15 [claude] DONE: C5 remote audit + tests (81 PASS); fail-open on unknown limit key noted
 - 2026-12-15 [claude] RUN SUMMARY 08:50Z: 3 done (C4, X3, C5), 0 blocked, see tickets/claude/LATEST.md
+[studio-qa] 2026-12-15T08:46Z verified 2, failed 0, not tested 10 (build current, MapAudit pass; size checks not verified: viewport)
