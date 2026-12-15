@@ -66,6 +66,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 04:45 UTC [gemini-app] DONE G13: Store page art pack (assets/store/*, tools/art/make_store_pack.py, docs/OWNER_TODO.md)
 - 2026-12-15 04:46 UTC [gemini] RUN SUMMARY 04:46Z: 11 done (G7, G8a, G8b, G9a, G9b, G10-G15), 0 blocked, see tickets/gemini/LATEST.md
 - 2026-12-15 07:27 UTC [gemini-app] DONE G17: Title, loading and spawn screens with ContentProvider preload and respawn fade
+- 2026-12-15 07:34 UTC [gemini-app] DONE G16: Model preview renders (65 Blender 800x500 PNGs + tools/art/render_previews.py)
 [manager] 2026-12-15 05:35 UTC queued 10 tasks: claude 5, codex 5, gemini 0 (5 parked); Gemini COOLDOWN, G25 offline audit to Claude; Codex X1 `92f3bb9` verified, LATEST backfill first; CI and required-types suite green at `6e1ef32`; QA needs sync/viewport and a verified private save target.; shared-log push failed before commit: PermissionError: [WinError 5] Access is denied
 - [codex] STARTED: X1 launch salvage footprint verification and X2 road connectivity.
 - [codex] DONE: X1 tolerance-boundary checks in tests/test_spawn_footprint.luau (required-types exit 0, 69 PASS). X1 stays open for launch-region counts and Studio checks.
@@ -83,3 +84,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C3 save migration and forced-leave cases
 - 2026-12-15 [claude] DONE: C3 migration, forced-leave, outage and truck persist tests (70 PASS)
 - 2026-12-15 [claude] RUN SUMMARY 07:30Z: 3 done (H1, C2, C3), 0 blocked, see tickets/claude/LATEST.md
+[manager] 2026-12-15 07:31 UTC queued 11 tasks: claude 5 (C1, C4, C5, G25, X3), codex 0 active (X1, X2 parked; cooldown to Dec 18), gemini 6 (G16, G18, G19, G20, X4, X5); H1, C2, C3 and G17 done (C2/C3 ticked in BACKLOG; G17 at 8499905); Gemini LATEST still lists G17 as next; shared-log push pending.
