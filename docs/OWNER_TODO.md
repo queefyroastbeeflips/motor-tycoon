@@ -21,3 +21,4 @@ Play it like a stranger. Do not follow docs. Phone if you can (Roblox app, open 
 
 ## E. Before public release (not now)
 Discord and group set up, launch code, the Saturday 2 PM Central update habit, and the YouTuber outreach list. Templates are in LAUNCH_KIT.
+- Studio: if AI Studio checks say "Studio build stale", open the Rojo panel in Studio and press Connect to localhost:34872 (the Studio QA job runs `rojo serve` itself) so checks use the current build.

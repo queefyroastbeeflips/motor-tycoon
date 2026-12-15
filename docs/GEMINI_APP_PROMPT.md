@@ -42,3 +42,5 @@ Also add one line to docs/BOARD.md ("[gemini] RUN SUMMARY <time>: <n> done, <n> 
 - `git add` only the exact paths you changed. Never `git add -A` or `git commit -a`. Never stash, reset or clean files you did not create.
 - Do not leave a half-finished test or module untracked in the shared folder at the end of a run: commit it passing, or delete your own scratch. Another lane's run will trip over it.
 - Pull with `git pull --rebase --autostash` before you push; if a push is rejected, pull again and retry once.
+
+Note on docs/GEMINI_NEXT.md: it can be stale. If the ticket it names is already DONE (BOARD, git log, or tickets/gemini/DONE), ignore it and follow "## Gemini" in docs/tickets/MANAGER_READY.md, then docs/BACKLOG.md. Do not redo finished work because an old file says so.
