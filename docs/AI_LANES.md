@@ -12,7 +12,7 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 | Publishing, spending, thumbnails, Roblox uploads | Parker only | never any AI |
 
 ## The only shared handoffs
-- `src/shared/Config/CarMeshes.luau` (the mesh ID table): Gemini fills in IDs after Parker imports models; Claude does not edit the IDs. Claude owns the seat and layout code that reads it.
+- `src/shared/Config/CarMeshes.luau` (the mesh ID table): Gemini fills in IDs after Parker imports models; Codex does not edit the IDs. Codex owns the seat and layout code that reads the table.
 - Numbers (prices, rarities, odds, timers): Claude decides them in the design docs; Codex copies them into src/shared/Config; Gemini's UI only reads them. To change a number, ask in the request list below.
 
 ## Rules so nothing overlaps
