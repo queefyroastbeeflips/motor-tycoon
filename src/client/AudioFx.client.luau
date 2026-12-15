@@ -27,15 +27,43 @@ local group = Instance.new("SoundGroup")
 group.Name = "MotorTycoonSfx"
 group.Volume = 1
 group.Parent = SoundService
+local function isValidSoundId(id: unknown): boolean
+	return typeof(id) == "string" and id ~= "" and string.match(id, "%S") ~= nil
+end
+
+local function resolveSfxVolume(): number
+	if muted or player:GetAttribute("SfxMuted") == true then
+		return 0
+	end
+	local raw = Settings.get(player, "sfxVolume")
+	if typeof(raw) ~= "number" or raw ~= raw or raw == math.huge or raw == -math.huge then
+		local fallback = Settings.default("sfxVolume", false)
+		raw = if typeof(fallback) == "number" then fallback else 0.8
+	end
+	return math.clamp(raw :: number, 0, 1)
+end
+
 -- Sound effects volume from the settings panel (LAUNCH_SPECS L4); the Sound button still mutes everything.
 local function applyVolume()
-	group.Volume = if muted then 0 else Settings.get(player, "sfxVolume") :: number
+	group.Volume = resolveSfxVolume()
 end
 player:GetAttributeChangedSignal(Settings.ATTR .. "sfxVolume"):Connect(applyVolume)
+player:GetAttributeChangedSignal("SfxMuted"):Connect(applyVolume)
 applyVolume()
 
-local function oneShot(id: string, volume: number, speed: number)
-	if id == "" or muted or group.Volume <= 0 or playing >= Audio.MAX_ONE_SHOTS then
+local function oneShot(id: unknown, volume: number, speed: number)
+	if typeof(id) ~= "string" or not isValidSoundId(id) then
+		return
+	end
+	if typeof(volume) ~= "number" or volume <= 0 or typeof(speed) ~= "number" or speed <= 0 then
+		return
+	end
+	if
+		muted
+		or player:GetAttribute("SfxMuted") == true
+		or group.Volume <= 0
+		or playing >= Audio.MAX_ONE_SHOTS
+	then
 		return
 	end
 	local sound = Instance.new("Sound")
@@ -49,7 +77,7 @@ local function oneShot(id: string, volume: number, speed: number)
 	local function free()
 		if not freed then
 			freed = true
-			playing -= 1
+			playing = math.max(0, playing - 1)
 		end
 	end
 	sound.Ended:Once(free)
@@ -59,9 +87,10 @@ local function oneShot(id: string, volume: number, speed: number)
 end
 
 -- Engine ---------------------------------------------------------------------------------------------------
+local engineId = if Audio.IDS and isValidSoundId(Audio.IDS.engine) then Audio.IDS.engine else ""
 local engine = Instance.new("Sound")
 engine.Name = "Engine"
-engine.SoundId = Audio.IDS.engine
+engine.SoundId = engineId
 engine.Looped = true
 engine.Volume = 0
 engine.SoundGroup = group
@@ -83,7 +112,14 @@ end
 
 RunService.Heartbeat:Connect(function(dt: number)
 	local seat = drivenSeat()
-	if not seat or muted or Audio.IDS.engine == "" then
+	local hasEngineId = Audio.IDS ~= nil and isValidSoundId(Audio.IDS.engine)
+	if
+		not seat
+		or muted
+		or player:GetAttribute("SfxMuted") == true
+		or group.Volume <= 0
+		or not hasEngineId
+	then
 		if engine.IsPlaying then
 			engine:Stop()
 		end
@@ -114,7 +150,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	-- A sudden big loss of speed is a crash.
 	if lastSpeed - speed > Audio.IMPACT_SPEED_DROP and os.clock() - lastCrash > 0.6 then
 		lastCrash = os.clock()
-		oneShot(Audio.IDS.impact, 0.7, 0.8 + math.random() * 0.2)
+		oneShot(Audio.IDS and Audio.IDS.impact, 0.7, 0.8 + math.random() * 0.2)
 	end
 	lastSpeed = speed
 end)
@@ -130,7 +166,7 @@ local function hook(button: Instance)
 	hooked[button] = true
 	button.Activated:Connect(function()
 		if button:GetAttribute("UiFeedbackCustom") ~= true then
-			oneShot(Audio.IDS.uiClick, 0.35, 1)
+			oneShot(Audio.IDS and Audio.IDS.uiClick, 0.35, 1)
 		end
 	end)
 end
@@ -184,6 +220,6 @@ player:SetAttribute("SfxMuted", muted)
 button.Activated:Connect(function()
 	muted = not muted
 	button.Text = if muted then Strings.t("AUDIO_OFF") else Strings.t("AUDIO_ON")
-	applyVolume()
 	player:SetAttribute("SfxMuted", muted)
+	applyVolume()
 end)

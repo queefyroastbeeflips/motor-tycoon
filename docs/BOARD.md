@@ -200,3 +200,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] RUN SUMMARY 14:35Z: 1 done (C21), 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-15 [claude] DONE: SalvageService payout tests
 - 2026-12-15 [claude] RUN SUMMARY 13:13Z: 1 done, 0 blocked (queue otherwise empty: only parked Codex X items), see tickets/claude/LATEST.md
+- 2026-12-15 [gemini] DONE: G36 panel button size contract (>=44 px) + ALL_CLIENT_SOURCES in run_tests.py
+- 2026-12-15 [gemini] DONE: G37 IconSheet fallback & key coverage tests (badges, pass, shop, regions)
+- 2026-12-15 [gemini] DONE: G38 ConvoyUi responsive receipt layout math + tests/test_convoy_ui.luau
+- 2026-12-15 [gemini] DONE: G42 Strings key resolution test (test_string_keys.luau) + SHOP_CONFIRM
+- 2026-12-15 [gemini] DONE: G43 missing-sound & muted fallback safety + tests/test_audio_fallback.luau

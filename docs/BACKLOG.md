@@ -45,14 +45,14 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G33 (2026-12-15, gemini) Mesh budget and LOD pass in Blender: triangle counts per kit, simple LOD meshes for the heaviest wrecks and props, update MESH_MANIFEST.md and the bounds check. See `docs/CONTENT/MESH_MANIFEST.md` & `docs/tickets/gemini/DONE/G33-mesh-budget-lod.result.md`.
 - [x] G34 (2026-12-15, gemini) Paint and decal texture set: 12 body paint swatches and 8 decals as small textures plus a manifest, and the picker UI hook (client only); rerun skips unchanged files. See `docs/tickets/gemini/DONE/G34-paint-decal-textures.result.md`.
 - [x] G35 (2026-12-15, gemini) Settings panel polish and a final UI string pass: every visible string through Strings, consistent punctuation, no clipped text at 360x640 per the UI contract test. See `docs/tickets/gemini/DONE/G35-settings-strings-polish.result.md`.
-- [ ] G36 (manager 2026-12-15, queued in MANAGER_READY) Panel button size contract (44 px) in tests/test_ui_contracts.luau for every RunUiAudit panel button; fix any failing button in its own UI file.
-- [ ] G37 (manager 2026-12-15, queued in MANAGER_READY) Icon key coverage test (tests/test_icon_coverage.luau) for badges, pass tiers, shop items and region keys; fallbacks listed in docs/ICONS_STATUS.md.
-- [ ] G38 (manager 2026-12-15, queued in MANAGER_READY) Convoy receipt layout math (ConvoyUi scrollList vs ReceiptFooter/Done) proven in tests/test_convoy_ui.luau at 360x640, 640x360, 1920x1080.
+- [x] G36 (2026-12-15, gemini) Panel button size contract (44 px) in tests/test_ui_contracts.luau for every RunUiAudit panel button; fix any failing button in its own UI file. See `docs/tickets/gemini/DONE/G36-panel-button-size-contract.result.md`.
+- [x] G37 (2026-12-15, gemini) Icon key coverage test (tests/test_icon_coverage.luau) for badges, pass tiers, shop items and region keys; fallbacks listed in docs/ICONS_STATUS.md. See `docs/tickets/gemini/DONE/G37-icon-key-coverage.result.md`.
+- [x] G38 (2026-12-15, gemini) Convoy receipt layout math (ConvoyUi scrollList vs ReceiptFooter/Done) proven in tests/test_convoy_ui.luau at 360x640, 640x360, 1920x1080. See `docs/tickets/gemini/DONE/G38-convoy-receipt-layout.result.md`.
 - [ ] G39 (manager 2026-12-15, queued in MANAGER_READY) Reduced-motion helper (src/client/Motion.luau) for every client tween and burst, with a test that fails on direct TweenService use.
-- [ ] G40 (manager 2026-12-15, queued in MANAGER_READY) Loading, 4 s timeout retry and empty states for Auction, Trade, Roll, Daily and Stats panels.
-- [ ] G41 (manager 2026-12-15, queued in MANAGER_READY) Daily jobs board states (tests/test_jobs_ui.luau); DailyJobsActive attribute missing means OFF.
-- [ ] G42 (manager 2026-12-15, queued in MANAGER_READY) Strings key resolution test (tests/test_string_keys.luau) for every key used by src/client.
-- [ ] G43 (manager 2026-12-15, queued in MANAGER_READY) Missing or empty sound and sfxVolume 0 are silent and error-free (tests/test_audio_fallback.luau).
+- [~] G40 (2026-12-15, gemini) Loading, 4 s timeout retry and empty states for Auction, Trade, Roll, Daily and Stats panels.
+- [~] G41 (2026-12-15, gemini) Daily jobs board states (tests/test_jobs_ui.luau); DailyJobsActive attribute missing means OFF.
+- [x] G42 (2026-12-15, gemini) Strings key resolution test (tests/test_string_keys.luau) for every key used by src/client. See `docs/tickets/gemini/DONE/G42-string-key-resolution.result.md`.
+- [x] G43 (2026-12-15, gemini) Missing or empty sound and sfxVolume 0 are silent and error-free (tests/test_audio_fallback.luau). See `docs/tickets/gemini/DONE/G43-audio-fallback.result.md`.
 
 ## Claude (systems, economy, tests, design docs)
 - [x] C1 (2026-12-15 claude, badge retry + settings handler proven; region spawner is Codex X1) (2026-12-15, claude) Offline tests for every service marked BUILT but unverified in LANE_WORKLIST.md (region spawner, richness, contract scaling, badges, settings, pin, first tips, codes, timing, daily pause). One test file per service, run in the harness. Progress: daily pause done (tests/test_daily.luau); contract scaling already in test_region_economy; remaining: region spawner, badges, settings, first tips, codes, timing recheck.
