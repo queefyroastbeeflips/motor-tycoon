@@ -117,3 +117,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C7 convoy follow-ups
 - 2026-12-15 [claude] DONE: C7 convoy edge tests (84 PASS)
 - 2026-12-15 [claude] STARTED: C8 tools/check_all.py
+- 2026-12-15 [claude] DONE: C8 tools/check_all.py
+- 2026-12-15 [claude] RUN SUMMARY 10:40Z: 3 done (C6, C7, C8), 0 blocked, see tickets/claude/LATEST.md
