@@ -6,3 +6,10 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 01:57 UTC QA note: the gemini OK line above is not a completed task; no output and no file were produced.
 - 2026-12-15 02:09 UTC gemini: OK
 - 2026-12-15 05:35 UTC gemini usage: 5h 0%, weekly 68% — COOLDOWN until at least 2026-12-15 06:44:51 UTC (00:44:51 CST); weekly resets 2026-12-20 22:53:32 UTC. Resume only after measured >30%; G25 offline audit rerouted to Claude.
+
+- 2026-12-15 06:17 UTC codex: COOLDOWN until 00:22 local local (measured from HTTP 429 in the Hermes log)
+
+- 2026-12-15 06:28 UTC codex: RESTORED (cooldown time passed, no new 429)
+
+- 2026-12-15 06:40 UTC codex: COOLDOWN until Fri Dec 18 10:01 PM local local (measured from HTTP 429 in the Hermes log)
+- 2026-12-15 06:41 UTC gemini usage: 5h 0%, weekly 70% (5h resets 06:44:51 UTC); gemini stays COOLDOWN. Manager rerouted codex X3 to claude, X4/X5 to gemini (after restore), X2 waits on claude H1.

@@ -6,6 +6,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio or publishing.
 
+0. **H1 - Vector3 mock in the test harness (rerouted from Codex, unblocks X2).** Codex X2 is blocked (see `docs/tickets/codex/LATEST.md` and the `docs/AI_LANES.md` request line): `tests/harness.luau` stubs `Vector3` as an opaque `any()`, so `Config/Roads.luau` point/segment math (`.X`, `.Z`, `.Magnitude`, `Roads.clearance`) cannot run offline. Add a minimal numeric `Vector3` mock (new, `+`, `-`, `*`, `/`, `.X/.Y/.Z`, `.Magnitude`, `:Dot`, `:Cross`, `:Lerp`, `.zero`) to `tests/harness.luau` without changing results of the existing 69 tests, plus a small `tests/test_harness_vector3.luau`. Exit: `python tools/run_tests.py --require-types` still passes (69+ PASS, 0 new type errors); log in BOARD that Codex X2 is unblocked.
 1. **C1 — remaining progression regression cases.** `fd0d6ff` already ships G4 startup `DailyJobsActive`; do not reimplement it. Compare C1 acceptance in `docs/LANE_WORKLIST.md` and `docs/BACKLOG.md` against `tests/test_daily.luau`, `tests/test_job_service.luau`, `tests/test_badges.luau`, `tests/test_settings.luau`, `tests/test_first_tips.luau`, `tests/test_codes.luau`, and `tests/test_pace.luau`. Add only uncovered progression cases in those tests; leave region-spawner tests to Codex X1. Run the changed focused tests and `python tools/run_tests.py --require-types`; list existing, newly proven, and deferred cases. Mark C1 done only when backlog acceptance is proven.
 2. **C2 — offline economy balance.** Implement `tools/balance_sim.py` and record reproducible inputs, first-upgrade timing, deterministic results and outliers in `docs/ECONOMY_CHECK.md`. Read actual `src/shared/Config/` prices and payouts; no config edits. Run the simulation twice with the same seed and verify the same outputs; check the scenarios against the C2 backlog acceptance. Tick `docs/BACKLOG.md` C2 after the report and repeatability check.
 3. **C3 — save migration and forced-leave coverage.** Edit `tests/test_game_data.luau`, `tests/test_save_snapshot.luau`, and `tests/test_truck_persist.luau` only. Use the existing offline fake-store fixtures for legacy migration round trips, persisted truck restoration and the forced-leave/final-save path, asserting retained progress and no duplicate credit. Do not touch real DataStores. Run the three focused suites and `python tools/run_tests.py --require-types`. Tick `docs/BACKLOG.md` C3 after the cases pass.
@@ -19,26 +20,24 @@ Take items in order, one at a time. Work only in your lane and use the normal He
 - Offline only: write `tests/test_ui_contracts.luau` and `docs/UI_AUDIT_RESULT.md`. Read G15 Strings and the existing UiKit panels; check detectable UiKit.fit, 44 px targets, Strings usage, and close-path contracts. Document exemptions, runtime-only checks, and concrete repair tickets; no production edits.
 - Exit: focused test and `python tools/run_tests.py --require-types` pass; leave G25 open for the owner lane’s fixes.
 
+### X3 - vehicle tuning guardrails (rerouted from Codex)
+- Edit only `tests/test_vehicle_prices.luau` and a new `tests/test_vehicle_tuning.luau`; read `src/shared/Config/Vehicles.luau` and compare the starter-to-heavy progression with the documented speed/hauling constraints. Pin supported ordering and bounds. No config edits unless a test proves a typo (report it instead). No chassis, UI or economy payout redesign.
+- Exit: focused suite and `python tools/run_tests.py --require-types` pass; tick BACKLOG X3 after reporting the tested bounds.
+
 ## Codex
 
-Take items in order, one at a time. Continue the in-flight first item before claiming another. Report paths, checks and gaps; no Studio or publishing.
+**COOLDOWN - usage limit (HTTP 429), the watchdog measured it until Fri 2026-12-18 22:01 local.** Its scheduled runs skip themselves; do not spend usage on it. Plain code/text tasks are rerouted below and tagged. When QUOTA_STATUS.md shows `codex: RESTORED`, the Manager moves the parked items back to the front of this list.
 
-1. **X1 — finish spawn/streaming guardrails.** First backfill `docs/tickets/codex/LATEST.md` and BOARD with verified `92f3bb9` and the remaining scope; the footprint predicate already landed. Review the built map evidence and default ground probe; add only missing count/boundary checks in `tests/test_spawn_footprint.luau` and report actual integration gaps before touching production. Run the focused test and `python tools/run_tests.py --require-types`. Record offline acceptance separately from Studio respawn/traversal; the full frontier route matrix stays X2.
-2. **X2 — road connectivity and frontier gating.** `src/shared/Config/Roads.luau` and `src/shared/Config/Regions.luau` are the write scope alongside a new `tests/test_road_connectivity.luau`. Read `src/server/World/Roads.luau` for the generation consumer. Assert intended hub-to-unlocked-region reachability, locked-frontier behavior, and valid edge endpoints; change config only if the regression confirms a fault. Run the focused and required-types suites. Tick `docs/BACKLOG.md` X2 only after publishing the route matrix and passing the gate.
-3. **X3 — vehicle tuning guardrails.** Edit `src/shared/Config/Vehicles.luau`, `tests/test_vehicle_prices.luau`, and new `tests/test_vehicle_tuning.luau` if needed. Compare the actual starter-to-heavy vehicle progression with the documented speed/hauling constraints; pin supported ordering and bounds in focused tests. No chassis, UI or economy payout redesign. Run the focused and required-types suites; tick `docs/BACKLOG.md` X3 only after reporting the tested bounds and any tuning change.
+Parked for Codex (not active), in order:
+1. **X1 - finish spawn/streaming guardrails (remaining).** `92f3bb9` and the tolerance-boundary checks (`fc4b93a`) landed. Still open: independent launch-region counts in `tests/test_spawn_footprint.luau` vs ECONOMY_CHECK targets, plus Studio respawn/traversal (queued under Studio QA).
+2. **X2 - road connectivity and frontier gating.** Waits for Claude H1 (Vector3 mock). Then write `tests/test_road_connectivity.luau` (hub-to-unlocked-region reachability, locked-frontier behaviour, valid edge endpoints); scope `src/shared/Config/Roads.luau`, `Regions.luau`. Tick BACKLOG X2 after the route matrix is published.
+3. **X6 - driving feel pass on config only**, then **X7 map budget** (see BACKLOG).
 
-
-### X4 - Tow and winch regression coverage
-- Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release, and invalid or missing inputs. Read `src/shared/Config/TowRules.luau` and `src/shared/Config/Winch.luau` as contracts; do not tune them.
-- Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick X4 in `docs/BACKLOG.md` after review.
-
-### X5 - Weather and regional atmosphere config coverage
-- Add `tests/test_weather_config.luau`; read `src/shared/Config/Weather.luau` and `src/shared/Config/RegionAtmosphere.luau`. Check region coverage, valid references and bounds at configuration boundaries; report any production changes separately.
-- Exit: the focused test and `python tools/run_tests.py --require-types` pass; tick X5 in `docs/BACKLOG.md` after review.
+Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardrails -> Claude; X4 tow/winch coverage and X5 weather/atmosphere config coverage -> Gemini (after restore).
 
 ## Gemini
 
-**COOLDOWN — paused until at least 2026-12-15 00:44:51 CST (06:44:51 UTC).** The 5-hour window is at 0%. Do not claim OPEN, this queue, or BACKLOG work until the manager verifies quota above 30%. G15 Strings landed in `6605388`; G25 offline audit goes to Claude for now. The repair work stays with Gemini after the audit and quota restore.
+**COOLDOWN — paused until at least 2026-12-15 00:44:51 CST (06:44:51 UTC); the 00:40 CST `agy usage` check still showed 5h 0%, weekly 70%.** Resume once the 5-hour window measures above 30%. Do not claim OPEN, this queue, or BACKLOG work until the manager verifies quota above 30%. G15 Strings landed in `6605388`; G25 offline audit goes to Claude for now. The repair work stays with Gemini after the audit and quota restore.
 
 Parked next, in order (not active):
 1. **G16 — model previews.** `tools/art/render_previews.py`, `assets/previews/`; render every mesh kit at 800x500 with a clear 3/4 view; run Blender headless, inspect contact sheet and verify rerun skips unchanged models.
@@ -46,6 +45,9 @@ Parked next, in order (not active):
 3. **G18 — HUD polish.** `src/client` HUD modules only; coalesce toasts, animate cash/XP and add compact layout without sub-44 px targets. Compile and queue no-overlap/44 px checks.
 4. **G19 — pass and reward view.** New client panel and preview config per `docs/DESIGN/PASS_AND_DAILIES.md`; respect flag and mock-only claims; document needed remotes in `docs/REMOTES.md`, no server files. Compile and run required-types tests.
 5. **G20 — map art.** MapScreen, Minimap, `tools/art`, `assets/ui/map` and `docs/ICONS_STATUS.md`; regenerate map legend, icons and locked overlays, inspect previews and compile changed client files.
+
+6. **X4 - tow and winch regression coverage (rerouted from Codex, test-only).** Extend `tests/test_tow_rules.luau` and `tests/test_winch.luau` for tow limits, latch/release and invalid/missing inputs; read `src/shared/Config/TowRules.luau` and `Winch.luau` as contracts, do not tune. Exit: both focused tests and `python tools/run_tests.py --require-types` pass; tick BACKLOG X4.
+7. **X5 - weather and regional atmosphere config coverage (rerouted from Codex, test-only).** New `tests/test_weather_config.luau` over `src/shared/Config/Weather.luau` and `RegionAtmosphere.luau`: region coverage, valid references, weights sum to one, bounds. Exit: focused test and required-types pass; tick BACKLOG X5.
 
 After restore, take one at a time, run `stylua --check src`, compile changed Luau, run `python tools/run_tests.py --require-types` and update `docs/tickets/gemini/LATEST.md` and BOARD after each run. G21, G22, G24 and G23 remain in BACKLOG. No Studio, uploads or publishing.
 
