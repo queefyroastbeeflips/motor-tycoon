@@ -30,3 +30,5 @@ almost everything trades for coins. Details: DESIGN/ROLLS_AUCTION_PREMIUM.md. Pl
 - 2026-12-15 (claude, owner may veto): C72 guidance beam is an opt-in toggle, default off, because discovery-first was requested and Settings has only toggle and slider kinds.
 
 - 2026-12-15 (management, owner may veto): schema 16 to 17 bump for vehicle wear approved; migrate and DevQA round trip required.
+2026-12-15 (manager, owner may veto): cosmetics (C94) are earned through play only, with no paid path and no randomness, because the owner wants no pay to win and docs/DESIGN/MONETIZATION.md is cosmetic-first.
+2026-12-15 (manager, owner may veto): Good Samaritan rescue reward (C91) is paid by the world, not by players, because GAME_BIBLE says never pay from players.
