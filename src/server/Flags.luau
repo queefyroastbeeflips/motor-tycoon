@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	telemetry = false, -- C81: log-only funnel events (TelemetryService, docs/DESIGN/TELEMETRY.md); no network
 	moveGuard = false, -- C78: log-only speed and teleport lines (MoveGuardService); never punishes
 	walletJump = false, -- C78: log-only line when a player earns over MoveGuard.WALLET_PER_MINUTE in 60 s (Ledger)
 	townRep = true, -- owner 2026-12-15 on; C76: sales in a town earn favors and reputation levels (TownRepService)

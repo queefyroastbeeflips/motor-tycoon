@@ -193,6 +193,13 @@ local function check(player: Player, s: Session, kind: string, amount: number)
 		if over and now - (s.lastJumpLog or 0) >= MoveGuard.WALLET_LOG_GAP then
 			s.lastJumpLog = now
 			flag(player, string.format("wallet jump %d coins in 60 s", sum))
+			pcall(function() -- C81
+				require(script.Parent.TelemetryService).report(
+					player,
+					"walletJump",
+					{ coins = sum }
+				)
+			end)
 		end
 	end
 	local tier = player:GetAttribute("Tier")

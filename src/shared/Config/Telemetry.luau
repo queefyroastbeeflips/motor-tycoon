@@ -51,6 +51,11 @@ Telemetry.EVENTS = {
 		maxPerSession = 10,
 	},
 	contractDone = { fields = { tier = "number" }, oncePerPlayer = false, maxPerSession = 50 },
+	walletJump = {
+		fields = { coins = "number" },
+		oncePerPlayer = false,
+		maxPerSession = 5,
+	},
 	saveFailed = {
 		fields = { attempts = "number", onRelease = "boolean" },
 		oncePerPlayer = false,

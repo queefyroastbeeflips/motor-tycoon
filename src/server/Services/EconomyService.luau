@@ -52,6 +52,17 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 			earned
 		) -- lazy, C76
 	end
+	pcall(function() -- C81 log-only telemetry, first sale ever only
+		if data.stats.totalEarned ~= earned then
+			return
+		end
+		local T = require(script.Parent.TelemetryService)
+		T.report(
+			player,
+			"firstSale",
+			{ coins = earned, secondsIn = T.secondsIn(player, os.clock()) }
+		)
+	end)
 	require(script.Parent.FirstTipService).report(player, "firstSale") -- lazy: loads after this module
 	JobService.note(player, "sell_kg", nil, qty)
 	WeeklyHaulService.note(player, qty * def.weight)

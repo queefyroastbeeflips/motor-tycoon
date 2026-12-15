@@ -287,6 +287,13 @@ local function releaseSession(player: Player, session: Session)
 	-- saveProfile returns false both for an outage and for a lost lock; only an outage leaves it dirty and ours.
 	if not ok and not (session :: any).lostLock then
 		warn("[DataService] release save failed for " .. k .. "; keeping it and retrying")
+		pcall(function() -- C81
+			require(script.Parent.TelemetryService).report(
+				player,
+				"saveFailed",
+				{ attempts = 1, onRelease = true }
+			)
+		end)
 		unsaved[k] = session
 	end
 end
@@ -363,6 +370,15 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	sessions[player] = session
+	pcall(function() -- C81 log-only telemetry; never blocks a load
+		local T = require(script.Parent.TelemetryService)
+		T.joined(player, os.clock())
+		local d = session.data :: any
+		T.report(player, "sessionStart", {
+			tier = tonumber(player:GetAttribute("Tier")) or 0,
+			isNew = ((d.stats or {}).totalEarned or 0) == 0,
+		})
+	end)
 end
 
 -- Writes this player's profile now and says whether it landed (trades need to know before they go on).

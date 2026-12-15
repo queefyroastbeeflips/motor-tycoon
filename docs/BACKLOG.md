@@ -169,7 +169,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C78 Log-only guards: Config/MoveGuard (speed 180 studs/s x3 samples, teleport 400 studs, wallet 60k coins per minute), MoveGuardService behind flag moveGuard (off), wallet line in Ledger behind flag walletJump (off). Nothing punishes. Server moves (recall, travel) do not yet call MoveGuardService.grace, so turn the flag on only for logging and expect recall lines. Tests in test_move_guard.
 - [ ] C79 RELEASE G4: rerun the economy sim with all newly enabled features (recall fee, rope loss, reputation, retention rewards, repair costs) and fix any runaway or dead sink by Config numbers; write the result in docs/DESIGN.
 - [x] C80 Kill switch: Flags.tradingKill (default false). True makes Flags.enabled("trading") and ("auction") false, with a "switched off for now" toast on request or open. Flip: set tradingKill = true in src/server/Flags.luau and publish, or DevFlag in Studio. Tests in test_trade_kill.
-- [ ] C81 RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
+- [x] C81 TelemetryService (flag telemetry, off): log-only lines for sessionStart, firstSale, saveFailed, walletJump; no network, no names or UserIds; capped per session; callers wrapped in pcall. Other funnel events (firstDismantle, firstHaul, firstMachine, tierUp, sessionEnd) not hooked yet.
 - [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
 - [x] C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md written: settings, publish order, first-hour watch list, rollback steps, open owner decisions.
 
