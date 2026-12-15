@@ -58,3 +58,6 @@ Every literal kind at a `Ledger.source/sink` call site, with the files that use 
 | `sell` | EconomyService |
 | `shop` | ShopService |
 | `sinister` | SalvageService |
+
+## C22 Performance budget (claude, 2026-12-15)
+`python tools/perf_budget.py` (tested by `tests/test_perf_budget.py`) computes remote traffic from `RateLimit.LIMITS`. Today: 28 limited remotes; busiest are RequestYard, RequestCodex and SetPaint at 600 requests/min/player each; realistic worst case per player (top 3 at full rate, rest at 10%) is 2,209/min, and 30 players is 66,258/min (about 1,100/s), inside the 100k budget. Budgets are assumptions, not Studio measurements. Road Part count stays in `tests/test_map_budget.luau` (415 of 1500). Not covered offline: server tick time per service and live instance counts (Studio profiler needed). Finding: RequestYard, RequestCodex and SetPaint allow 10 requests/s, higher than any gameplay needs; lowering them to about 2/s would cut worst-case traffic by roughly a third (owner/Gemini client check needed first).

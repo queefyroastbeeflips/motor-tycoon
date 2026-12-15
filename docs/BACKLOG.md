@@ -71,7 +71,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
 - [ ] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
 - [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
-- [~] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
+- [x] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
 - [ ] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
 - [ ] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
