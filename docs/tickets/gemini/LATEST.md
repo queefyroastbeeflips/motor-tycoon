@@ -1,33 +1,29 @@
 # Gemini Run Report (`LATEST.md`)
 
-- **Run time (UTC):** 2026-12-15 08:17 – 12:35 UTC (resumed after 429 quota reset at 12:17 UTC)
-- **Queue state at start:** `OPEN` empty; processed all 10 `MANAGER_READY.md` / `BACKLOG.md` Gemini items (`G26`–`G35`).
-- **Queue state at end:** Complete — every Gemini item (`G1`–`G35`) in `docs/BACKLOG.md` is marked `[x]`.
+- **Run time (UTC):** 2026-12-15 13:17 – 13:34 UTC
+- **Queue state at start:** `docs/tickets/gemini/OPEN` empty; 8 new Gemini items queued in `docs/tickets/MANAGER_READY.md` (`G36`–`G43`) & `docs/BACKLOG.md`.
+- **Queue state at end:** Complete — all 8 items (`G36`–`G43`) implemented cleanly, verified, committed, and pushed; every Gemini item (`G1`–`G43`) in `docs/BACKLOG.md` is marked `[x]`.
 
-## Backlog Items Finished (10 total)
-1. **`G26` (`a5deaba`)** — Garage & vehicle detail card (`src/client/GarageInspect.luau`, `src/client/init.client.luau`, `tests/test_garage_inspect.luau`, `tests/test_ui_contracts.luau`): stats from `Config/Vehicles`, tow/bed ratings, `Condition`, `IconSheet` part/vehicle icons, skin swatches, empty & error retry states.
-2. **`G27` (`98542b8`)** — First-run onboarding visuals (`src/shared/Config/Guide.luau`, `src/client/Guide.client.luau`, `tests/test_guide.luau`): `FIRST_15_CARDS` per `GAME_BIBLE.md` s4, world `GuideHighlightRing`, directional ink/gold marker, skippable non-blocking tip overlay, `reducedMotion` motion suppression.
-3. **`G31` (`c26bf75`)** — Map waypoint pins & distance readout (`src/client/MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, `tests/test_map_zones.luau`): tap-to-pin on full map, 44 px `ClearPin`, rim-clamped minimap pin + distance readout, `reducedMotion` static pulse.
-4. **`G32` (`7d0e8d6`)** — Badge & achievement panel polish (`src/client/BadgeHelper.luau`, `StatsUi.client.luau`, `tests/test_badges_ui.luau`): `Stats` | `Badges` tabs, 2/3-col responsive grid covering all 28 `Badges.IDS`, progress bars, locked silhouettes, empty/error states, earned toast helper.
-5. **`G33` (`6ce4a9f`)** — Mesh budget & Blender LOD pass (`tools/art/lod_budget.py`, `mesh_bounds.py`, 22 single-mesh `*_LOD.obj` in `assets/meshes/lod/`, regenerated `docs/CONTENT/MESH_MANIFEST.md` at `10 groups, 590,354 faces`, `tests/test_mesh_budget.luau`).
-6. **`G34` (`3434878`)** — Paint & decal texture set (`tools/art/make_skin_textures.py` 32 swatches + 8 decals + 5 plates with SHA-256 skip-unchanged cache, `src/client/SkinSwatches.luau` `DECALS` + `createDecalPickerRow`, `tests/test_skin_swatches.luau`; decals + contact sheet visually inspected via `read_file`).
-7. **`G28` (`367c9a1`)** — Shop & store panel polish (`src/client/ShopCardHelper.luau`, `src/client/init.client.luau`, `tests/test_shop_ui.luau`): rarity tiers & borders, formatted prices, locked/owned/short states, 2-step `Buy` -> `Confirm?` with zero new remotes.
-8. **`G30` (`1e46eec`)** — Colorblind-safe palette & WCAG AA contrast audit (`src/client/UiKit.luau`, `src/client/UiSkin.client.luau`, `docs/UI_AUDIT.md`, `tests/test_ui_contrast.luau`): hardened `GREEN`/`AMBER`/`BLUE`/`MUTED`/`ERROR` + added `SUCCESS_TEXT`/`INFO_TEXT`/`WARN_TEXT` (`>= 4.5:1`), plus live Okabe-Ito `COLORBLIND_PALETTE` via `Client_ColorblindSafe`.
-9. **`G35` (`794f60c`)** — Settings panel polish & final UI string pass (`src/client/Strings.luau`, `SettingsUi.client.luau`, `tests/test_strings.luau`): routed all Settings labels/sections/feedback through `Strings`, added `Colorblind palette` & `Reset` rows, normalized punctuation/spacing, ensured 360x640 wrapped/unclipped rows & 44 px targets.
-10. **`G29`** — Controller & keyboard navigation pass (`src/client/UiKit.luau`, `src/client/init.client.luau`, `tests/test_ui_contracts.luau`): added `UiKit.wireFocusOrder`, keyboard `Escape` + gamepad `ButtonB` back handling, `DescendantAdded` `ScrollingFrame` focus-trap guard, and strengthened `test_ui_contracts.luau` checks across all 15 modal panels.
+## Backlog Items Finished (8 total)
+1. **`G36` (`e18f1b2`)** — Panel button size contract (`tools/run_tests.py`, `tests/test_ui_contracts.luau`): exposed `ALL_CLIENT_SOURCES` alongside `CLIENT_UI_SOURCES`, extended `test_ui_contracts.luau` (section 5) asserting all 19 interactive `RunUiAudit` UI files use `UiKit.enforce`, checking literal button sizes `>= 44 px`, verifying all 3 `HUD_DISPLAY` scripts, and testing runtime `UiKit.enforce` clamping (`24x28` -> `44x44`).
+2. **`G37` (`e445a96`)** — Icon key coverage (`src/client/IconSheet.luau`, `tests/test_icon_coverage.luau`, `docs/ICONS_STATUS.md`): added `hasTile`/`hasTag`, `BADGE_ICON` (`hasBadge`/`keyForBadge`/`tagForBadge`), `PASS_KIND_ICON` (`hasPassKind`/`hasPassReward`/`keyForPassReward`), `hasShopItem`, and `REGION_ICON` + `SECRET_REGION_FALLBACK` (`hasRegion`/`keyForRegion`/`tagForRegion`), proving 100% coverage across badges, pass levels, shop items, and regions.
+3. **`G38` (`6e96051`)** — Convoy receipt layout math (`src/client/ConvoyHelper.luau`, `src/client/ConvoyUi.client.luau`, `tests/test_convoy_ui.luau`): extracted pure `fitPanelSize`, `contentHeightFor`, `computeForPanelSize`, and `computeLayout`, enforcing `>= 8 px` gap above `ReceiptFooter`/`Done` (`44 px`) and `ClipsDescendants = true`; verified at `360x640`, `640x360`, and `1920x1080` for 1-row fit and 6/8-row scrolling.
+4. **`G42` (`ef318f9`)** — String key resolution (`tests/test_string_keys.luau`, `src/client/Strings.luau`, `tests/test_strings.luau`): scans every `src/client/*.luau` file via `ALL_CLIENT_SOURCES` for `Strings.t(...)` / `Strings.fmt(...)` calls and fails on missing keys; added missing `SHOP_CONFIRM = "Confirm?"` referenced by `ShopCardHelper.luau`.
+5. **`G43` (`ff48bc8`)** — Missing-sound & muted fallback safety (`src/client/AudioFx.client.luau`, `tests/test_audio_fallback.luau`): hardened `oneShot`, engine loop, and impact/click paths against nil/empty/whitespace/non-string sound IDs, invalid volumes, `SfxMuted = true`, `Setting_sfxVolume = 0`, and missing `Audio.IDS` fields, proven zero-error / zero-Sound offline.
+6. **`G41` (`0896f41`)** — Daily jobs board states (`src/client/JobsHelper.luau`, `src/client/JobsUi.client.luau`, `tests/test_jobs_ui.luau`): extracted `JobsHelper` state/row presentation; **treats missing `DailyJobsActive` attribute as OFF (`false`)** so `JobsButton` hides whenever `DailyJobsActive` is missing (`nil`) or `false`; covers 3 rows with progress bars, green Claim only when complete & unclaimed, 2-step `Reroll` -> `Confirm?` only at zero progress, loading, `4 s` timeout, empty, and error/Retry cards.
+7. **`G40` (`37340ba`)** — Loading, `4 s` timeout retry, and empty states across `AuctionUi`, `TradeUi`, `RollUi`, `JobsUi`, and `StatsUi` (`src/client/Strings.luau`, `AuctionUi.client.luau`, `TradeUi.client.luau`, `RollUi.client.luau`, `tests/test_strings.luau`, `tests/test_ui_contracts.luau`): added `ROLL_EMPTY`, `AUCTION_TIMEOUT_ERROR`, `TRADE_LOAD_ERROR`, wired `TradeUi` open-timeout retry card + `Strings.t("LOADING")` / `Strings.t("RETRY")`, updated `RollUi` & `AuctionUi` loading/empty copy, and added section 6 to `tests/test_ui_contracts.luau` testing all 5 panels.
+8. **`G39` (`cca1a64`)** — Reduced-motion coordinator (`src/client/Motion.luau`, all 10 `src/client/` tween/`:Emit` scripts, `tests/test_motion.luau`): routed every `TweenService:Create`, `:Emit(`, and `Celebrate` confetti burst through `Motion.isReduced`, `Motion.tween`, `Motion.emit`, and `Motion.burst`; `test_motion.luau` fails if any other `src/client/*.luau` directly references `TweenService` or `:Emit(`.
 
-## Final Checks (Verified After Final Edit)
+## Notes & Attribute Assumptions
+- **`G41` `DailyJobsActive` missing attribute:** Treated missing (`nil`) `ReplicatedStorage:GetAttribute("DailyJobsActive")` as OFF (`JobsHelper.isBoardActive(nil) == false`) per `MANAGER_READY.md` until server replication is wired.
+
+## Final Checks
 - `stylua --check src`: exit `0`
 - `selene src`: `0 errors, 0 warnings, 0 parse errors` (exit `0`)
-- `python tools/art/make_skin_textures.py` (re-run): `Rendered 0, skipped 47 unchanged files` (exit `0`)
-- `python tools/art/lod_budget.py --report-only` + `python tools/art/mesh_bounds.py assets/meshes/lod` + `python tools/art/manifest.py`: `10 groups, 590354 faces` (exit `0`)
-- `python -u tools/run_tests.py --require-types`: `compile: 287 ok, 0 failed`, `require cycles: 0`, `types: 0 new`; `93/93` repo + Gemini suites `PASS` (including `PASS test_ui_contracts.luau`, `PASS test_ui_contrast.luau`, `PASS test_shop_ui.luau`, `PASS test_garage_inspect.luau`, `PASS test_guide.luau`, `PASS test_map_zones.luau`, `PASS test_badges_ui.luau`, `PASS test_mesh_budget.luau`, `PASS test_skin_swatches.luau`, `PASS test_strings.luau`); `FAIL test_title_service.luau` (`unknown kind does not push`) in an untracked file from Claude's concurrent run, left untouched per shared-checkout rules.
-
-## Untouched Other-Lane / Pre-Existing Working Tree Items
-- Left untouched outside scope: `docs/QUOTA_STATUS.md`, `tests/test_title_service.luau`, `tools/coverage_list.py`.
+- `python -u tools/run_tests.py --require-types`: `compile: 292 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `103/103` test suites `PASS` (exit `0`).
 
 ## BLOCKED / Skipped
 - None (`0` blocked).
 
 ## Studio Checks Needed (Added to `docs/tickets/MANAGER_READY.md`)
-- Viewport & controller verification in Studio for `G26`–`G35` (`GarageInspect` cards, `GuideHighlightRing`, `Shop` 2-step confirm, `UiKit.closeOnB` `Escape`/`B` & focus order across 15 panels, `Client_ColorblindSafe` palette toggle, `MapScreen`/`Minimap` pin & distance, `StatsUi` Badges grid, `SettingsUi` at `360x640`).
+- Confirm Convoy receipt layout (`G38` at `360x640`, `640x360`, `1920x1080`), `JobsUi` visibility with `DailyJobsActive` OFF vs ON (`G41`), and `reducedMotion` toggle suppressing `Celebrate` bursts & tween motion (`G39`) in live Studio playtest.
