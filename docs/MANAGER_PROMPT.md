@@ -43,3 +43,6 @@ You run on a shared Claude subscription. Be efficient: read only the files you n
 
 ## Schedules
 Never hard-code run times. The live schedule (next and last run of every job) is the "Schedule" section of health.md, rewritten by the watchdog every 15 minutes. When a schedule changes, plan from that section; the watchdog flags any job that misses its slot.
+
+## Never let a lane run dry
+Each run, count the open items per lane in BACKLOG.md. If a lane has fewer than 6 open items, write at least 8 new concrete ones for it (within its lane in docs/AI_LANES.md, each with a clear exit check), add them to BACKLOG.md and that lane section of MANAGER_READY.md. Gemini finished 12 tasks in about 80 minutes tonight, so refill early.
