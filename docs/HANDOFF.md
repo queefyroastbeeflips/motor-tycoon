@@ -2308,3 +2308,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C64 rain/storm client visuals; offline checks only, NOT verified in Studio (queued).
 
 2026-12-15 (claude): C54 retention A+C built behind flag retention (off); offline tests only. Needs Studio claim check before the flag goes on.
+
+2026-12-15 (claude): C61 comeback popup; offline checks only, NOT verified in Studio (queued).

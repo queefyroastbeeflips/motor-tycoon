@@ -322,3 +322,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C54 retention (A+C)
 - 2026-12-15 [claude] DONE: C54 retention A+C
 - 2026-12-15 [claude] RUN SUMMARY 20:17Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 20:18 UTC [claude] run 1 ended with 15 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C61 comeback popup
+- 2026-12-15 [claude] DONE: C61 comeback popup
+- 2026-12-15 [claude] RUN SUMMARY 20:23Z: 1 done, 0 blocked, see tickets/claude/LATEST.md

@@ -29,6 +29,7 @@ local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
 -- Modal panels / drawers that open over gameplay MUST use UiKit.fit, >=44 px enforcement, Strings, and close path.
 local MODAL_PANELS: { [string]: boolean } = {
 	["AuctionUi.client.luau"] = true,
+	["ComebackPopup.client.luau"] = true,
 	["ConvoyUi.client.luau"] = true,
 	["DecorUi.client.luau"] = true,
 	["init.client.luau"] = true,
@@ -119,7 +120,7 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
-	check(checkedModals == 15, "all 15 modal panels checked (" .. tostring(checkedModals) .. ")")
+	check(checkedModals == 16, "all 16 modal panels checked (" .. tostring(checkedModals) .. ")")
 
 	for _, hudFile in ENFORCED_HUD_WIDGETS do
 		local src = CLIENT_SOURCES[hudFile]
