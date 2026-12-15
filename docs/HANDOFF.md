@@ -1,5 +1,9 @@
 # Handoff / Dev Log
 
+## 2026-12-15 04:43 UTC [Studio QA]
+
+- **Studio build stale:** Rojo was already listening on `127.0.0.1:34872`, but after 20 seconds the Edit model for place `104536036654705` still lacked the `JobsUi` and `ConvoyUi` scripts tracked on `main`. No playtest started; queued checks remain open. The Rojo Connect step is already in `OWNER_TODO.md`.
+
 ## 2026-12-15 04:06 UTC [Studio QA]
 
 - Used the owner-approved dev place `104536036654705` in solo Studio Play with a fresh in-memory profile. Day 3 showed the Daily Teal toast; day 7 showed the gold-plate toast and the starter pickup plate was gold (RGB 212/175/55). Garage paint application and a clean Output were not confirmed.
