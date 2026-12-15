@@ -28,6 +28,15 @@ function BarnKeyService.active(): boolean
 	return Flags.enabled("barnKeys") and PartWorldService.active()
 end
 
+-- Garage key count for the parts panel badge (C60); nil while the feature is off.
+local function publish(player: Player)
+	local data = DataService.get(player)
+	local keys = if data and BarnKeyService.active() then (data.stats.barnKeys or 0) else nil
+	if player:GetAttribute("BarnKeys") ~= keys then
+		player:SetAttribute("BarnKeys", keys)
+	end
+end
+
 -- Called for every finished strip.
 function BarnKeyService.onStrip(player: Player, typeId: string)
 	local data = DataService.get(player)
@@ -42,6 +51,7 @@ function BarnKeyService.onStrip(player: Player, typeId: string)
 	data.stats.barnKeyDry = dry
 	if found then
 		data.stats.barnKeys = keys + 1
+		publish(player)
 		NotifyService.send(
 			player,
 			`You found a garage key! You have {keys + 1}. Something locked is in the hidden barn.`
@@ -84,6 +94,7 @@ function BarnKeyService.open(player: Player, door: Vector3, now: number?): boole
 	-- Key and window first, parts second, with no yield between.
 	data.stats.barnKeys = keys - 1
 	data.stats.barnOpenedAt = time
+	publish(player)
 	DataService.markDirty(player)
 	PartWorldService.spawnFor(player, rolls, door + Vector3.new(-3, 0, 6), 1)
 	NotifyService.send(player, `A {class}, hidden all these years! Collect its parts.`)
@@ -136,6 +147,9 @@ function BarnKeyService.start()
 	task.spawn(function()
 		while true do
 			refresh()
+			for _, who in Players:GetPlayers() do
+				publish(who)
+			end
 			task.wait(1)
 		end
 	end)

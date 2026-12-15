@@ -138,6 +138,37 @@ local function render()
 	local textX = if compact then 54 else 60
 	local order = 0
 	-- Upgrades built from wreck parts (flag recipes; the server sends no rows while it is off). Shown first.
+	local keyValue = player:GetAttribute("BarnKeys")
+	if typeof(keyValue) == "number" then
+		local badge = Instance.new("Frame")
+		badge.LayoutOrder = 0
+		badge.Size = UDim2.new(1, -8, 0, if compact then 52 else 40)
+		badge.BackgroundColor3 = if keyValue > 0
+			then Color3.fromRGB(62, 52, 40)
+			else Color3.fromRGB(44, 46, 54)
+		badge.Parent = list
+		local badgeCorner = Instance.new("UICorner")
+		badgeCorner.CornerRadius = UDim.new(0, 6)
+		badgeCorner.Parent = badge
+		label(
+			badge,
+			Strings.fmt("PARTS_KEYS", keyValue),
+			UDim2.new(1, -16, 0.5, 0),
+			UDim2.fromOffset(8, 2),
+			if keyValue > 0 then P.GOLD else P.TEXT,
+			true,
+			15
+		)
+		label(
+			badge,
+			Strings.t("PARTS_KEYS_HINT"),
+			UDim2.new(1, -16, 0.5, -4),
+			UDim2.new(0, 8, 0.5, 2),
+			P.TEXT,
+			false,
+			13
+		)
+	end
 	for i, recipe in state.recipes do
 		local rowHeight = if compact then 100 else 64
 		local row = Instance.new("Frame")
@@ -352,6 +383,8 @@ local function render()
 		GuiService.SelectedObject = close
 	end
 end
+
+player:GetAttributeChangedSignal("BarnKeys"):Connect(render)
 
 Remotes.get("PartsState").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then

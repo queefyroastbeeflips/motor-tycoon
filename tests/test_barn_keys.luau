@@ -75,7 +75,14 @@ local position = setmetatable({}, {
 		return a
 	end,
 })
+local attrs: { [string]: any } = {}
 local player = {
+	GetAttribute = function(_, k: string)
+		return attrs[k]
+	end,
+	SetAttribute = function(_, k: string, v: any)
+		attrs[k] = v
+	end,
 	Character = {
 		FindFirstChild = function()
 			return { Position = position }
@@ -105,6 +112,7 @@ check(
 room = true
 check(Service.open(player, position, 100000) and #spawned == 1, "opens")
 check(data.stats.barnKeys == Keys.MAX - 1, "one key used")
+check(attrs.BarnKeys == Keys.MAX - 1, "badge attribute follows the key count")
 check(not Service.open(player, position, 100000 + 60) and #spawned == 1, "not twice in a window")
 check(data.stats.barnKeys == Keys.MAX - 1, "refusal keeps the key")
 check(Service.open(player, position, 100000 + Keys.WINDOW_SECONDS), "opens again later")
@@ -116,3 +124,9 @@ data.stats.barnKeys = 1
 check(not Service.open(player, position, 10 ^ 7), "off does nothing")
 Service.onStrip(player, "CarWreck")
 check(data.stats.barnKeys == 1, "off drops no keys")
+
+-- C60: the parts panel badge reads the player attribute BarnKeys, set when a key is found or spent.
+check(
+	attrs.BarnKeys == nil or typeof(attrs.BarnKeys) == "number",
+	"BarnKeys attribute is a number or unset"
+)

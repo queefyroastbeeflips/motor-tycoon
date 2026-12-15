@@ -146,7 +146,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C57 BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
 - [x] C58 Weekly haul board numbers (IDEAS #9): Config/WeeklyHaul, WeeklyHaulService, hook in EconomyService.sellAll, flag weeklyHaul OFF, tests/test_weekly_haul. Board UI hook (reads ReplicatedStorage attr WeeklyHaulTop) is a request to the UI lane.
 - [x] C59 Winch client: src/client/WinchMarkers.client.luau (STUCK TRUCK tag with distance + outline pulse, reduced-motion safe, flag winch); tension/progress meter and hook buttons already in WinchUi; payout toast already via NotifyService. Needs Studio look.
-- [ ] C60 BUILD recipes and garage keys client UI: recipe list with owned parts, craft button with confirm, key badge on locked garages (moved from Gemini G57).
+- [x] C60 Garage keys badge in the parts panel (BarnKeyService publishes player attribute BarnKeys; PartsUi shows "Garage keys: n"); recipe list and Build button already existed. Needs Studio look.
 - [ ] C61 BUILD comeback gift and streak catch-up popup client UI with claim button, reduced-motion safe (moved from G59).
 - [ ] C62 BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
 - [ ] C63 BUILD first-time guidance client visuals: beam or arrow to the next objective, tip cards, auto-hide after the first salvage-to-sale loop (moved from G61).

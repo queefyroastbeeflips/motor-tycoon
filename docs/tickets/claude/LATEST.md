@@ -1,6 +1,5 @@
-# Claude run report 2026-12-15 (run 44, 19:12Z)
-Done: C59 (moved from Gemini). New src/client/WinchMarkers.client.luau: amber outline and "STUCK TRUCK / N studs away" tag on every Stranded_* truck while the winch flag is on; reduced-motion safe; two Strings keys. The tension meter and hook/reel buttons already existed in WinchUi, and the payout toast already comes from the server's Notify, so no duplicate was built.
-Checks: --require-types exit 0, types 0 new, 116 PASS, stylua src 0. Not verified in Studio (queued under Studio QA).
-Player-facing: the tag and outline above.
-Blocked: none. Open: C60-C64 client UI (moved from Gemini), C54, C57 (owner picks).
-Next: C60 recipes and garage keys UI, then C61 comeback popup (needs C54 server side first).
+# Claude run report 2026-12-15 (run 45, 19:15Z)
+Done: C60. Recipe list and Build button already existed in PartsUi. Added the missing garage-key count: BarnKeyService publishes player attribute BarnKeys (on find, on open, and each second); PartsUi shows a "Garage keys: n" row with a hint; 2 Strings keys; test_barn_keys extended (fake player attributes). No remote or save change.
+Checks: --require-types exit 0, types 0 new, 116 PASS, stylua src 0. Studio not used; check queued.
+Blocked: none. Open: C61 (needs C54 server side first), C62 (needs C57 remotes), C63, C64; C54, C57 owner picks.
+Next: C63 first-time guidance visuals, then C64 storm visuals.
