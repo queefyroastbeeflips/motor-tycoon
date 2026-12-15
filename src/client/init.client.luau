@@ -1755,67 +1755,31 @@ RunService.RenderStepped:Connect(function()
 	weatherDim.Brightness = -(if state then state.dim else 0)
 end)
 
--- Paint picker (garage cosmetics) -------------------------------------------------------------
-local PaintConfig = require(Config:WaitForChild("Paint"))
-
+-- Garage & vehicle inspect panel (G12: stats, fitted slots, condition, paint swatches, rename) ----
 local paintButton = Instance.new("TextButton")
 paintButton.Name = "PaintButton"
 paintButton.AnchorPoint = Vector2.new(0, 1)
 paintButton.Position = UDim2.new(0, 250, 1, -10)
 paintButton.Size = UDim2.fromOffset(110, 48)
 paintButton.BackgroundColor3 = Color3.fromRGB(150, 90, 50)
-paintButton.Text = "Paint"
-paintButton.TextColor3 = Color3.new(1, 1, 1)
+paintButton.Text = "Garage"
+paintButton.TextColor3 = P.TEXT
 paintButton.TextScaled = true
-paintButton.Font = Enum.Font.GothamBold
+paintButton.Font = F.BOLD
 paintButton.Parent = gui
 Instance.new("UICorner").Parent = paintButton
 
 local paintFrame = Instance.new("Frame")
-paintFrame.Name = "PaintPanel"
-paintFrame.AnchorPoint = Vector2.new(0, 1)
-paintFrame.Position = UDim2.new(0, 250, 1, -64)
-paintFrame.Size = UDim2.fromOffset(408, 138) -- ten colours: two rows of five
-paintFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+paintFrame.Name = "GaragePanel"
+paintFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+paintFrame.Position = UDim2.fromScale(0.5, 0.5)
+paintFrame.Size = UDim2.fromOffset(480, 420)
+paintFrame.BackgroundColor3 = P.INK
 paintFrame.Visible = false
 paintFrame.Parent = gui
 panelLook(paintFrame)
 Instance.new("UICorner").Parent = paintFrame
-local paintTitle = Instance.new("TextLabel")
-paintTitle.Size = UDim2.new(1, -16, 0, 24)
-paintTitle.Position = UDim2.fromOffset(8, 6)
-paintTitle.BackgroundTransparency = 1
-paintTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
-paintTitle.Font = Enum.Font.GothamBold
-paintTitle.TextScaled = true
-paintTitle.Text = "Truck paint (applies live)"
-paintTitle.Parent = paintFrame
-for i, entry in PaintConfig.COLORS do
-	local swatch = Instance.new("TextButton")
-	swatch.Name = "Swatch" .. i
-	swatch.Size = UDim2.fromOffset(72, 44)
-	swatch.Position = UDim2.fromOffset(8 + ((i - 1) % 5) * 80, 36 + math.floor((i - 1) / 5) * 50)
-	swatch.BackgroundColor3 = entry.color
-	swatch.Text = if entry.requiresEntries
-		then "Codex " .. entry.requiresEntries
-		elseif entry.requiresDiscovery == "rush_orange" then "Rush"
-		elseif entry.requiresDiscovery then "???"
-		elseif entry.requiresItem then "Crate"
-		else ""
-	swatch.TextScaled = true
-	swatch.Parent = paintFrame
-	Instance.new("UICorner").Parent = swatch
-	swatch.Activated:Connect(function()
-		Remotes.get("SetPaint"):FireServer(i)
-	end)
-	if entry.requiresItem then -- crate colours show only while rolls are on
-		local function show()
-			swatch.Visible = ReplicatedStorage:GetAttribute("RollsActive") == true
-		end
-		ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(show)
-		show()
-	end
-end
+require(script:WaitForChild("GarageInspect")).mount(paintFrame, paintButton)
 paintButton.Activated:Connect(function()
 	paintFrame.Visible = not paintFrame.Visible
 end)
@@ -1850,7 +1814,7 @@ do
 		return first or close
 	end
 
-	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel }
+	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel, paintFrame }
 	local function closeOpen(_name: string, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
 			for _, panel in panels do
@@ -1954,15 +1918,12 @@ do
 			yardPanel.Position = UDim2.new(0, 132, 1, -64)
 			yardPanel.Size = UDim2.fromOffset(300, 220)
 		end
-		paintFrame.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
-		paintFrame.Position = if compact
-			then UDim2.fromOffset(270, 100)
-			else UDim2.new(0, 250, 1, -64)
 		for panel, max in
 			{
 				[shopFrame :: GuiObject] = Vector2.new(460, 380),
 				[contractFrame :: GuiObject] = Vector2.new(420, 330),
 				[codexFrame :: GuiObject] = Vector2.new(440, 380),
+				[paintFrame :: GuiObject] = Vector2.new(480, 420),
 			}
 		do
 			UiKit.fit(panel, max.X, max.Y)

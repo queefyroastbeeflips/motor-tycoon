@@ -64,3 +64,7 @@ Auction house (2026-12-05): AuctionAction (client to server, 3/s burst 6): "open
 All prices and ownership are checked on the server. AuctionState is server to client only.
 
 Trading (flag trading, ships OFF, docs/TRADING_SPEC.md): six client to server remotes above, TradeInvite and TradeState server to client. The server owns the session; the client sends ids only and the server reads names, values and ownership from the player's own save. No remote can carry coins and no Ledger kind exists for trades. TradeService connects nothing while the flag is off. The commit re-checks everything and moves both sides in one step with no yields (Config/Trade.commit), then saves both players. Offered things are locked in server memory only (TradeLocks), so a crash or a leave loses nothing.
+
+## Requested Remotes (Gemini G12 -> Claude)
+- **Request: `RenameVehicle` (client -> server, 2/s burst 4)** — Validate ownership, filter/length-cap (`<= 20` chars) via Roblox TextService/profanity filter, persist `customName` per `vehicleId` in `PlayerData`, and replicate as a `Nickname` attribute on the spawned truck model so `GarageInspect` persists across rejoins.
+- **Request (optional if vehicle wear is added): `RepairVehicle` (client -> server, 1/s burst 2) + `ConditionPct` attribute** — `GarageInspect` already reads `truck:GetAttribute("ConditionPct")` when present and defaults to `100%` cleanly while no wear system exists.
