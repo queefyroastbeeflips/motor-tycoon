@@ -1,7 +1,6 @@
 --!strict
 -- Goal marker: shows where the current objective is and how far. Off screen it sits at the edge, on the side to turn
 -- to. Display only; GuideService picks the place.
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -10,24 +9,15 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Guide = require(Config:WaitForChild("Guide"))
 local Objectives = require(Config:WaitForChild("Objectives"))
-local Settings = require(Config:WaitForChild("Settings"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local GuideHelper = require(script.Parent:WaitForChild("GuideHelper"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
-
-local function isReducedMotion(): boolean
-	if Settings.get(player, "reducedMotion") == true then
-		return true
-	end
-	local ok, value = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and value == true
-end
 
 local sessionStartedAt = os.clock()
 
@@ -54,10 +44,11 @@ marker.TextScaled = true
 marker.Visible = false
 marker.Parent = gui
 local markerStroke = Instance.new("UIStroke")
+markerStroke.Name = "GuideHighlightStroke"
+markerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 markerStroke.Color = P.GOLD
-markerStroke.Thickness = 2
-markerStroke.Transparency = 0.15
 markerStroke.Parent = marker
+GuideHelper.highlightTarget(marker, Motion.isReduced(player), P.GOLD, 0, 2)
 local markerLimit = Instance.new("UITextSizeConstraint")
 markerLimit.MaxTextSize = 14
 markerLimit.MinTextSize = 10
@@ -67,30 +58,31 @@ corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = marker
 
 -- First-run step overlay (G11): wired to Config/Guide.STEPS, skippable, never blocks input.
+UiKit.enforce(gui)
+
+local overlay = Instance.new("Frame")
+overlay.Name = "TutorialOverlay"
+overlay.Active = false
+overlay.AnchorPoint = Vector2.new(0.5, 0)
+overlay.Position = UDim2.new(0.5, 0, 0, 62)
+overlay.Size = UDim2.fromOffset(360, 94)
+overlay.BackgroundColor3 = P.INK
+overlay.BackgroundTransparency = 0.08
+overlay.Visible = false
+overlay.Parent = gui
+
+local oCorner = Instance.new("UICorner")
+oCorner.CornerRadius = UDim.new(0, 10)
+oCorner.Parent = overlay
+
+local oStroke = Instance.new("UIStroke")
+oStroke.Name = "GuideHighlightStroke"
+oStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+oStroke.Color = P.GOLD
+oStroke.Parent = overlay
+GuideHelper.highlightTarget(overlay, Motion.isReduced(player), P.GOLD, 0, 1.5)
+
 do
-	UiKit.enforce(gui)
-
-	local overlay = Instance.new("Frame")
-	overlay.Name = "TutorialOverlay"
-	overlay.Active = false
-	overlay.AnchorPoint = Vector2.new(0.5, 0)
-	overlay.Position = UDim2.new(0.5, 0, 0, 62)
-	overlay.Size = UDim2.fromOffset(360, 94)
-	overlay.BackgroundColor3 = P.INK
-	overlay.BackgroundTransparency = 0.08
-	overlay.Visible = false
-	overlay.Parent = gui
-
-	local oCorner = Instance.new("UICorner")
-	oCorner.CornerRadius = UDim.new(0, 10)
-	oCorner.Parent = overlay
-
-	local oStroke = Instance.new("UIStroke")
-	oStroke.Thickness = 1.5
-	oStroke.Color = P.GOLD
-	oStroke.Transparency = 0.2
-	oStroke.Parent = overlay
-
 	local stepLabel = Instance.new("TextLabel")
 	stepLabel.Size = UDim2.new(1, -112, 0, 22)
 	stepLabel.Position = UDim2.fromOffset(10, 6)
@@ -132,7 +124,7 @@ do
 	dotsRow.Active = false
 	dotsRow.Parent = overlay
 	local dots: { Frame } = {}
-	for i = 1, #Guide.STEPS do
+	for i = 1, GuideHelper.stepCount() do
 		local dot = Instance.new("Frame")
 		dot.Size = UDim2.fromOffset(18, 5)
 		dot.Position = UDim2.fromOffset((i - 1) * 24, 0)
@@ -206,13 +198,17 @@ do
 	end
 
 	local function renderStep(index: number)
-		local total = #Guide.STEPS
+		local total = GuideHelper.stepCount()
 		if total == 0 then
 			overlay.Visible = false
 			return
 		end
-		currentStep = math.clamp(index, 1, total)
-		local step = Guide.STEPS[currentStep]
+		local step = GuideHelper.stepByIndex(index)
+		if not step then
+			overlay.Visible = false
+			return
+		end
+		currentStep = GuideHelper.stepIndexById(step.id) or math.clamp(index, 1, total)
 		local tierAttr = player:GetAttribute("Tier")
 		local tier = if typeof(tierAttr) == "number" then tierAttr else 0
 		local elapsed = math.max(0, os.clock() - sessionStartedAt)
@@ -226,13 +222,16 @@ do
 			stepLabel.Text = step.title
 			bodyLabel.Text = step.body
 		end
-		nextBtn.Text = if currentStep >= total then Strings.t("DONE") else Strings.t("NEXT")
+		nextBtn.Text = if GuideHelper.nextStepId(step.id) == nil
+			then Strings.t("DONE")
+			else Strings.t("NEXT")
 		for i, dot in dots do
 			dot.BackgroundColor3 = if i == currentStep
 				then P.GOLD
 				elseif i < currentStep then P.GREEN
 				else P.DISABLED
 		end
+		GuideHelper.highlightTarget(overlay, Motion.isReduced(player), P.GOLD, elapsed, 1.5)
 	end
 
 	local function syncFromGuide()
@@ -261,13 +260,21 @@ do
 	end
 
 	nextBtn.Activated:Connect(function()
-		if currentStep >= #Guide.STEPS then
+		local current = GuideHelper.stepByIndex(currentStep)
+		local nextId = if current then GuideHelper.nextStepId(current.id) else nil
+		if nextId == nil then
 			skipped = true
 			overlay.Visible = false
-		else
+			return
+		end
+		local nextIndex = GuideHelper.stepIndexById(nextId)
+		if nextIndex then
 			manualStep = true
-			renderStep(currentStep + 1)
+			renderStep(nextIndex)
 			overlay.Visible = true
+		else
+			skipped = true
+			overlay.Visible = false
 		end
 	end)
 
@@ -387,13 +394,18 @@ pointer.Text = "\u{25BC}"
 pointer.Parent = beacon
 
 RunService.RenderStepped:Connect(function()
+	local now = os.clock()
+	local reduced = Motion.isReduced(player)
+	local elapsed = math.max(0, now - sessionStartedAt)
+	if overlay.Visible then
+		GuideHelper.syncOutline(oStroke, elapsed, reduced, P.GOLD, 1.5)
+	end
+
 	local goal = player:GetAttribute("GuideTarget")
 	local goalName = player:GetAttribute("GuideName")
 	local shown = typeof(goal) == "Vector3" and goalName ~= "Your yard"
 	beacon.Enabled = shown
 	if shown then
-		local now = os.clock()
-		local reduced = isReducedMotion()
 		-- Stands are taller than crates; both carry a name tag the arrow has to clear.
 		local lift = if goalName == "Crate" or goalName == "Car wreck" then 8 else 9
 		spot.Position = (goal :: Vector3)
@@ -402,12 +414,14 @@ RunService.RenderStepped:Connect(function()
 			then 11
 			elseif goalName == "Crate" then 6.5
 			else 8.5
-		local scale, alpha = Guide.ringPulseScale(now, reduced)
-		local diameter = baseRadius * scale
+		local pulse = GuideHelper.outlinePulse(elapsed, reduced)
+		local diameter = baseRadius * pulse.ringScale
 		ringPart.Size = Vector3.new(0.22, diameter, diameter)
 		ringPart.CFrame = CFrame.new((goal :: Vector3) + Vector3.new(0, 0.22, 0))
 			* CFrame.Angles(0, 0, math.rad(90))
-		ringPart.Transparency = alpha
+		ringPart.Transparency = if reduced
+			then 0.35
+			else math.clamp(pulse.transparency + 0.17, 0.23, 0.51)
 	else
 		ringPart.Transparency = 1
 	end
@@ -463,4 +477,11 @@ RunService.RenderStepped:Connect(function()
 	marker.Position = UDim2.fromOffset(x, y)
 	marker.Text = string.format("%s\n%d m %s", name, math.floor(distance * 0.28 + 0.5), arrow)
 	marker.Visible = true
+	GuideHelper.syncOutline(
+		markerStroke,
+		math.max(0, os.clock() - sessionStartedAt),
+		Motion.isReduced(player),
+		P.GOLD,
+		2
+	)
 end)

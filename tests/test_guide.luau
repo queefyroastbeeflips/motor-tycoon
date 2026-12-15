@@ -72,3 +72,152 @@ local sScale, sAlpha = Guide.ringPulseScale(2.5, true)
 check(sScale == 1 and sAlpha == 0.35, "reducedMotion freezes ring scale cleanly")
 local pScale, pAlpha = Guide.ringPulseScale(0.45, false)
 check(pScale > 0.9 and pAlpha > 0, "normal motion pulses highlight ring")
+
+-- GuideHelper step ordering, outline pulse, target highlight, and Guide.client.luau wiring (G45)
+local GuideHelper = load("GuideHelper")
+
+local ordered = GuideHelper.orderedSteps()
+check(#ordered == #Guide.STEPS, "GuideHelper.orderedSteps matches #Guide.STEPS")
+check(GuideHelper.stepCount() == #Guide.STEPS, "GuideHelper.stepCount matches #Guide.STEPS")
+for i = 1, #Guide.STEPS do
+	check(ordered[i].id == Guide.STEPS[i].id, "orderedSteps[" .. i .. "] matches Guide.STEPS")
+	local byIdx = GuideHelper.stepByIndex(i)
+	check(byIdx ~= nil and byIdx.id == Guide.STEPS[i].id, "stepByIndex(" .. i .. ") matches")
+	check(GuideHelper.stepIndexById(Guide.STEPS[i].id) == i, "stepIndexById(" .. i .. ") matches")
+end
+
+-- Invalid index clamping and unknown IDs
+check(
+	(GuideHelper.stepByIndex(-5) :: any).id == Guide.STEPS[1].id,
+	"stepByIndex clamps negative index to first step"
+)
+check(
+	(GuideHelper.stepByIndex(999) :: any).id == Guide.STEPS[#Guide.STEPS].id,
+	"stepByIndex clamps overflow index to last step"
+)
+check(
+	(GuideHelper.stepByIndex(0 / 0) :: any).id == Guide.STEPS[1].id,
+	"stepByIndex clamps NaN safely to first step"
+)
+check(GuideHelper.stepIndexById("nonexistent") == nil, "stepIndexById returns nil for unknown id")
+check(GuideHelper.stepIndexById(nil) == nil, "stepIndexById returns nil for nil id")
+
+-- Step progression via nextStepId and completion at end
+local walkId: string? = ordered[1].id
+local walked: { string } = {}
+while walkId ~= nil do
+	table.insert(walked, walkId)
+	walkId = GuideHelper.nextStepId(walkId)
+end
+check(#walked == #Guide.STEPS, "nextStepId walks all steps in order")
+for i = 1, #Guide.STEPS do
+	check(walked[i] == Guide.STEPS[i].id, "walked step " .. i .. " matches Guide.STEPS")
+end
+check(
+	GuideHelper.nextStepId(Guide.STEPS[#Guide.STEPS].id) == nil,
+	"nextStepId returns nil at completion"
+)
+check(GuideHelper.nextStepId("unknown") == nil, "nextStepId returns nil for unknown id")
+
+-- Session cards helpers match Guide.FIRST_15_CARDS
+local cards = GuideHelper.orderedCards()
+check(#cards == #Guide.FIRST_15_CARDS, "orderedCards matches #Guide.FIRST_15_CARDS")
+check(GuideHelper.cardCount() == #Guide.FIRST_15_CARDS, "cardCount matches")
+check(
+	(GuideHelper.cardByIndex(0) :: any).id == Guide.FIRST_15_CARDS[1].id,
+	"cardByIndex clamps low index"
+)
+check(
+	(GuideHelper.cardByIndex(999) :: any).id == Guide.FIRST_15_CARDS[#Guide.FIRST_15_CARDS].id,
+	"cardByIndex clamps high index"
+)
+check(GuideHelper.cardIndexById("first_strip") == 1, "cardIndexById finds first_strip")
+
+-- outlinePulse: reducedMotion == false oscillates smoothly within bounds
+local minScale, maxScale = math.huge, -math.huge
+local minThick, maxThick = math.huge, -math.huge
+local minAlpha, maxAlpha = math.huge, -math.huge
+for step = 0, 20 do
+	local t = step * 0.12
+	local pulse = GuideHelper.outlinePulse(t, false, 2)
+	check(
+		pulse.ringScale >= 0.92 and pulse.ringScale <= 1.12,
+		"normal outlinePulse ringScale stays in [0.92, 1.12]"
+	)
+	check(pulse.thickness >= 2 and pulse.thickness <= 3.5, "normal outlinePulse thickness bounded")
+	check(
+		pulse.transparency >= 0.06 and pulse.transparency <= 0.34,
+		"normal outlinePulse transparency bounded"
+	)
+	minScale = math.min(minScale, pulse.ringScale)
+	maxScale = math.max(maxScale, pulse.ringScale)
+	minThick = math.min(minThick, pulse.thickness)
+	maxThick = math.max(maxThick, pulse.thickness)
+	minAlpha = math.min(minAlpha, pulse.transparency)
+	maxAlpha = math.max(maxAlpha, pulse.transparency)
+end
+check(maxScale - minScale > 0.1, "normal outlinePulse ringScale oscillates over time")
+check(maxThick - minThick > 0.5, "normal outlinePulse thickness oscillates over time")
+check(maxAlpha - minAlpha > 0.1, "normal outlinePulse transparency oscillates over time")
+
+-- outlinePulse: reducedMotion == true stays crisp and static across elapsed times
+local staticA = GuideHelper.outlinePulse(0, true, 2.5)
+local staticB = GuideHelper.outlinePulse(1.75, true, 2.5)
+local staticC = GuideHelper.outlinePulse(9.3, true, 2.5)
+check(
+	staticA.thickness == 2.5 and staticA.transparency == 0.08 and staticA.ringScale == 1.0,
+	"reducedMotion outlinePulse returns crisp static highlight"
+)
+check(
+	staticB.thickness == staticA.thickness
+		and staticB.transparency == staticA.transparency
+		and staticB.ringScale == staticA.ringScale
+		and staticC.thickness == staticA.thickness
+		and staticC.transparency == staticA.transparency
+		and staticC.ringScale == staticA.ringScale,
+	"reducedMotion outlinePulse is invariant across elapsed times"
+)
+
+-- highlightTarget & syncOutline safely handle nil and apply properties on targets
+check(GuideHelper.highlightTarget(nil, false) == nil, "highlightTarget(nil) is safe")
+check(GuideHelper.syncOutline(nil, 0.5, true) == nil, "syncOutline(nil) is safe")
+
+local mockStroke: any = { ClassName = "UIStroke", Thickness = 0, Transparency = 1 }
+local applied = GuideHelper.highlightTarget(mockStroke, true, nil, 0.5, 3)
+check(
+	applied == mockStroke and mockStroke.Thickness == 3 and mockStroke.Transparency == 0.08,
+	"highlightTarget applies reducedMotion highlight onto UIStroke"
+)
+
+-- Static check on Guide.client.luau & GuideHelper.luau wiring
+local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+check(typeof(ALL_SOURCES) == "table", "ALL_CLIENT_SOURCES available in test_guide")
+local guideClientSrc = ALL_SOURCES["Guide.client.luau"] or ""
+local guideHelperSrc = ALL_SOURCES["GuideHelper.luau"] or ""
+check(
+	string.find(guideClientSrc, "GuideHelper", 1, true) ~= nil,
+	"Guide.client.luau requires and uses GuideHelper"
+)
+check(
+	string.find(guideClientSrc, "GuideHelper.outlinePulse", 1, true) ~= nil,
+	"Guide.client.luau uses GuideHelper.outlinePulse"
+)
+check(
+	string.find(guideClientSrc, "GuideHelper.highlightTarget", 1, true) ~= nil
+		or string.find(guideClientSrc, "GuideHelper.syncOutline", 1, true) ~= nil,
+	"Guide.client.luau applies outline highlights via GuideHelper"
+)
+check(
+	string.find(guideClientSrc, "Motion.isReduced", 1, true) ~= nil,
+	"Guide.client.luau checks reduced motion via Motion.isReduced"
+)
+check(
+	string.find(guideClientSrc, "TweenService", 1, true) == nil,
+	"Guide.client.luau has zero direct TweenService usage"
+)
+check(
+	string.find(guideHelperSrc, "TweenService", 1, true) == nil,
+	"GuideHelper.luau has zero direct TweenService usage"
+)
