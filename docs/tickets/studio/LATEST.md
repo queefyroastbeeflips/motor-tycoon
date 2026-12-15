@@ -52,3 +52,8 @@ Lock: taken at 08:42Z (owner: qa), released at the end of this run.
 - PASSED: server and client started; MapAudit ALL PASS (572 pass, 0 fail, 25364 parts, 921 road parts); salvage spots filled per region (Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, LakeRust 20); 35 ScreenGuis present incl. MapScreen, SettingsUi, JobsUi; no errors/warnings in console.
 - NOT VERIFIED: all G10-G35 / G17 size and layout checks. Play-mode viewport is still 1x1 even after resizing the Studio window (window.ps1 gave 640x760, the client camera still reports 1,1), so the layout checks cannot run this way.
 - Needs owner or lane decision: a real viewport (Studio's own device emulator, or Parker watching a live playtest) and dev hooks to open each panel. Re-running this smoke test every 3 hours adds nothing until then.
+
+## Studio QA run 2026-12-15T16:40Z (skipped, no Studio opened)
+- Build: main at 1a7cc15. No changes under src/, tests/ or assets/ since the last report (022b5f9). Every earlier check is already VERIFIED or still needs a real viewport or the owner (see the sections above).
+- Studio lock not taken. Nothing published or saved.
+- NOT TESTED: all size and layout checks (unchanged blocker: Play viewport reads 1x1). A dev hook to open each panel, or a screen-control run with Parker approving, is still needed.
