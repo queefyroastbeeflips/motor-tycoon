@@ -35,15 +35,15 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G23 (2026-12-15, gemini) Wreck damage and prop variety: extend tools/blender kits so each wreck has 3 damage variants and each region has extra props (barrels, tyres, fences); regenerate MESH_MANIFEST.md, check bounds, render previews. See `docs/CONTENT/MESH_MANIFEST.md` & `docs/tickets/gemini/DONE/G23-wreck-damage-props.result.md`.
 - [x] G24 (2026-12-15, gemini) Trade and Auction polish: item cards using the icon sheet, rarity borders, clear confirm and cancel flows, empty and error states, and gamepad focus order; no server changes. See `docs/tickets/gemini/DONE/G24-trade-auction-polish.result.md`.
 - [x] G25 (2026-12-15, gemini) UI test harness: an offline Luau check (tests/test_ui_contracts.luau) that every client UI file uses UiKit.fit, 44 px targets, Strings and has a close path; report violations in docs/UI_AUDIT_RESULT.md and fix them. See `docs/UI_AUDIT_RESULT.md` & `docs/tickets/gemini/DONE/G25-ui-test-harness.result.md`.
-- [ ] G26 Garage and vehicle detail card: stats, paint, parts and condition in one phone-friendly panel using Config/Vehicles numbers; icons from IconSheet; empty and error states; offline UI contract test updated.
-- [ ] G27 First-run onboarding visuals: objective arrow, highlight ring and short tip cards for the first 15 minutes per docs/GAME_BIBLE.md section 4; client only, skippable, honors reducedMotion.
+- [~] G26 (2026-12-15, gemini) Garage and vehicle detail card: stats, paint, parts and condition in one phone-friendly panel using Config/Vehicles numbers; icons from IconSheet; empty and error states; offline UI contract test updated.
+- [~] G27 (2026-12-15, gemini) First-run onboarding visuals: objective arrow, highlight ring and short tip cards for the first 15 minutes per docs/GAME_BIBLE.md section 4; client only, skippable, honors reducedMotion.
 - [ ] G28 Shop and store panel polish: item cards with rarity, price formatting, locked and owned states, 2-step confirm; no new remotes; contract test covers every state.
 - [ ] G29 Controller and keyboard navigation pass across all modal panels: focus order, back button, no traps; add checks to test_ui_contracts.
 - [ ] G30 Colorblind-safe palette option and contrast audit of every UI color token in UiKit/UiSkin; report failing pairs in docs/ICONS_STATUS.md or a new UI_AUDIT.md and fix them.
-- [ ] G31 Map waypoint pins and distance readout: set, clear and show a pin on MapScreen and Minimap; pure client; reducedMotion respected.
-- [ ] G32 Badge and achievement panel polish: grid, progress bars, locked silhouettes, earned toast using existing badge art; empty and error states.
-- [ ] G33 Mesh budget and LOD pass in Blender: triangle counts per kit, simple LOD meshes for the heaviest wrecks and props, update MESH_MANIFEST.md and the bounds check.
-- [ ] G34 Paint and decal texture set: 12 body paint swatches and 8 decals as small textures plus a manifest, and the picker UI hook (client only); rerun skips unchanged files.
+- [~] G31 (2026-12-15, gemini) Map waypoint pins and distance readout: set, clear and show a pin on MapScreen and Minimap; pure client; reducedMotion respected.
+- [~] G32 (2026-12-15, gemini) Badge and achievement panel polish: grid, progress bars, locked silhouettes, earned toast using existing badge art; empty and error states.
+- [~] G33 (2026-12-15, gemini) Mesh budget and LOD pass in Blender: triangle counts per kit, simple LOD meshes for the heaviest wrecks and props, update MESH_MANIFEST.md and the bounds check.
+- [~] G34 (2026-12-15, gemini) Paint and decal texture set: 12 body paint swatches and 8 decals as small textures plus a manifest, and the picker UI hook (client only); rerun skips unchanged files.
 - [ ] G35 Settings panel polish and a final UI string pass: every visible string through Strings, consistent punctuation, no clipped text at 360x640 per the UI contract test.
 
 ## Claude (systems, economy, tests, design docs)
