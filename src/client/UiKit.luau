@@ -9,9 +9,69 @@ local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
+local Workspace = game:GetService("Workspace")
+
 local UiKit = {}
 
 local MIN_TOUCH = 44
+local fittedFrames: { [GuiObject]: Vector2 } = setmetatable({}, { __mode = "k" }) :: any
+local layoutHooked = false
+
+local function applyFitLayout(frame: GuiObject, maxW: number, maxH: number)
+	local camera = Workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local limit = frame:FindFirstChildOfClass("UISizeConstraint")
+		or Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(maxW, maxH)
+	limit.MinSize = Vector2.new(260, 220)
+	limit.Parent = frame
+
+	if viewport.Y < 500 then
+		-- Short phone screens (e.g. 640x360): anchor above CarryHud (1, -64, 30 px tall) and bottom buttons.
+		frame.AnchorPoint = Vector2.new(0.5, 1)
+		frame.Position = UDim2.new(0.5, 0, 1, -100)
+		frame.Size = UDim2.new(0.92, 0, 1, -108)
+	elseif viewport.X < 1530 then
+		-- Narrow / portrait screens (e.g. 360x640): keep panel above CarryHud (1, -64) and below top banners.
+		frame.AnchorPoint = Vector2.new(0.5, 1)
+		frame.Position = UDim2.new(0.5, 0, 1, -100)
+		frame.Size = UDim2.new(0.92, 0, 1, -198)
+	else
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.new(0.5, 0, 0.5, 20)
+		frame.Size = UDim2.new(0.92, 0, 0.8, -24)
+	end
+end
+
+local function refreshAllFits()
+	for frame, maxSize in fittedFrames do
+		if frame.Parent then
+			applyFitLayout(frame, maxSize.X, maxSize.Y)
+		end
+	end
+end
+
+local function ensureFitListener()
+	if layoutHooked then
+		return
+	end
+	layoutHooked = true
+	local activeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if activeConn then
+			activeConn:Disconnect()
+			activeConn = nil
+		end
+		if camera then
+			activeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(refreshAllFits)
+		end
+		refreshAllFits()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 -- "$1,250": money with thousands commas, so big prices read at a glance.
 function UiKit.money(amount: number): string
@@ -24,14 +84,9 @@ function UiKit.money(amount: number): string
 end
 
 function UiKit.fit(frame: GuiObject, maxW: number, maxH: number)
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
-	frame.Size = UDim2.new(0.92, 0, 0.8, -24) -- the -24 keeps the bottom edge on short phone screens
-	local limit = frame:FindFirstChildOfClass("UISizeConstraint")
-		or Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(maxW, maxH)
-	limit.MinSize = Vector2.new(260, 220)
-	limit.Parent = frame
+	fittedFrames[frame] = Vector2.new(maxW, maxH)
+	ensureFitListener()
+	applyFitLayout(frame, maxW, maxH)
 end
 
 local function grow(button: GuiButton)
@@ -65,6 +120,16 @@ function UiKit.enforce(gui: Instance)
 end
 
 function UiKit.focusOnOpen(frame: GuiObject, pick: () -> GuiObject?)
+	frame.SelectionGroup = true
+	frame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	for _, d in frame:GetDescendants() do
+		if d:IsA("ScrollingFrame") then
+			d.Selectable = false
+		end
+	end
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not UserInputService.GamepadEnabled then
 			return

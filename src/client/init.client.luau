@@ -57,6 +57,7 @@ toast.TextColor3 = Color3.new(1, 1, 1)
 toast.TextScaled = true
 toast.Font = Enum.Font.GothamMedium
 toast.Visible = false
+toast.ZIndex = 10
 toast.Parent = gui
 local toastCorner = Instance.new("UICorner")
 toastCorner.CornerRadius = UDim.new(0, 8)
@@ -1306,8 +1307,8 @@ panelLook(codexFrame)
 Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
-codexScroll.Position = UDim2.fromOffset(8, 50) -- the tab row sits above the grid
-codexScroll.Size = UDim2.new(1, -16, 1, -96) -- the flavor line sits below the grid
+codexScroll.Position = UDim2.fromOffset(8, 56) -- the tab row + close button sit above the grid
+codexScroll.Size = UDim2.new(1, -16, 1, -102) -- the flavor line sits below the grid
 codexScroll.BackgroundTransparency = 1
 codexScroll.ScrollBarThickness = 6
 codexScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1318,9 +1319,30 @@ codexLayout.Padding = UDim.new(0, 6)
 codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
 
+local codexClose = Instance.new("TextButton")
+codexClose.Size = UDim2.fromOffset(44, 44)
+codexClose.Position = UDim2.new(1, -50, 0, 4)
+codexClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+codexClose.Text = "X"
+codexClose.TextColor3 = Color3.new(1, 1, 1)
+codexClose.TextScaled = true
+codexClose.Font = Enum.Font.GothamBold
+codexClose.Parent = codexFrame
+do
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = codexClose
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 22
+	limit.Parent = codexClose
+end
+codexClose.Activated:Connect(function()
+	codexFrame.Visible = false
+end)
+
 -- Tabs: one per group plus "All", so a long Codex is read a page at a time. renderCodex skips the groups the tab hides.
 local codexTab = "all"
--- Short names so eight tabs stay readable in a 380 px panel.
+-- Short names so eight 44x44 tabs fit in a 440 px panel and scroll horizontally on narrow phones.
 local CODEX_TAB_NAMES: { [string]: string } = {
 	common = "Mats",
 	salvage = "Finds",
@@ -1330,15 +1352,21 @@ local CODEX_TAB_NAMES: { [string]: string } = {
 	secrets = "Secret",
 	places = "Places",
 }
-local codexTabRow = Instance.new("Frame")
+local codexTabRow = Instance.new("ScrollingFrame")
 codexTabRow.Name = "CodexTabs"
-codexTabRow.Position = UDim2.fromOffset(8, 6)
-codexTabRow.Size = UDim2.new(1, -16, 0, 40)
+codexTabRow.Position = UDim2.fromOffset(8, 4)
+codexTabRow.Size = UDim2.new(1, -64, 0, 48)
 codexTabRow.BackgroundTransparency = 1
+codexTabRow.BorderSizePixel = 0
+codexTabRow.ScrollBarThickness = 3
+codexTabRow.ScrollingDirection = Enum.ScrollingDirection.X
+codexTabRow.AutomaticCanvasSize = Enum.AutomaticSize.X
+codexTabRow.CanvasSize = UDim2.new()
+codexTabRow.Selectable = false
 codexTabRow.Parent = codexFrame
 local codexTabLayout = Instance.new("UIListLayout")
 codexTabLayout.FillDirection = Enum.FillDirection.Horizontal
-codexTabLayout.Padding = UDim.new(0, 4)
+codexTabLayout.Padding = UDim.new(0, 3)
 codexTabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexTabLayout.Parent = codexTabRow
 local codexTabButtons: { [string]: TextButton } = {}
@@ -1352,7 +1380,7 @@ do
 		local b = Instance.new("TextButton")
 		b.Name = "Tab_" .. tab.key
 		b.LayoutOrder = order
-		b.Size = UDim2.new(1 / #tabs, -4, 1, 0)
+		b.Size = UDim2.fromOffset(44, 44)
 		b.BackgroundColor3 = Color3.fromRGB(55, 55, 62)
 		b.TextColor3 = Color3.new(1, 1, 1)
 		b.TextScaled = true
@@ -1861,23 +1889,10 @@ do
 			{
 				[shopFrame :: GuiObject] = Vector2.new(380, 360),
 				[contractFrame :: GuiObject] = Vector2.new(420, 330),
-				[codexFrame :: GuiObject] = Vector2.new(380, 380),
+				[codexFrame :: GuiObject] = Vector2.new(440, 380),
 			}
 		do
 			UiKit.fit(panel, max.X, max.Y)
-			if short then
-				panel.AnchorPoint = Vector2.new(0.5, 1)
-				panel.Position = UDim2.new(0.5, 0, 1, -96)
-				panel.Size = UDim2.new(0.92, 0, 1, -104)
-			end
-			if compact then
-				panel.Position = UDim2.new(0.5, 0, 1, -8)
-				panel.Size = UDim2.new(0.92, 0, 1, -154)
-				local limit = panel:FindFirstChildOfClass("UISizeConstraint")
-				if limit then
-					limit.MinSize = Vector2.new(260, 150)
-				end
-			end
 		end
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)

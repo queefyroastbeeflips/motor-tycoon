@@ -10,7 +10,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - Prefer building ahead (features, tests, UI, art scripts) for flags that are still off, over polishing what is already fine.
 
 ## Gemini (UI and art; UI files in src/client, art in tools/art and assets)
-- [~] G1 (2026-12-15, gemini) Phone and controller sweep, group A: Shop, Contract board, Settings, Stats, Codex, Daily chip. For each: 44 px targets, UiKit.fit at 360x640, 640x360 and 1920x1080, gamepad focus order (SelectionGroup, B to close), nothing over the bottom bar. Fix them, write results to docs/UI_AUDIT_RESULT.md (Gate 3, QA 51 to 54).
+- [x] G1 (2026-12-15, gemini) Phone and controller sweep, group A: Shop, Contract board, Settings, Stats, Codex, Daily chip. For each: 44 px targets, UiKit.fit at 360x640, 640x360 and 1920x1080, gamepad focus order (SelectionGroup, B to close), nothing over the bottom bar. Fix them, write results to docs/UI_AUDIT_RESULT.md (Gate 3, QA 51 to 54). See `docs/UI_AUDIT_RESULT.md` & `docs/tickets/gemini/DONE/G1-group-a-ui-audit.result.md`.
 - [ ] G2 Same sweep, group B: ConvoyUi, TradeUi, AuctionUi, RollUi, MenuToggle, HudDock, Minimap, MapScreen.
 - [ ] G3 Same sweep, group C: Yard, Build, Decor, Parts, PlotAccess, Winch, Route, Guide, LapTimer, DriveHud.
 - [ ] G4 Daily jobs board UI (flag dailyJobs says it needs the board UI): read docs/DESIGN/PASS_AND_DAILIES.md, Config/Jobs.luau and the JobService remotes in Remotes.luau; build the client screen with rows, progress, claim buttons, empty and error states. Request lines for any missing remote go to docs/AI_LANES.md.

@@ -63,7 +63,7 @@ UiKit.focusOnOpen(frame, function()
 			return d
 		end
 	end
-	return nil
+	return frame:FindFirstChild("Close") :: GuiObject?
 end)
 local frameCorner = Instance.new("UICorner")
 frameCorner.CornerRadius = UDim.new(0, 10)
@@ -88,10 +88,20 @@ local function text(
 	return l
 end
 
-text(frame, UDim2.new(1, -60, 0, 34), UDim2.fromOffset(14, 6), 24, true).Text = "Stats and Titles"
+local titleLabel = text(frame, UDim2.new(0.55, -20, 0, 34), UDim2.fromOffset(14, 8), 22, true)
+titleLabel.Text = "Stats and Titles"
+titleLabel.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 22
+	limit.MinTextSize = 12
+	limit.Parent = titleLabel
+end
+
 local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(34, 34)
-close.Position = UDim2.new(1, -42, 0, 6)
+close.Name = "Close"
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -50, 0, 4)
 close.BackgroundTransparency = 1
 close.TextColor3 = Color3.new(1, 1, 1)
 close.Font = Enum.Font.GothamBold
@@ -99,16 +109,38 @@ close.TextSize = 22
 close.Text = "X"
 close.Parent = frame
 
--- This session's time sits in the title row; the numbers are nine cards below it (the last row: personal bests).
-local stats = text(frame, UDim2.fromOffset(150, 20), UDim2.new(1, -200, 0, 14), 14, false)
+-- This session's time sits in the title row; cards and titles scroll together so short phone screens keep both usable.
+local stats = text(frame, UDim2.new(0.45, -54, 0, 24), UDim2.new(0.55, 0, 0, 13), 14, false)
 stats.TextXAlignment = Enum.TextXAlignment.Right
 stats.TextColor3 = Color3.fromRGB(160, 166, 178)
+stats.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 10
+	limit.Parent = stats
+end
+
+local bodyScroll = Instance.new("ScrollingFrame")
+bodyScroll.Position = UDim2.fromOffset(14, 52)
+bodyScroll.Size = UDim2.new(1, -28, 1, -60)
+bodyScroll.BackgroundTransparency = 1
+bodyScroll.BorderSizePixel = 0
+bodyScroll.ScrollBarThickness = 6
+bodyScroll.Selectable = false
+bodyScroll.CanvasSize = UDim2.new()
+bodyScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+bodyScroll.Parent = frame
+local bodyLayout = Instance.new("UIListLayout")
+bodyLayout.Padding = UDim.new(0, 8)
+bodyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+bodyLayout.Parent = bodyScroll
 
 local cards = Instance.new("Frame")
-cards.Position = UDim2.fromOffset(14, 46)
-cards.Size = UDim2.new(1, -28, 0, 196)
+cards.LayoutOrder = 1
+cards.Size = UDim2.new(1, -8, 0, 196)
 cards.BackgroundTransparency = 1
-cards.Parent = frame
+cards.Parent = bodyScroll
 local cardGrid = Instance.new("UIGridLayout")
 cardGrid.CellSize = UDim2.new(0.333, -6, 0, 60)
 cardGrid.CellPadding = UDim2.fromOffset(6, 8)
@@ -160,15 +192,12 @@ do
 	table.insert(cardValues, value)
 end
 
-local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(14, 250)
-list.Size = UDim2.new(1, -28, 1, -264)
+local list = Instance.new("Frame")
+list.LayoutOrder = 2
+list.Size = UDim2.new(1, -8, 0, 0)
+list.AutomaticSize = Enum.AutomaticSize.Y
 list.BackgroundTransparency = 1
-list.BorderSizePixel = 0
-list.ScrollBarThickness = 6
-list.CanvasSize = UDim2.new()
-list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-list.Parent = frame
+list.Parent = bodyScroll
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 4)
 layout.Parent = list
@@ -216,7 +245,7 @@ local function render(state: any)
 	for i, title in state.titles do
 		local row = Instance.new("TextButton")
 		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -8, 0, 34)
+		row.Size = UDim2.new(1, 0, 0, 44)
 		row.AutoButtonColor = title.earned
 		row.BackgroundColor3 = if title.id == state.selected
 			then Color3.fromRGB(60, 110, 70)

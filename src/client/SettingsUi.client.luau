@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -24,7 +25,7 @@ local GOLD = Color3.fromRGB(255, 205, 60)
 local gui = Instance.new("ScreenGui")
 gui.Name = "SettingsUi"
 gui.ResetOnSpawn = false
-gui.DisplayOrder = 6
+gui.DisplayOrder = 0
 gui.Parent = playerGui
 
 local function round(parent: Instance, radius: number)
@@ -57,21 +58,18 @@ end
 
 local panel = Instance.new("Frame")
 panel.Name = "SettingsPanel"
-panel.AnchorPoint = Vector2.new(0.5, 0.5)
-panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(340, 64 + 52 * 6)
 panel.BackgroundColor3 = BODY
 panel.Visible = false
 panel.Parent = gui
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if panel.Visible then 6 else 0
+end)
 round(panel, 10)
 local edge = Instance.new("UIStroke")
 edge.Color = GOLD
 edge.Thickness = 1.5
 edge.Transparency = 0.3
 edge.Parent = panel
-local fit = Instance.new("UISizeConstraint")
-fit.MaxSize = Vector2.new(340, 9999)
-fit.Parent = panel
 
 local title = Instance.new("TextLabel")
 title.Position = UDim2.fromOffset(14, 8)
@@ -96,10 +94,15 @@ close.Text = "X"
 close.Parent = panel
 round(close, 8)
 
-local list = Instance.new("Frame")
+local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(10, 58)
 list.Size = UDim2.new(1, -20, 1, -66)
 list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 4
+list.Selectable = false
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
@@ -123,7 +126,7 @@ local function smallButton(parent: Instance, text: string, x: UDim2, width: numb
 	local b = Instance.new("TextButton")
 	b.AnchorPoint = Vector2.new(1, 0.5)
 	b.Position = x
-	b.Size = UDim2.fromOffset(width, 40)
+	b.Size = UDim2.fromOffset(math.max(width, 44), 44)
 	b.BackgroundColor3 = Color3.fromRGB(70, 78, 96)
 	b.TextColor3 = Color3.new(1, 1, 1)
 	b.Font = Enum.Font.GothamBold
@@ -135,6 +138,7 @@ local function smallButton(parent: Instance, text: string, x: UDim2, width: numb
 end
 
 local refreshers: { () -> () } = {}
+local firstControl: GuiObject? = nil
 local shownCount = 0
 for order, def in Settings.DEFS do
 	if not def.shown then
@@ -143,22 +147,30 @@ for order, def in Settings.DEFS do
 	shownCount += 1
 	local row = Instance.new("Frame")
 	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, 44)
+	row.Size = UDim2.new(1, -6, 0, 48)
 	row.BackgroundColor3 = ROW
 	row.Parent = list
 	round(row, 8)
 	local name = Instance.new("TextLabel")
 	name.Position = UDim2.fromOffset(10, 0)
-	name.Size = UDim2.new(1, -150, 1, 0)
+	name.Size = UDim2.new(1, if def.kind == "toggle" then -86 else -158, 1, 0)
 	name.BackgroundTransparency = 1
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Font = Enum.Font.GothamMedium
-	name.TextSize = 16
+	name.TextScaled = true
+	name.TextTruncate = Enum.TextTruncate.AtEnd
 	name.TextColor3 = Color3.new(1, 1, 1)
 	name.Text = def.label
 	name.Parent = row
+	local nameLimit = Instance.new("UITextSizeConstraint")
+	nameLimit.MaxTextSize = 16
+	nameLimit.MinTextSize = 10
+	nameLimit.Parent = name
 	if def.kind == "toggle" then
 		local toggle = smallButton(row, "", UDim2.new(1, -4, 0.5, 0), 72)
+		if not firstControl then
+			firstControl = toggle
+		end
 		local function refresh()
 			local on = current(def.key) == true
 			toggle.Text = if on then "On" else "Off"
@@ -171,17 +183,20 @@ for order, def in Settings.DEFS do
 		end)
 		table.insert(refreshers, refresh)
 	else
-		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 40)
+		local plus = smallButton(row, "+", UDim2.new(1, -4, 0.5, 0), 44)
 		local value = Instance.new("TextLabel")
 		value.AnchorPoint = Vector2.new(1, 0.5)
-		value.Position = UDim2.new(1, -48, 0.5, 0)
-		value.Size = UDim2.fromOffset(52, 40)
+		value.Position = UDim2.new(1, -50, 0.5, 0)
+		value.Size = UDim2.fromOffset(48, 44)
 		value.BackgroundTransparency = 1
 		value.Font = Enum.Font.GothamBold
 		value.TextSize = 16
 		value.TextColor3 = GOLD
 		value.Parent = row
-		local minus = smallButton(row, "-", UDim2.new(1, -104, 0.5, 0), 40)
+		local minus = smallButton(row, "-", UDim2.new(1, -100, 0.5, 0), 44)
+		if not firstControl then
+			firstControl = minus
+		end
 		local isVolume = (def.max or 1) <= 1
 		local function refresh()
 			local v = current(def.key) :: number
@@ -202,7 +217,7 @@ end
 do
 	local row = Instance.new("Frame")
 	row.LayoutOrder = 1000
-	row.Size = UDim2.new(1, 0, 0, 44)
+	row.Size = UDim2.new(1, -6, 0, 48)
 	row.BackgroundColor3 = ROW
 	row.Parent = list
 	round(row, 8)
@@ -237,7 +252,12 @@ do
 	end)
 	shownCount += 1
 end
-panel.Size = UDim2.fromOffset(340, 70 + 52 * shownCount)
+UiKit.fit(panel, 360, 72 + 56 * shownCount)
+UiKit.enforce(gui)
+UiKit.focusOnOpen(panel, function(): GuiObject?
+	return firstControl or close
+end)
+UiKit.closeOnB(panel)
 
 local function refreshAll()
 	for _, refresh in refreshers do

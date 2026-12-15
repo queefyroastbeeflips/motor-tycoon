@@ -19,19 +19,40 @@ label.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 label.BackgroundTransparency = 0.25
 label.TextColor3 = Color3.fromRGB(255, 220, 120)
 label.Font = Enum.Font.GothamMedium
-label.TextSize = 14
+label.TextScaled = true
+label.TextTruncate = Enum.TextTruncate.AtEnd
 label.Visible = false
 label.Parent = gui
+local padding = Instance.new("UIPadding")
+padding.PaddingLeft = UDim.new(0, 6)
+padding.PaddingRight = UDim.new(0, 6)
+padding.Parent = label
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MaxTextSize = 14
+textLimit.MinTextSize = 10
+textLimit.Parent = label
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
-	local camera = workspace.CurrentCamera
-	if camera then
+	local Workspace = game:GetService("Workspace")
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if not camera then
+			return
+		end
 		local function layout()
 			label.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 204 else 205)
 		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+		sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
 		layout()
 	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
 end
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
