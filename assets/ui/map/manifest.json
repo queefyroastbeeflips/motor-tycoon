@@ -1,0 +1,228 @@
+{
+  "generatedBy": "tools/art/make_map_art.py",
+  "regions": [
+    {
+      "id": "Westfield",
+      "name": "Westfield",
+      "file": "assets/ui/map/region_Westfield.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        82,
+        138,
+        224
+      ],
+      "groundRgb": [
+        116,
+        146,
+        90
+      ]
+    },
+    {
+      "id": "Ironworks",
+      "name": "Ironworks District",
+      "file": "assets/ui/map/region_Ironworks.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        230,
+        138,
+        46
+      ],
+      "groundRgb": [
+        104,
+        106,
+        110
+      ]
+    },
+    {
+      "id": "PineRidge",
+      "name": "Pine Ridge",
+      "file": "assets/ui/map/region_PineRidge.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        88,
+        168,
+        96
+      ],
+      "groundRgb": [
+        58,
+        92,
+        54
+      ]
+    },
+    {
+      "id": "CrusherQuarry",
+      "name": "Crusher Quarry",
+      "file": "assets/ui/map/region_CrusherQuarry.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        235,
+        186,
+        48
+      ],
+      "groundRgb": [
+        140,
+        134,
+        124
+      ]
+    },
+    {
+      "id": "OldSmokey",
+      "name": "Old Smokey",
+      "file": "assets/ui/map/region_OldSmokey.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        255,
+        114,
+        42
+      ],
+      "groundRgb": [
+        52,
+        48,
+        48
+      ]
+    },
+    {
+      "id": "Dustbowl",
+      "name": "The Dustbowl",
+      "file": "assets/ui/map/region_Dustbowl.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        214,
+        136,
+        68
+      ],
+      "groundRgb": [
+        196,
+        168,
+        112
+      ]
+    },
+    {
+      "id": "Bogwater",
+      "name": "Bogwater",
+      "file": "assets/ui/map/region_Bogwater.png",
+      "size": 256,
+      "status": "vector_placeholder",
+      "accentRgb": [
+        154,
+        212,
+        88
+      ],
+      "groundRgb": [
+        70,
+        74,
+        52
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "key": "zone_locked_overlay",
+      "file": "assets/ui/map/zone_locked_overlay.png",
+      "size": 256,
+      "status": "vector_placeholder"
+    },
+    {
+      "key": "zone_lock_badge",
+      "file": "assets/ui/map/zone_lock_badge.png",
+      "size": 128,
+      "status": "vector_placeholder"
+    }
+  ],
+  "legend": [
+    {
+      "key": "you",
+      "label": "You",
+      "file": "assets/ui/map/legend_you.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        255,
+        80,
+        60
+      ]
+    },
+    {
+      "key": "highway",
+      "label": "Highway",
+      "file": "assets/ui/map/legend_highway.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        60,
+        62,
+        68
+      ]
+    },
+    {
+      "key": "dirt_road",
+      "label": "Dirt Road",
+      "file": "assets/ui/map/legend_dirt_road.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        150,
+        118,
+        80
+      ]
+    },
+    {
+      "key": "open_zone",
+      "label": "Open Region",
+      "file": "assets/ui/map/legend_open_zone.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        82,
+        138,
+        224
+      ]
+    },
+    {
+      "key": "locked_zone",
+      "label": "Locked Frontier",
+      "file": "assets/ui/map/legend_locked_zone.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        215,
+        145,
+        45
+      ]
+    },
+    {
+      "key": "region_hub",
+      "label": "Region Badge",
+      "file": "assets/ui/map/legend_region_hub.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        235,
+        186,
+        48
+      ]
+    },
+    {
+      "key": "mystery",
+      "label": "Uncharted (?)",
+      "file": "assets/ui/map/legend_mystery.png",
+      "size": 128,
+      "status": "vector_placeholder",
+      "swatchRgb": [
+        255,
+        205,
+        60
+      ]
+    }
+  ],
+  "sheets": {
+    "zones": "assets/ui/map/map_zones_sheet.png",
+    "legend": "assets/ui/map/map_legend_sheet.png"
+  }
+}

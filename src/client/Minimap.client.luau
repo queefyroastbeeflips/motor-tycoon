@@ -1,17 +1,19 @@
 --!strict
--- Minimap (docs/LAUNCH_SPECS.md L5): a round map in the top right corner, north-up, centred on you. Shows you (an
--- arrow that turns with the camera), your truck, the Scrap Dealer, your yard, the current goal (gold star, from the
--- GuideTarget attribute GuideService sets) and wrecks within 300 studs (grey dots, at most 30). Things further away
--- than the rim sit on the rim, pointing the way. Tap or click it to open the full map (MapScreen). Hidden while a big
--- panel is open. The "Explored" chip moves to sit right under it. Display only; Config/Minimap has the maths.
+-- Minimap (docs/LAUNCH_SPECS.md L5 / G20): a round map in the top right corner, north-up, centred on you. Shows you
+-- (an arrow that turns with the camera), your truck, the Scrap Dealer, your yard, the current goal (gold star, from
+-- the GuideTarget attribute GuideService sets), wrecks within 300 studs (grey dots, at most 30), current zone colour
+-- accent/badge, and a locked-frontier alert dot. Tap or click it to open the full map (MapScreen).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
-local Minimap =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Minimap"))
+local shared = ReplicatedStorage:WaitForChild("Shared")
+local config = shared:WaitForChild("Config")
+local Minimap = require(config:WaitForChild("Minimap"))
+local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local MapZones = require(script.Parent:WaitForChild("MapZones"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -20,6 +22,7 @@ local cameraAtStart = Workspace.CurrentCamera
 local shortAtStart = cameraAtStart ~= nil and cameraAtStart.ViewportSize.Y < 500
 local SIZE = if shortAtStart then 100 elseif isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
 local GOLD = Color3.fromRGB(255, 205, 60)
+local WILD_COLOR = Color3.fromRGB(140, 156, 108)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Minimap"
@@ -58,6 +61,80 @@ north.TextColor3 = GOLD
 north.Text = "N"
 north.ZIndex = 5
 north.Parent = ring
+
+-- Subtle current-zone badge tucked inside the bottom rim (ZIndex 5 stays behind markers).
+local zoneBadge = Instance.new("Frame")
+zoneBadge.Name = "ZoneBadge"
+zoneBadge.AnchorPoint = Vector2.new(0.5, 1)
+zoneBadge.Position = UDim2.new(0.5, 0, 1, -8)
+zoneBadge.Size = UDim2.fromOffset(if SIZE <= 105 then 54 elseif SIZE <= 130 then 70 else 94, 15)
+zoneBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+zoneBadge.BackgroundTransparency = 0.22
+zoneBadge.ZIndex = 5
+zoneBadge.Parent = ring
+Instance.new("UICorner", zoneBadge).CornerRadius = UDim.new(1, 0)
+local zoneStroke = Instance.new("UIStroke")
+zoneStroke.Color = WILD_COLOR
+zoneStroke.Thickness = 1
+zoneStroke.Transparency = 0.35
+zoneStroke.Parent = zoneBadge
+
+local zoneDot = Instance.new("Frame")
+zoneDot.Name = "ZoneDot"
+zoneDot.AnchorPoint = Vector2.new(0, 0.5)
+zoneDot.Position = UDim2.new(0, 4, 0.5, 0)
+zoneDot.Size = UDim2.fromOffset(6, 6)
+zoneDot.BackgroundColor3 = WILD_COLOR
+zoneDot.BorderSizePixel = 0
+zoneDot.ZIndex = 6
+zoneDot.Parent = zoneBadge
+Instance.new("UICorner", zoneDot).CornerRadius = UDim.new(1, 0)
+
+local zoneLabel = Instance.new("TextLabel")
+zoneLabel.Name = "ZoneLabel"
+zoneLabel.BackgroundTransparency = 1
+zoneLabel.Position = UDim2.fromOffset(12, 0)
+zoneLabel.Size = UDim2.new(1, -15, 1, 0)
+zoneLabel.Font = Enum.Font.GothamBold
+zoneLabel.TextSize = if SIZE <= 105 then 8 else 9
+zoneLabel.TextColor3 = Color3.fromRGB(238, 242, 246)
+zoneLabel.TextXAlignment = Enum.TextXAlignment.Left
+zoneLabel.TextTruncate = Enum.TextTruncate.AtEnd
+zoneLabel.Text = if SIZE <= 105 then "Wild" else "Open Country"
+zoneLabel.ZIndex = 6
+zoneLabel.Parent = zoneBadge
+
+-- Locked-frontier alert dot sitting on the top-left rim of the circular minimap.
+local frontierDot = Instance.new("Frame")
+frontierDot.Name = "FrontierAlertDot"
+frontierDot.AnchorPoint = Vector2.new(0.5, 0.5)
+frontierDot.Size = UDim2.fromOffset(14, 14)
+frontierDot.BackgroundColor3 = MapZones.LOCKED_OVERLAY.borderColor
+frontierDot.ZIndex = 10
+frontierDot.Visible = false
+frontierDot.Parent = gui
+Instance.new("UICorner", frontierDot).CornerRadius = UDim.new(1, 0)
+do
+	local fdStroke = Instance.new("UIStroke")
+	fdStroke.Color = Color3.fromRGB(20, 24, 32)
+	fdStroke.Thickness = 1.5
+	fdStroke.Parent = frontierDot
+end
+local frontierBang = Instance.new("TextLabel")
+frontierBang.BackgroundTransparency = 1
+frontierBang.Size = UDim2.fromScale(1, 1)
+frontierBang.Font = Enum.Font.GothamBlack
+frontierBang.TextSize = 10
+frontierBang.TextColor3 = Color3.fromRGB(24, 28, 36)
+frontierBang.Text = "!"
+frontierBang.ZIndex = 11
+frontierBang.Parent = frontierDot
+
+local function positionFrontierDot()
+	local rimOffset = math.floor(SIZE * 0.146)
+	frontierDot.Position = UDim2.new(1, -14 - SIZE + rimOffset, 0, 14 + rimOffset)
+end
+positionFrontierDot()
 
 local function marker(
 	name: string,
@@ -174,6 +251,10 @@ local function updateRingSize()
 	if target ~= SIZE then
 		SIZE = target
 		ring.Size = UDim2.fromOffset(SIZE, SIZE)
+		zoneBadge.Size =
+			UDim2.fromOffset(if SIZE <= 105 then 54 elseif SIZE <= 130 then 70 else 94, 15)
+		zoneLabel.TextSize = if SIZE <= 105 then 8 else 9
+		positionFrontierDot()
 	end
 end
 
@@ -194,6 +275,7 @@ do
 		bindCamera(Workspace.CurrentCamera)
 	end)
 end
+
 -- The Explored chip (HudDock puts it top right) moves under the map.
 local function moveChip()
 	for _, screen in playerGui:GetChildren() do
@@ -204,6 +286,36 @@ local function moveChip()
 				chip.Position = want
 			end
 		end
+	end
+end
+
+local function updateZoneAccent(from: Vector3)
+	local frontierOpen = Workspace:GetAttribute("FrontierOpen") == true
+	local region = Regions.at(from.X, from.Z)
+	local zone = if region and not region.secret then MapZones.get(region.id) else nil
+	if zone then
+		local locked = MapZones.isLocked(region.id, frontierOpen)
+		local accent = if locked then MapZones.LOCKED_OVERLAY.borderColor else zone.bandColor
+		edge.Color = accent
+		zoneStroke.Color = accent
+		zoneDot.BackgroundColor3 = accent
+		zoneLabel.Text = if SIZE <= 105 then zone.shortTag else region.name
+	else
+		edge.Color = GOLD
+		zoneStroke.Color = WILD_COLOR
+		zoneDot.BackgroundColor3 = WILD_COLOR
+		zoneLabel.Text = if SIZE <= 105 then "Wild" else "Open Country"
+	end
+
+	local hasLocked = MapZones.hasLockedFrontier(frontierOpen)
+	frontierDot.Visible = ring.Visible and hasLocked
+	if hasLocked then
+		local inLocked = region ~= nil
+			and not region.secret
+			and MapZones.isLocked(region.id, frontierOpen)
+		frontierDot.BackgroundColor3 = if inLocked
+			then Color3.fromRGB(255, 165, 45)
+			else MapZones.LOCKED_OVERLAY.borderColor
 	end
 end
 
@@ -226,9 +338,11 @@ while true do
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not ring.Visible or not root or not root:IsA("BasePart") then
+		frontierDot.Visible = false
 		continue
 	end
 	local from = root.Position
+	updateZoneAccent(from)
 	local camera = Workspace.CurrentCamera
 	if camera then
 		local look = camera.CFrame.LookVector

@@ -88,3 +88,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] DONE: C3 migration, forced-leave, outage and truck persist tests (70 PASS)
 - 2026-12-15 [claude] RUN SUMMARY 07:30Z: 3 done (H1, C2, C3), 0 blocked, see tickets/claude/LATEST.md
 [manager] 2026-12-15 07:31 UTC queued 11 tasks: claude 5 (C1, C4, C5, G25, X3), codex 0 active (X1, X2 parked; cooldown to Dec 18), gemini 6 (G16, G18, G19, G20, X4, X5); H1, C2, C3 and G17 done (C2/C3 ticked in BACKLOG; G17 at 8499905); Gemini LATEST still lists G17 as next; shared-log push pending.
+- 2026-12-15 [gemini] DONE: G20 map & zone art (make_map_art.py -> 19 assets in assets/ui/map/, MapZones, MapScreen zone bands + locked frontier overlays + 7-tile legend, Minimap zone badge + frontier dot, ICONS_STATUS.md, test_map_zones; 73 PASS, types 0 new)

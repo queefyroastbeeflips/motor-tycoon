@@ -1,0 +1,205 @@
+--!strict
+-- MapZones (G20): pure metadata and atlas definitions for MapScreen and Minimap.
+-- Maps every non-secret region in Config/Regions to its UI accent band color, zone icon tag,
+-- asset file path (ready for Creator Hub upload), locked-frontier state, and 7-tile map legend.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Regions = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Regions") :: ModuleScript
+) :: any
+
+export type ZoneMeta = {
+	id: string,
+	name: string,
+	shortTag: string,
+	iconTag: string,
+	iconFile: string,
+	assetId: string,
+	bandRgb: { number },
+	bandColor: Color3,
+	fillRgb: { number },
+	fillColor: Color3,
+	surface: string?,
+}
+
+export type ZoneState = {
+	id: string,
+	zone: ZoneMeta?,
+	open: boolean,
+	lockedOverlay: boolean,
+}
+
+export type LegendItem = {
+	key: string,
+	label: string,
+	shortLabel: string,
+	iconTag: string,
+	kind: string,
+	assetFile: string,
+	assetId: string,
+	swatchRgb: { number },
+	swatchColor: Color3,
+}
+
+local MapZones = {}
+
+local function rgb(r: number, g: number, b: number): ({ number }, Color3)
+	return { r, g, b }, Color3.fromRGB(r, g, b)
+end
+
+local function makeZone(
+	id: string,
+	name: string,
+	shortTag: string,
+	bandR: number,
+	bandG: number,
+	bandB: number,
+	fillR: number,
+	fillG: number,
+	fillB: number,
+	surface: string?
+): ZoneMeta
+	local bandRgb, bandColor = rgb(bandR, bandG, bandB)
+	local fillRgb, fillColor = rgb(fillR, fillG, fillB)
+	return {
+		id = id,
+		name = name,
+		shortTag = shortTag,
+		iconTag = shortTag,
+		iconFile = "assets/ui/map/region_" .. id .. ".png",
+		assetId = "",
+		bandRgb = bandRgb,
+		bandColor = bandColor,
+		fillRgb = fillRgb,
+		fillColor = fillColor,
+		surface = surface,
+	}
+end
+
+MapZones.ZONES = {
+	Westfield = makeZone("Westfield", "Westfield", "WF", 82, 138, 224, 116, 146, 90, nil),
+	Ironworks = makeZone("Ironworks", "Ironworks District", "IW", 230, 138, 46, 104, 106, 110, nil),
+	PineRidge = makeZone("PineRidge", "Pine Ridge", "PR", 88, 168, 96, 58, 92, 54, nil),
+	CrusherQuarry = makeZone(
+		"CrusherQuarry",
+		"Crusher Quarry",
+		"CQ",
+		235,
+		186,
+		48,
+		140,
+		134,
+		124,
+		"Rock"
+	),
+	OldSmokey = makeZone("OldSmokey", "Old Smokey", "OS", 255, 114, 42, 52, 48, 48, "Rock"),
+	Dustbowl = makeZone("Dustbowl", "The Dustbowl", "DB", 214, 136, 68, 196, 168, 112, "Sand"),
+	Bogwater = makeZone("Bogwater", "Bogwater", "BW", 154, 212, 88, 70, 74, 52, "Mud"),
+} :: { [string]: ZoneMeta }
+
+local lockTintRgb, lockTintColor = rgb(26, 30, 38)
+local lockBorderRgb, lockBorderColor = rgb(215, 145, 45)
+
+MapZones.LOCKED_OVERLAY = {
+	assetFile = "assets/ui/map/zone_locked_overlay.png",
+	badgeFile = "assets/ui/map/zone_lock_badge.png",
+	assetId = "",
+	badgeAssetId = "",
+	tintRgb = lockTintRgb,
+	tintColor = lockTintColor,
+	borderRgb = lockBorderRgb,
+	borderColor = lockBorderColor,
+	label = "LOCKED",
+	caption = "Frontier Locked",
+}
+
+local function makeLegend(
+	key: string,
+	label: string,
+	shortLabel: string,
+	iconTag: string,
+	kind: string,
+	r: number,
+	g: number,
+	b: number
+): LegendItem
+	local swatchRgb, swatchColor = rgb(r, g, b)
+	return {
+		key = key,
+		label = label,
+		shortLabel = shortLabel,
+		iconTag = iconTag,
+		kind = kind,
+		assetFile = "assets/ui/map/legend_" .. key .. ".png",
+		assetId = "",
+		swatchRgb = swatchRgb,
+		swatchColor = swatchColor,
+	}
+end
+
+MapZones.LEGEND = {
+	makeLegend("you", "You", "You", "@", "dot", 255, 80, 60),
+	makeLegend("highway", "Highway", "Hwy", "=", "line", 60, 62, 68),
+	makeLegend("dirt_road", "Dirt Road", "Dirt", "~", "line", 150, 118, 80),
+	makeLegend("open_zone", "Open Region", "Open", "OK", "zone", 82, 138, 224),
+	makeLegend("locked_zone", "Locked Frontier", "Locked", "LK", "locked", 215, 145, 45),
+	makeLegend("region_hub", "Region Badge", "Zone", "WF", "badge", 235, 186, 48),
+	makeLegend("mystery", "Uncharted (?)", "?", "?", "mystery", 255, 205, 60),
+} :: { LegendItem }
+
+function MapZones.get(id: string): ZoneMeta?
+	return MapZones.ZONES[id]
+end
+
+function MapZones.isOpen(id: string, frontierOn: boolean): boolean
+	return Regions.areaOpen(id, frontierOn) == true
+end
+
+function MapZones.isLocked(id: string, frontierOn: boolean): boolean
+	return not MapZones.isOpen(id, frontierOn)
+end
+
+function MapZones.regionState(id: string, frontierOn: boolean): ZoneState
+	local open = MapZones.isOpen(id, frontierOn)
+	return {
+		id = id,
+		zone = MapZones.ZONES[id],
+		open = open,
+		lockedOverlay = not open,
+	}
+end
+
+function MapZones.visibleRegions(): { any }
+	local out: { any } = {}
+	for _, region in Regions.list do
+		if not region.secret then
+			table.insert(out, region)
+		end
+	end
+	return out
+end
+
+function MapZones.hasLockedFrontier(frontierOn: boolean): boolean
+	for _, region in Regions.list do
+		if not region.secret and not MapZones.isOpen(region.id, frontierOn) then
+			return true
+		end
+	end
+	return false
+end
+
+function MapZones.legendItems(): { LegendItem }
+	return MapZones.LEGEND
+end
+
+function MapZones.hasFullCoverage(): (boolean, string?)
+	for _, region in Regions.list do
+		if not region.secret and MapZones.ZONES[region.id] == nil then
+			return false, region.id
+		end
+	end
+	return true, nil
+end
+
+return MapZones

@@ -1,12 +1,12 @@
 --!strict
--- MapScreen (map lane M7): press M or tap the Map button for a top-down map. Regions, roads and named places from
--- the shared config, a dot for you with your heading, and a "?" on the blank square. Landmarks stay hidden on
--- purpose: finding them is the game. Built once on first open (about 700 small frames), updated every 0.2 s while open.
--- Roads are drawn from Config/Roads exactly as the world builds them, so the map cannot disagree with the road.
+-- MapScreen (map lane M7 / G20): press M or tap the Map button for a top-down map. Regions, roads and named places
+-- from shared config, zone accent bands & icon badges, shaded locked-frontier overlays, a responsive collapsible/docked
+-- 7-tile Map Legend, a dot for you, and a "?" on the blank square.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
@@ -14,13 +14,13 @@ local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
 
+local client = script.Parent
+local MapZones = require(client:WaitForChild("MapZones"))
+local UiKit = require(client:WaitForChild("UiKit"))
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
-
--- Square map in pixels: fits both width and height, and stays clear above CarryHud on phones.
-local camera = game:GetService("Workspace").CurrentCamera
 local function computeMapSize(viewport: Vector2): number
 	local maxHeight = if viewport.Y < 500
 		then viewport.Y - 132
@@ -28,8 +28,13 @@ local function computeMapSize(viewport: Vector2): number
 		else math.floor(viewport.Y * 0.8) - 24
 	return math.clamp(math.floor(math.min(viewport.X * 0.92 - 24, maxHeight)), 200, 560)
 end
-local initialViewport = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+
+local activeCamera = Workspace.CurrentCamera
+local initialViewport = if activeCamera then activeCamera.ViewportSize else Vector2.new(1280, 720)
 local MAP_SIZE = computeMapSize(initialViewport)
+local LEGEND_WIDTH = 176
+local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
+
 local PLACES = {
 	{ name = "Westfield", x = 0, z = -170 },
 	{ name = "Town Square", x = 170, z = 80 },
@@ -52,8 +57,6 @@ local PLACES = {
 }
 local BLANK_SQUARE = { x = 1250, z = -250 }
 
--- Who keeps the spot when two names would print on top of each other (MapLabels.layout, tests/test_map_labels):
--- towns first, then the places you drive to, then the far-off ones. Anything not listed counts as 3.
 local PLACE_PRIORITY: { [string]: number } = {
 	Westfield = 10,
 	Ironworks = 9,
@@ -69,13 +72,8 @@ local PLACE_PRIORITY: { [string]: number } = {
 	["Fire Lookout"] = 5,
 	["Ridge Sawmill"] = 5,
 }
--- Text shrinks with the map so a small phone still shows most names (9 on the smallest map, 13 on the largest).
-local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
 
--- Q26: while the server flag "frontier" is off (workspace attribute FrontierOpen, set by World/Frontier), the areas
--- behind the closed roads stay off the map: no ground patch, no road line, no name.
--- UPDATE1_SPECS U6: each hidden road, region and place belongs to an area; Config/Regions.areaOpen says whether that area
--- is open (the flag is the master switch, Regions.OPEN picks the areas). Update 1 shows only the Crusher Quarry.
+-- Closed frontier roads & place labels stay hidden behind their gates while the region tiles show locked overlays.
 local FRONTIER_ROADS: { [string]: string } = {
 	QuarryRoad = "CrusherQuarry",
 	FlatsRoad = "OldSmokey",
@@ -88,12 +86,6 @@ local FRONTIER_ROADS: { [string]: string } = {
 	BogEast = "Bogwater",
 	BogNorth = "Bogwater",
 	BogPier = "Bogwater",
-}
-local FRONTIER_REGIONS: { [string]: string } = {
-	CrusherQuarry = "CrusherQuarry",
-	OldSmokey = "OldSmokey",
-	Dustbowl = "Dustbowl",
-	Bogwater = "Bogwater",
 }
 local FRONTIER_PLACES: { [string]: string } = {
 	["Crusher Quarry"] = "CrusherQuarry",
@@ -123,21 +115,18 @@ button.BackgroundColor3 = Color3.fromRGB(70, 90, 130)
 button.TextColor3 = Color3.fromRGB(255, 255, 255)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 18
-button.Text = if game:GetService("UserInputService").KeyboardEnabled then "Map (M)" else "Map"
+button.Text = if UserInputService.KeyboardEnabled then "Map (M)" else "Map"
 Instance.new("UICorner").Parent = button
 button.Parent = gui
 
--- Q32: on a short touch screen this joins the button block beside Stats and Sound, away from the thumbstick.
 local function layoutButton()
-	local compact = game:GetService("UserInputService").TouchEnabled and camera.ViewportSize.Y < 500
+	local cam = Workspace.CurrentCamera
+	local viewY = if cam then cam.ViewportSize.Y else initialViewport.Y
+	local compact = UserInputService.TouchEnabled and viewY < 500
 	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
 	button.Position = if compact then UDim2.fromOffset(186, 152) else UDim2.new(0, 370, 1, -10)
 	button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
 end
-game:GetService("Workspace").CurrentCamera
-	:GetPropertyChangedSignal("ViewportSize")
-	:Connect(layoutButton)
-layoutButton()
 
 local panel = Instance.new("Frame")
 panel.Name = "MapPanel"
@@ -149,29 +138,6 @@ panel.BackgroundTransparency = 0.05
 panel.Visible = false
 local panelScale = Instance.new("UIScale")
 panelScale.Parent = panel
-local function layoutPanel()
-	local activeCamera = game:GetService("Workspace").CurrentCamera
-	local viewport = if activeCamera then activeCamera.ViewportSize else initialViewport
-	local targetSize = computeMapSize(viewport) + 24
-	local baseSize = MAP_SIZE + 24
-	panelScale.Scale = if baseSize > 0 then math.min(1, targetSize / baseSize) else 1
-	if viewport.Y < 500 or viewport.X < 1530 then
-		panel.AnchorPoint = Vector2.new(0.5, 1)
-		panel.Position = UDim2.new(0.5, 0, 1, -100)
-	else
-		panel.AnchorPoint = Vector2.new(0.5, 0.5)
-		panel.Position = UDim2.fromScale(0.5, 0.5)
-	end
-end
-game:GetService("Workspace").CurrentCamera
-	:GetPropertyChangedSignal("ViewportSize")
-	:Connect(layoutPanel)
-layoutPanel()
-UiKit.closeOnB(panel)
--- The open map draws over the other screens' buttons (on a short phone the button row sits across it).
-panel:GetPropertyChangedSignal("Visible"):Connect(function()
-	gui.DisplayOrder = if panel.Visible then 2 else 0
-end)
 Instance.new("UICorner").Parent = panel
 panel.Parent = gui
 
@@ -182,18 +148,62 @@ canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
 canvas.BackgroundColor3 = Color3.fromRGB(104, 122, 86)
 canvas.ClipsDescendants = true
 canvas.Parent = panel
+Instance.new("UICorner", canvas).CornerRadius = UDim.new(0, 6)
 
 local MAP = Regions.MAP
-local width = MAP.maxX - MAP.minX
-local depth = MAP.maxZ - MAP.minZ
-local scale = MAP_SIZE / math.max(width, depth)
+local worldWidth = MAP.maxX - MAP.minX
+local worldDepth = MAP.maxZ - MAP.minZ
+local scale = MAP_SIZE / math.max(worldWidth, worldDepth)
 
--- World (x, z) to canvas pixels: +X to the right, +Z up the screen.
 local function toCanvas(x: number, z: number): Vector2
 	return Vector2.new((x - MAP.minX) * scale, (MAP.maxZ - z) * scale)
 end
 
-local built = false
+-- Helper to draw a compact crisp padlock icon from pure UI frames.
+local function createLockGlyph(
+	parent: Instance,
+	sizePx: number,
+	color: Color3,
+	zIndex: number
+): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "LockGlyph"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(sizePx, sizePx)
+	holder.ZIndex = zIndex
+	holder.Parent = parent
+
+	local shackle = Instance.new("Frame")
+	shackle.BackgroundTransparency = 1
+	shackle.AnchorPoint = Vector2.new(0.5, 0)
+	shackle.Position = UDim2.new(0.5, 0, 0, 1)
+	shackle.Size = UDim2.fromOffset(
+		math.max(6, math.floor(sizePx * 0.54)),
+		math.max(5, math.floor(sizePx * 0.45))
+	)
+	shackle.ZIndex = zIndex
+	shackle.Parent = holder
+	Instance.new("UICorner", shackle).CornerRadius = UDim.new(1, 0)
+	local shackleStroke = Instance.new("UIStroke")
+	shackleStroke.Color = Color3.fromRGB(235, 240, 248)
+	shackleStroke.Thickness = math.max(1.5, math.floor(sizePx * 0.14))
+	shackleStroke.Parent = shackle
+
+	local body = Instance.new("Frame")
+	body.AnchorPoint = Vector2.new(0.5, 1)
+	body.Position = UDim2.new(0.5, 0, 1, -1)
+	body.Size = UDim2.fromOffset(
+		math.max(8, math.floor(sizePx * 0.78)),
+		math.max(6, math.floor(sizePx * 0.54))
+	)
+	body.BackgroundColor3 = color
+	body.BorderSizePixel = 0
+	body.ZIndex = zIndex + 1
+	body.Parent = holder
+	Instance.new("UICorner", body).CornerRadius = UDim.new(0, 2)
+
+	return holder
+end
 
 local function label(text: string, position: Vector2, size: number, color: Color3)
 	local l = Instance.new("TextLabel")
@@ -206,7 +216,7 @@ local function label(text: string, position: Vector2, size: number, color: Color
 	l.TextColor3 = color
 	l.TextStrokeTransparency = 0.5
 	l.Text = text
-	l.ZIndex = 5
+	l.ZIndex = 6
 	l.Parent = canvas
 end
 
@@ -227,32 +237,206 @@ local function line(a: Vector2, b: Vector2, thickness: number, color: Color3)
 	f.Parent = canvas
 end
 
+local function renderRegionTile(region: any, open: boolean)
+	local state = MapZones.regionState(region.id, open)
+	local zone = state.zone
+	local bandColor = if zone then zone.bandColor else region.accent
+
+	local tileW = math.max(16, math.floor(region.width * scale + 0.5))
+	local tileH = math.max(16, math.floor(region.depth * scale + 0.5))
+	local centre = toCanvas(region.center.X, region.center.Z)
+
+	local tile = Instance.new("Frame")
+	tile.Name = "Zone_" .. region.id
+	tile.AnchorPoint = Vector2.new(0.5, 0.5)
+	tile.Position = UDim2.fromOffset(centre.X, centre.Y)
+	tile.Size = UDim2.fromOffset(tileW, tileH)
+	tile.ClipsDescendants = true
+	tile.BorderSizePixel = 0
+	tile.ZIndex = 1
+	tile.Parent = canvas
+	Instance.new("UICorner", tile).CornerRadius = UDim.new(0, 4)
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = tile
+
+	local band = Instance.new("Frame")
+	band.Name = "AccentBand"
+	band.Size = UDim2.new(1, 0, 0, if MAP_SIZE >= 340 then 4 else 3)
+	band.BackgroundColor3 = bandColor
+	band.BorderSizePixel = 0
+	band.ZIndex = 3
+	band.Parent = tile
+
+	if not state.lockedOverlay then
+		tile.BackgroundColor3 = region.groundColor
+		tile.BackgroundTransparency = 0.22
+		stroke.Color = bandColor
+		stroke.Transparency = 0.25
+		band.BackgroundTransparency = 0.08
+
+		if zone and tileW >= 28 and tileH >= 28 then
+			local badgeH = if MAP_SIZE >= 340 then 16 else 13
+			local badgeW = if zone.assetId ~= ""
+				then badgeH + 22
+				else if MAP_SIZE >= 340 then 32 else 26
+			local badge = Instance.new("Frame")
+			badge.Name = "ZoneBadge"
+			badge.Position = UDim2.fromOffset(4, 6)
+			badge.Size = UDim2.fromOffset(badgeW, badgeH)
+			badge.BackgroundColor3 = UiKit.PALETTE.INK
+			badge.BackgroundTransparency = 0.16
+			badge.ZIndex = 4
+			badge.Parent = tile
+			Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 4)
+
+			local badgeStroke = Instance.new("UIStroke")
+			badgeStroke.Color = bandColor
+			badgeStroke.Thickness = 1
+			badgeStroke.Transparency = 0.2
+			badgeStroke.Parent = badge
+
+			if zone.assetId ~= "" then
+				local img = Instance.new("ImageLabel")
+				img.BackgroundTransparency = 1
+				img.Position = UDim2.fromOffset(2, 1)
+				img.Size = UDim2.fromOffset(badgeH - 2, badgeH - 2)
+				img.Image = zone.assetId
+				img.ZIndex = 5
+				img.Parent = badge
+			else
+				local swatch = Instance.new("Frame")
+				swatch.AnchorPoint = Vector2.new(0, 0.5)
+				swatch.Position = UDim2.new(0, 3, 0.5, 0)
+				swatch.Size = UDim2.fromOffset(6, 6)
+				swatch.BackgroundColor3 = bandColor
+				swatch.BorderSizePixel = 0
+				swatch.ZIndex = 5
+				swatch.Parent = badge
+				Instance.new("UICorner", swatch).CornerRadius = UDim.new(1, 0)
+			end
+
+			local tag = Instance.new("TextLabel")
+			tag.BackgroundTransparency = 1
+			tag.Position = UDim2.fromOffset(if zone.assetId ~= "" then badgeH + 1 else 10, 0)
+			tag.Size = UDim2.new(1, -(if zone.assetId ~= "" then badgeH + 2 else 11), 1, 0)
+			tag.Font = UiKit.FONTS.BOLD
+			tag.TextSize = if MAP_SIZE >= 340 then 10 else 8
+			tag.TextColor3 = UiKit.PALETTE.TEXT
+			tag.TextXAlignment = Enum.TextXAlignment.Center
+			tag.Text = zone.shortTag
+			tag.ZIndex = 5
+			tag.Parent = badge
+		end
+	else
+		local overlay = MapZones.LOCKED_OVERLAY
+		tile.BackgroundColor3 = overlay.tintColor
+		tile.BackgroundTransparency = 0.22
+		stroke.Color = overlay.borderColor
+		stroke.Transparency = 0.2
+		band.BackgroundTransparency = 0.55
+
+		if overlay.assetId ~= "" then
+			local img = Instance.new("ImageLabel")
+			img.Name = "LockedPattern"
+			img.BackgroundTransparency = 1
+			img.Size = UDim2.fromScale(1, 1)
+			img.Image = overlay.assetId
+			img.ImageTransparency = 0.2
+			img.ZIndex = 2
+			img.Parent = tile
+		else
+			-- Subtle diagonal hazard bars clipped to the locked region footprint.
+			local span = math.max(tileW, tileH) * 2
+			for idx = -2, 2 do
+				local stripe = Instance.new("Frame")
+				stripe.AnchorPoint = Vector2.new(0.5, 0.5)
+				stripe.Position = UDim2.new(0.5, idx * 18, 0.5, 0)
+				stripe.Size = UDim2.fromOffset(4, span)
+				stripe.Rotation = 35
+				stripe.BackgroundColor3 = overlay.borderColor
+				stripe.BackgroundTransparency = 0.84
+				stripe.BorderSizePixel = 0
+				stripe.ZIndex = 2
+				stripe.Parent = tile
+			end
+		end
+
+		local lockPillW = math.clamp(tileW - 8, 36, 86)
+		local lockPillH = if MAP_SIZE >= 340 then 22 else 18
+		local lockPill = Instance.new("Frame")
+		lockPill.Name = "LockBadge"
+		lockPill.AnchorPoint = Vector2.new(0.5, 0.5)
+		lockPill.Position = UDim2.fromScale(0.5, 0.5)
+		lockPill.Size = UDim2.fromOffset(lockPillW, lockPillH)
+		lockPill.BackgroundColor3 = UiKit.PALETTE.INK
+		lockPill.BackgroundTransparency = 0.08
+		lockPill.ZIndex = 4
+		lockPill.Parent = tile
+		Instance.new("UICorner", lockPill).CornerRadius = UDim.new(0, 6)
+
+		local lockStroke = Instance.new("UIStroke")
+		lockStroke.Color = overlay.borderColor
+		lockStroke.Thickness = 1.2
+		lockStroke.Parent = lockPill
+
+		local glyphSize = if MAP_SIZE >= 340 then 12 else 10
+		local glyph = createLockGlyph(lockPill, glyphSize, overlay.borderColor, 5)
+		glyph.AnchorPoint = Vector2.new(0, 0.5)
+		glyph.Position = UDim2.new(0, 5, 0.5, 0)
+
+		local lockText = Instance.new("TextLabel")
+		lockText.BackgroundTransparency = 1
+		lockText.Position = UDim2.fromOffset(glyphSize + 7, 0)
+		lockText.Size = UDim2.new(1, -(glyphSize + 9), 1, 0)
+		lockText.Font = UiKit.FONTS.BOLD
+		lockText.TextSize = if MAP_SIZE >= 340 then 10 else 8
+		lockText.TextColor3 = overlay.borderColor
+		lockText.TextXAlignment = Enum.TextXAlignment.Left
+		lockText.TextTruncate = Enum.TextTruncate.AtEnd
+		lockText.Text = if lockPillW >= 72
+			then overlay.label
+			else (if zone then zone.shortTag else overlay.label)
+		lockText.ZIndex = 5
+		lockText.Parent = lockPill
+
+		if tileH >= 58 and MAP_SIZE >= 300 then
+			local sub = Instance.new("TextLabel")
+			sub.BackgroundTransparency = 1
+			sub.AnchorPoint = Vector2.new(0.5, 0)
+			sub.Position = UDim2.new(0.5, 0, 0.5, math.floor(lockPillH / 2) + 3)
+			sub.Size = UDim2.new(1, -8, 0, 12)
+			sub.Font = UiKit.FONTS.BODY
+			sub.TextSize = if MAP_SIZE >= 380 then 10 else 9
+			sub.TextColor3 = UiKit.PALETTE.MUTED
+			sub.TextStrokeTransparency = 0.45
+			sub.TextTruncate = Enum.TextTruncate.AtEnd
+			sub.Text = region.name
+			sub.ZIndex = 4
+			sub.Parent = tile
+		end
+	end
+end
+
+local built = false
 local builtOpen = false
 
 local function build()
 	built = true
-	local open = workspace:GetAttribute("FrontierOpen") == true
+	local open = Workspace:GetAttribute("FrontierOpen") == true
 	builtOpen = open
 	for _, child in canvas:GetChildren() do
 		if child.Name ~= "YouDot" then
 			child:Destroy()
 		end
 	end
-	for _, region in Regions.list do
-		if region.secret or hidden(FRONTIER_REGIONS[region.id], open) then
-			continue
-		end
-		local f = Instance.new("Frame")
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		local centre = toCanvas(region.center.X, region.center.Z)
-		f.Position = UDim2.fromOffset(centre.X, centre.Y)
-		f.Size = UDim2.fromOffset(region.width * scale, region.depth * scale)
-		f.BackgroundColor3 = region.groundColor
-		f.BackgroundTransparency = 0.25
-		f.BorderSizePixel = 0
-		f.ZIndex = 1
-		f.Parent = canvas
+
+	for _, region in MapZones.visibleRegions() do
+		renderRegionTile(region, open)
 	end
+
 	for _, road in Roads.list do
 		if road.secret or hidden(FRONTIER_ROADS[road.id], open) then
 			continue
@@ -271,6 +455,7 @@ local function build()
 			)
 		end
 	end
+
 	local items = {}
 	for _, place in PLACES do
 		if not hidden(FRONTIER_PLACES[place.name], open) then
@@ -303,17 +488,44 @@ dot.BackgroundColor3 = Color3.fromRGB(255, 80, 60)
 dot.ZIndex = 10
 dot.Parent = canvas
 Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+do
+	local dotStroke = Instance.new("UIStroke")
+	dotStroke.Color = Color3.new(1, 1, 1)
+	dotStroke.Thickness = 1.5
+	dotStroke.Parent = dot
+end
 
 local title = Instance.new("TextLabel")
+title.Name = "HeaderTitle"
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 2)
-title.Size = UDim2.new(1, -64, 0, 14)
+title.Size = UDim2.new(1, -142, 0, 14)
 title.Font = Enum.Font.Gotham
 title.TextSize = 10
 title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = Color3.fromRGB(200, 200, 200)
 title.Text = if UserInputService.TouchEnabled then "Map" else "Press M or B to close"
+title.ZIndex = 12
 title.Parent = panel
+
+local legendToggle = Instance.new("TextButton")
+legendToggle.Name = "LegendToggle"
+legendToggle.Size = UDim2.fromOffset(72, 44)
+legendToggle.Position = UDim2.new(1, -124, 0, 4)
+legendToggle.BackgroundColor3 = UiKit.PALETTE.ROW
+legendToggle.TextColor3 = UiKit.PALETTE.TEXT
+legendToggle.Font = UiKit.FONTS.BOLD
+legendToggle.TextSize = 12
+legendToggle.Text = "Legend"
+legendToggle.ZIndex = 12
+legendToggle.Parent = panel
+Instance.new("UICorner", legendToggle).CornerRadius = UDim.new(0, 8)
+local legendToggleStroke = Instance.new("UIStroke")
+legendToggleStroke.Color = UiKit.PALETTE.GOLD
+legendToggleStroke.Thickness = 1
+legendToggleStroke.Transparency = 0.5
+legendToggleStroke.Parent = legendToggle
 
 local close = Instance.new("TextButton")
 close.Name = "Close"
@@ -327,6 +539,269 @@ close.Text = "X"
 close.ZIndex = 12
 close.Parent = panel
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+-- Responsive 7-tile Map Legend (docked right on wide screens, collapsible overlay drawer on narrow phones).
+local legendFrame = Instance.new("Frame")
+legendFrame.Name = "MapLegend"
+legendFrame.BackgroundColor3 = UiKit.PALETTE.INK
+legendFrame.BackgroundTransparency = 0.08
+legendFrame.ZIndex = 11
+legendFrame.Parent = panel
+Instance.new("UICorner", legendFrame).CornerRadius = UDim.new(0, 8)
+do
+	local legStroke = Instance.new("UIStroke")
+	legStroke.Color = UiKit.PALETTE.ROW
+	legStroke.Thickness = 1.5
+	legStroke.Parent = legendFrame
+end
+
+local legendHeader = Instance.new("TextLabel")
+legendHeader.Name = "LegendTitle"
+legendHeader.BackgroundTransparency = 1
+legendHeader.Position = UDim2.fromOffset(10, 4)
+legendHeader.Size = UDim2.new(1, -20, 0, 18)
+legendHeader.Font = UiKit.FONTS.BOLD
+legendHeader.TextSize = 11
+legendHeader.TextColor3 = UiKit.PALETTE.GOLD
+legendHeader.TextXAlignment = Enum.TextXAlignment.Left
+legendHeader.Text = "MAP LEGEND"
+legendHeader.ZIndex = 12
+legendHeader.Parent = legendFrame
+
+local legendList = Instance.new("Frame")
+legendList.Name = "LegendItems"
+legendList.BackgroundTransparency = 1
+legendList.Position = UDim2.fromOffset(8, 24)
+legendList.Size = UDim2.new(1, -16, 1, -28)
+legendList.ZIndex = 12
+legendList.Parent = legendFrame
+
+local legendListLayout = Instance.new("UIListLayout")
+legendListLayout.FillDirection = Enum.FillDirection.Vertical
+legendListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+legendListLayout.Padding = UDim.new(0, 3)
+
+local legendGridLayout = Instance.new("UIGridLayout")
+legendGridLayout.CellSize = UDim2.new(0.5, -4, 0, 28)
+legendGridLayout.CellPadding = UDim2.fromOffset(6, 4)
+legendGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local function createLegendSwatch(parent: Frame, item: MapZones.LegendItem, zIndex: number)
+	local box = Instance.new("Frame")
+	box.Name = "Swatch"
+	box.AnchorPoint = Vector2.new(0, 0.5)
+	box.Position = UDim2.new(0, 4, 0.5, 0)
+	box.Size = UDim2.fromOffset(22, 18)
+	box.BackgroundColor3 = UiKit.PALETTE.CARD
+	box.BorderSizePixel = 0
+	box.ZIndex = zIndex
+	box.Parent = parent
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+
+	if item.assetId ~= "" then
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency = 1
+		img.Size = UDim2.fromScale(1, 1)
+		img.Image = item.assetId
+		img.ZIndex = zIndex + 1
+		img.Parent = box
+		return
+	end
+
+	if item.kind == "dot" then
+		local c = Instance.new("Frame")
+		c.AnchorPoint = Vector2.new(0.5, 0.5)
+		c.Position = UDim2.fromScale(0.5, 0.5)
+		c.Size = UDim2.fromOffset(10, 10)
+		c.BackgroundColor3 = item.swatchColor
+		c.ZIndex = zIndex + 1
+		c.Parent = box
+		Instance.new("UICorner", c).CornerRadius = UDim.new(1, 0)
+		local s = Instance.new("UIStroke")
+		s.Color = Color3.new(1, 1, 1)
+		s.Thickness = 1.2
+		s.Parent = c
+	elseif item.kind == "line" then
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.fromScale(0.5, 0.5)
+		bar.Size = UDim2.fromOffset(16, if item.key == "highway" then 5 else 3)
+		bar.BackgroundColor3 = item.swatchColor
+		bar.BorderSizePixel = 0
+		bar.ZIndex = zIndex + 1
+		bar.Parent = box
+		Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 2)
+	elseif item.kind == "zone" then
+		box.BackgroundColor3 = Color3.fromRGB(92, 128, 76)
+		local band = Instance.new("Frame")
+		band.Size = UDim2.new(1, 0, 0, 4)
+		band.BackgroundColor3 = item.swatchColor
+		band.BorderSizePixel = 0
+		band.ZIndex = zIndex + 1
+		band.Parent = box
+	elseif item.kind == "locked" then
+		box.BackgroundColor3 = MapZones.LOCKED_OVERLAY.tintColor
+		local s = Instance.new("UIStroke")
+		s.Color = item.swatchColor
+		s.Thickness = 1
+		s.Parent = box
+		local lock = createLockGlyph(box, 12, item.swatchColor, zIndex + 1)
+		lock.AnchorPoint = Vector2.new(0.5, 0.5)
+		lock.Position = UDim2.fromScale(0.5, 0.5)
+	elseif item.kind == "badge" then
+		local pill = Instance.new("Frame")
+		pill.AnchorPoint = Vector2.new(0.5, 0.5)
+		pill.Position = UDim2.fromScale(0.5, 0.5)
+		pill.Size = UDim2.fromOffset(18, 12)
+		pill.BackgroundColor3 = UiKit.PALETTE.INK
+		pill.ZIndex = zIndex + 1
+		pill.Parent = box
+		Instance.new("UICorner", pill).CornerRadius = UDim.new(0, 3)
+		local s = Instance.new("UIStroke")
+		s.Color = item.swatchColor
+		s.Thickness = 1
+		s.Parent = pill
+		local txt = Instance.new("TextLabel")
+		txt.BackgroundTransparency = 1
+		txt.Size = UDim2.fromScale(1, 1)
+		txt.Font = UiKit.FONTS.BOLD
+		txt.TextSize = 7
+		txt.TextColor3 = UiKit.PALETTE.TEXT
+		txt.Text = item.iconTag
+		txt.ZIndex = zIndex + 2
+		txt.Parent = pill
+	else
+		local q = Instance.new("TextLabel")
+		q.BackgroundTransparency = 1
+		q.Size = UDim2.fromScale(1, 1)
+		q.Font = UiKit.FONTS.TITLE
+		q.TextSize = 13
+		q.TextColor3 = item.swatchColor
+		q.Text = "?"
+		q.ZIndex = zIndex + 1
+		q.Parent = box
+	end
+end
+
+local legendRows: { Frame } = {}
+for idx, item in MapZones.legendItems() do
+	local row = Instance.new("Frame")
+	row.Name = "Legend_" .. item.key
+	row.LayoutOrder = idx
+	row.Size = UDim2.new(1, 0, 0, 24)
+	row.BackgroundColor3 = UiKit.PALETTE.CARD
+	row.BackgroundTransparency = 0.25
+	row.ZIndex = 12
+	row.Parent = legendList
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 5)
+
+	createLegendSwatch(row, item, 13)
+
+	local lbl = Instance.new("TextLabel")
+	lbl.BackgroundTransparency = 1
+	lbl.Position = UDim2.fromOffset(30, 0)
+	lbl.Size = UDim2.new(1, -34, 1, 0)
+	lbl.Font = UiKit.FONTS.BODY
+	lbl.TextSize = UiKit.MIN_READABLE_TEXT
+	lbl.TextColor3 = UiKit.PALETTE.TEXT
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextTruncate = Enum.TextTruncate.AtEnd
+	lbl.Text = item.label
+	lbl.ZIndex = 13
+	lbl.Parent = row
+
+	table.insert(legendRows, row)
+end
+
+local legendOpen = initialViewport.X >= 540
+local userToggledLegend = false
+
+local function layoutPanel()
+	local cam = Workspace.CurrentCamera
+	local viewport = if cam then cam.ViewportSize else initialViewport
+	local wideMode = viewport.X >= 540
+	if not userToggledLegend then
+		legendOpen = wideMode
+	end
+
+	local dockedLegend = wideMode and legendOpen
+	local baseW = MAP_SIZE + 24 + (if dockedLegend then LEGEND_WIDTH else 0)
+	local baseH = MAP_SIZE + 24
+	panel.Size = UDim2.fromOffset(baseW, baseH)
+
+	local targetMapH = computeMapSize(viewport) + 24
+	local maxPanelW = viewport.X * 0.94
+	local scaleX = maxPanelW / math.max(1, baseW)
+	local scaleY = targetMapH / math.max(1, baseH)
+	panelScale.Scale = math.min(1, scaleX, scaleY)
+
+	if viewport.Y < 500 or viewport.X < 1530 then
+		panel.AnchorPoint = Vector2.new(0.5, 1)
+		panel.Position = UDim2.new(0.5, 0, 1, -100)
+	else
+		panel.AnchorPoint = Vector2.new(0.5, 0.5)
+		panel.Position = UDim2.fromScale(0.5, 0.5)
+	end
+
+	legendFrame.Visible = legendOpen
+	legendToggleStroke.Transparency = if legendOpen then 0.1 else 0.6
+	legendToggle.BackgroundColor3 = if legendOpen
+		then UiKit.PALETTE.ROW_ACTIVE
+		else UiKit.PALETTE.ROW
+
+	if wideMode then
+		legendGridLayout.Parent = nil
+		legendListLayout.Parent = legendList
+		legendFrame.AnchorPoint = Vector2.new(0, 0)
+		legendFrame.Position = UDim2.fromOffset(MAP_SIZE + 20, 54)
+		legendFrame.Size = UDim2.fromOffset(LEGEND_WIDTH - 12, math.max(176, MAP_SIZE - 42))
+		local rowH =
+			math.clamp(math.floor((legendFrame.Size.Y.Offset - 32 - 18) / #legendRows), 20, 38)
+		for _, row in legendRows do
+			row.Size = UDim2.new(1, 0, 0, rowH)
+		end
+	else
+		legendListLayout.Parent = nil
+		legendGridLayout.Parent = legendList
+		legendFrame.AnchorPoint = Vector2.new(0.5, 1)
+		legendFrame.Position = UDim2.new(0.5, 0, 1, -16)
+		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, 156)
+	end
+end
+
+legendToggle.Activated:Connect(function()
+	userToggledLegend = true
+	legendOpen = not legendOpen
+	layoutPanel()
+end)
+
+local function bindViewport()
+	local sizeConn: RBXScriptConnection? = nil
+	local function attach(cam: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if cam then
+			sizeConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				layoutButton()
+				layoutPanel()
+			end)
+		end
+		layoutButton()
+		layoutPanel()
+	end
+	attach(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		attach(Workspace.CurrentCamera)
+	end)
+end
+bindViewport()
+
+UiKit.closeOnB(panel)
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if panel.Visible then 2 else 0
+end)
 
 local function updateDot()
 	local character = player.Character
@@ -343,7 +818,7 @@ end
 local function toggle()
 	panel.Visible = not panel.Visible
 	if panel.Visible then
-		if not built or builtOpen ~= (workspace:GetAttribute("FrontierOpen") == true) then
+		if not built or builtOpen ~= (Workspace:GetAttribute("FrontierOpen") == true) then
 			build()
 		end
 		updateDot()
@@ -360,6 +835,7 @@ UiKit.enforce(gui)
 UiKit.focusOnOpen(panel, function()
 	return close
 end)
+
 -- The corner minimap (Minimap.client, LAUNCH_SPECS L5) opens the full map through this.
 local toggleEvent = Instance.new("BindableEvent")
 toggleEvent.Name = "ToggleMap"
