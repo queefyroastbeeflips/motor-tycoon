@@ -1,0 +1,29 @@
+# Reviews
+
+## C6 Exploit review: money and item creation (claude, 2026-12-15)
+Method: read `Ledger.luau` and every `Ledger.source/sink` call site in `src/server` (32 sites, 18 kinds), plus direct `data.money` writes. Offline reading only; nothing was run in Studio or against live data. Test: `tests/test_ledger.luau`.
+
+### Door check
+- `data.money` is changed only in `Ledger.source/sink`. Other writes are in `DataService` self-test code (`DevData` actions, Studio only) and `WorldService` `DevVehicles` "money" (a BindableEvent in `ServerStorage`, created only under `RunService:IsStudio()`, so unreachable by clients).
+- `Ledger.source` refuses NaN, infinity, zero, negative and no-profile. `Ledger.sink` refuses NaN, infinity, negative, no-profile and overdraw. Pinned in the test.
+
+### Paths reviewed
+| Path | Result |
+|---|---|
+| Sell (`EconomyService.sellAll`) | Takes stock first (`TruckStock.take`), pays after; amount is server computed. OK |
+| Contract (`ContractService.deliver`) | Index validated, expiry checked, materials taken before pay, reward from the server list. OK |
+| Restore sale | `data.restore = nil` before `Ledger.source`, no yield between: cannot be sold twice. OK |
+| Auction buy/collect | Seller listing removed and saved before the buyer sink; `busy` lock per player; own listing refused; `auctionDue` zeroed before pay and restored on failure. OK |
+| Codes | `discoveries[key]` set before the reward. Redeem is rate limited to 0.5/s (test_remote_validation). OK |
+| Shop, plot, decor, parts, recipe | Price computed on the server, funds checked, no yield before the sink. OK |
+| Daily, jobs, codex, objective, rumor, barn, event | Server-side amounts, once-per-key flags. Not re-audited line by line; no client amount seen. |
+
+### Findings (none exploitable from a client as far as read; for the owning lanes)
+1. **Unchecked sink results** in `PlotService` (yard expansion) and `RecipeService` (build coins): they check `data.money < price` first and nothing yields, so the sink cannot fail today, but the code would grant the item for free if a yield is ever added between check and sink. Fix: `if not Ledger.sink(...) then return false end`. (Plot/Recipe owner: Codex lane.) `ShopService.purchase` has the same shape.
+2. **Unchecked source results**: many callers add `stats.totalEarned` even if `Ledger.source` returned false (no profile / bad amount). Harmless now because amounts are positive constants, but a zero price (for example `Restore.price` of an empty job) would still count tier progress without money.
+3. **Unknown kind is allowed** (warn only). A typo does not create money, but it hides income from the analytics economy log. The test lists every current kind; add new kinds to both.
+4. **Flags do not block**: the outlier and cash-per-hour checks only flag. With limits 10x median and 3x the tier ceiling this is acceptable for release; revisit if the flag log shows real hits.
+5. **Shadow check** only flags unexplained changes every `SHADOW_CHECK_SECONDS` and then resyncs, so it is detection only.
+
+### Not covered
+Trade (player to player items), Winch recovery pay, PartWorld sale pay and Convoy split pay were not read line by line (C7 covers convoy payouts). Item duplication through save/rejoin is covered by C3 tests in `tests/test_game_data.luau`.
