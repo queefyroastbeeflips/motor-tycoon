@@ -4,6 +4,7 @@
 
 local RunService = game:GetService("RunService")
 
+local HudCountUp = require(script.Parent:WaitForChild("HudCountUp"))
 local HudPolish = require(script.Parent:WaitForChild("HudPolish"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
@@ -114,8 +115,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	money.Parent = mainRow
 	local moneyText = words(money, F.TITLE, GOLD)
 
-	local displayedMoney: number? = nil
-	local targetMoney: number? = nil
+	local moneyCount: HudCountUp.CountUpState? = nil
 
 	local function floatDelta(change: number)
 		local note = Instance.new("TextLabel")
@@ -143,17 +143,18 @@ function HudBar.build(frame: Frame): (State) -> ()
 	end
 
 	local function setMoney(target: number)
-		if targetMoney == nil or displayedMoney == nil then
-			displayedMoney = target
-			targetMoney = target
+		if moneyCount == nil then
+			moneyCount = HudCountUp.new(target)
 			moneyText.Text = UiKit.money(target)
 			return
 		end
-		if target == targetMoney then
+		local count = moneyCount :: HudCountUp.CountUpState
+		if target == count.targetValue then
 			return
 		end
-		local change = target - (targetMoney :: number)
-		targetMoney = target
+		local change = target - count.targetValue
+		HudCountUp.setTarget(count, target, Motion.isReduced())
+		moneyText.Text = UiKit.money(math.floor(count.currentValue + 0.5))
 		moneyText.TextColor3 = if change > 0 then P.GREEN else P.ERROR
 		Motion.tween(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD })
 		-- Tiny changes (a coin or two) only tint the chip.
@@ -202,30 +203,21 @@ function HudBar.build(frame: Frame): (State) -> ()
 	xpLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	xpLimit.Parent = xpLabel
 
-	local displayedXp = 0
-	local targetXp = 0
+	local xpCount = HudCountUp.new(0)
 
 	local stepper = RunService.Heartbeat:Connect(function(dt: number)
 		if not frame.Parent then
 			return
 		end
-		if displayedMoney ~= nil and targetMoney ~= nil and displayedMoney ~= targetMoney then
-			local step = HudPolish.animateStep(
-				displayedMoney :: number,
-				targetMoney :: number,
-				HudPolish.counterAlpha(dt, 12)
-			)
-			if math.abs((targetMoney :: number) - step) < 0.5 then
-				step = targetMoney :: number
-			end
-			displayedMoney = step
-			moneyText.Text = UiKit.money(math.floor(step + 0.5))
+		local activeMoney = moneyCount
+		if activeMoney ~= nil and activeMoney.active then
+			local steppedMoney = HudCountUp.step(activeMoney, dt, Motion.isReduced())
+			moneyText.Text = UiKit.money(math.floor(steppedMoney + 0.5))
 		end
-		if math.abs(targetXp - displayedXp) > 0.0005 then
-			displayedXp =
-				HudPolish.animateStep(displayedXp, targetXp, HudPolish.counterAlpha(dt, 8))
-			xpFill.Size = UDim2.fromScale(math.clamp(displayedXp, 0, 1), 1)
-			xpFill.Visible = displayedXp > 0.001
+		if xpCount.active then
+			local steppedXp = math.clamp(HudCountUp.step(xpCount, dt, Motion.isReduced()), 0, 1)
+			xpFill.Size = UDim2.fromScale(steppedXp, 1)
+			xpFill.Visible = steppedXp > 0.001
 		end
 	end)
 	frame.Destroying:Connect(function()
@@ -267,8 +259,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 		if state.money then
 			setMoney(state.money)
 		else
-			displayedMoney = nil
-			targetMoney = nil
+			moneyCount = nil
 			moneyText.Text = ""
 		end
 
@@ -284,10 +275,11 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 
 		local tp = HudPolish.tierProgress(state.totalEarned or 0)
-		targetXp = tp.ratio
-		if displayedXp == 0 and targetXp > 0 and state.totalEarned == nil then
-			displayedXp = targetXp
-		end
+		local snapXp = Motion.isReduced()
+			or (xpCount.currentValue == 0 and tp.ratio > 0 and state.totalEarned == nil)
+		HudCountUp.setTarget(xpCount, tp.ratio, snapXp)
+		local shownXp = math.clamp(xpCount.currentValue, 0, 1)
+		xpFill.Size = UDim2.fromScale(shownXp, 1)
 		xpFill.BackgroundColor3 = if tp.isMax or tp.ratio >= 0.85 then GOLD else P.BLUE
 		if tp.isMax then
 			xpLabel.Text = Strings.fmt("HUD_XP_MAX_FMT", tp.tier)
@@ -299,9 +291,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 				UiKit.money(tp.nextTarget or 0)
 			)
 		end
-		if targetXp > 0 then
-			xpFill.Visible = true
-		end
+		xpFill.Visible = shownXp > 0.001 or tp.ratio > 0
 
 		extra.Visible = state.extra ~= ""
 		extra.Text = state.extra
