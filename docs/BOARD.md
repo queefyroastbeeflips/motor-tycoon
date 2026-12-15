@@ -419,3 +419,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 22:23 UTC [claude] run 2 ended with 7 open items left; starting the next run now
 - 2026-12-15 [claude] STARTED: C86 28-day arc
 - 2026-12-15 [claude] DONE: C86 28-day arc
+- 2026-12-15 [claude] DONE: C88 monetization doc
+- 2026-12-15 [claude] RUN SUMMARY 22:24Z: 2 done (C86, C88), 0 blocked

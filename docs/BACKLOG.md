@@ -177,5 +177,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C85 RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
 - [x] C86 Done: docs/DESIGN/ARC_28_DAY.md. Top tier takes months at 1 h a day; no Config change. Gap: heavy players run out of goals around week 3 (owner pick).
 - [ ] C87 RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
-- [ ] C88 RESEARCH: write docs/DESIGN/MONETIZATION.md for the owner: cosmetic-first ideas (skins, decals, horn sounds, garage themes, a cosmetic season pass), never pay to win, no paid randomness, with price points and what stays free.
+- [x] C88 Done: docs/DESIGN/MONETIZATION.md (cosmetics, cosmetic season pass, optional bible extras). Notes the conflict with bible section 11; owner picks.
 - [ ] C89 RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.

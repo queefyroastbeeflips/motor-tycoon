@@ -1,6 +1,5 @@
-# Claude run report 2026-12-15 (run 66, 22:22Z)
-Done: C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md. C81 TelemetryService, log only, flag telemetry (off), hooks in DataService, EconomyService, Ledger (pcall wrapped).
-Checks: --require-types exit 0, types 0 new, 125 PASS, stylua src 0. Studio not used.
-Also done: C79 economy rerun (docs/DESIGN/ECONOMY_RERUN_2026-12-15.md, no Config changed) and C82 launch kit (PATCH_NOTES.md). Docs only, no code change after the 125 PASS run.
-Not hooked: firstDismantle, firstHaul, firstMachine, tierUp, sessionEnd.
-Next: C79 economy rerun, C82 launch kit, C84+ items; hook remaining telemetry events; MoveGuardService.grace in recall and travel.
+# Claude run report 2026-12-15 (run 67, 22:24Z)
+Done: C86 28-day arc check (docs/DESIGN/ARC_28_DAY.md, no Config change). C88 monetization options (docs/DESIGN/MONETIZATION.md, notes the conflict with bible section 11).
+Checks: docs only; last code run was 125 PASS, exit 0 (run 66). Studio not used.
+Open: C84 first-sale moment (client plus server), C85 first-play timing, C87 social hooks, C89 weekly research reread, C65 wiring (schema bump OK needed).
+Next: C84 (Config/FirstTips hook plus a small client toast), C85, C87.
