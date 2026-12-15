@@ -57,3 +57,8 @@ Lock: taken at 08:42Z (owner: qa), released at the end of this run.
 - Build: main at 1a7cc15. No changes under src/, tests/ or assets/ since the last report (022b5f9). Every earlier check is already VERIFIED or still needs a real viewport or the owner (see the sections above).
 - Studio lock not taken. Nothing published or saved.
 - NOT TESTED: all size and layout checks (unchanged blocker: Play viewport reads 1x1). A dev hook to open each panel, or a screen-control run with Parker approving, is still needed.
+
+## Run 2026-12-15 18:42Z (scheduled)
+- Build: main at 9141a62 (C40 wreck clock to Config). Studio: one window, TEST place 104536036654705, Edit then Play, no publish or save. Lock taken and released.
+- Play: server and client started, no errors or warnings. MapAudit ALL PASS (pass 572, fail 0, parts 25364, road parts 921). RegionBeacons 6, RegionSpawn filled. 33 ScreenGuis loaded.
+- NOT TESTED: viewport read 1x1 in Play, so convoy receipt, phone/controller sweep, G-series visuals, G41 JobsUi states, reducedMotion all blocked. C58 weekly haul board (behind flag) not checked in Studio. Published save/rejoin blocked: no private universe ID.
