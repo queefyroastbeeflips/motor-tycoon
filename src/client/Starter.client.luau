@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local LoadingHelper = require(script.Parent:WaitForChild("LoadingHelper"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -95,7 +96,7 @@ local function welcome(again: boolean?)
 	title.TextColor3 = P.GOLD
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.TextScaled = true
-	title.Text = if again then "HOW TO PLAY" else "WELCOME TO MOTOR TYCOON"
+	title.Text = if again then Strings.t("STARTER_HOW_TO_PLAY") else Strings.t("STARTER_WELCOME")
 	title.Parent = header
 	local titleLimit = Instance.new("UITextSizeConstraint")
 	titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
@@ -132,7 +133,7 @@ local function welcome(again: boolean?)
 	tagline.TextColor3 = P.TEXT
 	tagline.TextXAlignment = Enum.TextXAlignment.Left
 	tagline.TextWrapped = true
-	tagline.Text = "Turn junk into money, then into a bigger yard and better trucks."
+	tagline.Text = Strings.t("STARTER_TAGLINE")
 	tagline.Parent = body
 
 	local steps: { string } = if again
@@ -218,7 +219,7 @@ local function welcome(again: boolean?)
 	go.Font = F.TITLE
 	go.TextSize = math.clamp(UiKit.fontSize(18), 14, 22)
 	go.TextColor3 = P.TEXT
-	go.Text = if again then "GOT IT" else "LET'S GO"
+	go.Text = if again then Strings.t("STARTER_GOT_IT") else Strings.t("STARTER_LETS_GO")
 	go.Parent = card
 	local goCorner = Instance.new("UICorner")
 	goCorner.CornerRadius = UDim.new(0, 10)

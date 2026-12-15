@@ -1,0 +1,115 @@
+-- Offline UI contract tests (G25): checks modal UI contracts (UiKit.fit, UiKit.enforce / 44 px targets,
+-- Strings, close path) across every client ScreenGui script plus UiKit layout/enforce runtime guarantees.
+local load = newServer({}, nil)
+local UiKit = load("UiKit")
+local Strings = load("Strings")
+local HudPolish = load("HudPolish")
+
+-- 1. Core UiKit & Strings contract invariants.
+check(typeof(UiKit.fit) == "function", "UiKit.fit exported")
+check(typeof(UiKit.enforce) == "function", "UiKit.enforce exported")
+check(typeof(UiKit.closeOnB) == "function", "UiKit.closeOnB exported")
+check(typeof(UiKit.focusOnOpen) == "function", "UiKit.focusOnOpen exported")
+check(HudPolish.MIN_TOUCH_TARGET >= 44, "HudPolish minimum touch target >= 44 px")
+
+for key, text in Strings.TEXT do
+	check(typeof(text) == "string" and #text > 0, "Strings.TEXT[" .. key .. "] non-empty")
+end
+
+-- 2. Static source audit across every src/client/*.client.luau (injected by tools/run_tests.py).
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+
+-- Modal panels / drawers that open over gameplay MUST use UiKit.fit, >=44 px enforcement, Strings, and close path.
+local MODAL_PANELS: { [string]: boolean } = {
+	["AuctionUi.client.luau"] = true,
+	["ConvoyUi.client.luau"] = true,
+	["DecorUi.client.luau"] = true,
+	["init.client.luau"] = true,
+	["JobsUi.client.luau"] = true,
+	["MapScreen.client.luau"] = true,
+	["PartsUi.client.luau"] = true,
+	["PassUi.client.luau"] = true,
+	["PlotAccessUi.client.luau"] = true,
+	["RollUi.client.luau"] = true,
+	["RouteUi.client.luau"] = true,
+	["SettingsUi.client.luau"] = true,
+	["Starter.client.luau"] = true,
+	["StatsUi.client.luau"] = true,
+	["TradeUi.client.luau"] = true,
+}
+
+-- HUD widgets, bottom bars, notifications, and debug overlays that are NOT centered modals.
+local HUD_WIDGETS: { [string]: boolean } = {
+	["AudioFx.client.luau"] = true,
+	["BuildUi.client.luau"] = true,
+	["Celebrate.client.luau"] = true,
+	["Combo.client.luau"] = true,
+	["DailyChip.client.luau"] = true,
+	["DriveHud.client.luau"] = true,
+	["ExploreHud.client.luau"] = true,
+	["Fx.client.luau"] = true,
+	["Guide.client.luau"] = true,
+	["Headlights.client.luau"] = true,
+	["HudDock.client.luau"] = true,
+	["LapTimer.client.luau"] = true,
+	["Loading.client.luau"] = true,
+	["MenuToggle.client.luau"] = true,
+	["Minimap.client.luau"] = true,
+	["Sprint.client.luau"] = true,
+	["TruckHelp.client.luau"] = true,
+	["UiAudit.client.luau"] = true,
+	["UiSkin.client.luau"] = true,
+	["Visuals.client.luau"] = true,
+	["WinchUi.client.luau"] = true,
+}
+
+-- Interactive HUD widgets that contain tappable buttons must enforce 44 px minimum touch targets.
+local ENFORCED_HUD_WIDGETS: { string } = {
+	"BuildUi.client.luau",
+	"Guide.client.luau",
+	"MapScreen.client.luau",
+	"MenuToggle.client.luau",
+	"WinchUi.client.luau",
+}
+
+if type(CLIENT_SOURCES) == "table" then
+	local checkedModals = 0
+	for filename, source in CLIENT_SOURCES do
+		local createsGui = string.find(source, "ScreenGui", 1, true) ~= nil
+		if MODAL_PANELS[filename] then
+			checkedModals += 1
+			check(string.find(source, "UiKit.fit", 1, true) ~= nil, filename .. " uses UiKit.fit")
+			check(
+				string.find(source, "UiKit.enforce", 1, true) ~= nil,
+				filename .. " enforces 44 px targets via UiKit.enforce"
+			)
+			check(
+				string.find(source, "Strings", 1, true) ~= nil,
+				filename .. " uses centralized Strings module"
+			)
+			local hasClose = string.find(source, "UiKit.closeOnB", 1, true) ~= nil
+				or string.find(source, "ButtonB", 1, true) ~= nil
+				or string.find(source, ".Activated", 1, true) ~= nil
+			check(hasClose, filename .. " has a close / dismiss path")
+		elseif createsGui then
+			check(
+				HUD_WIDGETS[filename] == true,
+				"unclassified ScreenGui file in src/client/: "
+					.. filename
+					.. " (register in MODAL_PANELS or HUD_WIDGETS)"
+			)
+		end
+	end
+	check(checkedModals == 15, "all 15 modal panels checked (" .. tostring(checkedModals) .. ")")
+
+	for _, hudFile in ENFORCED_HUD_WIDGETS do
+		local src = CLIENT_SOURCES[hudFile]
+		check(src ~= nil, "missing HUD widget file: " .. hudFile)
+		check(
+			string.find(src, "UiKit.enforce", 1, true) ~= nil,
+			hudFile .. " enforces 44 px touch targets via UiKit.enforce"
+		)
+	end
+end

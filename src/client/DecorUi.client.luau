@@ -18,6 +18,7 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
@@ -69,7 +70,7 @@ end
 
 text(
 	frame,
-	"Yard Decor",
+	Strings.t("DECOR_TITLE"),
 	UDim2.new(1, -70, 0, 36),
 	UDim2.fromOffset(12, 6),
 	Color3.new(1, 1, 1),
@@ -128,7 +129,7 @@ local selected = 1
 
 local function nameOf(id: string?): string
 	local item = if id then Decor.byId(id) else nil
-	return if item then item.name else "empty"
+	return if item then item.name else Strings.t("DECOR_EMPTY")
 end
 
 local render
@@ -167,7 +168,7 @@ function render()
 	end
 	local tierValue = player:GetAttribute("Tier")
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
-	status.Text = string.format("Spot %d: %s", selected, Decor.SLOT_NAMES[selected])
+	status.Text = Strings.fmt("DECOR_SPOT_FMT", selected, Decor.SLOT_NAMES[selected])
 
 	local clear = Instance.new("TextButton")
 	clear.LayoutOrder = 0

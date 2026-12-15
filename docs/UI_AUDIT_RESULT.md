@@ -52,3 +52,11 @@ Offline code and layout-math audit across target viewports (`360x640` portrait p
 ## Not Verified Offline (Needs Studio / Device QA 51-54)
 - Live Studio playtest at `360x640`, `640x360`, and `1920x1080` (`RunUiAudit` attribute check, scrolling ergonomics, and visual inspection with `extra` HUD notes active).
 - Physical gamepad D-pad traversal, `SelectionGroup` containment, and `ButtonB` closing across all Group A panels.
+
+## Automated Offline Contract Audit (G25, `tests/test_ui_contracts.luau`)
+- **Harness:** `tools/run_tests.py` injects every `src/client/*.client.luau` source into `CLIENT_UI_SOURCES`, and `tests/test_ui_contracts.luau` verifies all 15 modal panels (`AuctionUi`, `ConvoyUi`, `DecorUi`, `init`, `JobsUi`, `MapScreen`, `PartsUi`, `PassUi`, `PlotAccessUi`, `RollUi`, `RouteUi`, `SettingsUi`, `Starter`, `StatsUi`, `TradeUi`) plus all interactive HUD widgets (`BuildUi`, `Guide`, `MapScreen`, `MenuToggle`, `WinchUi`).
+- **Violations Found & Fixed (2026-12-15):**
+  - `MapScreen.client.luau`: added `UiKit.fit(panel, ...)` registration alongside custom square scale layout and migrated header/title text to `Strings` (`MAP_TITLE`, `MAP_CLOSE_HINT`).
+  - `ConvoyUi.client.luau`, `DecorUi.client.luau`, `RouteUi.client.luau`, `Starter.client.luau`: migrated hard-coded UI titles/prompts to centralized `Strings` keys (`CONVOY_*`, `DECOR_*`, `ROUTES_*`, `STARTER_*`).
+  - `src/client/MenuToggle.client.luau` (`HUD_WIDGETS`) left untouched (already enforces `UiKit.enforce` 44 px targets and close path).
+- **Result:** 15/15 modal panels and 5/5 enforced HUD widgets pass `UiKit.fit` (for modals), `UiKit.enforce` (44 px minimum touch targets), `Strings`, and close paths (`76/76` tests PASS, `0` new types, `0` Selene issues).

@@ -121,6 +121,24 @@ Strings.TEXT = {
 	HUD_XP_FMT = "Tier %d (%s / %s)",
 	HUD_XP_MAX_FMT = "Tier %d MAX",
 	CELEBRATE_DEFAULT_TITLE = "Unlocked!",
+
+	-- Remaining UI panels synced by G25 UI contract audit
+	MAP_TITLE = "Map",
+	MAP_CLOSE_HINT = "Press M or B to close",
+	DECOR_TITLE = "Yard Decor",
+	DECOR_EMPTY = "empty",
+	DECOR_SPOT_FMT = "Spot %d: %s",
+	ROUTES_BUTTON = "Parts",
+	ROUTES_TITLE = "Last wreck's parts",
+	ROUTES_SUB = "Preview only. You were already paid in materials.",
+	CONVOY_PREFIX = "Convoy  ",
+	CONVOY_WEIGHT_FMT = "You %d%%  -  +%d%%",
+	CONVOY_REWARD_FMT = "You %d%%  -  %s",
+	STARTER_HOW_TO_PLAY = "HOW TO PLAY",
+	STARTER_WELCOME = "WELCOME TO MOTOR TYCOON",
+	STARTER_TAGLINE = "Turn junk into money, then into a bigger yard and better trucks.",
+	STARTER_GOT_IT = "GOT IT",
+	STARTER_LETS_GO = "LET'S GO",
 } :: { [string]: string }
 
 Strings.TIPS = {

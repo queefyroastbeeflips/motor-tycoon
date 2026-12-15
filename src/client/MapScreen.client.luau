@@ -16,6 +16,7 @@ local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: a
 
 local client = script.Parent
 local MapZones = require(client:WaitForChild("MapZones"))
+local Strings = require(client:WaitForChild("Strings"))
 local UiKit = require(client:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -140,6 +141,7 @@ local panelScale = Instance.new("UIScale")
 panelScale.Parent = panel
 Instance.new("UICorner").Parent = panel
 panel.Parent = gui
+UiKit.fit(panel, MAP_SIZE + LEGEND_WIDTH + 24, MAP_SIZE + 24)
 
 local canvas = Instance.new("Frame")
 canvas.Name = "Canvas"
@@ -505,7 +507,9 @@ title.TextSize = 10
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = Color3.fromRGB(200, 200, 200)
-title.Text = if UserInputService.TouchEnabled then "Map" else "Press M or B to close"
+title.Text = if UserInputService.TouchEnabled
+	then Strings.t("MAP_TITLE")
+	else Strings.t("MAP_CLOSE_HINT")
 title.ZIndex = 12
 title.Parent = panel
 

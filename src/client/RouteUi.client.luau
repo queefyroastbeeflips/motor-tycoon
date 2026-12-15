@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local PartRoutes = require(Shared:WaitForChild("Config"):WaitForChild("PartRoutes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -48,7 +49,7 @@ local openButton = make("TextButton", {
 	TextColor3 = Color3.new(1, 1, 1),
 	TextScaled = true,
 	Font = Enum.Font.GothamBold,
-	Text = "Parts",
+	Text = Strings.t("ROUTES_BUTTON"),
 	Visible = false,
 }, gui)
 round(openButton, 8)
@@ -97,7 +98,7 @@ make("TextLabel", {
 	TextColor3 = Color3.new(1, 1, 1),
 	TextScaled = true,
 	Font = Enum.Font.GothamBold,
-	Text = "Last wreck's parts",
+	Text = Strings.t("ROUTES_TITLE"),
 }, frame)
 make("TextLabel", {
 	Size = UDim2.new(1, -24, 0, 18),
@@ -107,7 +108,7 @@ make("TextLabel", {
 	TextColor3 = Color3.fromRGB(170, 175, 190),
 	TextScaled = true,
 	Font = Enum.Font.Gotham,
-	Text = "Preview only. You were already paid in materials.",
+	Text = Strings.t("ROUTES_SUB"),
 }, frame)
 
 local close = make("TextButton", {

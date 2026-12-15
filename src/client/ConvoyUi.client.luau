@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -434,16 +435,16 @@ local function updateHudChip()
 	end
 	hudChip.Visible = true
 	local secs = liveSecondsLeft(openOrder)
-	chipTop.Text = "Convoy  " .. formatClock(secs)
+	chipTop.Text = Strings.t("CONVOY_PREFIX") .. formatClock(secs)
 	chipTop.TextColor3 = timerColor(secs)
 
 	local bonusPct = math.floor(openOrder.bonusNow * 100 + 0.5)
 	local yourPct = math.floor(openOrder.yourPercent + 0.5)
 	if bonusPct > 0 then
-		chipBottom.Text = string.format("You %d%%  •  +%d%%", yourPct, bonusPct)
+		chipBottom.Text = Strings.fmt("CONVOY_WEIGHT_FMT", yourPct, bonusPct)
 		chipBottom.TextColor3 = GREEN
 	else
-		chipBottom.Text = string.format("You %d%%  •  %s", yourPct, UiKit.money(openOrder.reward))
+		chipBottom.Text = Strings.fmt("CONVOY_REWARD_FMT", yourPct, UiKit.money(openOrder.reward))
 		chipBottom.TextColor3 = GOLD
 	end
 

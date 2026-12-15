@@ -136,7 +136,20 @@ def main():
         body = re.sub(r"^export type", "type", f.read_text(encoding="utf-8"), flags=re.M)
         body = re.sub(r"^--!.*$", "", body, flags=re.M)
         modules.append(f'SOURCES["{f.stem}"] = function(require, game, script)\n{body}\nend\n')
-    prelude = "local SOURCES = {}\n" + "".join(modules) + (ROOT / "tests/harness.luau").read_text()
+    client_texts = []
+    for f in sorted((ROOT / "src/client").glob("*.client.luau")):
+        raw = f.read_text(encoding="utf-8")
+        eq = "=" * 6
+        while f"]{eq}]" in raw:
+            eq += "="
+        client_texts.append(f'CLIENT_UI_SOURCES["{f.name}"] = [{eq}[\n{raw}\n]{eq}]\n')
+    prelude = (
+        "local SOURCES = {}\n"
+        + "".join(modules)
+        + "local CLIENT_UI_SOURCES = {}\n"
+        + "".join(client_texts)
+        + (ROOT / "tests/harness.luau").read_text()
+    )
 
     loops = require_cycles(ROOT)
     for loop in loops:
