@@ -57,7 +57,12 @@ def build(lane, sid, new, pfile=""):
         return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"', "-"]
     if lane == "gemini":
         # Gemini CLI is replaced by Antigravity (agy). It ignores stdin, so it reads the prompt from the file.
-        cmd = [exe, "--output-format", "json", "--mode", "accept-edits", "--add-dir", os.path.dirname(os.path.abspath(pfile))]
+        # Headless agy cannot ask for permission, so it auto-denies shell commands unless they are allowed here.
+        # Narrow list: repo tools only. No publishing, no network tools, no deleting.
+        allow = ["command(git *)", "command(python *)", "command(python3 *)", "command(stylua *)", "command(selene *)",
+                 "command(luau *)", "command(luau-compile *)", "command(rojo *)", "command(dir *)", "command(type *)"]
+        cmd = [exe, "--output-format", "json", "--mode", "accept-edits", "--add-dir", os.path.dirname(os.path.abspath(pfile)),
+               "--settings", json.dumps({"permissions": {"allow": allow}})]
         if sid and not new:
             cmd += ["--resume", sid]
         return cmd + ["--print=Read the file " + os.path.abspath(pfile) + " and do exactly what it says."]
@@ -113,6 +118,8 @@ def main():
     why = "exit %s" % p.returncode
     if not bad and not (text or "").strip():
         bad, why = True, "empty reply"
+    if not bad and lane == "gemini" and "auto-denied" in out:
+        bad, why = True, "agy permission denied (add an allow rule)"
     if not bad and lane == "gemini":
         try:
             if json.loads((p.stdout or "").strip().splitlines()[-1]).get("status") != "SUCCESS":
