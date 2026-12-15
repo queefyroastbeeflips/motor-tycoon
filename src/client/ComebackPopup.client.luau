@@ -34,7 +34,7 @@ UiKit.enforce(gui)
 local function text(parent: Instance, y: number, h: number, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Position = UDim2.new(0, 12, 0, y)
+	l.Position = UDim2.fromOffset(12, y)
 	l.Size = UDim2.new(1, -24, 0, h)
 	l.Font = UiKit.FONTS.BODY
 	l.TextScaled = true
@@ -52,7 +52,7 @@ local title = text(card, 12, 34, 26, P.GOLD)
 title.Text = Strings.t("COMEBACK_TITLE")
 local body = text(card, 52, 60, 18, P.TEXT)
 local ok = Instance.new("TextButton")
-ok.Size = UDim2.new(0, 140, 0, 44)
+ok.Size = UDim2.fromOffset(140, 44)
 ok.AnchorPoint = Vector2.new(0.5, 1)
 ok.Position = UDim2.new(0.5, 0, 1, -12)
 ok.BackgroundColor3 = P.GOLD
