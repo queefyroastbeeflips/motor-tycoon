@@ -323,7 +323,7 @@ local function sendAction(kind: string, a: any?, b: any?, c: any?)
 	action:FireServer(kind, a, b, c)
 	task.delay(4, function()
 		if pendingToken == token and frame.Visible then
-			errorText = "Auction request timed out. Tap Retry to refresh."
+			errorText = Strings.t("AUCTION_TIMEOUT_ERROR")
 			render()
 		end
 	end)
@@ -609,7 +609,7 @@ render = function()
 		end)
 		retryBtn = retry
 	elseif isLoading and not state then
-		addStatusCard("Loading auction house...", "Fetching listings from this server.", BLUE)
+		addStatusCard(Strings.t("LOADING"), "Fetching listings from this server.", BLUE)
 	elseif not state then
 		local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
 		addStatusCard(emptyState.title, emptyState.detail, P.MUTED)

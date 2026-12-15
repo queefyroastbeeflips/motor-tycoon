@@ -295,3 +295,101 @@ check(
 	mockBtn.Size.X.Offset >= 44 and mockBtn.Size.Y.Offset >= 44,
 	"UiKit.enforce grows undersized buttons to >= 44x44 px"
 )
+
+-- 6. Loading, 4-second timeout retry, and empty-state contracts across Auction, Trade, Roll, Jobs, and Stats (G40).
+check(Strings.t("LOADING") == "Loading...", "Strings.t('LOADING') resolves to 'Loading...'")
+check(Strings.t("RETRY") == "Retry", "Strings.t('RETRY') resolves to 'Retry'")
+
+for _, key in
+	{
+		"AUCTION_LOAD_ERROR",
+		"AUCTION_TIMEOUT_ERROR",
+		"TRADE_INCOMPLETE",
+		"TRADE_LOAD_ERROR",
+		"ROLL_LOAD_ERROR",
+		"ROLL_TIMEOUT",
+		"ROLL_EMPTY",
+		"JOBS_LOAD_ERROR",
+		"STATS_LOAD_ERROR",
+		"STATS_LOADING_LIST",
+		"STATS_EMPTY",
+	}
+do
+	local resolved = Strings.TEXT[key]
+	check(
+		typeof(resolved) == "string" and #resolved > 0 and Strings.t(key) == resolved,
+		"Strings.TEXT[" .. key .. "] resolves non-empty"
+	)
+end
+
+if type(CLIENT_SOURCES) == "table" then
+	local statePanels: {
+		{
+			file: string,
+			loadingMarkers: { string },
+			timeoutPattern: string,
+			retryMarkers: { string },
+			emptyMarkers: { string },
+		}
+	} =
+		{
+			{
+				file = "AuctionUi.client.luau",
+				loadingMarkers = { 'Strings.t("LOADING")' },
+				timeoutPattern = "task%.delay%(4",
+				retryMarkers = { 'Strings.t("RETRY")' },
+				emptyMarkers = { "TradeAuctionHelper.emptyStateText" },
+			},
+			{
+				file = "TradeUi.client.luau",
+				loadingMarkers = { 'Strings.t("LOADING")' },
+				timeoutPattern = "task%.delay%(4",
+				retryMarkers = { 'Strings.t("RETRY")' },
+				emptyMarkers = { "TradeAuctionHelper.emptyStateText" },
+			},
+			{
+				file = "RollUi.client.luau",
+				loadingMarkers = { 'Strings.t("LOADING")' },
+				timeoutPattern = "task%.delay%(4",
+				retryMarkers = { 'Strings.t("RETRY")' },
+				emptyMarkers = { 'Strings.t("ROLL_EMPTY")' },
+			},
+			{
+				file = "JobsUi.client.luau",
+				loadingMarkers = { '"LOADING"', '"Loading' },
+				timeoutPattern = "task%.delay%(",
+				retryMarkers = { '"RETRY"' },
+				emptyMarkers = { '"No daily jobs available right now."' },
+			},
+			{
+				file = "StatsUi.client.luau",
+				loadingMarkers = { 'Strings.t("LOADING")' },
+				timeoutPattern = "task%.delay%(4",
+				retryMarkers = { 'Strings.t("RETRY")' },
+				emptyMarkers = { 'Strings.t("STATS_EMPTY")', 'BadgeHelper.emptyState("empty")' },
+			},
+		}
+
+	local function hasAny(source: string, markers: { string }): boolean
+		for _, marker in markers do
+			if string.find(source, marker, 1, true) ~= nil then
+				return true
+			end
+		end
+		return false
+	end
+
+	for _, spec in statePanels do
+		local src = CLIENT_SOURCES[spec.file]
+		check(src ~= nil, spec.file .. " present for G40 state audit")
+		if src then
+			check(hasAny(src, spec.loadingMarkers), spec.file .. " renders loading state on open")
+			check(
+				string.find(src, spec.timeoutPattern) ~= nil,
+				spec.file .. " sets 4s timeout via task.delay"
+			)
+			check(hasAny(src, spec.retryMarkers), spec.file .. " renders Retry action on timeout")
+			check(hasAny(src, spec.emptyMarkers), spec.file .. " renders explicit empty-state copy")
+		end
+	end
+end

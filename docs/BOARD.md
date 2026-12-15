@@ -205,3 +205,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G38 ConvoyUi responsive receipt layout math + tests/test_convoy_ui.luau
 - 2026-12-15 [gemini] DONE: G42 Strings key resolution test (test_string_keys.luau) + SHOP_CONFIRM
 - 2026-12-15 [gemini] DONE: G43 missing-sound & muted fallback safety + tests/test_audio_fallback.luau
+- 2026-12-15 [gemini] DONE: G40 loading, 4 s timeout retry & empty states across 5 panels + test_ui_contracts
+- 2026-12-15 [gemini] DONE: G41 Daily jobs board states (JobsHelper, JobsUi, tests/test_jobs_ui.luau; missing DailyJobsActive = OFF)

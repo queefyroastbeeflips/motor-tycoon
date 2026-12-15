@@ -142,8 +142,13 @@ local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16,
 odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
 
-local retryButton =
-	makeButton(list, "Retry", P.BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 0, 52))
+local retryButton = makeButton(
+	list,
+	Strings.t("RETRY"),
+	P.BLUE,
+	UDim2.fromOffset(140, 44),
+	UDim2.new(0.5, -70, 0, 52)
+)
 retryButton.Visible = false
 
 local result = makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, GOLD)
@@ -279,8 +284,8 @@ render = function()
 		end
 		bolts.Text = "Gold Bolts: ..."
 		odds.TextColor3 = P.MUTED
-		odds.Text = "Loading crates and drop odds..."
-		rollButton.Text = "Loading..."
+		odds.Text = Strings.t("LOADING")
+		rollButton.Text = Strings.t("LOADING")
 		rollButton.AutoButtonColor = false
 		rollButton.BackgroundColor3 = P.DISABLED
 		return
@@ -295,7 +300,7 @@ render = function()
 			then string.format("Gold Bolts: %d", state.bolts)
 			else "Gold Bolts: 0"
 		odds.TextColor3 = P.MUTED
-		odds.Text = "No crates are available right now."
+		odds.Text = Strings.t("ROLL_EMPTY")
 		rollButton.Text = "No crates"
 		rollButton.AutoButtonColor = false
 		rollButton.BackgroundColor3 = P.DISABLED

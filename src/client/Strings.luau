@@ -130,12 +130,15 @@ Strings.TEXT = {
 	ROLL_WAIT = "Rolling...",
 	ROLL_TIMEOUT = "Roll timed out. Tap Roll to try again.",
 	ROLL_BOLTS_NONE = "Gold Bolts: -",
+	ROLL_EMPTY = "No crates are available right now.",
 
 	-- Auction & Trading
 	AUCTION_TITLE = "Auction house",
 	AUCTION_COLLECT = "Collect",
 	AUCTION_LOAD_ERROR = "Could not load auction listings. Check connection and try again.",
+	AUCTION_TIMEOUT_ERROR = "Auction request timed out. Tap Retry to refresh.",
 	TRADE_INCOMPLETE = "Trade data is incomplete.",
+	TRADE_LOAD_ERROR = "Trade session timed out. Tap Retry to request again.",
 
 	-- HUD Polish (G18)
 	HUD_COMPACT_BTN = "HUD: Compact",

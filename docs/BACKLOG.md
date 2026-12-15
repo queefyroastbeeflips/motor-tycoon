@@ -48,9 +48,9 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G36 (2026-12-15, gemini) Panel button size contract (44 px) in tests/test_ui_contracts.luau for every RunUiAudit panel button; fix any failing button in its own UI file. See `docs/tickets/gemini/DONE/G36-panel-button-size-contract.result.md`.
 - [x] G37 (2026-12-15, gemini) Icon key coverage test (tests/test_icon_coverage.luau) for badges, pass tiers, shop items and region keys; fallbacks listed in docs/ICONS_STATUS.md. See `docs/tickets/gemini/DONE/G37-icon-key-coverage.result.md`.
 - [x] G38 (2026-12-15, gemini) Convoy receipt layout math (ConvoyUi scrollList vs ReceiptFooter/Done) proven in tests/test_convoy_ui.luau at 360x640, 640x360, 1920x1080. See `docs/tickets/gemini/DONE/G38-convoy-receipt-layout.result.md`.
-- [ ] G39 (manager 2026-12-15, queued in MANAGER_READY) Reduced-motion helper (src/client/Motion.luau) for every client tween and burst, with a test that fails on direct TweenService use.
-- [~] G40 (2026-12-15, gemini) Loading, 4 s timeout retry and empty states for Auction, Trade, Roll, Daily and Stats panels.
-- [~] G41 (2026-12-15, gemini) Daily jobs board states (tests/test_jobs_ui.luau); DailyJobsActive attribute missing means OFF.
+- [~] G39 (2026-12-15, gemini) Reduced-motion helper (src/client/Motion.luau) for every client tween and burst, with a test that fails on direct TweenService use.
+- [x] G40 (2026-12-15, gemini) Loading, 4 s timeout retry and empty states for Auction, Trade, Roll, Daily and Stats panels. See `docs/tickets/gemini/DONE/G40-panel-loading-timeout-empty.result.md`.
+- [x] G41 (2026-12-15, gemini) Daily jobs board states (tests/test_jobs_ui.luau); DailyJobsActive attribute missing means OFF. See `docs/tickets/gemini/DONE/G41-daily-jobs-board-states.result.md`.
 - [x] G42 (2026-12-15, gemini) Strings key resolution test (tests/test_string_keys.luau) for every key used by src/client. See `docs/tickets/gemini/DONE/G42-string-key-resolution.result.md`.
 - [x] G43 (2026-12-15, gemini) Missing or empty sound and sfxVolume 0 are silent and error-free (tests/test_audio_fallback.luau). See `docs/tickets/gemini/DONE/G43-audio-fallback.result.md`.
 

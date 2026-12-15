@@ -276,6 +276,8 @@ local session: any = nil
 local shownAt = 0 -- os.clock() when the countdown was last set
 local tab = "vehicle"
 local lastTheirs = ""
+local isLoading = false
+local lastPartnerUserId: number? = nil
 local tradeError: string? = nil
 local serverMessage = ""
 local pendingToken = 0
@@ -367,10 +369,20 @@ local function addStatusCard(
 	list: ScrollingFrame,
 	titleText: string,
 	detailText: string,
-	accentColor: Color3
-)
+	accentColor: Color3,
+	retryLabel: string?,
+	onRetry: (() -> ())?
+): TextButton?
+	local hasRetry = retryLabel ~= nil and onRetry ~= nil
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, -4, 0, if isShortViewport() then 48 else 56)
+	card.Size = UDim2.new(
+		1,
+		-4,
+		0,
+		if hasRetry
+			then (if isShortViewport() then 96 else 106)
+			else (if isShortViewport() then 48 else 56)
+	)
 	card.BackgroundColor3 = CARD
 	card.Parent = list
 	round(card, 6)
@@ -379,6 +391,9 @@ local function addStatusCard(
 	local heading = label(card, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 6))
 	heading.Font = F.BOLD
 	heading.TextColor3 = accentColor
+	if hasRetry then
+		heading.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	heading.TextScaled = true
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
@@ -386,14 +401,31 @@ local function addStatusCard(
 	hLimit.MinTextSize = 10
 	hLimit.Parent = heading
 
-	local detail = label(card, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 25))
+	local detail =
+		label(card, UDim2.new(1, -16, 0, if hasRetry then 26 else 22), UDim2.fromOffset(8, 25))
 	detail.TextColor3 = P.MUTED
+	if hasRetry then
+		detail.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	detail.TextScaled = true
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
 	dLimit.MaxTextSize = 11
 	dLimit.MinTextSize = 9
 	dLimit.Parent = detail
+
+	if retryLabel and onRetry then
+		local retryBtn =
+			button(card, retryLabel, BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
+		retryBtn.TextScaled = true
+		local rLimit = Instance.new("UITextSizeConstraint")
+		rLimit.MaxTextSize = 14
+		rLimit.MinTextSize = 11
+		rLimit.Parent = retryBtn
+		retryBtn.Activated:Connect(onRetry)
+		return retryBtn
+	end
+	return nil
 end
 
 local function addItemCard(
@@ -564,6 +596,32 @@ local function updateConfirmControls()
 	updateStatusBanner(state)
 end
 
+local function openTradePending()
+	pendingToken += 1
+	local token = pendingToken
+	isLoading = true
+	tradeError = nil
+	cancelArmed = false
+	serverMessage = Strings.t("LOADING")
+	frame.Visible = true
+	render()
+	task.delay(4, function()
+		if pendingToken == token and isLoading and not session then
+			isLoading = false
+			tradeError = Strings.t("TRADE_LOAD_ERROR")
+			frame.Visible = true
+			render()
+		end
+	end)
+end
+
+local function retryTrade()
+	if not session and lastPartnerUserId then
+		Remotes.get("TradeRequest"):FireServer(lastPartnerUserId)
+	end
+	openTradePending()
+end
+
 render = function()
 	clear(yours)
 	clear(theirs)
@@ -586,26 +644,48 @@ render = function()
 			P.ERROR
 		)
 		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR)
-		addStatusCard(
+		local retryBtn = addStatusCard(
 			inventory,
 			"Trade Error",
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
-			P.ERROR
+			P.ERROR,
+			Strings.t("RETRY"),
+			retryTrade
 		)
+		if retryBtn then
+			table.insert(invBtns, retryBtn)
+		end
 		lockButton.Text = "Lock Offer"
 		lockButton.BackgroundColor3 = P.DISABLED
-		confirmButton.Text = "Unavailable"
+		confirmButton.Text = Strings.t("UNAVAILABLE")
 		confirmButton.BackgroundColor3 = P.DISABLED
 		updateStatusBanner(nil)
 		wireFocusOrder(yourBtns, invBtns)
+		if
+			frame.Visible
+			and retryBtn
+			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+		then
+			GuiService.SelectedObject = retryBtn
+		end
 		return
 	end
 
 	if not session then
 		title.Text = "Trade"
-		addStatusCard(yours, "Loading...", "Waiting for trade session.", BLUE)
-		addStatusCard(theirs, "Loading...", "Waiting for partner data.", BLUE)
-		addStatusCard(inventory, "Loading inventory...", "Fetching tradable items.", BLUE)
+		if isLoading then
+			addStatusCard(yours, Strings.t("LOADING"), "Waiting for trade session.", BLUE)
+			addStatusCard(theirs, Strings.t("LOADING"), "Waiting for partner data.", BLUE)
+			addStatusCard(inventory, Strings.t("LOADING"), "Fetching tradable items.", BLUE)
+		else
+			local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
+			addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED)
+			local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
+			addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED)
+			local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
+			addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED)
+		end
 		lockButton.Text = "Lock Offer"
 		lockButton.BackgroundColor3 = P.DISABLED
 		confirmButton.Text = "Wait..."
@@ -812,6 +892,9 @@ end)
 
 cancelButton.Activated:Connect(function()
 	if not session then
+		pendingToken += 1
+		isLoading = false
+		tradeError = nil
 		cancelArmed = false
 		frame.Visible = false
 		return
@@ -834,6 +917,7 @@ end)
 
 Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 	pendingToken += 1
+	isLoading = false
 	cancelArmed = false
 	if typeof(new) ~= "table" then
 		tradeError = "Invalid trade data received."
@@ -861,6 +945,9 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 			return
 		end
 		tradeError = nil
+		if typeof(new.them.userId) == "number" then
+			lastPartnerUserId = new.them.userId
+		end
 		if not session or session.id ~= new.id then
 			lastTheirs = ""
 			partnerFlashUntil = 0
@@ -876,6 +963,9 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 		render()
 	else
 		tradeError = nil
+		if typeof(new.them.userId) == "number" then
+			lastPartnerUserId = new.them.userId
+		end
 		session = nil
 		cancelArmed = false
 		serverMessage = ""
@@ -932,6 +1022,9 @@ local function answer(yes: boolean)
 	end
 	inviteId = nil
 	invite.Visible = false
+	if yes then
+		openTradePending()
+	end
 end
 accept.Activated:Connect(function()
 	answer(true)
@@ -945,6 +1038,16 @@ Remotes.get("TradeInvite").OnClientEvent:Connect(function(new: any)
 		return
 	end
 	inviteId = new.id
+	if typeof(new.fromUserId) == "number" then
+		lastPartnerUserId = new.fromUserId
+	elseif typeof(new.from) == "string" then
+		for _, other in Players:GetPlayers() do
+			if other.DisplayName == new.from or other.Name == new.from then
+				lastPartnerUserId = other.UserId
+				break
+			end
+		end
+	end
 	inviteText.Text = tostring(new.from) .. " wants to trade."
 	invite.Visible = true
 	if string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
@@ -980,6 +1083,7 @@ local function addPrompt(other: Player, character: Model)
 	prompt.Parent = root
 	prompt.Triggered:Connect(function()
 		if not session then
+			lastPartnerUserId = other.UserId
 			Remotes.get("TradeRequest"):FireServer(other.UserId)
 		end
 	end)
@@ -1012,6 +1116,10 @@ local function syncDisplayOrder()
 	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
 	if not frame.Visible then
 		cancelArmed = false
+		if not session then
+			pendingToken += 1
+			isLoading = false
+		end
 	end
 end
 frame:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
