@@ -77,11 +77,11 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C17 Economy tuning proposal v2: apply the C4 outlier memo to a copy of the numbers (balance_sim --config override), show before/after hours-to-tier for T1-T5 and money sinks; write the proposal to docs/ECONOMY_CHECK.md, no live Config edits.
 - [x] C18 Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
 - [x] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
-- [ ] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
+- [x] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
 - [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
 - [x] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
 - [ ] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
-- [ ] C25 (manager 2026-12-15, first in Claude queue) Harness Vector3/CFrame numeric mock in tests/harness.luau so Config/Roads math runs offline; unblocks Codex X2 and X11.
+- [x] C25 (manager 2026-12-15, first in Claude queue) Harness Vector3/CFrame numeric mock in tests/harness.luau so Config/Roads math runs offline; unblocks Codex X2 and X11.
 - [x] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
