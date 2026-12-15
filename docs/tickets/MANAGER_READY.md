@@ -30,7 +30,7 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**COOLDOWN - 5 hour usage is used up (agy usage: 5h 0%, resets 2026-12-15T11:44:51Z).** Do not start new work until it measures above 30%; the watchdog reactivates this queue automatically.
+**ACTIVE - usage is back (agy usage at 05:45: 5h 100%, weekly 44%).** Work the queue below in order, then BACKLOG G21 onward. Claim OPEN tickets as usual.
 
 1. **G26** - Garage and vehicle detail card: stats, paint, parts and condition in one phone-friendly panel using Config/Vehicles numbers; icons from IconSheet; empty and error states; offline UI contract test updated.
 2. **G27** - First-run onboarding visuals: objective arrow, highlight ring and short tip cards for the first 15 minutes per docs/GAME_BIBLE.md section 4; client only, skippable, honors reducedMotion.

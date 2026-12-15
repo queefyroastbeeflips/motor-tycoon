@@ -19,3 +19,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 
 - 2026-12-15 09:25 UTC claude: possible quota message in a short reply: : nothing. Three type-check errors from another lane's unsaved screen edits are still showing, and they aren't mine.  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
 - 2026-12-15 10:32 UTC gemini usage: 5h 0%, weekly 44% (5h resets 11:44:51 UTC); gemini stays COOLDOWN. Note: the 07:31 UTC line (5h 84%) conflicts with this reading; the 10:32 reading is the current one. Codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged. Manager rerouted codex X8 to claude.
+
+- 2026-12-15 11:45 UTC gemini: RESTORED (agy usage 5h 100%, weekly 44%); watchdog reactivated its queue
