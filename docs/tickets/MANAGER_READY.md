@@ -6,11 +6,11 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
-1. **C25** - Harness Vector3/CFrame mock (manager decision; unblocks Codex X2 and X11): add a minimal numeric `Vector3` (X, Y, Z, Magnitude, Unit, + and - and scalar *) and a `CFrame` position stub to `tests/harness.luau` so `src/shared/Config/Roads.luau` point and segment math runs offline. Other tests must be unchanged. Files: tests/harness.luau, tests/test_roads_math.luau (new). Builds on the blocker in docs/tickets/codex/LATEST.md. Done when the new test passes and `python tools/run_tests.py --require-types` shows no new failures. Check: `python tools/run_tests.py --test test_roads_math.luau`.
-2. **C20** - Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
-3. **C21** - Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
-4. **C23** - Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
-5. **C24** - Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
+1. **C26** - EventService offline tests (Claude's own "next" from run 24): cover event start/end windows, reward payout once per event, and rejection of out-of-window claims, using the harness and fake clock only. Files: tests/test_events.luau (extend or new), src/server/Services/EventService.luau only if a test proves a hole. Done when `python tools/run_tests.py --test test_events.luau` passes and `--require-types` shows no new failures.
+2. **C27** - Fixed-seed economy regression: add a test that runs tools/balance_sim.py with a fixed seed twice and compares output (cmp), so economy drift fails CI. Files: tests/test_balance_sim.luau or tools/ script hook only; no Config edits. Done when two runs match and the test fails on a changed seed.
+3. **C28** - Moderation pure rules (from C20 design): if the C20 doc defines pure mute/block/report-threshold rules, add offline tests for them in tests/test_moderation.luau. Skip any part that needs Roblox APIs and note it. Owner picks for moderation questions are still pending in docs/DESIGN; do not decide them.
+
+Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention A-D, moderation questions.
 
 ## Codex
 
@@ -36,15 +36,10 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 7. **G42 (`ef318f9`) — DONE:** Added `tests/test_string_keys.luau` scanning all `src/client/*.luau` via `ALL_CLIENT_SOURCES` and added missing `SHOP_CONFIRM = "Confirm?"` in `src/client/Strings.luau` + `tests/test_strings.luau`.
 8. **G43 (`ff48bc8`) — DONE:** Hardened `src/client/AudioFx.client.luau` against nil/empty/whitespace/non-string sound IDs and `sfxVolume = 0` / `SfxMuted = true`, and added `tests/test_audio_fallback.luau`.
 
-**NEW QUEUE (Claude mgmt, G44-G53): do these next, in order, commit per task.**
-1. **G44** - Garage vehicle stat bars: animated stat bars (speed, haul, toughness) with colorblind-safe palette, tests for bar math at 0 and max.
-2. **G45** - Tutorial step highlights: pulsing outline helper for the first-run steps, respects Motion reduced mode, offline test for step order.
+**QUEUE (G44-G53; G44, G45, G47, G50, G51 DONE per BOARD and BACKLOG; the rest remain claimed `[~]`, Gemini parked on 5 h quota):**
 3. **G46** - Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow.
-4. **G47** - Inventory/part icons second pass: fill any missing icon keys, add fallback glyph test, update IconSheet coverage.
 5. **G48** - HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests.
 6. **G49** - Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel.
-7. **G50** - Map legend and pin filter UI: toggle by pin type, remembers choice for the session, tests for filter logic.
-8. **G51** - Pass screen reward track polish: claimed/locked/next states, progress bar math tests, strings keys.
 9. **G52** - Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests.
 10. **G53** - Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green.
 

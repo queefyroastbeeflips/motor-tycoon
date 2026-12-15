@@ -83,6 +83,9 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
 - [x] C25 (manager 2026-12-15, first in Claude queue) Harness Vector3/CFrame numeric mock in tests/harness.luau so Config/Roads math runs offline; unblocks Codex X2 and X11.
 - [x] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
+- [ ] C26 (2026-12-15 manager, queued) EventService offline tests: event windows, once-per-event payout, out-of-window rejection; tests/test_events.luau.
+- [ ] C27 (2026-12-15 manager, queued) Fixed-seed balance_sim regression: two runs with the same seed must match; fails on drift; no Config edits.
+- [ ] C28 (2026-12-15 manager, queued) Moderation pure-rule tests from the C20 design (mute, block, report threshold); skip anything needing Roblox APIs; owner decisions still pending.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.

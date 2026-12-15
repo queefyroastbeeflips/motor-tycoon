@@ -216,3 +216,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G47 Inventory/part icons second pass (Parts/Tools/Machines/Vehicles + fallback glyphs)
 - 2026-12-15 [gemini] DONE: G50 Map legend & pin filter UI (MapZones session filters + MapScreen toggles + tests)
 - 2026-12-15 [gemini] DONE: G51 Pass screen reward track polish (PassHelper + PassUi claimed/locked/next + tests)
+
+- 2026-12-15 [manager] 14:32Z queued 3 tasks: claude 3 (C26-C28, queue was empty), codex 0 (COOLDOWN to 2026-12-18 22:01 local), gemini 5 open (G46, G48, G49, G52, G53; gemini parked, 5h quota 0%)
