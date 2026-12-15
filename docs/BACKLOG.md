@@ -138,10 +138,10 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C49 BUILD garage keys: already shipped (BarnKeyService, Config/BarnKeys, flag barnKeys off, tests/test_barn_keys). Nothing to add.
 - [x] C50 BUILD two tow vehicles: RecoveryBuggy ($7,500 tier 2, offRoad 0.7) and HeavyWrecker ($22,000 tier 3, 700 kg); tow rules, shop, world spawn and TowService accept any tow body
 - [x] C51 BUILD storm stuck-truck calls: winch call-back wait x0.75 in rain, x0.5 in storm (floor 60 s), pay unchanged; Winch.respawnFor, WinchService, tests
-- [ ] C52 BUILD first-time-player guidance: a short guided first salvage-to-sale path using GuideService and FirstTipService, skipping itself once done.
-- [ ] C53 BUILD server-side anti-exploit pass: fail-closed rate limiter for unknown keys, bounds on every remote argument, duplicate-claim guards in payouts.
+- [x] C52 BUILD first-time guidance: already shipped (GuideService marker, Config/Guide STEPS, Objectives, FirstTipService; flags guide and firstTips on; tests/test_guide, test_first_tips). No change.
+- [x] C53 BUILD anti-exploit pass: already shipped (RateLimit fails closed C16, remote audit C5, payload junk tests C10, claim-once tests in test_job_service, bulletin, salvage). No change.
 - [ ] C54 BUILD retention features from the C23 review: daily streak catch-up, comeback gift after 3 days away, behind flags, wired to DailyService and DataService.
-- [ ] C55 BUILD DataStore safety: retry with backoff, session lock, save on leave and on shutdown, corrupt-save fallback that never wipes cash or vehicles.
+- [x] C55 BUILD DataStore safety: already shipped (retry with backoff, session lock, save on leave and BindToClose in DataService; tests test_datastore_failures, test_game_data, test_migrate). Known gap: newer-schema relabel, reported to the DataService lane.
 - [ ] C56 BUILD performance pass from the C22 budget: cap part and wreck counts per region, stream far wrecks out, remove per-frame work on the server.
 - [ ] C57 BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
 - [ ] C58 BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
