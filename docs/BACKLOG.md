@@ -64,6 +64,16 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C15 (2026-12-15 manager, queued) Trade race extension: double-accept while one side cancels, offline, in tests/test_trade_service.luau; expect exactly one settlement and no duplicated items.
 - [ ] C16 (2026-12-15 manager, queued) tools/check_all.py on Windows: run it once, record each step's exit code and first error line in docs/TOOLING_STATUS.md, and file a fix ticket for each failure; no Studio.
 - [ ] C17 (2026-12-15 manager, queued) Save-schema forward check: migration test for the newest save version written by G19/G22 changes (pass and skin fields), using the fake store only; extend tests/test_persistence.luau if present, else the C3 migration file.
+- [ ] C15 DataStore failure-mode tests: save/load retries, budget exhaustion, corrupt snapshot, schema version skew, all offline with the fake store; list any gap in docs/REVIEWS.md.
+- [ ] C16 Server authority audit: for every RemoteEvent/RemoteFunction handler, document what is validated (type, range, rate, ownership, distance) and add a failing test for each missing check; fix the fail-open on unknown rate-limit keys.
+- [ ] C17 Economy tuning proposal v2: apply the C4 outlier memo to a copy of the numbers (balance_sim --config override), show before/after hours-to-tier for T1-T5 and money sinks; write the proposal to docs/ECONOMY_CHECK.md, no live Config edits.
+- [ ] C18 Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
+- [ ] C19 Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
+- [ ] C20 Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
+- [ ] C21 Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
+- [ ] C22 Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
+- [ ] C23 Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
+- [ ] C24 Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.

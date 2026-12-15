@@ -4,14 +4,18 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 ## Claude
 
-Take items in order, one at a time. Work only in your lane and use the normal Hermes chat, not the headless CLI. Report paths, checks and gaps; no Studio or publishing. Previous queue (C1, C4, C5, G25, X3) is done or backlog-checked; do not repeat it.
+Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude).
 
-1. **X8 - type errors in Codex-owned files (rerouted from Codex, COOLDOWN until Fri 2026-12-18 22:01 local; may touch these files for this task only).** Fix PartCatalog, PartRoutes and RegionLoot type errors at the root, not with casts. Builds on your 10:40Z note. Exit: `python tools/run_tests.py --require-types` shows no errors in these files; tick BACKLOG X8.
-2. **C10 - remote handler rejection tests.** Read `src/shared/Remotes.luau` and `docs/REMOTES.md` (C5 gaps). Add bad-payload cases to `tests/test_remote_validation.luau`. Exit: focused test and `--require-types` pass; tick C10.
-3. **C14 - progression threshold memo (decision input for Parker/lead).** Follows C4 and your 10:10Z note. Write the PROPOSAL section in `docs/ECONOMY_CHECK.md` only; `tools/balance_sim.py` same seed twice with `cmp`. Do not edit `src/shared/Config/`. Exit: tick C14.
-4. **C11 - badge retry exhausted path** in `tests/test_badges.luau`. Exit: test passes; tick C11.
-
-Blocked for Claude: none. Minimap.client.luau and StatsUi.client.luau type errors are Gemini's uncommitted edits, not Claude's; do not fix them.
+1. **C15** - DataStore failure-mode tests: save/load retries, budget exhaustion, corrupt snapshot, schema version skew, all offline with the fake store; list any gap in docs/REVIEWS.md.
+2. **C16** - Server authority audit: for every RemoteEvent/RemoteFunction handler, document what is validated (type, range, rate, ownership, distance) and add a failing test for each missing check; fix the fail-open on unknown rate-limit keys.
+3. **C17** - Economy tuning proposal v2: apply the C4 outlier memo to a copy of the numbers (balance_sim --config override), show before/after hours-to-tier for T1-T5 and money sinks; write the proposal to docs/ECONOMY_CHECK.md, no live Config edits.
+4. **C18** - Telemetry and funnel design doc: the events to log (first haul, first sale, tier ups, quits), names, payload shape, privacy limits, and how to read them; plus a pure Config/Telemetry.luau event table with a test.
+5. **C19** - Live-ops calendar design doc: weekly and seasonal events, reward budgets against the economy sim, how events toggle by flag, and the test hooks needed.
+6. **C20** - Moderation and reporting design: chat/trade report flow, mute and block rules, server-side limits, what Roblox already provides vs what we build; doc plus offline tests for any pure rules.
+7. **C21** - Update 3 spec: pick the next least specified Update spec, fill every missing number, edge case and Config key, and add the matching offline tests (as C9 did for Update 2).
+8. **C22** - Performance budget doc and test: server tick budget per service, remote traffic per minute per player, instance count budgets; a script that computes them from Config and fails over budget.
+9. **C23** - Retention design: day-1/day-7 hooks (daily streak, jobs, pass) checked against the economy sim; list gaps and propose fixes in docs/DESIGN with test hooks.
+10. **C24** - Test quality pass: find tests that cannot fail (no assertions, tautologies), find untested services via a coverage listing in tools/check_all.py, and add tests for the three biggest gaps.
 
 ## Codex
 
