@@ -18,6 +18,7 @@ local RegionLoot = require(ReplicatedStorage.Shared.Config.RegionLoot)
 local Regions = require(ReplicatedStorage.Shared.Config.Regions)
 local Roads = require(ReplicatedStorage.Shared.Config.Roads)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
+local SpawnFootprint = require(script.Parent.SpawnFootprint)
 
 local SalvageSpots = {}
 
@@ -150,38 +151,6 @@ local function groundY(map: Instance, x: number, z: number): number?
 	return if hit then hit.Position.Y else nil
 end
 
--- The level (one of `levels`) the whole footprint sits on, or nil if any corner is off every level or on a different
--- one from the centre.
-local function footprintLevel(
-	map: Instance,
-	x: number,
-	z: number,
-	half: number,
-	levels: { number }
-): number?
-	local centre = groundY(map, x, z)
-	if not centre then
-		return nil
-	end
-	local level: number? = nil
-	for _, candidate in levels do
-		if math.abs(centre - candidate) <= GROUND_TOLERANCE then
-			level = candidate
-			break
-		end
-	end
-	if not level then
-		return nil
-	end
-	for _, corner in { { -half, -half }, { half, -half }, { -half, half }, { half, half } } do
-		local y = groundY(map, x + corner[1], z + corner[2])
-		if not y or math.abs(y - level) > GROUND_TOLERANCE then
-			return nil
-		end
-	end
-	return level
-end
-
 local function makeMarker(
 	folder: Folder,
 	zone: Zone,
@@ -218,6 +187,9 @@ function SalvageSpots.build(map: Instance): { [string]: number }
 
 	local made: { [string]: number } = {}
 	local placed: { Vector3 } = {}
+	local function sample(x: number, z: number): number?
+		return groundY(map, x, z)
+	end
 
 	local function spaced(x: number, z: number): boolean
 		for _, other in placed do
@@ -245,7 +217,8 @@ function SalvageSpots.build(map: Instance): { [string]: number }
 				and (kind == "Small" or clearance <= WRECK_ROAD_MAX)
 			if roadOk and zone.pick(x, z, random) and not keepOut(x, z) and spaced(x, z) then
 				local half = if kind == "Wreck" then 9 else 4
-				local level = footprintLevel(map, x, z, half, zone.levels or { 0 })
+				local level =
+					SpawnFootprint.level(sample, x, z, half, zone.levels or { 0 }, GROUND_TOLERANCE)
 				if level then
 					total += 1
 					table.insert(placed, point)

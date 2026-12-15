@@ -36,3 +36,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] NOTE: run_tests fails on untracked tests/test_spawn_footprint.luau (no SpawnFootprint module yet, Codex X1)
 - 2026-12-15 03:32 UTC [gemini-app] DONE G6: UI consistency pass (UiKit PALETTE/FONTS/TYPE_SCALE + UiSkin + 19 client files)
 - 2026-12-15 03:32 UTC [gemini] RUN SUMMARY 2026-12-15 03:32: 7 done (T-20261214-203723, G1-G6), 0 blocked, see tickets/gemini/LATEST.md
+- [codex] DONE: X1 salvage footprint regression; the shared placement predicate now has passing offline tests. X1 remains in progress for independent launch counts and road connectivity; built-map checks queued for Studio QA.
