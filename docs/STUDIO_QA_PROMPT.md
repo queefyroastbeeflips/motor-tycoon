@@ -34,3 +34,9 @@ Never hard-code run times. The live schedule (next and last run of every job) is
 
 ## Real viewport (fixes the "viewport 1x1" blocker)
 A minimized Studio window reports a 1x1 viewport, which is why size checks were NOT VERIFIED. Right after you take the Studio lock, run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\studio\window.ps1` (maximizes the window), then read the Play viewport size. For the phone and tablet size checks run it with `-Width 400 -Height 760` (phone-like), `-Width 760 -Height 400` (landscape) and no size (full), read `workspace.CurrentCamera.ViewportSize` each time, and only then mark a size check VERIFIED. Finish by running it with no size again. Do not skip size checks as "not verified: viewport" any more; if the script prints NO STUDIO WINDOW, say so.
+
+## Skip when nothing changed (saves usage)
+Before taking the lock: compare the commit your last report was built on with `git log` for src/, tests/ and assets/. If nothing under those folders changed since your last report and every earlier check is already VERIFIED or marked as needing the owner, reply in one line "no player-facing changes since the last QA report" and stop. Do not re-run the smoke test just because the schedule fired.
+
+## Play viewport is 1x1 in MCP (known)
+Resizing the Studio window does not change the Play viewport that MCP reads (the 1x1 comes from the MCP context, not the window). Do not spend time on window.ps1 resizing any more; run it once to make sure Studio is not minimized, then mark pixel and size checks "NOT VERIFIED: needs screen control or the Studio device emulator" and test everything that can be checked by script (ScreenGui counts, errors, MapAudit, flags, hooks). Real size checks are done by Claude chat with screen control when Parker approves it; list the exact panels and sizes to check under "## Needs screen control" in your report so that run is quick.
