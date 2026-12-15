@@ -7,7 +7,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
 
-Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention A-D, moderation questions.
+DECIDED by management 2026-12-15 (owner wants building not blocked; owner can veto later): retention = options A + C (item rewards on day 7/14, one-time comeback bonus after 3+ days); moderation = rely on Roblox's built-in report plus in-game mute/block, reports only logged on the server (no webhook), blocks also hide the player's tag. Build C54, C57, C61, C62 now behind flags. Still owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff.
 1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
 2. **C38** - Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 3. **C39** - Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
@@ -38,6 +38,12 @@ Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention 
 4. **C62** - BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
 5. **C63** - BUILD first-time guidance client visuals: beam or arrow to the next objective, tip cards, auto-hide after the first salvage-to-sale loop (moved from G61).
 6. **C64** - BUILD storm weekend client visuals using existing particle and lighting tools, respects low graphics and reduced motion (moved from G58).
+7. **C65** - BUILD vehicle damage and repair loop: wear on tow/haul stress, repair cost sink at the garage, flag-gated, tuned against the economy sim.
+8. **C66** - BUILD convoy bonus: more players hauling together raises payout slightly, capped, server-checked.
+9. **C67** - BUILD rare 'barn find' wreck events tied to garage keys, once per respawn window, with a notification and map ping.
+10. **C68** - BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
+11. **C69** - BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
+12. **C70** - BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
 
 ## Codex
 

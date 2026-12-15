@@ -23,3 +23,5 @@ See section 20 of MASTER_PLAN.md (name, map, prices, monetization, team, schedul
 ## 2026-12-04 (owner)
 Light pay-to-win, a rare paid currency (Gold Bolts), season pass, rolls with shown odds, and an auction house where
 almost everything trades for coins. Details: DESIGN/ROLLS_AUCTION_PREMIUM.md. Plan first, then build behind flags.
+
+- 2026-12-15 (management, owner wants no blocking): retention = A+C; moderation = Roblox built-in report + in-game mute/block, server-log reports, blocks hide tag. Owner may veto.

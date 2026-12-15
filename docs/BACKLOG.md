@@ -151,3 +151,9 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C62 BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
 - [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
 - [x] C64 Rain and storm visuals: src/client/RainStorm.client.luau (rain particles + screen dim from Config/Weather, storm lightning blink, low graphics halves rain, reduced motion = gentler rain, no flash). Needs Studio look; flash is one frame, may need tuning.
+- [ ] C65 BUILD vehicle damage and repair loop: wear on tow/haul stress, repair cost sink at the garage, flag-gated, tuned against the economy sim.
+- [ ] C66 BUILD convoy bonus: more players hauling together raises payout slightly, capped, server-checked.
+- [ ] C67 BUILD rare 'barn find' wreck events tied to garage keys, once per respawn window, with a notification and map ping.
+- [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
+- [ ] C69 BUILD tow-vehicle upgrade path: winch strength and speed tiers bought with salvage, Config driven.
+- [ ] C70 BUILD starter-experience tuning: first 10 minutes pacing hooks (first tow, first sale, first part) with guaranteed small wins and tip timing.
