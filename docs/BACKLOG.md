@@ -168,7 +168,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C77 All 49 remotes documented; no debug remote exists (Studio hooks are ServerStorage BindableEvents under IsStudio); check_all now fails on an undocumented or debug-named remote.
 - [x] C78 Log-only guards: Config/MoveGuard (speed 180 studs/s x3 samples, teleport 400 studs, wallet 60k coins per minute), MoveGuardService behind flag moveGuard (off), wallet line in Ledger behind flag walletJump (off). Nothing punishes. Server moves (recall, travel) do not yet call MoveGuardService.grace, so turn the flag on only for logging and expect recall lines. Tests in test_move_guard.
 - [ ] C79 RELEASE G4: rerun the economy sim with all newly enabled features (recall fee, rope loss, reputation, retention rewards, repair costs) and fix any runaway or dead sink by Config numbers; write the result in docs/DESIGN.
-- [ ] C80 RELEASE G8: a trading kill switch flag that disables TradeService and the auction cleanly with a player message; document how to flip it.
+- [~] C80 RELEASE G8: a trading kill switch flag that disables TradeService and the auction cleanly with a player message; document how to flip it.
 - [ ] C81 RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
 - [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
 - [ ] C83 RELEASE: write docs/RELEASE_CHECKLIST_FOR_OWNER.md, a short plain list for the owner: settings to check, the order to publish, what to watch the first hour, how to roll back.
