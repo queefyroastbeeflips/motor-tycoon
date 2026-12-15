@@ -174,7 +174,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C83 docs/RELEASE_CHECKLIST_FOR_OWNER.md written: settings, publish order, first-hour watch list, rollback steps, open owner decisions.
 
 - [x] C84 The celebration (sound, confetti, reduced-motion safe) already existed; added the next-goal line: Config/NextGoal, CelebrateService appends "Next: Tier 1 at $1,500" to the first-sale banner. Tests in test_next_goal. No new client code.
-- [ ] C85 RESEARCH: first-play bounce: measure and cut time from spawn to the first action (target under 20 s), check loading and spawn flow, trim tips to 2 or 3; note the numbers.
+- [x] C85 Done as a code reading: docs/DESIGN/FIRST_PLAY_TIMING.md. Loading 2.5 to 8 s, tips already 1 per 45 s after 60 s quiet, no trim needed. Real timing NOT measured; Studio stopwatch check queued.
 - [x] C86 Done: docs/DESIGN/ARC_28_DAY.md. Top tier takes months at 1 h a day; no Config change. Gap: heavy players run out of goals around week 3 (owner pick).
 - [ ] C87 RESEARCH: social hooks: convoy bonus visible, weekly rescue and haul boards usable, friends can see each other's garage; keep trading behind its kill switch.
 - [x] C88 Done: docs/DESIGN/MONETIZATION.md (cosmetics, cosmetic season pass, optional bible extras). Notes the conflict with bible section 11; owner picks.

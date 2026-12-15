@@ -159,3 +159,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: 
 - (claude C80) In a test place set Flags.tradingKill true (DevFlag): sending a trade request or opening the auction shows a "switched off for now" toast and nothing opens; set it false and both work again.
 - (claude C81) Set Flags.telemetry true in a test place: Output shows "[Telemetry] sessionStart ..." on join and "[Telemetry] firstSale ..." on the first sale only; no names or ids in the lines.
 - (claude C84) Make your first sale in a fresh test profile: the banner reads "First sale! ... Next: Tier 1 at $1,500" and fits on a phone screen.
+- (claude C85) Stopwatch a fresh profile from Play to the first grab or strip action on desktop and phone; pass is under 20 s. Report the numbers in HANDOFF.

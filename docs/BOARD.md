@@ -423,3 +423,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] RUN SUMMARY 22:24Z: 2 done (C86, C88), 0 blocked
 - 2026-12-15 [claude] DONE: C84 next goal on first sale
 - 2026-12-15 [claude] RUN SUMMARY 22:27Z: 3 done (C86, C88, C84), 0 blocked
+
+- 2026-12-15 22:27 UTC [claude] run 3 ended with 4 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C85 first-play timing
+- 2026-12-15 [claude] DONE: C85 first-play timing (code reading)
+- 2026-12-15 [claude] RUN SUMMARY 22:28Z: 1 done, 0 blocked
