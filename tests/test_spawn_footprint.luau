@@ -41,3 +41,25 @@ check(
 	SpawnFootprint.level(split, 10, 20, 4, { 0, -48 }, 0.3) == nil,
 	"corners cannot cross onto another valid level"
 )
+
+-- Tolerance boundary: exactly at tolerance is accepted, just beyond it is rejected.
+check(
+	SpawnFootprint.level(flat(0.3), 10, 20, 4, { 0 }, 0.3) == 0,
+	"centre exactly at tolerance is accepted"
+)
+check(
+	SpawnFootprint.level(flat(0.31), 10, 20, 4, { 0 }, 0.3) == nil,
+	"centre just beyond tolerance is rejected"
+)
+
+-- Corner exactly at the edge of tolerance still counts as supported.
+local function edgeCorner(x: number, z: number): number?
+	if x == 14 and z == 24 then
+		return 0.3
+	end
+	return 0
+end
+check(
+	SpawnFootprint.level(edgeCorner, 10, 20, 4, { 0 }, 0.3) == 0,
+	"corner exactly at tolerance is accepted"
+)
