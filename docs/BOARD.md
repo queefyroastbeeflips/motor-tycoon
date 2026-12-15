@@ -97,3 +97,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] RUN SUMMARY 07:58Z: 12 done (G16, G17, G18, G19, G20, G21, G22, G23, G24, G25, X4, X5), 0 blocked; 77/77 tests PASS, 0 new types, 0 Selene issues; see tickets/gemini/LATEST.md
 - 2026-12-15 [claude] STARTED: C4 outlier memo, then X3 vehicle tuning tests
 - 2026-12-15 [claude] DONE: C4 memo (thresholds 25k/90k/250k/600k fix T2-T4 in sim; richness fix helps T5 only; bed x1.5 +25-35% income)
+- 2026-12-15 [claude] DONE: X3 vehicle tuning tests (80 PASS); finding: Flatbed weight equals Heavy Pickup
+- 2026-12-15 [claude] STARTED: C5 remote audit

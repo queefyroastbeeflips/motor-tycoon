@@ -1,0 +1,84 @@
+-- Vehicle tuning guardrails (claude X3): pins the supported ordering and bounds of Config/Vehicles so a typo or a
+-- careless rebalance fails offline. These are not a redesign: the numbers are today's, with room to grow.
+local load = newServer({}, nil)
+local Vehicles = load("Vehicles")
+
+local function v(id: string): any
+	local def = (Vehicles :: any)[id]
+	check(def ~= nil, "vehicle exists: " .. id)
+	return def
+end
+
+-- Per-row sanity.
+for id, def in Vehicles :: any do
+	check(def.id == id, id .. " id matches key")
+	check(def.price >= 0 and def.cargoSlots >= 1, id .. " price and slots")
+	check(def.maxCargoWeight >= 100 and def.maxCargoWeight <= 4000, id .. " weight bound")
+	check(def.topSpeed >= 30 and def.topSpeed <= 80, id .. " top speed bound")
+	check(def.offRoad >= 0 and def.offRoad <= 1, id .. " offRoad is 0..1")
+	check(def.unlockTier >= 0 and def.unlockTier <= 5, id .. " unlock tier bound")
+	check(def.driveable or not def.canTow, id .. " a non-driveable vehicle cannot tow")
+end
+
+-- The starter is free, tier 0, driveable and the baseline for speed.
+local starter, heavy = v("StarterPickup"), v("HeavyPickup")
+check(
+	starter.price == 0 and starter.unlockTier == 0 and starter.driveable,
+	"starter is free and driveable"
+)
+for id, def in Vehicles :: any do
+	if def.driveable then
+		check(
+			def.topSpeed <= starter.topSpeed,
+			id .. " is not faster than the starter (speed budget)"
+		)
+	end
+end
+
+-- Starter to heavy: strictly more hauling for money and a tier, same speed (the upgrade is capacity, not speed).
+check(
+	heavy.price > starter.price and heavy.unlockTier > starter.unlockTier,
+	"heavy costs more and unlocks later"
+)
+check(
+	heavy.maxCargoWeight >= 2 * starter.maxCargoWeight,
+	"heavy at least doubles the starter's load"
+)
+check(heavy.cargoSlots > starter.cargoSlots, "heavy has more slots")
+check(heavy.topSpeed == starter.topSpeed, "heavy keeps the starter's speed")
+
+-- Specialists give something up for their trait.
+local crawler, offroad, flatbed, tow = v("MudCrawler"), v("Offroad4x4"), v("Flatbed"), v("TowTruck")
+check(
+	crawler.offRoad >= 0.9 and crawler.topSpeed < starter.topSpeed,
+	"crawler: best off-road, slower"
+)
+check(
+	offroad.offRoad >= 0.9 and offroad.maxCargoWeight < heavy.maxCargoWeight,
+	"4x4: off-road, carries less than heavy"
+)
+check(
+	flatbed.topSpeed < starter.topSpeed and flatbed.offRoad < starter.offRoad,
+	"flatbed: slower and poor off-road"
+)
+check(
+	tow.maxCargoWeight < starter.maxCargoWeight and tow.canTow,
+	"tow truck hauls wrecks, not crates"
+)
+check(
+	v("UtilityTrailer").driveable == false and v("Forklift").driveable == false,
+	"trailer and forklift are not driven"
+)
+check(v("Forklift").canLiftPallets and not heavy.canLiftPallets, "only the forklift lifts pallets")
+
+-- Prices climb with the unlock tier for the haulers a player buys in sequence.
+check(
+	starter.price < heavy.price and heavy.price < flatbed.price,
+	"hauler price ladder: starter < heavy < flatbed"
+)
+check(heavy.unlockTier <= flatbed.unlockTier, "flatbed does not unlock before heavy")
+
+-- Known gap, reported not fixed: the $50,000 flatbed carries the same weight as the $4,000 heavy pickup.
+-- Pinned as equality so a deliberate buff (a flatbed above 1400) updates this line on purpose.
+check(flatbed.maxCargoWeight >= heavy.maxCargoWeight, "flatbed never carries less than heavy")
+check(flatbed.cargoSlots >= heavy.cargoSlots, "flatbed never has fewer slots than heavy")

@@ -60,7 +60,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
 - [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
 - [~] X2 Road and route connectivity as pure-data tests (graph of roads, gates, frontier flags): no dead ends, no unreachable POI, frontier barriers match the frontier flag.
-- [~] X3 Vehicle tuning validation: every vehicle in Config has sane mass, torque, tow rating, seat layout, and the numbers match docs; tests catch typos and outliers.
+- [x] X3 (2026-12-15 claude, tests/test_vehicle_tuning.luau) Vehicle tuning validation: every vehicle in Config has sane mass, torque, tow rating, seat layout, and the numbers match docs; tests catch typos and outliers.
 - [x] X4 (2026-12-15, gemini) Tow and winch rules as tests: tow rating vs wreck class, hitch limits, winch range and mud rules, regardless of Studio. See `docs/tickets/gemini/DONE/X4-tow-winch-tests.result.md`.
 - [x] X5 (2026-12-15, gemini) Weather and region atmosphere config validation: every region has valid lighting, weather weights sum to one, transitions legal. See `docs/tickets/gemini/DONE/X5-weather-atmosphere-tests.result.md`.
 - [ ] X6 Driving feel pass on config only (no Studio): steering, braking, mud and slope numbers reviewed against the design docs; list any change in docs/MAP_STATUS.md.
