@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	dustbowl = false, -- C101: dust storm attributes (DustbowlService); area still opens only via frontier + Regions.OPEN
 	legacyStars = false, -- C100: star count from lifetime earnings (LegacyService)
 	legendContract = false, -- C100: daily Ironworks Teardown (LegendContractService); no wreck model yet
 	yardCrew = false, -- C99: yard crew, wages and storage (YardCrewService); no remote or UI yet
