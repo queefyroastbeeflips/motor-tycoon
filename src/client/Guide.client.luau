@@ -10,6 +10,7 @@ local Config = Shared:WaitForChild("Config")
 local Guide = require(Config:WaitForChild("Guide"))
 local Objectives = require(Config:WaitForChild("Objectives"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -134,7 +135,7 @@ do
 	nextBtn.Font = F.BOLD
 	nextBtn.TextColor3 = P.TEXT
 	nextBtn.TextScaled = true
-	nextBtn.Text = "Next"
+	nextBtn.Text = Strings.t("NEXT")
 	nextBtn.Parent = overlay
 	local nCorner = Instance.new("UICorner")
 	nCorner.CornerRadius = UDim.new(0, 8)
@@ -153,7 +154,7 @@ do
 	skipBtn.Font = F.BODY
 	skipBtn.TextColor3 = P.MUTED
 	skipBtn.TextScaled = true
-	skipBtn.Text = "Skip"
+	skipBtn.Text = Strings.t("SKIP")
 	skipBtn.Parent = overlay
 	local kCorner = Instance.new("UICorner")
 	kCorner.CornerRadius = UDim.new(0, 8)
@@ -195,7 +196,7 @@ do
 		local step = Guide.STEPS[currentStep]
 		stepLabel.Text = step.title
 		bodyLabel.Text = step.body
-		nextBtn.Text = if currentStep >= total then "Done" else "Next"
+		nextBtn.Text = if currentStep >= total then Strings.t("DONE") else Strings.t("NEXT")
 		for i, dot in dots do
 			dot.BackgroundColor3 = if i == currentStep
 				then P.GOLD

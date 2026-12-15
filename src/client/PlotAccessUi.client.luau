@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -55,14 +56,9 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	return made
 end
 
-text(frame, "Who can visit", UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
-text(
-	frame,
-	"Trusted: may drive your truck, nothing else. Blocked: can't enter your yard.",
-	UDim2.new(1, -24, 0, 30),
-	UDim2.fromOffset(12, 40)
-)
-local close = button(frame, "X", UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
+text(frame, Strings.t("PLOT_TITLE"), UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
+text(frame, Strings.t("PLOT_DESC"), UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 40))
+local close = button(frame, Strings.t("CLOSE"), UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
 close.Name = "Close"
 close.BackgroundColor3 = P.RED
 close.Activated:Connect(function()
@@ -82,7 +78,8 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
 
-local clear = button(frame, "Clear both lists", UDim2.fromOffset(180, 44), UDim2.new(0, 10, 1, -50))
+local clear =
+	button(frame, Strings.t("PLOT_CLEAR"), UDim2.fromOffset(180, 44), UDim2.new(0, 10, 1, -50))
 clear.Activated:Connect(function()
 	Remotes.get("PlotAccess"):FireServer("clear")
 end)
@@ -98,7 +95,7 @@ local function render(rows)
 		end
 	end
 	if #rows == 0 then
-		text(list, "Nobody else is here yet.", UDim2.new(1, -8, 0, 30), UDim2.new())
+		text(list, Strings.t("PLOT_EMPTY"), UDim2.new(1, -8, 0, 30), UDim2.new())
 		return
 	end
 	for _, row in rows do
@@ -107,12 +104,14 @@ local function render(rows)
 		line.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
 		line.Parent = list
 		text(line, row.name, UDim2.new(1, -200, 0, 26), UDim2.fromOffset(8, 11))
-		for i, choice in { { "trusted", "Trust" }, { "blocked", "Block" } } do
+		for i, choice in
+			{ { "trusted", Strings.t("PLOT_TRUST") }, { "blocked", Strings.t("PLOT_BLOCK") } }
+		do
 			local role, word = choice[1], choice[2]
 			local on = row.role == role
 			local made = button(
 				line,
-				if on then "Undo" else word,
+				if on then Strings.t("PLOT_UNDO") else word,
 				UDim2.fromOffset(88, 44),
 				UDim2.new(1, -190 + (i - 1) * 94, 0, 2)
 			)
@@ -120,7 +119,9 @@ local function render(rows)
 				made.BackgroundColor3 = if role == "trusted"
 					then Color3.fromRGB(50, 140, 80)
 					else Color3.fromRGB(150, 60, 60)
-				made.Text = if role == "trusted" then "Trusted" else "Blocked"
+				made.Text = if role == "trusted"
+					then Strings.t("PLOT_TRUSTED")
+					else Strings.t("PLOT_BLOCKED")
 			end
 			made.Activated:Connect(function()
 				Remotes.get("PlotAccess")

@@ -9,6 +9,7 @@ local GuiService = game:GetService("GuiService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 
 local player = Players.LocalPlayer
 local action = Remotes.get("AuctionAction")
@@ -105,11 +106,11 @@ round(frame)
 UiKit.fit(frame, 420, 380)
 
 local title = text(frame, UDim2.new(1, -60, 0, 44), UDim2.fromOffset(12, 0))
-title.Text = "Auction house"
+title.Text = Strings.t("AUCTION_TITLE")
 title.TextSize = 20
 local close = button(
 	frame,
-	"X",
+	Strings.t("CLOSE"),
 	Color3.fromRGB(150, 60, 60),
 	UDim2.fromOffset(44, 44),
 	UDim2.new(1, -48, 0, 4)
@@ -143,7 +144,13 @@ do
 	limit.MinTextSize = 10
 	limit.Parent = note
 end
-local collect = button(frame, "Collect", ROW, UDim2.new(1, -16, 0, 44), UDim2.new(0, 8, 1, -50))
+local collect = button(
+	frame,
+	Strings.t("AUCTION_COLLECT"),
+	ROW,
+	UDim2.new(1, -16, 0, 44),
+	UDim2.new(0, 8, 1, -50)
+)
 
 local state: any = nil
 local tab = "Buy"
@@ -165,7 +172,7 @@ local function requestOpen()
 	task.delay(4, function()
 		if pendingToken == token and isLoading then
 			isLoading = false
-			errorText = "Could not load auction listings. Check connection and try again."
+			errorText = Strings.t("AUCTION_LOAD_ERROR")
 			if frame.Visible then
 				render()
 			end

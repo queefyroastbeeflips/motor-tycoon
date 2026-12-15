@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -207,7 +208,7 @@ local function requestOpen()
 	task.delay(4, function()
 		if openToken == token and isLoading then
 			isLoading = false
-			errorText = "Could not load crate odds. Check connection and try again."
+			errorText = Strings.t("ROLL_LOAD_ERROR")
 			if frame.Visible then
 				render()
 			end
@@ -236,14 +237,14 @@ rollButton.Activated:Connect(function()
 		return
 	end
 	waiting = true
-	result.Text = "Rolling..."
+	result.Text = Strings.t("ROLL_WAIT")
 	Remotes.get("RollAction"):FireServer("roll", crateId)
 	-- A dropped request must not leave the button stuck.
 	task.delay(5, function()
 		if waiting then
 			waiting = false
 			if frame.Visible then
-				result.Text = "Roll timed out. Tap Roll to try again."
+				result.Text = Strings.t("ROLL_TIMEOUT")
 			end
 		end
 	end)
@@ -256,7 +257,7 @@ render = function()
 		for _, tab in tabs do
 			tab.Visible = false
 		end
-		bolts.Text = "Gold Bolts: -"
+		bolts.Text = Strings.t("ROLL_BOLTS_NONE")
 		odds.TextColor3 = P.ERROR
 		odds.Text = "Error: " .. errorText
 		retryButton.Visible = true

@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -43,7 +44,7 @@ button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 16
-button.Text = "Settings"
+button.Text = Strings.t("SETTINGS_BUTTON")
 button.Parent = gui
 round(button, 8)
 -- Under the Sound button (y 292), same column; short screens follow the other corner buttons up.
@@ -81,7 +82,7 @@ title.TextXAlignment = Enum.TextXAlignment.Left
 title.Font = F.TITLE
 title.TextSize = UiKit.fontSize(22)
 title.TextColor3 = GOLD
-title.Text = "Settings"
+title.Text = Strings.t("SETTINGS_TITLE")
 title.Parent = panel
 
 local close = Instance.new("TextButton")
@@ -92,7 +93,7 @@ close.BackgroundColor3 = ROW
 close.TextColor3 = Color3.new(1, 1, 1)
 close.Font = F.BOLD
 close.TextSize = UiKit.fontSize(18)
-close.Text = "X"
+close.Text = Strings.t("CLOSE")
 close.Parent = panel
 round(close, 8)
 
@@ -227,7 +228,7 @@ do
 	box.Size = UDim2.new(1, -100, 1, -8)
 	box.BackgroundColor3 = BODY
 	box.TextColor3 = Color3.new(1, 1, 1)
-	box.PlaceholderText = "Enter a code"
+	box.PlaceholderText = Strings.t("SETTINGS_CODE_PLACEHOLDER")
 	box.PlaceholderColor3 = Color3.fromRGB(150, 155, 165)
 	box.Font = Enum.Font.GothamMedium
 	box.TextSize = 16
@@ -235,7 +236,7 @@ do
 	box.ClearTextOnFocus = false
 	box.Parent = row
 	round(box, 6)
-	local redeem = smallButton(row, "Redeem", UDim2.new(1, -4, 0.5, 0), 84)
+	local redeem = smallButton(row, Strings.t("SETTINGS_REDEEM"), UDim2.new(1, -4, 0.5, 0), 84)
 	redeem.TextSize = 15
 	local function send()
 		local text = box.Text

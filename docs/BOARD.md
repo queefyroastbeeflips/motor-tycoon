@@ -62,3 +62,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 04:33 UTC [gemini-app] DONE G11: Tutorial first-run step overlay wired to Config/Guide
 - 2026-12-15 04:35 UTC [gemini-app] DONE G12: Garage and vehicle inspect UI (stats, slots, condition, paint swatches, nickname preview)
 - 2026-12-15 04:38 UTC [gemini-app] DONE G14: UI sound/feedback pass (Audio.UI_SOUNDS, UiKit hooks, docs/UI_SOUND_AUDIT.md)
+- 2026-12-15 04:41 UTC [gemini-app] DONE G15: Localisation-ready Strings module across client UI panels

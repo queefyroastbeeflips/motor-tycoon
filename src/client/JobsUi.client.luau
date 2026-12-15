@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -237,7 +238,7 @@ local function requestOpen()
 	task.delay(4, function()
 		if pendingToken == token and isLoading then
 			isLoading = false
-			errorText = "Could not load daily jobs. Check connection and try again."
+			errorText = Strings.t("JOBS_LOAD_ERROR")
 			if frame.Visible then
 				-- Trigger redraw via event-free direct call assigned below
 				openButton:SetAttribute("RefreshTick", os.clock())

@@ -23,6 +23,7 @@ gui.Parent = playerGui
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
@@ -56,7 +57,7 @@ title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextColor3 = Color3.new(1, 1, 1)
 title.TextScaled = true
 title.Font = Enum.Font.GothamBold
-title.Text = "Truck Parts"
+title.Text = Strings.t("PARTS_TITLE")
 title.Parent = frame
 
 local close = Instance.new("TextButton")
@@ -66,7 +67,7 @@ close.Position = UDim2.new(1, -50, 0, 4)
 close.BackgroundColor3 = P.RED
 close.TextColor3 = P.TEXT
 close.TextScaled = true
-close.Text = "X"
+close.Text = Strings.t("CLOSE")
 close.Parent = frame
 close.Activated:Connect(function()
 	frame.Visible = false
@@ -183,7 +184,7 @@ local function render()
 		button.TextColor3 = P.TEXT
 		button.TextScaled = true
 		button.Font = F.BOLD
-		button.Text = if recipe.done then "Built" else "Build"
+		button.Text = if recipe.done then Strings.t("PARTS_BUILT") else Strings.t("PARTS_BUILD")
 		button.BackgroundColor3 = if recipe.done then P.DISABLED else Color3.fromRGB(170, 110, 40)
 		button.AutoButtonColor = not recipe.done
 		button.Parent = row
@@ -216,8 +217,8 @@ local function render()
 		header.Parent = list
 		label(
 			header,
-			string.format(
-				"%s  (%d/%d owned)",
+			Strings.fmt(
+				"PARTS_SLOT_OWNED_FMT",
 				string.upper(Parts.SLOT_NAMES[slot] or slot),
 				ownedInSlot,
 				#slotParts
@@ -236,11 +237,13 @@ local function render()
 			local unlockText = if locked
 				then IconSheet.unlockRequirement(part.unlockTier, Progression, UiKit.money)
 				else nil
-			local priceText = if part.price <= 0 then "Stock (Free)" else UiKit.money(part.price)
+			local priceText = if part.price <= 0
+				then Strings.t("PARTS_STOCK_FREE")
+				else UiKit.money(part.price)
 			local ownedText = if fitted
-				then "Fitted \u{00B7} Owned: 1/1"
-				elseif owned then "Owned: 1/1"
-				else "Owned: 0"
+				then Strings.t("PARTS_FITTED_OWNED")
+				elseif owned then Strings.t("SHOP_OWNED_ONCE")
+				else Strings.t("SHOP_OWNED_ZERO")
 			local accent = if fitted
 				then P.GREEN
 				elseif owned then P.BLUE
@@ -314,22 +317,22 @@ local function render()
 			buttonCorner.CornerRadius = UDim.new(0, 6)
 			buttonCorner.Parent = button
 			if fitted then
-				button.Text = "Fitted"
+				button.Text = Strings.t("PARTS_FITTED")
 				button.BackgroundColor3 = P.DISABLED
 				button.AutoButtonColor = false
 			elseif owned then
-				button.Text = "Fit"
+				button.Text = Strings.t("PARTS_FIT")
 				button.BackgroundColor3 = P.BLUE
 				button.Activated:Connect(function()
 					Remotes.get("PartsAction"):FireServer("fit", part.id)
 				end)
 			elseif locked then
-				button.Text = "Locked"
+				button.Text = Strings.t("LOCKED")
 				button.BackgroundColor3 = P.DISABLED
 				button.AutoButtonColor = false
 				UiKit.wireFeedback(button, "error")
 			else
-				button.Text = "Buy " .. UiKit.money(part.price)
+				button.Text = Strings.fmt("PARTS_BUY_FMT", UiKit.money(part.price))
 				button.BackgroundColor3 = P.GREEN
 				button.Activated:Connect(function()
 					Remotes.get("PartsAction"):FireServer("buy", part.id)

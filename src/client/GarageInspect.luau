@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
@@ -56,28 +57,28 @@ function GarageInspect.statsFor(
 	return {
 		{
 			id = "speed",
-			label = "Top Speed",
+			label = Strings.t("GARAGE_STAT_SPEED"),
 			valueText = string.format("%d studs/s", effSpeed),
 			fill = math.clamp(effSpeed / 75, 0, 1),
 			color = P.BLUE,
 		},
 		{
 			id = "capacity",
-			label = "Cargo Cap",
+			label = Strings.t("GARAGE_STAT_CAPACITY"),
 			valueText = string.format("%d lbs", effCap),
 			fill = math.clamp(effCap / 2600, 0, 1),
 			color = P.GOLD,
 		},
 		{
 			id = "offroad",
-			label = "Mud Traction",
+			label = Strings.t("GARAGE_STAT_OFFROAD"),
 			valueText = string.format("%d%%", math.floor(effOffRoad * 100 + 0.5)),
 			fill = effOffRoad,
 			color = P.GREEN,
 		},
 		{
 			id = "condition",
-			label = "Condition",
+			label = Strings.t("GARAGE_STAT_CONDITION"),
 			valueText = string.format("%d%%", math.floor(cond + 0.5)),
 			fill = cond / 100,
 			color = if cond >= 60 then P.GREEN elseif cond >= 30 then P.AMBER else P.RED,
@@ -112,7 +113,7 @@ local function partSummary(part: {
 	elseif part.towSlowdown then
 		return string.format("%d%% tow drag", math.floor(part.towSlowdown * 100 + 0.5))
 	end
-	return "Stock part"
+	return Strings.t("GARAGE_STOCK_PART")
 end
 
 function GarageInspect.mount(panel: Frame, button: TextButton)
@@ -123,7 +124,7 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	local Parts = require(Config:WaitForChild("Parts"))
 	local PaintConfig = require(Config:WaitForChild("Paint"))
 
-	button.Text = "Garage"
+	button.Text = Strings.t("GARAGE_BUTTON")
 	panel.Name = "GaragePanel"
 	panel.BackgroundColor3 = P.INK
 	for _, child in panel:GetChildren() do
@@ -143,7 +144,7 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	title.TextColor3 = P.GOLD
 	title.Font = F.TITLE
 	title.TextScaled = true
-	title.Text = "Garage & Inspect"
+	title.Text = Strings.t("GARAGE_TITLE")
 	title.Parent = panel
 	local titleLimit = Instance.new("UITextSizeConstraint")
 	titleLimit.MaxTextSize = 20
@@ -158,7 +159,7 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	close.TextColor3 = P.TEXT
 	close.Font = F.BOLD
 	close.TextScaled = true
-	close.Text = "X"
+	close.Text = Strings.t("CLOSE")
 	close.Parent = panel
 	local closeRound = Instance.new("UICorner")
 	closeRound.CornerRadius = UDim.new(0, 8)
@@ -288,7 +289,7 @@ function GarageInspect.refreshBody(
 		else "StarterPickup"
 	local vehicleDef = Vehicles[vehicleId] or Vehicles.StarterPickup
 	local activeName = customNames[vehicleId] or vehicleDef.displayName
-	title.Text = string.format("%s  -  Garage", activeName)
+	title.Text = Strings.fmt("GARAGE_TITLE_FMT", activeName)
 
 	local cam = Workspace.CurrentCamera
 	local viewportX = if cam then cam.ViewportSize.X else 1920
@@ -332,7 +333,7 @@ function GarageInspect.refreshBody(
 			vehicleDef.displayName,
 			condPct
 		)
-		else string.format("%s  \u{00B7}  Not spawned", activeName)
+		else string.format("%s  \u{00B7}  %s", activeName, Strings.t("GARAGE_NOT_SPAWNED"))
 	statusTitle.Parent = statusCard
 	local stLimit = Instance.new("UITextSizeConstraint")
 	stLimit.MaxTextSize = 15
@@ -342,13 +343,13 @@ function GarageInspect.refreshBody(
 	local flags = {}
 	table.insert(flags, string.format("Bed: %d / %d lbs", loadWeight, loadCap))
 	if vehicleDef.canTow then
-		table.insert(flags, "Tow ready")
+		table.insert(flags, Strings.t("GARAGE_TOW_READY"))
 	end
 	if hitched then
-		table.insert(flags, "Trailer hitched")
+		table.insert(flags, Strings.t("GARAGE_TRAILER_HITCHED"))
 	end
 	if inMud then
-		table.insert(flags, "In mud")
+		table.insert(flags, Strings.t("GARAGE_IN_MUD"))
 	end
 	local statusSub = Instance.new("TextLabel")
 	statusSub.Position = UDim2.fromOffset(58, 30)
@@ -367,7 +368,7 @@ function GarageInspect.refreshBody(
 	subLimit.Parent = statusSub
 
 	-- 2. Stats Bars
-	makeSectionHeader(body, 20, "Performance Stats")
+	makeSectionHeader(body, 20, Strings.t("GARAGE_STATS_HEADER"))
 	local statsContainer = Instance.new("Frame")
 	statsContainer.LayoutOrder = 25
 	statsContainer.Size = UDim2.new(1, -8, 0, 124)
@@ -436,7 +437,7 @@ function GarageInspect.refreshBody(
 	end
 
 	-- 3. Fitted Part Slots (synced from PartsState or Stock defaults)
-	makeSectionHeader(body, 30, "Part Slots")
+	makeSectionHeader(body, 30, Strings.t("GARAGE_SLOTS_HEADER"))
 	for idx, slot in Parts.SLOTS do
 		local partId = fittedBySlot[slot]
 		local part = if typeof(partId) == "string" then Parts.byId(partId) else nil
@@ -500,7 +501,9 @@ function GarageInspect.refreshBody(
 		tierPill.Font = F.BOLD
 		tierPill.TextColor3 = P.TEXT
 		tierPill.TextScaled = true
-		tierPill.Text = if part.price > 0 then "Upgraded" else "Stock"
+		tierPill.Text = if part.price > 0
+			then Strings.t("GARAGE_TAG_UPGRADED")
+			else Strings.t("GARAGE_TAG_STOCK")
 		tierPill.Parent = slotRow
 		local tpCorner = Instance.new("UICorner")
 		tpCorner.CornerRadius = UDim.new(0, 6)
@@ -512,7 +515,7 @@ function GarageInspect.refreshBody(
 	end
 
 	-- 4. Paint Swatches (SetPaint remote)
-	makeSectionHeader(body, 40, "Paint Swatches (Applies Live)")
+	makeSectionHeader(body, 40, Strings.t("GARAGE_PAINT_HEADER"))
 	local swatchGridHolder = Instance.new("Frame")
 	swatchGridHolder.LayoutOrder = 45
 	swatchGridHolder.Size = UDim2.new(1, -8, 0, 0)
@@ -567,7 +570,7 @@ function GarageInspect.refreshBody(
 	end
 
 	-- 5. Rename (local session preview; server persist requested in docs/REMOTES.md)
-	makeSectionHeader(body, 50, "Vehicle Nickname")
+	makeSectionHeader(body, 50, Strings.t("GARAGE_RENAME_HEADER"))
 	local renameCard = Instance.new("Frame")
 	renameCard.LayoutOrder = 55
 	renameCard.Size = UDim2.new(1, -8, 0, 82)
@@ -584,7 +587,7 @@ function GarageInspect.refreshBody(
 	nameBox.BackgroundColor3 = P.TRACK
 	nameBox.TextColor3 = P.TEXT
 	nameBox.PlaceholderColor3 = P.MUTED
-	nameBox.PlaceholderText = "Truck nickname (max 20)..."
+	nameBox.PlaceholderText = Strings.t("GARAGE_RENAME_PLACEHOLDER")
 	nameBox.Text = customNames[vehicleId] or ""
 	nameBox.ClearTextOnFocus = false
 	nameBox.Font = F.BODY
@@ -607,7 +610,7 @@ function GarageInspect.refreshBody(
 	applyBtn.Font = F.BOLD
 	applyBtn.TextColor3 = P.TEXT
 	applyBtn.TextScaled = true
-	applyBtn.Text = "Save"
+	applyBtn.Text = Strings.t("SAVE")
 	applyBtn.Parent = renameCard
 	local abCorner = Instance.new("UICorner")
 	abCorner.CornerRadius = UDim.new(0, 6)
@@ -622,7 +625,7 @@ function GarageInspect.refreshBody(
 	resetBtn.Font = F.BODY
 	resetBtn.TextColor3 = P.MUTED
 	resetBtn.TextScaled = true
-	resetBtn.Text = "Reset"
+	resetBtn.Text = Strings.t("RESET")
 	resetBtn.Parent = renameCard
 	local rbCorner = Instance.new("UICorner")
 	rbCorner.CornerRadius = UDim.new(0, 6)
@@ -638,8 +641,8 @@ function GarageInspect.refreshBody(
 	noteLbl.TextColor3 = P.MUTED
 	noteLbl.TextScaled = true
 	noteLbl.Text = if customNames[vehicleId]
-		then "Local preview active (server save requested in docs/REMOTES.md)"
-		else "Rename applies locally this session (no server rename remote yet)"
+		then Strings.t("GARAGE_RENAME_NOTE_ACTIVE")
+		else Strings.t("GARAGE_RENAME_NOTE_IDLE")
 	noteLbl.Parent = renameCard
 	local nlLim = Instance.new("UITextSizeConstraint")
 	nlLim.MaxTextSize = 12

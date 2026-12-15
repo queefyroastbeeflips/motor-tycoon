@@ -44,6 +44,7 @@ buttonCorner.CornerRadius = UDim.new(0, 8)
 buttonCorner.Parent = button
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
@@ -241,7 +242,7 @@ local function requestOpen()
 	task.delay(4, function()
 		if pendingToken == token and isLoading then
 			isLoading = false
-			errorText = "Could not load stats and titles. Check connection and try again."
+			errorText = Strings.t("STATS_LOAD_ERROR")
 			if frame.Visible then
 				render(lastState)
 			end
@@ -278,7 +279,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 		retry.TextColor3 = P.TEXT
 		retry.Font = F.BOLD
 		retry.TextSize = 15
-		retry.Text = "Retry"
+		retry.Text = Strings.t("RETRY")
 		retry.Parent = box
 		Instance.new("UICorner", retry).CornerRadius = UDim.new(0, 8)
 		retry.Activated:Connect(function()
@@ -293,16 +294,16 @@ render = function(state: any)
 	clearTitles()
 	primaryControl = nil
 	if errorText then
-		stats.Text = "Unavailable"
-		addMessageRow("Error: " .. errorText, P.ERROR, true)
+		stats.Text = Strings.t("UNAVAILABLE")
+		addMessageRow(Strings.fmt("STATS_ERROR_PREFIX_FMT", errorText), P.ERROR, true)
 	elseif isLoading and not state then
-		stats.Text = "Loading..."
-		addMessageRow("Loading stats and titles...", P.MUTED, false)
+		stats.Text = Strings.t("LOADING")
+		addMessageRow(Strings.t("STATS_LOADING_LIST"), P.MUTED, false)
 	elseif not state then
 		stats.Text = "-"
-		addMessageRow("No stats received yet.", P.MUTED, true)
+		addMessageRow(Strings.t("STATS_EMPTY"), P.MUTED, true)
 	else
-		stats.Text = "This session: " .. minutes(state.session or 0)
+		stats.Text = Strings.fmt("STATS_SESSION_FMT", minutes(state.session or 0))
 		local numbers = {
 			money(state.earned or 0),
 			tostring(state.stripped or 0),

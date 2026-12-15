@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -459,7 +460,7 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 			or typeof(new.them) ~= "table"
 			or typeof(new.inventory) ~= "table"
 		then
-			tradeError = "Trade data is incomplete."
+			tradeError = Strings.t("TRADE_INCOMPLETE")
 			frame.Visible = true
 			render()
 			return
@@ -500,8 +501,10 @@ invite.ZIndex = 6
 invite.Parent = gui
 round(invite)
 local inviteText = label(invite, UDim2.new(1, -16, 0, 40), UDim2.fromOffset(8, 4))
-local accept = button(invite, "Accept", GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 42))
-local decline = button(invite, "Decline", RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 42))
+local accept =
+	button(invite, Strings.t("ACCEPT"), GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 42))
+local decline =
+	button(invite, Strings.t("DECLINE"), RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 42))
 local inviteId: string? = nil
 
 local function answer(yes: boolean)

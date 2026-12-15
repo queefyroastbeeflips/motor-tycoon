@@ -40,6 +40,7 @@ gui.Parent = playerGui
 -- Every panel: dark ink with a thin gold edge, as on the welcome card.
 local UiKit = require(script:WaitForChild("UiKit"))
 local IconSheet = require(script:WaitForChild("IconSheet"))
+local Strings = require(script:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local function panelLook(panel: Frame)
@@ -228,7 +229,7 @@ local function renderShop(shopId: string)
 	local cam = Workspace.CurrentCamera
 	local viewportX = if cam then cam.ViewportSize.X else 1920
 	local compact = IconSheet.isCompactCard(viewportX)
-	title.Text = string.format("%s  -  Tier %d", shop.displayName, tier)
+	title.Text = Strings.fmt("SHOP_TITLE_FMT", shop.displayName, tier)
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -263,9 +264,9 @@ local function renderShop(shopId: string)
 			then IconSheet.unlockRequirement(needTier, Progression, formatMoney)
 			else nil
 		local ownedText = if item.kind == "Machine"
-			then string.format("Owned: %d", ownedCount)
-			elseif owned then "Owned: 1/1"
-			else "Owned: 0"
+			then Strings.fmt("SHOP_OWNED_COUNT_FMT", ownedCount)
+			elseif owned then Strings.t("SHOP_OWNED_ONCE")
+			else Strings.t("SHOP_OWNED_ZERO")
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
 		local iconAccent = if owned then P.GREEN elseif locked then P.AMBER else P.GOLD
 
@@ -362,7 +363,7 @@ local function renderShop(shopId: string)
 			pin.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 			pin.Size = UDim2.fromOffset(44, 44)
 			pin.Position = if compact then UDim2.new(1, -110, 1, -4) else UDim2.new(1, -116, 0.5, 0)
-			pin.Text = if isPinned then "Pinned" else "Pin"
+			pin.Text = if isPinned then Strings.t("PINNED") else Strings.t("PIN")
 			pin.TextScaled = true
 			pin.Font = F.BOLD
 			pin.TextColor3 = if isPinned then P.ON_GOLD else P.TEXT
@@ -401,7 +402,7 @@ local function renderShop(shopId: string)
 		size.MinTextSize = UiKit.MIN_READABLE_TEXT
 		size.Parent = buy
 		if owned or locked then
-			buy.Text = if owned then "Owned" else "Locked"
+			buy.Text = if owned then Strings.t("OWNED") else Strings.t("LOCKED")
 			buy.BackgroundColor3 = P.DISABLED
 			buy.AutoButtonColor = false
 			if locked then
@@ -409,7 +410,9 @@ local function renderShop(shopId: string)
 			end
 		else
 			-- Dim, with what is missing, but still pressable: the server has the real balance.
-			buy.Text = if short > 0 then formatMoney(short) .. " short" else "Buy"
+			buy.Text = if short > 0
+				then Strings.fmt("SHOP_SHORT_FMT", formatMoney(short))
+				else Strings.t("BUY")
 			buy.BackgroundColor3 = if short > 0 then Color3.fromRGB(96, 80, 54) else P.GREEN
 			buy.Activated:Connect(function()
 				Remotes.get("Purchase"):FireServer(shopId, item.itemId)

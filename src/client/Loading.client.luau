@@ -5,26 +5,13 @@
 -- removes it.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local Strings = require(script.Parent:WaitForChild("Strings"))
 
 local MIN_SECONDS = 2.5 -- long enough to read one tip
 local MAX_SECONDS = 20 -- never trap a player behind the screen
 local TIP_SECONDS = 4
 
-local TIPS = {
-	"Tow a whole wreck home and strip it in your Dismantle Bay for 25% more.",
-	"Machines next to each other chain. Layout is a skill.",
-	"Mud slows every truck. The Mud Crawler laughs at it.",
-	"Rain and storms bring wrecks you can't find on a sunny day.",
-	"Check the board by the Contract Board. Rumours pay a little and mean a lot.",
-	"Night wrecks drop better loot. Bring a light.",
-	"Carry a bundle crate by hand, or load it into the bed. Don't drive over it.",
-	"Paint and plates are free to try. Collector Gold is earned.",
-	"Fill your Codex for bonuses. Rare finds pay the most.",
-	"Convoy orders pay by weight delivered. Bring friends or bring a big truck.",
-	"Come back every day. Streaks pay.",
-	"Hold E to cut. The torch makes it faster.",
-	"Some things only show up when the weather cooperates.",
-}
+local TIPS = Strings.loadingTips()
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -50,7 +37,7 @@ title.BackgroundTransparency = 1
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 44
 title.TextColor3 = Color3.fromRGB(255, 205, 60)
-title.Text = "MOTOR TYCOON"
+title.Text = Strings.t("LOADING_TITLE")
 title.Parent = background
 
 local subtitle = Instance.new("TextLabel")
@@ -61,7 +48,7 @@ subtitle.BackgroundTransparency = 1
 subtitle.Font = Enum.Font.GothamMedium
 subtitle.TextSize = 18
 subtitle.TextColor3 = Color3.fromRGB(190, 195, 205)
-subtitle.Text = "Salvage and Haul"
+subtitle.Text = Strings.t("LOADING_SUBTITLE")
 subtitle.Parent = background
 
 local tip = Instance.new("TextLabel")
@@ -87,7 +74,7 @@ status.BackgroundTransparency = 1
 status.Font = Enum.Font.GothamMedium
 status.TextSize = 16
 status.TextColor3 = Color3.fromRGB(150, 155, 165)
-status.Text = "Loading..."
+status.Text = Strings.t("LOADING_STATUS")
 status.Parent = background
 
 -- A random first tip so repeat visits differ, then walk the list.

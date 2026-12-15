@@ -120,6 +120,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 end)
 
 -- UI clicks & cash chimes ------------------------------------------------------------------------------------
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local hooked: { [Instance]: boolean } = {}
 local function hook(button: Instance)
@@ -165,7 +166,7 @@ button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
 button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 16
-button.Text = "Sound: on"
+button.Text = Strings.t("AUDIO_ON")
 button.Parent = gui
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
@@ -182,7 +183,7 @@ Instance.new("UICorner").Parent = button
 player:SetAttribute("SfxMuted", muted)
 button.Activated:Connect(function()
 	muted = not muted
-	button.Text = if muted then "Sound: off" else "Sound: on"
+	button.Text = if muted then Strings.t("AUDIO_OFF") else Strings.t("AUDIO_ON")
 	applyVolume()
 	player:SetAttribute("SfxMuted", muted)
 end)

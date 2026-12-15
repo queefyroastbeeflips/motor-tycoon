@@ -10,6 +10,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local TruckHelp = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("TruckHelp")
 )
+local Strings = require(script.Parent:WaitForChild("Strings"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -29,7 +30,7 @@ button.BackgroundTransparency = 0.08
 button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 15
-button.Text = "Bring truck"
+button.Text = Strings.t("TRUCK_BRING")
 button.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
@@ -80,7 +81,7 @@ local function update()
 		and TruckHelp.isTipped(chassis.CFrame.UpVector.Y)
 		and (root.Position - chassis.Position).Magnitude <= TruckHelp.FLIP_RANGE
 	mode = if tipped then "flip" else "recall"
-	button.Text = if tipped then "Flip truck" else "Bring truck"
+	button.Text = if tipped then Strings.t("TRUCK_FLIP") else Strings.t("TRUCK_BRING")
 end
 
 button.Activated:Connect(function()
