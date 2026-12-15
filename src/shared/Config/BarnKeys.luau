@@ -43,4 +43,9 @@ function BarnKeys.contents(rng: PartCatalog.Rng): (string, { Roll })
 	return class, rolls
 end
 
+-- Can the garage be opened right now (key held and the window has passed)? Drives the map ping attribute BarnReady.
+function BarnKeys.ready(keys: number, openedAt: number?, now: number): boolean
+	return keys >= 1 and now >= (openedAt or 0) + BarnKeys.WINDOW_SECONDS
+end
+
 return BarnKeys

@@ -1,5 +1,4 @@
-# Claude run report 2026-12-15 (run 54, 20:38Z)
-Done: C69 Winch.reelSpeed + SPEED_MULT, WinchService uses it behind flag winchTiers (OFF), tests in test_winch.
+# Claude run report 2026-12-15 (run 55, 20:40Z)
+Done: C67. Barn-find keys, notice and window already existed; added BarnKeys.ready and attribute BarnReady (server) for a map ping, tests in test_barn_keys. Request to the minimap owner added to AI_LANES.
 Checks: --require-types exit 0, types 0 new, 118 PASS, stylua src 0. Studio not used.
-Note: cables are bought with cash in the shop; salvage payment not built (owner call).
-Next: C67 barn finds, C70 first-10-minutes hooks, C65 wiring (needs schema bump).
+Next: C70 first-10-minutes hooks, C65 wiring (needs schema bump), C68/C71+ as listed in BACKLOG.

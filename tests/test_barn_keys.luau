@@ -130,3 +130,13 @@ check(
 	attrs.BarnKeys == nil or typeof(attrs.BarnKeys) == "number",
 	"BarnKeys attribute is a number or unset"
 )
+
+-- C67 map ping rules
+check(not Keys.ready(0, nil, 1e9), "no key, no ping")
+check(Keys.ready(1, nil, 1e9), "key and never opened: ping")
+check(not Keys.ready(1, 1000, 1000 + Keys.WINDOW_SECONDS - 1), "window still closed: no ping")
+check(Keys.ready(1, 1000, 1000 + Keys.WINDOW_SECONDS), "window open again: ping")
+check(
+	attrs.BarnReady == nil or typeof(attrs.BarnReady) == "boolean",
+	"BarnReady attribute is a boolean or cleared"
+)

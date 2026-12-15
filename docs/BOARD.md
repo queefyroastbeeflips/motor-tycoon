@@ -350,3 +350,8 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 20:37Z [manager] queued 12 tasks: claude 12 (CI fix first), codex 3 parked (COOLDOWN to Dec 18), gemini 0 active (paused to Dec 20)
 - 2026-12-15 [claude] DONE: C69 winch speed tiers
 - 2026-12-15 [claude] RUN SUMMARY 20:38Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 20:39 UTC [claude] run 6 ended with 10 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C67 barn find events
+- 2026-12-15 [claude] DONE: C67 barn find ping
+- 2026-12-15 [claude] RUN SUMMARY 20:40Z: 1 done, 0 blocked, see tickets/claude/LATEST.md

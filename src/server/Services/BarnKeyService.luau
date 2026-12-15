@@ -35,6 +35,13 @@ local function publish(player: Player)
 	if player:GetAttribute("BarnKeys") ~= keys then
 		player:SetAttribute("BarnKeys", keys)
 	end
+	-- Map ping (C67): true while a key is held and the window is open, so a minimap can mark the hidden barn.
+	local ready = if data and keys
+		then BarnKeys.ready(keys, data.stats.barnOpenedAt, os.time())
+		else nil
+	if player:GetAttribute("BarnReady") ~= ready then
+		player:SetAttribute("BarnReady", ready)
+	end
 end
 
 -- Called for every finished strip.
