@@ -84,3 +84,6 @@ The ordered, lane-by-lane work list is docs/BACKLOG.md, with the ticket quality 
 
 ## Fast path (saves usage)
 At the start of a Manager run, if (a) no new DONE results or BOARD lines since your last run, (b) each lane already has enough open work (Gemini 5+ tickets in OPEN, Claude and Codex 2+ tasks in MANAGER_READY), and (c) CI is green, then do NOT re-run tests or re-plan: reply "queues full, nothing new" in one line and stop. Otherwise refill queues from BACKLOG.md and do the full run.
+
+## Studio QA is its own job
+Studio checks are run by the Studio QA job (docs/STUDIO_QA_PROMPT.md), not the Manager. Any lane that needs a Studio check adds it under "## Studio QA" in docs/tickets/MANAGER_READY.md. The job only opens Studio when items are waiting and the lock is free, and never publishes.

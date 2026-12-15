@@ -20,3 +20,5 @@ Rules: never publish or release to Roblox, never spend money, never type or stor
 - Stuck rule: if a command fails or hangs twice, or a task takes more than about 15 minutes with no progress, stop that task, write one BOARD line "[codex] BLOCKED: <task>: <why>", and move to the next task. Do not retry the same thing a third time. Never wait for input; no human is watching.
 - Do not start a second long job (full test suite, big script) while one of yours is still running.
 - Finish by 50 minutes: commit and push what is checked, then write the summary. Unfinished work stays uncommitted only if its checks fail; note it in BOARD.md.
+- Shared logs: at the end of every run, also commit and push the shared log files you touched (docs/BOARD.md, docs/HANDOFF.md, docs/QUOTA_STATUS.md, docs/tickets/MANAGER_READY.md, docs/BACKLOG.md, docs/AI_LANES.md request lines), even if you had no code to commit. Never leave them uncommitted.
+- Things that need Studio (spawn pads, drive routes, UI at real sizes, flags): add them under "## Studio QA" in docs/tickets/MANAGER_READY.md (what to check, where, expected result). The Studio QA job runs them; do not wait for it.
