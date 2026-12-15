@@ -1,0 +1,297 @@
+-- Offline checks for TradeAuctionHelper item -> IconSheet mapping, rarity borders, confirm/cancel flows, and formatting (G24).
+local load = newServer({}, nil)
+local TradeAuctionHelper = load("TradeAuctionHelper")
+local IconSheet = load("IconSheet")
+local SkinSwatches = load("SkinSwatches")
+
+-- ---- item classification: icon sheet tiles + rarity borders ----
+local vehicleCases = {
+	{
+		kind = "vehicle",
+		id = "HeavyPickup",
+		name = "Heavy-Duty Pickup",
+		wantIcon = "Wheel",
+		wantRarity = 1,
+	},
+	{ kind = "vehicle", id = "TowTruck", name = "Tow Truck", wantIcon = "Winch", wantRarity = 1 },
+	{ kind = "vehicle", id = "Flatbed", name = "Flatbed Truck", wantIcon = "Bed", wantRarity = 2 },
+	{ kind = "vehicle", id = "Forklift", name = "Forklift", wantIcon = "Frame", wantRarity = 2 },
+}
+
+for _, tc in vehicleCases do
+	local got = TradeAuctionHelper.classifyItem(tc)
+	check(
+		got.iconKey == tc.wantIcon,
+		tc.id .. " icon is " .. tc.wantIcon .. " (got " .. got.iconKey .. ")"
+	)
+	check(IconSheet.TILES[got.iconKey] ~= nil, tc.id .. " icon exists in IconSheet.TILES")
+	check(got.rarity == tc.wantRarity, tc.id .. " rarity is " .. tostring(tc.wantRarity))
+	check(
+		got.borderColor == SkinSwatches.rarityColor(tc.wantRarity),
+		tc.id .. " border matches SkinSwatches"
+	)
+end
+
+local partCases = {
+	{
+		kind = "part",
+		id = "p1",
+		name = "Rare Pickup Engine (Mint)",
+		wantIcon = "Engine",
+		wantRarity = 3,
+	},
+	{
+		kind = "part",
+		id = "p2",
+		name = "Uncommon Sedan Wheel Set (Worn)",
+		wantIcon = "Wheel",
+		wantRarity = 2,
+	},
+	{
+		kind = "part",
+		id = "p3",
+		name = "Common Compact Cube (Good)",
+		wantIcon = "Cube",
+		wantRarity = 1,
+	},
+	{
+		kind = "part",
+		id = "p4",
+		name = "Epic Classic Chrome Trim (Good)",
+		wantIcon = "ChromeTrim",
+		wantRarity = 4,
+	},
+	{
+		kind = "part",
+		id = "p5",
+		name = "Legendary Classic Badge (Mint)",
+		wantIcon = "VintageBadge",
+		wantRarity = 5,
+	},
+	{
+		kind = "part",
+		id = "p6",
+		name = "Mythic Industrial Motor (Mint)",
+		wantIcon = "Electrical",
+		wantRarity = 6,
+	},
+	{
+		kind = "part",
+		id = "p7",
+		name = "Rare Heavy Guard",
+		slot = "bumper",
+		wantIcon = "Bumper",
+		wantRarity = 3,
+	},
+}
+
+for _, tc in partCases do
+	local got = TradeAuctionHelper.classifyItem(tc)
+	check(
+		got.iconKey == tc.wantIcon,
+		tc.id .. " icon is " .. tc.wantIcon .. " (got " .. got.iconKey .. ")"
+	)
+	check(IconSheet.TILES[got.iconKey] ~= nil, tc.id .. " icon exists in IconSheet.TILES")
+	check(got.rarity == tc.wantRarity, tc.id .. " rarity is " .. tostring(tc.wantRarity))
+	check(
+		got.borderColor == SkinSwatches.rarityColor(tc.wantRarity),
+		tc.id .. " border matches SkinSwatches"
+	)
+end
+
+local itemAndSkinCases = {
+	{
+		kind = "item",
+		id = "i1",
+		name = "Chrome paint",
+		wantIcon = "SpectralChrome",
+		wantRarity = 4,
+	},
+	{
+		kind = "item",
+		id = "i2",
+		name = "Candy Apple paint",
+		wantIcon = "SpectralChrome",
+		wantRarity = 2,
+	},
+	{
+		kind = "item",
+		id = "i3",
+		name = "Sandstorm paint",
+		wantIcon = "SpectralChrome",
+		wantRarity = 1,
+	},
+	{
+		kind = "item",
+		id = "i4",
+		name = "Collector Gold paint",
+		wantIcon = "GoldWire",
+		wantRarity = 0,
+	},
+	{
+		kind = "skin",
+		id = "e_chrome",
+		name = "Chrome paint",
+		wantIcon = "SpectralChrome",
+		wantRarity = 4,
+	},
+	{
+		kind = "skin",
+		id = "rush_orange",
+		name = "Rush Orange paint",
+		wantIcon = "SpectralChrome",
+		wantRarity = 0,
+	},
+}
+
+for _, tc in itemAndSkinCases do
+	local got = TradeAuctionHelper.classifyItem(tc)
+	check(
+		got.iconKey == tc.wantIcon,
+		tc.id .. " icon is " .. tc.wantIcon .. " (got " .. got.iconKey .. ")"
+	)
+	check(IconSheet.TILES[got.iconKey] ~= nil, tc.id .. " icon exists in IconSheet.TILES")
+	check(got.rarity == tc.wantRarity, tc.id .. " rarity is " .. tostring(tc.wantRarity))
+	check(
+		got.borderColor == SkinSwatches.rarityColor(tc.wantRarity),
+		tc.id .. " border matches SkinSwatches"
+	)
+end
+
+-- Uncommon must not be misclassified as Common, and nil input safely falls back.
+check(
+	TradeAuctionHelper.parseRarity("Uncommon Sedan Door (Good)") == 2,
+	"Uncommon parsed as 2, not 1"
+)
+local fallback = TradeAuctionHelper.classifyItem(nil)
+check(
+	fallback.iconKey == "Bolts" and fallback.rarity == 0,
+	"nil item falls back to Bolts / Standard"
+)
+check(
+	fallback.borderColor == SkinSwatches.rarityColor(0),
+	"fallback border matches Standard rarity"
+)
+
+-- ---- trade confirm & cancel states ----
+local sNeedLock = TradeAuctionHelper.confirmState(false, false, false, false, 0)
+check(
+	not sNeedLock.ready and sNeedLock.tone == "need_lock" and sNeedLock.label == "Lock First",
+	"need_lock state"
+)
+
+local sWaitPartner = TradeAuctionHelper.confirmState(true, false, false, false, 0)
+check(
+	not sWaitPartner.ready
+		and sWaitPartner.tone == "wait_partner"
+		and sWaitPartner.label == "Wait for Partner",
+	"wait_partner state"
+)
+
+local sLockedWait = TradeAuctionHelper.confirmState(true, false, false, false, 1.2)
+check(
+	not sLockedWait.ready and sLockedWait.tone == "locked_wait" and sLockedWait.label == "Wait (2s)",
+	"locked_wait countdown state"
+)
+
+local sCountdown = TradeAuctionHelper.confirmState(true, true, false, false, 2.2)
+check(
+	not sCountdown.ready and sCountdown.tone == "countdown" and sCountdown.label == "Confirm in 3s",
+	"both-locked countdown state"
+)
+
+local sReady = TradeAuctionHelper.confirmState(true, true, false, false, 0)
+check(sReady.ready and sReady.tone == "ready" and sReady.label == "Confirm Trade", "ready state")
+
+local sConfirmed = TradeAuctionHelper.confirmState(true, true, true, false, 0)
+check(
+	not sConfirmed.ready and sConfirmed.label == "Confirmed (Wait)",
+	"waiting for partner confirm"
+)
+
+local sCompleting = TradeAuctionHelper.confirmState(true, true, true, true, 0)
+check(not sCompleting.ready and sCompleting.label == "Completing...", "both confirmed completing")
+
+local cNoSession = TradeAuctionHelper.cancelPromptState(false, false)
+check(not cNoSession.armed and cNoSession.label == "Close", "cancel with no session closes")
+local cIdle = TradeAuctionHelper.cancelPromptState(false, true)
+check(not cIdle.armed and cIdle.label == "Cancel", "unarmed active trade cancel")
+local cArmed = TradeAuctionHelper.cancelPromptState(true, true)
+check(cArmed.armed and cArmed.label == "End Trade?", "armed active trade cancel")
+
+-- ---- auction row formatting, 2-step armed states, price & error formatting ----
+local buyRow = { id = "b1", name = "Rare Pickup Engine (Mint)", price = 1250, seller = "Alex" }
+local buyUnarmed = TradeAuctionHelper.formatAuctionRow("Buy", buyRow, nil, 0.1)
+check(not buyUnarmed.armed and buyUnarmed.actionLabel == "Buy", "Buy row unarmed label")
+check(string.find(buyUnarmed.subtitle, "$1,250", 1, true) ~= nil, "Buy row formats money")
+local buyArmed = TradeAuctionHelper.formatAuctionRow("Buy", buyRow, "b1", 0.1)
+check(
+	buyArmed.armed and buyArmed.actionLabel == "Confirm Buy" and buyArmed.actionHint ~= nil,
+	"Buy row armed confirmation"
+)
+
+local sellRow = { id = "s1", name = "Chrome paint", low = 500, high = 2000 }
+local sellArmed = TradeAuctionHelper.formatAuctionRow("Sell", sellRow, "s1", 0.1)
+check(sellArmed.armed and sellArmed.actionLabel == "Confirm Sell", "Sell row armed label")
+check(
+	string.find(sellArmed.subtitle, "$500", 1, true) ~= nil
+		and string.find(sellArmed.subtitle, "$2,000", 1, true) ~= nil,
+	"Sell row range"
+)
+
+local mineRow = { id = "m1", name = "Sandstorm paint", price = 900 }
+local mineUnarmed = TradeAuctionHelper.formatAuctionRow("Mine", mineRow, nil, 0.15)
+check(not mineUnarmed.armed and mineUnarmed.actionLabel == "Cancel", "Mine row unarmed Cancel")
+check(string.find(mineUnarmed.subtitle, "15% fee", 1, true) ~= nil, "Mine row shows fee percentage")
+local mineArmed = TradeAuctionHelper.formatAuctionRow("Mine", mineRow, "m1", 0.15)
+check(
+	mineArmed.armed and mineArmed.actionLabel == "Confirm Cancel",
+	"Mine row 2-step Confirm Cancel"
+)
+
+local pOk = TradeAuctionHelper.validateSellPrice("$1,500", 500, 2000)
+check(pOk.valid and pOk.price == 1500, "formatted price string accepted")
+local pLow = TradeAuctionHelper.validateSellPrice("100", 500, 2000)
+check(
+	not pLow.valid and string.find(pLow.errorText or "", "$500", 1, true) ~= nil,
+	"low price error includes minimum"
+)
+local pHigh = TradeAuctionHelper.validateSellPrice("9999", 500, 2000)
+check(
+	not pHigh.valid and string.find(pHigh.errorText or "", "$2,000", 1, true) ~= nil,
+	"high price error includes maximum"
+)
+local pBad = TradeAuctionHelper.validateSellPrice("nope", 500, 2000)
+check(not pBad.valid and pBad.errorText ~= nil, "non-numeric price rejected")
+
+check(
+	TradeAuctionHelper.formatErrorBanner("  Network timeout  ", "Fallback")
+		== "Error: Network timeout",
+	"error banner trims and prefixes"
+)
+check(
+	TradeAuctionHelper.formatErrorBanner("Error: Already prefixed", "Fallback")
+		== "Error: Already prefixed",
+	"error banner does not double prefix"
+)
+check(
+	TradeAuctionHelper.formatErrorBanner("", "Could not load.") == "Error: Could not load.",
+	"empty error uses fallback"
+)
+
+for _, pair in
+	{
+		{ "trade", "yours" },
+		{ "trade", "theirs" },
+		{ "trade", "vehicle" },
+		{ "auction", "Buy" },
+		{ "auction", "Sell" },
+		{ "auction", "Mine" },
+	}
+do
+	local empty = TradeAuctionHelper.emptyStateText(pair[1], pair[2])
+	check(
+		#empty.title > 0 and #empty.detail > 0,
+		"empty state text non-empty for " .. pair[1] .. "/" .. pair[2]
+	)
+end

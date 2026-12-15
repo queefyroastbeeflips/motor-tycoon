@@ -12,7 +12,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local TradeAuctionHelper = require(script.Parent:WaitForChild("TradeAuctionHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -21,6 +23,7 @@ local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local WHITE = P.TEXT
 local DARK = P.INK
+local CARD = P.CARD
 local ROW = P.ROW
 local GREEN = P.GREEN
 local BLUE = P.BLUE
@@ -36,15 +39,30 @@ gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local function round(parent: Instance)
+local function round(parent: Instance, radius: number?)
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
+	corner.CornerRadius = UDim.new(0, radius or 8)
 	corner.Parent = parent
+end
+
+local function addStroke(
+	parent: Instance,
+	color: Color3,
+	thickness: number?,
+	transparency: number?
+): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Thickness = thickness or 1.5
+	stroke.Color = color
+	stroke.Transparency = transparency or 0.25
+	stroke.Parent = parent
+	return stroke
 end
 
 local function button(
 	parent: Instance,
-	label: string,
+	labelText: string,
 	color: Color3,
 	size: UDim2,
 	pos: UDim2
@@ -56,7 +74,7 @@ local function button(
 	made.TextColor3 = WHITE
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
-	made.Text = label
+	made.Text = labelText
 	made.Parent = parent
 	round(made)
 	return made
@@ -79,7 +97,7 @@ end
 
 local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	local list = Instance.new("ScrollingFrame")
-	list.BackgroundColor3 = ROW
+	list.BackgroundColor3 = P.TRACK
 	list.BorderSizePixel = 0
 	list.Position = pos
 	list.Size = size
@@ -89,8 +107,14 @@ local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	list.ScrollBarThickness = 6
 	list.Parent = parent
 	round(list)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 4)
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.PaddingRight = UDim.new(0, 4)
+	pad.Parent = list
 	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 4)
+	layout.Padding = UDim.new(0, 5)
 	layout.Parent = list
 	return list
 end
@@ -101,10 +125,12 @@ frame.BackgroundColor3 = DARK
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
-round(frame)
-UiKit.fit(frame, 560, 460)
+round(frame, 10)
+addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+UiKit.fit(frame, 580, 480)
 
-local title = label(frame, UDim2.new(1, -60, 0, 40), UDim2.fromOffset(12, 0))
+local title = label(frame, UDim2.new(1, -108, 0, 40), UDim2.fromOffset(12, 4))
+title.Font = F.TITLE
 title.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
@@ -112,10 +138,19 @@ do
 	limit.MinTextSize = 12
 	limit.Parent = title
 end
-local cancelButton = button(frame, "X", RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
+local cancelButton = button(frame, "Cancel", RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
+cancelButton.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = 11
+	limit.Parent = cancelButton
+end
 
-local yoursTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.fromOffset(10, 44))
-local theirsTitle = label(frame, UDim2.new(0.5, -14, 0, 22), UDim2.new(0.5, 4, 0, 44))
+local yoursTitle = label(frame, UDim2.new(0.5, -14, 0, 20), UDim2.fromOffset(10, 50))
+yoursTitle.Font = F.BOLD
+local theirsTitle = label(frame, UDim2.new(0.5, -14, 0, 20), UDim2.new(0.5, 4, 0, 50))
+theirsTitle.Font = F.BOLD
 for _, header in { yoursTitle, theirsTitle } do
 	header.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
@@ -123,81 +158,575 @@ for _, header in { yoursTitle, theirsTitle } do
 	limit.MinTextSize = 10
 	limit.Parent = header
 end
-local yours = listIn(frame, UDim2.fromOffset(8, 68), UDim2.new(0.5, -12, 0, 110))
-local theirs = listIn(frame, UDim2.new(0.5, 4, 0, 68), UDim2.new(0.5, -12, 0, 110))
+local yours = listIn(frame, UDim2.fromOffset(8, 72), UDim2.new(0.5, -12, 0, 112))
+local theirs = listIn(frame, UDim2.new(0.5, 4, 0, 72), UDim2.new(0.5, -12, 0, 112))
+local theirsStroke = addStroke(theirs, P.ROW, 1, 0.5)
 
 local tabButtons: { [string]: TextButton } = {}
-for index, tab in TABS do
+local tabOrder: { TextButton } = {}
+for index, tabDef in TABS do
 	local tabBtn = button(
 		frame,
-		tab[2],
+		tabDef[2],
 		ROW,
 		UDim2.new(0.25, -8, 0, 44),
-		UDim2.new((index - 1) / 4, 8, 0, 184)
+		UDim2.new((index - 1) / 4, 8, 0, 190)
 	)
 	tabBtn.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 15
+	limit.MaxTextSize = 14
 	limit.MinTextSize = 10
 	limit.Parent = tabBtn
-	tabButtons[tab[1]] = tabBtn
+	tabButtons[tabDef[1]] = tabBtn
+	table.insert(tabOrder, tabBtn)
 end
-local inventory = listIn(frame, UDim2.fromOffset(8, 232), UDim2.new(1, -16, 1, -322))
-local note = label(frame, UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -86))
+local inventory = listIn(frame, UDim2.fromOffset(8, 240), UDim2.new(1, -16, 1, -338))
+
+local statusBanner = Instance.new("Frame")
+statusBanner.BackgroundColor3 = CARD
+statusBanner.Size = UDim2.new(1, -16, 0, 40)
+statusBanner.Position = UDim2.new(0, 8, 1, -94)
+statusBanner.Parent = frame
+round(statusBanner)
+local statusStroke = addStroke(statusBanner, P.ROW, 1, 0.35)
+
+local note = label(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2))
 note.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 14
+	limit.MaxTextSize = 13
 	limit.MinTextSize = 10
 	limit.Parent = note
 end
-local lockButton = button(frame, "Lock", BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
+
+local lockButton =
+	button(frame, "Lock Offer", BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
+lockButton.TextScaled = true
 local confirmButton =
-	button(frame, "Confirm", GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
+	button(frame, "Lock First", ROW, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
+confirmButton.TextScaled = true
+for _, btn in { lockButton, confirmButton } do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 11
+	limit.Parent = btn
+end
+
+local function isShortViewport(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera ~= nil and camera.ViewportSize.Y < 500
+end
+
+local function isCompactViewport(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera ~= nil and IconSheet.isCompactCard(camera.ViewportSize.X)
+end
 
 local function layoutTrade()
-	local camera = Workspace.CurrentCamera
-	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	local short = isShortViewport()
 	if short then
-		title.Size = UDim2.new(0.45, -16, 0, 36)
-		title.Position = UDim2.fromOffset(10, 2)
-		note.Size = UDim2.new(0.55, -56, 0, 34)
-		note.Position = UDim2.new(0.45, 0, 0, 4)
-		yoursTitle.Size = UDim2.new(0.45, -14, 0, 18)
-		yoursTitle.Position = UDim2.fromOffset(8, 40)
-		yours.Size = UDim2.new(0.45, -14, 0, 62)
-		yours.Position = UDim2.fromOffset(8, 58)
-		theirsTitle.Size = UDim2.new(0.45, -14, 0, 18)
-		theirsTitle.Position = UDim2.fromOffset(8, 122)
+		title.Size = UDim2.new(0.45, -16, 0, 38)
+		title.Position = UDim2.fromOffset(10, 4)
+		cancelButton.Size = UDim2.fromOffset(88, 44)
+		cancelButton.Position = UDim2.new(1, -92, 0, 2)
+		statusBanner.Size = UDim2.new(0.55, -100, 0, 40)
+		statusBanner.Position = UDim2.new(0.45, 4, 0, 4)
+		yoursTitle.Size = UDim2.new(0.45, -14, 0, 16)
+		yoursTitle.Position = UDim2.fromOffset(8, 48)
+		yours.Size = UDim2.new(0.45, -14, 0, 58)
+		yours.Position = UDim2.fromOffset(8, 64)
+		theirsTitle.Size = UDim2.new(0.45, -14, 0, 16)
+		theirsTitle.Position = UDim2.fromOffset(8, 124)
 		theirs.Size = UDim2.new(0.45, -14, 0, 60)
 		theirs.Position = UDim2.fromOffset(8, 140)
-		for index, tab in TABS do
-			local tabBtn = tabButtons[tab[1]]
-			tabBtn.Size = UDim2.new(0.1375, -6, 0, 44)
-			tabBtn.Position = UDim2.new(0.45 + (index - 1) * 0.1375, 4, 0, 42)
+		for index, tabDef in TABS do
+			local tabBtn = tabButtons[tabDef[1]]
+			tabBtn.Size = UDim2.new(0.1375, -5, 0, 44)
+			tabBtn.Position = UDim2.new(0.45 + (index - 1) * 0.1375, 4, 0, 48)
 		end
-		inventory.Size = UDim2.new(0.55, -12, 0, 110)
-		inventory.Position = UDim2.new(0.45, 4, 0, 90)
+		inventory.Size = UDim2.new(0.55, -12, 0, 104)
+		inventory.Position = UDim2.new(0.45, 4, 0, 96)
 	else
-		title.Size = UDim2.new(1, -60, 0, 40)
-		title.Position = UDim2.fromOffset(12, 0)
-		note.Size = UDim2.new(1, -24, 0, 34)
-		note.Position = UDim2.new(0, 12, 1, -86)
-		yoursTitle.Size = UDim2.new(0.5, -14, 0, 22)
-		yoursTitle.Position = UDim2.fromOffset(10, 44)
-		yours.Size = UDim2.new(0.5, -12, 0, 110)
-		yours.Position = UDim2.fromOffset(8, 68)
-		theirsTitle.Size = UDim2.new(0.5, -14, 0, 22)
-		theirsTitle.Position = UDim2.new(0.5, 4, 0, 44)
-		theirs.Size = UDim2.new(0.5, -12, 0, 110)
-		theirs.Position = UDim2.new(0.5, 4, 0, 68)
-		for index, tab in TABS do
-			local tabBtn = tabButtons[tab[1]]
+		title.Size = UDim2.new(1, -108, 0, 40)
+		title.Position = UDim2.fromOffset(12, 4)
+		cancelButton.Size = UDim2.fromOffset(92, 44)
+		cancelButton.Position = UDim2.new(1, -98, 0, 4)
+		statusBanner.Size = UDim2.new(1, -16, 0, 40)
+		statusBanner.Position = UDim2.new(0, 8, 1, -94)
+		yoursTitle.Size = UDim2.new(0.5, -14, 0, 20)
+		yoursTitle.Position = UDim2.fromOffset(10, 50)
+		yours.Size = UDim2.new(0.5, -12, 0, 112)
+		yours.Position = UDim2.fromOffset(8, 72)
+		theirsTitle.Size = UDim2.new(0.5, -14, 0, 20)
+		theirsTitle.Position = UDim2.new(0.5, 4, 0, 50)
+		theirs.Size = UDim2.new(0.5, -12, 0, 112)
+		theirs.Position = UDim2.new(0.5, 4, 0, 72)
+		for index, tabDef in TABS do
+			local tabBtn = tabButtons[tabDef[1]]
 			tabBtn.Size = UDim2.new(0.25, -8, 0, 44)
-			tabBtn.Position = UDim2.new((index - 1) / 4, 8, 0, 184)
+			tabBtn.Position = UDim2.new((index - 1) / 4, 8, 0, 190)
 		end
-		inventory.Size = UDim2.new(1, -16, 1, -322)
-		inventory.Position = UDim2.fromOffset(8, 232)
+		inventory.Size = UDim2.new(1, -16, 1, -338)
+		inventory.Position = UDim2.fromOffset(8, 240)
+	end
+end
+
+-- ---- state ----
+local session: any = nil
+local shownAt = 0 -- os.clock() when the countdown was last set
+local tab = "vehicle"
+local lastTheirs = ""
+local tradeError: string? = nil
+local serverMessage = ""
+local pendingToken = 0
+local cancelArmed = false
+local partnerFlashUntil = 0
+local lastFocusZone = "lock"
+local lastFocusIndex = 1
+
+local render: () -> ()
+
+local function kindOf(rows: { any }): string
+	local ids = {}
+	for _, row in rows do
+		table.insert(ids, row.kind .. ":" .. row.id)
+	end
+	return table.concat(ids, ",")
+end
+
+local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
+	if tradeError then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusStroke.Color = P.ERROR
+		note.TextColor3 = P.ERROR
+		note.Text = TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE"))
+		return
+	end
+	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
+	if cancelState.armed then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(66, 46, 24)
+		statusStroke.Color = P.AMBER
+		note.TextColor3 = P.GOLD
+		note.Text = cancelState.hint
+		return
+	end
+	if os.clock() < partnerFlashUntil then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 54, 24)
+		statusStroke.Color = YELLOW
+		note.TextColor3 = YELLOW
+		note.Text = "[!] Partner changed their offer. Review before locking."
+		return
+	end
+	statusBanner.BackgroundColor3 = CARD
+	if serverMessage ~= "" then
+		statusStroke.Color = BLUE
+		note.TextColor3 = WHITE
+		note.Text = serverMessage
+	elseif confirmInfo then
+		statusStroke.Color = if confirmInfo.ready then GREEN else P.ROW
+		note.TextColor3 = if confirmInfo.ready then Color3.fromRGB(165, 245, 190) else P.MUTED
+		note.Text = confirmInfo.sublabel
+	else
+		statusStroke.Color = P.ROW
+		note.TextColor3 = P.MUTED
+		note.Text = "Select items below to build your trade offer."
+	end
+end
+
+local function sendOffer(rows: { any })
+	if not session then
+		return
+	end
+	cancelArmed = false
+	local list = {}
+	for _, row in rows do
+		table.insert(list, { kind = row.kind, id = row.id })
+	end
+	pendingToken += 1
+	local token = pendingToken
+	serverMessage = "Updating offer..."
+	updateStatusBanner(nil)
+	Remotes.get("TradeOffer"):FireServer(session.id, list)
+	task.delay(4, function()
+		if pendingToken == token and frame.Visible then
+			serverMessage = "Offer update timed out. Tap an item to try again."
+			updateStatusBanner(nil)
+		end
+	end)
+end
+
+local function clear(list: ScrollingFrame)
+	for _, child in list:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+end
+
+local function addStatusCard(
+	list: ScrollingFrame,
+	titleText: string,
+	detailText: string,
+	accentColor: Color3
+)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -4, 0, if isShortViewport() then 48 else 56)
+	card.BackgroundColor3 = CARD
+	card.Parent = list
+	round(card, 6)
+	addStroke(card, accentColor, 1, 0.45)
+
+	local heading = label(card, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 6))
+	heading.Font = F.BOLD
+	heading.TextColor3 = accentColor
+	heading.TextScaled = true
+	heading.Text = titleText
+	local hLimit = Instance.new("UITextSizeConstraint")
+	hLimit.MaxTextSize = 13
+	hLimit.MinTextSize = 10
+	hLimit.Parent = heading
+
+	local detail = label(card, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 25))
+	detail.TextColor3 = P.MUTED
+	detail.TextScaled = true
+	detail.Text = detailText
+	local dLimit = Instance.new("UITextSizeConstraint")
+	dLimit.MaxTextSize = 11
+	dLimit.MinTextSize = 9
+	dLimit.Parent = detail
+end
+
+local function addItemCard(
+	list: ScrollingFrame,
+	row: any,
+	actionTag: string?,
+	bgColor: Color3,
+	onTap: (() -> ())?
+): TextButton?
+	local info = TradeAuctionHelper.classifyItem(row)
+	local short = isShortViewport()
+	local compact = isCompactViewport()
+	local cardHeight = if short then 48 else 54
+	local iconSize = if short or compact then 36 else 40
+
+	local card: GuiObject
+	local tapButton: TextButton? = nil
+	if onTap then
+		local btn = Instance.new("TextButton")
+		btn.Text = ""
+		btn.AutoButtonColor = true
+		btn.Selectable = true
+		btn.Activated:Connect(onTap)
+		card = btn
+		tapButton = btn
+	else
+		local box = Instance.new("Frame")
+		box.Selectable = false
+		card = box
+	end
+
+	card.Size = UDim2.new(1, -4, 0, cardHeight)
+	card.BackgroundColor3 = bgColor
+	card.Parent = list
+	round(card, 6)
+	addStroke(card, info.borderColor, 1.5, 0.2)
+
+	IconSheet.createIconBadge(
+		card,
+		info.iconKey,
+		iconSize,
+		UDim2.new(0, 6, 0.5, -iconSize / 2),
+		info.borderColor,
+		false
+	)
+
+	local showTag = actionTag ~= nil and not compact and not short
+	local textX = iconSize + 12
+	local textWidthOffset = -(textX + (if showTag then 72 else 8))
+
+	local nameLbl = label(card, UDim2.new(1, textWidthOffset, 0, 22), UDim2.fromOffset(textX, 5))
+	nameLbl.Font = F.BOLD
+	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	nameLbl.TextScaled = true
+	nameLbl.Text = tostring(row.name or "Item")
+	local nLimit = Instance.new("UITextSizeConstraint")
+	nLimit.MaxTextSize = 14
+	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nLimit.Parent = nameLbl
+
+	local metaLbl =
+		label(card, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, cardHeight - 23))
+	metaLbl.TextColor3 = info.borderColor
+	metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	metaLbl.TextScaled = true
+	metaLbl.Text = string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
+	local mLimit = Instance.new("UITextSizeConstraint")
+	mLimit.MaxTextSize = 12
+	mLimit.MinTextSize = 10
+	mLimit.Parent = metaLbl
+
+	if showTag and actionTag then
+		local pill = Instance.new("TextLabel")
+		pill.AnchorPoint = Vector2.new(1, 0.5)
+		pill.Position = UDim2.new(1, -8, 0.5, 0)
+		pill.Size = UDim2.fromOffset(60, 24)
+		pill.BackgroundColor3 = DARK
+		pill.BackgroundTransparency = 0.25
+		pill.Font = F.BOLD
+		pill.TextColor3 = WHITE
+		pill.TextScaled = true
+		pill.Text = actionTag
+		pill.Parent = card
+		round(pill, 6)
+		local pLimit = Instance.new("UITextSizeConstraint")
+		pLimit.MaxTextSize = 11
+		pLimit.MinTextSize = 9
+		pLimit.Parent = pill
+	end
+
+	return tapButton
+end
+
+local function wireFocusOrder(yourBtns: { TextButton }, invBtns: { TextButton })
+	local activeTabBtn = tabButtons[tab] or tabOrder[1]
+	local firstYour = yourBtns[1]
+	local lastYour = yourBtns[#yourBtns]
+	local firstInv = invBtns[1]
+	local lastInv = invBtns[#invBtns]
+
+	cancelButton.NextSelectionUp = cancelButton
+	cancelButton.NextSelectionLeft = tabOrder[#tabOrder]
+	cancelButton.NextSelectionRight = cancelButton
+	cancelButton.NextSelectionDown = firstYour or activeTabBtn
+
+	for i, btn in yourBtns do
+		btn.NextSelectionUp = if i > 1 then yourBtns[i - 1] else cancelButton
+		btn.NextSelectionDown = if i < #yourBtns then yourBtns[i + 1] else activeTabBtn
+		btn.NextSelectionLeft = btn
+		btn.NextSelectionRight = activeTabBtn
+	end
+
+	for i, tabBtn in tabOrder do
+		tabBtn.NextSelectionLeft = if i > 1 then tabOrder[i - 1] else tabOrder[#tabOrder]
+		tabBtn.NextSelectionRight = if i < #tabOrder then tabOrder[i + 1] else cancelButton
+		tabBtn.NextSelectionUp = lastYour or cancelButton
+		tabBtn.NextSelectionDown = firstInv or lockButton
+	end
+
+	for i, btn in invBtns do
+		btn.NextSelectionUp = if i > 1 then invBtns[i - 1] else activeTabBtn
+		btn.NextSelectionDown = if i < #invBtns then invBtns[i + 1] else lockButton
+		btn.NextSelectionLeft = firstYour or btn
+		btn.NextSelectionRight = btn
+	end
+
+	lockButton.NextSelectionUp = lastInv or activeTabBtn
+	lockButton.NextSelectionDown = lockButton
+	lockButton.NextSelectionLeft = cancelButton
+	lockButton.NextSelectionRight = confirmButton
+
+	confirmButton.NextSelectionUp = lastInv or activeTabBtn
+	confirmButton.NextSelectionDown = confirmButton
+	confirmButton.NextSelectionLeft = lockButton
+	confirmButton.NextSelectionRight = cancelButton
+end
+
+local function updateConfirmControls()
+	if not session or not frame.Visible then
+		return
+	end
+	local left = math.max(0, (session.wait or 0) - (os.clock() - shownAt))
+	local state = TradeAuctionHelper.confirmState(
+		session.you.locked == true,
+		session.them.locked == true,
+		session.you.confirmed == true,
+		session.them.confirmed == true,
+		left
+	)
+	confirmButton.Text = state.label
+	if state.ready then
+		confirmButton.BackgroundColor3 = GREEN
+		confirmButton.TextColor3 = WHITE
+		confirmButton.AutoButtonColor = true
+	elseif state.tone == "countdown" then
+		confirmButton.BackgroundColor3 = P.AMBER
+		confirmButton.TextColor3 = P.ON_GOLD
+		confirmButton.AutoButtonColor = false
+	elseif state.tone == "waiting" then
+		confirmButton.BackgroundColor3 = BLUE
+		confirmButton.TextColor3 = WHITE
+		confirmButton.AutoButtonColor = false
+	else
+		confirmButton.BackgroundColor3 = ROW
+		confirmButton.TextColor3 = P.MUTED
+		confirmButton.AutoButtonColor = false
+	end
+	updateStatusBanner(state)
+end
+
+render = function()
+	clear(yours)
+	clear(theirs)
+	clear(inventory)
+
+	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
+	cancelButton.Text = cancelState.label
+	cancelButton.BackgroundColor3 = if cancelState.armed then P.AMBER else RED
+	cancelButton.TextColor3 = if cancelState.armed then P.ON_GOLD else WHITE
+
+	local yourBtns: { TextButton } = {}
+	local invBtns: { TextButton } = {}
+
+	if tradeError then
+		title.Text = "Trade Error"
+		addStatusCard(
+			yours,
+			"Offer unavailable",
+			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
+			P.ERROR
+		)
+		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR)
+		addStatusCard(
+			inventory,
+			"Trade Error",
+			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
+			P.ERROR
+		)
+		lockButton.Text = "Lock Offer"
+		lockButton.BackgroundColor3 = P.DISABLED
+		confirmButton.Text = "Unavailable"
+		confirmButton.BackgroundColor3 = P.DISABLED
+		updateStatusBanner(nil)
+		wireFocusOrder(yourBtns, invBtns)
+		return
+	end
+
+	if not session then
+		title.Text = "Trade"
+		addStatusCard(yours, "Loading...", "Waiting for trade session.", BLUE)
+		addStatusCard(theirs, "Loading...", "Waiting for partner data.", BLUE)
+		addStatusCard(inventory, "Loading inventory...", "Fetching tradable items.", BLUE)
+		lockButton.Text = "Lock Offer"
+		lockButton.BackgroundColor3 = P.DISABLED
+		confirmButton.Text = "Wait..."
+		confirmButton.BackgroundColor3 = P.DISABLED
+		updateStatusBanner(nil)
+		wireFocusOrder(yourBtns, invBtns)
+		return
+	end
+
+	title.Text = "Trade with " .. tostring(session.them.name)
+	yoursTitle.Text = "You offer" .. (if session.you.locked then " [Locked]" else "")
+	yoursTitle.TextColor3 = if session.you.locked then YELLOW else WHITE
+	theirsTitle.Text = tostring(session.them.name)
+		.. " offers"
+		.. (if session.them.locked then " [Locked]" else "")
+	theirsTitle.TextColor3 = if session.them.locked then YELLOW else WHITE
+
+	for idx, row in session.you.offer do
+		local btn = addItemCard(yours, row, "Remove", P.ROW_ACTIVE, function()
+			lastFocusZone = "yours"
+			lastFocusIndex = idx
+			local rest = {}
+			for _, other in session.you.offer do
+				if other ~= row then
+					table.insert(rest, other)
+				end
+			end
+			sendOffer(rest)
+		end)
+		if btn then
+			table.insert(yourBtns, btn)
+		end
+	end
+
+	for _, row in session.them.offer do
+		addItemCard(theirs, row, nil, ROW, nil)
+	end
+
+	if #session.you.offer == 0 then
+		local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
+		addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED)
+	end
+	if #session.them.offer == 0 then
+		local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
+		addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED)
+	end
+
+	local offered: { [string]: boolean } = {}
+	for _, row in session.you.offer do
+		offered[row.kind .. ":" .. row.id] = true
+	end
+	for name, made in tabButtons do
+		made.BackgroundColor3 = if name == tab then BLUE else ROW
+	end
+
+	local shown = 0
+	for _, row in session.inventory do
+		if row.kind == tab and not offered[row.kind .. ":" .. row.id] then
+			shown += 1
+			local cardIndex = shown
+			local btn = addItemCard(inventory, row, "Offer", ROW, function()
+				lastFocusZone = "inv"
+				lastFocusIndex = cardIndex
+				local more = {}
+				for _, other in session.you.offer do
+					table.insert(more, other)
+				end
+				table.insert(more, row)
+				sendOffer(more)
+			end)
+			if btn then
+				table.insert(invBtns, btn)
+			end
+		end
+	end
+	if shown == 0 then
+		local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
+		addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED)
+	end
+
+	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
+	lockButton.BackgroundColor3 = if session.you.locked then YELLOW else BLUE
+	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else WHITE
+
+	-- A changed offer from the other player flashes yellow and posts a clear text cue.
+	local sig = kindOf(session.them.offer)
+	if sig ~= lastTheirs then
+		local hadPrev = lastTheirs ~= ""
+		lastTheirs = sig
+		if hadPrev then
+			partnerFlashUntil = os.clock() + 1.4
+			theirs.BackgroundColor3 = Color3.fromRGB(70, 58, 22)
+			theirsStroke.Color = YELLOW
+			theirsStroke.Transparency = 0
+			task.delay(1.0, function()
+				theirs.BackgroundColor3 = P.TRACK
+				theirsStroke.Color = P.ROW
+				theirsStroke.Transparency = 0.5
+			end)
+		end
+	end
+
+	updateConfirmControls()
+	wireFocusOrder(yourBtns, invBtns)
+
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		local pick: GuiObject = lockButton
+		if lastFocusZone == "inv" and #invBtns > 0 then
+			pick = invBtns[math.min(lastFocusIndex, #invBtns)]
+		elseif lastFocusZone == "yours" and #yourBtns > 0 then
+			pick = yourBtns[math.min(lastFocusIndex, #yourBtns)]
+		elseif lastFocusZone == "tab" then
+			pick = tabButtons[tab] or lockButton
+		elseif #invBtns > 0 then
+			pick = invBtns[1]
+		end
+		GuiService.SelectedObject = pick
 	end
 end
 
@@ -209,7 +738,12 @@ do
 			sizeConn = nil
 		end
 		if camera then
-			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTrade)
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				layoutTrade()
+				if frame.Visible then
+					render()
+				end
+			end)
 		end
 		layoutTrade()
 	end
@@ -219,227 +753,88 @@ do
 	end)
 end
 
--- ---- state ----
-local session: any = nil
-local shownAt = 0 -- os.clock() when the countdown was last set
-local tab = "vehicle"
-local lastTheirs = ""
-local tradeError: string? = nil
-local pendingToken = 0
-
-local function kindOf(rows: { any }): string
-	local ids = {}
-	for _, row in rows do
-		table.insert(ids, row.kind .. ":" .. row.id)
-	end
-	return table.concat(ids, ",")
-end
-
-local function sendOffer(rows: { any })
-	if not session then
-		return
-	end
-	local list = {}
-	for _, row in rows do
-		table.insert(list, { kind = row.kind, id = row.id })
-	end
-	pendingToken += 1
-	local token = pendingToken
-	note.Text = "Updating offer..."
-	Remotes.get("TradeOffer"):FireServer(session.id, list)
-	task.delay(4, function()
-		if pendingToken == token and frame.Visible then
-			note.Text = "Offer update timed out. Try again."
-		end
-	end)
-end
-
-local function clear(list: ScrollingFrame)
-	for _, child in list:GetChildren() do
-		if child:IsA("TextButton") or child:IsA("TextLabel") then
-			child:Destroy()
-		end
-	end
-end
-
-local function addRow(list: ScrollingFrame, text: string, color: Color3, onTap: (() -> ())?)
-	local made = Instance.new("TextButton")
-	made.Size = UDim2.new(1, -8, 0, 44)
-	made.BackgroundColor3 = color
-	made.TextColor3 = WHITE
-	made.Font = Enum.Font.GothamMedium
-	made.TextScaled = true
-	made.TextWrapped = true
-	made.TextXAlignment = Enum.TextXAlignment.Left
-	made.Text = "  " .. text
-	made.AutoButtonColor = onTap ~= nil
-	made.Parent = list
-	round(made)
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	limit.Parent = made
-	if onTap then
-		made.Activated:Connect(onTap)
-	end
-end
-
-local function render()
-	clear(yours)
-	clear(theirs)
-	clear(inventory)
-	if tradeError then
-		title.Text = "Trade error"
-		note.TextColor3 = P.ERROR
-		note.Text = "Error: " .. tradeError
-		addRow(yours, "Offer unavailable.", ROW, nil)
-		addRow(theirs, "Offer unavailable.", ROW, nil)
-		addRow(inventory, "Error: " .. tradeError, RED, nil)
-		return
-	end
-	note.TextColor3 = WHITE
-	if not session then
-		title.Text = "Trade"
-		addRow(yours, "Loading offer...", ROW, nil)
-		addRow(theirs, "Loading offer...", ROW, nil)
-		addRow(inventory, "Waiting for trade data...", ROW, nil)
-		return
-	end
-	title.Text = "Trade with " .. tostring(session.them.name)
-	yoursTitle.Text = "You offer" .. (if session.you.locked then " (locked)" else "")
-	theirsTitle.Text = tostring(session.them.name)
-		.. " offers"
-		.. (if session.them.locked then " (locked)" else "")
-	for _, row in session.you.offer do
-		addRow(yours, row.name, BLUE, function()
-			local rest = {}
-			for _, other in session.you.offer do
-				if other ~= row then
-					table.insert(rest, other)
-				end
-			end
-			sendOffer(rest)
-		end)
-	end
-	for _, row in session.them.offer do
-		addRow(theirs, row.name, ROW, nil)
-	end
-	if #session.you.offer == 0 then
-		addRow(yours, "Tap a thing below to offer it.", ROW, nil)
-	end
-	if #session.them.offer == 0 then
-		addRow(theirs, "Nothing yet.", ROW, nil)
-	end
-	local offered: { [string]: boolean } = {}
-	for _, row in session.you.offer do
-		offered[row.kind .. ":" .. row.id] = true
-	end
-	for name, made in tabButtons do
-		made.BackgroundColor3 = if name == tab then BLUE else ROW
-	end
-	local shown = 0
-	for _, row in session.inventory do
-		if row.kind == tab and not offered[row.kind .. ":" .. row.id] then
-			shown += 1
-			addRow(inventory, row.name, ROW, function()
-				local more = {}
-				for _, other in session.you.offer do
-					table.insert(more, other)
-				end
-				table.insert(more, row)
-				sendOffer(more)
-			end)
-		end
-	end
-	if shown == 0 then
-		addRow(inventory, "Nothing here you can trade.", ROW, nil)
-	end
-	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
-	lockButton.BackgroundColor3 = if session.you.locked then YELLOW else BLUE
-	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else WHITE
-	-- A changed offer from the other player flashes yellow and posts a text cue.
-	local sig = kindOf(session.them.offer)
-	if sig ~= lastTheirs then
-		lastTheirs = sig
-		theirs.BackgroundColor3 = YELLOW
-		task.delay(0.8, function()
-			theirs.BackgroundColor3 = ROW
-		end)
-		note.Text = "[!] They changed the offer. Look again."
-	end
-	if
-		frame.Visible
-		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
-		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
-	then
-		GuiService.SelectedObject = lockButton
-	end
-end
-
--- The Confirm button counts down from the server's `wait` and only works once it reaches zero.
-local function tick()
-	if not session or not frame.Visible then
-		return
-	end
-	local left = math.max(0, session.wait - (os.clock() - shownAt))
-	local ready = session.you.locked and session.them.locked and left <= 0
-	if session.you.confirmed then
-		confirmButton.Text = "Confirmed (Wait)"
-		confirmButton.BackgroundColor3 = ROW
-	elseif ready then
-		confirmButton.Text = "Confirm [Ready]"
-		confirmButton.BackgroundColor3 = GREEN
-	elseif left > 0 then
-		confirmButton.Text = string.format("Wait (%ds)", math.ceil(left))
-		confirmButton.BackgroundColor3 = ROW
-	else
-		confirmButton.Text = "Lock First"
-		confirmButton.BackgroundColor3 = ROW
-	end
-end
-
 for name, made in tabButtons do
 	made.Activated:Connect(function()
 		tab = name
+		cancelArmed = false
+		lastFocusZone = "tab"
 		render()
 	end)
 end
+
 lockButton.Activated:Connect(function()
 	if session then
+		cancelArmed = false
+		lastFocusZone = "lock"
 		pendingToken += 1
 		local token = pendingToken
-		note.Text = "Updating lock..."
+		serverMessage = "Updating lock..."
+		updateStatusBanner(nil)
 		Remotes.get("TradeLock"):FireServer(session.id, not session.you.locked)
 		task.delay(4, function()
 			if pendingToken == token and frame.Visible then
-				note.Text = "Lock update timed out. Try again."
+				serverMessage = "Lock update timed out. Try again."
+				updateStatusBanner(nil)
 			end
 		end)
 	end
 end)
+
 confirmButton.Activated:Connect(function()
-	if session and session.you.locked and session.them.locked and not session.you.confirmed then
+	if not session then
+		return
+	end
+	cancelArmed = false
+	local left = math.max(0, (session.wait or 0) - (os.clock() - shownAt))
+	local state = TradeAuctionHelper.confirmState(
+		session.you.locked == true,
+		session.them.locked == true,
+		session.you.confirmed == true,
+		session.them.confirmed == true,
+		left
+	)
+	if state.ready then
 		pendingToken += 1
 		local token = pendingToken
-		note.Text = "Confirming trade..."
+		serverMessage = "Confirming trade..."
+		updateStatusBanner(state)
 		Remotes.get("TradeConfirm"):FireServer(session.id, session.version)
 		task.delay(4, function()
 			if pendingToken == token and frame.Visible then
-				note.Text = "Confirm timed out. Try again."
+				serverMessage = "Confirm timed out. Press Confirm Trade to try again."
+				updateStatusBanner(nil)
 			end
 		end)
+	else
+		updateStatusBanner(state)
 	end
 end)
+
 cancelButton.Activated:Connect(function()
-	if session then
-		Remotes.get("TradeCancel"):FireServer(session.id)
-	else
+	if not session then
+		cancelArmed = false
 		frame.Visible = false
+		return
 	end
+	if not cancelArmed then
+		cancelArmed = true
+		render()
+		local armedSessionId = session.id
+		task.delay(4, function()
+			if cancelArmed and session and session.id == armedSessionId and frame.Visible then
+				cancelArmed = false
+				render()
+			end
+		end)
+		return
+	end
+	cancelArmed = false
+	Remotes.get("TradeCancel"):FireServer(session.id)
 end)
 
 Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 	pendingToken += 1
+	cancelArmed = false
 	if typeof(new) ~= "table" then
 		tradeError = "Invalid trade data received."
 		if frame.Visible then
@@ -468,9 +863,12 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 		tradeError = nil
 		if not session or session.id ~= new.id then
 			lastTheirs = ""
-			note.Text = new.message or ""
+			partnerFlashUntil = 0
+			serverMessage = if typeof(new.message) == "string" then new.message else ""
 		elseif typeof(new.message) == "string" then
-			note.Text = new.message
+			serverMessage = new.message
+		else
+			serverMessage = ""
 		end
 		session = new
 		shownAt = os.clock()
@@ -479,6 +877,8 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 	else
 		tradeError = nil
 		session = nil
+		cancelArmed = false
+		serverMessage = ""
 		frame.Visible = false
 	end
 end)
@@ -486,25 +886,44 @@ end)
 task.spawn(function()
 	while true do
 		task.wait(0.25)
-		tick()
+		updateConfirmControls()
 	end
 end)
 
 -- ---- an invite ----
 local invite = Instance.new("Frame")
 invite.BackgroundColor3 = DARK
-invite.Size = UDim2.fromOffset(280, 92)
+invite.Size = UDim2.fromOffset(296, 98)
 invite.AnchorPoint = Vector2.new(0.5, 0)
 invite.Position = UDim2.new(0.5, 0, 0, 70)
 invite.Visible = false
 invite.ZIndex = 6
+invite.SelectionGroup = true
+invite.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+invite.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+invite.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+invite.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 invite.Parent = gui
-round(invite)
-local inviteText = label(invite, UDim2.new(1, -16, 0, 40), UDim2.fromOffset(8, 4))
+round(invite, 10)
+addStroke(invite, BLUE, 1.5, 0.25)
+
+local inviteText = label(invite, UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 4))
+inviteText.Font = F.BOLD
+inviteText.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 11
+	limit.Parent = inviteText
+end
 local accept =
-	button(invite, Strings.t("ACCEPT"), GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 42))
+	button(invite, Strings.t("ACCEPT"), GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 48))
 local decline =
-	button(invite, Strings.t("DECLINE"), RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 42))
+	button(invite, Strings.t("DECLINE"), RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 48))
+accept.NextSelectionRight = decline
+accept.NextSelectionLeft = decline
+decline.NextSelectionLeft = accept
+decline.NextSelectionRight = accept
 local inviteId: string? = nil
 
 local function answer(yes: boolean)
@@ -528,6 +947,9 @@ Remotes.get("TradeInvite").OnClientEvent:Connect(function(new: any)
 	inviteId = new.id
 	inviteText.Text = tostring(new.from) .. " wants to trade."
 	invite.Visible = true
+	if string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
+		GuiService.SelectedObject = accept
+	end
 	local mine = new.id
 	task.delay(tonumber(new.seconds) or 30, function()
 		if inviteId == mine then
@@ -588,12 +1010,15 @@ start()
 
 local function syncDisplayOrder()
 	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
+	if not frame.Visible then
+		cancelArmed = false
+	end
 end
 frame:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
 invite:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
 
 UiKit.enforce(gui)
 UiKit.focusOnOpen(frame, function()
-	return lockButton
+	return tabButtons[tab] or lockButton
 end)
 UiKit.closeOnB(frame)

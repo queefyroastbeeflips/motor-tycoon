@@ -33,7 +33,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] G21 (2026-12-15, gemini) Paint, decal and skin textures: a Pillow set of paint swatches, decals and number plates matching docs/DESIGN/VEHICLE_SKINS.md, a manifest.json, and a contact sheet; wire swatches into the garage inspect UI. See `docs/tickets/gemini/DONE/G21-paint-decal-skin-textures.result.md`.
 - [x] G22 (2026-12-15, gemini) Effects presets: a Config/Fx table (dust, sparks, smoke, money pop, tow beam, level-up) plus a client Fx module that plays them from existing events; no new remotes; low-end device setting to reduce counts. See `docs/tickets/gemini/DONE/G22-effects-presets.result.md`.
 - [ ] G23 Wreck damage and prop variety: extend tools/blender kits so each wreck has 3 damage variants and each region has extra props (barrels, tyres, fences); regenerate MESH_MANIFEST.md, check bounds, render previews.
-- [~] G24 Trade and Auction polish: item cards using the icon sheet, rarity borders, clear confirm and cancel flows, empty and error states, and gamepad focus order; no server changes.
+- [x] G24 (2026-12-15, gemini) Trade and Auction polish: item cards using the icon sheet, rarity borders, clear confirm and cancel flows, empty and error states, and gamepad focus order; no server changes. See `docs/tickets/gemini/DONE/G24-trade-auction-polish.result.md`.
 - [~] G25 UI test harness (Claude offline audit during Gemini cooldown; production repairs remain with Gemini): an offline Luau check (tests/test_ui_contracts.luau) that every client UI file uses UiKit.fit, 44 px targets, Strings and has a close path; report violations in docs/UI_AUDIT_RESULT.md and fix them.
 
 ## Claude (systems, economy, tests, design docs)

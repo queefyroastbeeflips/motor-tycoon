@@ -1,15 +1,18 @@
 --!strict
 -- Auction house screen (flag auction): Buy, Sell and Mine tabs. Display only: the server checks and does everything.
--- Selling: pick a thing, change the price in the box, press Sell. Buying and selling need a second press to confirm.
+-- Selling: pick a thing, change the price in the box, press Sell. Buying, selling and cancelling need a second press to confirm.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local TradeAuctionHelper = require(script.Parent:WaitForChild("TradeAuctionHelper"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local action = Remotes.get("AuctionAction")
@@ -18,9 +21,12 @@ local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local WHITE = P.TEXT
 local DARK = P.INK
+local CARD = P.CARD
 local ROW = P.ROW
 local GREEN = P.GREEN
 local BLUE = P.BLUE
+
+local TAB_NAMES = { "Buy", "Sell", "Mine" }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "AuctionUi"
@@ -29,15 +35,30 @@ gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local function round(parent: Instance)
+local function round(parent: Instance, radius: number?)
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
+	corner.CornerRadius = UDim.new(0, radius or 8)
 	corner.Parent = parent
+end
+
+local function addStroke(
+	parent: Instance,
+	color: Color3,
+	thickness: number?,
+	transparency: number?
+): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Thickness = thickness or 1.5
+	stroke.Color = color
+	stroke.Transparency = transparency or 0.25
+	stroke.Parent = parent
+	return stroke
 end
 
 local function button(
 	parent: Instance,
-	text: string,
+	labelText: string,
 	color: Color3,
 	size: UDim2,
 	pos: UDim2
@@ -49,7 +70,7 @@ local function button(
 	made.TextColor3 = WHITE
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
-	made.Text = text
+	made.Text = labelText
 	made.Parent = parent
 	round(made)
 	return made
@@ -79,20 +100,6 @@ local openButton = button(
 	UDim2.fromOffset(130, 290)
 )
 openButton.Visible = false
-do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			local short = camera.ViewportSize.Y < 500
-			openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
-			openButton.Position = if short
-				then UDim2.new(1, -170, 0, 202)
-				else UDim2.fromOffset(130, 290)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
-end
 
 local frame = Instance.new("Frame")
 frame.BackgroundColor3 = DARK
@@ -102,55 +109,91 @@ frame.Parent = gui
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 end)
-round(frame)
-UiKit.fit(frame, 420, 380)
+round(frame, 10)
+addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+UiKit.fit(frame, 480, 420)
 
-local title = text(frame, UDim2.new(1, -60, 0, 44), UDim2.fromOffset(12, 0))
+local title = text(frame, UDim2.new(1, -60, 0, 44), UDim2.fromOffset(12, 2))
+title.Font = F.TITLE
 title.Text = Strings.t("AUCTION_TITLE")
-title.TextSize = 20
-local close = button(
-	frame,
-	Strings.t("CLOSE"),
-	Color3.fromRGB(150, 60, 60),
-	UDim2.fromOffset(44, 44),
-	UDim2.new(1, -48, 0, 4)
-)
+title.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 20
+	limit.MinTextSize = 13
+	limit.Parent = title
+end
+local close =
+	button(frame, Strings.t("CLOSE"), P.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 4))
 
 local tabs: { [string]: TextButton } = {}
-for index, name in { "Buy", "Sell", "Mine" } do
-	tabs[name] =
-		button(frame, name, ROW, UDim2.new(1 / 3, -10, 0, 44), UDim2.new((index - 1) / 3, 8, 0, 52))
+local tabOrder: { TextButton } = {}
+for index, name in TAB_NAMES do
+	local tabBtn =
+		button(frame, name, ROW, UDim2.new(1 / 3, -10, 0, 44), UDim2.new((index - 1) / 3, 8, 0, 50))
+	tabBtn.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 11
+	limit.Parent = tabBtn
+	tabs[name] = tabBtn
+	table.insert(tabOrder, tabBtn)
 end
 
 local list = Instance.new("ScrollingFrame")
-list.BackgroundTransparency = 1
+list.BackgroundColor3 = P.TRACK
 list.BorderSizePixel = 0
-list.Position = UDim2.fromOffset(8, 102)
-list.Size = UDim2.new(1, -16, 1, -190)
+list.Position = UDim2.fromOffset(8, 100)
+list.Size = UDim2.new(1, -16, 1, -196)
 list.Selectable = false
 list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
 list.Parent = frame
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
-layout.Parent = list
+round(list)
+do
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 4)
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.PaddingRight = UDim.new(0, 4)
+	pad.Parent = list
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = list
+end
 
-local note = text(frame, UDim2.new(1, -24, 0, 28), UDim2.new(0, 12, 1, -82))
+local statusBanner = Instance.new("Frame")
+statusBanner.BackgroundColor3 = CARD
+statusBanner.Size = UDim2.new(1, -16, 0, 38)
+statusBanner.Position = UDim2.new(0, 8, 1, -90)
+statusBanner.Parent = frame
+round(statusBanner)
+local statusStroke = addStroke(statusBanner, P.ROW, 1, 0.35)
+
+local note = text(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2))
 note.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 14
+	limit.MaxTextSize = 13
 	limit.MinTextSize = 10
 	limit.Parent = note
 end
+
 local collect = button(
 	frame,
 	Strings.t("AUCTION_COLLECT"),
 	ROW,
 	UDim2.new(1, -16, 0, 44),
-	UDim2.new(0, 8, 1, -50)
+	UDim2.new(0, 8, 1, -48)
 )
+collect.TextScaled = true
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 11
+	limit.Parent = collect
+end
 
 local state: any = nil
 local tab = "Buy"
@@ -158,16 +201,107 @@ local armed: string? = nil -- the row waiting for its second press
 local prices: { [string]: string } = {} -- what is typed in each sell box
 local isLoading = false
 local errorText: string? = nil
+local localError: string? = nil
+local serverMessage = ""
 local pendingToken = 0
-local primaryControl: GuiObject? = nil
+local lastFocusIndex = 1
 
 local render: () -> ()
+
+local function isShortViewport(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera ~= nil and camera.ViewportSize.Y < 500
+end
+
+local function isCompactViewport(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera ~= nil and IconSheet.isCompactCard(camera.ViewportSize.X)
+end
+
+local function layoutAuction()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
+	openButton.Position = if short then UDim2.new(1, -170, 0, 202) else UDim2.fromOffset(130, 290)
+
+	if short then
+		title.Size = UDim2.new(1, -60, 0, 40)
+		title.Position = UDim2.fromOffset(12, 2)
+		close.Position = UDim2.new(1, -48, 0, 2)
+		for index, name in TAB_NAMES do
+			tabs[name].Position = UDim2.new((index - 1) / 3, 8, 0, 48)
+		end
+		list.Position = UDim2.fromOffset(8, 96)
+		list.Size = UDim2.new(1, -16, 1, -178)
+		statusBanner.Size = UDim2.new(1, -16, 0, 26)
+		statusBanner.Position = UDim2.new(0, 8, 1, -78)
+		collect.Position = UDim2.new(0, 8, 1, -48)
+	else
+		title.Size = UDim2.new(1, -60, 0, 44)
+		title.Position = UDim2.fromOffset(12, 2)
+		close.Position = UDim2.new(1, -48, 0, 4)
+		for index, name in TAB_NAMES do
+			tabs[name].Position = UDim2.new((index - 1) / 3, 8, 0, 50)
+		end
+		list.Position = UDim2.fromOffset(8, 100)
+		list.Size = UDim2.new(1, -16, 1, -196)
+		statusBanner.Size = UDim2.new(1, -16, 0, 38)
+		statusBanner.Position = UDim2.new(0, 8, 1, -90)
+		collect.Position = UDim2.new(0, 8, 1, -48)
+	end
+end
+
+local function updateBanner(armedHint: string?)
+	if errorText then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusStroke.Color = P.ERROR
+		note.TextColor3 = P.ERROR
+		note.Text = TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR"))
+		return
+	end
+	if localError then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusStroke.Color = P.ERROR
+		note.TextColor3 = P.ERROR
+		note.Text = localError
+		return
+	end
+	if armedHint then
+		statusBanner.BackgroundColor3 = Color3.fromRGB(66, 46, 24)
+		statusStroke.Color = P.AMBER
+		note.TextColor3 = P.GOLD
+		note.Text = armedHint
+		return
+	end
+	statusBanner.BackgroundColor3 = CARD
+	if serverMessage ~= "" then
+		statusStroke.Color = BLUE
+		note.TextColor3 = WHITE
+		note.Text = serverMessage
+	elseif tab == "Sell" then
+		statusStroke.Color = P.ROW
+		note.TextColor3 = P.MUTED
+		note.Text = string.format(
+			"House fee: %d%% of each sale. Set price and tap Sell.",
+			math.floor(((state and state.fee) or 0.1) * 100 + 0.5)
+		)
+	else
+		statusStroke.Color = P.ROW
+		note.TextColor3 = P.MUTED
+		note.Text = if tab == "Buy"
+			then "Select an item to preview purchase confirmation."
+			else "Select a listing to take it back."
+	end
+end
 
 local function requestOpen()
 	pendingToken += 1
 	local token = pendingToken
 	isLoading = true
 	errorText = nil
+	localError = nil
+	armed = nil
+	serverMessage = "Loading listings..."
 	action:FireServer("open")
 	task.delay(4, function()
 		if pendingToken == token and isLoading then
@@ -180,165 +314,400 @@ local function requestOpen()
 	end)
 end
 
-local function addRow(data: any)
-	local holder = Instance.new("Frame")
-	holder.Size = UDim2.new(1, -8, 0, 52)
-	holder.BackgroundColor3 = ROW
-	holder.Parent = list
-	round(holder)
-	local selling = tab == "Sell"
-	local label =
-		text(holder, UDim2.new(1, if selling then -184 else -104, 1, 0), UDim2.fromOffset(8, 0))
-	label.TextScaled = true
-	do
-		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = 14
-		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
-		limit.Parent = label
-	end
-	local verb = if tab == "Buy" then "Buy" elseif selling then "Sell" else "Take back"
-	local isArmed = tab ~= "Mine" and armed == data.id
-	local go = button(
-		holder,
-		if isArmed then "Confirm?" else verb,
-		if isArmed then P.AMBER elseif tab == "Mine" then BLUE else GREEN,
-		UDim2.fromOffset(88, 44),
-		UDim2.new(1, -92, 0, 4)
-	)
-	if isArmed then
-		go.TextColor3 = P.ON_GOLD
-	end
-	local box: TextBox? = nil
-	if selling then
-		label.Text =
-			string.format("%s\n%s to %s", data.name, UiKit.money(data.low), UiKit.money(data.high))
-		local made = Instance.new("TextBox")
-		made.Size = UDim2.fromOffset(74, 44)
-		made.Position = UDim2.new(1, -172, 0, 4)
-		made.BackgroundColor3 = DARK
-		made.TextColor3 = WHITE
-		made.Font = Enum.Font.Gotham
-		made.TextSize = 16
-		made.ClearTextOnFocus = false
-		made.Text = prices[data.id] or tostring(math.clamp(data.value, data.low, data.high))
-		made.Parent = holder
-		round(made)
-		made:GetPropertyChangedSignal("Text"):Connect(function()
-			prices[data.id] = made.Text
-		end)
-		box = made
-	elseif tab == "Buy" then
-		label.Text =
-			string.format("%s\n%s from %s", data.name, UiKit.money(data.price), data.seller)
-	else
-		label.Text = string.format("%s\nlisted at %s", data.name, UiKit.money(data.price))
-	end
-	go.Activated:Connect(function()
-		if tab ~= "Mine" and armed ~= data.id then
-			armed = data.id
+local function sendAction(kind: string, a: any?, b: any?, c: any?)
+	pendingToken += 1
+	local token = pendingToken
+	localError = nil
+	serverMessage = "Sending request..."
+	updateBanner(nil)
+	action:FireServer(kind, a, b, c)
+	task.delay(4, function()
+		if pendingToken == token and frame.Visible then
+			errorText = "Auction request timed out. Tap Retry to refresh."
 			render()
-			return
-		end
-		armed = nil
-		if tab == "Buy" then
-			action:FireServer("buy", data.sellerId, data.id)
-		elseif tab == "Sell" then
-			local price = tonumber(if box then box.Text else "")
-			action:FireServer("list", data.kind, data.id, price)
-		else
-			action:FireServer("cancel", data.id)
 		end
 	end)
 end
 
+type RowControls = { box: TextBox?, go: TextButton }
+
+local function addStatusCard(titleText: string, detailText: string, accentColor: Color3)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.new(1, -4, 0, if isShortViewport() then 56 else 68)
+	box.BackgroundColor3 = CARD
+	box.Parent = list
+	round(box, 8)
+	addStroke(box, accentColor, 1.5, 0.4)
+
+	local heading = text(box, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8))
+	heading.Font = F.BOLD
+	heading.TextColor3 = accentColor
+	heading.TextXAlignment = Enum.TextXAlignment.Center
+	heading.TextScaled = true
+	heading.Text = titleText
+	local hLimit = Instance.new("UITextSizeConstraint")
+	hLimit.MaxTextSize = 14
+	hLimit.MinTextSize = 11
+	hLimit.Parent = heading
+
+	local detail = text(box, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 30))
+	detail.TextColor3 = P.MUTED
+	detail.TextXAlignment = Enum.TextXAlignment.Center
+	detail.TextScaled = true
+	detail.Text = detailText
+	local dLimit = Instance.new("UITextSizeConstraint")
+	dLimit.MaxTextSize = 12
+	dLimit.MinTextSize = 10
+	dLimit.Parent = detail
+end
+
+local function addRow(data: any, rowIndex: number): (RowControls, string?)
+	local info = TradeAuctionHelper.classifyItem(data)
+	local rowMeta =
+		TradeAuctionHelper.formatAuctionRow(tab, data, armed, state and state.fee or 0.1)
+	local selling = tab == "Sell"
+	local compact = isCompactViewport()
+	local rowHeight = if compact then (if selling then 104 else 98) else 68
+
+	local holder = Instance.new("Frame")
+	holder.Size = UDim2.new(1, -4, 0, rowHeight)
+	holder.BackgroundColor3 = if rowMeta.armed then Color3.fromRGB(54, 48, 34) else ROW
+	holder.Parent = list
+	round(holder, 8)
+	addStroke(
+		holder,
+		if rowMeta.armed then P.AMBER else info.borderColor,
+		1.5,
+		if rowMeta.armed then 0 else 0.25
+	)
+
+	local iconSize = if compact then 40 else 44
+	local iconPos = if compact then UDim2.fromOffset(8, 6) else UDim2.new(0, 8, 0.5, -22)
+	IconSheet.createIconBadge(holder, info.iconKey, iconSize, iconPos, info.borderColor, false)
+
+	local textX = if compact then 54 else 60
+	local textWidthOffset = if compact then -62 elseif selling then -256 else -180
+
+	local titleLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 20), UDim2.fromOffset(textX, 5))
+	titleLbl.Font = F.BOLD
+	titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	titleLbl.TextScaled = true
+	titleLbl.Text = tostring(data.name or "Item")
+	local tLimit = Instance.new("UITextSizeConstraint")
+	tLimit.MaxTextSize = 14
+	tLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	tLimit.Parent = titleLbl
+
+	local subLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, 25))
+	subLbl.TextColor3 = P.TEXT
+	subLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	subLbl.TextScaled = true
+	subLbl.Text = rowMeta.subtitle
+	local sLimit = Instance.new("UITextSizeConstraint")
+	sLimit.MaxTextSize = 12
+	sLimit.MinTextSize = 10
+	sLimit.Parent = subLbl
+
+	local metaLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 16), UDim2.fromOffset(textX, 44))
+	metaLbl.TextColor3 = if rowMeta.armed then P.GOLD else info.borderColor
+	metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	metaLbl.TextScaled = true
+	metaLbl.Text = if rowMeta.armed
+		then "Confirm action ->"
+		else string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
+	local mLimit = Instance.new("UITextSizeConstraint")
+	mLimit.MaxTextSize = 11
+	mLimit.MinTextSize = 9
+	mLimit.Parent = metaLbl
+
+	local goColor = if rowMeta.armed then P.AMBER elseif tab == "Mine" then P.RED else GREEN
+	local goSize = if compact then UDim2.fromOffset(120, 44) else UDim2.fromOffset(106, 44)
+	local goPos = if compact then UDim2.new(1, -128, 1, -48) else UDim2.new(1, -112, 0.5, -22)
+	local go = button(holder, rowMeta.actionLabel, goColor, goSize, goPos)
+	go.TextScaled = true
+	if rowMeta.armed then
+		go.TextColor3 = P.ON_GOLD
+	end
+	local goLimit = Instance.new("UITextSizeConstraint")
+	goLimit.MaxTextSize = 13
+	goLimit.MinTextSize = 10
+	goLimit.Parent = go
+
+	local box: TextBox? = nil
+	if selling then
+		local made = Instance.new("TextBox")
+		made.Size = if compact then UDim2.new(1, -144, 0, 44) else UDim2.fromOffset(76, 44)
+		made.Position = if compact then UDim2.new(0, 8, 1, -48) else UDim2.new(1, -194, 0.5, -22)
+		made.BackgroundColor3 = DARK
+		made.TextColor3 = WHITE
+		made.PlaceholderColor3 = P.MUTED
+		made.PlaceholderText = "Price"
+		made.Font = F.BOLD
+		made.TextSize = 14
+		made.ClearTextOnFocus = false
+		made.Text = prices[data.id]
+			or tostring(math.clamp(data.value or data.low or 0, data.low or 0, data.high or 0))
+		made.Parent = holder
+		round(made, 6)
+		local boxStroke = addStroke(made, P.ROW_ACTIVE, 1, 0.35)
+		made:GetPropertyChangedSignal("Text"):Connect(function()
+			prices[data.id] = made.Text
+			boxStroke.Color = P.ROW_ACTIVE
+			if armed == data.id then
+				armed = nil
+				go.Text = "Sell"
+				go.BackgroundColor3 = GREEN
+				go.TextColor3 = WHITE
+				updateBanner(nil)
+			end
+		end)
+		box = made
+	end
+
+	go.Activated:Connect(function()
+		lastFocusIndex = rowIndex
+		if tab == "Sell" then
+			local checkResult = TradeAuctionHelper.validateSellPrice(
+				if box then box.Text else "",
+				data.low or 0,
+				data.high or 0
+			)
+			if not checkResult.valid then
+				armed = nil
+				localError = checkResult.errorText
+				render()
+				return
+			end
+			if armed ~= data.id then
+				armed = data.id
+				localError = nil
+				render()
+				return
+			end
+			armed = nil
+			sendAction("list", data.kind, data.id, checkResult.price)
+		else
+			if armed ~= data.id then
+				armed = data.id
+				localError = nil
+				render()
+				return
+			end
+			armed = nil
+			if tab == "Buy" then
+				sendAction("buy", data.sellerId, data.id)
+			else
+				sendAction("cancel", data.id)
+			end
+		end
+	end)
+
+	return { box = box, go = go }, rowMeta.actionHint
+end
+
+local function wireFocusOrder(rowControls: { RowControls }, retryBtn: TextButton?)
+	local activeTab = tabs[tab] or tabOrder[1]
+	local firstRow = rowControls[1]
+	local lastRow = rowControls[#rowControls]
+	local firstControl: GuiObject? = retryBtn
+		or (if firstRow then (firstRow.box or firstRow.go) else nil)
+
+	close.NextSelectionUp = close
+	close.NextSelectionLeft = tabOrder[#tabOrder]
+	close.NextSelectionRight = close
+	close.NextSelectionDown = activeTab
+
+	for i, tabBtn in tabOrder do
+		tabBtn.NextSelectionLeft = if i > 1 then tabOrder[i - 1] else tabOrder[#tabOrder]
+		tabBtn.NextSelectionRight = if i < #tabOrder then tabOrder[i + 1] else close
+		tabBtn.NextSelectionUp = close
+		tabBtn.NextSelectionDown = firstControl or collect
+	end
+
+	if retryBtn then
+		retryBtn.NextSelectionUp = activeTab
+		retryBtn.NextSelectionDown = collect
+		retryBtn.NextSelectionLeft = retryBtn
+		retryBtn.NextSelectionRight = retryBtn
+	end
+
+	for i, ctrl in rowControls do
+		local prev = rowControls[i - 1]
+		local nxt = rowControls[i + 1]
+		if ctrl.box then
+			ctrl.box.NextSelectionUp = if prev then (prev.box or prev.go) else activeTab
+			ctrl.box.NextSelectionDown = if nxt then (nxt.box or nxt.go) else collect
+			ctrl.box.NextSelectionLeft = ctrl.box
+			ctrl.box.NextSelectionRight = ctrl.go
+
+			ctrl.go.NextSelectionUp = if prev then prev.go else activeTab
+			ctrl.go.NextSelectionDown = if nxt then nxt.go else collect
+			ctrl.go.NextSelectionLeft = ctrl.box
+			ctrl.go.NextSelectionRight = ctrl.go
+		else
+			ctrl.go.NextSelectionUp = if prev then prev.go else activeTab
+			ctrl.go.NextSelectionDown = if nxt then nxt.go else collect
+			ctrl.go.NextSelectionLeft = ctrl.go
+			ctrl.go.NextSelectionRight = ctrl.go
+		end
+	end
+
+	collect.NextSelectionUp = retryBtn or (if lastRow then lastRow.go else activeTab)
+	collect.NextSelectionDown = collect
+	collect.NextSelectionLeft = close
+	collect.NextSelectionRight = close
+end
+
 render = function()
 	for _, child in list:GetChildren() do
-		if child:IsA("Frame") or child:IsA("TextLabel") then
+		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
 	end
-	primaryControl = nil
 	for name, made in tabs do
 		made.BackgroundColor3 = if name == tab then BLUE else ROW
 	end
+
+	local rowControls: { RowControls } = {}
+	local retryBtn: TextButton? = nil
+	local activeArmedHint: string? = nil
+
 	if errorText then
 		local box = Instance.new("Frame")
-		box.Size = UDim2.new(1, -8, 0, 108)
-		box.BackgroundColor3 = ROW
+		box.Size = UDim2.new(1, -4, 0, 114)
+		box.BackgroundColor3 = CARD
 		box.Parent = list
-		round(box)
-		local msg = text(box, UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, 8))
+		round(box, 8)
+		addStroke(box, P.ERROR, 1.5, 0.25)
+
+		local heading = text(box, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8))
+		heading.Font = F.BOLD
+		heading.TextXAlignment = Enum.TextXAlignment.Center
+		heading.TextColor3 = P.ERROR
+		heading.Text = "Could not load auction"
+
+		local msg = text(box, UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 30))
 		msg.TextXAlignment = Enum.TextXAlignment.Center
-		msg.TextColor3 = P.ERROR
-		msg.Text = "Error: " .. errorText
-		local retry =
-			button(box, "Retry", BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 0, 56))
+		msg.TextColor3 = P.MUTED
+		msg.TextScaled = true
+		msg.Text = TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR"))
+		local mLimit = Instance.new("UITextSizeConstraint")
+		mLimit.MaxTextSize = 12
+		mLimit.MinTextSize = 10
+		mLimit.Parent = msg
+
+		local retry = button(
+			box,
+			Strings.t("RETRY"),
+			BLUE,
+			UDim2.fromOffset(140, 44),
+			UDim2.new(0.5, -70, 0, 64)
+		)
 		retry.Activated:Connect(function()
 			requestOpen()
 			render()
 		end)
-		primaryControl = retry
+		retryBtn = retry
 	elseif isLoading and not state then
-		local loadingMsg = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
-		loadingMsg.TextXAlignment = Enum.TextXAlignment.Center
-		loadingMsg.TextColor3 = P.MUTED
-		loadingMsg.Text = "Loading auction house..."
+		addStatusCard("Loading auction house...", "Fetching listings from this server.", BLUE)
 	elseif not state then
-		local empty = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
-		empty.TextXAlignment = Enum.TextXAlignment.Center
-		empty.TextColor3 = P.MUTED
-		empty.Text = "No auction data yet."
+		local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
+		addStatusCard(emptyState.title, emptyState.detail, P.MUTED)
 	else
 		local rows = if tab == "Buy"
 			then state.buy
 			elseif tab == "Sell" then state.sell
 			else state.mine
-		for _, data in rows do
-			addRow(data)
+		for idx, data in rows do
+			local controls, hint = addRow(data, idx)
+			table.insert(rowControls, controls)
+			if hint then
+				activeArmedHint = hint
+			end
 		end
 		if #rows == 0 then
-			local empty = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
-			empty.Text = if tab == "Buy"
-				then "Nothing for sale in this server right now."
-				elseif tab == "Sell" then "You have no parts or paints to sell."
-				else "You have nothing listed."
+			local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
+			addStatusCard(emptyState.title, emptyState.detail, P.MUTED)
 		end
-		collect.Text = if state.due > 0
-			then "Collect " .. UiKit.money(state.due)
-			else "Collect $0 (None)"
-		collect.AutoButtonColor = state.due > 0
-		collect.BackgroundColor3 = if state.due > 0 then GREEN else P.DISABLED
+		local due = state.due or 0
+		collect.Text = if due > 0 then "Collect " .. UiKit.money(due) else "Collect $0 (None)"
+		collect.AutoButtonColor = due > 0
+		collect.BackgroundColor3 = if due > 0 then GREEN else P.DISABLED
+		collect.TextColor3 = if due > 0 then WHITE else P.MUTED
 	end
+
+	updateBanner(activeArmedHint)
+	wireFocusOrder(rowControls, retryBtn)
+
 	if
 		frame.Visible
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = primaryControl or tabs[tab]
+		local pick: GuiObject = tabs[tab]
+		if retryBtn then
+			pick = retryBtn
+		elseif #rowControls > 0 then
+			local idx = math.min(lastFocusIndex, #rowControls)
+			pick = rowControls[idx].go
+		end
+		GuiService.SelectedObject = pick
 	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				layoutAuction()
+				if frame.Visible then
+					render()
+				end
+			end)
+		end
+		layoutAuction()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
 end
 
 for name, made in tabs do
 	made.Activated:Connect(function()
 		tab = name
 		armed = nil
-		note.Text = if name == "Sell"
-			then string.format(
-				"The house keeps %d%% of each sale.",
-				math.floor(((state and state.fee) or 0.1) * 100 + 0.5)
-			)
-			else ""
+		localError = nil
+		serverMessage = ""
+		lastFocusIndex = 1
 		render()
 	end)
 end
+
 collect.Activated:Connect(function()
-	action:FireServer("collect")
+	if state and (state.due or 0) > 0 then
+		armed = nil
+		sendAction("collect")
+	else
+		localError = nil
+		serverMessage = "Nothing to collect right now."
+		updateBanner(nil)
+	end
 end)
+
 close.Activated:Connect(function()
+	armed = nil
 	frame.Visible = false
 end)
+
 openButton.Activated:Connect(function()
 	if frame.Visible then
+		armed = nil
 		frame.Visible = false
 	else
 		frame.Visible = true
@@ -350,6 +719,7 @@ end)
 Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
 	pendingToken += 1
 	isLoading = false
+	localError = nil
 	if typeof(new) ~= "table" then
 		errorText = "Invalid auction data received."
 		if frame.Visible then
@@ -375,10 +745,12 @@ Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
 	state = new
 	armed = nil
 	if new.open == true then
-		note.Text = new.message or ""
+		serverMessage = new.message or ""
 		frame.Visible = true
 	elseif new.message ~= nil then
-		note.Text = new.message
+		serverMessage = new.message
+	else
+		serverMessage = ""
 	end
 	render()
 end)
@@ -386,6 +758,7 @@ end)
 local function showButton()
 	openButton.Visible = ReplicatedStorage:GetAttribute("AuctionActive") == true
 	if not openButton.Visible then
+		armed = nil
 		frame.Visible = false
 	end
 end
