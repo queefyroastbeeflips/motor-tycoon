@@ -475,3 +475,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C96 Car Show
 - 2026-12-15 [claude] DONE: C96 Car Show ranking rules
 - 2026-12-15 [claude] RUN SUMMARY 23:26Z: 3 done, 0 blocked
+
+- 2026-12-15 23:26 UTC [claude] run 3 ended with 3 open items left; starting the next run now
+- 2026-12-15 [claude] BLOCKED: queue empty; only C65 part 2 (needs owner OK for schema 16 to 17) and C89 weekly reread remain
+- 2026-12-15 [claude] RUN SUMMARY 23:27Z: 0 done, 1 blocked, see tickets/claude/LATEST.md
