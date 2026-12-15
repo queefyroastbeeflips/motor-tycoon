@@ -12,3 +12,4 @@ roblox.yml
 
 # Downloaded third-party resources: never commit (docs/VENDOR.md)
 vendor/
+__pycache__/
