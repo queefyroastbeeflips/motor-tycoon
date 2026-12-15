@@ -151,3 +151,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C15 datastore failure modes
 - 2026-12-15 [claude] DONE: C15 datastore failure tests (87 PASS)
 - 2026-12-15 [claude] STARTED: C12 settings validation
+- 2026-12-15 [claude] DONE: C12, C13
+- 2026-12-15 [claude] RUN SUMMARY 12:55Z: 3 done (C15, C12, C13), 0 blocked, see tickets/claude/LATEST.md

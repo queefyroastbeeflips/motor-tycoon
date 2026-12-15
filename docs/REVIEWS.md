@@ -34,3 +34,27 @@ Gaps found:
 1. A record from a NEWER schema version (rollback build) loads but `migrate()` relabels it to the current version. No data is lost today, but a later migration step could misread it. Fix idea: refuse to load, or keep the higher number. Pinned in the test as "GAP pinned".
 2. A corrupt record makes a player's load fail every time (fail closed, correct) but the player just gets the retry/kick path; there is no operator-visible flag. Fix idea: log the key once.
 3. Not covered offline: real DataStore budget numbers and throttling queues (Studio / live only).
+
+### Ledger kinds (C13, checked by tests/test_ledger_kinds.py)
+Every literal kind at a `Ledger.source/sink` call site, with the files that use it. A new kind fails the Python test until it is in `Ledger.KINDS`, in `tests/test_ledger.luau` and listed here.
+
+| Kind | Call-site files |
+|---|---|
+| `auction` | AuctionService |
+| `barn` | BarnService |
+| `code` | CodeService |
+| `codex` | CodexService |
+| `contract` | ContractService, ConvoyService |
+| `daily` | DailyService, JobService |
+| `decor` | DecorService |
+| `event` | EventService |
+| `objective` | ObjectiveService |
+| `parts` | PartsService, RecipeService |
+| `partsale` | PartWorldService |
+| `plot` | PlotService |
+| `recovery` | WinchService |
+| `restore` | RestoreService |
+| `rumor` | BulletinService |
+| `sell` | EconomyService |
+| `shop` | ShopService |
+| `sinister` | SalvageService |
