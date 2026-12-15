@@ -7,7 +7,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
 
-DECIDED by management 2026-12-15 (owner wants building not blocked; owner can veto later): retention = options A + C (item rewards on day 7/14, one-time comeback bonus after 3+ days); moderation = rely on Roblox's built-in report plus in-game mute/block, reports only logged on the server (no webhook), blocks also hide the player's tag. Build C54, C57, C61, C62 now behind flags. Still owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff.
+DECIDED by management 2026-12-15 (owner wants building not blocked; owner can veto later): retention = options A + C (item rewards on day 7/14, one-time comeback bonus after 3+ days); moderation = rely on Roblox's built-in report plus in-game mute/block, reports only logged on the server (no webhook), blocks also hide the player's tag. Build C54, C57, C61, C62 now behind flags. Pacing 25k/90k/250k/500k and the Flatbed buff are now YOURS to decide (owner said choose best, record it in DECISIONS.md): pick using the economy sim and the C30 options, then build.
 1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
 2. **C38** - Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
 3. **C39** - Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.

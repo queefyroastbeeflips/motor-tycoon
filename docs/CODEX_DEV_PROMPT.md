@@ -51,3 +51,7 @@ Parker reads this chat on a phone and finds long replies confusing. Your LAST me
 - Next: what you will do next run.
 - Blocked: only if something needs a person or is stuck; otherwise leave this line out.
 No commit ids, no file names, no test counts, no logs, no tables. All the detail goes in your docs/tickets/<lane>/LATEST.md, written before you reply. If you hit a usage limit, say that in one line.
+
+
+## Never wait for the owner (owner decision 2026-12-15)
+The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.

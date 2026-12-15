@@ -12,3 +12,7 @@ How you work:
 - Every reply must end with a short report: what you changed, which files, anything you could not do, and what to check. Never end with an empty reply.
 
 Reply to this first message with the single word: ready.
+
+
+## Never wait for the owner (owner decision 2026-12-15)
+The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.

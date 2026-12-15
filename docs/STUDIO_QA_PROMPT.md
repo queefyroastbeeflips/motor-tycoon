@@ -47,3 +47,7 @@ Read docs/TEST_PLACE.md. If TEST_PLACE_ID there has a number and the open Studio
 
 ## Save and rejoin in Studio (owner decision 2026-12-15)
 Test saving and rejoining in the main dev place in Studio (no publishing). DataService already uses the separate PlayerData_v1_TEST store in Studio, so live saves are never touched. Each full run: Play, earn cash and buy or tow something, stop Play, Play again, confirm cash and vehicles came back. Also test a fresh profile (FreshProfile attribute). If DataStore errors appear, note whether "Enable Studio Access to API Services" is off. What Studio cannot prove (shutdown save, two servers, real rejoin timing) goes under "## Needs a published test place" in the report.
+
+
+## Never wait for the owner (owner decision 2026-12-15)
+The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.
