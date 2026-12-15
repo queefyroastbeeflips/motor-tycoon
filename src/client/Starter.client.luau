@@ -3,11 +3,11 @@
 -- extra side chip stays out of the way until the first truck. Display only.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local LoadingHelper = require(script.Parent:WaitForChild("LoadingHelper"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
@@ -326,15 +326,23 @@ local function pop(amount: number)
 	label.TextStrokeTransparency = 0.3
 	label.Text = "+$" .. amount
 	label.Parent = gui
-	local rise = TweenService:Create(
-		label,
-		TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Position = UDim2.new(0.5, 0, 1, -180), TextTransparency = 1, TextStrokeTransparency = 1 }
-	)
-	rise.Completed:Connect(function()
-		label:Destroy()
-	end)
-	rise:Play()
+	Motion.burst(function()
+		Motion.tween(label, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, 0, 1, -180),
+			TextTransparency = 1,
+			TextStrokeTransparency = 1,
+		}, {
+			onComplete = function()
+				label:Destroy()
+			end,
+		})
+	end, function()
+		task.delay(1.1, function()
+			if label.Parent then
+				label:Destroy()
+			end
+		end)
+	end, player)
 end
 
 task.spawn(function()

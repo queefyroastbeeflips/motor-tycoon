@@ -1,0 +1,21 @@
+# G39 Result — Reduced-Motion Helper
+
+- **Status:** DONE
+- **Changed files:**
+  - `src/client/Motion.luau` (`Motion.isReduced`, `Motion.tween`, `Motion.emit`, `Motion.burst`)
+  - Routed every client `TweenService` tween, `:Emit` burst, and celebrate burst through `Motion`:
+    - `src/client/Celebrate.client.luau` (`Motion.tween` + `Motion.burst(confetti)`)
+    - `src/client/Combo.client.luau`
+    - `src/client/FxPlayer.luau` (`Motion.tween` + `Motion.emit(..., { alreadyScaled = true })`)
+    - `src/client/HudBar.luau`
+    - `src/client/init.client.luau` (`Motion.tween` + `Motion.emit`)
+    - `src/client/Loading.client.luau`
+    - `src/client/RegionAtmosphere.client.luau`
+    - `src/client/Starter.client.luau`
+    - `src/client/StatsUi.client.luau`
+    - `src/client/UiSkin.client.luau`
+  - `tests/test_motion.luau` (source audit across `ALL_CLIENT_SOURCES` failing on any direct `TweenService` or `:Emit(` outside `Motion.luau`, plus mocked `Motion.isReduced`, `Motion.tween`, `Motion.emit`, and `Motion.burst` checks)
+- **Verification:**
+  - `stylua --check src` -> exit `0`
+  - `selene src` -> `0 errors, 0 warnings, 0 parse errors`
+  - `python -u tools/run_tests.py --require-types` -> `compile: 292 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `PASS test_motion.luau`, `PASS test_hud_polish.luau` (all 103 test files passed)

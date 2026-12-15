@@ -5,13 +5,13 @@ local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local LapRun =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -409,13 +409,6 @@ local toastShowing = false
 
 local render: (state: any) -> ()
 
-local function isReducedMotion(): boolean
-	local ok, val = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and val == true
-end
-
 local pumpBadgeToasts: () -> ()
 
 local function showBadgeToast(key: string)
@@ -492,36 +485,42 @@ local function showBadgeToast(key: string)
 	tsLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	tsLim.Parent = toastSub
 
-	if not isReducedMotion() then
+	if not Motion.isReduced(player) then
 		banner.Position = UDim2.new(0.5, 0, 1, -86)
-		TweenService:Create(
+		Motion.tween(
 			banner,
 			TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0.5, 0, 1, -106) }
-		):Play()
+			{ Position = UDim2.new(0.5, 0, 1, -106) },
+			{ player = player }
+		)
 	end
 
 	task.delay(3.2, function()
-		if banner.Parent then
-			if not isReducedMotion() then
-				local exitTween = TweenService:Create(
-					banner,
-					TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-					{ Position = UDim2.new(0.5, 0, 1, -86), BackgroundTransparency = 1 }
-				)
-				exitTween.Completed:Once(function()
-					if banner.Parent then
-						banner:Destroy()
-					end
-					toastShowing = false
-					pumpBadgeToasts()
-				end)
-				exitTween:Play()
-				Debris:AddItem(banner, 0.35)
-				return
-			end
-			banner:Destroy()
+		if not banner.Parent then
+			toastShowing = false
+			pumpBadgeToasts()
+			return
 		end
+		if not Motion.isReduced(player) then
+			Motion.tween(
+				banner,
+				TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ Position = UDim2.new(0.5, 0, 1, -86), BackgroundTransparency = 1 },
+				{
+					player = player,
+					onComplete = function()
+						if banner.Parent then
+							banner:Destroy()
+						end
+						toastShowing = false
+						pumpBadgeToasts()
+					end,
+				}
+			)
+			Debris:AddItem(banner, 0.35)
+			return
+		end
+		banner:Destroy()
 		toastShowing = false
 		pumpBadgeToasts()
 	end)

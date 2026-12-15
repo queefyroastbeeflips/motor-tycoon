@@ -6,13 +6,13 @@
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Data = require(config:WaitForChild("RegionAtmosphere") :: ModuleScript) :: any
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Motion = require(script.Parent:WaitForChild("Motion"))
 
 -- Takes over the Atmosphere and ColorCorrection in Lighting (Studio's template ships an empty Atmosphere, which would
 -- otherwise hide the fog), creating them when missing. Both are client-side changes only.
@@ -57,19 +57,19 @@ end
 local function apply(look: any)
 	local info = TweenInfo.new(Data.FADE_SECONDS, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 	if ownAtmosphere then
-		TweenService:Create(atmosphere :: Atmosphere, info, {
+		Motion.tween(atmosphere :: Atmosphere, info, {
 			Density = look.density,
 			Haze = look.haze,
 			Color = look.fogColor,
-		}):Play()
+		})
 	end
 	if ownGrade then
-		TweenService:Create(grade :: ColorCorrectionEffect, info, {
+		Motion.tween(grade :: ColorCorrectionEffect, info, {
 			Brightness = look.brightness,
 			Contrast = look.contrast,
 			Saturation = look.saturation,
 			TintColor = look.tint,
-		}):Play()
+		})
 	end
 end
 

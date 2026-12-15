@@ -5,15 +5,11 @@
 -- FULL LOAD: the server pays the bonus and sets the player attribute FullLoadAt; this draws the rubber stamp.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
-local Settings = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
-)
-
 local ComboConfig =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Combo"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 
 local COMBO_WINDOW = ComboConfig.WINDOW
 local COMBO_CAP = ComboConfig.CAP
@@ -82,16 +78,14 @@ local announcedTen = false
 local fadeToken = 0
 
 local function pop(scale: UIScale, from: number, seconds: number)
-	if Settings.get(player, "reducedMotion") == true then
+	if Motion.isReduced(player) then
 		scale.Scale = 1
 		return
 	end
 	scale.Scale = from
-	TweenService
-		:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Scale = 1,
-		})
-		:Play()
+	Motion.tween(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Scale = 1,
+	})
 end
 
 local function onStep()
@@ -119,8 +113,7 @@ local function onStep()
 			return
 		end
 		local fade = TweenInfo.new(0.5)
-		TweenService:Create(combo, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
-			:Play()
+		Motion.tween(combo, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
 		task.delay(0.5, function()
 			if token == fadeToken then
 				combo.Visible = false
@@ -150,9 +143,8 @@ player:GetAttributeChangedSignal("FullLoadAt"):Connect(function()
 			return
 		end
 		local fade = TweenInfo.new(0.4)
-		TweenService:Create(stamp, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
-			:Play()
-		TweenService:Create(stampBorder, fade, { Transparency = 1 }):Play()
+		Motion.tween(stamp, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		Motion.tween(stampBorder, fade, { Transparency = 1 })
 		task.delay(0.4, function()
 			if token == stampToken then
 				stamp.Visible = false

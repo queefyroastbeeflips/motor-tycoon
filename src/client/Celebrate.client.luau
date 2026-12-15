@@ -2,16 +2,15 @@
 -- Joyful-moment banner: a big title, a line of text, UIStroke glow pulse, short entrance/exit tweens,
 -- falling confetti and a rising chime. Honors reduced motion (Settings / GuiService.ReducedMotionEnabled). Display only.
 local Debris = game:GetService("Debris")
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -36,16 +35,6 @@ local COLORS = {
 	P.ERROR,
 }
 
-local function reducedMotion(): boolean
-	if Settings.get(player, "reducedMotion") == true then
-		return true
-	end
-	local ok, value = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and value == true
-end
-
 local function chime()
 	local sfxVolume = Settings.get(player, "sfxVolume") :: number
 	if player:GetAttribute("SfxMuted") == true or sfxVolume <= 0 or Audio.IDS.celebrate == "" then
@@ -68,7 +57,7 @@ local function confetti()
 		piece.Rotation = math.random(0, 180)
 		piece.Position = UDim2.new(math.random(), 0, 0, -20)
 		piece.Parent = gui
-		local fall = TweenService:Create(
+		Motion.tween(
 			piece,
 			TweenInfo.new(1.6 + math.random() * 1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{
@@ -76,7 +65,6 @@ local function confetti()
 				Rotation = piece.Rotation + math.random(180, 540),
 			}
 		)
-		fall:Play()
 		Debris:AddItem(piece, 3.2)
 	end
 end
@@ -144,7 +132,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.Parent = banner
 
 	chime()
-	local reduced = reducedMotion()
+	local reduced = Motion.isReduced(player)
 	if reduced then
 		task.delay(4.2, function()
 			if banner.Parent then
@@ -165,50 +153,53 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	bannerScale.Scale = 0.92
 
 	local enterInfo = TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-	TweenService:Create(banner, enterInfo, {
+	Motion.tween(banner, enterInfo, {
 		Position = UDim2.new(0.5, 0, 0, 170),
 		BackgroundTransparency = 0.08,
-	}):Play()
-	TweenService:Create(bannerScale, enterInfo, { Scale = 1 }):Play()
+	})
+	Motion.tween(bannerScale, enterInfo, { Scale = 1 })
 	local fadeIn = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(title, fadeIn, { TextTransparency = 0 }):Play()
-	TweenService:Create(sub, fadeIn, { TextTransparency = 0 }):Play()
-	TweenService:Create(glow, fadeIn, { Transparency = 0.12 }):Play()
+	Motion.tween(title, fadeIn, { TextTransparency = 0 })
+	Motion.tween(sub, fadeIn, { TextTransparency = 0 })
+	Motion.tween(glow, fadeIn, { Transparency = 0.12 })
 
-	local pulse = TweenService:Create(
+	local pulse = Motion.tween(
 		glow,
 		TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 4, true),
-		{ Thickness = 4.5, Transparency = 0.45 }
+		{ Thickness = 4.5, Transparency = 0.45 },
+		{ play = false }
 	)
 	task.delay(0.26, function()
-		if banner.Parent then
+		if banner.Parent and pulse then
 			pulse:Play()
 		end
 	end)
-	confetti()
+	Motion.burst(confetti, nil, player)
 
 	task.delay(3.9, function()
 		if not banner.Parent then
 			return
 		end
-		pulse:Cancel()
+		if pulse then
+			pulse:Cancel()
+		end
 		local exitInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		local exitTween = TweenService:Create(banner, exitInfo, {
+		Motion.tween(title, exitInfo, { TextTransparency = 1 })
+		Motion.tween(sub, exitInfo, { TextTransparency = 1 })
+		Motion.tween(glow, exitInfo, { Transparency = 1 })
+		Motion.tween(banner, exitInfo, {
 			Position = UDim2.new(0.5, 0, 0, 145),
 			BackgroundTransparency = 1,
+		}, {
+			onComplete = function()
+				if banner.Parent then
+					banner:Destroy()
+				end
+				if activeBanner == banner then
+					activeBanner = nil
+				end
+			end,
 		})
-		TweenService:Create(title, exitInfo, { TextTransparency = 1 }):Play()
-		TweenService:Create(sub, exitInfo, { TextTransparency = 1 }):Play()
-		TweenService:Create(glow, exitInfo, { Transparency = 1 }):Play()
-		exitTween.Completed:Once(function()
-			if banner.Parent then
-				banner:Destroy()
-			end
-			if activeBanner == banner then
-				activeBanner = nil
-			end
-		end)
-		exitTween:Play()
 		Debris:AddItem(banner, 0.5)
 	end)
 end)

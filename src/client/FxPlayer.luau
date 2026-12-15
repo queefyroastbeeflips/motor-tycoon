@@ -1,15 +1,14 @@
 --!strict
 -- Client FX player (G22): renders Config/Fx presets in-world with Debris cleanup and low-end device scaling.
 local Debris = game:GetService("Debris")
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FxConfig = require(Shared:WaitForChild("Config"):WaitForChild("Fx"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -25,15 +24,7 @@ export type PlayOptions = {
 
 local function settingsState(): (boolean, boolean)
 	local lowGraphics = Settings.get(player, "lowGraphics") == true
-	local reducedMotion = Settings.get(player, "reducedMotion") == true
-	if not reducedMotion then
-		local ok, engineReduced = pcall(function()
-			return GuiService.ReducedMotionEnabled
-		end)
-		if ok and engineReduced == true then
-			reducedMotion = true
-		end
-	end
+	local reducedMotion = Motion.isReduced(player)
 	return lowGraphics, reducedMotion
 end
 
@@ -105,16 +96,16 @@ local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotio
 	label.Parent = gui
 
 	if not reducedMotion and TweenInfo then
-		TweenService:Create(
+		Motion.tween(
 			gui,
 			TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{ StudsOffset = Vector3.new(0, 5.2, 0) }
-		):Play()
-		TweenService:Create(
+		)
+		Motion.tween(
 			label,
 			TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ TextTransparency = 1, TextStrokeTransparency = 1 }
-		):Play()
+		)
 	end
 end
 
@@ -160,7 +151,7 @@ function FxPlayer.play(
 	end
 	emitter.LightEmission = preset.lightEmission
 	emitter.Parent = anchor
-	emitter:Emit(count)
+	Motion.emit(emitter, count, { player = player, alreadyScaled = true })
 
 	if preset.kind == "popup" then
 		local text = if options and options.text

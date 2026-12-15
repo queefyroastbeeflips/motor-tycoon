@@ -7,15 +7,14 @@ local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Audio = require(Config:WaitForChild("Audio"))
-local Settings = require(Config:WaitForChild("Settings"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local LoadingHelper = require(script.Parent:WaitForChild("LoadingHelper"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -24,16 +23,6 @@ local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-
-local function isReducedMotion(): boolean
-	if Settings.get(player, "reducedMotion") == true then
-		return true
-	end
-	local ok, value = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and value == true
-end
 
 local function currentViewport(): (number, number)
 	local camera = Workspace.CurrentCamera
@@ -48,20 +37,20 @@ local function fadeDescendants(root: Instance, duration: number, targetAlpha: nu
 	for _, node in root:GetDescendants() do
 		if node:IsA("Frame") then
 			if node.BackgroundTransparency < 1 then
-				TweenService:Create(node, info, { BackgroundTransparency = targetAlpha }):Play()
+				Motion.tween(node, info, { BackgroundTransparency = targetAlpha })
 			end
 		elseif node:IsA("TextLabel") then
 			if node.BackgroundTransparency < 1 then
-				TweenService:Create(
+				Motion.tween(
 					node,
 					info,
 					{ TextTransparency = targetAlpha, BackgroundTransparency = targetAlpha }
-				):Play()
+				)
 			else
-				TweenService:Create(node, info, { TextTransparency = targetAlpha }):Play()
+				Motion.tween(node, info, { TextTransparency = targetAlpha })
 			end
 		elseif node:IsA("UIStroke") then
-			TweenService:Create(node, info, { Transparency = targetAlpha }):Play()
+			Motion.tween(node, info, { Transparency = targetAlpha })
 		end
 	end
 end
@@ -401,14 +390,14 @@ local function setProgress(ratio: number)
 	shownProgress = clamped
 	status.Text =
 		string.format("%s  %d%%", Strings.t("LOADING_STATUS"), math.floor(clamped * 100 + 0.5))
-	if isReducedMotion() then
+	if Motion.isReduced(player) then
 		fill.Size = UDim2.fromScale(clamped, 1)
 	else
-		TweenService:Create(
+		Motion.tween(
 			fill,
 			TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{ Size = UDim2.fromScale(clamped, 1) }
-		):Play()
+		)
 	end
 end
 
@@ -446,14 +435,14 @@ end
 
 closed = true
 setProgress(1)
-if not isReducedMotion() then
+if not Motion.isReduced(player) then
 	task.wait(0.08)
 end
 
-local durations = LoadingHelper.fadeDurations(isReducedMotion())
+local durations = LoadingHelper.fadeDurations(Motion.isReduced(player))
 local fadeInfo =
 	TweenInfo.new(durations.loadingOut, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-TweenService:Create(background, fadeInfo, { BackgroundTransparency = 1 }):Play()
+Motion.tween(background, fadeInfo, { BackgroundTransparency = 1 })
 fadeDescendants(background, durations.loadingOut, 1)
 task.wait(durations.loadingOut + 0.08)
 gui:Destroy()
@@ -497,10 +486,10 @@ local function fadeRespawnOut(seq: number)
 	if respawnSeq ~= seq or not respawnGui.Enabled then
 		return
 	end
-	local outTime = LoadingHelper.fadeDurations(isReducedMotion()).respawnOut
+	local outTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnOut
 	local outInfo = TweenInfo.new(outTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(respawnCurtain, outInfo, { BackgroundTransparency = 1 }):Play()
-	TweenService:Create(respawnLabel, outInfo, { TextTransparency = 1 }):Play()
+	Motion.tween(respawnCurtain, outInfo, { BackgroundTransparency = 1 })
+	Motion.tween(respawnLabel, outInfo, { TextTransparency = 1 })
 	task.wait(outTime + 0.04)
 	if respawnSeq == seq then
 		respawnGui.Enabled = false
@@ -512,10 +501,10 @@ player.CharacterRemoving:Connect(function()
 	local seq = respawnSeq
 	respawnLabel.TextSize = math.clamp(UiKit.fontSize(16), 13, 24)
 	respawnGui.Enabled = true
-	local inTime = LoadingHelper.fadeDurations(isReducedMotion()).respawnIn
+	local inTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnIn
 	local inInfo = TweenInfo.new(inTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(respawnCurtain, inInfo, { BackgroundTransparency = 0 }):Play()
-	TweenService:Create(respawnLabel, inInfo, { TextTransparency = 0 }):Play()
+	Motion.tween(respawnCurtain, inInfo, { BackgroundTransparency = 0 })
+	Motion.tween(respawnLabel, inInfo, { TextTransparency = 0 })
 
 	task.delay(RESPAWN_SAFETY_TIMEOUT, function()
 		if respawnSeq == seq and respawnGui.Enabled then

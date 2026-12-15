@@ -3,9 +3,9 @@
 -- what the truck holds, and an animated XP/Tier progress indicator. Supports compact vs large HUD sizing. Display only.
 
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local HudPolish = require(script.Parent:WaitForChild("HudPolish"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -77,9 +77,7 @@ local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
 		fill.Visible = true
 	end
 	-- Ease to the new level and colour instead of snapping, so loading a crate reads as a filling bar.
-	TweenService
-		:Create(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
-		:Play()
+	Motion.tween(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
 	if share <= 0 then
 		task.delay(0.36, function()
 			if fill.Size.X.Scale <= 0.001 then
@@ -134,11 +132,11 @@ function HudBar.build(frame: Frame): (State) -> ()
 		note.ZIndex = 3
 		note.Parent = frame
 		local rise = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(note, rise, {
+		Motion.tween(note, rise, {
 			Position = UDim2.fromOffset(8, -22),
 			TextTransparency = 1,
 			TextStrokeTransparency = 1,
-		}):Play()
+		}, { snapOnReduced = false })
 		task.delay(1.2, function()
 			note:Destroy()
 		end)
@@ -157,7 +155,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 		local change = target - (targetMoney :: number)
 		targetMoney = target
 		moneyText.TextColor3 = if change > 0 then P.GREEN else P.ERROR
-		TweenService:Create(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD }):Play()
+		Motion.tween(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD })
 		-- Tiny changes (a coin or two) only tint the chip.
 		if math.abs(change) >= 5 then
 			floatDelta(change)

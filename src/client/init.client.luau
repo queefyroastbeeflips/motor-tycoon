@@ -39,6 +39,7 @@ gui.Parent = playerGui
 
 -- Every panel: dark ink with a thin gold edge, as on the welcome card.
 local UiKit = require(script:WaitForChild("UiKit"))
+local Motion = require(script:WaitForChild("Motion"))
 local IconSheet = require(script:WaitForChild("IconSheet"))
 local Strings = require(script:WaitForChild("Strings"))
 local HudPolish = require(script:WaitForChild("HudPolish"))
@@ -56,20 +57,8 @@ end
 
 -- Queued toast stack (G18: FIFO bounded queue, non-overlapping slots) ---------------------------
 do
-	local TweenService = game:GetService("TweenService")
-	local Settings = require(Config:WaitForChild("Settings"))
 	local toastQueue: { HudPolish.ToastItem } = {}
 	local activeToasts: { TextLabel } = {}
-
-	local function isReduced(): boolean
-		if Settings.get(player, "reducedMotion") == true then
-			return true
-		end
-		local ok, value = pcall(function()
-			return GuiService.ReducedMotionEnabled
-		end)
-		return ok and value == true
-	end
 
 	local function toneFor(kind: string): (Color3, number)
 		if kind == "error" then
@@ -89,18 +78,14 @@ do
 	end
 
 	local function restackActive()
-		local reduced = isReduced()
 		for i, card in activeToasts do
 			local targetPos = UDim2.new(0.5, 0, 0, HudPolish.toastSlotTop(i))
-			if reduced then
-				card.Position = targetPos
-			else
-				TweenService:Create(
-					card,
-					TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-					{ Position = targetPos }
-				):Play()
-			end
+			Motion.tween(
+				card,
+				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Position = targetPos },
+				{ player = player }
+			)
 		end
 	end
 
@@ -146,8 +131,7 @@ do
 		limit.Parent = card
 
 		table.insert(activeToasts, card)
-		local reduced = isReduced()
-		if reduced then
+		if Motion.isReduced(player) then
 			card.Position = UDim2.new(0.5, 0, 0, restY)
 			card.BackgroundTransparency = 0.08
 			card.TextTransparency = 0
@@ -155,17 +139,16 @@ do
 			card.Position = UDim2.new(0.5, 0, 0, restY - 14)
 			card.BackgroundTransparency = 1
 			card.TextTransparency = 1
-			TweenService
-				:Create(
-					card,
-					TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-					{
-						Position = UDim2.new(0.5, 0, 0, restY),
-						BackgroundTransparency = 0.08,
-						TextTransparency = 0,
-					}
-				)
-				:Play()
+			Motion.tween(
+				card,
+				TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{
+					Position = UDim2.new(0.5, 0, 0, restY),
+					BackgroundTransparency = 0.08,
+					TextTransparency = 0,
+				},
+				{ player = player }
+			)
 		end
 
 		local holdSeconds = if #toastQueue > 0 then 1.8 else 2.8
@@ -182,20 +165,15 @@ do
 				pumpToasts()
 			end
 
-			if reduced then
-				finish()
-				return
-			end
-			local tween = TweenService:Create(
+			Motion.tween(
 				card,
 				TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 				{
 					BackgroundTransparency = 1,
 					TextTransparency = 1,
-				}
+				},
+				{ player = player, onComplete = finish }
 			)
-			tween.Completed:Once(finish)
-			tween:Play()
 		end)
 	end
 
@@ -1842,7 +1820,7 @@ local function popAt(position: Vector3, big: boolean)
 	emitter.LightEmission = 0.6
 	emitter.Parent = anchor
 	anchor.Parent = Workspace
-	emitter:Emit(if big then 40 else 14)
+	Motion.emit(emitter, if big then 40 else 14, { player = player })
 	Debris:AddItem(anchor, 1.5)
 end
 
