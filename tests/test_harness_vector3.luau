@@ -1,0 +1,17 @@
+-- The harness Vector3 is numeric, so road and distance math runs offline.
+local load = newServer({}, nil)
+local a, b = Vector3.new(3, 0, 4), Vector3.new(1, 2, 3)
+check(a.X == 3 and a.Y == 0 and a.Z == 4, "components")
+check(a.Magnitude == 5, "magnitude")
+check((a + b).X == 4 and (a - b).Z == 1, "add and subtract")
+check((a * 2).Z == 8 and (a / 2).X == 1.5 and (2 * a).X == 6, "scale both sides")
+check(a:Dot(b) == 15, "dot")
+check(Vector3.new(1, 0, 0):Cross(Vector3.new(0, 1, 0)).Z == 1, "cross")
+check(a:Lerp(b, 0.5).X == 2, "lerp")
+check(a.Unit.Magnitude > 0.999 and a.Unit.Magnitude < 1.001, "unit")
+check(Vector3.zero.Magnitude == 0 and Vector3.new().X == 0, "zero and default")
+check(a == Vector3.new(3, 0, 4), "equality")
+
+local Roads = load("Roads")
+local d = Roads.clearance(Vector3.new(0, 0, 0))
+check(type(d) == "number", "Roads.clearance returns a number offline")
