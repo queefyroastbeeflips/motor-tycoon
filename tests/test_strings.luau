@@ -6,19 +6,41 @@ local Settings = load("Settings")
 local SENTENCE_KEYS: { [string]: boolean } = {
 	PLOT_DESC = true,
 	PLOT_EMPTY = true,
+	PLOT_LOAD_ERROR = true,
+	SHOP_EMPTY = true,
+	SHOP_LOAD_ERROR = true,
+	PARTS_EMPTY = true,
+	PARTS_LOAD_ERROR = true,
+	GARAGE_EMPTY = true,
+	GARAGE_LOAD_ERROR = true,
 	GARAGE_RENAME_NOTE_ACTIVE = true,
 	GARAGE_RENAME_NOTE_IDLE = true,
 	STATS_LOAD_ERROR = true,
 	STATS_EMPTY = true,
+	BADGES_EMPTY = true,
+	BADGES_LOAD_ERROR = true,
+	TITLES_EMPTY = true,
+	JOBS_EMPTY = true,
 	JOBS_LOAD_ERROR = true,
 	ROLL_LOAD_ERROR = true,
 	ROLL_TIMEOUT = true,
 	ROLL_EMPTY = true,
+	AUCTION_EMPTY = true,
 	AUCTION_LOAD_ERROR = true,
 	AUCTION_TIMEOUT_ERROR = true,
+	TRADE_EMPTY = true,
 	TRADE_INCOMPLETE = true,
 	TRADE_LOAD_ERROR = true,
+	DECOR_LOAD_ERROR = true,
 	ROUTES_SUB = true,
+	ROUTES_EMPTY = true,
+	ROUTES_LOAD_ERROR = true,
+	CONVOY_EMPTY = true,
+	CONVOY_LOAD_ERROR = true,
+	PASS_EMPTY = true,
+	PASS_LOAD_ERROR = true,
+	CONTRACT_EMPTY = true,
+	CONTRACT_LOAD_ERROR = true,
 	STARTER_TAGLINE = true,
 	SETTINGS_CODE_EMPTY = true,
 	SETTINGS_CODE_TOO_LONG = true,
@@ -159,4 +181,63 @@ for i, tip in tips do
 	check(string.find(tip, "  ", 1, true) == nil, "tip " .. i .. " has no duplicate spaces")
 	check(string.match(tip, "^[A-Z]") ~= nil, "tip " .. i .. " starts with capital letter")
 	check(string.sub(tip, -1) == ".", "tip " .. i .. " ends with full stop")
+end
+
+-- 6. Panel empty & error state wording checks across all panels (G53).
+local PANEL_EMPTY_AND_ERROR_KEYS: { string } = {
+	"GARAGE_EMPTY",
+	"GARAGE_LOAD_ERROR",
+	"JOBS_EMPTY",
+	"JOBS_LOAD_ERROR",
+	"CONVOY_EMPTY",
+	"CONVOY_LOAD_ERROR",
+	"PASS_EMPTY",
+	"PASS_LOAD_ERROR",
+	"AUCTION_EMPTY",
+	"AUCTION_LOAD_ERROR",
+	"AUCTION_TIMEOUT_ERROR",
+	"TRADE_EMPTY",
+	"TRADE_LOAD_ERROR",
+	"TRADE_INCOMPLETE",
+	"PARTS_EMPTY",
+	"PARTS_LOAD_ERROR",
+	"SHOP_EMPTY",
+	"SHOP_LOAD_ERROR",
+	"CONTRACT_EMPTY",
+	"CONTRACT_LOAD_ERROR",
+	"DECOR_EMPTY",
+	"DECOR_LOAD_ERROR",
+	"PLOT_EMPTY",
+	"PLOT_LOAD_ERROR",
+	"STATS_EMPTY",
+	"STATS_LOAD_ERROR",
+	"BADGES_EMPTY",
+	"BADGES_LOAD_ERROR",
+	"TITLES_EMPTY",
+	"ROLL_EMPTY",
+	"ROLL_LOAD_ERROR",
+	"ROLL_TIMEOUT",
+	"ROUTES_EMPTY",
+	"ROUTES_LOAD_ERROR",
+	"SETTINGS_CODE_EMPTY",
+	"SETTINGS_CODE_TOO_LONG",
+}
+
+for _, key in PANEL_EMPTY_AND_ERROR_KEYS do
+	local value = Strings.TEXT[key]
+	check(
+		typeof(value) == "string" and #value > 0 and Strings.t(key) == value,
+		key .. " resolves non-empty via Strings.t"
+	)
+	check(#value <= 80, key .. " stays <= 80 characters (" .. tostring(#value) .. ")")
+	check(string.find(value, "  ", 1, true) == nil, key .. " has clean spacing")
+	check(string.find(value, " [%.,!%?;:]") == nil, key .. " has clean punctuation spacing")
+	if key == "DECOR_EMPTY" then
+		check(
+			string.match(value, "[%.,;:!?]$") == nil,
+			"DECOR_EMPTY short label has no trailing punctuation"
+		)
+	else
+		check(string.sub(value, -1) == ".", key .. " sentence ends cleanly with period")
+	end
 end

@@ -88,3 +88,48 @@ check(
 	Strings.fmt("CONVOY_REWARD_FMT", 50, "Badge") == "You 50% - Badge",
 	"Strings.fmt formats convoy reward string"
 )
+
+-- Verify backwards-compatible core UI keys and canonical panel empty/error keys (G53).
+check(Strings.t("LOADING") == "Loading...", "LOADING preserves backwards-compatible text")
+check(Strings.t("RETRY") == "Retry", "RETRY preserves backwards-compatible text")
+check(Strings.t("SHOP_CONFIRM") == "Confirm?", "SHOP_CONFIRM preserves backwards-compatible text")
+
+for _, key in
+	{
+		"GARAGE_EMPTY",
+		"GARAGE_LOAD_ERROR",
+		"JOBS_EMPTY",
+		"JOBS_LOAD_ERROR",
+		"CONVOY_EMPTY",
+		"CONVOY_LOAD_ERROR",
+		"PASS_EMPTY",
+		"PASS_LOAD_ERROR",
+		"AUCTION_EMPTY",
+		"AUCTION_LOAD_ERROR",
+		"AUCTION_TIMEOUT_ERROR",
+		"TRADE_EMPTY",
+		"TRADE_LOAD_ERROR",
+		"TRADE_INCOMPLETE",
+		"PARTS_EMPTY",
+		"PARTS_LOAD_ERROR",
+		"SHOP_EMPTY",
+		"SHOP_LOAD_ERROR",
+		"CONTRACT_EMPTY",
+		"CONTRACT_LOAD_ERROR",
+		"DECOR_EMPTY",
+		"DECOR_LOAD_ERROR",
+		"PLOT_EMPTY",
+		"PLOT_LOAD_ERROR",
+		"STATS_EMPTY",
+		"STATS_LOAD_ERROR",
+		"ROLL_EMPTY",
+		"ROLL_LOAD_ERROR",
+		"ROLL_TIMEOUT",
+	}
+do
+	local resolved = Strings.t(key)
+	check(
+		typeof(resolved) == "string" and #resolved > 0 and resolved ~= key and #resolved <= 80,
+		"canonical empty/error key " .. key .. " resolves non-empty and <= 80 chars"
+	)
+end
