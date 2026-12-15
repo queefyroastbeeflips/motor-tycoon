@@ -6,8 +6,9 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 |---|---|---|
 | 3D models: cars, buildings, props, parts, icons, textures, Blender scripts, mesh docs | Gemini (with Parker's Meshy, Tripo and Dreamina work) | tools/art/, assets/meshes/, assets/ui/icons/, assets/ui/, docs/CONTENT/art/, docs/CONTENT/CAR_MESHES.md, MESH_MANIFEST.md, ICONS_MESHY.md, docs/MESHY_BRIEF.md |
 | UI: screens, HUD, menus, shop and crate screens, layout, UI art and docs | Gemini | src/client/ UI files, docs/UI_OVERHAUL.md |
-| Game code: server services, client logic that is not UI, config in src/shared, tests, CI fixes, Rojo, StyLua | Codex (ChatGPT), main development | src/server/, src/shared/ (except the model-ID table below), tests/, tools/ except tools/art/ and tools/balance_sim.py |
-| Design and planning: specs for each update, game design docs, economy and balance numbers, balance simulations, content text (story, hints, rumors, loading tips, codex lines, patch notes, store page text), QA checklists and test plans, code review reports, docs upkeep | Claude (planner) | docs/ (all except the model and UI docs), docs/CONTENT/*.md text files, tools/balance_sim.py |
+| Map and driving gameplay: World/, Roads, Regions, landmarks, terrain, weather, VehicleService and driving config, towing and winch, map audit and drive tests | Codex (ChatGPT) | src/server/World/, src/server/Services/VehicleService.luau, TowService, WinchService, MudService, WeatherService, Region and map services, src/shared/Config for roads, terrain, regions, vehicles, towing, weather, map budget |
+| Multiplayer and systems code: convoys (shared delivery goals, payout splits, leave handling), crews, shared haul, trading, auction, contracts, events, economy services, saves and data, tests for these | Claude | src/server/Services/ConvoyService.luau and the other multiplayer and economy services, src/shared/Config for contracts, convoys, trade, events, economy, rolls, skins, tests/ for these |
+| Design and planning: specs, balance numbers and simulations, content text, QA checklists, review reports, docs | Claude | docs/ (except model and UI docs), docs/CONTENT/*.md text, tools/balance_sim.py |
 | Studio runs (import, playtests, QA) | Whoever holds docs/STUDIO_LOCK.md | one shared window, see the lock file |
 | Publishing, spending, thumbnails, Roblox uploads | Parker only | never any AI |
 
@@ -18,9 +19,11 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 ## Rules so nothing overlaps
 1. One owner per file. Never edit a file in the other area, even for a small fix.
 2. Need something from the other side? Add one line to the request list below instead of editing. The other AI reads it at the start of its run.
-3. Claude does no model, mesh, icon, UI or game code work. Claude writes specs and numbers; Codex turns them into code. Existing models and UI stay as they are until Gemini changes them.
-3b. Claude may READ any file and write review notes to docs/REVIEWS.md (bugs, risks, missing tests). It never fixes code in Codex's files; it adds a line to the request list.
-3c. Codex reads the spec in docs/ before building a feature, builds exactly that, and adds a one-line entry to docs/HANDOFF.md when done. If a spec is unclear, Codex asks in the request list instead of guessing at numbers.
+3. Claude does no model, mesh, icon or UI work. Existing models and UI stay as they are until Gemini changes them.
+3b. Claude and Codex both write Luau, so the split is by system: Codex owns the map and driving files, Claude owns the multiplayer, economy and systems files (list in the table). Either may READ any file. Neither edits a file the other owns; add a line to the request list instead.
+3c. Shared hook files (src/shared/Remotes.luau, src/server/Flags.luau, src/server/init.server.luau, Ledger kinds, Types.luau): small additions only, one or two lines, pull with rebase right before, push right after, and note it in HANDOFF. Never reformat or reorder them.
+3d. New UI needs from a system (a convoy screen, say) go to Gemini as a request line with the remote names and the data shape; Claude does not build the screen.
+3e. Review notes (bugs, risks, missing tests) go to docs/REVIEWS.md, signed with the AI name.
 4. Pull before every push (`git pull --rebase origin main`) and commit only your own files.
 5. Never publish, never spend, never touch credentials.
 
