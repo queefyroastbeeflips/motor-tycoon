@@ -1,0 +1,15 @@
+# Manager-ready tickets — 2026-12-14
+
+These are scoped drafts, not dispatched assignments. Do not launch an authenticated or billable worker under this cron run's restrictions. No Studio, publishing, spending, credential use, commits, or pushes in either task.
+
+## Claude — recognize native Windows Luau diagnostics (DONE 2026-12-14, see HANDOFF)
+
+Allowed outputs: `tools/run_tests.py` and, if needed, `tests/test_run_tests_diagnostics.py`. Edit no other files; preserve the baseline and do not make gameplay changes. Work in an isolated checkout. The current diagnostic pattern starts with `(?:.*?/)?(src/[^ ]+)` and does not recognize Windows backslashes. The Windows typed run compiled 269 files with zero require cycles and passed 63 tests, but reported the checker did not run despite diagnostic output. Linux CI passed on committed `63d5aac6c6e2617199a7dbd363002ce14b61ad91`.
+
+Done: exercise native Windows and Linux diagnostic samples, including a baseline match, a new diagnostic, and an actual checker execution failure. `python tools/run_tests.py --require-types` must accurately report the Windows diagnostic outcome and preserve Linux behavior. List changed files, check results, and anything unverified. Do not suppress genuine diagnostics or change source to make the parser pass.
+
+## Codex — audit map spawn and route checks
+
+Read `src/server/World/MapAudit.luau` and its direct world dependencies only. Verified entry points: `MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }` and `MapAudit.anchors()`. No repository edits; write only `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`.
+
+Done: identify which spawn and route-connectivity conditions are actually checked and any missing condition, with file:line evidence, or state that no gap was found. Give the smallest reproduction or follow-up check for each gap and separate static findings from what would require Studio QA. List the report path and what could not be verified.
