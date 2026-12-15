@@ -1,8 +1,12 @@
 --!strict
--- HudBar: the bottom bar. Money in its own chip, then fill meters for what you carry and what the truck holds, so
--- "nearly full" is seen without reading. A short line above it takes weather, rush and detector notes. Display only.
+-- HudBar: the bottom bar. Money in its own chip with smoothly stepped counter, fill meters for what you carry and
+-- what the truck holds, and an animated XP/Tier progress indicator. Supports compact vs large HUD sizing. Display only.
 
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+
+local HudPolish = require(script.Parent:WaitForChild("HudPolish"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local HudBar = {}
@@ -17,7 +21,14 @@ local NEARLY = P.AMBER
 local FULL = P.RED
 
 export type Load = { used: number, limit: number, note: string? }
-export type State = { money: number?, carry: Load, truck: Load?, extra: string }
+export type State = {
+	money: number?,
+	carry: Load,
+	truck: Load?,
+	extra: string,
+	totalEarned: number?,
+	compact: boolean?,
+}
 
 local function round(object: GuiObject, radius: number)
 	local corner = Instance.new("UICorner")
@@ -54,16 +65,7 @@ local function cell(parent: Instance): (Frame, Frame, TextLabel)
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.Parent = box
 	round(fill, 7)
-	return box, fill, words(box, Enum.Font.GothamBold, Color3.new(1, 1, 1))
-end
-
-local function commas(n: number): string
-	local text = tostring(math.floor(n))
-	local count = 1
-	while count > 0 do
-		text, count = string.gsub(text, "^(-?%d+)(%d%d%d)", "%1,%2")
-	end
-	return text
+	return box, fill, words(box, F.BOLD, P.TEXT)
 end
 
 local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -99,20 +101,24 @@ function HudBar.build(frame: Frame): (State) -> ()
 	edge.Thickness = 1.5
 	edge.Parent = frame
 
+	local mainRow = Instance.new("Frame")
+	mainRow.Name = "MainRow"
+	mainRow.BackgroundTransparency = 1
+	mainRow.Position = UDim2.fromOffset(0, 0)
+	mainRow.Size = UDim2.new(1, 0, 1, -4)
+	mainRow.Parent = frame
+
 	local money = Instance.new("Frame")
+	money.Name = "MoneyChip"
 	money.BackgroundTransparency = 1
 	money.Position = UDim2.fromOffset(4, 4)
 	money.Size = UDim2.new(0.24, -4, 1, -8)
-	money.Parent = frame
+	money.Parent = mainRow
 	local moneyText = words(money, F.TITLE, GOLD)
 
-	-- Money eases up or down to its new value and flashes green (gain) or red (loss); the change floats off the chip.
-	local shown: number? = nil
-	local counter = Instance.new("NumberValue")
-	counter.Parent = frame
-	counter.Changed:Connect(function(value: number)
-		moneyText.Text = "$" .. commas(value)
-	end)
+	local displayedMoney: number? = nil
+	local targetMoney: number? = nil
+
 	local function floatDelta(change: number)
 		local note = Instance.new("TextLabel")
 		note.BackgroundTransparency = 1
@@ -122,9 +128,9 @@ function HudBar.build(frame: Frame): (State) -> ()
 		note.Font = F.TITLE
 		note.TextSize = UiKit.fontSize(16)
 		note.TextXAlignment = Enum.TextXAlignment.Left
-		note.TextColor3 = if change > 0 then Color3.fromRGB(110, 230, 140) else FULL
+		note.TextColor3 = if change > 0 then ROOM else P.ERROR
 		note.TextStrokeTransparency = 0.5
-		note.Text = (if change > 0 then "+$" else "-$") .. commas(math.abs(change))
+		note.Text = (if change > 0 then "+" else "-") .. UiKit.money(math.abs(change))
 		note.ZIndex = 3
 		note.Parent = frame
 		local rise = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -137,24 +143,20 @@ function HudBar.build(frame: Frame): (State) -> ()
 			note:Destroy()
 		end)
 	end
+
 	local function setMoney(target: number)
-		if shown == nil then
-			shown = target
-			counter.Value = target
-			moneyText.Text = "$" .. commas(target)
+		if targetMoney == nil or displayedMoney == nil then
+			displayedMoney = target
+			targetMoney = target
+			moneyText.Text = UiKit.money(target)
 			return
 		end
-		if target == shown then
+		if target == targetMoney then
 			return
 		end
-		local change = target - shown
-		shown = target
-		local span = math.clamp(math.abs(change) / 400, 0.3, 0.9)
-		TweenService:Create(counter, TweenInfo.new(span, Enum.EasingStyle.Quad), { Value = target })
-			:Play()
-		moneyText.TextColor3 = if change > 0
-			then Color3.fromRGB(150, 245, 170)
-			else Color3.fromRGB(255, 120, 110)
+		local change = target - (targetMoney :: number)
+		targetMoney = target
+		moneyText.TextColor3 = if change > 0 then P.GREEN else P.ERROR
 		TweenService:Create(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD }):Play()
 		-- Tiny changes (a coin or two) only tint the chip.
 		if math.abs(change) >= 5 then
@@ -162,8 +164,75 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 	end
 
-	local carry, carryFill, carryText = cell(frame)
-	local truck, truckFill, truckText = cell(frame)
+	local carry, carryFill, carryText = cell(mainRow)
+	local truck, truckFill, truckText = cell(mainRow)
+
+	-- XP / Tier progress bar along the bottom of the HUD bar.
+	local xpBox = Instance.new("Frame")
+	xpBox.Name = "TierProgress"
+	xpBox.BackgroundColor3 = P.TRACK
+	xpBox.BorderSizePixel = 0
+	xpBox.ClipsDescendants = true
+	xpBox.Position = UDim2.new(0, 4, 1, -5)
+	xpBox.Size = UDim2.new(1, -8, 0, 3)
+	xpBox.Parent = frame
+	round(xpBox, 5)
+
+	local xpFill = Instance.new("Frame")
+	xpFill.Name = "Fill"
+	xpFill.BorderSizePixel = 0
+	xpFill.BackgroundColor3 = P.BLUE
+	xpFill.Size = UDim2.fromScale(0, 1)
+	xpFill.Visible = false
+	xpFill.Parent = xpBox
+	round(xpFill, 5)
+
+	local xpLabel = Instance.new("TextLabel")
+	xpLabel.Name = "Label"
+	xpLabel.BackgroundTransparency = 1
+	xpLabel.Size = UDim2.new(1, -12, 1, 0)
+	xpLabel.Position = UDim2.fromOffset(6, 0)
+	xpLabel.Font = F.BOLD
+	xpLabel.TextColor3 = P.TEXT
+	xpLabel.TextStrokeTransparency = 0.55
+	xpLabel.TextScaled = true
+	xpLabel.ZIndex = 2
+	xpLabel.Visible = false
+	xpLabel.Parent = xpBox
+	local xpLimit = Instance.new("UITextSizeConstraint")
+	xpLimit.MaxTextSize = 14
+	xpLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	xpLimit.Parent = xpLabel
+
+	local displayedXp = 0
+	local targetXp = 0
+
+	local stepper = RunService.Heartbeat:Connect(function(dt: number)
+		if not frame.Parent then
+			return
+		end
+		if displayedMoney ~= nil and targetMoney ~= nil and displayedMoney ~= targetMoney then
+			local step = HudPolish.animateStep(
+				displayedMoney :: number,
+				targetMoney :: number,
+				HudPolish.counterAlpha(dt, 12)
+			)
+			if math.abs((targetMoney :: number) - step) < 0.5 then
+				step = targetMoney :: number
+			end
+			displayedMoney = step
+			moneyText.Text = UiKit.money(math.floor(step + 0.5))
+		end
+		if math.abs(targetXp - displayedXp) > 0.0005 then
+			displayedXp =
+				HudPolish.animateStep(displayedXp, targetXp, HudPolish.counterAlpha(dt, 8))
+			xpFill.Size = UDim2.fromScale(math.clamp(displayedXp, 0, 1), 1)
+			xpFill.Visible = displayedXp > 0.001
+		end
+	end)
+	frame.Destroying:Connect(function()
+		stepper:Disconnect()
+	end)
 
 	local extra = Instance.new("TextLabel")
 	extra.Name = "Extra"
@@ -172,31 +241,70 @@ function HudBar.build(frame: Frame): (State) -> ()
 	extra.Size = UDim2.new(1, 0, 0, 22)
 	extra.BackgroundColor3 = INK
 	extra.BackgroundTransparency = 0.2
-	extra.Font = Enum.Font.GothamMedium
-	extra.TextColor3 = Color3.new(1, 1, 1)
+	extra.Font = F.BODY
+	extra.TextColor3 = P.TEXT
 	extra.TextScaled = true
 	extra.Visible = false
 	extra.Parent = frame
 	round(extra, 7)
 
 	return function(state: State)
+		local isCompact = if state.compact ~= nil
+			then state.compact
+			else (frame.Size.Y.Offset > 0 and frame.Size.Y.Offset < 50)
+
+		if isCompact then
+			mainRow.Size = UDim2.new(1, 0, 1, -4)
+			xpBox.Position = UDim2.new(0, 4, 1, -5)
+			xpBox.Size = UDim2.new(1, -8, 0, 3)
+			xpLabel.Visible = false
+		else
+			mainRow.Size = UDim2.new(1, 0, 1, -24)
+			xpBox.Position = UDim2.new(0, 4, 1, -22)
+			xpBox.Size = UDim2.new(1, -8, 0, 18)
+			xpLabel.Visible = true
+		end
+
 		money.Visible = state.money ~= nil
 		if state.money then
 			setMoney(state.money)
 		else
-			shown = nil
+			displayedMoney = nil
+			targetMoney = nil
 			moneyText.Text = ""
 		end
+
 		local hasTruck = state.truck ~= nil
 		carry.Position = UDim2.new(0.24, 4, 0, 4)
 		carry.Size = UDim2.new(if hasTruck then 0.31 else 0.76, -8, 1, -8)
 		truck.Visible = hasTruck
 		truck.Position = UDim2.new(0.55, 0, 0, 4)
 		truck.Size = UDim2.new(0.45, -4, 1, -8)
-		meter(carryFill, carryText, "Carry", state.carry)
+		meter(carryFill, carryText, Strings.t("HUD_CARRY"), state.carry)
 		if state.truck then
-			meter(truckFill, truckText, "Truck", state.truck)
+			meter(truckFill, truckText, Strings.t("HUD_TRUCK"), state.truck)
 		end
+
+		local tp = HudPolish.tierProgress(state.totalEarned or 0)
+		targetXp = tp.ratio
+		if displayedXp == 0 and targetXp > 0 and state.totalEarned == nil then
+			displayedXp = targetXp
+		end
+		xpFill.BackgroundColor3 = if tp.isMax or tp.ratio >= 0.85 then GOLD else P.BLUE
+		if tp.isMax then
+			xpLabel.Text = Strings.fmt("HUD_XP_MAX_FMT", tp.tier)
+		else
+			xpLabel.Text = Strings.fmt(
+				"HUD_XP_FMT",
+				tp.tier,
+				UiKit.money(tp.current),
+				UiKit.money(tp.nextTarget or 0)
+			)
+		end
+		if targetXp > 0 then
+			xpFill.Visible = true
+		end
+
 		extra.Visible = state.extra ~= ""
 		extra.Text = state.extra
 	end

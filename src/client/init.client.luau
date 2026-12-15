@@ -41,8 +41,10 @@ gui.Parent = playerGui
 local UiKit = require(script:WaitForChild("UiKit"))
 local IconSheet = require(script:WaitForChild("IconSheet"))
 local Strings = require(script:WaitForChild("Strings"))
+local HudPolish = require(script:WaitForChild("HudPolish"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
+local formatMoney = UiKit.money
 local function panelLook(panel: Frame)
 	panel.BackgroundColor3 = P.INK
 	local edge = Instance.new("UIStroke")
@@ -52,94 +54,170 @@ local function panelLook(panel: Frame)
 	edge.Parent = panel
 end
 
--- Toast ---------------------------------------------------------------------------------------
-local toast = Instance.new("TextLabel")
-toast.AnchorPoint = Vector2.new(0.5, 0)
-toast.Position = UDim2.new(0.5, 0, 0, 12)
-toast.Size = UDim2.new(0.6, 0, 0, 44)
-toast.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
-toast.BackgroundTransparency = 0.08
-toast.TextColor3 = Color3.new(1, 1, 1)
-toast.TextScaled = true
-toast.Font = Enum.Font.GothamMedium
-toast.Visible = false
-toast.ZIndex = 10
-toast.Parent = gui
-local toastCorner = Instance.new("UICorner")
-toastCorner.CornerRadius = UDim.new(0, 8)
-toastCorner.Parent = toast
+-- Queued toast stack (G18: FIFO bounded queue, non-overlapping slots) ---------------------------
 do
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = Color3.fromRGB(235, 240, 255)
-	edge.Transparency = 0.5
-	edge.Thickness = 1.5
-	edge.Parent = toast
-	local air = Instance.new("UIPadding")
-	air.PaddingTop = UDim.new(0, 6)
-	air.PaddingBottom = UDim.new(0, 6)
-	air.PaddingLeft = UDim.new(0, 12)
-	air.PaddingRight = UDim.new(0, 12)
-	air.Parent = toast
-end
+	local TweenService = game:GetService("TweenService")
+	local Settings = require(Config:WaitForChild("Settings"))
+	local toastQueue: { HudPolish.ToastItem } = {}
+	local activeToasts: { TextLabel } = {}
 
-local toastLimit = Instance.new("UITextSizeConstraint")
-toastLimit.MaxTextSize = 20
-toastLimit.MinTextSize = 11
-toastLimit.Parent = toast
-local TweenService = game:GetService("TweenService")
-local TOAST_REST = UDim2.new(0.5, 0, 0, 12)
-local TOAST_HIGH = UDim2.new(0.5, 0, 0, -6)
-local formatMoney = UiKit.money
+	local function isReduced(): boolean
+		if Settings.get(player, "reducedMotion") == true then
+			return true
+		end
+		local ok, value = pcall(function()
+			return GuiService.ReducedMotionEnabled
+		end)
+		return ok and value == true
+	end
 
-local toastToken = 0
-Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
-	if typeof(text) ~= "string" then
-		return
+	local function toneFor(kind: string): (Color3, number)
+		if kind == "error" then
+			return P.ERROR, 0.1
+		elseif kind == "cash" or kind == "success" then
+			return P.GREEN, 0.1
+		end
+		return P.TEXT, 0.5
 	end
-	toastToken += 1
-	local mine = toastToken
-	toast.Text = text
-	-- Edge colour says the mood at a glance: green for money and wins, red for "no", plain otherwise.
-	local kind = UiKit.notifyFeedback(text)
-	local tone = Color3.fromRGB(235, 240, 255)
-	if kind == "error" then
-		tone = Color3.fromRGB(255, 110, 100)
-	elseif kind == "cash" or kind == "success" then
-		tone = Color3.fromRGB(120, 235, 150)
+
+	local function maxVisibleToasts(): number
+		local obj = gui:FindFirstChild("ObjectiveLine")
+		if obj and obj:IsA("GuiObject") and obj.Visible and obj.AnchorPoint.Y < 0.5 then
+			return 1
+		end
+		return HudPolish.MAX_VISIBLE_TOASTS
 	end
-	local toastEdge = toast:FindFirstChildOfClass("UIStroke")
-	if toastEdge then
-		toastEdge.Color = tone
-		toastEdge.Transparency = if tone == Color3.fromRGB(235, 240, 255) then 0.5 else 0.1
+
+	local function restackActive()
+		local reduced = isReduced()
+		for i, card in activeToasts do
+			local targetPos = UDim2.new(0.5, 0, 0, HudPolish.toastSlotTop(i))
+			if reduced then
+				card.Position = targetPos
+			else
+				TweenService:Create(
+					card,
+					TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{ Position = targetPos }
+				):Play()
+			end
+		end
 	end
-	toast.Position = TOAST_HIGH
-	toast.BackgroundTransparency = 1
-	toast.TextTransparency = 1
-	toast.Visible = true
-	local fadeIn = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(toast, fadeIn, {
-		Position = TOAST_REST,
-		BackgroundTransparency = 0.08,
-		TextTransparency = 0,
-	}):Play()
-	task.delay(3, function()
-		if toastToken ~= mine then
+
+	local pumpToasts: () -> ()
+
+	local function showToastItem(item: HudPolish.ToastItem)
+		local slot = #activeToasts + 1
+		local restY = HudPolish.toastSlotTop(slot)
+		local card = Instance.new("TextLabel")
+		card.Name = "ToastCard"
+		card.AnchorPoint = Vector2.new(0.5, 0)
+		card.Size = UDim2.new(0.6, 0, 0, HudPolish.TOAST_HEIGHT)
+		card.BackgroundColor3 = P.INK
+		card.TextColor3 = P.TEXT
+		card.TextScaled = true
+		card.Font = F.BODY
+		card.Text = item.text
+		card.ZIndex = 10
+		card.Parent = gui
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = card
+
+		local tone, strokeAlpha = toneFor(item.kind)
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = tone
+		edge.Transparency = strokeAlpha
+		edge.Thickness = 1.5
+		edge.Parent = card
+
+		local air = Instance.new("UIPadding")
+		air.PaddingTop = UDim.new(0, 6)
+		air.PaddingBottom = UDim.new(0, 6)
+		air.PaddingLeft = UDim.new(0, 12)
+		air.PaddingRight = UDim.new(0, 12)
+		air.Parent = card
+
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 20
+		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		limit.Parent = card
+
+		table.insert(activeToasts, card)
+		local reduced = isReduced()
+		if reduced then
+			card.Position = UDim2.new(0.5, 0, 0, restY)
+			card.BackgroundTransparency = 0.08
+			card.TextTransparency = 0
+		else
+			card.Position = UDim2.new(0.5, 0, 0, restY - 14)
+			card.BackgroundTransparency = 1
+			card.TextTransparency = 1
+			TweenService
+				:Create(
+					card,
+					TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{
+						Position = UDim2.new(0.5, 0, 0, restY),
+						BackgroundTransparency = 0.08,
+						TextTransparency = 0,
+					}
+				)
+				:Play()
+		end
+
+		local holdSeconds = if #toastQueue > 0 then 1.8 else 2.8
+		task.delay(holdSeconds, function()
+			local function finish()
+				local idx = table.find(activeToasts, card)
+				if idx then
+					table.remove(activeToasts, idx)
+				end
+				if card.Parent then
+					card:Destroy()
+				end
+				restackActive()
+				pumpToasts()
+			end
+
+			if reduced then
+				finish()
+				return
+			end
+			local tween = TweenService:Create(
+				card,
+				TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{
+					BackgroundTransparency = 1,
+					TextTransparency = 1,
+				}
+			)
+			tween.Completed:Once(finish)
+			tween:Play()
+		end)
+	end
+
+	pumpToasts = function()
+		while #activeToasts < maxVisibleToasts() do
+			local nextItem = HudPolish.popToast(toastQueue)
+			if not nextItem then
+				break
+			end
+			showToastItem(nextItem)
+		end
+	end
+
+	Remotes.get("Notify").OnClientEvent:Connect(function(text: unknown)
+		if typeof(text) ~= "string" then
 			return
 		end
-		local fadeOut = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		local tween = TweenService:Create(toast, fadeOut, {
-			BackgroundTransparency = 1,
-			TextTransparency = 1,
-		})
-		tween.Completed:Connect(function()
-			if toastToken == mine then
-				toast.Visible = false
-			end
-		end)
-		tween:Play()
+		local kind = UiKit.notifyFeedback(text)
+		HudPolish.enqueueToast(toastQueue, text, kind)
+		pumpToasts()
 	end)
-end)
+end
 
 -- Shop menu -------------------------------------------------------------------------------------
 local shopFrame = Instance.new("Frame")
@@ -464,15 +542,61 @@ Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)
 	end
 end)
 
--- HUD: carry / truck weight -----------------------------------------------------------------
+-- HUD: carry / truck weight + animated cash & XP/Tier bar -------------------------------------
 local hud = Instance.new("Frame")
 hud.Name = "CarryHud" -- YardPrompts hides it on phones while the office prompts are up
 hud.ZIndex = 0 -- open panels (shop, contracts) draw over it
 hud.AnchorPoint = Vector2.new(0.5, 1)
 hud.Position = UDim2.new(0.5, 0, 1, -8)
-hud.Size = UDim2.fromOffset(560, 40)
+hud.Size = UDim2.fromOffset(580, 64)
 hud.Parent = gui
-local refreshHud = require(script:WaitForChild("HudBar")).build(hud)
+local HudBar = require(script:WaitForChild("HudBar"))
+local refreshHud = HudBar.build(hud)
+local hudCompact = UserInputService.TouchEnabled and Workspace.CurrentCamera.ViewportSize.Y < 500
+local lastHudState: {
+	money: number?,
+	carry: { used: number, limit: number, note: string? },
+	truck: { used: number, limit: number, note: string? }?,
+	extra: string,
+	totalEarned: number?,
+	compact: boolean?,
+}? =
+	nil
+
+local hudToggle = Instance.new("TextButton")
+hudToggle.Name = "HudToggle"
+hudToggle.AnchorPoint = Vector2.new(0, 1)
+hudToggle.Size = UDim2.fromOffset(112, 44)
+hudToggle.BackgroundColor3 = P.CARD
+hudToggle.TextColor3 = P.TEXT
+hudToggle.Font = F.BOLD
+hudToggle.TextScaled = true
+hudToggle.TextWrapped = true
+hudToggle.Text = if hudCompact then Strings.t("HUD_COMPACT_BTN") else Strings.t("HUD_LARGE_BTN")
+hudToggle.ZIndex = 1
+hudToggle.Parent = gui
+do
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = hudToggle
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = P.GOLD
+	edge.Transparency = 0.45
+	edge.Thickness = 1.5
+	edge.Parent = hudToggle
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 6)
+	pad.PaddingRight = UDim.new(0, 6)
+	pad.Parent = hudToggle
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = hudToggle
+end
+hud:GetPropertyChangedSignal("Visible"):Connect(function()
+	hudToggle.Visible = hud.Visible
+end)
 
 task.spawn(function()
 	local joined = os.clock()
@@ -534,18 +658,24 @@ task.spawn(function()
 					else "Still trying to load your save..."
 			)
 		end
-		refreshHud({
+		local earnedAttr = player:GetAttribute("TotalEarned")
+		local totalEarned = if typeof(earnedAttr) == "number" then earnedAttr else 0
+		lastHudState = {
 			money = if not loading and money and money:IsA("IntValue") then money.Value else nil,
 			carry = { used = carry :: number, limit = limit :: number },
 			truck = load,
 			extra = table.concat(notes, "  |  "),
-		})
+			totalEarned = if not loading then totalEarned else nil,
+			compact = hudCompact,
+		}
+		refreshHud(lastHudState :: any)
 		task.wait(0.4)
 	end
 end)
 
 -- Objective line (top, under the toast) ------------------------------------------------------------
 local objective = Instance.new("TextLabel")
+objective.Name = "ObjectiveLine"
 objective.AnchorPoint = Vector2.new(0.5, 0)
 objective.Position = UDim2.new(0.5, 0, 0, 62)
 objective.Size = UDim2.new(0.6, 0, 0, 30)
@@ -1867,22 +1997,41 @@ do
 	local camera = Workspace.CurrentCamera
 	local function layoutBottom()
 		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
-		hud.Size = if narrow then UDim2.new(0.6, 0, 0, 30) else UDim2.fromOffset(560, 40)
-		hud.Position = UDim2.new(0.5, 0, 1, if narrow then -64 else -8)
-		placeBar.Position = UDim2.new(0.5, 0, 1, if narrow then -96 else -48)
-		-- Short phones: a centred panel would reach the bottom buttons, so end it above them instead (QA 51).
 		local short = camera.ViewportSize.Y < 500
-		-- Q32: on a short touch screen the bottom-left corner belongs to the thumbstick, so the button row and the
-		-- Yard, Codex, Paint and Map form a small block beside Stats and Sound, so the middle of the view stays clear
-		-- (MapScreen takes the fourth place), and the Yard and Paint panels open to the right of it.
 		local compact = UserInputService.TouchEnabled and short
+		local metrics = HudPolish.hudMetrics(hudCompact, narrow)
+		hud.Size = if metrics.widthScale > 0
+			then UDim2.new(metrics.widthScale, 0, 0, metrics.height)
+			else UDim2.fromOffset(metrics.width, metrics.height)
+		hud.Position = UDim2.new(0.5, 0, 1, metrics.bottomOffset)
+		placeBar.Position = UDim2.new(0.5, 0, 1, metrics.bottomOffset - metrics.height - 4)
+		hudToggle.Text = if hudCompact
+			then Strings.t("HUD_COMPACT_BTN")
+			else Strings.t("HUD_LARGE_BTN")
+		if compact then
+			hudToggle.AnchorPoint = Vector2.new(0, 0)
+			hudToggle.Position = UDim2.fromOffset(266, 152)
+			hudToggle.Size = UDim2.fromOffset(84, math.max(44, metrics.toggleHeight))
+		elseif narrow then
+			hudToggle.AnchorPoint = Vector2.new(0, 1)
+			hudToggle.Position = UDim2.new(0.8, 6, 1, metrics.bottomOffset)
+			hudToggle.Size = UDim2.fromOffset(
+				if camera.ViewportSize.X < 500 then 58 else metrics.toggleWidth,
+				metrics.toggleHeight
+			)
+		else
+			hudToggle.AnchorPoint = Vector2.new(0, 1)
+			hudToggle.Position =
+				UDim2.new(0.5, math.floor(metrics.width / 2) + 8, 1, metrics.bottomOffset)
+			hudToggle.Size = UDim2.fromOffset(metrics.toggleWidth, metrics.toggleHeight)
+		end
 		-- A long goal must stay inside its box: scaled text spilled a second line onto the button row.
 		objective.TextScaled = not compact
 		-- Roomy desktop screen: the goal line sits just above the bottom bar instead of over the shop signs and sign
 		-- boards at the top, which is where the town is busiest. Touch screens and narrow windows keep it at the top.
 		if not UserInputService.TouchEnabled and camera.ViewportSize.X >= 1100 then
 			objective.AnchorPoint = Vector2.new(0.5, 1)
-			objective.Position = UDim2.new(0.5, 0, 1, if narrow then -104 else -56)
+			objective.Position = UDim2.new(0.5, 0, 1, metrics.bottomOffset - metrics.height - 16)
 		else
 			objective.AnchorPoint = Vector2.new(0.5, 0)
 			objective.Position = UDim2.new(0.5, 0, 0, 62)
@@ -1922,6 +2071,15 @@ do
 			renderShop(currentShop)
 		end
 	end
+	UiKit.wireFeedback(hudToggle, "toggle")
+	hudToggle.Activated:Connect(function()
+		hudCompact = not hudCompact
+		layoutBottom()
+		if lastHudState then
+			lastHudState.compact = hudCompact
+			refreshHud(lastHudState :: any)
+		end
+	end)
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
 	layoutBottom()
 end

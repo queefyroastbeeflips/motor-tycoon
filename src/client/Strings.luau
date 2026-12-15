@@ -111,6 +111,16 @@ Strings.TEXT = {
 	AUCTION_COLLECT = "Collect",
 	AUCTION_LOAD_ERROR = "Could not load auction listings. Check connection and try again.",
 	TRADE_INCOMPLETE = "Trade data is incomplete.",
+
+	-- HUD Polish (G18)
+	HUD_COMPACT_BTN = "HUD: Compact",
+	HUD_LARGE_BTN = "HUD: Large",
+	HUD_CARRY = "Carry",
+	HUD_TRUCK = "Truck",
+	HUD_TIER_FMT = "Tier %d",
+	HUD_XP_FMT = "Tier %d (%s / %s)",
+	HUD_XP_MAX_FMT = "Tier %d MAX",
+	CELEBRATE_DEFAULT_TITLE = "Unlocked!",
 } :: { [string]: string }
 
 Strings.TIPS = {

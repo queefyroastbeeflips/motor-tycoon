@@ -1,0 +1,173 @@
+-- Offline tests for HudPolish (G18): animated counter interpolation, FIFO bounded toast queue & non-overlap,
+-- Config/Progression tierProgress math, compact/large HUD toggle metrics, and Strings keys.
+local load = newServer({}, nil)
+local HudPolish = load("HudPolish")
+local Progression = load("Progression")
+local Strings = load("Strings")
+
+-- 1. Animated cash/XP counter interpolation
+check(HudPolish.animateStep(0, 100, 0) == 0, "alpha 0 keeps current")
+check(HudPolish.animateStep(0, 100, 1) == 100, "alpha 1 snaps to target")
+check(HudPolish.animateStep(0, 100, 0.25) == 25, "alpha 0.25 moves quarter way")
+check(HudPolish.animateStep(100, 0, 0.5) == 50, "steps downward toward smaller target")
+check(HudPolish.animateStep(10, 90, -0.5) == 10, "negative alpha clamps to 0")
+check(HudPolish.animateStep(10, 90, 2.5) == 90, "alpha > 1 clamps to 1")
+check(HudPolish.animateStep(99.99999, 100, 0.1) == 100, "snaps cleanly when within epsilon")
+check(HudPolish.animateStep(10, 50, 0 / 0) == 10, "NaN alpha leaves current unchanged")
+local nanCurrent = HudPolish.animateStep(0 / 0, 100, 0.5)
+check(nanCurrent == 50, "NaN current resets safely to 0 before stepping")
+
+local stepped = 0
+for _ = 1, 20 do
+	local nextVal = HudPolish.animateStep(stepped, 1000, 0.35)
+	check(nextVal > stepped and nextVal <= 1000, "monotonic convergence toward target")
+	stepped = nextVal
+end
+check(stepped > 999, "converges closely within 20 frames")
+
+check(HudPolish.easeOutQuad(0) == 0, "easeOutQuad(0) == 0")
+check(HudPolish.easeOutQuad(1) == 1, "easeOutQuad(1) == 1")
+check(HudPolish.easeOutQuad(0.5) == 0.75, "easeOutQuad(0.5) == 0.75")
+check(HudPolish.counterAlpha(0, 10) == 0, "counterAlpha(0) == 0")
+local a16 = HudPolish.counterAlpha(1 / 60, 10)
+local a33 = HudPolish.counterAlpha(1 / 30, 10)
+check(a16 > 0 and a16 < a33 and a33 < 1, "counterAlpha scales monotonically with dt")
+
+-- 2. FIFO bounded toast queue and non-overlapping slot positions
+local queue = {}
+check(not HudPolish.enqueueToast(queue, "", "info"), "empty toast text rejected")
+check(#queue == 0, "queue stays empty on rejected text")
+
+check(HudPolish.enqueueToast(queue, "First", "info"), "enqueues first")
+check(HudPolish.enqueueToast(queue, "Second", "cash"), "enqueues second")
+check(HudPolish.enqueueToast(queue, "Third", "error"), "enqueues third")
+check(#queue == 3, "three toasts queued")
+
+local t1 = HudPolish.popToast(queue)
+local t2 = HudPolish.popToast(queue)
+local t3 = HudPolish.popToast(queue)
+local t4 = HudPolish.popToast(queue)
+check(t1 ~= nil and t1.text == "First" and t1.kind == "info", "FIFO pops first")
+check(t2 ~= nil and t2.text == "Second" and t2.kind == "cash", "FIFO pops second")
+check(t3 ~= nil and t3.text == "Third" and t3.kind == "error", "FIFO pops third")
+check(t4 == nil, "popToast returns nil when empty")
+
+local bounded = {}
+for i = 1, 5 do
+	HudPolish.enqueueToast(bounded, "Msg " .. i, "info", 3)
+end
+check(#bounded == 3, "bounded queue caps at maxSize")
+local b1 = HudPolish.popToast(bounded)
+local b2 = HudPolish.popToast(bounded)
+local b3 = HudPolish.popToast(bounded)
+check(b1 ~= nil and b1.text == "Msg 3", "evicts oldest entries first")
+check(b2 ~= nil and b2.text == "Msg 4", "retains second newest")
+check(b3 ~= nil and b3.text == "Msg 5", "retains newest")
+
+local burst = {}
+for i = 1, 20 do
+	HudPolish.enqueueToast(burst, "Burst " .. i)
+end
+check(#burst == HudPolish.MAX_TOAST_QUEUE, "default queue bound respected on burst")
+
+for slot = 1, HudPolish.MAX_VISIBLE_TOASTS - 1 do
+	local yA = HudPolish.toastSlotTop(slot)
+	local yB = HudPolish.toastSlotTop(slot + 1)
+	check(
+		yB >= yA + HudPolish.TOAST_HEIGHT + HudPolish.TOAST_GAP,
+		"toast slot " .. (slot + 1) .. " never overlaps slot " .. slot
+	)
+end
+
+-- 3. XP / Tier progress math against Config/Progression
+local zeroProg = HudPolish.tierProgress(0)
+check(
+	zeroProg.tier == 0 and zeroProg.ratio == 0 and not zeroProg.isMax,
+	"0 earned is tier 0 ratio 0"
+)
+check(zeroProg.nextTarget == Progression[1].earned, "tier 0 targets tier 1 threshold")
+
+local halfTier1 = HudPolish.tierProgress(Progression[1].earned * 0.5)
+check(
+	halfTier1.tier == 0 and math.abs(halfTier1.ratio - 0.5) < 1e-6,
+	"halfway to tier 1 gives ratio 0.5"
+)
+
+local atTier1 = HudPolish.tierProgress(Progression[1].earned)
+check(atTier1.tier == 1 and atTier1.ratio == 0, "exactly at tier 1 resets progress ratio to 0")
+check(atTier1.nextTarget == Progression[2].earned, "tier 1 targets tier 2 threshold")
+
+local midTier2 = (Progression[1].earned + Progression[2].earned) * 0.5
+local halfTier2 = HudPolish.tierProgress(midTier2)
+check(
+	halfTier2.tier == 1 and math.abs(halfTier2.ratio - 0.5) < 1e-6,
+	"midpoint between tier 1 and tier 2 gives ratio 0.5"
+)
+
+local topTier = Progression[#Progression]
+local maxProg = HudPolish.tierProgress(topTier.earned + 500000)
+check(
+	maxProg.tier == topTier.tier
+		and maxProg.ratio == 1
+		and maxProg.isMax
+		and maxProg.nextTarget == nil,
+	"beyond max tier clamps to ratio 1 and isMax"
+)
+
+local negProg = HudPolish.tierProgress(-250)
+check(negProg.tier == 0 and negProg.ratio == 0, "negative earned clamps safely to 0")
+
+local customProg = HudPolish.tierProgress(150, {
+	{ tier = 2, earned = 300 },
+	{ tier = 1, earned = 100 },
+})
+check(
+	customProg.tier == 1 and math.abs(customProg.ratio - 0.25) < 1e-6,
+	"handles unsorted custom progression tables"
+)
+
+-- 4. Compact vs Large HUD metrics and 44px touch targets
+local wideCompact = HudPolish.hudMetrics(true, false)
+local wideLarge = HudPolish.hudMetrics(false, false)
+check(wideLarge.height > wideCompact.height, "desktop large HUD taller than compact HUD")
+check(wideLarge.showXpRow and not wideCompact.showXpRow, "XP label row shown in large mode only")
+check(
+	wideCompact.toggleWidth >= 44 and wideCompact.toggleHeight >= 44,
+	"wide compact toggle >= 44px"
+)
+check(wideLarge.toggleWidth >= 44 and wideLarge.toggleHeight >= 44, "wide large toggle >= 44px")
+
+local narrowCompact = HudPolish.hudMetrics(true, true)
+local narrowLarge = HudPolish.hudMetrics(false, true)
+check(narrowLarge.height > narrowCompact.height, "narrow large HUD taller than compact HUD")
+check(
+	narrowCompact.widthScale > 0 and narrowLarge.widthScale > 0,
+	"narrow uses responsive widthScale"
+)
+check(
+	narrowCompact.toggleWidth >= 44 and narrowCompact.toggleHeight >= 44,
+	"narrow compact toggle >= 44px"
+)
+check(
+	narrowLarge.toggleWidth >= 44 and narrowLarge.toggleHeight >= 44,
+	"narrow large toggle >= 44px"
+)
+
+-- 5. Strings keys present and non-empty
+for _, key in
+	{
+		"HUD_COMPACT_BTN",
+		"HUD_LARGE_BTN",
+		"HUD_CARRY",
+		"HUD_TRUCK",
+		"HUD_TIER_FMT",
+		"HUD_XP_FMT",
+		"HUD_XP_MAX_FMT",
+		"CELEBRATE_DEFAULT_TITLE",
+	}
+do
+	check(
+		Strings.t(key) ~= key and #Strings.t(key) > 0,
+		"Strings key " .. key .. " defined and non-empty"
+	)
+end

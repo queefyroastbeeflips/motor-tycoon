@@ -1,6 +1,6 @@
 --!strict
--- Joyful-moment banner: a big title, a line of text, falling confetti and a rising chime. Skips the confetti when the
--- player asked for reduced motion (GuiService.ReducedMotionEnabled). Display only.
+-- Joyful-moment banner: a big title, a line of text, UIStroke glow pulse, short entrance/exit tweens,
+-- falling confetti and a rising chime. Honors reduced motion (Settings / GuiService.ReducedMotionEnabled). Display only.
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -12,6 +12,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Audio = require(Shared:WaitForChild("Config"):WaitForChild("Audio"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -24,11 +29,11 @@ gui.IgnoreGuiInset = true
 gui.Parent = playerGui
 
 local COLORS = {
-	Color3.fromRGB(255, 205, 60),
-	Color3.fromRGB(90, 200, 120),
-	Color3.fromRGB(90, 160, 255),
-	Color3.fromRGB(255, 110, 110),
-	Color3.fromRGB(200, 120, 255),
+	P.GOLD,
+	P.GREEN,
+	P.BLUE,
+	P.AMBER,
+	P.ERROR,
 }
 
 local function reducedMotion(): boolean
@@ -76,30 +81,55 @@ local function confetti()
 	end
 end
 
+local activeBanner: Frame? = nil
+
 Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	if typeof(info) ~= "table" then
 		return
 	end
+	if activeBanner and activeBanner.Parent then
+		activeBanner:Destroy()
+	end
+
 	local banner = Instance.new("Frame")
+	banner.Name = "CelebrateBanner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, -140)
+	banner.Position = UDim2.new(0.5, 0, 0, 170)
 	banner.Size = UDim2.new(0.8, 0, 0, 100)
-	banner.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
-	banner.BackgroundTransparency = 0.1
+	banner.BackgroundColor3 = P.INK
+	banner.BackgroundTransparency = 0.08
 	banner.Parent = gui
+	activeBanner = banner
+
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(560, 100)
 	limit.Parent = banner
-	Instance.new("UICorner").Parent = banner
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = banner
+
+	local glow = Instance.new("UIStroke")
+	glow.Name = "CelebrateGlow"
+	glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	glow.Color = P.GOLD
+	glow.Thickness = 2.5
+	glow.Transparency = 0.2
+	glow.Parent = banner
+
+	local bannerScale = Instance.new("UIScale")
+	bannerScale.Scale = 1
+	bannerScale.Parent = banner
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
 	title.Size = UDim2.new(1, -20, 0, 48)
 	title.Position = UDim2.fromOffset(10, 6)
 	title.TextScaled = true
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = Color3.fromRGB(255, 220, 90)
-	title.Text = tostring(info.title)
+	title.Font = F.TITLE
+	title.TextColor3 = P.GOLD
+	title.Text = if info.title ~= nil
+		then tostring(info.title)
+		else Strings.t("CELEBRATE_DEFAULT_TITLE")
 	title.Parent = banner
 
 	local sub = Instance.new("TextLabel")
@@ -108,24 +138,77 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.Position = UDim2.fromOffset(10, 56)
 	sub.TextScaled = true
 	sub.TextWrapped = true
-	sub.Font = Enum.Font.Gotham
-	sub.TextColor3 = Color3.new(1, 1, 1)
-	sub.Text = tostring(info.subtitle)
+	sub.Font = F.REGULAR
+	sub.TextColor3 = P.TEXT
+	sub.Text = if info.subtitle ~= nil then tostring(info.subtitle) else ""
 	sub.Parent = banner
 
 	chime()
 	local reduced = reducedMotion()
 	if reduced then
-		banner.Position = UDim2.new(0.5, 0, 0, 170)
-	else
-		TweenService:Create(
-			banner,
-			TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0.5, 0, 0, 170) }
-		):Play()
-		confetti()
+		task.delay(4.2, function()
+			if banner.Parent then
+				banner:Destroy()
+			end
+			if activeBanner == banner then
+				activeBanner = nil
+			end
+		end)
+		return
 	end
-	task.delay(4.5, function()
-		banner:Destroy()
+
+	banner.Position = UDim2.new(0.5, 0, 0, -120)
+	banner.BackgroundTransparency = 1
+	title.TextTransparency = 1
+	sub.TextTransparency = 1
+	glow.Transparency = 1
+	bannerScale.Scale = 0.92
+
+	local enterInfo = TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	TweenService:Create(banner, enterInfo, {
+		Position = UDim2.new(0.5, 0, 0, 170),
+		BackgroundTransparency = 0.08,
+	}):Play()
+	TweenService:Create(bannerScale, enterInfo, { Scale = 1 }):Play()
+	local fadeIn = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(title, fadeIn, { TextTransparency = 0 }):Play()
+	TweenService:Create(sub, fadeIn, { TextTransparency = 0 }):Play()
+	TweenService:Create(glow, fadeIn, { Transparency = 0.12 }):Play()
+
+	local pulse = TweenService:Create(
+		glow,
+		TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 4, true),
+		{ Thickness = 4.5, Transparency = 0.45 }
+	)
+	task.delay(0.26, function()
+		if banner.Parent then
+			pulse:Play()
+		end
+	end)
+	confetti()
+
+	task.delay(3.9, function()
+		if not banner.Parent then
+			return
+		end
+		pulse:Cancel()
+		local exitInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local exitTween = TweenService:Create(banner, exitInfo, {
+			Position = UDim2.new(0.5, 0, 0, 145),
+			BackgroundTransparency = 1,
+		})
+		TweenService:Create(title, exitInfo, { TextTransparency = 1 }):Play()
+		TweenService:Create(sub, exitInfo, { TextTransparency = 1 }):Play()
+		TweenService:Create(glow, exitInfo, { Transparency = 1 }):Play()
+		exitTween.Completed:Once(function()
+			if banner.Parent then
+				banner:Destroy()
+			end
+			if activeBanner == banner then
+				activeBanner = nil
+			end
+		end)
+		exitTween:Play()
+		Debris:AddItem(banner, 0.5)
 	end)
 end)
