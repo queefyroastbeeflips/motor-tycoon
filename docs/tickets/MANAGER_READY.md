@@ -19,6 +19,16 @@ Owner-pending (do not start): pacing 25k/90k/250k/500k, Flatbed buff, retention 
 9. **C34** - Daily jobs and streak service tests: day rollover, missed day, reward once per day.
 10. **C35** - Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
 11. **C36** - Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.
+1. **C37** - Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
+2. **C38** - Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
+3. **C39** - Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
+4. **C40** - Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
+5. **C41** - Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
+6. **C42** - Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
+7. **C43** - Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.
+8. **C44** - Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
+9. **C45** - Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
+10. **C46** - Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
 
 ## Codex
 

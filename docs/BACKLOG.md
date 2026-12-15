@@ -123,3 +123,13 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C34 Daily jobs and streak service tests: day rollover, missed day, reward once per day.
 - [x] C35 Config sanity test: every price, cooldown and cap is positive, finite and within sane bounds; unused keys listed.
 - [x] C36 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) Telemetry event schema helper (from C18 design) with pure validation tests; no network calls.
+- [ ] C37 Extract pure rules from ArrivalService and CheckpointService into testable helpers (no behavior change) and add offline tests.
+- [ ] C38 Same for BarnService and ShowroomService: pure price/unlock rules to helpers plus tests.
+- [ ] C39 Same for BulletinService, GuideService and FirstTipService: tip ordering, once-only, cooldown rules plus tests.
+- [ ] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
+- [ ] C41 Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
+- [ ] C42 Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
+- [ ] C43 Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.
+- [ ] C44 Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
+- [ ] C45 Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
+- [ ] C46 Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
