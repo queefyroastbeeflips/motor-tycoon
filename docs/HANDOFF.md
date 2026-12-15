@@ -2366,3 +2366,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C98 skill ranks server side behind flag skillRanks (off); perks not yet applied by other systems; offline only.
 
 2026-12-15 (claude): C98 skill ranks and C99 yard crew rules, both behind off flags; offline only.
+
+2026-12-15 (claude): C100 legacy stars and Legend Contract rules behind off flags; no world pieces yet; offline only.
