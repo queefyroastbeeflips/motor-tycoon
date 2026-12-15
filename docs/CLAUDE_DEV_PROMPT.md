@@ -13,3 +13,10 @@ This is a scheduled run. You keep your own chat between runs, so use what you al
 7. Reply with 3 to 6 lines: what you finished, what is blocked, what you want next.
 
 Rules: never publish or release to Roblox, never spend money, never type or store passwords or tokens, never touch Studio (Studio only via QA with docs/STUDIO_LOCK.md). The signed-in git, gh and CLI tools are allowed. Hook files get small additions only. No retry loops: if something fails twice, log why and move on.
+
+## Never stuck, never idle, never overlapping
+- Start of run: add one BOARD.md line "[claude] STARTED: <the task you picked>" so the Manager and other lanes see what is in progress. Pick tasks only from files you own; if a task needs a file another lane owns, write a request line and take the next task.
+- Next task, in this order: (1) your section of docs/tickets/MANAGER_READY.md, (2) RELEASE_PLAN.md Priority 1 for your lane, (3) your lane's open items in LANE_WORKLIST.md, (4) tests, reviews and cleanups in your own area. Never end a run with "nothing to do" while any of these has an open item. If you truly run out, write 3 candidate next tasks for the Manager in MANAGER_READY.md under your heading.
+- Stuck rule: if a command fails or hangs twice, or a task takes more than about 15 minutes with no progress, stop that task, write one BOARD line "[claude] BLOCKED: <task>: <why>", and move to the next task. Do not retry the same thing a third time. Never wait for input; no human is watching.
+- Do not start a second long job (full test suite, big script) while one of yours is still running.
+- Finish by 50 minutes: commit and push what is checked, then write the summary. Unfinished work stays uncommitted only if its checks fail; note it in BOARD.md.
