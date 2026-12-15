@@ -1,0 +1,109 @@
+"""Lane dispatcher for Hermes. Sends one task to one AI CLI, keeps that lane's session so it
+remembers earlier work, logs to docs/BOARD.md and flags quota errors in docs/QUOTA_STATUS.md.
+
+Usage:  python tools/hermes/lane.py <claude|codex|gemini> <prompt-file> [--repo PATH] [--new]
+Exit codes: 0 ok, 75 quota/cooldown (re-route the ticket), 1 other error.
+The prompt goes in a FILE (quotes break on the command line). Result text is printed to stdout.
+"""
+import datetime, json, os, re, shutil, subprocess, sys, uuid
+
+QUOTA = re.compile(r"\b429\b|rate.?limit|usage limit|quota|overloaded|resource.?exhausted|too many requests", re.I)
+STATE = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "hermes", "lane_sessions.json")
+ORDER = ["claude", "codex", "gemini"]
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def load():
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save(d):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2)
+
+
+def append(path, line):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def build(lane, sid, new):
+    exe = shutil.which(lane)
+    if not exe:
+        sys.exit("CLI not found: " + lane)
+    if lane == "claude":
+        cmd = [exe, "-p", "--output-format", "json", "--permission-mode", "acceptEdits"]
+        if sid and not new:
+            cmd += ["--resume", sid]
+        return cmd
+    if lane == "codex":
+        base = [exe, "exec"]
+        if sid and not new:
+            base += ["resume", sid]
+        return base + ["--skip-git-repo-check", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"', "-"]
+    if lane == "gemini":
+        cmd = [exe, "--skip-trust", "--approval-mode", "auto_edit", "-p", "Do the task given on stdin."]
+        if sid and not new:
+            cmd += ["--resume", "latest"]
+        return cmd
+    sys.exit("unknown lane " + lane)
+
+
+def parse(lane, out):
+    if lane == "claude":
+        try:
+            j = json.loads(out.strip().splitlines()[-1])
+            return j.get("session_id"), j.get("result", out)
+        except Exception:
+            return None, out
+    if lane == "codex":
+        m = re.search(r"session id:\s*([0-9a-f-]{36})", out)
+        return (m.group(1) if m else None), out
+    return "latest", out
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) < 2:
+        sys.exit(__doc__)
+    lane, pfile = args[0], args[1]
+    repo = args[args.index("--repo") + 1] if "--repo" in args else os.getcwd()
+    new = "--new" in args
+    status = os.path.join(repo, "docs", "QUOTA_STATUS.md")
+    board = os.path.join(repo, "docs", "BOARD.md")
+    state = load()
+    sid = state.get(lane, {}).get("session")
+    with open(pfile, encoding="utf-8") as f:
+        prompt = f.read()
+    p = subprocess.run(build(lane, sid, new), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace")
+    out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
+    new_sid, text = parse(lane, p.stdout or out)
+    title = prompt.strip().splitlines()[0][:80] if prompt.strip() else "task"
+    if p.returncode != 0 and QUOTA.search(out):
+        append(status, f"- {now()} {lane}: COOLDOWN (quota or rate limit). Ticket not done: {title}")
+        append(board, f"- {now()} [{lane}] BLOCKED, quota. Re-route: {title}")
+        print(f"COOLDOWN {lane}")
+        sys.exit(75)
+    if p.returncode != 0:
+        append(board, f"- {now()} [{lane}] FAILED (exit {p.returncode}): {title}")
+        print(out)
+        sys.exit(1)
+    if new_sid:
+        state[lane] = {"session": new_sid, "updated": now()}
+        save(state)
+    append(status, f"- {now()} {lane}: OK")
+    append(board, f"- {now()} [{lane}] DONE: {title}")
+    print(text)
+
+
+if __name__ == "__main__":
+    main()
