@@ -44,6 +44,7 @@ export type HudMetrics = {
 
 HudPolish.MAX_TOAST_QUEUE = 8
 HudPolish.MAX_VISIBLE_TOASTS = 3
+HudPolish.TOAST_LIFE_SECONDS = 4
 HudPolish.TOAST_HEIGHT = 44
 HudPolish.TOAST_GAP = 6
 HudPolish.MIN_TOUCH_TARGET = 44
@@ -81,15 +82,29 @@ function HudPolish.counterAlpha(dt: number, speed: number?): number
 	return math.clamp(1 - math.exp(-rate * safeDt), 0, 1)
 end
 
--- Bounded FIFO toast enqueue. Drops oldest queued entry when full so newer feedback isn't lost or overlapped.
+-- Bounded FIFO toast enqueue with repeat deduplication against queued and active toasts.
+-- Drops oldest queued entry when full so newer unique feedback isn't lost or overlapped.
 function HudPolish.enqueueToast(
 	queue: { ToastItem },
 	text: string,
 	kind: string?,
-	maxSize: number?
+	maxSize: number?,
+	activeTexts: { string }?
 ): boolean
 	if typeof(text) ~= "string" or text == "" then
 		return false
+	end
+	for _, existing in queue do
+		if existing.text == text then
+			return false
+		end
+	end
+	if activeTexts ~= nil then
+		for _, activeText in activeTexts do
+			if activeText == text then
+				return false
+			end
+		end
 	end
 	local cap = if isFinite(maxSize) and (maxSize :: number) >= 1
 		then math.floor(maxSize :: number)
@@ -100,6 +115,11 @@ function HudPolish.enqueueToast(
 	local tone = if typeof(kind) == "string" and kind ~= "" then kind else "info"
 	table.insert(queue, { text = text, kind = tone })
 	return true
+end
+
+-- Returns true when fewer than MAX_VISIBLE_TOASTS cards are currently on screen.
+function HudPolish.canShowToast(activeCount: number): boolean
+	return isFinite(activeCount) and activeCount < HudPolish.MAX_VISIBLE_TOASTS
 end
 
 -- Pops the oldest queued toast in FIFO order, or nil when empty.

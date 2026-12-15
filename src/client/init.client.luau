@@ -59,6 +59,7 @@ end
 do
 	local toastQueue: { HudPolish.ToastItem } = {}
 	local activeToasts: { TextLabel } = {}
+	local activeTexts: { string } = {}
 
 	local function toneFor(kind: string): (Color3, number)
 		if kind == "error" then
@@ -72,7 +73,7 @@ do
 	local function maxVisibleToasts(): number
 		local obj = gui:FindFirstChild("ObjectiveLine")
 		if obj and obj:IsA("GuiObject") and obj.Visible and obj.AnchorPoint.Y < 0.5 then
-			return 1
+			return math.min(1, HudPolish.MAX_VISIBLE_TOASTS)
 		end
 		return HudPolish.MAX_VISIBLE_TOASTS
 	end
@@ -131,6 +132,7 @@ do
 		limit.Parent = card
 
 		table.insert(activeToasts, card)
+		table.insert(activeTexts, item.text)
 		if Motion.isReduced(player) then
 			card.Position = UDim2.new(0.5, 0, 0, restY)
 			card.BackgroundTransparency = 0.08
@@ -151,12 +153,13 @@ do
 			)
 		end
 
-		local holdSeconds = if #toastQueue > 0 then 1.8 else 2.8
+		local holdSeconds = HudPolish.TOAST_LIFE_SECONDS
 		task.delay(holdSeconds, function()
 			local function finish()
 				local idx = table.find(activeToasts, card)
 				if idx then
 					table.remove(activeToasts, idx)
+					table.remove(activeTexts, idx)
 				end
 				if card.Parent then
 					card:Destroy()
@@ -178,7 +181,7 @@ do
 	end
 
 	pumpToasts = function()
-		while #activeToasts < maxVisibleToasts() do
+		while HudPolish.canShowToast(#activeToasts) and #activeToasts < maxVisibleToasts() do
 			local nextItem = HudPolish.popToast(toastQueue)
 			if not nextItem then
 				break
@@ -192,7 +195,7 @@ do
 			return
 		end
 		local kind = UiKit.notifyFeedback(text)
-		HudPolish.enqueueToast(toastQueue, text, kind)
+		HudPolish.enqueueToast(toastQueue, text, kind, nil, activeTexts)
 		pumpToasts()
 	end)
 end
