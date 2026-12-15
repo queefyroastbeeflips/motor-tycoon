@@ -130,7 +130,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C41 (Terrain mud test added; Winch and TruckHelp already in test_winch, test_truck_help) Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
 - [x] C42 Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
 - [x] C43 Economy stress sim v3: tools/stress_sim.py, tests/test_stress_sim.py, findings in docs/DESIGN/ECONOMY_STRESS_V3.md (no flagged days; idle cash after day 5 is the finding)
-- [ ] C44 Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
+- [x] C44 Update 3 content gap check: tools/content_gaps.py, docs/DESIGN/UPDATE3_CONTENT_GAPS.md; fixed TowRules Offroad4x4 key, rating tests added
 - [x] C45 (covered by test_remote_validation C5 + test_remote_payloads C10) Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
 - [x] C46 Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.
 - [x] C47 BUILD winch recovery jobs: WinchService, Winch config and flag already existed; added a daily job "Winch a stuck truck out" (flag-gated, wired to finishJob via JobService.note)

@@ -2290,3 +2290,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C52, C53, C55 were already shipped and tested; closed with no code change. C54 comeback gift needs the retention owner pick and a SCHEMA_VERSION bump, so it was left open.
 
 2026-12-15 (claude): C43 tools/stress_sim.py and docs/DESIGN/ECONOMY_STRESS_V3.md. Finding only: no 5x flag days, but cash sits idle after day 5 in every style; no Config change.
+
+2026-12-15 (claude): C44 content gap check. Fixed TowRules key Offroad to Offroad4x4 (offroad truck had rating 0 in the table; it is not a tow body so no live effect). Gaps left: 5 roster tow vehicles need meshes.

@@ -67,3 +67,17 @@ check(not ok and f == 0, "empty vehicle id is refused with factor 0")
 ok, f = Rules.check("TowTruck", "")
 check(ok == true and f > 0, "empty class falls back to the default class")
 check(Rules.rating("") == 0, "empty id rates 0")
+
+-- C44: every rated id is a real vehicle (the key "Offroad" once never matched Offroad4x4), and every canTow vehicle is rated.
+local VehiclesCfg = load("Vehicles")
+for vehId in Rules.RATING do
+	check(
+		VehiclesCfg[vehId] ~= nil or vehId == "UtilityTrailer",
+		"rating key is a vehicle id: " .. vehId
+	)
+end
+for vehId, def in VehiclesCfg do
+	if typeof(def) == "table" and (def :: any).canTow == true then
+		check(Rules.RATING[vehId] ~= nil, "canTow vehicle has a rating: " .. vehId)
+	end
+end
