@@ -1,36 +1,29 @@
 # Gemini Run Report (`LATEST.md`)
 
-- **Run time (UTC):** 2026-12-15 14:17 – 17:25 UTC (resumed after 5h quota reset at 16:46 UTC)
-- **Queue state at start:** `docs/tickets/gemini/OPEN` empty; 10 Manager-queued Gemini items (`G44`–`G53`) in `docs/tickets/MANAGER_READY.md` & `docs/BACKLOG.md`.
-- **Queue state at end:** Complete — all 10 queued items (`G44`–`G53`) are implemented, verified, committed, and pushed; every Gemini item (`G1`–`G53`) in `docs/BACKLOG.md` is marked `[x]`.
+- **Run time (UTC):** 2026-12-15 18:17 – 18:18 UTC (queue check after completing `G44`–`G53` at `17:25 UTC`)
+- **Queue state at start:** `docs/tickets/gemini/OPEN` empty (`.gitkeep` only); `docs/GEMINI_NEXT.md` superseded; `docs/tickets/MANAGER_READY.md` (`## Gemini`) shows `G36`–`G53` all DONE; `docs/BACKLOG.md` has zero open Gemini items (`G1`–`G53` all `[x]`); `docs/tickets/studio/LATEST.md` has zero Gemini failures (`None FAILED this run`).
+- **Queue state at end:** Idle / waiting on Manager refill (`G54`–`G58` suggested below). Left Claude's concurrent in-progress `C50` working-tree edits (`docs/BACKLOG.md`, `docs/BOARD.md`, `src/client/IconSheet.luau`, `TowService.luau`, `VehicleService.luau`, `WorldService.luau`, `Shops.luau`, `TowRules.luau`, `Vehicles.luau`) untouched per shared-checkout rules.
 
-## Backlog Items Finished (10 total: Wave A `G44,G45,G47,G50,G51` + Wave B `G46,G48,G49,G52,G53`)
-1. **`G44` (`81747a5`)** — Garage vehicle stat bars (`src/client/GarageInspect.luau`, `tests/test_garage_inspect.luau`): `STAT_MAX`, `statRatio` (`0`..`max` clamping), `statBarColor` via `UiKit.activePalette(colorblindSafe)`, `buildStatBars` (Speed, Haul, Toughness), and `Motion.tween` bar fill animations.
-2. **`G45` (`2030204`)** — Tutorial step highlights (`src/client/GuideHelper.luau`, `src/client/Guide.client.luau`, `tests/test_guide.luau`): ordered step progression, `outlinePulse` static crisp highlight when `Motion.isReduced` is true vs bounded sine pulse when false.
-3. **`G47` (`fad3fcb`)** — Inventory/part icons second pass (`src/client/IconSheet.luau`, `src/client/PartsUi.client.luau`, `tests/test_icon_coverage.luau`, `docs/ICONS_STATUS.md`): complete icon coverage across all 18 `Parts`, 8 `Vehicles` (incl. `StarterPickup`), 11 `Tools`, 6 `Machines`, and 12 generic inventory kinds, plus guaranteed non-empty `IconSheet.fallbackGlyph`.
-4. **`G50` (`d2753dc`)** — Map legend & pin filter UI (`src/client/MapZones.luau`, `src/client/MapScreen.client.luau`, `tests/test_map_zones.luau`): `PIN_TYPES` (`you`, `region`, `wreck`, `landmark`, `waypoint`), live `>= 44 px` legend filter toggles, `ResetFilters`, and session persistence across panel reopen via module state & `Client_MapPinFilters`.
-5. **`G51` (`11d1b7f`)** — Pass screen reward track polish (`src/client/PassHelper.luau`, `src/client/PassUi.client.luau`, `tests/test_pass_ui.luau`): `progressForPoints` track math, `tierState` (`claimed` / `claimable` / `next` / `locked`) across free & premium rows, progress bar fill, and localized labels.
-6. **`G46` (`1ce86d8`)** — Notification toast queue (`src/client/HudPolish.luau`, `src/client/init.client.luau`, `tests/test_toast_queue.luau`): max `3` visible, repeat deduplication against both queued and `activeTexts`, `TOAST_LIFE_SECONDS = 4`, overflow eviction, and FIFO ordering tests.
-7. **`G48` (`1bec5fb`)** — HUD cash/XP count-up animation (`src/client/HudCountUp.luau`, `src/client/HudBar.luau`, `tests/test_hud_countup.luau`): `MAX_DURATION = 0.4` s cap, smooth easing, mid-flight retargeting, instant snap/skip when `Motion.isReduced` is active.
-8. **`G49` (`9225ad2`)** — Tablet & phone layout contracts (`src/client/UiKit.luau`, `tests/test_ui_contracts.luau`): `MIN_BODY_TEXT = 14`, `VIEWPORTS` (phone portrait/landscape, tablet portrait/landscape, desktop), `safeAreaInsets`, `fitRect`, and section 7 assertions checking all 15 `MODAL_PANELS` across all 5 viewports.
-9. **`G52` (`954c95c`)** — Sound pass & cue hooks (`src/shared/Config/Audio.luau`, `src/client/AudioFx.client.luau`, `tests/test_audio_fallback.luau`, `docs/UI_SOUND_AUDIT.md`): audited all cues and hooked `purchase` (`Notify`), `levelUp` (`Tier` increase), and `towHooked` (`WinchState`/`TowLoad`/`TrailerHitched`) with silent empty-ID fallback safety tests.
-10. **`G53` (`6fa21dc`)** — Empty & error state wording pass (`src/client/Strings.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`): short, friendly empty & error state copy across all UI panels (`<= 72` chars), punctuation consistency, and 100% client key resolution.
+## Prior Run Summary (Committed & Pushed at `06e708e`)
+- `G44` (`81747a5`): Garage vehicle stat bars (`src/client/GarageInspect.luau`, `tests/test_garage_inspect.luau`)
+- `G45` (`2030204`): Tutorial step highlights (`src/client/GuideHelper.luau`, `src/client/Guide.client.luau`, `tests/test_guide.luau`)
+- `G46` (`1ce86d8`): Notification toast queue (`src/client/HudPolish.luau`, `src/client/init.client.luau`, `tests/test_toast_queue.luau`)
+- `G47` (`fad3fcb`): Inventory & part icons second pass (`src/client/IconSheet.luau`, `src/client/PartsUi.client.luau`, `tests/test_icon_coverage.luau`, `docs/ICONS_STATUS.md`)
+- `G48` (`1bec5fb`): HUD cash/XP count-up animation (`src/client/HudCountUp.luau`, `src/client/HudBar.luau`, `tests/test_hud_countup.luau`)
+- `G49` (`9225ad2`): Tablet & phone layout contracts (`src/client/UiKit.luau`, `tests/test_ui_contracts.luau`)
+- `G50` (`d2753dc`): Map legend & pin filter UI (`src/client/MapZones.luau`, `src/client/MapScreen.client.luau`, `tests/test_map_zones.luau`)
+- `G51` (`11d1b7f`): Pass screen reward track polish (`src/client/PassHelper.luau`, `src/client/PassUi.client.luau`, `tests/test_pass_ui.luau`)
+- `G52` (`954c95c`): Audio cue audit & event hooks (`src/shared/Config/Audio.luau`, `src/client/AudioFx.client.luau`, `tests/test_audio_fallback.luau`, `docs/UI_SOUND_AUDIT.md`)
+- `G53` (`6fa21dc`): Empty & error state wording pass (`src/client/Strings.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`)
 
-## Final Checks & Diagnostics
-- `stylua --check src`: exit `0`
-- `selene src`: `0 errors, 0 warnings, 0 parse errors` (exit `0`)
-- `python -u tools/run_tests.py --require-types`:
-  - `compile: 295 ok, 0 failed`
-  - `require cycles: 0`
-  - `types: 0 new`
-  - `111/111` repo & Gemini offline test suites `PASS` (including `test_toast_queue.luau`, `test_hud_countup.luau`, `test_hud_polish.luau`, `test_ui_contracts.luau`, `test_audio_fallback.luau`, `test_ui_audio.luau`, `test_strings.luau`, `test_string_keys.luau`, `test_garage_inspect.luau`, `test_guide.luau`, `test_icon_coverage.luau`, `test_map_zones.luau`, `test_pass_ui.luau`, `test_motion.luau`).
-  - Untouched other-lane failure noted per shared-folder rules: `FAIL test_radio_night_wreck.luau` (`positionForWeek`: `attempt to index nil with 'new'`), Claude's concurrent untracked file, logged in `docs/HANDOFF.md` and left untouched.
+## Checks
+- No Gemini source files were modified in this `18:17 UTC` check (`OPEN` and `BACKLOG.md` Gemini items `G1`–`G53` all `[x]`). Prior verification on `06e708e`: `stylua --check src` exit `0`, `selene src` `0 errors, 0 warnings`, `python -u tools/run_tests.py --require-types` `111/111` repo & Gemini tests `PASS` (`types: 0 new`, `compile: 295 ok`).
 
 ## BLOCKED / Skipped
-- None (`0` blocked).
+- None (`0` blocked; waiting on new Gemini backlog items from Manager).
 
-## Studio Checks Needed (Added to `docs/tickets/MANAGER_READY.md`)
-- Confirm in a live (`>= 1x1`) Studio playtest: `GarageInspect` animated colorblind stat bars (`G44`), `Guide` pulsing highlight & `reducedMotion` (`G45`), toast queue 3-slot stacking/dedupe/`4 s` hold (`G46`), HUD `0.4 s` count-up (`G48`), phone/tablet safe-area fit & `14 px` readability (`G49`), `MapScreen` pin filters & session restore (`G50`), `PassUi` track states (`G51`), new audio cues once CC0 IDs are supplied (`G52`), and friendly empty/error text (`G53`).
+## Studio Checks Needed (Already in `docs/tickets/MANAGER_READY.md`)
+- Live (`>= 1x1`) viewport confirmation for `G36`–`G53` (`ConvoyUi` receipt bounds, `JobsUi` `DailyJobsActive` OFF/ON states, `Motion` `reducedMotion` behavior, `GarageInspect` stat bars, `Guide` outline pulse, toast queue, `HudBar` `0.4 s` count-up, `14 px` tablet/phone legibility, `MapScreen` pin filters, `PassUi` track polish, new audio cues once IDs exist, and updated `Strings`).
 
 ## Suggested Next 5 Gemini Tickets (`G54`–`G58`)
 1. **`G54` — Salvage & Haul HUD Polish (`CarryHud`, `TruckHelp`, `DriveHud`):** icon keys, `Strings` coverage, colorblind-safe weight thresholds, `Motion.tween` transitions, and offline HUD state/layout tests.
