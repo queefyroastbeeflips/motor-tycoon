@@ -47,6 +47,7 @@ local state: { [string]: boolean } = {
 	truckHelp = true, -- LAUNCH_SPECS L9: Flip truck and Bring my truck (TruckHelpService)
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
+	weeklyRescue = false, -- C68: weekly winch rescue board numbers (WeeklyRescueService); needs the board UI hook
 	weeklyHaul = false, -- C58: weekly haul board numbers (WeeklyHaulService, docs/IDEAS.md #9); needs the board UI hook
 	frontier = false, -- map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
 }
