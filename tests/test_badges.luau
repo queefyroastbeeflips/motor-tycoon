@@ -108,6 +108,47 @@ do
 	before = #calls
 	Service.award(r, "welcome")
 	check(#calls == before + 1, "player gone during the wait: no second attempt")
+
+	-- Retry cap exhausted: both tries fail -> exactly two calls, one warning, no error, and the same key is never
+	-- tried again this session (no double award, no endless loop).
+	local realWarn = warn
+	local warnings: { string } = {}
+	warn = function(...: any)
+		table.insert(warnings, table.concat({ ... }, " "))
+	end
+	local waits = 0
+	task.wait = function(t: any)
+		waits += 1
+		return t
+	end
+	local s2: any = { UserId = 10, Parent = {} }
+	ids.welcome = 444
+	fail = true
+	before = #calls
+	local fine = pcall(Service.award, s2, "welcome")
+	check(fine, "exhausted retries never error the caller")
+	check(
+		#calls == before + 2 and waits == 1,
+		"gives up after one retry: calls " .. (#calls - before)
+	)
+	check(
+		#warnings == 1 and string.find(warnings[1], "444", 1, true) ~= nil,
+		"logs exactly once, naming the badge id"
+	)
+	Service.award(s2, "welcome")
+	Service.award(s2, "welcome")
+	check(
+		#calls == before + 2 and #warnings == 1,
+		"a given-up key is not tried or logged again this session"
+	)
+	-- an unrelated key and another player are unaffected
+	local s3: any = { UserId = 11, Parent = {} }
+	Service.award(s3, "welcome")
+	check(
+		#calls == before + 4 and #warnings == 2,
+		"another player gets their own two tries and own warning"
+	)
+	warn = realWarn
 	task.wait = realWait
 	task.spawn = realSpawn
 	ids.welcome, ids.full_load = savedWelcome, savedFull
