@@ -294,7 +294,7 @@ render = function(state: any)
 	primaryControl = nil
 	if errorText then
 		stats.Text = "Unavailable"
-		addMessageRow(errorText, Color3.fromRGB(255, 130, 120), true)
+		addMessageRow("Error: " .. errorText, P.ERROR, true)
 	elseif isLoading and not state then
 		stats.Text = "Loading..."
 		addMessageRow("Loading stats and titles...", P.MUTED, false)
@@ -330,23 +330,31 @@ render = function(state: any)
 				row.AutoButtonColor = title.earned
 				row.BackgroundColor3 = if title.id == state.selected
 					then Color3.fromRGB(60, 110, 70)
-					elseif title.earned then Color3.fromRGB(48, 52, 62)
-					else Color3.fromRGB(36, 38, 44)
-				row.TextColor3 = if title.earned
-					then Color3.new(1, 1, 1)
-					else Color3.fromRGB(140, 140, 150)
-				row.Font = Enum.Font.Gotham
-				row.TextSize = 15
+					elseif title.earned then P.ROW
+					else P.INK
+				row.TextColor3 = if title.earned then P.TEXT else P.MUTED
+				row.Font = F.BODY
+				row.TextScaled = true
+				row.TextTruncate = Enum.TextTruncate.AtEnd
 				row.TextXAlignment = Enum.TextXAlignment.Left
+				local tag = if title.id == state.selected
+					then "[Worn]"
+					elseif title.earned then "[Earned]"
+					else "[Locked]"
 				row.Text = string.format(
-					"  %s   %s",
+					"  %s %s  -  %s",
+					tag,
 					title.name,
 					if title.id == state.selected
-						then "(worn)"
-						elseif title.earned then "tap to wear"
+						then "Equipped"
+						elseif title.earned then "Tap to wear"
 						else title.how
 				)
 				row.Parent = list
+				local rowLimit = Instance.new("UITextSizeConstraint")
+				rowLimit.MaxTextSize = 15
+				rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+				rowLimit.Parent = row
 				local corner = Instance.new("UICorner")
 				corner.CornerRadius = UDim.new(0, 6)
 				corner.Parent = row

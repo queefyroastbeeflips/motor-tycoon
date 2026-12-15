@@ -276,7 +276,7 @@ local function addRow(list: ScrollingFrame, text: string, color: Color3, onTap: 
 	round(made)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = made
 	if onTap then
 		made.Activated:Connect(onTap)
@@ -289,12 +289,14 @@ local function render()
 	clear(inventory)
 	if tradeError then
 		title.Text = "Trade error"
-		note.Text = tradeError
+		note.TextColor3 = P.ERROR
+		note.Text = "Error: " .. tradeError
 		addRow(yours, "Offer unavailable.", ROW, nil)
 		addRow(theirs, "Offer unavailable.", ROW, nil)
-		addRow(inventory, tradeError, RED, nil)
+		addRow(inventory, "Error: " .. tradeError, RED, nil)
 		return
 	end
+	note.TextColor3 = WHITE
 	if not session then
 		title.Text = "Trade"
 		addRow(yours, "Loading offer...", ROW, nil)
@@ -351,9 +353,10 @@ local function render()
 	if shown == 0 then
 		addRow(inventory, "Nothing here you can trade.", ROW, nil)
 	end
-	lockButton.Text = if session.you.locked then "Unlock" else "Lock"
+	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
 	lockButton.BackgroundColor3 = if session.you.locked then YELLOW else BLUE
-	-- A changed offer from the other player flashes yellow so it cannot be missed.
+	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else WHITE
+	-- A changed offer from the other player flashes yellow and posts a text cue.
 	local sig = kindOf(session.them.offer)
 	if sig ~= lastTheirs then
 		lastTheirs = sig
@@ -361,7 +364,7 @@ local function render()
 		task.delay(0.8, function()
 			theirs.BackgroundColor3 = ROW
 		end)
-		note.Text = "They changed the offer. Look again."
+		note.Text = "[!] They changed the offer. Look again."
 	end
 	if
 		frame.Visible
@@ -380,16 +383,16 @@ local function tick()
 	local left = math.max(0, session.wait - (os.clock() - shownAt))
 	local ready = session.you.locked and session.them.locked and left <= 0
 	if session.you.confirmed then
-		confirmButton.Text = "Waiting for them"
+		confirmButton.Text = "Confirmed (Wait)"
 		confirmButton.BackgroundColor3 = ROW
 	elseif ready then
-		confirmButton.Text = "Confirm"
+		confirmButton.Text = "Confirm [Ready]"
 		confirmButton.BackgroundColor3 = GREEN
 	elseif left > 0 then
-		confirmButton.Text = string.format("Confirm (%d)", math.ceil(left))
+		confirmButton.Text = string.format("Wait (%ds)", math.ceil(left))
 		confirmButton.BackgroundColor3 = ROW
 	else
-		confirmButton.Text = "Confirm"
+		confirmButton.Text = "Lock First"
 		confirmButton.BackgroundColor3 = ROW
 	end
 end

@@ -28,6 +28,8 @@ UiKit.PALETTE = {
 	AMBER = Color3.fromRGB(215, 145, 45),
 	RED = Color3.fromRGB(150, 55, 55),
 	DISABLED = Color3.fromRGB(85, 85, 90),
+	ON_GOLD = Color3.fromRGB(24, 28, 36),
+	ERROR = Color3.fromRGB(255, 140, 130),
 }
 
 UiKit.FONTS = {
@@ -43,6 +45,8 @@ UiKit.TYPE_SCALE = {
 	BODY = 14,
 	CAPTION = 12,
 }
+
+UiKit.MIN_READABLE_TEXT = 11
 
 local MIN_TOUCH = 44
 local fittedFrames: { [GuiObject]: Vector2 } = setmetatable({}, { __mode = "k" }) :: any

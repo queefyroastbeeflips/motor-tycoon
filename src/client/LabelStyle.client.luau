@@ -21,6 +21,9 @@ local function polish(label: TextLabel)
 	if label.Font == Enum.Font.SourceSans or label.Font == Enum.Font.Legacy then
 		label.Font = Enum.Font.GothamBold
 	end
+	if not label.TextScaled and label.TextSize < 14 then
+		label.TextSize = 14
+	end
 	if label.BackgroundTransparency < 0.95 then
 		if plainBlack(label.BackgroundColor3) then
 			label.BackgroundColor3 = INK
@@ -40,9 +43,9 @@ local function polish(label: TextLabel)
 			pad.Parent = label
 		end
 	end
-	if label.TextStrokeTransparency >= 1 then
+	if label.TextStrokeTransparency > 0.6 then
 		label.TextStrokeColor3 = Color3.new(0, 0, 0)
-		label.TextStrokeTransparency = 0.7
+		label.TextStrokeTransparency = 0.6
 	end
 end
 

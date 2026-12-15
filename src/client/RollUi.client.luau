@@ -150,7 +150,7 @@ result.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 16
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = result
 end
 local rollButton = makeButton(
@@ -177,10 +177,10 @@ do
 			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
 			list.Position = UDim2.fromOffset(14, if short then 54 else 82)
 			list.Size = UDim2.new(1, -28, 1, if short then -146 else -188)
-			odds.TextSize = if short then 14 else 16
+			odds.TextSize = UiKit.fontSize(if short then 14 else 16)
 			result.Position = UDim2.new(0, 14, 1, if short then -90 else -102)
 			result.Size = UDim2.new(1, -28, 0, if short then 30 else 44)
-			result.TextSize = if short then 14 else 16
+			result.TextSize = UiKit.fontSize(if short then 14 else 16)
 		end
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
 		layout()
@@ -257,8 +257,8 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = "Gold Bolts: -"
-		odds.TextColor3 = Color3.fromRGB(255, 130, 120)
-		odds.Text = errorText
+		odds.TextColor3 = P.ERROR
+		odds.Text = "Error: " .. errorText
 		retryButton.Visible = true
 		rollButton.Text = "Unavailable"
 		rollButton.AutoButtonColor = false
@@ -316,6 +316,12 @@ render = function()
 	local canRoll = state.allowed == true and state.bolts >= crate.price
 	rollButton.Text = if state.allowed ~= true
 		then "Not available for your account"
+		elseif state.bolts < crate.price then string.format(
+			"Need %d Bolts (%d/%d)",
+			crate.price,
+			state.bolts,
+			crate.price
+		)
 		else string.format("Roll %s (%d Bolts)", crate.name, crate.price)
 	rollButton.AutoButtonColor = canRoll
 	rollButton.BackgroundColor3 = if canRoll then P.GREEN else P.DISABLED

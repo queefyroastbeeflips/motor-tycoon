@@ -75,7 +75,7 @@ local function makeButton(
 	round(btn, 8)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 16
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = btn
 	return btn
 end
@@ -102,7 +102,7 @@ local function makeLabel(
 	lbl.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = maxTextSize
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = lbl
 	return lbl
 end
@@ -346,16 +346,27 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		Enum.TextXAlignment.Center
 	)
 	pctLabel.ZIndex = 2
-	pctLabel.Text = string.format("%d / %d", math.floor(row.progress), math.floor(row.target))
+	pctLabel.Text = if row.claimed
+		then string.format("[Claimed] %d / %d", math.floor(row.progress), math.floor(row.target))
+		elseif done then string.format(
+			"[Done] %d / %d",
+			math.floor(row.progress),
+			math.floor(row.target)
+		)
+		else string.format("%d / %d", math.floor(row.progress), math.floor(row.target))
 
 	local canSwapThis = canReroll and not row.claimed and row.progress <= 0
+	local isArmed = armedReroll == row.index
 	local rerollBtn = makeButton(
 		card,
-		if armedReroll == row.index then "Confirm" else "Reroll",
-		if armedReroll == row.index then AMBER elseif canSwapThis then BLUE else DISABLED,
+		if isArmed then "Confirm?" else "Reroll",
+		if isArmed then AMBER elseif canSwapThis then BLUE else DISABLED,
 		UDim2.fromOffset(76, 44),
 		UDim2.new(1, -182, 0, 32)
 	)
+	if isArmed then
+		rerollBtn.TextColor3 = P.ON_GOLD
+	end
 	rerollBtn.AutoButtonColor = canSwapThis
 	rerollBtn.Activated:Connect(function()
 		if not canSwapThis then
@@ -407,7 +418,7 @@ render = function()
 	primaryControl = nil
 
 	if errorText then
-		addMessageCard(errorText, Color3.fromRGB(255, 130, 120), "Retry", function()
+		addMessageCard("Error: " .. errorText, P.ERROR, "Retry", function()
 			requestOpen()
 			render()
 		end)

@@ -186,17 +186,21 @@ local function addRow(data: any)
 	do
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 14
-		limit.MinTextSize = 10
+		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		limit.Parent = label
 	end
 	local verb = if tab == "Buy" then "Buy" elseif selling then "Sell" else "Take back"
+	local isArmed = tab ~= "Mine" and armed == data.id
 	local go = button(
 		holder,
-		if armed == data.id then "Confirm" else verb,
-		if tab == "Mine" then BLUE else GREEN,
+		if isArmed then "Confirm?" else verb,
+		if isArmed then P.AMBER elseif tab == "Mine" then BLUE else GREEN,
 		UDim2.fromOffset(88, 44),
 		UDim2.new(1, -92, 0, 4)
 	)
+	if isArmed then
+		go.TextColor3 = P.ON_GOLD
+	end
 	local box: TextBox? = nil
 	if selling then
 		label.Text =
@@ -258,8 +262,8 @@ render = function()
 		round(box)
 		local msg = text(box, UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, 8))
 		msg.TextXAlignment = Enum.TextXAlignment.Center
-		msg.TextColor3 = Color3.fromRGB(255, 130, 120)
-		msg.Text = errorText
+		msg.TextColor3 = P.ERROR
+		msg.Text = "Error: " .. errorText
 		local retry =
 			button(box, "Retry", BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 0, 56))
 		retry.Activated:Connect(function()
@@ -292,8 +296,11 @@ render = function()
 				elseif tab == "Sell" then "You have no parts or paints to sell."
 				else "You have nothing listed."
 		end
-		collect.Text = "Collect " .. UiKit.money(state.due)
-		collect.BackgroundColor3 = if state.due > 0 then GREEN else ROW
+		collect.Text = if state.due > 0
+			then "Collect " .. UiKit.money(state.due)
+			else "Collect $0 (None)"
+		collect.AutoButtonColor = state.due > 0
+		collect.BackgroundColor3 = if state.due > 0 then GREEN else P.DISABLED
 	end
 	if
 		frame.Visible
