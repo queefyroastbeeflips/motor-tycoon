@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
@@ -19,6 +20,11 @@ local GarageInspect = {}
 GarageInspect.EMPTY_MESSAGE = "Spawn or select a truck to inspect"
 GarageInspect.ERROR_MESSAGE = "Vehicle data unavailable \u{2014} retry"
 GarageInspect.MIN_TOUCH_TARGET = 44
+GarageInspect.STAT_MAX = {
+	speed = 75,
+	haul = 2600,
+	toughness = 100,
+}
 
 local selectedSkinId = "base_red"
 local selectedPlateIdx = 1
@@ -49,6 +55,16 @@ export type StatBar = {
 	label: string,
 	valueText: string,
 	fill: number,
+	color: Color3,
+}
+
+export type BuiltStatBar = {
+	id: string,
+	label: string,
+	value: number,
+	maxValue: number,
+	ratio: number,
+	barSize: UDim2,
 	color: Color3,
 }
 
@@ -142,6 +158,140 @@ function GarageInspect.towRatingFor(
 	return towText, haulText
 end
 
+-- Clamps a stat value to a normalized [0, 1] ratio, safely returning 0 on <= 0, NaN, or non-positive maxValue.
+function GarageInspect.statRatio(value: number, maxValue: number): number
+	if
+		typeof(value) ~= "number"
+		or typeof(maxValue) ~= "number"
+		or value ~= value
+		or maxValue ~= maxValue
+		or maxValue <= 0
+		or value <= 0
+	then
+		return 0
+	end
+	if value >= maxValue then
+		return 1
+	end
+	local ratio = value / maxValue
+	if ratio ~= ratio then
+		return 0
+	end
+	return math.clamp(ratio, 0, 1)
+end
+
+-- Maps a normalized stat ratio to semantic, colorblind-safe palette colors (high -> low).
+function GarageInspect.statBarColor(ratio: number, colorblindSafe: boolean?): Color3
+	local r = if typeof(ratio) == "number" and ratio == ratio then math.clamp(ratio, 0, 1) else 0
+	local pal = UiKit.activePalette(colorblindSafe)
+	if r >= 0.75 then
+		return pal.SUCCESS_TEXT
+	elseif r >= 0.5 then
+		return pal.INFO_TEXT
+	elseif r >= 0.25 then
+		return pal.WARN_TEXT
+	end
+	return pal.ERROR
+end
+
+local function extractStatValues(
+	statsOrDetail: any
+): (number, number, number, number, number, number)
+	local speedMax = GarageInspect.STAT_MAX.speed
+	local haulMax = GarageInspect.STAT_MAX.haul
+	local toughnessMax = GarageInspect.STAT_MAX.toughness
+
+	if typeof(statsOrDetail) ~= "table" then
+		return 0, speedMax, 0, haulMax, 0, toughnessMax
+	end
+
+	local s = statsOrDetail :: { [any]: any }
+	if typeof(s.maxSpeed) == "number" and s.maxSpeed == s.maxSpeed and s.maxSpeed > 0 then
+		speedMax = s.maxSpeed
+	end
+	if typeof(s.maxHaul) == "number" and s.maxHaul == s.maxHaul and s.maxHaul > 0 then
+		haulMax = s.maxHaul
+	end
+	if
+		typeof(s.maxToughness) == "number"
+		and s.maxToughness == s.maxToughness
+		and s.maxToughness > 0
+	then
+		toughnessMax = s.maxToughness
+	end
+
+	local speedVal: number? = if typeof(s.speed) == "number"
+		then s.speed
+		elseif typeof(s.topSpeed) == "number" then s.topSpeed
+		else nil
+	local haulVal: number? = if typeof(s.haul) == "number"
+		then s.haul
+		elseif typeof(s.capacity) == "number" then s.capacity
+		elseif typeof(s.maxCargoWeight) == "number" then s.maxCargoWeight
+		else nil
+	local toughnessVal: number? = if typeof(s.toughness) == "number"
+		then s.toughness
+		elseif typeof(s.offRoadPct) == "number" then s.offRoadPct
+		elseif typeof(s.offRoad) == "number" then s.offRoad * 100
+		elseif typeof(s.conditionPct) == "number" then s.conditionPct
+		elseif typeof(s.condition) == "number" then s.condition
+		else nil
+
+	-- Also accept an array of StatBar entries (e.g. output of GarageInspect.statsFor).
+	if speedVal == nil and haulVal == nil and toughnessVal == nil then
+		for _, entry in pairs(s) do
+			if typeof(entry) == "table" and typeof(entry.id) == "string" then
+				local fillNum = if typeof(entry.fill) == "number" then entry.fill else 0
+				local parsed = if typeof(entry.valueText) == "string"
+					then tonumber(string.match(entry.valueText, "^([%-%d%.]+)"))
+					else nil
+				if entry.id == "speed" then
+					speedVal = parsed or (fillNum * speedMax)
+				elseif entry.id == "capacity" or entry.id == "haul" then
+					haulVal = parsed or (fillNum * haulMax)
+				elseif entry.id == "offroad" or entry.id == "toughness" then
+					toughnessVal = parsed or (fillNum * toughnessMax)
+				end
+			end
+		end
+	end
+
+	local safeSpeed = if typeof(speedVal) == "number" and speedVal == speedVal then speedVal else 0
+	local safeHaul = if typeof(haulVal) == "number" and haulVal == haulVal then haulVal else 0
+	local safeTough = if typeof(toughnessVal) == "number" and toughnessVal == toughnessVal
+		then toughnessVal
+		else 0
+
+	return safeSpeed, speedMax, safeHaul, haulMax, safeTough, toughnessMax
+end
+
+-- Builds normalized, colorblind-safe stat bar descriptors for Speed, Haul, and Toughness.
+function GarageInspect.buildStatBars(statsOrDetail: any, colorblindSafe: boolean?): { BuiltStatBar }
+	local speedVal, speedMax, haulVal, haulMax, toughVal, toughMax =
+		extractStatValues(statsOrDetail)
+
+	local specs = {
+		{ id = "speed", label = "Speed", value = speedVal, maxValue = speedMax },
+		{ id = "haul", label = "Haul", value = haulVal, maxValue = haulMax },
+		{ id = "toughness", label = "Toughness", value = toughVal, maxValue = toughMax },
+	}
+
+	local bars: { BuiltStatBar } = {}
+	for _, spec in specs do
+		local ratio = GarageInspect.statRatio(spec.value, spec.maxValue)
+		table.insert(bars, {
+			id = spec.id,
+			label = spec.label,
+			value = spec.value,
+			maxValue = spec.maxValue,
+			ratio = ratio,
+			barSize = UDim2.fromScale(ratio, 1),
+			color = GarageInspect.statBarColor(ratio, colorblindSafe),
+		})
+	end
+	return bars
+end
+
 function GarageInspect.statsFor(
 	vehicleDef: {
 		topSpeed: number,
@@ -152,7 +302,8 @@ function GarageInspect.statsFor(
 	partSpeed: number?,
 	partMud: number?,
 	cargoCapacity: number?,
-	conditionPct: number?
+	conditionPct: number?,
+	colorblindSafe: boolean?
 ): { StatBar }
 	local speedMult = if typeof(partSpeed) == "number" and partSpeed > 0 then partSpeed else 1
 	local mudBonus = if typeof(partMud) == "number" and partMud > 0 then partMud else 0
@@ -163,34 +314,39 @@ function GarageInspect.statsFor(
 	local effOffRoad = math.clamp(vehicleDef.offRoad + mudBonus, 0, 1)
 	local cond = math.clamp(if typeof(conditionPct) == "number" then conditionPct else 100, 0, 100)
 
+	local speedRatio = GarageInspect.statRatio(effSpeed, GarageInspect.STAT_MAX.speed)
+	local capRatio = GarageInspect.statRatio(effCap, GarageInspect.STAT_MAX.haul)
+	local offRoadRatio = GarageInspect.statRatio(effOffRoad * 100, GarageInspect.STAT_MAX.toughness)
+	local condRatio = GarageInspect.statRatio(cond, 100)
+
 	return {
 		{
 			id = "speed",
 			label = tr("GARAGE_STAT_SPEED"),
 			valueText = string.format("%d studs/s", effSpeed),
-			fill = math.clamp(effSpeed / 75, 0, 1),
-			color = P.BLUE,
+			fill = speedRatio,
+			color = GarageInspect.statBarColor(speedRatio, colorblindSafe),
 		},
 		{
 			id = "capacity",
 			label = tr("GARAGE_STAT_CAPACITY"),
 			valueText = string.format("%d lbs", effCap),
-			fill = math.clamp(effCap / 2600, 0, 1),
-			color = P.GOLD,
+			fill = capRatio,
+			color = GarageInspect.statBarColor(capRatio, colorblindSafe),
 		},
 		{
 			id = "offroad",
 			label = tr("GARAGE_STAT_OFFROAD"),
 			valueText = string.format("%d%%", math.floor(effOffRoad * 100 + 0.5)),
-			fill = effOffRoad,
-			color = P.GREEN,
+			fill = offRoadRatio,
+			color = GarageInspect.statBarColor(offRoadRatio, colorblindSafe),
 		},
 		{
 			id = "condition",
 			label = tr("GARAGE_STAT_CONDITION"),
 			valueText = string.format("%d%%", math.floor(cond + 0.5)),
-			fill = cond / 100,
-			color = if cond >= 60 then P.GREEN elseif cond >= 30 then P.AMBER else P.RED,
+			fill = condRatio,
+			color = GarageInspect.statBarColor(condRatio, colorblindSafe),
 		},
 	}
 end
@@ -550,15 +706,23 @@ local function renderStatusCard(body: ScrollingFrame, detail: VehicleDetail, com
 	sub.TextWrapped = compact
 end
 
+local priorRatiosByBody: { [Instance]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
+
 local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, compact: boolean)
 	makeSectionHeader(body, 20, tr("GARAGE_STATS_HEADER"))
 	local stats: { StatBar } = if detail.stats then detail.stats else {} :: { StatBar }
+	local pal = UiKit.activePalette()
+	local priorRatios = priorRatiosByBody[body]
+	if not priorRatios then
+		priorRatios = {}
+		priorRatiosByBody[body] = priorRatios
+	end
 	local barCount = #stats
 	local statsContainer = Instance.new("Frame")
 	statsContainer.Name = "StatsCard"
 	statsContainer.LayoutOrder = 25
 	statsContainer.Size = UDim2.new(1, -8, 0, 14 + (barCount + 1) * 28)
-	statsContainer.BackgroundColor3 = P.CARD
+	statsContainer.BackgroundColor3 = pal.CARD
 	statsContainer.Parent = body
 	local stcCorner = Instance.new("UICorner")
 	stcCorner.CornerRadius = UDim.new(0, 8)
@@ -577,7 +741,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 			UDim2.fromOffset(labelWidth, 22),
 			UDim2.fromOffset(10, y),
 			F.BODY,
-			P.TEXT,
+			pal.TEXT,
 			Enum.TextXAlignment.Left,
 			UiKit.MIN_READABLE_TEXT,
 			13
@@ -586,19 +750,33 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		local track = Instance.new("Frame")
 		track.Position = UDim2.fromOffset(trackLeft, y + 6)
 		track.Size = UDim2.new(1, -trackReduce, 0, 10)
-		track.BackgroundColor3 = P.TRACK
+		track.BackgroundColor3 = pal.TRACK
+		track.ClipsDescendants = true
 		track.Parent = statsContainer
 		local trCorner = Instance.new("UICorner")
 		trCorner.CornerRadius = UDim.new(1, 0)
 		trCorner.Parent = track
 
+		local ratio = GarageInspect.statRatio(bar.fill, 1)
+		local barColor = GarageInspect.statBarColor(ratio)
+		local startRatio = if priorRatios[bar.id] ~= nil then priorRatios[bar.id] else 0
+		priorRatios[bar.id] = ratio
+
 		local fill = Instance.new("Frame")
-		fill.Size = UDim2.fromScale(bar.fill, 1)
-		fill.BackgroundColor3 = bar.color
+		fill.Name = "Fill_" .. bar.id
+		fill.BorderSizePixel = 0
+		fill.Size = UDim2.fromScale(startRatio, 1)
+		fill.BackgroundColor3 = barColor
 		fill.Parent = track
 		local flCorner = Instance.new("UICorner")
 		flCorner.CornerRadius = UDim.new(1, 0)
 		flCorner.Parent = fill
+
+		Motion.tween(
+			fill,
+			TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Size = UDim2.fromScale(ratio, 1), BackgroundColor3 = barColor }
+		)
 
 		local valLbl = makeText(
 			statsContainer,
@@ -606,7 +784,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 			UDim2.fromOffset(valWidth, 22),
 			UDim2.new(1, -10, 0, y),
 			F.BOLD,
-			P.GOLD,
+			pal.GOLD,
 			Enum.TextXAlignment.Right,
 			UiKit.MIN_READABLE_TEXT,
 			13
@@ -621,7 +799,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		UDim2.fromOffset(labelWidth, 22),
 		UDim2.fromOffset(10, towY),
 		F.BODY,
-		P.TEXT,
+		pal.TEXT,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
 		13
@@ -632,7 +810,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		UDim2.new(1, -(trackLeft + 10), 0, 22),
 		UDim2.new(1, -10, 0, towY),
 		F.BOLD,
-		if detail.canTow then P.GREEN else P.MUTED,
+		if detail.canTow then pal.SUCCESS_TEXT else pal.MUTED,
 		Enum.TextXAlignment.Right,
 		UiKit.MIN_READABLE_TEXT,
 		13
@@ -1266,6 +1444,15 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	end
 
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if panel.Visible then
+			priorRatiosByBody[body] = {}
+			refresh()
+		else
+			priorRatiosByBody[body] = nil
+		end
+	end)
+
+	UiKit.onPaletteChanged(function()
 		if panel.Visible then
 			refresh()
 		end

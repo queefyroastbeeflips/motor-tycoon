@@ -2,6 +2,7 @@
 -- IconSheet resolution, stats bars, and nickname sanitization (G12 / G26).
 local load = newServer({}, nil)
 local GarageInspect = load("GarageInspect")
+local UiKit = load("UiKit")
 local Vehicles = load("Vehicles")
 local Parts = load("Parts")
 local IconSheet = load("IconSheet")
@@ -164,3 +165,282 @@ end
 
 check(GarageInspect.iconForVehicle(nil) == "Wheel", "nil vehicle icon falls back to Wheel")
 check(GarageInspect.MIN_TOUCH_TARGET >= 44, "GarageInspect touch target minimum >= 44 px")
+
+-- 6. Pure statRatio math (0, negative, NaN, midpoint, exact max, > max, non-positive max).
+check(GarageInspect.statRatio(0, 100) == 0, "statRatio(0, 100) == 0")
+check(GarageInspect.statRatio(-25, 100) == 0, "statRatio(-25, 100) clamps negative to 0")
+check(GarageInspect.statRatio(0 / 0, 100) == 0, "statRatio(NaN, 100) safely returns 0")
+check(GarageInspect.statRatio(50, 0 / 0) == 0, "statRatio(50, NaN) safely returns 0")
+check(GarageInspect.statRatio(50, 0) == 0, "statRatio(50, 0) safely returns 0")
+check(GarageInspect.statRatio(50, -10) == 0, "statRatio(50, -10) safely returns 0")
+check(GarageInspect.statRatio(50, 100) == 0.5, "statRatio(50, 100) == 0.5 midpoint")
+check(GarageInspect.statRatio(100, 100) == 1, "statRatio(100, 100) == 1 exact max")
+check(GarageInspect.statRatio(175, 100) == 1, "statRatio(175, 100) clamps > max to 1")
+
+-- 7. Colorblind-safe vs default palette bar colors across low/mid/high thresholds.
+local stdLow = GarageInspect.statBarColor(0, false)
+local stdMidLow = GarageInspect.statBarColor(0.3, false)
+local stdMid = GarageInspect.statBarColor(0.5, false)
+local stdHigh = GarageInspect.statBarColor(0.9, false)
+check(
+	stdLow == UiKit.STANDARD_PALETTE.ERROR
+		and stdMidLow == UiKit.STANDARD_PALETTE.WARN_TEXT
+		and stdMid == UiKit.STANDARD_PALETTE.INFO_TEXT
+		and stdHigh == UiKit.STANDARD_PALETTE.SUCCESS_TEXT,
+	"default statBarColor maps low/mid/high to standard semantic tokens"
+)
+check(
+	stdLow ~= stdMidLow and stdMidLow ~= stdMid and stdMid ~= stdHigh and stdLow ~= stdHigh,
+	"default statBarColor thresholds are mutually distinct"
+)
+
+local cbLow = GarageInspect.statBarColor(0, true)
+local cbMidLow = GarageInspect.statBarColor(0.3, true)
+local cbMid = GarageInspect.statBarColor(0.5, true)
+local cbHigh = GarageInspect.statBarColor(0.9, true)
+check(
+	cbLow == UiKit.COLORBLIND_PALETTE.ERROR
+		and cbMidLow == UiKit.COLORBLIND_PALETTE.WARN_TEXT
+		and cbMid == UiKit.COLORBLIND_PALETTE.INFO_TEXT
+		and cbHigh == UiKit.COLORBLIND_PALETTE.SUCCESS_TEXT,
+	"colorblind-safe statBarColor maps low/mid/high to colorblind semantic tokens"
+)
+check(
+	cbLow ~= cbMidLow and cbMidLow ~= cbMid and cbMid ~= cbHigh and cbLow ~= cbHigh,
+	"colorblind-safe statBarColor thresholds are mutually distinct"
+)
+check(
+	cbLow ~= stdLow and cbMidLow ~= stdMidLow and cbMid ~= stdMid and cbHigh ~= stdHigh,
+	"colorblind-safe statBarColor differs from standard palette at every threshold"
+)
+check(GarageInspect.statBarColor(0 / 0, true) == cbLow, "statBarColor safely treats NaN ratio as 0")
+
+-- Client_ColorblindSafe player attribute respected when colorblindSafe param is omitted.
+local cbAttr: boolean? = true
+local attrLoad = newServer({}, {
+	Players = {
+		LocalPlayer = {
+			GetAttribute = function(_self: any, key: string)
+				if key == "Client_ColorblindSafe" then
+					return cbAttr
+				end
+				return nil
+			end,
+		},
+	},
+})
+local AttrInspect = attrLoad("GarageInspect")
+local AttrUiKit = attrLoad("UiKit")
+check(
+	AttrInspect.statBarColor(0.9) == AttrUiKit.COLORBLIND_PALETTE.SUCCESS_TEXT,
+	"statBarColor reads Client_ColorblindSafe=true from LocalPlayer"
+)
+cbAttr = false
+check(
+	AttrInspect.statBarColor(0.9) == AttrUiKit.STANDARD_PALETTE.SUCCESS_TEXT,
+	"statBarColor reads Client_ColorblindSafe=false from LocalPlayer"
+)
+
+-- 8. buildStatBars for Speed, Haul, and Toughness (VehicleDef, VehicleDetail, edge values).
+local pickupBars = GarageInspect.buildStatBars(Vehicles.StarterPickup, false)
+local pickupDetailBars =
+	GarageInspect.buildStatBars(GarageInspect.buildDetail(Vehicles, "StarterPickup", nil), false)
+check(#pickupBars == 3 and #pickupDetailBars == 3, "buildStatBars returns 3 bars")
+check(
+	pickupBars[1].id == "speed" and pickupBars[2].id == "haul" and pickupBars[3].id == "toughness",
+	"buildStatBars ids are speed, haul, toughness"
+)
+for idx = 1, 3 do
+	check(
+		pickupBars[idx].ratio == pickupDetailBars[idx].ratio
+			and pickupBars[idx].value == pickupDetailBars[idx].value
+			and pickupBars[idx].maxValue == pickupDetailBars[idx].maxValue,
+		"buildStatBars matches between VehicleDef and VehicleDetail for bar " .. idx
+	)
+end
+
+local zeroBars = GarageInspect.buildStatBars({ speed = 0, haul = -50, toughness = 0 / 0 }, false)
+check(
+	zeroBars[1].ratio == 0 and zeroBars[2].ratio == 0 and zeroBars[3].ratio == 0,
+	"buildStatBars clamps 0, negative, and NaN to ratio 0"
+)
+check(
+	zeroBars[1].color == stdLow and zeroBars[2].color == stdLow and zeroBars[3].color == stdLow,
+	"buildStatBars zero/invalid stats get low color"
+)
+
+local midBarsDefault = GarageInspect.buildStatBars({
+	speed = GarageInspect.STAT_MAX.speed * 0.5,
+	haul = GarageInspect.STAT_MAX.haul * 0.5,
+	toughness = GarageInspect.STAT_MAX.toughness * 0.5,
+}, false)
+local midBarsCb = GarageInspect.buildStatBars({
+	speed = GarageInspect.STAT_MAX.speed * 0.5,
+	haul = GarageInspect.STAT_MAX.haul * 0.5,
+	toughness = GarageInspect.STAT_MAX.toughness * 0.5,
+}, true)
+check(
+	midBarsDefault[1].ratio == 0.5
+		and midBarsDefault[2].ratio == 0.5
+		and midBarsDefault[3].ratio == 0.5,
+	"buildStatBars midpoint values yield 0.5 ratio"
+)
+check(
+	midBarsDefault[1].color == stdMid and midBarsCb[1].color == cbMid,
+	"buildStatBars applies colorblindSafe flag to bar color"
+)
+
+local exactMaxBars = GarageInspect.buildStatBars({
+	speed = GarageInspect.STAT_MAX.speed,
+	haul = GarageInspect.STAT_MAX.haul,
+	toughness = GarageInspect.STAT_MAX.toughness,
+}, true)
+local overMaxBars = GarageInspect.buildStatBars({
+	speed = GarageInspect.STAT_MAX.speed * 2,
+	haul = GarageInspect.STAT_MAX.haul * 2,
+	toughness = GarageInspect.STAT_MAX.toughness * 2,
+}, true)
+for idx = 1, 3 do
+	check(exactMaxBars[idx].ratio == 1, "buildStatBars exact max clamps to 1")
+	check(overMaxBars[idx].ratio == 1, "buildStatBars > max clamps to 1")
+	check(exactMaxBars[idx].color == cbHigh, "buildStatBars exact max uses high color")
+	check(exactMaxBars[idx].barSize ~= nil, "buildStatBars provides barSize UDim2")
+end
+
+-- 9. Motion.tween wiring in GarageInspect (static & runtime UI fill animation).
+local allSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if typeof(allSources) == "table" and typeof(allSources["GarageInspect.luau"]) == "string" then
+	local giSrc = allSources["GarageInspect.luau"]
+	check(
+		string.find(giSrc, "Motion.tween", 1, true) ~= nil,
+		"GarageInspect.luau wires stat bar fills through Motion.tween"
+	)
+	check(
+		string.find(giSrc, "TweenService", 1, true) == nil,
+		"GarageInspect.luau never touches TweenService directly"
+	)
+end
+
+local tweenCalls: { { instance: any, info: any, props: { [string]: any } } } = {}
+local mockMotion = {
+	tween = function(instance: any, info: any, props: { [string]: any })
+		table.insert(tweenCalls, { instance = instance, info = info, props = props })
+		return nil
+	end,
+}
+local mockTruck = {
+	IsA = function(_self: any, className: string)
+		return className == "Model"
+	end,
+	GetAttribute = function(_self: any, key: string)
+		if key == "OwnerUserId" then
+			return 42
+		elseif key == "VehicleType" then
+			return "StarterPickup"
+		elseif key == "ConditionPct" then
+			return 80
+		end
+		return nil
+	end,
+}
+local mockWorkspace = {
+	GetChildren = function()
+		return { mockTruck }
+	end,
+	CurrentCamera = { ViewportSize = { X = 1280, Y = 720 } },
+}
+local origTweenInfo = TweenInfo
+local origUDim2 = UDim2
+TweenInfo = {
+	new = function(timeSec: number, style: any, dir: any)
+		return { Time = timeSec, EasingStyle = style, EasingDirection = dir }
+	end,
+} :: any
+UDim2 = {
+	new = function(xs: number?, xo: number?, ys: number?, yo: number?)
+		return {
+			X = { Scale = xs or 0, Offset = xo or 0 },
+			Y = { Scale = ys or 0, Offset = yo or 0 },
+		}
+	end,
+	fromOffset = function(xo: number, yo: number)
+		return { X = { Scale = 0, Offset = xo }, Y = { Scale = 0, Offset = yo } }
+	end,
+	fromScale = function(xs: number, ys: number)
+		return { X = { Scale = xs, Offset = 0 }, Y = { Scale = ys, Offset = 0 } }
+	end,
+} :: any
+
+local uiLoad = newServer({ Motion = mockMotion }, { Workspace = mockWorkspace })
+local UiGarage = uiLoad("GarageInspect")
+local UiKitUi = uiLoad("UiKit")
+local fakePanel = Instance.new("Frame")
+local fakeBody = Instance.new("ScrollingFrame")
+local fakeTitle = Instance.new("TextLabel")
+local fakePlayer = { UserId = 42 }
+
+UiGarage.refreshBody(
+	fakePanel,
+	fakeBody,
+	fakeTitle,
+	fakePlayer,
+	Vehicles,
+	Parts,
+	nil,
+	nil,
+	{},
+	{},
+	nil,
+	nil
+)
+
+check(#tweenCalls == 4, "refreshBody triggers Motion.tween for all 4 stat bars")
+check(
+	tweenCalls[1].info ~= nil and tweenCalls[1].info.Time == 0.28,
+	"stat bar Motion.tween uses 0.28s duration"
+)
+check(
+	tweenCalls[1].instance.Size.X.Scale == 0,
+	"first render starts stat bar fill at 0 scale before tweening"
+)
+local expectedSpeedRatio =
+	UiGarage.statRatio(Vehicles.StarterPickup.topSpeed, UiGarage.STAT_MAX.speed)
+check(
+	tweenCalls[1].props.Size.X.Scale == expectedSpeedRatio,
+	"first render tweens stat bar fill to target ratio"
+)
+check(
+	tweenCalls[1].props.BackgroundColor3 == UiGarage.statBarColor(expectedSpeedRatio),
+	"stat bar Motion.tween updates BackgroundColor3 to semantic bar color"
+)
+
+-- Second render starts from prior ratio instead of resetting to 0.
+tweenCalls = {}
+UiKitUi.setColorblindSafe(true)
+UiGarage.refreshBody(
+	fakePanel,
+	fakeBody,
+	fakeTitle,
+	fakePlayer,
+	Vehicles,
+	Parts,
+	nil,
+	nil,
+	{},
+	{},
+	nil,
+	nil
+)
+check(
+	tweenCalls[1].instance.Size.X.Scale == expectedSpeedRatio,
+	"subsequent refresh starts stat bar fill at prior ratio"
+)
+check(
+	tweenCalls[1].props.BackgroundColor3 == UiGarage.statBarColor(expectedSpeedRatio, true),
+	"subsequent refresh picks up colorblind-safe bar color"
+)
+
+TweenInfo = origTweenInfo
+UDim2 = origUDim2
