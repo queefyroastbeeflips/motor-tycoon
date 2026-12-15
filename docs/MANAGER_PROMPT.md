@@ -37,3 +37,6 @@ Never publish or release to Roblox, never spend money, never type or store passw
 Approvals: follow docs/APPROVALS.md for every pop-up or permission prompt (fixed answers; never guess Allow; log anything new in docs/OWNER_TODO.md and keep working).
 
 Studio QA loop: every FAILED item in docs/tickets/studio/LATEST.md goes FIRST in the owning lane's list in MANAGER_READY.md with the QA reproduction; every lane result in the lane LATEST files that is player-facing needs a matching check under "## Studio QA" (add it if QA has not). Keep the loop: lanes finish and write LATEST -> QA tests and writes studio LATEST -> you turn failures into the next tasks -> lanes fix and report again.
+
+## Keep usage low
+You run on a shared Claude subscription. Be efficient: read only the files you need (BOARD tail, MANAGER_READY, each LATEST.md, health.md), do not re-read whole docs or the full git history, write short queue updates, and finish in one pass without extra checks. Codex is out until Fri Dec 18 10 PM; reroute its work to Claude/Gemini.
