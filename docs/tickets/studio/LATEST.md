@@ -1,4 +1,14 @@
-# Studio QA report
+# Studio QA latest
+
+## 14:42Z smoke (Edit + Play, TEST place 104536036654705, no publish/save)
+- Build: synced src from after G36-G51 (Motion, JobsHelper, ConvoyHelper, PassHelper, GuideHelper present; GarageInspect has colorblind bars; MapScreen has legend filters).
+- Play: starts, server and client start, MapAudit ALL PASS (pass 572, fail 0, parts 25364, road parts 921). 33 ScreenGuis load incl. JobsUi, ConvoyUi, RespawnFade, Celebrate. RegionBeacons 6, RegionSpawn filled.
+- Console: no game errors or warnings. Only error was from my probe (UserGameSettings parent in AssistantCommand), not the game.
+- Viewport read 1x1, so every size and visual check is NOT TESTED: convoy receipt layout, phone/controller sweep, G17-G35 visuals, G41 JobsUi states, G39 reducedMotion. The 9 "small buttons" reported are 0x0 MapScreen buttons (hidden panel, 1x1 viewport), not evidence of a bug.
+- Not run: daily streak (DevDaily), published save/rejoin (no private universe ID; place universe 10780541589 is public).
+- Play stopped, lock released.
+
+---
 Run: 2026-12-15T08:46Z (scheduled cron). Build: repo main at 085909a (Studio QA lock commit on top of 566abfc). Studio: one window, place 104536036654705 (dev place, universe 10780541589, "Motor Tycoon: Salvage and Haul"), Edit mode. No Play, no publish, no save, no save_place or close_place.
 Lock: taken at 08:42Z (owner: qa), released at the end of this run.
 
