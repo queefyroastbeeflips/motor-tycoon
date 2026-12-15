@@ -7,6 +7,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 local action = Remotes.get("WinchAction")
@@ -15,6 +17,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "WinchUi"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
+UiKit.enforce(gui)
 
 local function round(parent: Instance)
 	local corner = Instance.new("UICorner")
@@ -56,9 +59,40 @@ title.Position = UDim2.fromOffset(8, 4)
 title.Size = UDim2.new(1, -16, 0, 22)
 title.TextColor3 = Color3.new(1, 1, 1)
 title.Font = Enum.Font.GothamMedium
-title.TextSize = 15
+title.TextScaled = true
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Text = ""
 title.Parent = panel
+do
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 15
+	limit.MinTextSize = 10
+	limit.Parent = title
+end
+
+local function layoutWinch()
+	local camera = Workspace.CurrentCamera
+	local narrow = camera ~= nil and camera.ViewportSize.X < 1530
+	panel.Position = UDim2.new(0.5, 0, 1, if narrow then -124 else -110)
+	hook.Position = UDim2.new(0.5, 0, 1, if narrow then -150 else -150)
+end
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutWinch)
+		end
+		layoutWinch()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(10, 30)

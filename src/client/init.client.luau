@@ -699,13 +699,13 @@ local ypCorner = Instance.new("UICorner")
 ypCorner.CornerRadius = UDim.new(0, 10)
 ypCorner.Parent = yardPanel
 local yardList = Instance.new("ScrollingFrame")
-yardList.Position = UDim2.fromOffset(8, 34)
-yardList.Size = UDim2.new(1, -16, 1, -42)
+yardList.Position = UDim2.fromOffset(8, 52)
+yardList.Size = UDim2.new(1, -16, 1, -60)
 do
 	local yardTitle = Instance.new("TextLabel")
 	yardTitle.Name = "YardTitle"
-	yardTitle.Position = UDim2.fromOffset(12, 6)
-	yardTitle.Size = UDim2.new(1, -24, 0, 24)
+	yardTitle.Position = UDim2.fromOffset(12, 8)
+	yardTitle.Size = UDim2.new(1, -64, 0, 32)
 	yardTitle.BackgroundTransparency = 1
 	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
 	yardTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
@@ -713,6 +713,24 @@ do
 	yardTitle.TextScaled = true
 	yardTitle.Text = "Your machines"
 	yardTitle.Parent = yardPanel
+	local yardClose = Instance.new("TextButton")
+	yardClose.Size = UDim2.fromOffset(44, 44)
+	yardClose.Position = UDim2.new(1, -50, 0, 4)
+	yardClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+	yardClose.Text = "X"
+	yardClose.TextColor3 = Color3.new(1, 1, 1)
+	yardClose.TextScaled = true
+	yardClose.Font = Enum.Font.GothamBold
+	yardClose.Parent = yardPanel
+	local closeRound = Instance.new("UICorner")
+	closeRound.CornerRadius = UDim.new(0, 8)
+	closeRound.Parent = yardClose
+	local closeLimit = Instance.new("UITextSizeConstraint")
+	closeLimit.MaxTextSize = 22
+	closeLimit.Parent = yardClose
+	yardClose.Activated:Connect(function()
+		yardPanel.Visible = false
+	end)
 end
 yardList.BackgroundTransparency = 1
 yardList.ScrollBarThickness = 6
@@ -866,8 +884,8 @@ local function refreshYardList()
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
 		local place = Instance.new("TextButton")
-		place.Size = UDim2.fromOffset(92, 38)
-		place.Position = UDim2.new(1, -98, 0, 5)
+		place.Size = UDim2.fromOffset(92, 44)
+		place.Position = UDim2.new(1, -98, 0, 2)
 		place.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
 		place.Text = "Place"
 		place.TextColor3 = Color3.new(1, 1, 1)
@@ -1875,12 +1893,17 @@ do
 				else UDim2.new(0, 10 + (i - 1) * 120, 1, -10)
 			button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
 		end
-		yardPanel.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
-		-- On desktop it starts right of the Stats / Sound column so a short window cannot cover those buttons.
-		yardPanel.Position = if compact
-			then UDim2.fromOffset(270, 100)
-			else UDim2.new(0, 132, 1, -64)
-		yardPanel.Size = if compact then UDim2.new(0, 300, 1, -108) else UDim2.fromOffset(300, 220)
+		if short or narrow then
+			UiKit.fit(yardPanel, 340, 280)
+		else
+			local yardLimit = yardPanel:FindFirstChildOfClass("UISizeConstraint")
+			if yardLimit then
+				yardLimit:Destroy()
+			end
+			yardPanel.AnchorPoint = Vector2.new(0, 1)
+			yardPanel.Position = UDim2.new(0, 132, 1, -64)
+			yardPanel.Size = UDim2.fromOffset(300, 220)
+		end
 		paintFrame.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 		paintFrame.Position = if compact
 			then UDim2.fromOffset(270, 100)

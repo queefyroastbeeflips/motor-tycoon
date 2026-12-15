@@ -35,6 +35,34 @@ local pad = Instance.new("UIPadding")
 pad.PaddingLeft = UDim.new(0, 10)
 pad.PaddingRight = UDim.new(0, 10)
 pad.Parent = label
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MaxTextSize = 18
+textLimit.MinTextSize = 11
+textLimit.Parent = label
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function layoutTimer()
+		local camera = Workspace.CurrentCamera
+		local compact = camera ~= nil and camera.ViewportSize.X < 1100
+		label.Position = UDim2.new(0.5, 0, 0, if compact then 104 else 64)
+		label.Size = UDim2.fromOffset(if compact then 220 else 260, 36)
+	end
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTimer)
+		end
+		layoutTimer()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 RunService.RenderStepped:Connect(function()
 	local start = player:GetAttribute("LapStart")

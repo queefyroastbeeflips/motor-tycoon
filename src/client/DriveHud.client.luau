@@ -87,9 +87,10 @@ local function place(): boolean
 	local camera = Workspace.CurrentCamera
 	local size = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
 	local phone = UserInputService.TouchEnabled and size.Y < 500
+	local centered = phone or size.X < 600
 	local lifted = size.X < 1530 -- the bottom bar moves up on narrow screens (see init)
-	panel.AnchorPoint = Vector2.new(if phone then 0.5 else 1, 1)
-	panel.Position = UDim2.new(0.5, if phone then 0 else -140, 1, if lifted then -124 else -82)
+	panel.AnchorPoint = Vector2.new(if centered then 0.5 else 1, 1)
+	panel.Position = UDim2.new(0.5, if centered then 0 else -140, 1, if lifted then -124 else -82)
 	if phone then
 		local playerGui = player:FindFirstChildOfClass("PlayerGui")
 		local winch = playerGui and playerGui:FindFirstChild("WinchUi")

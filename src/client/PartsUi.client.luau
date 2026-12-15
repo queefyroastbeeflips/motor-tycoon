@@ -1,7 +1,9 @@
 -- Truck parts panel (opened by the Starter Garage "Truck parts" prompt, key G). Display only: Buy and Fit go to the
 -- server through PartsAction and the server decides everything. State arrives in PartsState.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -33,7 +35,7 @@ UiKit.focusOnOpen(frame, function()
 			return d
 		end
 	end
-	return nil
+	return frame:FindFirstChild("Close") :: GuiObject?
 end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
@@ -51,8 +53,9 @@ title.Text = "Truck Parts"
 title.Parent = frame
 
 local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(44, 36)
-close.Position = UDim2.new(1, -52, 0, 6)
+close.Name = "Close"
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -50, 0, 4)
 close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
 close.TextColor3 = Color3.new(1, 1, 1)
 close.TextScaled = true
@@ -63,11 +66,12 @@ close.Activated:Connect(function()
 end)
 
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -20, 1, -56)
-list.Position = UDim2.fromOffset(10, 48)
+list.Size = UDim2.new(1, -20, 1, -60)
+list.Position = UDim2.fromOffset(10, 52)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 6
+list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
@@ -205,8 +209,8 @@ local function render()
 			)
 
 			local button = Instance.new("TextButton")
-			button.Size = UDim2.fromOffset(110, 36)
-			button.Position = UDim2.new(1, -118, 0, 7)
+			button.Size = UDim2.fromOffset(110, 44)
+			button.Position = UDim2.new(1, -118, 0, 3)
 			button.TextColor3 = Color3.new(1, 1, 1)
 			button.TextScaled = true
 			button.Font = Enum.Font.GothamBold
@@ -236,6 +240,13 @@ local function render()
 				end)
 			end
 		end
+	end
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = close
 	end
 end
 

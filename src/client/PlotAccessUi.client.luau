@@ -1,7 +1,9 @@
 -- Who can visit panel (V2-8), opened by the Yard Office prompt. Display only: every change goes to the server
 -- through PlotAccess and the server sends back the list in PlotAccessState.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -59,6 +61,7 @@ text(
 	UDim2.fromOffset(12, 40)
 )
 local close = button(frame, "X", UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
+close.Name = "Close"
 close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
 close.Activated:Connect(function()
 	frame.Visible = false
@@ -69,6 +72,7 @@ list.Size = UDim2.new(1, -20, 1, -132)
 list.Position = UDim2.fromOffset(10, 76)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
+list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
@@ -121,6 +125,13 @@ local function render(rows)
 					:FireServer("set", row.userId, if on then "visitor" else role)
 			end)
 		end
+	end
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = clear
 	end
 end
 

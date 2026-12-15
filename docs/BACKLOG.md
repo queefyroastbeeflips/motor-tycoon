@@ -12,7 +12,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 ## Gemini (UI and art; UI files in src/client, art in tools/art and assets)
 - [x] G1 (2026-12-15, gemini) Phone and controller sweep, group A: Shop, Contract board, Settings, Stats, Codex, Daily chip. For each: 44 px targets, UiKit.fit at 360x640, 640x360 and 1920x1080, gamepad focus order (SelectionGroup, B to close), nothing over the bottom bar. Fix them, write results to docs/UI_AUDIT_RESULT.md (Gate 3, QA 51 to 54). See `docs/UI_AUDIT_RESULT.md` & `docs/tickets/gemini/DONE/G1-group-a-ui-audit.result.md`.
 - [x] G2 (2026-12-15, gemini) Same sweep, group B: ConvoyUi, TradeUi, AuctionUi, RollUi, MenuToggle, HudDock, Minimap, MapScreen. See `docs/UI_AUDIT_RESULT.md` & `docs/tickets/gemini/DONE/G2-group-b-ui-audit.result.md`.
-- [ ] G3 Same sweep, group C: Yard, Build, Decor, Parts, PlotAccess, Winch, Route, Guide, LapTimer, DriveHud.
+- [x] G3 (2026-12-15, gemini) Same sweep, group C: Yard, Build, Decor, Parts, PlotAccess, Winch, Route, Guide, LapTimer, DriveHud. See `docs/UI_AUDIT_RESULT.md` & `docs/tickets/gemini/DONE/G3-group-c-ui-audit.result.md`.
 - [ ] G4 Daily jobs board UI (flag dailyJobs says it needs the board UI): read docs/DESIGN/PASS_AND_DAILIES.md, Config/Jobs.luau and the JobService remotes in Remotes.luau; build the client screen with rows, progress, claim buttons, empty and error states. Request lines for any missing remote go to docs/AI_LANES.md.
 - [ ] G5 Icon set: run and extend tools/art/make_icons.py, make_badges.py, make_minimap_icons.py for every item, badge and minimap marker the code references; view the PNG contact sheets; write assets/ui/icons manifest and docs/ICONS_STATUS.md listing what is real and what is still a placeholder.
 - [ ] G6 UI consistency pass: one palette and type scale in UiSkin and UiKit, replace one-off colours and fonts in the other client files, keep behaviour identical; list changes in docs/UI_OVERHAUL.md.
@@ -32,7 +32,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C9 Design docs: pick the next Update spec that is least specified (UPDATE1_SPECS to UPDATE25_AND_3_SPECS), fill every missing number, edge case and Config table so a builder can implement it without asking.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
-- [ ] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
+- [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
 - [ ] X2 Road and route connectivity as pure-data tests (graph of roads, gates, frontier flags): no dead ends, no unreachable POI, frontier barriers match the frontier flag.
 - [ ] X3 Vehicle tuning validation: every vehicle in Config has sane mass, torque, tow rating, seat layout, and the numbers match docs; tests catch typos and outliers.
 - [ ] X4 Tow and winch rules as tests: tow rating vs wreck class, hitch limits, winch range and mud rules, regardless of Studio.

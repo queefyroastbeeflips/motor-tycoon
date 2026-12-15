@@ -27,3 +27,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [codex] DONE: Static map spawn and route audit; documented launch-count and road-connectivity gaps and the checks that require Studio QA.
 - 2026-12-15 03:21 UTC [gemini-app] DONE G1: Group A phone and controller UI sweep (Shop, Contracts, Settings, Stats, Codex, DailyChip)
 - 2026-12-15 03:23 UTC [gemini-app] DONE G2: Group B phone and controller UI sweep (ConvoyUi, TradeUi, AuctionUi, RollUi, MenuToggle, HudDock, Minimap, MapScreen)
+- [codex] STARTED: X1 offline MapAudit coverage.
+- 2026-12-15 03:25 UTC [gemini-app] DONE G3: Group C phone and controller UI sweep (Yard, Build, Decor, Parts, PlotAccess, Winch, Route, Guide, LapTimer, DriveHud)

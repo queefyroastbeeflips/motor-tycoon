@@ -3,6 +3,7 @@
 -- partRarity flag off a player never sees any of this.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -49,6 +50,34 @@ local openButton = make("TextButton", {
 	Visible = false,
 }, gui)
 round(openButton, 8)
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function layoutOpen()
+		local camera = Workspace.CurrentCamera
+		local short = camera ~= nil and camera.ViewportSize.Y < 500
+		if short then
+			openButton.AnchorPoint = Vector2.new(1, 0)
+			openButton.Position = UDim2.new(1, -14, 0, 206)
+		else
+			openButton.AnchorPoint = Vector2.new(1, 0.5)
+			openButton.Position = UDim2.new(1, -14, 0.5, 30)
+		end
+	end
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOpen)
+		end
+		layoutOpen()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 local frame = make("Frame", {
 	Name = "RoutePanel",

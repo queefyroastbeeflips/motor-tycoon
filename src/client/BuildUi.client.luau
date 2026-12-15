@@ -73,9 +73,14 @@ local function layout()
 	if not camera then
 		return
 	end
-	local compact = UserInputService.TouchEnabled and camera.ViewportSize.Y < 500
+	local size = camera.ViewportSize
+	local compact = UserInputService.TouchEnabled and size.Y < 500
+	local narrow = size.X < 1530
 	open.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	open.Position = if compact then UDim2.new(0.5, 220, 0, 96) else UDim2.new(0, 10, 1, -64) -- above Yard: the bottom row is full
+	open.Position = if compact
+		then UDim2.fromOffset(162, 56)
+		elseif narrow then UDim2.new(0, 10, 1, -102)
+		else UDim2.new(0, 10, 1, -64) -- above Yard: the bottom row is full
 	open.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 44)
 	barLimit.MaxSize = Vector2.new(if compact then 460 else 560, 130)
 end

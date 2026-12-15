@@ -1,7 +1,9 @@
 -- Yard decor panel (opened by the board beside your yard gate). Display only: Buy and Place go to the server through
 -- DecorAction and the server decides everything. State arrives in DecorState.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -22,6 +24,9 @@ frame.Size = UDim2.fromOffset(540, 470)
 frame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
 frame.Visible = false
 frame.Parent = gui
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	gui.DisplayOrder = if frame.Visible then 2 else 0
+end)
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 UiKit.fit(frame, 540, 470)
 UiKit.enforce(gui)
@@ -32,7 +37,7 @@ UiKit.focusOnOpen(frame, function()
 			return d
 		end
 	end
-	return nil
+	return frame:FindFirstChild("Close") :: GuiObject?
 end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
@@ -69,8 +74,9 @@ text(
 )
 
 local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(44, 34)
-close.Position = UDim2.new(1, -52, 0, 6)
+close.Name = "Close"
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -50, 0, 4)
 close.BackgroundColor3 = Color3.fromRGB(140, 55, 55)
 close.TextColor3 = Color3.new(1, 1, 1)
 close.TextScaled = true
@@ -82,21 +88,22 @@ end)
 
 -- Spot chips: 8 buttons in two rows of four.
 local chips = Instance.new("Frame")
-chips.Size = UDim2.new(1, -20, 0, 84)
-chips.Position = UDim2.fromOffset(10, 46)
+chips.Size = UDim2.new(1, -20, 0, 94)
+chips.Position = UDim2.fromOffset(10, 50)
 chips.BackgroundTransparency = 1
 chips.Parent = frame
 local chipGrid = Instance.new("UIGridLayout")
-chipGrid.CellSize = UDim2.new(0.25, -6, 0, 38)
+chipGrid.CellSize = UDim2.new(0.25, -6, 0, 44)
 chipGrid.CellPadding = UDim2.fromOffset(6, 6)
 chipGrid.Parent = chips
 
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -20, 1, -170)
-list.Position = UDim2.fromOffset(10, 136)
+list.Size = UDim2.new(1, -20, 1, -184)
+list.Position = UDim2.fromOffset(10, 150)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 6
+list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
@@ -163,7 +170,7 @@ function render()
 
 	local clear = Instance.new("TextButton")
 	clear.LayoutOrder = 0
-	clear.Size = UDim2.new(1, -8, 0, 34)
+	clear.Size = UDim2.new(1, -8, 0, 44)
 	clear.BackgroundColor3 = Color3.fromRGB(70, 60, 60)
 	clear.TextColor3 = Color3.new(1, 1, 1)
 	clear.TextScaled = true
@@ -180,7 +187,7 @@ function render()
 		local locked = not owned and tier < item.unlockTier
 		local row = Instance.new("Frame")
 		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -8, 0, 48)
+		row.Size = UDim2.new(1, -8, 0, 50)
 		row.BackgroundColor3 = if here
 			then Color3.fromRGB(40, 70, 52)
 			else Color3.fromRGB(46, 49, 58)
@@ -205,8 +212,8 @@ function render()
 		)
 
 		local button = Instance.new("TextButton")
-		button.Size = UDim2.fromOffset(110, 34)
-		button.Position = UDim2.new(1, -118, 0, 7)
+		button.Size = UDim2.fromOffset(110, 44)
+		button.Position = UDim2.new(1, -118, 0, 3)
 		button.TextColor3 = Color3.new(1, 1, 1)
 		button.TextScaled = true
 		button.Font = Enum.Font.GothamBold
@@ -235,6 +242,13 @@ function render()
 				Remotes.get("DecorAction"):FireServer("buy", item.id)
 			end)
 		end
+	end
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = close
 	end
 end
 
