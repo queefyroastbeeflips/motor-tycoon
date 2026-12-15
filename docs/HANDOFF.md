@@ -2328,3 +2328,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C72 guidance beam opt-in setting; offline only, Studio check pending. CI green at d8152b1, selene 0 warnings.
 
 2026-12-15 (claude): C68 weekly rescue board behind flag weeklyRescue (off); offline only.
+
+2026-12-15 (claude): C75 weather rope strain behind flag ropeStrain (off); offline only.

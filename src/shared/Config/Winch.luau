@@ -142,6 +142,16 @@ end
 Winch.CALL_SCALE = { Clear = 1, Rain = 0.75, Storm = 0.5 } :: { [string]: number }
 Winch.MIN_RESPAWN = 60
 
+-- C75: bad weather strains the rope faster (only when flag ropeStrain is on). Skill still matters: resting drains
+-- tension at FALL, so short reels beat a held button. Pay never changes.
+Winch.STRAIN_MULT = { Clear = 1, Rain = 1.15, Storm = 1.3 } :: { [string]: number }
+function Winch.strainMult(weather: string?, on: boolean): number
+	if not on or weather == nil then
+		return 1
+	end
+	return Winch.STRAIN_MULT[weather] or 1
+end
+
 function Winch.respawnFor(base: number, weather: string?): number
 	local scale = if weather then Winch.CALL_SCALE[weather] else nil
 	return math.max(Winch.MIN_RESPAWN, base * (scale or 1))

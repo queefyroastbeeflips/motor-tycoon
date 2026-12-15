@@ -162,5 +162,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C72 Guidance: Settings toggle guidanceBeam (default OFF, shown); GuideBeam only draws when the player turns it on. First-loop tip cards unchanged. A three-way Off/Hints/Full slider is not possible with toggle/slider kinds; toggle covers the beam. Needs Studio look.
 - [ ] C73 BUILD radio clue system: instead of markers, the radio and bulletin board give vague spoken-style clues ('rattling near the old quarry'); players find wrecks by exploring. Rare clues give big finds. Config driven, behind a flag.
 - [ ] C74 BUILD wreck stories: each wreck gets a short found-history (plate, owner note, cause) revealed when salvaged; collecting stories fills a logbook with a small reward. Makes finds feel unique.
-- [ ] C75 BUILD winch and haul risk: rope strain and snap chance on heavy pulls and mud, weather raises it, a lost rope costs a little; skill matters. Tuned so it is tense, not frustrating.
+- [x] C75 Rope strain: tension meter, overload groan and snap (cable lost) already existed; added weather strain (Rain 1.15, Storm 1.3) behind flag ropeStrain (off), Winch.strainMult, tests. Needs Studio feel check.
 - [ ] C76 BUILD reputation with the three towns or yards: doing jobs for a town unlocks its gear and wrecks; gives long-term goals beyond cash.

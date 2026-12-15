@@ -126,3 +126,19 @@ check(
 	"better cable reels faster"
 )
 check(Winch.reelSpeed("Unknown", true) == Winch.REEL_SPEED, "unknown cable falls back to base")
+
+-- C75 rope strain by weather
+check(Winch.strainMult("Storm", false) == 1, "flag off: no extra strain")
+check(
+	Winch.strainMult(nil, true) == 1 and Winch.strainMult("Fog", true) == 1,
+	"unknown weather is neutral"
+)
+check(
+	Winch.strainMult("Clear", true) == 1
+		and Winch.strainMult("Storm", true) > Winch.strainMult("Rain", true),
+	"storm strains more than rain"
+)
+local calm = Winch.step(0, 0.5, true, 1, 1).tension
+local storm = Winch.step(0, 0.5, true, 1, Winch.strainMult("Storm", true)).tension
+check(storm > calm, "a storm fills the tension meter faster")
+check(Winch.step(50, 0.5, false, 1, 1.3).tension < 50, "resting still relieves strain in a storm")

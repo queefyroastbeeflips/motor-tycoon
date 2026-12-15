@@ -475,6 +475,11 @@ function WinchService.step(player: Player, dt: number)
 	if sessions[player] ~= session then
 		return
 	end
+	local weatherNow = Workspace:GetAttribute("Weather")
+	factor *= Winch.strainMult(
+		if typeof(weatherNow) == "string" then weatherNow else nil,
+		Flags.enabled("ropeStrain")
+	)
 	local meter = Winch.step(session.tension, dt, session.reeling, ratio, factor)
 	session.tension = meter.tension
 	if meter.snapped then
