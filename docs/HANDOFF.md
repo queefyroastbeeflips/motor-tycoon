@@ -2266,3 +2266,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C35 tests/test_config_sanity.luau (22 Config modules, price/cost/cooldown/cap/duration/max/limit keys finite, non-negative, under 1e12). No runtime change.
 
 2026-12-15 (claude): C32 tow load edge tests; C34 closed (test_daily already covers rollover, missed day, wrap). No runtime change.
+
+2026-12-15 (claude): tests/test_decor_service.luau; closed duplicate backlog items C28-C31, C33, C36. No runtime change.
