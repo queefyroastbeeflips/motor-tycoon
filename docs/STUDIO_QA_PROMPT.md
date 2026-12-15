@@ -31,3 +31,6 @@ Shared Claude subscription: test only what changed since your last report, skip 
 
 ## Schedules
 Never hard-code run times. The live schedule (next and last run of every job) is the "Schedule" section of health.md, rewritten by the watchdog every 15 minutes. When a schedule changes, plan from that section; the watchdog flags any job that misses its slot.
+
+## Real viewport (fixes the "viewport 1x1" blocker)
+A minimized Studio window reports a 1x1 viewport, which is why size checks were NOT VERIFIED. Right after you take the Studio lock, run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\studio\window.ps1` (maximizes the window), then read the Play viewport size. For the phone and tablet size checks run it with `-Width 400 -Height 760` (phone-like), `-Width 760 -Height 400` (landscape) and no size (full), read `workspace.CurrentCamera.ViewportSize` each time, and only then mark a size check VERIFIED. Finish by running it with no size again. Do not skip size checks as "not verified: viewport" any more; if the script prints NO STUDIO WINDOW, say so.
