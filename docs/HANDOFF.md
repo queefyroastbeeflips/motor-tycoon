@@ -2288,3 +2288,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C51 winch calls return faster in rain (x0.75) and storms (x0.5); pay unchanged. Needs Studio: with winch flag on, finish a call during rain and check the wait.
 
 2026-12-15 (claude): C52, C53, C55 were already shipped and tested; closed with no code change. C54 comeback gift needs the retention owner pick and a SCHEMA_VERSION bump, so it was left open.
+
+2026-12-15 (claude): C43 tools/stress_sim.py and docs/DESIGN/ECONOMY_STRESS_V3.md. Finding only: no 5x flag days, but cash sits idle after day 5 in every style; no Config change.

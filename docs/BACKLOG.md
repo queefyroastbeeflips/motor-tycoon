@@ -129,7 +129,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [~] C40 Same for ConditionalWreckService, NightWreckService, RadioWreckService, RegionSpawnService: spawn condition rules plus tests.
 - [x] C41 (Terrain mud test added; Winch and TruckHelp already in test_winch, test_truck_help) Same for MudService, WinchService, TruckHelpService: physics-free rule math (limits, cooldowns, costs) plus tests.
 - [x] C42 Harness fakes: add a small Config/Audio/VehicleService fake layer to tests/harness.luau so HornService and similar load offline; then add the HornService test.
-- [ ] C43 Economy stress sim v3: 30-day player curves for 3 play styles with fixed seed; flag any day cash exceeds the sink by 5x; write findings to docs/DESIGN.
+- [x] C43 Economy stress sim v3: tools/stress_sim.py, tests/test_stress_sim.py, findings in docs/DESIGN/ECONOMY_STRESS_V3.md (no flagged days; idle cash after day 5 is the finding)
 - [ ] C44 Update 3 content table check: every planned vehicle, part and region has Config entries, icon key, string key and a test row; list gaps in docs/DESIGN.
 - [x] C45 (covered by test_remote_validation C5 + test_remote_payloads C10) Server remote validation test: every RemoteEvent handler rejects wrong types, NaN, huge numbers and missing args; add tests for the 10 most-used remotes.
 - [x] C46 Save data migration design plus pure migrate() helper and tests: old save shapes to current, never loses cash or vehicles.

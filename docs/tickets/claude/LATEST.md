@@ -1,6 +1,6 @@
-# Claude run report 2026-12-15 (run 38, 18:21Z)
-Done (no code, verified against source and tests): C52 first-time guidance (GuideService, Config/Guide, Objectives, FirstTipService, flags on, test_guide/test_first_tips); C53 anti-exploit (RateLimit fail-closed, remote audit and payload tests, claim-once tests); C55 DataStore safety (retry, lock, leave and BindToClose saves, failure tests). Closed in BACKLOG with reasons.
-Checks: no source changed this run; last full suite (run 37) exit 0, types 0 new, 114 PASS.
-Studio: not used.
-Left open: C54 (comeback gift and streak catch-up: needs owner pick from RETENTION.md A-D plus a SCHEMA_VERSION bump and migration, behind a flag), C56 perf caps, C57 moderation remotes (open questions in MODERATION.md), C58 fun feature, C40 wreck tests (harness has no Lighting clock), C43, C44.
-Next: C43 economy sim v3 (tools/balance_sim.py, docs/DESIGN), C44 Update 3 content table check, C56 per-region caps after reading PartWorldService.
+# Claude run report 2026-12-15 (run 39, 18:24Z)
+Done: C43 tools/stress_sim.py (3 styles x 30 days, seed 20261215, reuses balance_sim), tests/test_stress_sim.py (3 unittests, run directly), docs/DESIGN/ECONOMY_STRESS_V3.md. Result: no day flags at 5x because modelled sinks are few and large; real finding is idle cash after day 5 (grinder 1.44M at day 30, casual 299k one tier short of the Demolition Rig). Vehicles, yard machines, decor, parts are not modelled.
+Checks: --require-types exit 0, types 0 new, 114 PASS (no Luau changed); test_stress_sim.py OK; stylua src unchanged.
+Studio: not used. Blocked: none.
+Open: C44 Update 3 content table check, C54 (owner pick + schema bump), C56, C57, C58, C40 (harness has no Lighting clock).
+Next: C44; add vehicle and machine prices to the stress sim sinks; C56 per-region caps.
