@@ -505,6 +505,8 @@ local VEHICLE_COLORS: { [string]: { chassis: Color3, cab: Color3 } } = {
 	HeavyPickup = { chassis = Color3.fromRGB(50, 70, 110), cab = Color3.fromRGB(65, 90, 135) },
 	Offroad4x4 = { chassis = Color3.fromRGB(60, 100, 50), cab = Color3.fromRGB(80, 125, 65) },
 	TowTruck = { chassis = Color3.fromRGB(190, 120, 20), cab = Color3.fromRGB(230, 150, 30) },
+	RecoveryBuggy = { chassis = Color3.fromRGB(40, 110, 130), cab = Color3.fromRGB(55, 140, 165) },
+	HeavyWrecker = { chassis = Color3.fromRGB(150, 30, 30), cab = Color3.fromRGB(190, 50, 45) },
 	Flatbed = { chassis = Color3.fromRGB(70, 70, 80), cab = Color3.fromRGB(95, 95, 110) },
 	MudCrawler = { chassis = Color3.fromRGB(90, 70, 40), cab = Color3.fromRGB(120, 95, 55) },
 }

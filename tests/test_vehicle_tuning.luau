@@ -119,3 +119,13 @@ for id, def in Vehicles do
 		check(mudSpeed(id) >= 20, id .. " keeps a drivable pace (20+ studs/s) in mud")
 	end
 end
+
+-- C50: two tow vehicles. They hook wrecks like the Tow Truck, priced by tier and sold at the same shop as the Tow Truck.
+local buggy, wrecker = v("RecoveryBuggy"), v("HeavyWrecker")
+check(buggy.bodyKind == "tow" and wrecker.bodyKind == "tow", "new tow vehicles use the tow body")
+check(buggy.unlockTier == 2 and wrecker.unlockTier == 3, "buggy tier 2, wrecker tier 3")
+check(buggy.price > tow.price and wrecker.price > buggy.price, "tow price rises with tier")
+check(
+	wrecker.maxCargoWeight > tow.maxCargoWeight and buggy.offRoad > tow.offRoad,
+	"each tow vehicle gains something"
+)

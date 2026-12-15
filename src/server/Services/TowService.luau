@@ -29,6 +29,7 @@ local WreckClassService = require(script.Parent.WreckClassService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Flags = require(script.Parent.Parent.Flags)
 local TowRules = require(ReplicatedStorage.Shared.Config.TowRules)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 local TowService = {}
 
@@ -189,8 +190,8 @@ function TowService.tryHook(player: Player, t: Tow): (boolean, string?)
 		return false, "You are already towing a wreck."
 	end
 	local vehicle = VehicleService.get(player)
-	if not vehicle or vehicle.vehicleId ~= "TowTruck" then
-		return false, "You need your Tow Truck to hook a wreck."
+	if not vehicle or Vehicles[vehicle.vehicleId].bodyKind ~= "tow" then
+		return false, "You need a tow vehicle to hook a wreck."
 	end
 	local speedFactor = 1
 	if Flags.enabled("towRating") then

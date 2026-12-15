@@ -356,8 +356,16 @@ end
 
 -- Cycles the garage pick through the drivable trucks the player owns (starter pickup included).
 -- Saved as exactly one unlocks["pick_<id>"] key. Returns the display name picked, or nil if only the starter.
-local DRIVE_ORDER =
-	{ "StarterPickup", "HeavyPickup", "Offroad4x4", "TowTruck", "Flatbed", "MudCrawler" }
+local DRIVE_ORDER = {
+	"StarterPickup",
+	"HeavyPickup",
+	"Offroad4x4",
+	"TowTruck",
+	"RecoveryBuggy",
+	"HeavyWrecker",
+	"Flatbed",
+	"MudCrawler",
+}
 function WorldService.cycleTruck(player: Player): string?
 	local data = DataService.get(player)
 	if not data then

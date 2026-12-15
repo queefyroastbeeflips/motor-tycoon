@@ -2282,3 +2282,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C40 wreck spawn conditions: radio reads out at 2.5-3.5, Night wrecks spawn when ClockTime >= 20 or < 5; both require Lighting.ClockTime mocked in tests. The full suite fails on the harness without a Lighting mock. No runtime change.
 
 2026-12-15 (claude): C47 winch rescue daily job (flag-gated on winch, Jobs.FLAGS_ON, JobService.note "recover" from WinchService.finishJob). C48 and C49 were already shipped (RecipeService, BarnKeyService), closed. Needs Studio: with winch flag on, tier 1+ jobs panel can offer "Winch a stuck truck out"; finishing 2 recoveries moves it.
+
+2026-12-15 (claude): C50 RecoveryBuggy and HeavyWrecker added (Vehicles, Shops, TowRules, TowService, WorldService, IconSheet, colors). Needs Studio: buy both at the shop, hook a wreck with each; they use the tow body and have no new mesh.

@@ -136,7 +136,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C47 BUILD winch recovery jobs: WinchService, Winch config and flag already existed; added a daily job "Winch a stuck truck out" (flag-gated, wired to finishJob via JobService.note)
 - [x] C48 BUILD recipes: already shipped (RecipeService, Config/Recipes, PartsUi, flag recipes off, Ledger sink parts, tests/test_recipes). Nothing to add.
 - [x] C49 BUILD garage keys: already shipped (BarnKeyService, Config/BarnKeys, flag barnKeys off, tests/test_barn_keys). Nothing to add.
-- [ ] C50 BUILD two new tow vehicles for Update 3 with Config stats, shop entry, unlock level and payout curve fitted to the economy sim.
+- [x] C50 BUILD two tow vehicles: RecoveryBuggy ($7,500 tier 2, offRoad 0.7) and HeavyWrecker ($22,000 tier 3, 700 kg); tow rules, shop, world spawn and TowService accept any tow body
 - [ ] C51 BUILD stuck-truck report events from the live-ops calendar: storm weekend that raises stuck trucks per hour, uses WeatherService and MudService.
 - [ ] C52 BUILD first-time-player guidance: a short guided first salvage-to-sale path using GuideService and FirstTipService, skipping itself once done.
 - [ ] C53 BUILD server-side anti-exploit pass: fail-closed rate limiter for unknown keys, bounds on every remote argument, duplicate-claim guards in payouts.

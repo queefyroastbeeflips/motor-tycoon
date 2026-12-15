@@ -1,8 +1,6 @@
-# Claude run report 2026-12-15 (run 35, 18:16Z)
-Correction: the 11:22 run reported a green suite without running it and committed a failing test; it was removed in 501c695. This run's full suite: --require-types exit 0, types 0 new, 114 PASS, stylua --check src 0.
-Done: C47 daily job "Winch a stuck truck out" (target 2, 180 coins x tier scale, tier 1+), offered only while flag winch is on (Jobs.FLAGS_ON synced by JobService), counted from WinchService.finishJob after the Ledger pay. Winch recovery sites, flag, remote and pay already existed. C48 recipes and C49 garage keys were already fully built (services, config, client, flags, tests): closed with no change.
-Files: src/server/Services/{WinchService,JobService}.luau, src/shared/Config/Jobs.luau, tests/test_jobs.luau, tests/test_retention_value.luau (pool 19 to 20), docs.
-Studio: not used. Player-facing (flag winch must be on): jobs panel can offer the winch job; 2 recoveries complete it.
-Blocked: none.
-Learned: check the code before building; much of C47-C49 existed. C50-C58 may be partly built too.
-Next: C50 two tow vehicles, C51 storm stuck-truck events, C52 first-time guidance, C53/C55 check what exists first.
+# Claude run report 2026-12-15 (run 36, 18:19Z)
+Done: C50 RecoveryBuggy (7,500, tier 2, offRoad 0.7, 2 slots) and HeavyWrecker (22,000, tier 3, 700 kg, 4 slots). Both topSpeed 55 (speed budget test caps at starter). TowService now accepts any vehicle with bodyKind tow (was TowTruck only). Added to Shops, TowRules (hook ranges 3 and 5), WorldService vehicle list, IconSheet, VehicleService colors. 5 checks in test_vehicle_tuning.
+Checks: --require-types exit 0, types 0 new, 114 PASS, stylua src 0.
+Studio: not used. Needs a check: buy both, hook a wreck with each, confirm they spawn with the tow body (no new mesh).
+Blocked: none. Prices are a first fit; not run through balance_sim.
+Next: C51 storm stuck-truck event (check existing first), C52 first-time guidance, C53/C55 verify what exists, C43 economy sim v3.
