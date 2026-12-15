@@ -74,6 +74,41 @@ do
 	ids.full_load = 222
 	local ok = pcall(Service.award, p, "full_load")
 	check(ok, "a failing badge call never errors the caller")
+	check(#calls == 3, "a failing first try is retried once after the wait: " .. #calls)
+
+	-- Retry succeeds when the service recovers during the 10 s wait.
+	local realWait = task.wait
+	local waited = 0
+	task.wait = function(t: any)
+		waited = t
+		fail = false
+		return t
+	end
+	ids.welcome = 333
+	local before = #calls
+	fail = true
+	Service.award(p, "welcome_retry_probe")
+	check(#calls == before, "unknown key does not call the service")
+	ids.full_load = 0
+	p.Parent = {}
+	local q: any = { UserId = 8, Parent = {} }
+	Service.award(q, "welcome")
+	check(
+		waited == 10 and #calls == before + 2,
+		"retry waits 10 s and the second call goes through"
+	)
+
+	-- A player who left during the wait is not retried.
+	local r: any = { UserId = 9, Parent = {} }
+	fail = true
+	task.wait = function(t: any)
+		r.Parent = nil
+		return t
+	end
+	before = #calls
+	Service.award(r, "welcome")
+	check(#calls == before + 1, "player gone during the wait: no second attempt")
+	task.wait = realWait
 	task.spawn = realSpawn
 	ids.welcome, ids.full_load = savedWelcome, savedFull
 end
