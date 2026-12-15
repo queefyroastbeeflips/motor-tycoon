@@ -69,3 +69,35 @@ for _, site in Winch.SITES do
 	end
 	previous = site
 end
+
+-- Lookup, latch/release, and invalid/missing input bounds (X4)
+for _, cable in Winch.CABLES do
+	local found = Winch.cable(cable.id)
+	check(found ~= nil and found.rating == cable.rating, "Winch.cable finds " .. cable.id)
+end
+check(Winch.cable("") == nil and Winch.cable("NoSuchCable") == nil, "missing cable returns nil")
+for _, site in Winch.SITES do
+	local found = Winch.site(site.id)
+	check(found ~= nil and found.pay == site.pay, "Winch.site finds " .. site.id)
+end
+check(Winch.site("") == nil and Winch.site("NoSuchSite") == nil, "missing site returns nil")
+check(Winch.best({ owned_FakeCable = true }) == nil, "unknown cable unlock ignored")
+check(
+	Winch.best({ owned_SteelCable = true }).id == "SteelCable",
+	"single owned middle cable picked"
+)
+
+-- Angle threshold & release/latch transitions
+check(Winch.angleFactor(0.55) == 1, "angle within BAD_ANGLE threshold gives factor 1")
+check(Winch.angleFactor(0.49) == Winch.BAD_ANGLE_FACTOR, "steep angle triggers BAD_ANGLE_FACTOR")
+local latch = Winch.step(0, 0.5, true, 1, 1)
+check(latch.tension > 0 and not latch.snapped, "latching builds tension")
+local released = Winch.step(latch.tension, 0.5, false, 1, 1)
+check(released.tension < latch.tension and not released.snapped, "releasing cools tension")
+local negDt = Winch.step(40, -10, true, 1, 1)
+check(negDt.tension == 40 and not negDt.snapped, "negative dt clamps cleanly to 0")
+local snapStep = Winch.step(99, 0.5, true, 1.5, 1)
+check(
+	snapStep.tension == Winch.SNAP and snapStep.snapped,
+	"crossing SNAP threshold sets snapped=true"
+)

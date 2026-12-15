@@ -20,3 +20,37 @@ check(
 	"at rating the truck runs at 65 percent"
 )
 check(Rules.loadFor(0.95, 0.65) == 0.95, "a heavier wreck keeps its own load")
+
+-- Matrix check over all declared vehicles and load classes (X4)
+for className, classVal in Rules.CLASS_OF_LOAD do
+	check(classVal >= 1 and classVal <= 5, "class " .. className .. " in 1..5")
+	check(Rules.loadClass(className) == classVal, "loadClass exact match for " .. className)
+end
+for vehId, rating in Rules.RATING do
+	check(rating >= 0 and rating <= 5, "rating " .. vehId .. " in 0..5")
+	check(Rules.rating(vehId) == rating, "rating exact match for " .. vehId)
+	for className, need in Rules.CLASS_OF_LOAD do
+		local allowed, speed = Rules.check(vehId, className)
+		if need > rating then
+			check(not allowed and speed == 0, vehId .. " rejects " .. className)
+		elseif need == rating then
+			check(
+				allowed and speed == Rules.AT_RATING_SPEED,
+				vehId .. " slows at-rating " .. className
+			)
+		else
+			check(allowed and speed == 1, vehId .. " pulls " .. className .. " at full speed")
+		end
+	end
+end
+
+-- Invalid / missing inputs safely handled without errors
+local emptyOk, emptySpeed = Rules.check("", nil)
+check(
+	not emptyOk and emptySpeed == 0,
+	"empty vehicle id has rating 0 and cannot pull default class"
+)
+check(Rules.loadClass("") == Rules.DEFAULT_CLASS, "empty class uses default class")
+check(Rules.rating("") == 0, "empty vehicle has rating 0")
+check(Rules.loadFor(0.2, 0) == 1, "zero speed factor clamps loadFor to 1")
+check(Rules.loadFor(0.4, 1.5) == 0.4, "speed factor above 1 preserves original load")
