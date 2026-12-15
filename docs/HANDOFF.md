@@ -2169,3 +2169,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 
 
 2026-12-14 (planner): Ownership change. Gemini now owns 3D models and UI; Claude no longer edits tools/art, assets, UI files or the mesh docs. Full table, rules and a request list are in docs/AI_LANES.md. Read it before touching anything.
+
+2026-12-14 (claude): Convoys v2 server side done behind flag convoyV2 (OFF). New Config/Convoys.luau, ConvoyService rewritten (v1 behaviour with flag off), tests/test_convoy_v2.luau. Hook-file edits: Flags convoyV2, Remotes ConvoyState, Jobs convoy now wired. Spec: docs/DESIGN/CONVOYS_V2.md. Not done: the UI (request line in AI_LANES), a two-player Studio test.

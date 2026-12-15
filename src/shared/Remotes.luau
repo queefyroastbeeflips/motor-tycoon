@@ -57,6 +57,7 @@ Remotes.NAMES = {
 	"JobAction", -- client -> server: "claim" or "reroll" and a job index (whole number), or "open" (flag dailyJobs)
 	"JobState", -- server -> client: { rows = { { index, label, target, progress, claimed, reward } }, canReroll }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
+	"ConvoyState", -- server -> client: ConvoyService.snapshot() fields, or { open = false, receipt = { complete, total, bonus, rows } } (flag convoyV2)
 }
 
 -- Server: create every remote up front so clients never wait on one that has not been used yet.

@@ -111,7 +111,7 @@ Jobs.POOL = {
 		target = 50,
 		coins = 150,
 		minTier = 1,
-		wired = false,
+		wired = true,
 	},
 	{
 		id = "tow",

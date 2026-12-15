@@ -27,8 +27,8 @@ local load = newServer({
 	NotifyService = { send = function() end },
 	RateLimit = { connectPrompt = function() end },
 	Flags = {
-		enabled = function()
-			return true
+		enabled = function(name)
+			return name == "convoys"
 		end,
 	},
 }, { Players = Players, RunService = {

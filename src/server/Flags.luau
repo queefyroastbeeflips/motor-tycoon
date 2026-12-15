@@ -12,6 +12,7 @@ local Flags = {}
 local state: { [string]: boolean } = {
 	towing = true, -- TowService: tow hitches, wreck hauling and the Dismantle Bay
 	convoys = true, -- ConvoyService: the convoy order board
+	convoyV2 = false, -- ConvoyService v2: multi-material orders, team bonus, receipt, ConvoyState remote (docs/DESIGN/CONVOYS_V2.md)
 	daily = true, -- DailyService: the daily streak reward
 	events = true, -- EventService and ScrapRushService: timed world events and Scrap Rush
 	partRarity = false, -- V2-1: wrecks roll part rarity and condition, which scales their material pay

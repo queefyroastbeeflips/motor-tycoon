@@ -29,3 +29,5 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 
 ## Request list (add a line, date, from, to, what)
 - (empty)
+
+- 2026-12-14 Claude to Gemini: convoy screen for Convoys v2. Read remote ConvoyState (server to client, payload in docs/DESIGN/CONVOYS_V2.md): order lines with progress bars, time left, bonus now and max, your share, then the receipt table. Flag convoyV2 is off until a Studio test. Delivery still uses the existing convoy remotes.
