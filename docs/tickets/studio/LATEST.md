@@ -1,5 +1,14 @@
 # Studio QA latest
 
+## 20:44Z smoke (cron, Edit + Play, TEST place 104536036654705, no publish/save, repo 2690463)
+- Build synced after C59-C67. Edit mode confirmed client scripts GuideBeam, RainStorm, ComebackPopup, ReportMenu, WinchMarkers and PartsUi, plus server services ModerationService, BarnKeyService and WinchService.
+- Play starts, and server and client start. MapAudit ALL PASS: pass 572, fail 0, parts 25364, road parts 921. RegionBeacons 6 placed. RegionSpawn filled.
+- Console shows no errors or warnings. 36 ScreenGuis load, including the new ReportMenu, ReportOpen and ComebackPopup. Weather is Clear. The test player is Tier 5, so the guide beam is correctly hidden.
+- NOT TESTED: the viewport read 1x1, so all size and visual checks were skipped. Also not tested: rain/storm visuals, report menu flow, comeback popup trigger, winch markers, new-driver guide beam. Published save/rejoin was not run because no private universe is recorded.
+- Play stopped, lock released.
+
+(Earlier report follows.)
+
 ## 14:42Z smoke (Edit + Play, TEST place 104536036654705, no publish/save)
 - Build: synced src from after G36-G51 (Motion, JobsHelper, ConvoyHelper, PassHelper, GuideHelper present; GarageInspect has colorblind bars; MapScreen has legend filters).
 - Play: starts, server and client start, MapAudit ALL PASS (pass 572, fail 0, parts 25364, road parts 921). 33 ScreenGuis load incl. JobsUi, ConvoyUi, RespawnFade, Celebrate. RegionBeacons 6, RegionSpawn filled.
