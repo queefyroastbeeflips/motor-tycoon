@@ -72,3 +72,6 @@ Hook files get small additions only. If every lane is in COOLDOWN, log it, reche
 "No spend" means no paid actions. The subscriptions already cover these lanes; use them. Only a clearly paid step (buying Robux, an API key with billing) is off limits.
 Commit and push every finished, checked change yourself (own lane's files only, pull --rebase first). Do not leave finished work sitting uncommitted. Do not hold a task because of "credentials": dispatch it.
 Windows quirk: run_tests --require-types fails on Windows because the diagnostics parser rejects backslash paths. That is a Claude-lane fix task (tools/run_tests.py); until it is fixed, CI on Linux is the type check and `gh run view` is how to read it.
+
+## Batch sizes (so Gemini runs long)
+Gemini works through its whole OPEN queue in one run (up to 15 tickets or about 30 minutes). Every Manager run should leave 8 to 15 small, concrete, independent Gemini tickets in docs/tickets/gemini/OPEN (UI screens for Gate 3, art scripts, icons, mesh scripts from MESHY_BRIEF.md), never fewer than 5 while Gemini work remains. Same idea for Claude and Codex: hand each a multi-part task per run, not a single step.
