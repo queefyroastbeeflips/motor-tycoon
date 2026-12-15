@@ -1,0 +1,376 @@
+"""Measure per-kit mesh budgets against Config/MapBudget.luau and generate ~35% LOD OBJs via Blender DECIMATE.
+
+Usage:
+  Blender headless:
+    "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --python tools/art/lod_budget.py
+  Optional flags (after `--` under Blender):
+    --root assets/meshes --lod-dir assets/meshes/lod --ratio 0.35 --report-only --sheet <png_path>
+"""
+import argparse
+import collections
+import glob
+import math
+import os
+import re
+import sys
+
+KIT_TRI_BUDGET = {
+    "props": 1500,
+    "wrecks": 3500,
+    "cars": 8500,
+    "cars_narrow": 8500,
+    "cars_lite": 3500,
+    "cars_game_lite": 3500,
+    "cars_narrow_lite": 3500,
+    "work": 2500,
+    "parts": 1500,
+}
+
+PROP_HEAVY_MIN_TRIS = 1100
+ALWAYS_INCLUDE_PROPS = ("Billboard",)
+DEFAULT_RATIO = 0.35
+
+
+def repo_root():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def load_map_budget(luau_path):
+    limits = {}
+    if not os.path.isfile(luau_path):
+        return limits
+    with open(luau_path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            m = re.match(r"^\s*MapBudget\.([A-Z0-9_]+)\s*=\s*(\d+)", line)
+            if m:
+                limits[m.group(1)] = int(m.group(2))
+    return limits
+
+
+def inspect_obj(path):
+    verts = []
+    faces = 0
+    tris = 0
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("v "):
+                coords = tuple(map(float, line.split()[1:4]))
+                if len(coords) != 3 or not all(math.isfinite(c) for c in coords):
+                    raise ValueError(f"Non-finite vertex in {path}: {line.strip()}")
+                verts.append(coords)
+            elif line.startswith("f "):
+                faces += 1
+                tris += max(1, len(line.split()) - 3)
+    if not verts:
+        raise ValueError(f"Empty OBJ (no vertices): {path}")
+    mn = [min(c) for c in zip(*verts)]
+    mx = [max(c) for c in zip(*verts)]
+    return {
+        "path": path,
+        "file": os.path.basename(path),
+        "faces": faces,
+        "tris": tris,
+        "verts": len(verts),
+        "min": mn,
+        "max": mx,
+        "size": [b - a for a, b in zip(mn, mx)],
+        "center": [(a + b) / 2 for a, b in zip(mn, mx)],
+    }
+
+
+def classify_kit(group, filename):
+    stem = filename[:-4]
+    if group == "props":
+        parts = stem.split("_")
+        kit = parts[1] if len(parts) >= 2 else stem
+        part = parts[2] if len(parts) >= 3 else "Mesh"
+        return kit, part
+    if group == "wrecks":
+        parts = stem.split("_")
+        kit = "_".join(parts[:2]) if len(parts) >= 2 else stem
+        part = parts[2] if len(parts) >= 3 else "Mesh"
+        return kit, part
+    if group == "parts":
+        return stem, "Part"
+    if "_" in stem:
+        kit, part = stem.rsplit("_", 1)
+        return kit, part
+    return stem, "Mesh"
+
+
+def combine_bounds(items):
+    mn = [min(it["min"][i] for it in items) for i in range(3)]
+    mx = [max(it["max"][i] for it in items) for i in range(3)]
+    return mn, mx, [b - a for a, b in zip(mn, mx)], [(a + b) / 2 for a, b in zip(mn, mx)]
+
+
+def scan_meshes(mesh_root):
+    groups = collections.defaultdict(lambda: collections.defaultdict(list))
+    pattern = os.path.join(mesh_root, "**", "*.obj")
+    for path in sorted(glob.glob(pattern, recursive=True)):
+        rel = os.path.relpath(path, mesh_root).replace("\\", "/")
+        group = os.path.dirname(rel) or "."
+        if group == "lod" or group.startswith("lod/"):
+            continue
+        info = inspect_obj(path)
+        kit, part = classify_kit(group, info["file"])
+        info["part"] = part
+        groups[group][kit].append(info)
+
+    summary = {}
+    for group in sorted(groups):
+        kits = {}
+        for kit, items in sorted(groups[group].items()):
+            # For wrecks, *_Lite.obj is an existing background LOD shell; separate it from full-detail parts.
+            full_items = [it for it in items if not (group == "wrecks" and it["part"] == "Lite")]
+            if not full_items:
+                full_items = items
+            mn, mx, sz, ct = combine_bounds(full_items)
+            kits[kit] = {
+                "group": group,
+                "kit": kit,
+                "items": items,
+                "full_items": full_items,
+                "files": len(items),
+                "full_parts": len(full_items),
+                "faces": sum(it["faces"] for it in full_items),
+                "tris": sum(it["tris"] for it in full_items),
+                "verts": sum(it["verts"] for it in full_items),
+                "all_tris": sum(it["tris"] for it in items),
+                "min": mn,
+                "max": mx,
+                "size": sz,
+                "center": ct,
+            }
+        summary[group] = kits
+    return summary
+
+
+def is_base_wreck(kit_name):
+    return not re.search(r"D[123]$", kit_name)
+
+
+def select_lod_targets(summary):
+    targets = []
+    prop_kits = summary.get("props", {})
+    for kit, data in sorted(prop_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
+        if data["tris"] >= PROP_HEAVY_MIN_TRIS or kit in ALWAYS_INCLUDE_PROPS:
+            targets.append(data)
+
+    wreck_kits = summary.get("wrecks", {})
+    for kit, data in sorted(wreck_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
+        if is_base_wreck(kit):
+            targets.append(data)
+    return targets
+
+
+def decimate_kit_in_blender(kit_data, out_path, ratio):
+    import bpy
+    from mathutils import Vector
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    imported = []
+    for item in kit_data["full_items"]:
+        bpy.ops.wm.obj_import(filepath=item["path"], forward_axis="NEGATIVE_Z", up_axis="Y")
+        imported.extend(bpy.context.selected_objects)
+    if not imported:
+        raise RuntimeError(f"No objects imported for {kit_data['kit']}")
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in imported:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = imported[0]
+    if len(imported) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.view_layer.objects.active
+    obj.name = f"{kit_data['kit']}_LOD"
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    pts = [v.co for v in obj.data.vertices]
+    if not pts:
+        raise RuntimeError(f"Empty geometry before decimate for {kit_data['kit']}")
+    omin = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    omax = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+
+    mod = obj.modifiers.new("Decimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = ratio
+    mod.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier="Decimate")
+
+    pts2 = [v.co for v in obj.data.vertices]
+    if not pts2 or not obj.data.polygons:
+        raise RuntimeError(f"Decimate collapsed {kit_data['kit']} to empty mesh")
+    nmin = Vector((min(p.x for p in pts2), min(p.y for p in pts2), min(p.z for p in pts2)))
+    nmax = Vector((max(p.x for p in pts2), max(p.y for p in pts2), max(p.z for p in pts2)))
+
+    # Align LOD to original ground base (Blender Z = game Y) and X/Y footprint center (Blender X/Y = game X/-Z).
+    oc = (omin + omax) * 0.5
+    nc = (nmin + nmax) * 0.5
+    shift = Vector((oc.x - nc.x, oc.y - nc.y, omin.z - nmin.z))
+    for v in obj.data.vertices:
+        v.co += shift
+
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    bpy.ops.wm.obj_export(
+        filepath=out_path,
+        export_selected_objects=True,
+        forward_axis="NEGATIVE_Z",
+        up_axis="Y",
+        export_materials=False,
+        export_uv=False,
+    )
+    return inspect_obj(out_path)
+
+
+def render_contact_sheet(lod_records, sheet_path):
+    import bpy
+    from mathutils import Vector
+
+    sys.path.insert(0, os.path.dirname(__file__))
+    import car_kit as ck  # noqa: E402
+    import scene_kit as sk  # noqa: E402
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    cols = 6
+    spacing_x = 16.0
+    spacing_z = 22.0
+    for idx, rec in enumerate(lod_records):
+        bpy.ops.wm.obj_import(filepath=rec["lod"]["path"], forward_axis="NEGATIVE_Z", up_axis="Y")
+        obj = bpy.context.selected_objects[0]
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        col = idx % cols
+        row = idx // cols
+        x = (col - (cols - 1) * 0.5) * spacing_x
+        z = (row - 1.5) * spacing_z
+        min_z = min(v.co.z for v in obj.data.vertices)
+        obj.location = Vector((x, -z, -min_z))
+        mat = ck.material(rec["kit"], (0.62, 0.44, 0.34) if rec["group"] == "wrecks" else (0.58, 0.62, 0.66), 0.75, 0.2)
+        obj.data.materials.append(mat)
+
+    world = bpy.data.worlds.new("w")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.76, 0.80, 0.85, 1)
+    bpy.context.scene.world = world
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 3.2
+    sun.rotation_euler = (0.85, 0.25, 0.65)
+    bpy.context.scene.collection.objects.link(sun)
+    bpy.ops.mesh.primitive_plane_add(size=320, location=(0, 0, -0.02))
+    bpy.context.object.data.materials.append(ck.material("ground", (0.42, 0.40, 0.36), 0.95))
+    os.makedirs(os.path.dirname(sheet_path), exist_ok=True)
+    sk.render(sheet_path, 1600, 960, Vector((0, -82, 46)), Vector((0, 0, 2)), lens=36, samples=24)
+
+
+def print_summary(limits, summary, lod_records):
+    print("=== MapBudget Limits (src/shared/Config/MapBudget.luau) ===")
+    for key in (
+        "MAX_PARTS_TOTAL",
+        "MAX_PARTS_PER_CHUNK",
+        "CHUNK_SIZE",
+        "MAX_POINT_LIGHTS",
+        "STREAMING_MIN_RADIUS",
+        "STREAMING_TARGET_RADIUS",
+        "MAX_ROAD_SEGMENT_PARTS",
+    ):
+        if key in limits:
+            print(f"  {key:24s} = {limits[key]}")
+
+    print("\n=== Per-Group Mesh Budget Summary (excluding lod/) ===")
+    print(f"{'Group':18s} {'Kits':>5s} {'Files':>6s} {'Faces':>8s} {'Tris':>8s} {'Verts':>8s} {'Target/Kit':>11s} {'Over':>5s}")
+    print("-" * 76)
+    grand_files = grand_faces = grand_tris = grand_verts = 0
+    for group, kits in summary.items():
+        budget = KIT_TRI_BUDGET.get(group, 3500)
+        files = sum(k["files"] for k in kits.values())
+        faces = sum(k["faces"] for k in kits.values())
+        tris = sum(k["tris"] for k in kits.values())
+        verts = sum(k["verts"] for k in kits.values())
+        over = sum(1 for k in kits.values() if k["tris"] > budget)
+        grand_files += files
+        grand_faces += faces
+        grand_tris += tris
+        grand_verts += verts
+        print(f"{group:18s} {len(kits):5d} {files:6d} {faces:8d} {tris:8d} {verts:8d} {budget:11d} {over:5d}")
+    print("-" * 76)
+    print(f"{'TOTAL':18s} {'':5s} {grand_files:6d} {grand_faces:8d} {grand_tris:8d} {grand_verts:8d}")
+
+    if lod_records:
+        max_chunk_parts = limits.get("MAX_PARTS_PER_CHUNK", 1500)
+        print("\n=== Generated LOD Meshes & Savings Table ===")
+        print(
+            f"{'Kit':18s} {'Group':7s} {'Parts':>7s} {'OrigTris':>9s} {'LODTris':>8s} "
+            f"{'Saved':>7s} {'ChunkCap':>11s} {'OrigSize':>19s} {'LODSize':>19s} {'dMinY':>6s}"
+        )
+        print("-" * 120)
+        tot_orig_tris = tot_lod_tris = tot_orig_parts = tot_lod_parts = 0
+        for rec in lod_records:
+            orig = rec["orig"]
+            lod = rec["lod"]
+            saved = 1.0 - (lod["tris"] / max(1, orig["tris"]))
+            cap_before = max_chunk_parts // orig["full_parts"]
+            cap_after = max_chunk_parts
+            osz = f"{orig['size'][0]:.1f}x{orig['size'][1]:.1f}x{orig['size'][2]:.1f}"
+            lsz = f"{lod['size'][0]:.1f}x{lod['size'][1]:.1f}x{lod['size'][2]:.1f}"
+            dy = lod["min"][1] - orig["min"][1]
+            tot_orig_tris += orig["tris"]
+            tot_lod_tris += lod["tris"]
+            tot_orig_parts += orig["full_parts"]
+            tot_lod_parts += 1
+            print(
+                f"{rec['kit']:18s} {rec['group']:7s} {orig['full_parts']:>2d} -> 1 "
+                f"{orig['tris']:9d} {lod['tris']:8d} {saved * 100:6.1f}% "
+                f"{cap_before:>4d}->{cap_after:<4d} {osz:>19s} {lsz:>19s} {dy:+6.2f}"
+            )
+        print("-" * 120)
+        tot_saved = 1.0 - (tot_lod_tris / max(1, tot_orig_tris))
+        print(
+            f"{'TOTAL':18s} {'22':7s} {tot_orig_parts:>2d} -> {tot_lod_parts:<2d} "
+            f"{tot_orig_tris:9d} {tot_lod_tris:8d} {tot_saved * 100:6.1f}%"
+        )
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Measure per-kit mesh budgets and generate LOD OBJs.")
+    root = repo_root()
+    parser.add_argument("--root", default=os.path.join(root, "assets", "meshes"))
+    parser.add_argument("--lod-dir", default=os.path.join(root, "assets", "meshes", "lod"))
+    parser.add_argument("--budget", default=os.path.join(root, "src", "shared", "Config", "MapBudget.luau"))
+    parser.add_argument("--ratio", type=float, default=DEFAULT_RATIO)
+    parser.add_argument("--report-only", action="store_true")
+    parser.add_argument("--sheet", default="", help="Optional PNG path for visual contact sheet render")
+    args = parser.parse_args(argv)
+
+    limits = load_map_budget(args.budget)
+    summary = scan_meshes(args.root)
+    targets = select_lod_targets(summary)
+
+    lod_records = []
+    if not args.report_only:
+        try:
+            import bpy  # noqa: F401
+        except ImportError as exc:
+            raise SystemExit("Blender (bpy) is required unless --report-only is passed.") from exc
+        for kit_data in targets:
+            out_path = os.path.join(args.lod_dir, f"{kit_data['kit']}_LOD.obj")
+            lod_info = decimate_kit_in_blender(kit_data, out_path, args.ratio)
+            lod_records.append(
+                {
+                    "kit": kit_data["kit"],
+                    "group": kit_data["group"],
+                    "orig": kit_data,
+                    "lod": lod_info,
+                }
+            )
+        if args.sheet:
+            render_contact_sheet(lod_records, args.sheet)
+
+    print_summary(limits, summary, lod_records)
+
+
+if __name__ == "__main__":
+    cli = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    main(cli)

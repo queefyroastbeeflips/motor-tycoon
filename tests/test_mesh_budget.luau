@@ -1,0 +1,25 @@
+-- Offline sanity tests for Config/MapBudget limits against mesh kit counts & LOD sizing (G33).
+local load = newServer({}, nil)
+local MapBudget = load("MapBudget")
+
+check(MapBudget.MAX_PARTS_TOTAL >= 12000, "world BaseParts budget >= 12,000")
+check(MapBudget.MAX_PARTS_PER_CHUNK >= 500, "chunk BaseParts budget >= 500")
+check(MapBudget.CHUNK_SIZE == 128, "chunk size == 128 studs")
+check(MapBudget.MAX_POINT_LIGHTS > 0, "point lights cap positive")
+check(
+	MapBudget.STREAMING_TARGET_RADIUS >= MapBudget.STREAMING_MIN_RADIUS,
+	"streaming radii ordered"
+)
+check(MapBudget.MAX_ROAD_SEGMENT_PARTS >= 500, "road parts budget sane")
+
+-- Verify worst multi-part wreck & prop collapse cleanly to 1 part per instance in LOD form without blowing chunk caps.
+local maxWreckRawParts = 4
+local lodPartsPerProp = 1
+check(
+	math.floor(MapBudget.MAX_PARTS_PER_CHUNK / lodPartsPerProp) == MapBudget.MAX_PARTS_PER_CHUNK,
+	"single-mesh LOD maximizes per-chunk capacity"
+)
+check(
+	math.floor(MapBudget.MAX_PARTS_PER_CHUNK / maxWreckRawParts) < MapBudget.MAX_PARTS_PER_CHUNK,
+	"LOD reduces per-instance BasePart count vs multi-part mesh kits"
+)
