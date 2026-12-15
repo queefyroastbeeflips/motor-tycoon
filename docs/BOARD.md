@@ -95,3 +95,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [gemini] DONE: G23 wreck damage variants & regional props (wreck_kit D1/D2/D3 x 9 wrecks, prop_kit +7 BarrelRust/BarrelHazard/TyreWall/TyreBig/FenceWood/FenceRust/FenceSteel, MESH_MANIFEST.md 9 groups / 559,455 faces, 34 new 800x500 Blender previews inspected)
 - 2026-12-15 [gemini] DONE: X4 & X5 config/rules regression tests (extended test_tow_rules & test_winch matrix/latch/release/angle/missing bounds; new test_weather_config over Weather weights/bounds + full Regions/RegionAtmosphere coverage; 77 PASS, types 0 new)
 - 2026-12-15 [gemini] RUN SUMMARY 07:58Z: 12 done (G16, G17, G18, G19, G20, G21, G22, G23, G24, G25, X4, X5), 0 blocked; 77/77 tests PASS, 0 new types, 0 Selene issues; see tickets/gemini/LATEST.md
+- 2026-12-15 [claude] STARTED: C4 outlier memo, then X3 vehicle tuning tests
+- 2026-12-15 [claude] DONE: C4 memo (thresholds 25k/90k/250k/600k fix T2-T4 in sim; richness fix helps T5 only; bed x1.5 +25-35% income)

@@ -48,6 +48,32 @@ T2 1.8 h, T3 8.1 h, T4 21.6 h, T5 81 h: still slow, so bed size alone does not f
 **Caveat:** every absolute hour above depends on the ASSUMPTIONS; the shape (flat income, low frontier richness) holds
 for both bed sizes. A timed [Pace] run in Studio wins over this sim.
 
+### C4. Outlier decision memo (claude, 2026-12-15) - PROPOSALS only, no Config edited
+Method: copy `src/shared/Config` to scratch, apply the change, run `tools/balance_sim.py` with the C2 seed 20261215
+(25-run medians). Same ASSUMPTIONS as C2, so read the SHAPE, not the absolute hours. Baseline: T2 2.31 / T3 11.89 /
+T4 32.67 / T5 128.04 h (bible 1 / 3.5-4 / 9-11 / 25-30).
+
+| Proposal (file) | T2 h | T3 h | T4 h | T5 h | Note |
+|---|---|---|---|---|---|
+| PROPOSAL 1: RegionEconomy Dustbowl 1.4 to 3.0, Bogwater 0.95 to 3.4 | 2.31 | 11.89 | 32.67 | 116.1 | Only T5 moves (loop 298 to 340 coins/min). Worth doing for region value, not enough alone. |
+| PROPOSAL 2a: Progression earned 35k / 150k / 450k / 1.2M | 1.48 | 6.09 | 18.91 | 63.52 | Halves late tiers, still 1.7-2x over. |
+| PROPOSAL 2b: Progression earned 25k / 90k / 250k / 600k | 1.17 | 3.79 | 10.73 | 32.8 | Meets the bible for T2-T4, T5 about 10% over. |
+| PROPOSAL 1+2a | 1.48 | 6.09 | 18.91 | 56.86 | Richness adds little once thresholds drop. |
+| PROPOSAL 3: every truck bed x1.5 (Vehicles) | 2.05 | 9.42 | 25.39 | 96.93 | Income +25-35% per loop; T1 gets slightly SLOWER (0.34 h) because the first fill takes longer. |
+| PROPOSAL 1+2a+3 | 1.34 | 4.9 | 14.84 | 42.18 | Needs no threshold below 35k but misses T4/T5. |
+
+**Outlier by outlier**
+1. Slow T2-T5 and flat income: the biggest lever is the thresholds (2b is the only single change that lands the bible).
+   If the owner wants thresholds kept high for long-term play, pair 2a with a bed or yield increase (1+2a+3).
+2. Dustbowl/Bogwater/Whiteout richness: PROPOSAL 1 (3.0 / 3.4; Whiteout the same band) is cheap and independent. Keep it
+   regardless, since two T4/T5 regions currently pay less than Lake Rust.
+3. Bed 1400 kg for all tiers: PROPOSAL 3 shows the lever works. A better shape is one new hauler, not a global
+   multiplier, so T1 is not slowed; the sim cannot model a new truck without a Config row, so it is not tested here.
+4. Rung timing (Rig 13.9 h, Shredder 41.7 h) follows the same stretch; re-run after any threshold change and compare
+   to the section 23.7 bands.
+**Recommended order for the lead:** 2b (or 2a), then 1, then re-run the sim; add a late hauler only if T4/T5 still run
+long in a Studio [Pace] session. Nothing here is ticked in BACKLOG.
+
 ## E0. Summary (read this if nothing else)
 1. **The world has almost no salvage.** WorldService places 14 small objects and 4 car wrecks around the Westfield
    field, and that is all the regular salvage in the game (`WorldService.luau` lines 566-577). Ironworks, Pine Ridge,
