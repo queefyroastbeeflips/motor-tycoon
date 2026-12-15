@@ -220,6 +220,7 @@ do
 end
 
 -- Shop menu -------------------------------------------------------------------------------------
+local ShopCardHelper = require(script:WaitForChild("ShopCardHelper"))
 local shopFrame = Instance.new("Frame")
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
@@ -262,9 +263,6 @@ do
 	limit.MaxTextSize = 22
 	limit.Parent = closeButton
 end
-closeButton.Activated:Connect(function()
-	shopFrame.Visible = false
-end)
 
 local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(8, 56)
@@ -296,12 +294,24 @@ local function displayName(itemId: string): string
 end
 
 local currentShop: string? = nil
+local confirmState = ShopCardHelper.newConfirmState()
+
+closeButton.Activated:Connect(function()
+	ShopCardHelper.disarm(confirmState)
+	shopFrame.Visible = false
+end)
+shopFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not shopFrame.Visible then
+		ShopCardHelper.disarm(confirmState)
+	end
+end)
 
 local function renderShop(shopId: string)
 	local shop = Shops[shopId]
 	if not shop then
 		return
 	end
+	ShopCardHelper.disarm(confirmState)
 	local tierValue = player:GetAttribute("Tier")
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
 	local cam = Workspace.CurrentCamera
@@ -313,6 +323,16 @@ local function renderShop(shopId: string)
 			child:Destroy()
 		end
 	end
+	local stats = player:FindFirstChild("leaderstats")
+	local money = stats and stats:FindFirstChild("Money")
+	local moneyValue: number? = if money and money:IsA("IntValue") then money.Value else nil
+	local buySyncs: { () -> () } = {}
+	local function syncAllBuyButtons()
+		for _, sync in buySyncs do
+			sync()
+		end
+	end
+
 	local rowIndex = 0
 	for _, item in shop.items do
 		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
@@ -325,57 +345,54 @@ local function renderShop(shopId: string)
 			continue
 		end
 		-- One-off items (vehicles, tools) can be owned once; machines can be bought repeatedly.
-		local owned = item.kind ~= "Machine"
-			and player:GetAttribute("Owned_" .. item.itemId) == true
-		local needTier = if item.stock == "Restricted" then (item.unlockTier or 0) else 0
-		local locked = not owned and tier < needTier
+		local ownedOnce = player:GetAttribute("Owned_" .. item.itemId) == true
 		local ownedAttr = player:GetAttribute("MachineCount_" .. item.itemId)
 		local ownedCount = if typeof(ownedAttr) == "number" then ownedAttr else 0
-		local price = Pricing.price(item.kind, item.price, ownedCount)
-		local stats = player:FindFirstChild("leaderstats")
-		local money = stats and stats:FindFirstChild("Money")
-		local short = if money and money:IsA("IntValue")
-			then math.max(0, price - money.Value)
-			else 0
+		local cardState = ShopCardHelper.computeCardState(item, {
+			tier = tier,
+			money = moneyValue,
+			ownedOnce = ownedOnce,
+			ownedCount = ownedCount,
+			pricing = Pricing,
+			progression = Progression,
+		})
 		local toolInfo = Tools[item.itemId]
-		local unlockText = if locked
-			then IconSheet.unlockRequirement(needTier, Progression, formatMoney)
-			else nil
-		local ownedText = if item.kind == "Machine"
-			then Strings.fmt("SHOP_OWNED_COUNT_FMT", ownedCount)
-			elseif owned then Strings.t("SHOP_OWNED_ONCE")
-			else Strings.t("SHOP_OWNED_ZERO")
+		local unlockText = cardState.unlockRequirement
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
-		local iconAccent = if owned then P.GREEN elseif locked then P.AMBER else P.GOLD
 
 		local rowHeight = if compact
-			then (if toolInfo or unlockText then 112 else 98)
+			then (if toolInfo and unlockText then 130 elseif toolInfo or unlockText then 114 else 98)
 			else (if toolInfo and unlockText
-				then 86
-				elseif toolInfo or unlockText then 74
-				else 64)
+				then 106
+				elseif toolInfo or unlockText then 88
+				else 72)
 		local row = Instance.new("Frame")
+		row.Name = "ShopRow_" .. item.itemId
 		row.Size = UDim2.new(1, -6, 0, rowHeight)
-		row.BackgroundColor3 = if owned
-			then Color3.fromRGB(36, 44, 42)
-			elseif locked then Color3.fromRGB(36, 38, 48)
-			else P.ROW
+		row.BackgroundColor3 = cardState.rowBackgroundColor
 		-- Things you can still buy come first; what you own sinks to the bottom (a phone shows about two rows).
 		rowIndex += 1
-		row.LayoutOrder = rowIndex + (if owned then 1000 elseif locked then 500 else 0)
+		row.LayoutOrder = rowIndex + cardState.layoutOffset
 		row.Parent = list
 		local rowRound = Instance.new("UICorner")
 		rowRound.CornerRadius = UDim.new(0, 8)
 		rowRound.Parent = row
 		local rowStroke = Instance.new("UIStroke")
-		rowStroke.Thickness = 1
-		rowStroke.Color = if owned then P.GREEN elseif locked then P.AMBER else P.ROW_ALT
-		rowStroke.Transparency = if owned then 0.35 elseif locked then 0.45 else 0.75
+		rowStroke.Thickness = if cardState.owned or cardState.locked then 1 else 1.5
+		rowStroke.Color = cardState.strokeColor
+		rowStroke.Transparency = cardState.strokeTransparency
 		rowStroke.Parent = row
 
 		local iconSize = if compact then 40 else 44
 		local iconPos = if compact then UDim2.fromOffset(8, 8) else UDim2.new(0, 8, 0.5, -22)
-		IconSheet.createIconBadge(row, iconKey, iconSize, iconPos, iconAccent, locked)
+		IconSheet.createIconBadge(
+			row,
+			iconKey,
+			iconSize,
+			iconPos,
+			cardState.iconAccent,
+			cardState.locked
+		)
 
 		local textX = if compact then 54 else 60
 		local textWidthOffset = if compact then -62 else -224
@@ -398,43 +415,77 @@ local function renderShop(shopId: string)
 		end
 		line(6, 20, 17, F.BOLD).Text = displayName(item.itemId)
 		local detail = line(27, 18, 14, F.BODY)
-		detail.TextColor3 = if owned then P.GREEN elseif locked then P.MUTED else P.GOLD
-		detail.Text = if owned
-			then string.format("%s  \u{00B7}  %s", formatMoney(price), ownedText)
-			else string.format("%s  \u{00B7}  %s", formatMoney(price), ownedText)
+		detail.TextColor3 = cardState.detailColor
+		detail.Text = string.format("%s  \u{00B7}  %s", cardState.priceText, cardState.ownedText)
+
+		local rarityBadge = Instance.new("Frame")
+		rarityBadge.Name = "RarityBadge"
+		rarityBadge.Size = UDim2.fromOffset(80, 18)
+		rarityBadge.Position = if compact
+			then UDim2.new(0, 8, 1, -44)
+			else UDim2.fromOffset(textX, 47)
+		rarityBadge.BackgroundColor3 = ShopCardHelper.BADGE_BG
+		rarityBadge.BorderSizePixel = 0
+		rarityBadge.Parent = row
+		local rarityCorner = Instance.new("UICorner")
+		rarityCorner.CornerRadius = UDim.new(0, 5)
+		rarityCorner.Parent = rarityBadge
+		local rarityStroke = Instance.new("UIStroke")
+		rarityStroke.Thickness = 1
+		rarityStroke.Color = cardState.rarity.color
+		rarityStroke.Transparency = if cardState.locked then 0.45 else 0.15
+		rarityStroke.Parent = rarityBadge
+		local rarityLabel = Instance.new("TextLabel")
+		rarityLabel.Size = UDim2.fromScale(1, 1)
+		rarityLabel.BackgroundTransparency = 1
+		rarityLabel.Font = F.BOLD
+		rarityLabel.TextScaled = true
+		rarityLabel.TextColor3 = cardState.rarity.color
+		rarityLabel.Text = string.upper(cardState.rarity.label)
+		rarityLabel.Parent = rarityBadge
+		local rarityLimit = Instance.new("UITextSizeConstraint")
+		rarityLimit.MaxTextSize = 11
+		rarityLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		rarityLimit.Parent = rarityLabel
+
+		local kindTag = Instance.new("TextLabel")
+		kindTag.Name = "KindTag"
+		kindTag.Position = if compact
+			then UDim2.new(0, 8, 1, -22)
+			else UDim2.fromOffset(textX + 86, 47)
+		kindTag.Size = if compact
+			then UDim2.new(1, -170, 0, 16)
+			else UDim2.new(1, textWidthOffset - 86, 0, 18)
+		kindTag.BackgroundTransparency = 1
+		kindTag.TextXAlignment = Enum.TextXAlignment.Left
+		kindTag.TextTruncate = Enum.TextTruncate.AtEnd
+		kindTag.TextScaled = true
+		kindTag.Font = F.BODY
+		kindTag.TextColor3 = P.MUTED
+		kindTag.Text = item.kind
+		kindTag.Parent = row
+		local kLimit = Instance.new("UITextSizeConstraint")
+		kLimit.MaxTextSize = 12
+		kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		kLimit.Parent = kindTag
+
+		local extraY = if compact then 46 else 67
 		if unlockText then
-			local req = line(46, 16, 12, F.BOLD)
+			local req = line(extraY, 16, 12, F.BOLD)
 			req.TextColor3 = P.AMBER
 			req.Text = unlockText
 			if toolInfo then
-				local blurb = line(if compact then 62 else 64, 15, 11, F.REGULAR)
+				local blurb = line(extraY + 18, 15, 11, F.REGULAR)
 				blurb.TextColor3 = P.MUTED
 				blurb.Text = toolInfo.blurb
 			end
 		elseif toolInfo then
-			local blurb = line(46, 16, 12, F.REGULAR)
+			local blurb = line(extraY, 16, 12, F.REGULAR)
 			blurb.TextColor3 = P.MUTED
 			blurb.Text = toolInfo.blurb
 		end
-		if compact then
-			local kindTag = Instance.new("TextLabel")
-			kindTag.Position = UDim2.new(0, 8, 1, -46)
-			kindTag.Size = UDim2.new(1, -170, 0, 38)
-			kindTag.BackgroundTransparency = 1
-			kindTag.TextXAlignment = Enum.TextXAlignment.Left
-			kindTag.TextTruncate = Enum.TextTruncate.AtEnd
-			kindTag.TextScaled = true
-			kindTag.Font = F.BODY
-			kindTag.TextColor3 = P.MUTED
-			kindTag.Text = item.kind
-			kindTag.Parent = row
-			local kLimit = Instance.new("UITextSizeConstraint")
-			kLimit.MaxTextSize = 12
-			kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-			kLimit.Parent = kindTag
-		end
 		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
-		if not owned then
+		if cardState.canPin then
 			local isPinned = player:GetAttribute("PinnedGoal") == item.itemId
 			local pin = Instance.new("TextButton")
 			pin.Name = "Pin"
@@ -455,6 +506,8 @@ local function renderShop(shopId: string)
 			pinPad.PaddingRight = UDim.new(0, 4)
 			pinPad.Parent = pin
 			pin.Activated:Connect(function()
+				ShopCardHelper.disarm(confirmState)
+				syncAllBuyButtons()
 				Remotes.get("PinGoal"):FireServer(if isPinned then "" else item.itemId)
 				task.delay(0.5, function()
 					if shopFrame.Visible and currentShop == shopId then
@@ -468,38 +521,49 @@ local function renderShop(shopId: string)
 		buy.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 		buy.Size = UDim2.fromOffset(if compact then 96 else 102, 44)
 		buy.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
-		buy.TextColor3 = P.TEXT
 		buy.TextScaled = true
 		buy.Font = F.BOLD
 		buy.Parent = row
 		local buyRound = Instance.new("UICorner")
 		buyRound.CornerRadius = UDim.new(0, 8)
 		buyRound.Parent = buy
+		local buyStroke = Instance.new("UIStroke")
+		buyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		buyStroke.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
 		size.MaxTextSize = 16
 		size.MinTextSize = UiKit.MIN_READABLE_TEXT
 		size.Parent = buy
-		if owned or locked then
-			buy.Text = if owned then Strings.t("OWNED") else Strings.t("LOCKED")
-			buy.BackgroundColor3 = P.DISABLED
-			buy.AutoButtonColor = false
-			if locked then
-				UiKit.wireFeedback(buy, "error")
+		local function syncBuyButton()
+			local armed = ShopCardHelper.isArmed(confirmState, shopId, item.itemId)
+			local btnState = ShopCardHelper.buttonState(cardState, armed)
+			buy.Text = btnState.text
+			buy.BackgroundColor3 = btnState.backgroundColor
+			buy.TextColor3 = btnState.textColor
+			buy.AutoButtonColor = btnState.autoButtonColor
+			buyStroke.Enabled = btnState.borderThickness > 0 and btnState.borderColor ~= nil
+			buyStroke.Thickness = btnState.borderThickness
+			if btnState.borderColor then
+				buyStroke.Color = btnState.borderColor
 			end
-		else
-			-- Dim, with what is missing, but still pressable: the server has the real balance.
-			buy.Text = if short > 0
-				then Strings.fmt("SHOP_SHORT_FMT", formatMoney(short))
-				else Strings.t("BUY")
-			buy.BackgroundColor3 = if short > 0 then Color3.fromRGB(96, 80, 54) else P.GREEN
+		end
+		table.insert(buySyncs, syncBuyButton)
+		syncBuyButton()
+		if cardState.locked then
+			UiKit.wireFeedback(buy, "error")
+		elseif cardState.canPurchase then
 			buy.Activated:Connect(function()
-				Remotes.get("Purchase"):FireServer(shopId, item.itemId)
-				-- Refresh after the server has had time to apply the purchase and update attributes.
-				task.delay(1, function()
-					if shopFrame.Visible and currentShop == shopId then
-						renderShop(shopId)
-					end
-				end)
+				local res = ShopCardHelper.tapBuy(confirmState, shopId, item.itemId, cardState)
+				syncAllBuyButtons()
+				if res.action == "purchase" then
+					Remotes.get("Purchase"):FireServer(shopId, item.itemId)
+					-- Refresh after the server has had time to apply the purchase and update attributes.
+					task.delay(1, function()
+						if shopFrame.Visible and currentShop == shopId then
+							renderShop(shopId)
+						end
+					end)
+				end
 			end)
 		end
 	end
@@ -531,6 +595,7 @@ local function openShop(shopId: string)
 	if not Shops[shopId] then
 		return
 	end
+	ShopCardHelper.disarm(confirmState)
 	currentShop = shopId
 	renderShop(shopId)
 	shopFrame.Visible = true
