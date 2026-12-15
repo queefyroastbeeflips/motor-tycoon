@@ -2228,3 +2228,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): backlog C4 trade/auction safety: added 4 race cases to tests/test_trade_service.luau (second session refused, replayed confirm, item gone before confirm, leave mid-confirm); auction escrow, failed save, double buy and own listing were already pinned in test_auction.luau. All pass, no runtime change. 84 PASS; types 3 new from other lanes. NOT verified with two real accounts.
 
 2026-12-15 (claude): X7 offline map budget: 415 road Parts (limit 1500), busiest chunk 11, nothing off the map; tests/test_map_budget.luau holds it; numbers in MAP_STATUS.md. Decor counts need live MapAudit. NOT verified in Studio.
+
+2026-12-15 (claude): X6 driving feel config review in MAP_STATUS.md plus mud pins in test_vehicle_tuning. No config changed. Finding: $50k Flatbed is slowest in mud with a full hold (proposal in doc). Steering/brake feel needs a Studio drive. NOT verified in Studio.

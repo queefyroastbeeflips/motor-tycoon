@@ -127,3 +127,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: X7 map budget
 - 2026-12-15 [claude] DONE: X7 map budget
 - 2026-12-15 [claude] STARTED: X6 driving config review
+- 2026-12-15 [claude] DONE: X6 driving feel review
+- 2026-12-15 [claude] RUN SUMMARY 10:40Z: 2 done (X7, X6), 0 blocked, see tickets/claude/LATEST.md

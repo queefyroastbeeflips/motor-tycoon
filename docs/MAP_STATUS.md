@@ -454,3 +454,19 @@ Computed from `Roads.segments()` by `tests/test_map_budget.luau` (one Part per s
 | Dustbowl | 7 |
 | Total | 415 |
 Limits: road Parts 415 of MAX_ROAD_SEGMENT_PARTS 1500; whole map (all Parts) 30000; busiest 128-stud chunk holds 11 road Parts of 1500. The test fails if the road total passes the limit, a segment lies off the map, or one chunk's roads pass a third of the chunk limit. Warning list: nothing over budget by road data. Decor-heavy chunks (hubs, Westfield, landmarks) still need the live MapAudit run. Test: NOT run in Studio.
+
+## Driving feel review, config only (claude X6, 2026-12-15)
+No config changed. Speeds in studs/s, from Config/Vehicles, Config/Terrain (mud base traction 0.3) and VehicleService (full hold -35%, heaviest tow -45%).
+| Vehicle | Top | In mud | Full hold | Mud + full hold |
+|---|---|---|---|---|
+| Starter Pickup | 55 | 31.9 | 35.8 | 20.7 |
+| Heavy Pickup | 55 | 35.8 | 35.8 | 23.3 |
+| Tow Truck | 55 | 31.9 | 35.8 | 20.7 |
+| Flatbed ($50,000) | 42 | 22.7 | 27.3 | 14.8 |
+| Mud Crawler | 38 | 36.7 | 24.7 | 23.9 |
+Findings (proposals for the owner, not applied):
+1. The $50,000 Flatbed is slower than the free Starter everywhere, and in mud with a full hold it is the slowest vehicle at 14.8. Suggest topSpeed 50 and offRoad 0.45 (mud 30.4 / full hold 32.5), with the weight buff already proposed in X3.
+2. The Mud Crawler only beats the Starter in mud (36.7 vs 31.9), by 15 percent; on road it is 31 percent slower. That is a fair trade; it stays.
+3. The three mud patches are near spawn (z 70 to 295), so a new player meets them before any off-road upgrade. At 0.3 base traction the starter loses 42 percent there; acceptable, but do not raise MUD_BASE_TRACTION down.
+4. Steering, braking and slope values are VehicleService physics constants (STEER_SPEED 3) and cannot be judged without driving: left to Studio QA.
+Pinned by `tests/test_vehicle_tuning.luau` (mud factor rises and clamps; crawler beats starter and heavy pickup in mud; every driveable vehicle keeps 20+ studs/s in mud). NOT driven in Studio.

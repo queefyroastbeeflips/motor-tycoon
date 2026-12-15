@@ -82,3 +82,40 @@ check(heavy.unlockTier <= flatbed.unlockTier, "flatbed does not unlock before he
 -- Pinned as equality so a deliberate buff (a flatbed above 1400) updates this line on purpose.
 check(flatbed.maxCargoWeight >= heavy.maxCargoWeight, "flatbed never carries less than heavy")
 check(flatbed.cargoSlots >= heavy.cargoSlots, "flatbed never has fewer slots than heavy")
+
+-- ---- Driving feel on config only (claude X6) ----
+local Terrain = load("Terrain")
+local lastFactor = -1
+for step = 0, 10 do
+	local f = Terrain.mudSpeedFactor(step / 10)
+	check(
+		f > lastFactor and f >= Terrain.MUD_BASE_TRACTION and f <= 1,
+		"mud factor rises with the offRoad rating"
+	)
+	lastFactor = f
+end
+check(
+	Terrain.mudSpeedFactor(-3) == Terrain.MUD_BASE_TRACTION and Terrain.mudSpeedFactor(9) == 1,
+	"mud factor clamps"
+)
+local function mudSpeed(id: string): number
+	local def = Vehicles[id]
+	return def.topSpeed * Terrain.mudSpeedFactor(def.offRoad)
+end
+check(
+	mudSpeed("MudCrawler") > mudSpeed("StarterPickup"),
+	"the crawler is faster in mud than the starter"
+)
+check(
+	mudSpeed("MudCrawler") > mudSpeed("HeavyPickup"),
+	"the crawler is faster in mud than the heavy pickup"
+)
+check(
+	mudSpeed("Flatbed") < mudSpeed("StarterPickup"),
+	"pinned finding: the $50,000 flatbed is slower in mud than the free starter"
+)
+for id, def in Vehicles do
+	if def.driveable then
+		check(mudSpeed(id) >= 20, id .. " keeps a drivable pace (20+ studs/s) in mud")
+	end
+end

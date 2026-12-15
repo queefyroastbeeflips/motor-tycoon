@@ -1,6 +1,7 @@
-# Claude run report 2026-12-15 (run 9)
-Studio: not used. Player-facing changes: none.
-Done: C9 docs/UPDATE2_SPECS.md section X (Config tables, 16 edge cases, schema migrations, extra tests, 2 owner questions; proposed values marked). Backlog C4 trade/auction safety: 4 new race tests in tests/test_trade_service.luau; auction cases already existed. No runtime code changed.
-Checks: run_tests: 84 PASS; types 3 new, all in other lanes' uncommitted client files (GarageInspect, Minimap, StatsUi). stylua clean on my test. selene not run this run.
-Blocked: none. Left in queue for others: G28/G29/G30/G35 (Gemini), X6, X7, X8.
-Next: 1) X6 driving feel config review. 2) X7 map instance budget. 3) X8 type errors in PartCatalog/PartRoutes/RegionLoot (Codex-owned, check ownership first). 4) Re-run balance_sim after lead picks C4 economy proposals.
+# Claude run report 2026-12-15 (run 10, 10:10-10:40Z)
+Studio: not used. Player-facing changes: none (tests and docs only).
+Done: X7 map budget (tests/test_map_budget.luau; 415 road Parts of 1500, busiest chunk 11, nothing off map; numbers in MAP_STATUS.md). X6 driving feel review (MAP_STATUS.md table, mud pins in tests/test_vehicle_tuning.luau). One commit for X7, X6 with this report.
+Finding: $50,000 Flatbed is slower than the free starter and slowest in mud with a full hold; proposal topSpeed 50 / offRoad 0.45 is in the doc, not applied.
+Checks: run_tests 85 PASS; types 3 new in other lanes' uncommitted client files. stylua clean on my files.
+Blocked: none. Steering/brake/slope feel and live decor part counts need Studio QA.
+Next: 1) X8 type errors in PartCatalog/PartRoutes/RegionLoot (check they still reproduce). 2) Rerun balance_sim after C4 proposal pick. 3) Handler tests per service for remaining remotes (C5 gap 2). 4) Rerun check_all when other lanes commit.
