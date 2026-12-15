@@ -481,3 +481,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] RUN SUMMARY 23:27Z: 0 done, 1 blocked, see tickets/claude/LATEST.md
 - 2026-12-15 [claude] STARTED: C98 Skill Ranks
 - 2026-12-15 [claude] DONE: C98 Skill Ranks (server)
+- 2026-12-15 [claude] STARTED: C99 Yard Crew
+- 2026-12-15 [claude] DONE: C99 Yard Crew (server rules)
+- 2026-12-15 [claude] RUN SUMMARY 23:53Z: 2 done, 0 blocked, see tickets/claude/LATEST.md

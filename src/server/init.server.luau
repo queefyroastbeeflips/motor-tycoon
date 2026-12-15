@@ -80,6 +80,7 @@ require(Services.ModerationService).start()
 require(Services.DevQAService).start() -- C97, Studio only
 require(Services.TimeTrialService).start()
 require(Services.SkillService).start()
+require(Services.YardCrewService).start()
 require(Services.HappeningsService).start() -- C95, flag happenings
 require(Services.JobService).start()
 
