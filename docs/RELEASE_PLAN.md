@@ -78,3 +78,9 @@ Gemini works through its whole OPEN queue in one run (up to 15 tickets or about 
 
 ## How Claude and Codex get tasks (updated)
 Claude and Codex work in their own Hermes chats ("Claude Chat", "Codex Chat"), woken by scheduled jobs every 2 hours. Do NOT run them through lane.py. The Manager hands them work by writing it under "## Claude" and "## Codex" headings in docs/tickets/MANAGER_READY.md (small, concrete, with files, exit check and the doc line to tick; 3 to 8 tasks each). They read that file at the start of their run and mark tasks done. Gemini still gets tickets through lane.py gemini-app. lane.py claude|codex remains only a fallback if a Hermes chat is down.
+
+## Backlog and ticket quality (read this before queueing anything)
+The ordered, lane-by-lane work list is docs/BACKLOG.md, with the ticket quality bar at its top. Queue big multi-file tickets from it (30 to 60 minutes of work each). Mark an item `[~]` when you queue it. Never queue tiny tickets, duplicates, or work that waits on Parker.
+
+## Fast path (saves usage)
+At the start of a Manager run, if (a) no new DONE results or BOARD lines since your last run, (b) each lane already has enough open work (Gemini 5+ tickets in OPEN, Claude and Codex 2+ tasks in MANAGER_READY), and (c) CI is green, then do NOT re-run tests or re-plan: reply "queues full, nothing new" in one line and stop. Otherwise refill queues from BACKLOG.md and do the full run.

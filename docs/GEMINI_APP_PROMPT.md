@@ -18,3 +18,6 @@ Reply to this first message with: ready, and the number of tickets in OPEN.
 
 ## Long runs
 Work continuously through the whole OPEN queue like a /goal: do not wrap up after one ticket. After each ticket run the checks it names (stylua, luau, tests, and for art scripts run the script and look at the output). Pillow and Blender are installed on this PC for tools/art scripts; if blender is not on PATH use the path in docs/HERMES_LANES.md. Stop only when OPEN is empty, you hit about 30 minutes, or something needs a decision (then write it in the result file).
+
+## When the queue is empty
+If docs/tickets/gemini/OPEN and docs/GEMINI_NEXT.md have nothing, take the first Gemini item in docs/BACKLOG.md that is not [x] or [~], mark it [~] (date, gemini), do it as one big ticket with its checks, write docs/tickets/gemini/DONE/<id>.result.md, mark it [x] with the commit, and continue with the next. Never reply with only "no tickets" while the backlog has an open Gemini item.
