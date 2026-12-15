@@ -2330,3 +2330,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C68 weekly rescue board behind flag weeklyRescue (off); offline only.
 
 2026-12-15 (claude): C75 weather rope strain behind flag ropeStrain (off); offline only.
+
+2026-12-15 (claude): C73 radio clue text behind flag radioClues (off); offline only; rare bonus pay and bulletin clues still open.

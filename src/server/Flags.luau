@@ -47,6 +47,7 @@ local state: { [string]: boolean } = {
 	truckHelp = true, -- LAUNCH_SPECS L9: Flip truck and Bring my truck (TruckHelpService)
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
+	radioClues = false, -- C73: the old radio gives a vague spoken clue instead of coordinates (Config/RadioClues)
 	ropeStrain = false, -- C75: rain and storm raise winch rope strain (Config/Winch.STRAIN_MULT)
 	weeklyRescue = false, -- C68: weekly winch rescue board numbers (WeeklyRescueService); needs the board UI hook
 	weeklyHaul = false, -- C58: weekly haul board numbers (WeeklyHaulService, docs/IDEAS.md #9); needs the board UI hook

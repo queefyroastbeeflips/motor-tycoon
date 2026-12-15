@@ -18,6 +18,9 @@ local RadioWreckService = {}
 
 local RADIO_POS = Vector3.new(-37, 0, 5)
 local WreckClock = require(game:GetService("ReplicatedStorage").Shared.Config.WreckClock)
+local RadioClues = require(game:GetService("ReplicatedStorage").Shared.Config.RadioClues)
+local Landmarks = require(game:GetService("ReplicatedStorage").Shared.Config.Landmarks)
+local Flags = require(script.Parent.Parent.Flags)
 local ANGLES = { 15, 45, 75, 105, 135, 165 } -- north half only (z > 0); yards are all at z < -90
 local RADII = { 160, 185, 210 }
 local DIGITS = { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine" }
@@ -53,6 +56,13 @@ function RadioWreckService.broadcast(): string
 		return "Only static... (try again in the small hours)"
 	end
 	local pos = RadioWreckService.positionForWeek(week)
+	if Flags.enabled("radioClues") then
+		local places: { RadioClues.Place } = {}
+		for _, l in Landmarks.list do
+			table.insert(places, { name = l.displayName, x = l.position.X, z = l.position.Z })
+		end
+		return RadioClues.clue(pos.X, pos.Z, places, RadioClues.isRare(week))
+	end
 	return string.format(
 		'A flat voice through the static: "...%s... %s..."',
 		spoken(pos.X),

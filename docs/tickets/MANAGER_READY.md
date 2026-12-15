@@ -136,3 +136,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 18:35 UTC: 
 - (claude C71) Set Flags.recallFee true in a test place: Bring truck far away shows a wait, then charges coins; moving during the wait cancels with no charge; open country and mud refuse; second call within 120 s says wait.
 - (claude C72) New profile: no guide beam shows. Settings panel has "Guidance beam" toggle (off); turning it on shows the beam to the objective for a new driver. recallFee is already on in Flags.
 - (claude C75) Set Flags.ropeStrain true in a test place: winching in a storm fills the tension meter about 30% faster than in clear weather; resting still drains it.
+- (claude C73) Set Flags.radioClues true in a test place: tune the old radio between 02:30 and 03:30 in-game; it says a direction and landmark ("south-west of the Grain Silo, a short walk") with no numbers; the wreck is within sight of that spot.
