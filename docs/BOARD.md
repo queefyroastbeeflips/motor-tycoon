@@ -24,3 +24,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: Windows diagnostics parser in tools/run_tests.py (MANAGER_READY Claude task)
 - 2026-12-15 [claude] DONE: run_tests.py Windows diagnostics fix + tests/test_run_tests_diagnostics.py; Windows --require-types exit 0, 63 PASS, types 0 new
 - 2026-12-15 03:07 UTC [gemini-app] DONE T-20261214-203723: Convoy receipt: keep the scroll list clear of Done
+- [codex] DONE: Static map spawn and route audit; documented launch-count and road-connectivity gaps and the checks that require Studio QA.

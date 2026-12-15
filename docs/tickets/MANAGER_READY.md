@@ -10,6 +10,8 @@ Done: exercise native Windows and Linux diagnostic samples, including a baseline
 
 ## Codex — audit map spawn and route checks
 
+**DONE — static review.** Report: `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`. Built-map and drive checks remain with QA.
+
 Read `src/server/World/MapAudit.luau` and its direct world dependencies only. Verified entry points: `MapAudit.run(verbose: boolean?): { passed: number, failed: number, results: { Result } }` and `MapAudit.anchors()`. No repository edits; write only `C:/Users/Parker/AppData/Local/hermes/cache/scratch/mt-map-audit-review.md`.
 
 Done: identify which spawn and route-connectivity conditions are actually checked and any missing condition, with file:line evidence, or state that no gap was found. Give the smallest reproduction or follow-up check for each gap and separate static findings from what would require Studio QA. List the report path and what could not be verified.
