@@ -229,6 +229,21 @@ check(Parts.hasRoom(bob, 12) and not Parts.hasRoom(bob, 13), "twelve is the limi
 Parts.spawnFor(bob, rolls(12), v3(0, 0, 0), 1)
 check(not Parts.hasRoom(bob, 1), "full")
 
+-- C56: strips are gated by hasRoom (spawnFor itself does not refuse); the server holds at most 150 loose parts.
+do
+	local id = 10
+	local last
+	repeat
+		last = newPlayer(id)
+		id += 1
+		if Parts.hasRoom(last, 12) then
+			Parts.spawnFor(last, rolls(12), v3(0, 0, 0), 1)
+		end
+	until not Parts.hasRoom(last, 12) or id > 40
+	check(id <= 40, "the server cap stopped new strips")
+	check(not Parts.hasRoom(last, 12), "no room for a full set once the server is near the cap")
+end
+
 -- Leaving keeps every part listed, and the next visit stores them.
 removing:Fire(bob)
 check(#mine(bob) == 0 and #profiles[bob].worldParts == 12, "leaving keeps the mirror")

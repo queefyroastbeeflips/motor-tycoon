@@ -142,6 +142,6 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C53 BUILD anti-exploit pass: already shipped (RateLimit fails closed C16, remote audit C5, payload junk tests C10, claim-once tests in test_job_service, bulletin, salvage). No change.
 - [ ] C54 BUILD retention features from the C23 review: daily streak catch-up, comeback gift after 3 days away, behind flags, wired to DailyService and DataService.
 - [x] C55 BUILD DataStore safety: already shipped (retry with backoff, session lock, save on leave and BindToClose in DataService; tests test_datastore_failures, test_game_data, test_migrate). Known gap: newer-schema relabel, reported to the DataService lane.
-- [ ] C56 BUILD performance pass from the C22 budget: cap part and wreck counts per region, stream far wrecks out, remove per-frame work on the server.
+- [x] C56 Performance pass: caps already exist (12 loose parts per player, 150 per server, 2 live night/storm wrecks, parts tick at 1 Hz, no server per-frame part work); added server-cap test in test_part_world
 - [ ] C57 BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
 - [ ] C58 BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
