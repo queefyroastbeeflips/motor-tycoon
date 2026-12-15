@@ -17,8 +17,7 @@ local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local RadioWreckService = {}
 
 local RADIO_POS = Vector3.new(-37, 0, 5)
-local WINDOW_START = 2.5
-local WINDOW_END = 3.5
+local WreckClock = require(game:GetService("ReplicatedStorage").Shared.Config.WreckClock)
 local ANGLES = { 15, 45, 75, 105, 135, 165 } -- north half only (z > 0); yards are all at z < -90
 local RADII = { 160, 185, 210 }
 local DIGITS = { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine" }
@@ -45,8 +44,7 @@ local function spoken(n: number): string
 end
 
 function RadioWreckService.inWindow(): boolean
-	local t = Lighting.ClockTime
-	return t >= WINDOW_START and t < WINDOW_END
+	return WreckClock.inRadioWindow(Lighting.ClockTime)
 end
 
 -- What the radio says right now.

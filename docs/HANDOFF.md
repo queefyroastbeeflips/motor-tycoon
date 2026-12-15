@@ -2296,3 +2296,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C56 audit: part and wreck caps already in code; added server-cap (150) test. Per-region caps and far-wreck streaming not built (no measured need; Studio profile first).
 
 2026-12-15 (claude): C58 weekly haul board data, flag weeklyHaul OFF. Per-server and in memory (resets weekly, not saved), no coins. CivicBoards Haul board needs to read ReplicatedStorage attribute WeeklyHaulTop ("Name:kg|..."); asked via AI_LANES. Studio: sell goods with flag on, check attribute.
+
+2026-12-15 (claude): C40 unblocked by moving the night and radio clock rules into Config/WreckClock; behaviour unchanged. No Studio check needed beyond a normal night.

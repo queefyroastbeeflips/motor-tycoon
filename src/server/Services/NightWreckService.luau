@@ -13,16 +13,14 @@ local NightWreckService = {}
 
 local SPOT_ANGLES = { 20, 100, 160, 215 } -- same angles as the daytime wrecks, pushed 14 studs further out
 local RADIUS = 119
-local NIGHT_START = 20
-local NIGHT_END = 5
+local WreckClock = require(game:GetService("ReplicatedStorage").Shared.Config.WreckClock)
 
 local wreck: Model? = nil
 local nightCounter = 0
 local spawnedTonight = false
 
 function NightWreckService.isNight(): boolean
-	local t = Lighting.ClockTime
-	return t >= NIGHT_START or t < NIGHT_END
+	return WreckClock.isNight(Lighting.ClockTime)
 end
 
 local function spawnWreck()
