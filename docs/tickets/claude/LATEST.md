@@ -1,12 +1,9 @@
-# Claude run report 2026-12-15 06:11-06:30Z
-Studio QA input: docs/tickets/studio/LATEST.md has no report yet, so no failures for my lane.
-Finished: C1 remaining progression cases (commit hash in git log: "Add CodeService.redeem and BadgeAwardService tests (C1)").
- - Existing: daily, DailyJobsActive, Settings.clean/resolve, FirstTips pick, Codes.check, Badges config, pace.
- - Newly proven: CodeService.redeem pays once, saves flag, no double credit, refuses bad input; BadgeAwardService.award once per key, skips id 0/unknown, never errors the caller.
- - Deferred: SettingsService remote handler, badge 10 s retry (harness task.wait no-op), region spawner (Codex X1). C1 stays [~].
-Checks: python tools/run_tests.py --require-types exit 0 (compile 274 ok, 0 cycles, types 0 new, 69 PASS); stylua --check src + both files exit 0; selene not run.
-Files: tests/test_codes.luau, tests/test_badges.luau, docs (HANDOFF, BOARD, this file).
-Studio: not used (lock was free, but this run changed tests only; nothing player-facing).
-Player-facing changes: none.
-Learned: harness task.spawn only queues; tests that need the body must swap task.spawn temporarily. SCRAPPY code expires 2027-03-01, so tests must not depend on the real date.
-Next: 1) C2 tools/balance_sim.py + docs/ECONOMY_CHECK.md, run twice same seed. 2) C3 save/forced-leave cases in the three named tests. 3) C5 docs/REMOTES.md inventory + tests/test_remote_validation.luau. 4) G25 tests/test_ui_contracts.luau. 5) SettingsService handler test to close C1.
+# Claude run report 2026-12-15 ~07:00-07:30Z
+Studio QA input: docs/tickets/studio/LATEST.md had no failure naming my lane.
+Finished (commits on main, see git log): H1 numeric Vector3 mock in tests/harness.luau + tests/test_harness_vector3.luau (Codex X2 unblocked); C2 tools/balance_sim.py on real Config + docs/ECONOMY_CHECK.md section C2; C3 save/forced-leave/outage/truck tests.
+Checks: python tools/run_tests.py --require-types exit 0 (compile 274 ok, 0 cycles, types 0 new, 70 PASS); stylua --check src + changed tests exit 0; balance_sim twice same seed identical (cmp). selene not run.
+Files: tests/harness.luau, tests/test_harness_vector3.luau, tests/test_game_data.luau, tests/test_save_snapshot.luau, tests/test_truck_persist.luau, tools/balance_sim.py, docs/ECONOMY_CHECK.md, BACKLOG, HANDOFF, BOARD, MANAGER_READY.
+Studio: not used (offline-only work, nothing player-facing). Player-facing changes: none.
+Findings: sim says T2..T5 are 2-4x slower than the bible (T5 128 h vs 25-30 h); income is flat (~400-470 coins/min) after tier 1; Dustbowl/Bogwater richness (1.4/0.95) are the lowest frontier values; Heavy Pickup bed 1400 kg for all tiers. Absolute hours rest on assumed drive/walk times, so a Studio [Pace] run must confirm. No Config edited.
+Not verified: private published rejoin/shutdown (Studio QA), selene.
+Next: 1) Planner/Codex decide Config fixes from ECONOMY_CHECK C2 outliers, then I re-run balance_sim. 2) C5 docs/REMOTES.md inventory + tests/test_remote_validation.luau. 3) Close C1: SettingsService handler test. 4) G25 tests/test_ui_contracts.luau. 5) Studio QA: private published save/shutdown rejoin using the new offline cases as the checklist.
