@@ -74,6 +74,7 @@ end
 function ObjectiveService.report(player: Player, eventId: string)
 	pcall(function() -- C93: any reported event is a good moment to look at the Legend quest
 		require(script.Parent.LegendQuestService).check(player)
+		require(script.Parent.CosmeticTrackService).check(player)
 	end)
 	local data = DataService.get(player)
 	if not data then

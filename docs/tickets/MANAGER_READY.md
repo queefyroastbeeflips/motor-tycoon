@@ -112,3 +112,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C85) Stopwatch a fresh profile from Play to the first grab or strip action on desktop and phone; pass is under 20 s. Report the numbers in HANDOFF.
 - (claude C91) Set Flags.goodSamaritan true in a test place: a winch rescue pays +40 extra; the 10th shows "Title earned: Good Samaritan".
 - (claude C93) Set Flags.legendQuest true in a test place with a tier 3 save: finishing 5 rescues shows "Legend goal done" and pays $500.
+- (claude C94) Set Flags.cosmeticTrack true in a test place: at $25,000 earned the toast "New paint unlocked" shows and Track Slate appears in the garage paint list.

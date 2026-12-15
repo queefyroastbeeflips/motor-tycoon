@@ -94,6 +94,33 @@ VehicleSkins.SKINS = {
 	-- Earned skins: play, never paid.
 	skin("earn_rush", "Rush Orange", "earned", 0, rgb(255, 120, 20), "gloss", FX1),
 	skin("earn_teal", "Daily Teal", "earned", 0, rgb(30, 170, 160), "gloss", FX2),
+	skin(
+		"earn_slate",
+		"Track Slate",
+		"earned",
+		0,
+		rgb(84, 98, 112),
+		"gloss",
+		{ note = "Cosmetic track: $25,000 earned" }
+	),
+	skin(
+		"earn_ember",
+		"Track Ember",
+		"earned",
+		0,
+		rgb(200, 80, 30),
+		"gloss",
+		{ note = "Cosmetic track: 10 rescues" }
+	),
+	skin(
+		"earn_royal",
+		"Track Royal",
+		"earned",
+		0,
+		rgb(70, 50, 150),
+		"gloss",
+		{ note = "Cosmetic track: $500,000 earned" }
+	),
 	skin("earn_tailfin", "Tailfin Pink", "earned", 0, rgb(240, 150, 180), "gloss", FX3),
 	skin("earn_gold", "Collector Gold", "earned", 0, GOLD, "metallic", FX4),
 	-- Crate: Common

@@ -48,6 +48,22 @@ Paint.COLORS = {
 		color = Color3.fromRGB(176, 184, 196),
 		requiresDiscovery = "code_LAUNCH",
 	},
+	-- Free cosmetic track (Config/CosmeticTrack, C94). Order matters: append only.
+	{
+		name = "Track Slate",
+		color = Color3.fromRGB(84, 98, 112),
+		requiresDiscovery = "track_slate",
+	},
+	{
+		name = "Track Ember",
+		color = Color3.fromRGB(200, 80, 30),
+		requiresDiscovery = "track_ember",
+	},
+	{
+		name = "Track Royal",
+		color = Color3.fromRGB(70, 50, 150),
+		requiresDiscovery = "track_royal",
+	},
 } :: {
 	{
 		name: string,
