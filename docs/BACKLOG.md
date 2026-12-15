@@ -178,4 +178,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C86 Done: docs/DESIGN/ARC_28_DAY.md. Top tier takes months at 1 h a day; no Config change. Gap: heavy players run out of goals around week 3 (owner pick).
 - [x] C87 Audit in docs/DESIGN/SOCIAL_HOOKS_AUDIT.md: friends bonus on; convoy v2 and the weekly boards are built but flag-off; board screens and garage-inspect check need other lanes and a two-account Studio test. Trading stays behind tradingKill.
 - [x] C88 Done: docs/DESIGN/MONETIZATION.md (cosmetics, cosmetic season pass, optional bible extras). Notes the conflict with bible section 11; owner picks.
-- [ ] C89 RESEARCH: each week reread docs/DESIGN/RESEARCH_2026-12.md and the Roblox Creator Hub Discovery and Onboarding pages (web), add any new guidance, and queue changes.
+- [~] C89 Weekly item, reread done 2026-12-15 (light, search snippets only; addendum in RESEARCH_2026-12.md). Stays open for next week: reread the full Onboarding page.

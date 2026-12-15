@@ -16,3 +16,9 @@ Sources: Roblox Creator Hub pages on Onboarding, Retention, Discovery, Discovery
 - Social hooks: convoy bonus, weekly leaderboard, friend-visible garage; keep trading behind its kill switch until tested (C87).
 - Monetization proposal, cosmetic first, never pay to win, no paid randomness: write docs/DESIGN/MONETIZATION.md for the owner (C88).
 - Add the research as standing context: lanes read this file before design work (C89 refresh each week).
+
+## Weekly reread 2026-12-15 (C89)
+Only web search snippets were read this time; the full Creator Hub Onboarding and Discovery pages were not re-opened, so this is light.
+- Nothing contradicts the notes above. Snippets repeat: the first session is where most players are lost, fun should come in the first five minutes, and the Onboarding funnel (steps players complete) is what to watch.
+- New idea worth queuing: use the New User First Session funnel in Creator Hub together with our log-only telemetry (C81: sessionStart, firstSale) so both views can be compared after launch. No code change needed.
+- Queue: reread the full Onboarding page next week and check whether Creator Hub funnel step names can be matched to our telemetry event names.
