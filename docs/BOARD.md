@@ -368,3 +368,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: selene fix, recallFee ON, C72 guidance
 - 2026-12-15 [claude] DONE: C72 guidance beam off by default
 - 2026-12-15 [claude] RUN SUMMARY 21:13Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 21:14 UTC [claude] run 1 ended with 6 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C68 weekly rescue board

@@ -154,7 +154,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [~] C65 PART 1 DONE: Config/VehicleWear pure rules + test_vehicle_wear (wear per kg, mud/storm/tow multipliers, speed loss max 15%, repair bill 3% of price cap). STILL OPEN: persist wear (needs SCHEMA_VERSION 17, owner call), wire into haul/garage behind flag vehicleWear, tune in stress sim.
 - [x] C66 Already shipped: Config/Convoys.teamBonus (5% per extra contributor, cap TEAM_BONUS_MAX 0.15, min share 5%), paid by ConvoyService behind flag convoyV2 (off); tests in test_convoy_v2.
 - [x] C67 Barn find: keys, notification, 12 h window already shipped (BarnKeyService, flag barnKeys); added BarnKeys.ready + player attribute BarnReady for a map ping. Minimap reader is Gemini lane (request in AI_LANES).
-- [ ] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
+- [~] C68 BUILD seasonal stuck-truck rescue leaderboard (weekly), data in DataService, board data helper for the client.
 - [x] C69 Winch upgrade path: strength tiers already were the 3 cables (rating 800/1600/3000, bought in shop); added reel speed tiers (x1/1.25/1.5) via Winch.reelSpeed, flag winchTiers (off). Tests in test_winch. Paying with salvage instead of cash not done (shop currency is owner call).
 - [x] C70 First-10-minutes tips: firstSale (EconomyService.sellAll) and firstTow (WinchService) join the FirstTips list at top priority; first part tip not added (part pickup hook is Codex lane). Tests in test_first_tips. Needs Studio look.
 
