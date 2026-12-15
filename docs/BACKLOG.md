@@ -164,3 +164,11 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C74 Wreck stories: Config/WreckStories (20 original found-histories, milestones 5/10/20) and WreckStoryService behind flag wreckStories (off); salvaging a wreck reveals the next unread story, saved in discoveries (no schema bump). No logbook UI yet (toast only). Tests in test_wreck_stories.
 - [x] C75 Rope strain: tension meter, overload groan and snap (cable lost) already existed; added weather strain (Rain 1.15, Storm 1.3) behind flag ropeStrain (off), Winch.strainMult, tests. Needs Studio feel check.
 - [x] C76 Town reputation: Config/TownRep + TownRepService behind flag townRep (off). A sale of 50+ coins inside Westfield, Ironworks or Pine Ridge earns a favor; levels at 5/15/30 favors pay $100/$400/$1200 once and set attribute Rep_<town>. Saved as boolean discoveries (no schema bump). The perks (bulletin jobs, rare wreck, shop discount) are only text for now; nothing reads the level yet. Tests in test_town_rep.
+
+- [ ] C77 RELEASE G2: complete docs/REMOTES.md so every remote is listed with validation and rate limit; audit that no debug or Studio-only remote can run outside Studio; fix gaps.
+- [ ] C78 RELEASE G3: speed and teleport guard in log-only mode plus a wallet-jump log line (cash gained per minute over a threshold), flag-gated, pure rule helper.
+- [ ] C79 RELEASE G4: rerun the economy sim with all newly enabled features (recall fee, rope loss, reputation, retention rewards, repair costs) and fix any runaway or dead sink by Config numbers; write the result in docs/DESIGN.
+- [ ] C80 RELEASE G8: a trading kill switch flag that disables TradeService and the auction cleanly with a player message; document how to flip it.
+- [ ] C81 RELEASE G9: telemetry event helper from docs/DESIGN/TELEMETRY.md wired as log-only calls for sessionStart, firstSale, save_failed, walletJump; no network; flag-gated.
+- [ ] C82 RELEASE G12: refresh docs/LAUNCH_KIT (patch notes for this build, first-week plan, bug form) so they match the features that are actually on.
+- [ ] C83 RELEASE: write docs/RELEASE_CHECKLIST_FOR_OWNER.md, a short plain list for the owner: settings to check, the order to publish, what to watch the first hour, how to roll back.

@@ -54,3 +54,7 @@ The owner cares about real game development more than tests. Build and polish fe
 
 ## Never wait for the owner (owner decision 2026-12-15)
 The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.
+
+
+## Release plan
+The release plan is docs/RELEASE_PLAN.md. Release-gate items (C77+ marked RELEASE) come before polish and new ideas. Manager: update the Status column and the gate table every run; each run write one plain line in docs/BOARD.md: how many of the 12 gates are done.
