@@ -42,6 +42,14 @@ export type LegendItem = {
 	swatchColor: Color3,
 }
 
+export type PinType = {
+	id: string,
+	label: string,
+	shortLabel: string,
+	swatchRgb: { number },
+	swatchColor: Color3,
+}
+
 local MapZones = {}
 
 local function rgb(r: number, g: number, b: number): ({ number }, Color3)
@@ -147,6 +155,174 @@ MapZones.LEGEND = {
 	makeLegend("region_hub", "Region Badge", "Zone", "WF", "badge", 235, 186, 48),
 	makeLegend("mystery", "Uncharted (?)", "?", "?", "mystery", 255, 205, 60),
 } :: { LegendItem }
+
+-- Canonical pin categories & session-persistent map filter state (G50)
+MapZones.FILTER_ATTR = "Client_MapPinFilters"
+
+local function makePinType(
+	id: string,
+	label: string,
+	shortLabel: string,
+	r: number,
+	g: number,
+	b: number
+): PinType
+	local swatchRgb, swatchColor = rgb(r, g, b)
+	return {
+		id = id,
+		label = label,
+		shortLabel = shortLabel,
+		swatchRgb = swatchRgb,
+		swatchColor = swatchColor,
+	}
+end
+
+MapZones.PIN_TYPES = {
+	makePinType("you", "You", "You", 255, 80, 60),
+	makePinType("region", "Regions", "Reg", 82, 138, 224),
+	makePinType("wreck", "Wrecks", "Wrk", 170, 170, 175),
+	makePinType("landmark", "Landmarks", "Lmk", 96, 200, 255),
+	makePinType("waypoint", "Waypoint", "Pin", 255, 205, 60),
+} :: { PinType }
+
+local validPinTypes: { [string]: boolean } = {}
+for _, pinType in MapZones.PIN_TYPES do
+	validPinTypes[pinType.id] = true
+end
+
+local sessionFilters: { [string]: boolean }? = nil
+
+function MapZones.pinTypes(): { PinType }
+	return MapZones.PIN_TYPES
+end
+
+function MapZones.defaultPinFilters(): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	for _, pinType in MapZones.PIN_TYPES do
+		out[pinType.id] = true
+	end
+	return out
+end
+
+local function copyFilters(src: { [string]: boolean }?): { [string]: boolean }
+	local out = MapZones.defaultPinFilters()
+	if typeof(src) == "table" then
+		for _, pinType in MapZones.PIN_TYPES do
+			local val = src[pinType.id]
+			if typeof(val) == "boolean" then
+				out[pinType.id] = val
+			end
+		end
+	end
+	return out
+end
+
+local function serializeFilters(state: { [string]: boolean }): string
+	local parts: { string } = {}
+	for _, pinType in MapZones.PIN_TYPES do
+		local on = state[pinType.id] ~= false
+		table.insert(parts, pinType.id .. "=" .. (if on then "1" else "0"))
+	end
+	return table.concat(parts, ",")
+end
+
+local function deserializeFilters(raw: unknown): { [string]: boolean }?
+	if typeof(raw) ~= "string" or raw == "" then
+		return nil
+	end
+	local out = MapZones.defaultPinFilters()
+	local matched = false
+	for key, val in string.gmatch(raw :: string, "([%w_]+)=([%w]+)") do
+		if typeof(key) == "string" and typeof(val) == "string" and validPinTypes[key] then
+			matched = true
+			local lower = string.lower(val)
+			out[key] = lower ~= "0" and lower ~= "false"
+		end
+	end
+	if not matched then
+		return nil
+	end
+	return out
+end
+
+local function readPlayerFilterAttr(player: any?): string?
+	if player == nil or typeof(player.GetAttribute) ~= "function" then
+		return nil
+	end
+	local ok, val = pcall(function()
+		return player:GetAttribute(MapZones.FILTER_ATTR)
+	end)
+	if ok and typeof(val) == "string" then
+		return val
+	end
+	return nil
+end
+
+local function writePlayerFilterAttr(player: any?, state: { [string]: boolean })
+	if player == nil or typeof(player.SetAttribute) ~= "function" then
+		return
+	end
+	local encoded = serializeFilters(state)
+	pcall(function()
+		player:SetAttribute(MapZones.FILTER_ATTR, encoded)
+	end)
+end
+
+function MapZones.getSessionFilters(player: any?): { [string]: boolean }
+	local parsed = deserializeFilters(readPlayerFilterAttr(player))
+	if parsed then
+		sessionFilters = parsed
+		return copyFilters(parsed)
+	end
+	if sessionFilters == nil then
+		sessionFilters = MapZones.defaultPinFilters()
+	end
+	return copyFilters(sessionFilters)
+end
+
+function MapZones.setSessionFilter(
+	pinType: string,
+	enabled: boolean,
+	player: any?
+): { [string]: boolean }
+	local nextState = MapZones.getSessionFilters(player)
+	if validPinTypes[pinType] then
+		nextState[pinType] = enabled == true
+	end
+	sessionFilters = copyFilters(nextState)
+	writePlayerFilterAttr(player, nextState)
+	return copyFilters(nextState)
+end
+
+function MapZones.togglePinFilter(
+	state: { [string]: boolean },
+	pinType: string,
+	player: any?
+): { [string]: boolean }
+	local nextState = if typeof(state) == "table"
+		then copyFilters(state)
+		else MapZones.getSessionFilters(player)
+	if validPinTypes[pinType] then
+		nextState[pinType] = not MapZones.isPinVisible(nextState, pinType)
+	end
+	sessionFilters = copyFilters(nextState)
+	writePlayerFilterAttr(player, nextState)
+	return copyFilters(nextState)
+end
+
+function MapZones.resetPinFilters(player: any?): { [string]: boolean }
+	local defaults = MapZones.defaultPinFilters()
+	sessionFilters = copyFilters(defaults)
+	writePlayerFilterAttr(player, defaults)
+	return copyFilters(defaults)
+end
+
+function MapZones.isPinVisible(state: { [string]: boolean }, pinType: string): boolean
+	if typeof(state) ~= "table" then
+		return true
+	end
+	return state[pinType] ~= false
+end
 
 function MapZones.get(id: string): ZoneMeta?
 	return MapZones.ZONES[id]

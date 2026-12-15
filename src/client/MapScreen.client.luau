@@ -3,6 +3,7 @@
 -- from shared config, zone accent bands & icon badges, shaded locked-frontier overlays, a responsive collapsible/docked
 -- 7-tile Map Legend, a dot for you, and a "?" on the blank square.
 
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
+local Landmarks = require(config:WaitForChild("Landmarks") :: ModuleScript) :: any
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local Settings = require(config:WaitForChild("Settings") :: ModuleScript) :: any
@@ -45,7 +47,7 @@ end
 local activeCamera = Workspace.CurrentCamera
 local initialViewport = if activeCamera then activeCamera.ViewportSize else Vector2.new(1280, 720)
 local MAP_SIZE = computeMapSize(initialViewport)
-local LEGEND_WIDTH = 176
+local LEGEND_WIDTH = 200
 local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
 
 local PLACES = {
@@ -219,7 +221,7 @@ local function createLockGlyph(
 	return holder
 end
 
-local function label(text: string, position: Vector2, size: number, color: Color3)
+local function label(text: string, position: Vector2, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -232,6 +234,7 @@ local function label(text: string, position: Vector2, size: number, color: Color
 	l.Text = text
 	l.ZIndex = 6
 	l.Parent = canvas
+	return l
 end
 
 local function line(a: Vector2, b: Vector2, thickness: number, color: Color3)
@@ -251,6 +254,9 @@ local function line(a: Vector2, b: Vector2, thickness: number, color: Color3)
 	f.Parent = canvas
 end
 
+local regionTiles: { Frame } = {}
+local landmarkMarkers: { GuiObject } = {}
+
 local function renderRegionTile(region: any, open: boolean)
 	local state = MapZones.regionState(region.id, open)
 	local zone = state.zone
@@ -269,6 +275,7 @@ local function renderRegionTile(region: any, open: boolean)
 	tile.BorderSizePixel = 0
 	tile.ZIndex = 1
 	tile.Parent = canvas
+	table.insert(regionTiles, tile)
 	Instance.new("UICorner", tile).CornerRadius = UDim.new(0, 4)
 
 	local stroke = Instance.new("UIStroke")
@@ -437,12 +444,21 @@ end
 local built = false
 local builtOpen = false
 
+local function isPersistentCanvasChild(name: string): boolean
+	return name == "YouDot"
+		or name == "WaypointPin"
+		or name == "PinTapSurface"
+		or string.sub(name, 1, 12) == "WreckMarker_"
+end
+
 local function build()
 	built = true
 	local open = Workspace:GetAttribute("FrontierOpen") == true
 	builtOpen = open
+	table.clear(regionTiles)
+	table.clear(landmarkMarkers)
 	for _, child in canvas:GetChildren() do
-		if child.Name ~= "YouDot" then
+		if not isPersistentCanvasChild(child.Name) then
 			child:Destroy()
 		end
 	end
@@ -470,6 +486,27 @@ local function build()
 		end
 	end
 
+	for _, lm in Landmarks.list do
+		if not hidden(lm.region, open) then
+			local at = toCanvas(lm.position.X, lm.position.Z)
+			local pin = Instance.new("Frame")
+			pin.Name = "Landmark_" .. lm.id
+			pin.AnchorPoint = Vector2.new(0.5, 0.5)
+			pin.Position = UDim2.fromOffset(at.X, at.Y)
+			pin.Size = UDim2.fromOffset(7, 7)
+			pin.Rotation = 45
+			pin.BackgroundColor3 = Color3.fromRGB(96, 200, 255)
+			pin.BorderSizePixel = 0
+			pin.ZIndex = 5
+			pin.Parent = canvas
+			local ls = Instance.new("UIStroke")
+			ls.Color = UiKit.PALETTE.INK
+			ls.Thickness = 1
+			ls.Parent = pin
+			table.insert(landmarkMarkers, pin)
+		end
+	end
+
 	local items = {}
 	for _, place in PLACES do
 		if not hidden(FRONTIER_PLACES[place.name], open) then
@@ -485,12 +522,13 @@ local function build()
 	local blank = toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z)
 	table.insert(items, { name = "?", x = blank.X, y = blank.Y, priority = 100, size = 26 })
 	for _, placed in MapLabels.layout(items, TEXT_SIZE, MAP_SIZE, MAP_SIZE) do
-		label(
+		local lbl = label(
 			placed.name,
 			Vector2.new(placed.x, placed.y),
 			placed.size,
 			Color3.fromRGB(255, 255, 255)
 		)
+		table.insert(landmarkMarkers, lbl)
 	end
 end
 
@@ -623,7 +661,29 @@ close.ZIndex = 12
 close.Parent = panel
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 
--- Responsive 7-tile Map Legend (docked right on wide screens, collapsible overlay drawer on narrow phones).
+-- Responsive Map Legend & interactive pin filters (docked right on wide screens, collapsible overlay drawer on narrow phones).
+local pinFilters: { [string]: boolean } = MapZones.getSessionFilters(player)
+
+local MAX_WRECK_PINS = 30
+local wreckDots: { Frame } = {}
+for i = 1, MAX_WRECK_PINS do
+	local wd = Instance.new("Frame")
+	wd.Name = "WreckMarker_" .. i
+	wd.AnchorPoint = Vector2.new(0.5, 0.5)
+	wd.Size = UDim2.fromOffset(6, 6)
+	wd.BackgroundColor3 = Color3.fromRGB(170, 170, 175)
+	wd.BorderSizePixel = 0
+	wd.Visible = false
+	wd.ZIndex = 7
+	wd.Parent = canvas
+	Instance.new("UICorner", wd).CornerRadius = UDim.new(1, 0)
+	local ws = Instance.new("UIStroke")
+	ws.Color = UiKit.PALETTE.INK
+	ws.Thickness = 1
+	ws.Parent = wd
+	wreckDots[i] = wd
+end
+
 local legendFrame = Instance.new("Frame")
 legendFrame.Name = "MapLegend"
 legendFrame.BackgroundColor3 = UiKit.PALETTE.INK
@@ -641,23 +701,102 @@ end
 local legendHeader = Instance.new("TextLabel")
 legendHeader.Name = "LegendTitle"
 legendHeader.BackgroundTransparency = 1
-legendHeader.Position = UDim2.fromOffset(10, 4)
-legendHeader.Size = UDim2.new(1, -20, 0, 18)
+legendHeader.Position = UDim2.fromOffset(10, 14)
+legendHeader.Size = UDim2.new(1, -74, 0, 18)
 legendHeader.Font = UiKit.FONTS.BOLD
-legendHeader.TextSize = 11
+legendHeader.TextSize = UiKit.MIN_READABLE_TEXT
 legendHeader.TextColor3 = UiKit.PALETTE.GOLD
 legendHeader.TextXAlignment = Enum.TextXAlignment.Left
+legendHeader.TextTruncate = Enum.TextTruncate.AtEnd
 legendHeader.Text = "MAP LEGEND"
 legendHeader.ZIndex = 12
 legendHeader.Parent = legendFrame
 
+local resetFiltersBtn = Instance.new("TextButton")
+resetFiltersBtn.Name = "ResetFilters"
+resetFiltersBtn.AnchorPoint = Vector2.new(1, 0)
+resetFiltersBtn.Position = UDim2.new(1, -6, 0, 2)
+resetFiltersBtn.Size = UDim2.fromOffset(56, 44)
+resetFiltersBtn.BackgroundColor3 = UiKit.PALETTE.ROW
+resetFiltersBtn.TextColor3 = UiKit.PALETTE.MUTED
+resetFiltersBtn.Font = UiKit.FONTS.BOLD
+resetFiltersBtn.TextSize = UiKit.MIN_READABLE_TEXT
+resetFiltersBtn.Text = "Reset"
+resetFiltersBtn.ZIndex = 12
+resetFiltersBtn.Parent = legendFrame
+Instance.new("UICorner", resetFiltersBtn).CornerRadius = UDim.new(0, 8)
+UiKit.wireFeedback(resetFiltersBtn, "click")
+
+local legendScroll = Instance.new("ScrollingFrame")
+legendScroll.Name = "LegendScroll"
+legendScroll.Position = UDim2.fromOffset(8, 48)
+legendScroll.Size = UDim2.new(1, -16, 1, -54)
+legendScroll.BackgroundTransparency = 1
+legendScroll.BorderSizePixel = 0
+legendScroll.ScrollBarThickness = 4
+legendScroll.ScrollBarImageColor3 = UiKit.PALETTE.MUTED
+legendScroll.ClipsDescendants = true
+legendScroll.Selectable = false
+legendScroll.CanvasSize = UDim2.fromOffset(0, 0)
+legendScroll.ZIndex = 12
+legendScroll.Parent = legendFrame
+
+local legendScrollLayout = Instance.new("UIListLayout")
+legendScrollLayout.FillDirection = Enum.FillDirection.Vertical
+legendScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+legendScrollLayout.Padding = UDim.new(0, 6)
+legendScrollLayout.Parent = legendScroll
+
+local filterContainer = Instance.new("Frame")
+filterContainer.Name = "PinFilters"
+filterContainer.LayoutOrder = 1
+filterContainer.BackgroundTransparency = 1
+filterContainer.Size = UDim2.new(1, 0, 0, 236)
+filterContainer.ZIndex = 12
+filterContainer.Parent = legendScroll
+
+local filterListLayout = Instance.new("UIListLayout")
+filterListLayout.FillDirection = Enum.FillDirection.Vertical
+filterListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+filterListLayout.Padding = UDim.new(0, 4)
+
+local filterGridLayout = Instance.new("UIGridLayout")
+filterGridLayout.CellSize = UDim2.new(0.5, -4, 0, 44)
+filterGridLayout.CellPadding = UDim2.fromOffset(6, 4)
+filterGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+type FilterRowUi = {
+	pinType: MapZones.PinType,
+	button: TextButton,
+	swatch: Frame,
+	label: TextLabel,
+	statePill: Frame,
+	stateLabel: TextLabel,
+	stroke: UIStroke,
+}
+
+local filterRows: { FilterRowUi } = {}
+
+local keyHeader = Instance.new("TextLabel")
+keyHeader.Name = "MapKeyTitle"
+keyHeader.LayoutOrder = 2
+keyHeader.BackgroundTransparency = 1
+keyHeader.Size = UDim2.new(1, 0, 0, 16)
+keyHeader.Font = UiKit.FONTS.BOLD
+keyHeader.TextSize = UiKit.MIN_READABLE_TEXT
+keyHeader.TextColor3 = UiKit.PALETTE.MUTED
+keyHeader.TextXAlignment = Enum.TextXAlignment.Left
+keyHeader.Text = "MAP KEY"
+keyHeader.ZIndex = 12
+keyHeader.Parent = legendScroll
+
 local legendList = Instance.new("Frame")
 legendList.Name = "LegendItems"
+legendList.LayoutOrder = 3
 legendList.BackgroundTransparency = 1
-legendList.Position = UDim2.fromOffset(8, 24)
-legendList.Size = UDim2.new(1, -16, 1, -28)
+legendList.Size = UDim2.new(1, 0, 0, 186)
 legendList.ZIndex = 12
-legendList.Parent = legendFrame
+legendList.Parent = legendScroll
 
 local legendListLayout = Instance.new("UIListLayout")
 legendListLayout.FillDirection = Enum.FillDirection.Vertical
@@ -665,7 +804,7 @@ legendListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 legendListLayout.Padding = UDim.new(0, 3)
 
 local legendGridLayout = Instance.new("UIGridLayout")
-legendGridLayout.CellSize = UDim2.new(0.5, -4, 0, 28)
+legendGridLayout.CellSize = UDim2.new(0.5, -4, 0, 44)
 legendGridLayout.CellPadding = UDim2.fromOffset(6, 4)
 legendGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 
@@ -832,24 +971,50 @@ local function layoutPanel()
 		then UiKit.PALETTE.ROW_ACTIVE
 		else UiKit.PALETTE.ROW
 
+	local filterCount = #filterRows
+	local legendCount = #legendRows
+	local filterH: number
+	local legendH: number
+
 	if wideMode then
+		filterGridLayout.Parent = nil
+		filterListLayout.Parent = filterContainer
 		legendGridLayout.Parent = nil
 		legendListLayout.Parent = legendList
+
 		legendFrame.AnchorPoint = Vector2.new(0, 0)
 		legendFrame.Position = UDim2.fromOffset(MAP_SIZE + 20, 54)
 		legendFrame.Size = UDim2.fromOffset(LEGEND_WIDTH - 12, math.max(176, MAP_SIZE - 42))
-		local rowH =
-			math.clamp(math.floor((legendFrame.Size.Y.Offset - 32 - 18) / #legendRows), 20, 38)
+
+		for _, entry in filterRows do
+			entry.button.Size = UDim2.new(1, 0, 0, 44)
+		end
+		filterH = filterCount * 44 + math.max(0, filterCount - 1) * 4
+
+		local rowH = 24
 		for _, row in legendRows do
 			row.Size = UDim2.new(1, 0, 0, rowH)
 		end
+		legendH = legendCount * rowH + math.max(0, legendCount - 1) * 3
 	else
+		filterListLayout.Parent = nil
+		filterGridLayout.Parent = filterContainer
 		legendListLayout.Parent = nil
 		legendGridLayout.Parent = legendList
+
 		legendFrame.AnchorPoint = Vector2.new(0.5, 1)
 		legendFrame.Position = UDim2.new(0.5, 0, 1, -16)
-		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, 156)
+		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, math.max(180, MAP_SIZE - 54))
+
+		local filterGridRows = math.ceil(filterCount / 2)
+		filterH = filterGridRows * 44 + math.max(0, filterGridRows - 1) * 4
+		local legendGridRows = math.ceil(legendCount / 2)
+		legendH = legendGridRows * 44 + math.max(0, legendGridRows - 1) * 4
 	end
+
+	filterContainer.Size = UDim2.new(1, 0, 0, filterH)
+	legendList.Size = UDim2.new(1, 0, 0, legendH)
+	legendScroll.CanvasSize = UDim2.fromOffset(0, filterH + 6 + 16 + 6 + legendH + 6)
 end
 
 legendToggle.Activated:Connect(function()
@@ -879,7 +1044,6 @@ local function bindViewport()
 		attach(Workspace.CurrentCamera)
 	end)
 end
-bindViewport()
 
 UiKit.closeOnB(panel)
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -898,7 +1062,8 @@ local function updatePinVisuals()
 	local cPos = toCanvas(pin.X, pin.Z)
 	pinMarker.Position =
 		UDim2.fromOffset(math.clamp(cPos.X, 0, MAP_SIZE), math.clamp(cPos.Y, 0, MAP_SIZE))
-	pinMarker.Visible = true
+	local waypointVisible = MapZones.isPinVisible(pinFilters, "waypoint")
+	pinMarker.Visible = waypointVisible
 	clearPinBtn.Visible = true
 	pinScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
 
@@ -906,13 +1071,201 @@ local function updatePinVisuals()
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local pinNameAttr = player:GetAttribute("MapPinName")
 	local pinLabel = if typeof(pinNameAttr) == "string" then pinNameAttr else nil
+	local readoutText: string
 	if root and root:IsA("BasePart") then
-		pinReadout.Text =
+		readoutText =
 			MapZones.formatPinDistance(root.Position.X, root.Position.Z, pin.X, pin.Z, pinLabel)
 	else
-		pinReadout.Text = if pinLabel then ("Pin: " .. pinLabel) else "Pin active"
+		readoutText = if pinLabel then ("Pin: " .. pinLabel) else "Pin active"
+	end
+	pinReadout.Text = if waypointVisible then readoutText else (readoutText .. " (Hidden)")
+end
+
+local function wreckPositionOf(inst: Instance): Vector3?
+	if inst:IsA("BasePart") then
+		return inst.Position
+	end
+	if inst:IsA("Model") then
+		local primary = inst.PrimaryPart
+		if primary then
+			return primary.Position
+		end
+		return inst:GetPivot().Position
+	end
+	return nil
+end
+
+local function updateWreckDots()
+	local showWrecks = MapZones.isPinVisible(pinFilters, "wreck")
+	if not showWrecks then
+		for _, wd in wreckDots do
+			wd.Visible = false
+		end
+		return
+	end
+	local open = Workspace:GetAttribute("FrontierOpen") == true
+	local count = 0
+	for _, inst in CollectionService:GetTagged("Salvage") do
+		local kind = inst:GetAttribute("SalvageType")
+		if typeof(kind) == "string" and string.find(kind, "Wreck", 1, true) then
+			local pos = wreckPositionOf(inst)
+			if pos then
+				local r = Regions.at(pos.X, pos.Z)
+				if not (r and hidden(r.id, open)) then
+					count += 1
+					if count > MAX_WRECK_PINS then
+						break
+					end
+					local wd = wreckDots[count]
+					local at = toCanvas(pos.X, pos.Z)
+					local rare = inst:GetAttribute("Mutation") == "mut_RareWreck"
+					wd.Position = UDim2.fromOffset(
+						math.clamp(at.X, 0, MAP_SIZE),
+						math.clamp(at.Y, 0, MAP_SIZE)
+					)
+					wd.Size = if rare then UDim2.fromOffset(8, 8) else UDim2.fromOffset(6, 6)
+					wd.BackgroundColor3 = if rare
+						then UiKit.PALETTE.GOLD
+						else Color3.fromRGB(170, 170, 175)
+					wd.Visible = true
+				end
+			end
+		end
+	end
+	for i = count + 1, MAX_WRECK_PINS do
+		wreckDots[i].Visible = false
 	end
 end
+
+local function applyPinFilters()
+	dot.Visible = MapZones.isPinVisible(pinFilters, "you")
+
+	local showRegions = MapZones.isPinVisible(pinFilters, "region")
+	for _, tile in regionTiles do
+		tile.Visible = showRegions
+	end
+
+	local showLandmarks = MapZones.isPinVisible(pinFilters, "landmark")
+	for _, marker in landmarkMarkers do
+		marker.Visible = showLandmarks
+	end
+
+	updateWreckDots()
+	updatePinVisuals()
+end
+
+local function updateFilterButtons()
+	local anyOff = false
+	for _, entry in filterRows do
+		local on = MapZones.isPinVisible(pinFilters, entry.pinType.id)
+		if not on then
+			anyOff = true
+		end
+		entry.button.BackgroundColor3 = if on then UiKit.PALETTE.ROW_ACTIVE else UiKit.PALETTE.CARD
+		entry.button.BackgroundTransparency = if on then 0.08 else 0.45
+		entry.stroke.Color = if on then entry.pinType.swatchColor else UiKit.PALETTE.ROW
+		entry.stroke.Transparency = if on then 0.2 else 0.45
+		entry.swatch.BackgroundTransparency = if on then 0 else 0.6
+		entry.label.TextColor3 = if on then UiKit.PALETTE.TEXT else UiKit.PALETTE.MUTED
+		entry.statePill.BackgroundColor3 = if on then UiKit.PALETTE.GREEN else UiKit.PALETTE.TRACK
+		entry.stateLabel.Text = if on then "ON" else "OFF"
+		entry.stateLabel.TextColor3 = if on then UiKit.PALETTE.TEXT else UiKit.PALETTE.MUTED
+	end
+	resetFiltersBtn.BackgroundColor3 = if anyOff then UiKit.PALETTE.AMBER else UiKit.PALETTE.ROW
+	resetFiltersBtn.TextColor3 = if anyOff then UiKit.PALETTE.TEXT else UiKit.PALETTE.MUTED
+end
+
+for idx, pinType in MapZones.PIN_TYPES do
+	local btn = Instance.new("TextButton")
+	btn.Name = "Filter_" .. pinType.id
+	btn.LayoutOrder = idx
+	btn.Size = UDim2.fromOffset(160, 44)
+	btn.AutoButtonColor = false
+	btn.BackgroundColor3 = UiKit.PALETTE.ROW_ACTIVE
+	btn.Text = ""
+	btn.ZIndex = 13
+	btn.Parent = filterContainer
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+	UiKit.wireFeedback(btn, "toggle")
+
+	local bStroke = Instance.new("UIStroke")
+	bStroke.Color = pinType.swatchColor
+	bStroke.Thickness = 1.2
+	bStroke.Transparency = 0.2
+	bStroke.Parent = btn
+
+	local swatch = Instance.new("Frame")
+	swatch.Name = "Swatch"
+	swatch.AnchorPoint = Vector2.new(0, 0.5)
+	swatch.Position = UDim2.new(0, 8, 0.5, 0)
+	swatch.Size = UDim2.fromOffset(12, 12)
+	swatch.BackgroundColor3 = pinType.swatchColor
+	swatch.BorderSizePixel = 0
+	swatch.ZIndex = 14
+	swatch.Parent = btn
+	Instance.new("UICorner", swatch).CornerRadius = UDim.new(1, 0)
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Name = "PinLabel"
+	lbl.BackgroundTransparency = 1
+	lbl.Position = UDim2.fromOffset(25, 0)
+	lbl.Size = UDim2.new(1, -64, 1, 0)
+	lbl.Font = UiKit.FONTS.BOLD
+	lbl.TextSize = UiKit.MIN_READABLE_TEXT
+	lbl.TextColor3 = UiKit.PALETTE.TEXT
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextTruncate = Enum.TextTruncate.AtEnd
+	lbl.Text = pinType.label
+	lbl.ZIndex = 14
+	lbl.Parent = btn
+
+	local statePill = Instance.new("Frame")
+	statePill.Name = "StateBadge"
+	statePill.AnchorPoint = Vector2.new(1, 0.5)
+	statePill.Position = UDim2.new(1, -6, 0.5, 0)
+	statePill.Size = UDim2.fromOffset(30, 20)
+	statePill.BackgroundColor3 = UiKit.PALETTE.GREEN
+	statePill.BorderSizePixel = 0
+	statePill.ZIndex = 14
+	statePill.Parent = btn
+	Instance.new("UICorner", statePill).CornerRadius = UDim.new(0, 5)
+
+	local stateLbl = Instance.new("TextLabel")
+	stateLbl.BackgroundTransparency = 1
+	stateLbl.Size = UDim2.fromScale(1, 1)
+	stateLbl.Font = UiKit.FONTS.BOLD
+	stateLbl.TextSize = UiKit.MIN_READABLE_TEXT
+	stateLbl.TextColor3 = UiKit.PALETTE.TEXT
+	stateLbl.Text = "ON"
+	stateLbl.ZIndex = 15
+	stateLbl.Parent = statePill
+
+	local entry: FilterRowUi = {
+		pinType = pinType,
+		button = btn,
+		swatch = swatch,
+		label = lbl,
+		statePill = statePill,
+		stateLabel = stateLbl,
+		stroke = bStroke,
+	}
+	table.insert(filterRows, entry)
+
+	btn.Activated:Connect(function()
+		pinFilters = MapZones.togglePinFilter(pinFilters, pinType.id, player)
+		updateFilterButtons()
+		applyPinFilters()
+	end)
+end
+
+resetFiltersBtn.Activated:Connect(function()
+	pinFilters = MapZones.resetPinFilters(player)
+	updateFilterButtons()
+	applyPinFilters()
+end)
+
+updateFilterButtons()
+bindViewport()
 
 pinSurface.Activated:Connect(function(inputObject: InputObject?)
 	local pos = if inputObject and inputObject.Position
@@ -942,6 +1295,13 @@ clearPinBtn.Activated:Connect(function()
 end)
 
 player:GetAttributeChangedSignal("MapPinPos"):Connect(updatePinVisuals)
+player:GetAttributeChangedSignal(MapZones.FILTER_ATTR):Connect(function()
+	pinFilters = MapZones.getSessionFilters(player)
+	updateFilterButtons()
+	if built then
+		applyPinFilters()
+	end
+end)
 
 local function updateDot()
 	local character = player.Character
@@ -953,15 +1313,19 @@ local function updateDot()
 			math.clamp(position.Y, 0, MAP_SIZE)
 		)
 	end
+	updateWreckDots()
 	updatePinVisuals()
 end
 
 local function toggle()
 	panel.Visible = not panel.Visible
 	if panel.Visible then
+		pinFilters = MapZones.getSessionFilters(player)
+		updateFilterButtons()
 		if not built or builtOpen ~= (Workspace:GetAttribute("FrontierOpen") == true) then
 			build()
 		end
+		applyPinFilters()
 		updateDot()
 	end
 end

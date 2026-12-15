@@ -112,3 +112,161 @@ check(
 )
 check(MapZones.pinPulseScale(1.25, true) == 1, "reducedMotion freezes pin pulse scale to 1")
 check(MapZones.pinPulseScale(0.4, false) >= 0.9, "normal mode computes valid pin pulse scale")
+
+-- 6. Canonical PIN_TYPES & pure pin filter helpers (G50)
+local pinTypes = MapZones.PIN_TYPES
+check(
+	typeof(pinTypes) == "table" and #pinTypes == 5,
+	"PIN_TYPES defines 5 canonical pin categories"
+)
+check(MapZones.pinTypes() == pinTypes, "pinTypes() returns PIN_TYPES")
+
+local expectedPinIds: { [string]: boolean } = {
+	you = true,
+	region = true,
+	wreck = true,
+	landmark = true,
+	waypoint = true,
+}
+local seenPinIds: { [string]: boolean } = {}
+for i, pt in pinTypes do
+	check(typeof(pt.id) == "string" and #pt.id > 0, "PIN_TYPES[" .. i .. "] has id")
+	check(expectedPinIds[pt.id] == true, "unexpected PIN_TYPES id: " .. pt.id)
+	check(not seenPinIds[pt.id], "duplicate PIN_TYPES id: " .. pt.id)
+	seenPinIds[pt.id] = true
+	check(typeof(pt.label) == "string" and #pt.label > 0, pt.id .. " has label")
+	check(#pt.swatchRgb == 3, pt.id .. " has RGB swatch")
+	for _, ch in pt.swatchRgb do
+		check(ch >= 0 and ch <= 255, pt.id .. " swatchRgb channel in 0..255")
+	end
+	check(pt.swatchColor ~= nil, pt.id .. " has swatchColor")
+end
+
+local defaults = MapZones.defaultPinFilters()
+for _, pt in pinTypes do
+	check(defaults[pt.id] == true, "defaultPinFilters enables " .. pt.id)
+	check(
+		MapZones.isPinVisible(defaults, pt.id) == true,
+		"isPinVisible true by default for " .. pt.id
+	)
+end
+
+local toggled = MapZones.togglePinFilter(defaults, "wreck")
+check(defaults.wreck == true, "togglePinFilter does not mutate input state table")
+check(
+	MapZones.isPinVisible(toggled, "wreck") == false
+		and MapZones.isPinVisible(toggled, "you") == true,
+	"togglePinFilter hides only toggled pin type"
+)
+local toggledBack = MapZones.togglePinFilter(toggled, "wreck")
+check(MapZones.isPinVisible(toggledBack, "wreck") == true, "second toggle restores visibility")
+
+local unknownToggled = MapZones.togglePinFilter(toggled, "nonexistent_pin")
+check(
+	unknownToggled.nonexistent_pin == nil
+		and MapZones.isPinVisible(unknownToggled, "wreck") == false,
+	"togglePinFilter ignores unknown pin ids cleanly"
+)
+check(MapZones.isPinVisible({}, "landmark") == true, "isPinVisible defaults missing keys to true")
+
+-- 7. Session memory & player attribute persistence across simulated MapScreen reopen (G50)
+MapZones.resetPinFilters(nil)
+local nilSet = MapZones.setSessionFilter("landmark", false, nil)
+check(
+	nilSet.landmark == false and nilSet.region == true,
+	"setSessionFilter works when player is nil"
+)
+local nilRead = MapZones.getSessionFilters(nil)
+check(
+	nilRead.landmark == false and nilRead.you == true,
+	"getSessionFilters remembers nil-player session state"
+)
+
+local mockAttrs: { [string]: any } = {}
+local mockPlayer = {
+	GetAttribute = function(_self: any, key: string)
+		return mockAttrs[key]
+	end,
+	SetAttribute = function(_self: any, key: string, val: any)
+		mockAttrs[key] = val
+	end,
+}
+
+local resetMock = MapZones.resetPinFilters(mockPlayer)
+check(
+	resetMock.landmark == true and typeof(mockAttrs[MapZones.FILTER_ATTR]) == "string",
+	"resetPinFilters resets all pins and serializes Client_MapPinFilters attribute"
+)
+
+local afterToggle = MapZones.togglePinFilter(resetMock, "wreck", mockPlayer)
+afterToggle = MapZones.togglePinFilter(afterToggle, "waypoint", mockPlayer)
+check(
+	not MapZones.isPinVisible(afterToggle, "wreck")
+		and not MapZones.isPinVisible(afterToggle, "waypoint")
+		and MapZones.isPinVisible(afterToggle, "region"),
+	"togglePinFilter persists multiple toggled filters with player"
+)
+
+-- Simulate MapScreen close + reopen with a fresh module require while player attribute persists
+local loadReopen = newServer({}, nil)
+local MapZonesReopen = loadReopen("MapZones")
+local restored = MapZonesReopen.getSessionFilters(mockPlayer)
+check(
+	restored.wreck == false
+		and restored.waypoint == false
+		and restored.you == true
+		and restored.region == true
+		and restored.landmark == true,
+	"getSessionFilters restores persisted pin filters from player attribute on reopen"
+)
+
+local resetAgain = MapZonesReopen.resetPinFilters(mockPlayer)
+check(
+	resetAgain.wreck == true and resetAgain.waypoint == true,
+	"resetPinFilters restores all pins to visible after reopen"
+)
+
+-- Partial player table without GetAttribute/SetAttribute falls back cleanly
+local dummyPlayer = {}
+local dummyAfter = MapZonesReopen.setSessionFilter("you", false, dummyPlayer)
+check(
+	dummyAfter.you == false and MapZonesReopen.getSessionFilters(dummyPlayer).you == false,
+	"partial player object falls back cleanly to module session table"
+)
+
+-- 8. Static MapScreen.client.luau wiring checks (G50)
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+
+if type(CLIENT_SOURCES) == "table" then
+	local mapSrc = CLIENT_SOURCES["MapScreen.client.luau"]
+	check(typeof(mapSrc) == "string" and #mapSrc > 0, "MapScreen.client.luau source available")
+	if mapSrc then
+		for _, marker in
+			{
+				"MapZones.PIN_TYPES",
+				"MapZones.getSessionFilters",
+				"MapZones.togglePinFilter",
+				"MapZones.resetPinFilters",
+				"MapZones.isPinVisible",
+				'"Filter_"',
+				'"ResetFilters"',
+				'"ON"',
+				'"OFF"',
+				"UiKit.enforce",
+				"UiKit.closeOnB",
+				"UiKit.focusOnOpen",
+			}
+		do
+			check(
+				string.find(mapSrc, marker, 1, true) ~= nil,
+				"MapScreen.client.luau wires " .. marker
+			)
+		end
+		check(
+			string.find(mapSrc, "TweenService", 1, true) == nil,
+			"MapScreen.client.luau does not directly reference TweenService"
+		)
+	end
+end
