@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local ConvoyHelper = require(script.Parent:WaitForChild("ConvoyHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -219,7 +220,7 @@ panel.ZIndex = 5
 panel.Parent = gui
 round(panel, 12)
 goldEdge(panel, 0.45)
-UiKit.fit(panel, 480, 420)
+UiKit.fit(panel, ConvoyHelper.PANEL_MAX_W, ConvoyHelper.PANEL_MAX_H)
 
 local titleLabel = makeLabel(
 	panel,
@@ -319,9 +320,66 @@ local doneButton = makeButton(
 )
 doneButton.Visible = false
 
--- ---- Responsive Phone Layout ----
+-- ---- Responsive Phone & Panel Layout ----
 local isPhoneChip = game:GetService("UserInputService").TouchEnabled
 	and not game:GetService("UserInputService").KeyboardEnabled
+local currentViewMode: ConvoyHelper.ViewMode = "order"
+local currentRowCount = 0
+
+local function applyPanelLayout(mode: ConvoyHelper.ViewMode, rowCount: number?)
+	currentViewMode = mode
+	if typeof(rowCount) == "number" then
+		currentRowCount = rowCount
+	end
+
+	local camera = Workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local absSize = panel.AbsoluteSize
+	local layout = if absSize.X > 0 and absSize.Y > 0
+		then ConvoyHelper.computeForPanelSize(
+			mode,
+			absSize.X,
+			absSize.Y,
+			currentRowCount,
+			viewport.X,
+			viewport.Y
+		)
+		else ConvoyHelper.computeLayout(mode, viewport.X, viewport.Y, currentRowCount)
+
+	summaryCard.Position = UDim2.fromOffset(layout.sidePadding, layout.summaryTop)
+	summaryCard.Size = UDim2.new(1, -layout.sidePadding * 2, 0, layout.summaryHeight)
+
+	scrollList.ClipsDescendants = layout.clipsDescendants
+	scrollList.Position = UDim2.fromOffset(layout.sidePadding, layout.scrollListTop)
+	scrollList.Size = UDim2.new(1, -layout.sidePadding * 2, 1, -layout.scrollListBottomTrim)
+
+	if mode == "receipt" then
+		footerLabel.Visible = false
+		receiptFooter.Visible = true
+		receiptFooter.Position =
+			UDim2.new(0, layout.sidePadding, 1, -(layout.footerHeight + layout.footerBottomPad))
+		receiptFooter.Size = UDim2.new(1, -layout.sidePadding * 2, 0, layout.footerHeight)
+		doneButton.Visible = layout.doneVisible
+		doneButton.Size = UDim2.fromOffset(layout.doneWidth, layout.doneHeight)
+		doneButton.Position = UDim2.new(
+			0.5,
+			-math.floor(layout.doneWidth / 2),
+			0.5,
+			-math.floor(layout.doneHeight / 2)
+		)
+	else
+		footerLabel.Visible = true
+		footerLabel.Position =
+			UDim2.new(0, layout.sidePadding, 1, -(layout.footerHeight + layout.footerBottomPad))
+		footerLabel.Size = UDim2.new(1, -layout.sidePadding * 2, 0, layout.footerHeight)
+		receiptFooter.Visible = false
+		doneButton.Visible = false
+	end
+end
+
+panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	applyPanelLayout(currentViewMode)
+end)
 
 local function bindCameraLayout(camera: Camera)
 	local function layout()
@@ -335,6 +393,7 @@ local function bindCameraLayout(camera: Camera)
 			hudChip.Position = UDim2.new(1, -14, 0, if isPhoneChip then 184 else 234)
 			hudChip.Size = UDim2.fromOffset(172, 48)
 		end
+		applyPanelLayout(currentViewMode)
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
 	layout()
@@ -417,6 +476,7 @@ end
 
 -- ---- Rendering ----
 local function clearList()
+	scrollList.CanvasPosition = Vector2.zero
 	for _, child in scrollList:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
@@ -641,14 +701,9 @@ local function renderOrderView(order: OpenOrder)
 	titleLabel.Text = "Convoy Order"
 	titleLabel.TextColor3 = WHITE
 
-	summaryCard.Size = UDim2.new(1, -20, 0, 76)
-	scrollList.Position = UDim2.fromOffset(10, 134)
-	scrollList.Size = UDim2.new(1, -20, 1, -172)
+	applyPanelLayout("order", #order.lines)
 	sumBottomLeft.Visible = true
 	sumBottomRight.Visible = true
-	footerLabel.Visible = true
-	receiptFooter.Visible = false
-	doneButton.Visible = false
 
 	local secs = liveSecondsLeft(order)
 	local driverWord = if order.contributors == 1 then "driver" else "drivers"
@@ -705,14 +760,9 @@ local function renderReceiptView(receipt: Receipt)
 	titleLabel.Text = if receipt.complete then "Convoy Complete!" else "Convoy Expired"
 	titleLabel.TextColor3 = if receipt.complete then GREEN else AMBER
 
-	summaryCard.Size = UDim2.new(1, -20, 0, 40)
-	scrollList.Position = UDim2.fromOffset(10, 98)
-	scrollList.Size = UDim2.new(1, -20, 1, -162)
+	applyPanelLayout("receipt", #receipt.rows)
 	sumBottomLeft.Visible = false
 	sumBottomRight.Visible = false
-	footerLabel.Visible = false
-	receiptFooter.Visible = true
-	doneButton.Visible = true
 
 	sumTopLeft.Text = "Total Payout: " .. UiKit.money(receipt.total)
 	sumTopLeft.TextColor3 = GOLD
