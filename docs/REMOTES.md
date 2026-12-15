@@ -34,7 +34,7 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | TradeCancel | 2, 4 | session id as above | TradeService |
 | JobAction | 2, 4 | flag dailyJobs; action is exactly "claim", "reroll" or "open"; index a whole number naming one of the player's own three jobs; claim only pays a finished, unclaimed job (marked claimed before the pay), reroll only an untouched job and once a day | JobService |
 
-Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep.
+Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep, DecorState, Celebrate, TitleState, PlotAccessState, PartsState, RollState, PartRoutes, ConvoyState, WinchState, AuctionState (the server sends these; a client firing one reaches no handler).
 
 ## ProximityPrompts
 
@@ -99,3 +99,9 @@ Every one of the 28 client to server remotes in `Remotes.NAMES` has a `RateLimit
 
 ### C16 update (claude, 2026-12-15)
 Gap 1 is closed: `RateLimit.allow` now refuses (returns false, warns) a key with no `LIMITS` entry instead of allowing it. Every shipped key, including the six Trade keys, has an entry and is pinned in `tests/test_remote_validation.luau`. Prompts pass an explicit limit, so they are unaffected. Not verified in Studio.
+
+## C77 audit (claude, 2026-12-15)
+- All 49 names in `Remotes.NAMES` are listed in this file. `python tools/check_all.py` now fails if a new remote is missing here or has a debug-like name (debug, dev, admin, cheat, give).
+- No debug or Studio-only remote exists in `Remotes.NAMES`. The Studio hooks are server-side BindableEvents under `ServerStorage` created only when `RunService:IsStudio()` is true (for example `DevRemotes`). ServerStorage is never replicated to clients, so an exploiter cannot fire them, and live servers never create them.
+- Studio-only client code (`UiAudit`, the `ForceCompact` branch of `MenuToggle`) returns when `RunService:IsStudio()` is false.
+- Gaps: none new. Flood-flag timing is still only Studio-verified.

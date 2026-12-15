@@ -82,6 +82,20 @@ def step_money_audit():
     return (1, "money changed outside Ledger:\n" + "\n".join(hits)) if hits else (0, "ok")
 
 
+def step_remotes_doc():
+    """C77: every name in Remotes.NAMES is in docs/REMOTES.md, and none is named like a debug tool."""
+    names = re.findall(r'^\t"(\w+)",', (ROOT / "src/shared/Remotes.luau").read_text(encoding="utf-8"), re.M)
+    doc = (ROOT / "docs/REMOTES.md").read_text(encoding="utf-8")
+    bad = [n for n in names if n not in doc]
+    dev = [n for n in names if re.search(r"debug|dev|admin|cheat|give", n, re.I)]
+    out = []
+    if bad:
+        out.append("remotes missing from docs/REMOTES.md: " + ", ".join(bad))
+    if dev:
+        out.append("debug-looking remote names: " + ", ".join(dev))
+    return (1, "\n".join(out)) if out else (0, f"ok ({len(names)} remotes)")
+
+
 def step_tests():
     return run([sys.executable, "tools/run_tests.py", "--require-types"], timeout=1500)
 
@@ -99,6 +113,7 @@ def main():
         ("rojo build", step_rojo),
         ("remote rate-limit audit", step_remote_audit),
         ("money only via Ledger", step_money_audit),
+        ("remotes documented", step_remotes_doc),
     ]
     if not args.quick:
         steps.append(("compile + types + tests", step_tests))
