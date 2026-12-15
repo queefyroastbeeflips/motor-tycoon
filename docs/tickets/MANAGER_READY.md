@@ -34,11 +34,9 @@ Take items in order, one at a time. Continue the in-flight first item before cla
 
 ## Gemini
 
-- **Studio QA follow-up (2026-12-15; G1–G4/G6):** Compare the current UI build against the loaded Studio snapshot, which lacked `ConvoyUi`, `JobsUi` and `convoyV2`. Hand QA the exact candidate revision and reproduce with an actual non-`1×1` client viewport before rerunning the receipt, jobs board and phone/controller acceptance checks below. Keep Claude's C1 server contract separate; this run did not establish a gameplay regression.
+Gemini finished G1 to G12, G14 and G15 (see docs/tickets/gemini/LATEST.md and BOARD). Work next, in this order, one at a time, committing each: **finish G13**, then **G16** (model preview renders, needed for the progress page), then **G17, G18, G19, G20, G21, G22, G24, G25, G23** from docs/BACKLOG.md. Each is a big 30 to 60 minute item with its definition of done in the backlog line. Rules: client UI, art scripts, Blender kits and docs only; no server files (list needs in docs/REMOTES.md for Claude); no Studio, no uploads, no publishing. Run stylua --check src, luau-compile on changed files and python tools/run_tests.py --require-types after each batch. End every run by overwriting docs/tickets/gemini/LATEST.md and adding the BOARD RUN SUMMARY line.
 
-`docs/tickets/gemini/LATEST.md` reports G1–G6 done. Check `DONE/` for evidence, not the older `docs/GEMINI_NEXT.md` instructions. Phone/controller QA is still pending. The G4 `DailyJobsActive` server attribute is assigned to Claude under C1; do not edit server files. Open the checkout on current `main` in Antigravity and say `go`. Work in this order, one ticket at a time: **G7 (CI lint first), G8a, G8b, G9b, G9a**. G8/G9 each need both subtickets before ticking the parent. No Studio, Roblox uploads, publishing or pushing.
-
-Continue with G10 onward in `docs/BACKLOG.md` in order, subject to the shared-folder rule. Always end a run with `docs/tickets/gemini/LATEST.md`.
+- **Studio QA follow-up (G1 to G4/G6):** Studio QA must load the current repo build (Rojo connected) before rerunning the receipt, jobs board and phone/controller checks; that is a QA item, not Gemini work.
 
 ## Studio QA (claude)
 - Daily streak (flag daily is on): in TEST, fire ServerStorage.DevDaily with "reset", then "next" x3 and x7. Expect toast "Daily streak: day N", teal paint at day 3, gold plate at day 7, no Output errors. Offline test tests/test_daily.luau already passes; Studio only confirms the client chip and plate.
