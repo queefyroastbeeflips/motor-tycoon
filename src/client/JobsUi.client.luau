@@ -1,6 +1,6 @@
 --!strict
 -- Daily jobs board (UPDATE1_SPECS U5, flag dailyJobs). Display only: listens to JobState and sends JobAction
--- ("open" | "claim" | "reroll"). Stays hidden while dailyJobs is off (until JobState arrives or DailyJobsActive is true).
+-- ("open" | "claim" | "reroll"). Stays hidden while DailyJobsActive is missing or false.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,20 +10,14 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local JobsHelper = require(script.Parent:WaitForChild("JobsHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-type JobRow = {
-	index: number,
-	label: string,
-	target: number,
-	progress: number,
-	claimed: boolean,
-	reward: number,
-}
+type JobRow = JobsHelper.JobRow
 
 type JobPayload = {
 	rows: { JobRow },
@@ -39,11 +33,8 @@ local DARK = P.INK
 local ROW = P.ROW
 local TRACK = P.TRACK
 local GOLD = P.GOLD
-local GREEN = P.GREEN
 local BLUE = P.BLUE
-local AMBER = P.AMBER
 local RED = P.RED
-local DISABLED = P.DISABLED
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "JobsUi"
@@ -210,7 +201,8 @@ local errorText: string? = nil
 local armedReroll: number? = nil
 local pendingToken = 0
 local primaryControl: GuiObject? = nil
-local hasSeenState = false
+
+local render: () -> ()
 
 local function formatResetCountdown(): string
 	local now = os.time()
@@ -235,13 +227,12 @@ local function requestOpen()
 	errorText = nil
 	armedReroll = nil
 	Remotes.get("JobAction"):FireServer("open")
-	task.delay(4, function()
+	task.delay(JobsHelper.TIMEOUT_SECONDS, function()
 		if pendingToken == token and isLoading then
 			isLoading = false
 			errorText = Strings.t("JOBS_LOAD_ERROR")
 			if frame.Visible then
-				-- Trigger redraw via event-free direct call assigned below
-				openButton:SetAttribute("RefreshTick", os.clock())
+				render()
 			end
 		end
 	end)
@@ -285,8 +276,6 @@ local function addMessageCard(
 	end
 end
 
-local render: () -> ()
-
 local function addJobRow(row: JobRow, canReroll: boolean)
 	local card = Instance.new("Frame")
 	card.Name = "Job" .. row.index
@@ -318,8 +307,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	)
 	reward.Text = "+" .. UiKit.money(row.reward)
 
-	local done = row.target > 0 and row.progress >= row.target
-	local ratio = if row.target > 0 then math.clamp(row.progress / row.target, 0, 1) else 0
+	local rowState = JobsHelper.buildRowState(row, canReroll, armedReroll)
 
 	local track = Instance.new("Frame")
 	track.Position = UDim2.fromOffset(8, 42)
@@ -331,8 +319,8 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	round(track, 6)
 
 	local fill = Instance.new("Frame")
-	fill.Size = UDim2.fromScale(ratio, 1)
-	fill.BackgroundColor3 = if row.claimed then DISABLED elseif done then GREEN else BLUE
+	fill.Size = UDim2.fromScale(rowState.ratio, 1)
+	fill.BackgroundColor3 = rowState.fillColor
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 	round(fill, 6)
@@ -347,59 +335,48 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		Enum.TextXAlignment.Center
 	)
 	pctLabel.ZIndex = 2
-	pctLabel.Text = if row.claimed
-		then string.format("[Claimed] %d / %d", math.floor(row.progress), math.floor(row.target))
-		elseif done then string.format(
-			"[Done] %d / %d",
-			math.floor(row.progress),
-			math.floor(row.target)
-		)
-		else string.format("%d / %d", math.floor(row.progress), math.floor(row.target))
+	pctLabel.Text = rowState.progressText
 
-	local canSwapThis = canReroll and not row.claimed and row.progress <= 0
-	local isArmed = armedReroll == row.index
+	local rerollState = rowState.rerollState
 	local rerollBtn = makeButton(
 		card,
-		if isArmed then "Confirm?" else "Reroll",
-		if isArmed then AMBER elseif canSwapThis then BLUE else DISABLED,
+		rerollState.label,
+		rerollState.backgroundColor,
 		UDim2.fromOffset(76, 44),
 		UDim2.new(1, -182, 0, 32)
 	)
-	if isArmed then
-		rerollBtn.TextColor3 = P.ON_GOLD
-	end
-	rerollBtn.AutoButtonColor = canSwapThis
+	rerollBtn.TextColor3 = rerollState.textColor
+	rerollBtn.AutoButtonColor = rerollState.autoButtonColor
 	rerollBtn.Activated:Connect(function()
-		if not canSwapThis then
-			return
-		end
-		if armedReroll ~= row.index then
-			armedReroll = row.index
+		local shouldFire, nextArmed =
+			JobsHelper.stepReroll(rerollState.canSwap, armedReroll, row.index)
+		if shouldFire then
+			armedReroll = nil
+			Remotes.get("JobAction"):FireServer("reroll", row.index)
+		elseif nextArmed ~= armedReroll then
+			armedReroll = nextArmed
 			render()
-			return
 		end
-		armedReroll = nil
-		Remotes.get("JobAction"):FireServer("reroll", row.index)
 	end)
 
-	local claimReady = done and not row.claimed
+	local claimState = rowState.claimState
 	local claimBtn = makeButton(
 		card,
-		if row.claimed then "Claimed" elseif claimReady then "Claim" else "In Progress",
-		if claimReady then GREEN else DISABLED,
+		claimState.label,
+		claimState.backgroundColor,
 		UDim2.fromOffset(92, 44),
 		UDim2.new(1, -100, 0, 32)
 	)
-	claimBtn.AutoButtonColor = claimReady
+	claimBtn.AutoButtonColor = claimState.autoButtonColor
 	claimBtn.Activated:Connect(function()
-		if not claimReady then
+		if not claimState.ready then
 			return
 		end
 		armedReroll = nil
 		pendingToken += 1
 		local token = pendingToken
 		Remotes.get("JobAction"):FireServer("claim", row.index)
-		task.delay(4, function()
+		task.delay(JobsHelper.TIMEOUT_SECONDS, function()
 			if pendingToken == token then
 				errorText = "Claim did not answer in time. Please try again."
 				if frame.Visible then
@@ -409,8 +386,8 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		end)
 	end)
 
-	if not primaryControl and (claimReady or canSwapThis) then
-		primaryControl = if claimReady then claimBtn else rerollBtn
+	if not primaryControl and (claimState.ready or rerollState.canSwap) then
+		primaryControl = if claimState.ready then claimBtn else rerollBtn
 	end
 end
 
@@ -418,26 +395,34 @@ render = function()
 	clearList()
 	primaryControl = nil
 
-	if errorText then
-		addMessageCard("Error: " .. errorText, P.ERROR, "Retry", function()
+	local boardState = JobsHelper.resolveBoardState({
+		isLoading = isLoading,
+		errorText = errorText,
+		rows = if jobsState then jobsState.rows else nil,
+		canReroll = if jobsState then jobsState.canReroll else nil,
+	})
+
+	if boardState == "error" then
+		addMessageCard("Error: " .. (errorText :: string), P.ERROR, Strings.t("RETRY"), function()
 			requestOpen()
 			render()
 		end)
 		footerLabel.Text = formatResetCountdown()
-	elseif isLoading and not jobsState then
-		addMessageCard("Loading daily jobs...", MUTED, nil, nil)
+	elseif boardState == "loading" then
+		addMessageCard(Strings.t("LOADING"), MUTED, nil, nil)
 		footerLabel.Text = formatResetCountdown()
-	elseif not jobsState or #jobsState.rows == 0 then
-		addMessageCard("No daily jobs available right now.", MUTED, "Refresh", function()
+	elseif boardState == "empty" then
+		addMessageCard("No daily jobs available right now.", MUTED, Strings.t("RETRY"), function()
 			requestOpen()
 			render()
 		end)
 		footerLabel.Text = formatResetCountdown()
 	else
-		for _, row in jobsState.rows do
-			addJobRow(row, jobsState.canReroll)
+		local state = jobsState :: JobPayload
+		for _, row in state.rows do
+			addJobRow(row, state.canReroll)
 		end
-		local rerollNote = if jobsState.canReroll
+		local rerollNote = if state.canReroll
 			then "1 free reroll left (0 progress)"
 			else "Daily reroll used"
 		footerLabel.Text = formatResetCountdown() .. "  •  " .. rerollNote
@@ -452,18 +437,13 @@ render = function()
 	end
 end
 
-openButton:GetAttributeChangedSignal("RefreshTick"):Connect(function()
-	if frame.Visible then
-		render()
-	end
-end)
-
-local function syncOpenButton()
-	local active = hasSeenState or ReplicatedStorage:GetAttribute("DailyJobsActive") == true
+local function syncOpenButton(): boolean
+	local active = JobsHelper.isBoardActive(ReplicatedStorage:GetAttribute("DailyJobsActive"))
 	openButton.Visible = active
 	if not active then
 		frame.Visible = false
 	end
+	return active
 end
 ReplicatedStorage:GetAttributeChangedSignal("DailyJobsActive"):Connect(syncOpenButton)
 syncOpenButton()
@@ -505,8 +485,7 @@ end
 Remotes.get("JobState").OnClientEvent:Connect(function(payload: unknown)
 	pendingToken += 1
 	isLoading = false
-	hasSeenState = true
-	syncOpenButton()
+	local active = syncOpenButton()
 
 	if typeof(payload) ~= "table" then
 		errorText = "Invalid daily jobs data received."
@@ -548,7 +527,7 @@ Remotes.get("JobState").OnClientEvent:Connect(function(payload: unknown)
 		canReroll = raw.canReroll == true,
 		error = nil,
 	}
-	if raw.open == true then
+	if raw.open == true and active then
 		frame.Visible = true
 	end
 	if frame.Visible then
