@@ -38,3 +38,10 @@ The Manager's plan is docs/RELEASE_PLAN.md (priorities, lane tasks, Studio-only-
 
 ## Art tools on the PC
 Pillow is installed (python). Blender 5.3.1: "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" (not on PATH; call it by full path, e.g. blender.exe --background --python tools/art/car_kit.py).
+
+## Scheduled workers (Hermes jobs)
+- Motor Tycoon Manager: hourly at :30 (plans, queues, checks).
+- Claude Dev: every 2 hours at :10, runs python tools/hermes/lane.py claude docs/CLAUDE_DEV_PROMPT.md (resumes the saved Claude chat).
+- Codex Dev: every 2 hours at :20 on odd hours, runs lane.py codex docs/CODEX_DEV_PROMPT.md (resumes the saved Codex chat).
+- Gemini: Antigravity automation, hourly at :00 (reads the ticket queue).
+All output shows in `hermes cron runs`; the Manager still reads results from docs/BOARD.md.
