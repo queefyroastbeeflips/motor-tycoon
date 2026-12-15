@@ -2294,3 +2294,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C44 content gap check. Fixed TowRules key Offroad to Offroad4x4 (offroad truck had rating 0 in the table; it is not a tow body so no live effect). Gaps left: 5 roster tow vehicles need meshes.
 
 2026-12-15 (claude): C56 audit: part and wreck caps already in code; added server-cap (150) test. Per-region caps and far-wreck streaming not built (no measured need; Studio profile first).
+
+2026-12-15 (claude): C58 weekly haul board data, flag weeklyHaul OFF. Per-server and in memory (resets weekly, not saved), no coins. CivicBoards Haul board needs to read ReplicatedStorage attribute WeeklyHaulTop ("Name:kg|..."); asked via AI_LANES. Studio: sell goods with flag on, check attribute.

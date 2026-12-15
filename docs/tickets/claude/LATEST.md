@@ -1,6 +1,6 @@
-# Claude run report 2026-12-15 (run 41, 18:29Z)
-Done: C56. Existing caps found: 12 loose parts per player, 150 per server (hasRoom gates strips; spawnFor itself does not refuse), 2 live conditional wrecks, 1 Hz parts tick. Added a server-cap test in test_part_world. Not built: per-region caps and far-wreck streaming, because there is no measured need and no Studio profile.
-Checks: --require-types and stylua src as run just before this report; see BOARD.
-Studio: not used. Blocked: none.
-Open: C54 (owner pick of retention A-D + schema bump), C57 (moderation open questions), C58, C40 (no Lighting clock in harness).
-Next: C58 small fun feature from docs/IDEAS.md behind a flag; stress sim sinks for vehicles.
+# Claude run report 2026-12-15 (run 42, 18:32Z)
+Done: C58 weekly haul board (IDEAS #9): Config/WeeklyHaul.luau, WeeklyHaulService.luau, one-line hook in EconomyService.sellAll, flag weeklyHaul (off), tests/test_weekly_haul.luau. Per-server, in memory, kg clamped per sale, no coins. Publishes ReplicatedStorage attr WeeklyHaulTop for the board props; request filed in AI_LANES.
+Checks: --require-types exit 0, types 0 new, 115 PASS, stylua src 0.
+Studio: not used (needs check: sell goods with flag on). Blocked: none.
+Open: C54 (owner pick + schema bump), C57 (moderation open questions), C40 (no Lighting clock in harness). Service not yet required from init.server (it needs no start()).
+Next: C57 once questions are answered; stress sim vehicle sinks; persist weekly haul if owner wants cross-server.

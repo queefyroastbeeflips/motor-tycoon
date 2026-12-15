@@ -9,6 +9,7 @@ local ObjectiveService = require(script.Parent.ObjectiveService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local FriendsService = require(script.Parent.FriendsService)
 local TruckStock = require(script.Parent.TruckStock)
+local WeeklyHaulService = require(script.Parent.WeeklyHaulService)
 
 local EconomyService = {}
 
@@ -41,6 +42,7 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 	DataService.markDirty(player)
 	ObjectiveService.report(player, "sell")
 	JobService.note(player, "sell_kg", nil, qty)
+	WeeklyHaulService.note(player, qty * def.weight)
 	ProgressionService.check(player)
 	return earned
 end

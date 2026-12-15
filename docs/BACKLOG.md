@@ -144,4 +144,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C55 BUILD DataStore safety: already shipped (retry with backoff, session lock, save on leave and BindToClose in DataService; tests test_datastore_failures, test_game_data, test_migrate). Known gap: newer-schema relabel, reported to the DataService lane.
 - [x] C56 Performance pass: caps already exist (12 loose parts per player, 150 per server, 2 live night/storm wrecks, parts tick at 1 Hz, no server per-frame part work); added server-cap test in test_part_world
 - [ ] C57 BUILD moderation basics from the C20 design: mute, block and report remotes for chat and trade, with server limits.
-- [~] C58 BUILD a small new fun feature of your choice from docs/IDEAS.md that fits the core loop, behind a flag, with Config, server, client hooks and a note in docs.
+- [x] C58 Weekly haul board numbers (IDEAS #9): Config/WeeklyHaul, WeeklyHaulService, hook in EconomyService.sellAll, flag weeklyHaul OFF, tests/test_weekly_haul. Board UI hook (reads ReplicatedStorage attr WeeklyHaulTop) is a request to the UI lane.
