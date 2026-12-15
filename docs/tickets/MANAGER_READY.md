@@ -3,6 +3,8 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**TOP PRIORITY (management 16:55): C97 QA self-test harness before anything else; QA keeps reporting NOT TESTED.**
+1. **C97** - QA HARNESS (do first): build a Studio-only in-Play self test, guarded by RunService:IsStudio(), exposed as a ServerStorage BindableFunction named DevQA. One call runs headless server-side checks and returns a plain PASS/FAIL table, covering: DataService save then reload round trip through the _TEST store for a test player (cash and vehicles survive, fresh profile works, migrate old shape), recall fee and cooldown (TruckHelp), radio clue text, wreck story reveal, rope strain multiplier in rain, town rep gain, retention comeback bonus, moderation block hides trade, trading kill switch, Good Samaritan, MoveGuard grace. Print the table to the Output and return it. Add it to docs/STUDIO_QA_PROMPT.md as the first thing QA runs in Play. This replaces most 'NOT TESTED' lines.
 **Owner priority (2026-12-15): build real features, tests only to protect them. Check docs/BOARD.md before starting an item; if it is already built, drop it and say so.** Commit per task. Checks each time: `python tools/run_tests.py --require-types`, `stylua --check src`, `selene src`.
 
 Done and off the list: C77-C89 (C84 first-sale moment, C86 28-day arc, C88 monetization doc, C89 research reread), C78-C83 release items, C54, C57, C61, C62 (flags stay OFF), CI fix for selene fromOffset (CI green on 8020c32).

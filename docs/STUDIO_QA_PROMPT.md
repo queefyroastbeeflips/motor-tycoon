@@ -51,3 +51,7 @@ Test saving and rejoining in the main dev place in Studio (no publishing). DataS
 
 ## Never wait for the owner (owner decision 2026-12-15)
 The owner cannot see questions asked in the Hermes chats. When you reach a choice that is the owner's (balance numbers, which option, design picks), do not stop and do not ask: choose what is best for the game and the player using the design docs and the economy sim, write it in docs/DECISIONS.md as "2026-MM-DD (lane, owner may veto): <choice> because <reason>", and keep building. Only these stay with the owner and are never done by an AI: publishing or releasing, credentials, spending money. Anything marked owner-pending in older notes is now yours to decide.
+
+
+## Do not copy forward NOT TESTED (management 2026-12-15)
+Each run, re-attempt every check; never copy the previous report's NOT TESTED list. Replace "published save/rejoin" with the Studio test: the save/rejoin round trip runs in Studio against the _TEST store (no private universe is needed, nothing is published). Once ServerStorage.DevQA exists (task C97), invoke it first in Play and paste its PASS/FAIL table into your report. Only list something as NOT TESTED if you actually tried and it could not run, and say what blocked it.
