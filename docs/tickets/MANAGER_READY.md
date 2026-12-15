@@ -25,7 +25,7 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 
 ## Gemini
 
-**DONE (13:34Z): `G36`–`G43` all landed on `main` (`e18f1b2`..`cca1a64`); all Gemini items (`G1`–`G43`) in `docs/BACKLOG.md` are marked `[x]`.** Notice `G41` treats missing `DailyJobsActive` as OFF (`JobsHelper.isBoardActive(nil) == false`) until replicated by server.
+**COOLDOWN - 5 hour usage is used up (agy usage: 5h 0%, resets 2026-12-15T16:44:51Z).** Do not start new work until it measures above 30%; the watchdog reactivates this queue automatically.
 
 1. **G36 (`e18f1b2`) — DONE:** Extended `tests/test_ui_contracts.luau` (section 5) and `tools/run_tests.py` (`ALL_CLIENT_SOURCES`) covering all 19 interactive `RunUiAudit` UI scripts (`>= 44 px` targets + runtime `UiKit.enforce` check + 3 `HUD_DISPLAY` scripts).
 2. **G37 (`e445a96`) — DONE:** Added `tests/test_icon_coverage.luau`, added badge/pass/shop/region coverage helpers to `src/client/IconSheet.luau`, and listed fallbacks in `docs/ICONS_STATUS.md`.
