@@ -62,6 +62,15 @@ check(
 	datas[player].settings.adminMode == nil and datas[player].settings.sfxVolume == 0.4,
 	"saved settings untouched"
 )
+check(Service.set(player, "reducedMotion", 1) == false, "number for a toggle refused")
+check(Service.set(player, "reducedMotion", "true") == false, "string for a toggle refused")
+check(Service.set(player, "reducedMotion", nil) == false, "nil for a toggle refused")
+check(Service.set(player, "sfxVolume", math.huge) ~= nil, "infinite volume does not error")
+check(
+	datas[player].settings.reducedMotion == nil and (datas[player].settings.sfxVolume or 0) <= 1,
+	"no toggle written, volume never above its max"
+)
+check(Service.set(player, string.rep("k", 100000), true) == false, "giant key refused")
 check(dirty == 1, "no dirty mark for rejected input")
 
 -- No profile (not loaded yet): refused, no error.
