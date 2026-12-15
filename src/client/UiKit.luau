@@ -152,10 +152,135 @@ UiKit.TYPE_SCALE = {
 }
 
 UiKit.MIN_READABLE_TEXT = 11
+UiKit.MIN_BODY_TEXT = 14
+
+UiKit.VIEWPORTS = {
+	PHONE_PORTRAIT = Vector2.new(360, 640),
+	PHONE_LANDSCAPE = Vector2.new(640, 360),
+	TABLET_PORTRAIT = Vector2.new(768, 1024),
+	TABLET_LANDSCAPE = Vector2.new(1024, 768),
+	DESKTOP = Vector2.new(1920, 1080),
+}
+
+export type SafeAreaInsets = {
+	top: number,
+	bottom: number,
+	left: number,
+	right: number,
+}
+
+export type FitRect = {
+	width: number,
+	height: number,
+	left: number,
+	top: number,
+	right: number,
+	bottom: number,
+	fitsSafeArea: boolean,
+}
 
 local MIN_TOUCH = 44
+local MIN_PANEL_W = 260
+local MIN_PANEL_H = 220
+local BOTTOM_HUD_MARGIN = 100
 local fittedFrames: { [GuiObject]: Vector2 } = setmetatable({}, { __mode = "k" }) :: any
 local layoutHooked = false
+
+local function finitePositive(value: number?, fallback: number): number
+	if typeof(value) == "number" and value == value and value > 0 and value < math.huge then
+		return value
+	end
+	return fallback
+end
+
+-- Returns safe-area insets keeping modal panels clear of top banners and bottom HUD bars across phone, tablet, and desktop.
+function UiKit.safeAreaInsets(viewportW: number, viewportH: number): SafeAreaInsets
+	local vw = finitePositive(viewportW, 1920)
+	local vh = finitePositive(viewportH, 1080)
+	local sideInset = vw * 0.04
+	if vh < 500 then
+		return {
+			top = 8,
+			bottom = BOTTOM_HUD_MARGIN,
+			left = sideInset,
+			right = sideInset,
+		}
+	elseif vw < 1530 then
+		return {
+			top = 98,
+			bottom = BOTTOM_HUD_MARGIN,
+			left = sideInset,
+			right = sideInset,
+		}
+	end
+	return {
+		top = math.max(0, 0.1 * vh + 32),
+		bottom = math.max(0, 0.1 * vh - 8),
+		left = sideInset,
+		right = sideInset,
+	}
+end
+
+-- Computes exact UiKit.fit panel bounds and verifies the panel stays within viewport safe-area margins.
+function UiKit.fitRect(viewportW: number, viewportH: number, maxW: number, maxH: number): FitRect
+	local vw = finitePositive(viewportW, 1920)
+	local vh = finitePositive(viewportH, 1080)
+	local capW = math.max(MIN_PANEL_W, finitePositive(maxW, 480))
+	local capH = math.max(MIN_PANEL_H, finitePositive(maxH, 420))
+	local insets = UiKit.safeAreaInsets(vw, vh)
+
+	local rawW = 0.92 * vw
+	local rawH: number
+	local anchorY: number
+	local posY: number
+	if vh < 500 then
+		rawH = vh - 108
+		anchorY = 1
+		posY = vh - BOTTOM_HUD_MARGIN
+	elseif vw < 1530 then
+		rawH = vh - 198
+		anchorY = 1
+		posY = vh - BOTTOM_HUD_MARGIN
+	else
+		rawH = 0.8 * vh - 24
+		anchorY = 0.5
+		posY = 0.5 * vh + 20
+	end
+
+	local width = math.clamp(rawW, MIN_PANEL_W, capW)
+	local height = math.clamp(rawH, MIN_PANEL_H, capH)
+	local left = 0.5 * vw - 0.5 * width
+	local right = left + width
+	local top = posY - anchorY * height
+	local bottom = top + height
+
+	local eps = 1e-6
+	local fitsSafeArea = left >= -eps
+		and right <= vw + eps
+		and top >= -eps
+		and bottom <= vh - insets.bottom + eps
+		and left >= insets.left - eps
+		and right <= vw - insets.right + eps
+		and top >= insets.top - eps
+
+	return {
+		width = width,
+		height = height,
+		left = left,
+		top = top,
+		right = right,
+		bottom = bottom,
+		fitsSafeArea = fitsSafeArea,
+	}
+end
+
+-- Clamps readable primary body/button text size to at least UiKit.MIN_BODY_TEXT (14 px).
+function UiKit.enforceMinBodyText(size: number?): number
+	if typeof(size) ~= "number" or size ~= size or size == math.huge or size == -math.huge then
+		return UiKit.MIN_BODY_TEXT
+	end
+	return math.max(UiKit.MIN_BODY_TEXT, size)
+end
 
 local function applyFitLayout(frame: GuiObject, maxW: number, maxH: number)
 	local camera = Workspace.CurrentCamera
@@ -163,18 +288,18 @@ local function applyFitLayout(frame: GuiObject, maxW: number, maxH: number)
 	local limit = frame:FindFirstChildOfClass("UISizeConstraint")
 		or Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(maxW, maxH)
-	limit.MinSize = Vector2.new(260, 220)
+	limit.MinSize = Vector2.new(MIN_PANEL_W, MIN_PANEL_H)
 	limit.Parent = frame
 
 	if viewport.Y < 500 then
 		-- Short phone screens (e.g. 640x360): anchor above CarryHud (1, -64, 30 px tall) and bottom buttons.
 		frame.AnchorPoint = Vector2.new(0.5, 1)
-		frame.Position = UDim2.new(0.5, 0, 1, -100)
+		frame.Position = UDim2.new(0.5, 0, 1, -BOTTOM_HUD_MARGIN)
 		frame.Size = UDim2.new(0.92, 0, 1, -108)
 	elseif viewport.X < 1530 then
 		-- Narrow / portrait screens (e.g. 360x640): keep panel above CarryHud (1, -64) and below top banners.
 		frame.AnchorPoint = Vector2.new(0.5, 1)
-		frame.Position = UDim2.new(0.5, 0, 1, -100)
+		frame.Position = UDim2.new(0.5, 0, 1, -BOTTOM_HUD_MARGIN)
 		frame.Size = UDim2.new(0.92, 0, 1, -198)
 	else
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)

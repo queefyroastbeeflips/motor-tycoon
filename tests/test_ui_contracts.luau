@@ -1,7 +1,12 @@
 -- Offline UI contract tests (G25): checks modal UI contracts (UiKit.fit, UiKit.enforce / 44 px targets,
 -- Strings, close path) across every client ScreenGui script plus UiKit layout/enforce runtime guarantees.
 local load = newServer({}, nil)
-local UiKit = load("UiKit")
+local savedVector2New = (Vector2 :: any).new;
+(Vector2 :: any).new = function(x: number?, y: number?): any
+	return { X = x or 0, Y = y or 0 }
+end
+local UiKit = load("UiKit");
+(Vector2 :: any).new = savedVector2New
 local Strings = load("Strings")
 local HudPolish = load("HudPolish")
 
@@ -390,6 +395,246 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 			check(hasAny(src, spec.retryMarkers), spec.file .. " renders Retry action on timeout")
 			check(hasAny(src, spec.emptyMarkers), spec.file .. " renders explicit empty-state copy")
+		end
+	end
+end
+
+-- 7. Tablet and phone layout contracts: safe-area + min text size 14 px across every modal panel (G49).
+check(UiKit.MIN_BODY_TEXT == 14, "UiKit.MIN_BODY_TEXT == 14")
+check(UiKit.TYPE_SCALE.BODY >= 14, "UiKit.TYPE_SCALE.BODY >= 14")
+check(UiKit.TYPE_SCALE.HEADING >= 14, "UiKit.TYPE_SCALE.HEADING >= 14")
+check(UiKit.TYPE_SCALE.TITLE >= 14, "UiKit.TYPE_SCALE.TITLE >= 14")
+check(typeof(UiKit.safeAreaInsets) == "function", "UiKit.safeAreaInsets exported")
+check(typeof(UiKit.fitRect) == "function", "UiKit.fitRect exported")
+check(typeof(UiKit.enforceMinBodyText) == "function", "UiKit.enforceMinBodyText exported")
+check(UiKit.enforceMinBodyText(nil) == 14, "enforceMinBodyText(nil) returns 14")
+check(UiKit.enforceMinBodyText(11) == 14, "enforceMinBodyText(11) clamps to 14")
+check(UiKit.enforceMinBodyText(16) == 16, "enforceMinBodyText(16) preserves 16")
+
+local EXPECTED_VIEWPORTS: { { key: string, w: number, h: number } } = {
+	{ key = "PHONE_PORTRAIT", w = 360, h = 640 },
+	{ key = "PHONE_LANDSCAPE", w = 640, h = 360 },
+	{ key = "TABLET_PORTRAIT", w = 768, h = 1024 },
+	{ key = "TABLET_LANDSCAPE", w = 1024, h = 768 },
+	{ key = "DESKTOP", w = 1920, h = 1080 },
+}
+
+check(typeof(UiKit.VIEWPORTS) == "table", "UiKit.VIEWPORTS exported")
+for _, vpSpec in EXPECTED_VIEWPORTS do
+	local vp = UiKit.VIEWPORTS[vpSpec.key]
+	check(
+		vp ~= nil and vp.X == vpSpec.w and vp.Y == vpSpec.h,
+		string.format("UiKit.VIEWPORTS.%s == %dx%d", vpSpec.key, vpSpec.w, vpSpec.h)
+	)
+	local insets = UiKit.safeAreaInsets(vpSpec.w, vpSpec.h)
+	check(
+		insets.top > 0 and insets.bottom > 0 and insets.left > 0 and insets.right > 0,
+		string.format("UiKit.safeAreaInsets(%dx%d) positive on all edges", vpSpec.w, vpSpec.h)
+	)
+end
+
+local clippedRect = UiKit.fitRect(200, 240, 480, 420)
+check(clippedRect.fitsSafeArea == false, "UiKit.fitRect detects clipping on undersized viewport")
+
+if type(CLIENT_SOURCES) == "table" then
+	local ConvoyHelper = load("ConvoyHelper")
+	local LoadingHelper = load("LoadingHelper")
+
+	local function resolveModalFitSizes(
+		filename: string,
+		source: string,
+		vpW: number,
+		vpH: number
+	): { { w: number, h: number } }
+		local sizes: { { w: number, h: number } } = {}
+		for wStr, hStr in string.gmatch(source, "UiKit%.fit%([^,]+,%s*(%d+)%s*,%s*(%d+)%s*%)") do
+			local w, h = tonumber(wStr), tonumber(hStr)
+			if w and h then
+				table.insert(sizes, { w = w, h = h })
+			end
+		end
+		if string.find(source, "UiKit.fit(panel, max.X, max.Y)", 1, true) ~= nil then
+			for wStr, hStr in string.gmatch(source, "Vector2%.new%(%s*(%d+)%s*,%s*(%d+)%s*%)") do
+				local w, h = tonumber(wStr), tonumber(hStr)
+				if w and h and w >= 260 and h >= 220 then
+					table.insert(sizes, { w = w, h = h })
+				end
+			end
+		end
+		if filename == "ConvoyUi.client.luau" then
+			check(
+				string.find(source, "ConvoyHelper.PANEL_MAX_W", 1, true) ~= nil,
+				"ConvoyUi uses ConvoyHelper.PANEL_MAX_W"
+			)
+			table.insert(sizes, { w = ConvoyHelper.PANEL_MAX_W, h = ConvoyHelper.PANEL_MAX_H })
+		elseif filename == "Starter.client.luau" then
+			check(
+				string.find(source, "LoadingHelper.welcomeLayout", 1, true) ~= nil,
+				"Starter uses LoadingHelper.welcomeLayout"
+			)
+			local layout = LoadingHelper.welcomeLayout(vpW, vpH, 1)
+			table.insert(sizes, { w = layout.maxW, h = layout.maxH })
+		elseif filename == "MapScreen.client.luau" then
+			local legendStr = string.match(source, "local LEGEND_WIDTH%s*=%s*(%d+)")
+			local legendW = if legendStr then tonumber(legendStr) :: number else 200
+			local maxHeight = if vpH < 500
+				then vpH - 132
+				elseif vpW < 1530 then vpH - 222
+				else math.floor(vpH * 0.8) - 24
+			local mapSize = math.clamp(math.floor(math.min(vpW * 0.92 - 24, maxHeight)), 200, 560)
+			table.insert(sizes, { w = mapSize + legendW + 24, h = mapSize + 24 })
+		end
+		return sizes
+	end
+
+	local function hasPrimaryMin14Text(filename: string, source: string): (boolean, string)
+		if
+			string.find(source, "UiKit.TYPE_SCALE.BODY", 1, true) ~= nil
+			or string.find(source, "UiKit.TYPE_SCALE.HEADING", 1, true) ~= nil
+			or string.find(source, "UiKit.TYPE_SCALE.TITLE", 1, true) ~= nil
+			or string.find(source, "UiKit.enforceMinBodyText", 1, true) ~= nil
+		then
+			return true, "uses UiKit.TYPE_SCALE / enforceMinBodyText"
+		end
+
+		for numStr in string.gmatch(source, "UiKit%.fontSize%(%s*(%d+)%s*%)") do
+			local n = tonumber(numStr)
+			if n and n >= 14 then
+				return true, "uses UiKit.fontSize(" .. numStr .. ")"
+			end
+		end
+		for numStr in string.gmatch(source, "scaledSize%(%s*(%d+)%s*%)") do
+			local n = tonumber(numStr)
+			if n and n >= 14 then
+				return true, "uses scaledSize(" .. numStr .. ")"
+			end
+		end
+		for numStr in string.gmatch(source, "constrainText%([^,]+,%s*(%d+)") do
+			local n = tonumber(numStr)
+			if n and n >= 14 then
+				return true, "uses constrainText >= " .. numStr
+			end
+		end
+		for numStr in string.gmatch(source, "MaxTextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			if n and n >= 14 then
+				return true, "uses MaxTextSize = " .. numStr
+			end
+		end
+		for numStr in string.gmatch(source, "TextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			if n and n >= 14 then
+				return true, "uses TextSize = " .. numStr
+			end
+		end
+
+		-- Pure TextScaled = true modals (e.g. DecorUi, PlotAccessUi) without any < 14 px text cap.
+		if string.find(source, "TextScaled = true", 1, true) ~= nil then
+			local hasLowCap = false
+			for numStr in string.gmatch(source, "MaxTextSize%s*=%s*(%d+)") do
+				local n = tonumber(numStr)
+				if n and n < 14 then
+					hasLowCap = true
+				end
+			end
+			if not hasLowCap then
+				return true, "uses uncapped TextScaled = true"
+			end
+		end
+
+		return false, filename .. " missing >= 14 px primary body/heading/button text target"
+	end
+
+	local PRIMARY_BUTTON_TEXTSIZE_RE = {
+		"button%.TextSize%s*=%s*(%d+)",
+		"close%.TextSize%s*=%s*(%d+)",
+		"retry%.TextSize%s*=%s*(%d+)",
+		"go%.TextSize%s*=%s*(%d+)",
+		"made%.TextSize%s*=%s*(%d+)",
+		"btn%.TextSize%s*=%s*(%d+)",
+	}
+
+	local modalNames: { string } = {}
+	for filename in MODAL_PANELS do
+		table.insert(modalNames, filename)
+	end
+	table.sort(modalNames)
+
+	for _, filename in modalNames do
+		local source = CLIENT_SOURCES[filename]
+		check(source ~= nil, filename .. " present for G49 layout contract")
+		if source then
+			for _, vpSpec in EXPECTED_VIEWPORTS do
+				local fitSpecs = resolveModalFitSizes(filename, source, vpSpec.w, vpSpec.h)
+				check(
+					#fitSpecs >= 1,
+					string.format(
+						"%s exposes at least one UiKit.fit size at %s",
+						filename,
+						vpSpec.key
+					)
+				)
+				local insets = UiKit.safeAreaInsets(vpSpec.w, vpSpec.h)
+				for idx, spec in fitSpecs do
+					local rect = UiKit.fitRect(vpSpec.w, vpSpec.h, spec.w, spec.h)
+					check(
+						rect.fitsSafeArea == true,
+						string.format(
+							"%s fit#%d (%dx%d) fits safe area on %s (%dx%d)",
+							filename,
+							idx,
+							spec.w,
+							spec.h,
+							vpSpec.key,
+							vpSpec.w,
+							vpSpec.h
+						)
+					)
+					check(
+						rect.left >= 0
+							and rect.right <= vpSpec.w
+							and rect.top >= 0
+							and rect.bottom <= vpSpec.h - insets.bottom + 1e-6,
+						string.format(
+							"%s fit#%d non-clipping bounds on %s (L=%.1f T=%.1f R=%.1f B=%.1f)",
+							filename,
+							idx,
+							vpSpec.key,
+							rect.left,
+							rect.top,
+							rect.right,
+							rect.bottom
+						)
+					)
+					check(
+						rect.width >= 260 and rect.height >= 220,
+						string.format(
+							"%s fit#%d meets minimum 260x220 size on %s",
+							filename,
+							idx,
+							vpSpec.key
+						)
+					)
+				end
+			end
+
+			local okText, reason = hasPrimaryMin14Text(filename, source)
+			check(okText, filename .. " primary text >= 14 px (" .. reason .. ")")
+			for _, pat in PRIMARY_BUTTON_TEXTSIZE_RE do
+				for numStr in string.gmatch(source, pat) do
+					local n = tonumber(numStr)
+					if n then
+						check(
+							n >= 14,
+							string.format(
+								"%s primary button literal TextSize %d >= 14",
+								filename,
+								n
+							)
+						)
+					end
+				end
+			end
 		end
 	end
 end
