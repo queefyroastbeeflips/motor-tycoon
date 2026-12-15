@@ -1,8 +1,10 @@
 --!strict
 -- Roll screen (flag rolls). Shows every outcome and its percentage before the Roll button. Display only: the server
 -- decides what may be rolled, charges Bolts and picks the result. State arrives in RollState.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -129,6 +131,7 @@ list.Position = UDim2.fromOffset(14, 82)
 list.BackgroundColor3 = Color3.fromRGB(40, 43, 52)
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 8
+list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
@@ -137,6 +140,10 @@ round(list, 8)
 local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16, WHITE)
 odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
+
+local retryButton =
+	makeButton(list, "Retry", P.BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 0, 52))
+retryButton.Visible = false
 
 local result = makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, GOLD)
 result.TextScaled = true
@@ -182,20 +189,50 @@ end
 
 local crateId: string? = nil
 local waiting = false
+local isLoading = false
+local errorText: string? = nil
+local openToken = 0
+local last: any = nil
+local selected = 1
+
+local render: () -> ()
+
+local function requestOpen()
+	openToken += 1
+	local token = openToken
+	isLoading = true
+	errorText = nil
+	result.Text = ""
+	Remotes.get("RollAction"):FireServer("open")
+	task.delay(4, function()
+		if openToken == token and isLoading then
+			isLoading = false
+			errorText = "Could not load crate odds. Check connection and try again."
+			if frame.Visible then
+				render()
+			end
+		end
+	end)
+end
 
 openButton.Activated:Connect(function()
 	if frame.Visible then
 		frame.Visible = false
 	else
-		result.Text = ""
-		Remotes.get("RollAction"):FireServer("open")
+		frame.Visible = true
+		requestOpen()
+		render()
 	end
+end)
+retryButton.Activated:Connect(function()
+	requestOpen()
+	render()
 end)
 close.Activated:Connect(function()
 	frame.Visible = false
 end)
 rollButton.Activated:Connect(function()
-	if waiting or not crateId then
+	if waiting or isLoading or errorText or not crateId then
 		return
 	end
 	waiting = true
@@ -203,19 +240,67 @@ rollButton.Activated:Connect(function()
 	Remotes.get("RollAction"):FireServer("roll", crateId)
 	-- A dropped request must not leave the button stuck.
 	task.delay(5, function()
-		waiting = false
+		if waiting then
+			waiting = false
+			if frame.Visible then
+				result.Text = "Roll timed out. Tap Roll to try again."
+			end
+		end
 	end)
 end)
 
-local last: any = nil
-local selected = 1
-
-local function render()
-	local state = last
-	local crate = state and (state.crates[selected] or state.crates[1])
-	if not crate then
+render = function()
+	retryButton.Visible = false
+	if errorText then
+		crateId = nil
+		for _, tab in tabs do
+			tab.Visible = false
+		end
+		bolts.Text = "Gold Bolts: -"
+		odds.TextColor3 = Color3.fromRGB(255, 130, 120)
+		odds.Text = errorText
+		retryButton.Visible = true
+		rollButton.Text = "Unavailable"
+		rollButton.AutoButtonColor = false
+		rollButton.BackgroundColor3 = P.DISABLED
+		if
+			frame.Visible
+			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		then
+			GuiService.SelectedObject = retryButton
+		end
 		return
 	end
+	if isLoading and not last then
+		crateId = nil
+		for _, tab in tabs do
+			tab.Visible = false
+		end
+		bolts.Text = "Gold Bolts: ..."
+		odds.TextColor3 = P.MUTED
+		odds.Text = "Loading crates and drop odds..."
+		rollButton.Text = "Loading..."
+		rollButton.AutoButtonColor = false
+		rollButton.BackgroundColor3 = P.DISABLED
+		return
+	end
+	local state = last
+	if not state or #state.crates == 0 then
+		crateId = nil
+		for _, tab in tabs do
+			tab.Visible = false
+		end
+		bolts.Text = if state and typeof(state.bolts) == "number"
+			then string.format("Gold Bolts: %d", state.bolts)
+			else "Gold Bolts: 0"
+		odds.TextColor3 = P.MUTED
+		odds.Text = "No crates are available right now."
+		rollButton.Text = "No crates"
+		rollButton.AutoButtonColor = false
+		rollButton.BackgroundColor3 = P.DISABLED
+		return
+	end
+	local crate = state.crates[selected] or state.crates[1]
 	crateId = crate.id
 	for i, tab in tabs do
 		local other = state.crates[i]
@@ -226,6 +311,7 @@ local function render()
 			else Color3.fromRGB(46, 49, 58)
 	end
 	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
+	odds.TextColor3 = WHITE
 	odds.Text = table.concat(crate.lines, "\n")
 	local canRoll = state.allowed == true and state.bolts >= crate.price
 	rollButton.Text = if state.allowed ~= true
@@ -244,10 +330,31 @@ for i, tab in tabs do
 end
 
 Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
-	if typeof(state) ~= "table" or typeof(state.crates) ~= "table" then
+	openToken += 1
+	isLoading = false
+	waiting = false
+	if typeof(state) ~= "table" then
+		errorText = "Invalid crate data received."
+		if frame.Visible then
+			render()
+		end
 		return
 	end
-	waiting = false
+	if typeof(state.error) == "string" and state.error ~= "" then
+		errorText = state.error
+		if frame.Visible then
+			render()
+		end
+		return
+	end
+	if typeof(state.crates) ~= "table" then
+		errorText = "Crate odds list is missing."
+		if frame.Visible then
+			render()
+		end
+		return
+	end
+	errorText = nil
 	last = state
 	result.Text = state.message or ""
 	render()

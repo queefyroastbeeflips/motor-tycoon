@@ -42,12 +42,13 @@ local function reducedMotion(): boolean
 end
 
 local function chime()
-	if player:GetAttribute("SfxMuted") == true or Audio.IDS.celebrate == "" then
+	local sfxVolume = Settings.get(player, "sfxVolume") :: number
+	if player:GetAttribute("SfxMuted") == true or sfxVolume <= 0 or Audio.IDS.celebrate == "" then
 		return
 	end
 	local sound = Instance.new("Sound")
 	sound.SoundId = Audio.IDS.celebrate
-	sound.Volume = 0.6
+	sound.Volume = 0.6 * sfxVolume
 	sound.Parent = SoundService
 	sound:Play()
 	Debris:AddItem(sound, 5)

@@ -35,7 +35,7 @@ player:GetAttributeChangedSignal(Settings.ATTR .. "sfxVolume"):Connect(applyVolu
 applyVolume()
 
 local function oneShot(id: string, volume: number, speed: number)
-	if id == "" or muted or playing >= Audio.MAX_ONE_SHOTS then
+	if id == "" or muted or group.Volume <= 0 or playing >= Audio.MAX_ONE_SHOTS then
 		return
 	end
 	local sound = Instance.new("Sound")
@@ -162,6 +162,7 @@ do
 	end
 end
 Instance.new("UICorner").Parent = button
+player:SetAttribute("SfxMuted", muted)
 button.Activated:Connect(function()
 	muted = not muted
 	button.Text = if muted then "Sound: off" else "Sound: on"

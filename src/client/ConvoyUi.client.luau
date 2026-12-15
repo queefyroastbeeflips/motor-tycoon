@@ -537,8 +537,8 @@ local function addReceiptHeader()
 		"Contributor"
 	makeLabel(
 		header,
-		UDim2.new(0.18, 0, 1, 0),
-		UDim2.new(0.44, 0, 0, 0),
+		UDim2.fromScale(0.18, 1),
+		UDim2.fromScale(0.44, 0),
 		12,
 		Enum.Font.GothamBold,
 		MUTED,
@@ -547,8 +547,8 @@ local function addReceiptHeader()
 		"Weight"
 	makeLabel(
 		header,
-		UDim2.new(0.14, 0, 1, 0),
-		UDim2.new(0.62, 0, 0, 0),
+		UDim2.fromScale(0.14, 1),
+		UDim2.fromScale(0.62, 0),
 		12,
 		Enum.Font.GothamBold,
 		MUTED,
@@ -558,7 +558,7 @@ local function addReceiptHeader()
 	makeLabel(
 		header,
 		UDim2.new(0.24, -8, 1, 0),
-		UDim2.new(0.76, 0, 0, 0),
+		UDim2.fromScale(0.76, 0),
 		12,
 		Enum.Font.GothamBold,
 		MUTED,
@@ -599,8 +599,8 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 
 	makeLabel(
 		row,
-		UDim2.new(0.18, 0, 1, 0),
-		UDim2.new(0.44, 0, 0, 0),
+		UDim2.fromScale(0.18, 1),
+		UDim2.fromScale(0.44, 0),
 		13,
 		Enum.Font.GothamMedium,
 		MUTED,
@@ -610,8 +610,8 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 
 	makeLabel(
 		row,
-		UDim2.new(0.14, 0, 1, 0),
-		UDim2.new(0.62, 0, 0, 0),
+		UDim2.fromScale(0.14, 1),
+		UDim2.fromScale(0.62, 0),
 		13,
 		Enum.Font.GothamMedium,
 		WHITE,
@@ -626,7 +626,7 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 	makeLabel(
 		row,
 		UDim2.new(0.24, -8, 1, 0),
-		UDim2.new(0.76, 0, 0, 0),
+		UDim2.fromScale(0.76, 0),
 		13,
 		Enum.Font.GothamBold,
 		payoutColor,

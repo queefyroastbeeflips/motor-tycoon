@@ -149,8 +149,29 @@ local state: any = nil
 local tab = "Buy"
 local armed: string? = nil -- the row waiting for its second press
 local prices: { [string]: string } = {} -- what is typed in each sell box
+local isLoading = false
+local errorText: string? = nil
+local pendingToken = 0
+local primaryControl: GuiObject? = nil
 
 local render: () -> ()
+
+local function requestOpen()
+	pendingToken += 1
+	local token = pendingToken
+	isLoading = true
+	errorText = nil
+	action:FireServer("open")
+	task.delay(4, function()
+		if pendingToken == token and isLoading then
+			isLoading = false
+			errorText = "Could not load auction listings. Check connection and try again."
+			if frame.Visible then
+				render()
+			end
+		end
+	end)
+end
 
 local function addRow(data: any)
 	local holder = Instance.new("Frame")
@@ -225,31 +246,61 @@ render = function()
 			child:Destroy()
 		end
 	end
+	primaryControl = nil
 	for name, made in tabs do
 		made.BackgroundColor3 = if name == tab then BLUE else ROW
 	end
-	if not state then
-		return
-	end
-	local rows = if tab == "Buy" then state.buy elseif tab == "Sell" then state.sell else state.mine
-	for _, data in rows do
-		addRow(data)
-	end
-	if #rows == 0 then
+	if errorText then
+		local box = Instance.new("Frame")
+		box.Size = UDim2.new(1, -8, 0, 108)
+		box.BackgroundColor3 = ROW
+		box.Parent = list
+		round(box)
+		local msg = text(box, UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, 8))
+		msg.TextXAlignment = Enum.TextXAlignment.Center
+		msg.TextColor3 = Color3.fromRGB(255, 130, 120)
+		msg.Text = errorText
+		local retry =
+			button(box, "Retry", BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 0, 56))
+		retry.Activated:Connect(function()
+			requestOpen()
+			render()
+		end)
+		primaryControl = retry
+	elseif isLoading and not state then
+		local loadingMsg = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
+		loadingMsg.TextXAlignment = Enum.TextXAlignment.Center
+		loadingMsg.TextColor3 = P.MUTED
+		loadingMsg.Text = "Loading auction house..."
+	elseif not state then
 		local empty = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
-		empty.Text = if tab == "Buy"
-			then "Nothing for sale in this server right now."
-			elseif tab == "Sell" then "You have no parts or paints to sell."
-			else "You have nothing listed."
+		empty.TextXAlignment = Enum.TextXAlignment.Center
+		empty.TextColor3 = P.MUTED
+		empty.Text = "No auction data yet."
+	else
+		local rows = if tab == "Buy"
+			then state.buy
+			elseif tab == "Sell" then state.sell
+			else state.mine
+		for _, data in rows do
+			addRow(data)
+		end
+		if #rows == 0 then
+			local empty = text(list, UDim2.new(1, -8, 0, 52), UDim2.new())
+			empty.Text = if tab == "Buy"
+				then "Nothing for sale in this server right now."
+				elseif tab == "Sell" then "You have no parts or paints to sell."
+				else "You have nothing listed."
+		end
+		collect.Text = "Collect " .. UiKit.money(state.due)
+		collect.BackgroundColor3 = if state.due > 0 then GREEN else ROW
 	end
-	collect.Text = "Collect " .. UiKit.money(state.due)
-	collect.BackgroundColor3 = if state.due > 0 then GREEN else ROW
 	if
 		frame.Visible
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = tabs[tab]
+		GuiService.SelectedObject = primaryControl or tabs[tab]
 	end
 end
 
@@ -276,22 +327,46 @@ openButton.Activated:Connect(function()
 	if frame.Visible then
 		frame.Visible = false
 	else
-		action:FireServer("open")
+		frame.Visible = true
+		requestOpen()
+		render()
 	end
 end)
 
 Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
-	if typeof(new) ~= "table" or typeof(new.buy) ~= "table" then
+	pendingToken += 1
+	isLoading = false
+	if typeof(new) ~= "table" then
+		errorText = "Invalid auction data received."
+		if frame.Visible then
+			render()
+		end
 		return
 	end
+	if typeof(new.error) == "string" and new.error ~= "" then
+		errorText = new.error
+		if frame.Visible then
+			render()
+		end
+		return
+	end
+	if typeof(new.buy) ~= "table" or typeof(new.sell) ~= "table" or typeof(new.mine) ~= "table" then
+		errorText = "Auction listings are incomplete."
+		if frame.Visible then
+			render()
+		end
+		return
+	end
+	errorText = nil
 	state = new
 	armed = nil
-	note.Text = new.message or note.Text
-	render()
 	if new.open == true then
-		note.Text = ""
+		note.Text = new.message or ""
 		frame.Visible = true
+	elseif new.message ~= nil then
+		note.Text = new.message
 	end
+	render()
 end)
 
 local function showButton()

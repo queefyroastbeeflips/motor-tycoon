@@ -53,3 +53,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C1 DailyJobsActive in JobService.start + job/daily tests
 - 2026-12-15 [claude] DONE: C1 G4 DailyJobsActive in JobService.start + tests (65 PASS, types 0 new)
 - 2026-12-15 [claude] RUN SUMMARY 04:30Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 04:20 UTC [gemini-app] DONE T-20261214-214119: G7 panel loading/empty/error states + CI Selene lint fix
+- 2026-12-15 04:20 UTC [gemini-app] DONE T-20261214-214122: G9b accessibility settings round trip and effect parity

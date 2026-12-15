@@ -117,7 +117,7 @@ end
 
 local function change(key: string, value: number | boolean)
 	local cleanKey, cleanValue = Settings.clean(key, value)
-	if not cleanKey or cleanValue == nil then
+	if not cleanKey or cleanValue == nil or cleanValue == current(cleanKey) then
 		return
 	end
 	player:SetAttribute(Settings.ATTR .. cleanKey, cleanValue) -- shown now; the server's copy follows
@@ -165,7 +165,7 @@ for order, def in Settings.DEFS do
 	name.Text = def.label
 	name.Parent = row
 	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = 16
+	nameLimit.MaxTextSize = UiKit.fontSize(16)
 	nameLimit.MinTextSize = 10
 	nameLimit.Parent = name
 	if def.kind == "toggle" then
@@ -264,10 +264,15 @@ local function refreshAll()
 		refresh()
 	end
 end
+refreshAll()
 
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	if panel.Visible then
+		refreshAll()
+	end
+end)
 button.Activated:Connect(function()
 	panel.Visible = not panel.Visible
-	refreshAll()
 end)
 close.Activated:Connect(function()
 	panel.Visible = false
@@ -279,18 +284,22 @@ player.AttributeChanged:Connect(function(attr: string)
 end)
 
 -- Other players' name tags (TitleService's TitleTag above the head).
-task.spawn(function()
-	while true do
-		local show = current("showNameplates") == true
-		for _, other in Players:GetPlayers() do
-			if other ~= player and other.Character then
-				local head = other.Character:FindFirstChild("Head")
-				local tag = head and head:FindFirstChild("TitleTag")
-				if tag and tag:IsA("BillboardGui") and tag.Enabled ~= show then
-					tag.Enabled = show
-				end
+local function applyNameplates()
+	local show = current("showNameplates") == true
+	for _, other in Players:GetPlayers() do
+		if other ~= player and other.Character then
+			local head = other.Character:FindFirstChild("Head")
+			local tag = head and head:FindFirstChild("TitleTag")
+			if tag and tag:IsA("BillboardGui") and tag.Enabled ~= show then
+				tag.Enabled = show
 			end
 		end
+	end
+end
+player:GetAttributeChangedSignal(Settings.ATTR .. "showNameplates"):Connect(applyNameplates)
+task.spawn(function()
+	while true do
+		applyNameplates()
 		task.wait(1)
 	end
 end)

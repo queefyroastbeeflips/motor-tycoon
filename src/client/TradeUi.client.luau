@@ -223,6 +223,8 @@ local session: any = nil
 local shownAt = 0 -- os.clock() when the countdown was last set
 local tab = "vehicle"
 local lastTheirs = ""
+local tradeError: string? = nil
+local pendingToken = 0
 
 local function kindOf(rows: { any }): string
 	local ids = {}
@@ -240,7 +242,15 @@ local function sendOffer(rows: { any })
 	for _, row in rows do
 		table.insert(list, { kind = row.kind, id = row.id })
 	end
+	pendingToken += 1
+	local token = pendingToken
+	note.Text = "Updating offer..."
 	Remotes.get("TradeOffer"):FireServer(session.id, list)
+	task.delay(4, function()
+		if pendingToken == token and frame.Visible then
+			note.Text = "Offer update timed out. Try again."
+		end
+	end)
 end
 
 local function clear(list: ScrollingFrame)
@@ -277,7 +287,19 @@ local function render()
 	clear(yours)
 	clear(theirs)
 	clear(inventory)
+	if tradeError then
+		title.Text = "Trade error"
+		note.Text = tradeError
+		addRow(yours, "Offer unavailable.", ROW, nil)
+		addRow(theirs, "Offer unavailable.", ROW, nil)
+		addRow(inventory, tradeError, RED, nil)
+		return
+	end
 	if not session then
+		title.Text = "Trade"
+		addRow(yours, "Loading offer...", ROW, nil)
+		addRow(theirs, "Loading offer...", ROW, nil)
+		addRow(inventory, "Waiting for trade data...", ROW, nil)
 		return
 	end
 	title.Text = "Trade with " .. tostring(session.them.name)
@@ -380,34 +402,78 @@ for name, made in tabButtons do
 end
 lockButton.Activated:Connect(function()
 	if session then
+		pendingToken += 1
+		local token = pendingToken
+		note.Text = "Updating lock..."
 		Remotes.get("TradeLock"):FireServer(session.id, not session.you.locked)
+		task.delay(4, function()
+			if pendingToken == token and frame.Visible then
+				note.Text = "Lock update timed out. Try again."
+			end
+		end)
 	end
 end)
 confirmButton.Activated:Connect(function()
 	if session and session.you.locked and session.them.locked and not session.you.confirmed then
+		pendingToken += 1
+		local token = pendingToken
+		note.Text = "Confirming trade..."
 		Remotes.get("TradeConfirm"):FireServer(session.id, session.version)
+		task.delay(4, function()
+			if pendingToken == token and frame.Visible then
+				note.Text = "Confirm timed out. Try again."
+			end
+		end)
 	end
 end)
 cancelButton.Activated:Connect(function()
 	if session then
 		Remotes.get("TradeCancel"):FireServer(session.id)
+	else
+		frame.Visible = false
 	end
 end)
 
 Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
+	pendingToken += 1
 	if typeof(new) ~= "table" then
+		tradeError = "Invalid trade data received."
+		if frame.Visible then
+			render()
+		end
 		return
 	end
-	if new.open == true and typeof(new.id) == "string" and typeof(new.you) == "table" then
+	if new.open == true then
+		if typeof(new.error) == "string" and new.error ~= "" then
+			tradeError = new.error
+			frame.Visible = true
+			render()
+			return
+		end
+		if
+			typeof(new.id) ~= "string"
+			or typeof(new.you) ~= "table"
+			or typeof(new.them) ~= "table"
+			or typeof(new.inventory) ~= "table"
+		then
+			tradeError = "Trade data is incomplete."
+			frame.Visible = true
+			render()
+			return
+		end
+		tradeError = nil
 		if not session or session.id ~= new.id then
 			lastTheirs = ""
-			note.Text = ""
+			note.Text = new.message or ""
+		elseif typeof(new.message) == "string" then
+			note.Text = new.message
 		end
 		session = new
 		shownAt = os.clock()
 		frame.Visible = true
 		render()
 	else
+		tradeError = nil
 		session = nil
 		frame.Visible = false
 	end

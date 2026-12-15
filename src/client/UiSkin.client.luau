@@ -1,15 +1,31 @@
 --!nonstrict
 -- UiSkin: one look for every panel and button the game makes (rounded corners, a soft edge, a gentle gradient,
 -- capped button text and press feedback). It only adds decoration; positions, sizes and colours stay as built.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+)
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local PALETTE = UiKit.PALETTE
 local FONTS = UiKit.FONTS
 local TYPE_SCALE = UiKit.TYPE_SCALE
 
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local function reducedMotion(): boolean
+	if Settings.get(player, "reducedMotion") == true then
+		return true
+	end
+	local ok, value = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and value == true
+end
 
 local SKIP_GUIS = { TouchGui = true, Freecam = true, Chat = true, BubbleChat = true }
 local QUICK = TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -52,8 +68,19 @@ local function press(button: GuiButton)
 	end
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
+	local active: Tween? = nil
 	local function to(value: number)
-		TweenService:Create(scale, QUICK, { Scale = value }):Play()
+		if active then
+			active:Cancel()
+			active = nil
+		end
+		if reducedMotion() then
+			scale.Scale = 1
+			return
+		end
+		local tween = TweenService:Create(scale, QUICK, { Scale = value })
+		active = tween
+		tween:Play()
 	end
 	button.MouseEnter:Connect(function()
 		to(1.04)
@@ -78,10 +105,21 @@ local function pop(panel: GuiObject)
 	local scale = Instance.new("UIScale")
 	scale.Name = "PanelPop"
 	scale.Parent = panel
+	local active: Tween? = nil
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if active then
+			active:Cancel()
+			active = nil
+		end
 		if panel.Visible then
+			if reducedMotion() then
+				scale.Scale = 1
+				return
+			end
 			scale.Scale = 0.92
-			TweenService:Create(scale, POP, { Scale = 1 }):Play()
+			local tween = TweenService:Create(scale, POP, { Scale = 1 })
+			active = tween
+			tween:Play()
 		end
 	end)
 end

@@ -3,6 +3,8 @@
 -- the server checks it is earned. State arrives in TitleState.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local LapRun =
@@ -222,74 +224,184 @@ local function minutes(seconds: number): string
 	return string.format("%d min", math.floor(seconds / 60))
 end
 
-local function render(state: any)
-	stats.Text = "This session: " .. minutes(state.session)
-	local numbers = {
-		money(state.earned),
-		tostring(state.stripped),
-		tostring(state.contracts),
-		tostring(state.codex),
-		tostring(state.tier),
-		tostring(state.bestStreak),
-		if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
-		if typeof(state.bestJump) == "number"
-			then string.format("%d studs", state.bestJump)
-			else "-",
-		if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
-	}
-	for index, value in cardValues do
-		value.Text = numbers[index]
-	end
+local lastState: any = nil
+local isLoading = false
+local errorText: string? = nil
+local pendingToken = 0
+local primaryControl: GuiObject? = nil
+
+local render: (state: any) -> ()
+
+local function requestOpen()
+	pendingToken += 1
+	local token = pendingToken
+	isLoading = true
+	errorText = nil
+	Remotes.get("TitleAction"):FireServer("open")
+	task.delay(4, function()
+		if pendingToken == token and isLoading then
+			isLoading = false
+			errorText = "Could not load stats and titles. Check connection and try again."
+			if frame.Visible then
+				render(lastState)
+			end
+		end
+	end)
+end
+
+local function clearTitles()
 	for _, child in list:GetChildren() do
-		if child:IsA("TextButton") then
+		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
 	end
-	for i, title in state.titles do
-		local row = Instance.new("TextButton")
-		row.LayoutOrder = i
-		row.Size = UDim2.new(1, 0, 0, 44)
-		row.AutoButtonColor = title.earned
-		row.BackgroundColor3 = if title.id == state.selected
-			then Color3.fromRGB(60, 110, 70)
-			elseif title.earned then Color3.fromRGB(48, 52, 62)
-			else Color3.fromRGB(36, 38, 44)
-		row.TextColor3 = if title.earned then Color3.new(1, 1, 1) else Color3.fromRGB(140, 140, 150)
-		row.Font = Enum.Font.Gotham
-		row.TextSize = 15
-		row.TextXAlignment = Enum.TextXAlignment.Left
-		row.Text = string.format(
-			"  %s   %s",
-			title.name,
-			if title.id == state.selected
-				then "(worn)"
-				elseif title.earned then "tap to wear"
-				else title.how
-		)
-		row.Parent = list
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0, 6)
-		corner.Parent = row
-		row.Activated:Connect(function()
-			if title.earned then
-				Remotes.get("TitleAction"):FireServer("select", title.id)
-			end
+end
+
+local function addMessageRow(message: string, color: Color3, showRetry: boolean)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.new(1, 0, 0, if showRetry then 96 else 52)
+	box.BackgroundColor3 = P.ROW
+	box.Parent = list
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+
+	local msg = text(box, UDim2.new(1, -16, 0, 38), UDim2.fromOffset(8, 6), 14, false)
+	msg.TextXAlignment = Enum.TextXAlignment.Center
+	msg.TextColor3 = color
+	msg.TextWrapped = true
+	msg.Text = message
+
+	if showRetry then
+		local retry = Instance.new("TextButton")
+		retry.Size = UDim2.fromOffset(140, 44)
+		retry.Position = UDim2.new(0.5, -70, 0, 46)
+		retry.BackgroundColor3 = P.BLUE
+		retry.TextColor3 = P.TEXT
+		retry.Font = F.BOLD
+		retry.TextSize = 15
+		retry.Text = "Retry"
+		retry.Parent = box
+		Instance.new("UICorner", retry).CornerRadius = UDim.new(0, 8)
+		retry.Activated:Connect(function()
+			requestOpen()
+			render(lastState)
 		end)
+		primaryControl = retry
+	end
+end
+
+render = function(state: any)
+	clearTitles()
+	primaryControl = nil
+	if errorText then
+		stats.Text = "Unavailable"
+		addMessageRow(errorText, Color3.fromRGB(255, 130, 120), true)
+	elseif isLoading and not state then
+		stats.Text = "Loading..."
+		addMessageRow("Loading stats and titles...", P.MUTED, false)
+	elseif not state then
+		stats.Text = "-"
+		addMessageRow("No stats received yet.", P.MUTED, true)
+	else
+		stats.Text = "This session: " .. minutes(state.session or 0)
+		local numbers = {
+			money(state.earned or 0),
+			tostring(state.stripped or 0),
+			tostring(state.contracts or 0),
+			tostring(state.codex or 0),
+			tostring(state.tier or 0),
+			tostring(state.bestStreak or 0),
+			if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
+			if typeof(state.bestJump) == "number"
+				then string.format("%d studs", state.bestJump)
+				else "-",
+			if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
+		}
+		for index, value in cardValues do
+			value.Text = numbers[index]
+		end
+		local titles = if typeof(state.titles) == "table" then state.titles else {}
+		if #titles == 0 then
+			addMessageRow("No titles unlocked yet. Keep playing to earn titles!", P.MUTED, false)
+		else
+			for i, title in titles do
+				local row = Instance.new("TextButton")
+				row.LayoutOrder = i
+				row.Size = UDim2.new(1, 0, 0, 44)
+				row.AutoButtonColor = title.earned
+				row.BackgroundColor3 = if title.id == state.selected
+					then Color3.fromRGB(60, 110, 70)
+					elseif title.earned then Color3.fromRGB(48, 52, 62)
+					else Color3.fromRGB(36, 38, 44)
+				row.TextColor3 = if title.earned
+					then Color3.new(1, 1, 1)
+					else Color3.fromRGB(140, 140, 150)
+				row.Font = Enum.Font.Gotham
+				row.TextSize = 15
+				row.TextXAlignment = Enum.TextXAlignment.Left
+				row.Text = string.format(
+					"  %s   %s",
+					title.name,
+					if title.id == state.selected
+						then "(worn)"
+						elseif title.earned then "tap to wear"
+						else title.how
+				)
+				row.Parent = list
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0, 6)
+				corner.Parent = row
+				row.Activated:Connect(function()
+					if title.earned then
+						Remotes.get("TitleAction"):FireServer("select", title.id)
+					end
+				end)
+				if not primaryControl and title.earned then
+					primaryControl = row
+				end
+			end
+		end
+	end
+	if
+		frame.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+	then
+		GuiService.SelectedObject = primaryControl or close
 	end
 end
 
 Remotes.get("TitleState").OnClientEvent:Connect(function(state: any)
-	render(state)
+	pendingToken += 1
+	isLoading = false
+	if typeof(state) ~= "table" then
+		errorText = "Invalid stats data received."
+		if frame.Visible then
+			render(lastState)
+		end
+		return
+	end
+	if typeof(state.error) == "string" and state.error ~= "" then
+		errorText = state.error
+		if frame.Visible then
+			render(lastState)
+		end
+		return
+	end
+	errorText = nil
+	lastState = state
 	if state.open then
 		frame.Visible = true
 	end
+	render(state)
 end)
 
 button.Activated:Connect(function()
 	if frame.Visible then
 		frame.Visible = false
 	else
-		Remotes.get("TitleAction"):FireServer("open")
+		frame.Visible = true
+		requestOpen()
+		render(lastState)
 	end
 end)
 close.Activated:Connect(function()
