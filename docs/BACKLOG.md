@@ -150,4 +150,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C61 BUILD comeback gift and streak catch-up popup client UI with claim button, reduced-motion safe (moved from G59).
 - [ ] C62 BUILD report/mute/block client menu for chat and trade names with confirm step (moved from G60).
 - [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
-- [ ] C64 BUILD storm weekend client visuals using existing particle and lighting tools, respects low graphics and reduced motion (moved from G58).
+- [x] C64 Rain and storm visuals: src/client/RainStorm.client.luau (rain particles + screen dim from Config/Weather, storm lightning blink, low graphics halves rain, reduced motion = gentler rain, no flash). Needs Studio look; flash is one frame, may need tuning.
