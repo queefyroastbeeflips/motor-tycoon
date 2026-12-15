@@ -427,6 +427,7 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			CodexService.discover(player, materialId)
 		end
 		CodexService.discover(player, def.id)
+		require(script.Parent.WreckStoryService).reveal(player, def.id) -- lazy require, C74
 		if typeof(mutationId) == "string" then
 			CodexService.discover(player, mutationId)
 		end

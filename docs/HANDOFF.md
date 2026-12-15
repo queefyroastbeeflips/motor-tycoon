@@ -2332,3 +2332,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C75 weather rope strain behind flag ropeStrain (off); offline only.
 
 2026-12-15 (claude): C73 radio clue text behind flag radioClues (off); offline only; rare bonus pay and bulletin clues still open.
+
+2026-12-15 (claude): C74 wreck stories behind flag wreckStories (off); offline only; toast only, no logbook screen.
