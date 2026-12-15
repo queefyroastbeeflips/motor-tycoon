@@ -365,3 +365,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C71 bring truck fee
 - 2026-12-15 [claude] DONE: C71 recall fee
 - 2026-12-15 [claude] RUN SUMMARY 20:46Z: 1 done, 0 blocked, see tickets/claude/LATEST.md
+- 2026-12-15 [claude] STARTED: selene fix, recallFee ON, C72 guidance
+- 2026-12-15 [claude] DONE: C72 guidance beam off by default
+- 2026-12-15 [claude] RUN SUMMARY 21:13Z: 1 done, 0 blocked, see tickets/claude/LATEST.md

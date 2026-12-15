@@ -54,7 +54,14 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local newDriver = tier < 1 or player:GetAttribute("NewDriver") == true
-	if not newDriver or typeof(target) ~= "Vector3" or not root or not root:IsA("BasePart") then
+	local wantsBeam = player:GetAttribute("Setting_guidanceBeam") == true -- C72: off unless the player turns it on
+	if
+		not wantsBeam
+		or not newDriver
+		or typeof(target) ~= "Vector3"
+		or not root
+		or not root:IsA("BasePart")
+	then
 		beam.Enabled = false
 		return
 	end

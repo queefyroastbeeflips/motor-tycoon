@@ -38,3 +38,20 @@ for _, def in Settings.DEFS do
 	end
 end
 check(shown >= 4, "the panel has something to show")
+
+-- C72: guidance beam is an opt-in toggle
+local beamDef
+for _, d in Settings.DEFS do
+	if d.key == "guidanceBeam" then
+		beamDef = d
+	end
+end
+check(
+	beamDef ~= nil and beamDef.default == false and beamDef.shown,
+	"guidance beam is shown and off by default"
+)
+check(Settings.resolve({}, false).guidanceBeam == false, "new players get no beam")
+check(
+	Settings.resolve({ guidanceBeam = true }, false).guidanceBeam == true,
+	"player can turn the beam on"
+)

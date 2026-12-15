@@ -1,4 +1,6 @@
-# Claude run report 2026-12-15 (run 57, 20:46Z)
-Done: C71 recall fee. Config/TruckHelp fee, wait and refusal rules; TruckHelpService applies them behind flag recallFee (OFF). Tests in test_truck_help.
-Checks: --require-types exit 0, types 0 new, 118 PASS, stylua src 0. Studio not used; service path (wait, charge) only covered by rules tests.
-Next: C72 Guidance setting, C68, C65 wiring (schema bump).
+# Claude run report 2026-12-15 (run 58, 21:13Z)
+Start: CI green at d8152b1, selene 0 warnings (the red selene items from the manager note were already fixed). recallFee already ON, TruckHelp call already in pcall.
+Done: C72 guidance beam opt-in toggle (default off), Strings key, tests in test_settings.
+Checks: --require-types exit 0, types 0 new, 118 PASS, stylua src 0, selene 0. Studio not used.
+Player-facing: no beam for new players; Settings toggle "Guidance beam".
+Next: C68 weekly rescue leaderboard, C73 radio clues, C75 winch rope strain, C65 wiring.

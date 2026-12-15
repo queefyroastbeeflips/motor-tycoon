@@ -86,6 +86,14 @@ Settings.DEFS = {
 		default = true,
 		shown = true,
 	},
+	-- C72: the guidance beam is off by default (discovery first: world, bulletin board and radio point the way).
+	{
+		key = "guidanceBeam",
+		label = "Guidance beam",
+		kind = "toggle",
+		default = false,
+		shown = true,
+	},
 	{ key = "hints", label = "First-time tips", kind = "toggle", default = true, shown = true },
 	-- Trading (flag trading, docs/TRADING_SPEC.md): off makes the player invisible to trade requests. Hidden while the flag
 	-- ships OFF (no dead switch); flip `shown` to true when trading turns on.

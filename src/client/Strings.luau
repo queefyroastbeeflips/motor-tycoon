@@ -62,6 +62,7 @@ Strings.TEXT = {
 	SETTING_HINTS = "First-time tips",
 	SETTING_ALLOW_TRADES = "Allow trade requests",
 	SETTING_AUTO_LIGHTS = "Automatic headlights",
+	SETTING_GUIDANCE_BEAM = "Guidance beam",
 	SETTING_COLORBLIND = "Colorblind palette",
 
 	-- Truck Help
@@ -243,6 +244,7 @@ local SETTING_TEXT_KEYS: { [string]: string } = {
 	hints = "SETTING_HINTS",
 	allowTrades = "SETTING_ALLOW_TRADES",
 	autoLights = "SETTING_AUTO_LIGHTS",
+	guidanceBeam = "SETTING_GUIDANCE_BEAM",
 	colorblindSafe = "SETTING_COLORBLIND",
 	Client_ColorblindSafe = "SETTING_COLORBLIND",
 }
