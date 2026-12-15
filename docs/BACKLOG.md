@@ -102,3 +102,13 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] X15 (2026-12-15 manager, queued, parked) Route matrix doc in docs/MAP_STATUS.md once X11 and X12 pass.
 - [ ] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
 - [ ] X17 (2026-12-15 manager, queued, parked) Weather and region atmosphere regression test: transitions from every region to every neighbour stay legal (follows X5).
+- [ ] G44 Garage vehicle stat bars: animated stat bars (speed, haul, toughness) with colorblind-safe palette, tests for bar math at 0 and max.
+- [ ] G45 Tutorial step highlights: pulsing outline helper for the first-run steps, respects Motion reduced mode, offline test for step order.
+- [ ] G46 Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow.
+- [ ] G47 Inventory/part icons second pass: fill any missing icon keys, add fallback glyph test, update IconSheet coverage.
+- [ ] G48 HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests.
+- [ ] G49 Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel.
+- [ ] G50 Map legend and pin filter UI: toggle by pin type, remembers choice for the session, tests for filter logic.
+- [ ] G51 Pass screen reward track polish: claimed/locked/next states, progress bar math tests, strings keys.
+- [ ] G52 Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests.
+- [ ] G53 Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green.

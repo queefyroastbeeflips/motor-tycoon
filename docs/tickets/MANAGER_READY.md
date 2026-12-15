@@ -36,6 +36,18 @@ Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardra
 7. **G42 (`ef318f9`) — DONE:** Added `tests/test_string_keys.luau` scanning all `src/client/*.luau` via `ALL_CLIENT_SOURCES` and added missing `SHOP_CONFIRM = "Confirm?"` in `src/client/Strings.luau` + `tests/test_strings.luau`.
 8. **G43 (`ff48bc8`) — DONE:** Hardened `src/client/AudioFx.client.luau` against nil/empty/whitespace/non-string sound IDs and `sfxVolume = 0` / `SfxMuted = true`, and added `tests/test_audio_fallback.luau`.
 
+**NEW QUEUE (Claude mgmt, G44-G53): do these next, in order, commit per task.**
+1. **G44** - Garage vehicle stat bars: animated stat bars (speed, haul, toughness) with colorblind-safe palette, tests for bar math at 0 and max.
+2. **G45** - Tutorial step highlights: pulsing outline helper for the first-run steps, respects Motion reduced mode, offline test for step order.
+3. **G46** - Notification toast queue: max 3 visible, dedupe repeats, 4 s life, tests for ordering and overflow.
+4. **G47** - Inventory/part icons second pass: fill any missing icon keys, add fallback glyph test, update IconSheet coverage.
+5. **G48** - HUD cash/XP count-up animation helper (Motion) with a 0.4 s cap and a skip when reduced motion; math tests.
+6. **G49** - Tablet and phone layout contracts: add safe-area and min text size (14 px) checks to test_ui_contracts for every panel.
+7. **G50** - Map legend and pin filter UI: toggle by pin type, remembers choice for the session, tests for filter logic.
+8. **G51** - Pass screen reward track polish: claimed/locked/next states, progress bar math tests, strings keys.
+9. **G52** - Sound pass: audit AudioFx cue list vs events, add missing cue hooks (purchase, level up, tow hooked) with silent fallback tests.
+10. **G53** - Empty and error state wording pass across all panels in Strings, short friendly lines, key-resolution test still green.
+
 ## Studio QA
 - **Preflight:** Use the current synced build on Rojo port `34880` per `docs/ROJO_CONNECT.md`; confirm JobsUi, ConvoyUi and Strings exist and the viewport can actually be exercised. If stale or unavailable, log the blocker in HANDOFF and leave device checks open.
 - **Daily streak:** The Dec 15 04:06 UTC run saw day 3 and 7 toasts and the gold plate. With the daily flag on in TEST, use `ServerStorage.DevDaily` reset and advance to day 3; inspect teal garage paint/tint, then advance to day 7 for gold plate and check for clean Output. Do not count offline passes as viewport evidence.
