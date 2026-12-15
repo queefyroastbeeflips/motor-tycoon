@@ -2250,3 +2250,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C17 economy v2 (tools/balance_sim.py --tiers; 2b with T5 500k fits the bible), C19 docs/DESIGN/LIVE_OPS.md, C22 tools/perf_budget.py + tests/test_perf_budget.py. No runtime change. Not verified in Studio.
 
 2026-12-15 (claude): C24 tools/coverage_list.py, tests/test_title_service.luau, REVIEWS section (28 services untested; SalvageService next). No runtime change. Not verified in Studio.
+
+2026-12-15 (claude): C20 Config/Moderation.luau (pure report/block rules), tests/test_moderation.luau, docs/DESIGN/MODERATION.md. Nothing wired. C25 was already done (H1). Not verified in Studio.

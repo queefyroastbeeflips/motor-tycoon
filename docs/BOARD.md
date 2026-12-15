@@ -186,3 +186,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 12:30 UTC [manager] 06:30 CST queued 9 tasks: claude 5 (C25 harness mock first, then C19-C24 open items), codex 0 (parked, COOLDOWN to Dec 18), gemini 8 (G36-G43; G1-G35 done); CI green on 106c88c; Vector3 harness request decided as Claude C25.
 - 2026-12-15 [claude] DONE: C24 test quality pass
 - 2026-12-15 [claude] RUN SUMMARY 13:45Z: 1 done (C24), 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 12:35 UTC [claude] run 5 ended with 4 open items left; starting the next run now
+- 2026-12-15 [claude] DONE: C20 moderation design, C25 closed (already done)
+- 2026-12-15 [claude] RUN SUMMARY 14:05Z: 1 done (C20), 0 blocked, see tickets/claude/LATEST.md

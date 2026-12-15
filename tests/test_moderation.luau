@@ -47,11 +47,7 @@ local reports = { { 1, 100 }, { 1, 110 }, { 2, 120 } }
 check(M.shouldHide(reports, 200) == false, "one reporter twice plus another is not enough")
 table.insert(reports, { 3, 130 })
 check(M.shouldHide(reports, 200) == true, "three distinct reporters hide the offers")
-check(
-	M.shouldHide(reports, 100 + 86400 + 1) == false
-		or M.shouldHide(reports, 100 + 86400 + 1) == false,
-	"old reports expire"
-)
+check(M.shouldHide(reports, 130 + 86400) == false, "old reports expire")
 
 check(M.blocked({ [2] = true }, 1, {}, 2) == true, "A blocked B refuses")
 check(M.blocked({}, 1, { [1] = true }, 2) == true, "B blocked A refuses too")
