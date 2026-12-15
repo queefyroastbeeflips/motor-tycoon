@@ -3,6 +3,7 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**Owner direction reminder (management review 14:55): changes the owner asked for to make the game harder must be SWITCHED ON (flag true) when done, not left off. Turn on recallFee (done), and make guidance default Hints/off (C72). Wrap risky server calls in pcall so one error cannot lock a player's button.**
 
 Take items in order, one at a time; commit per task; keep going until the list is empty (details of each in docs/BACKLOG.md under Claude). C12-C19 and C22 are DONE per docs/BOARD.md; do not redo them.
 
