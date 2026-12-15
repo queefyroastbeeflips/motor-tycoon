@@ -45,3 +45,6 @@ Pillow is installed (python). Blender 5.3.1: "C:\Program Files\Blender Foundatio
 - Codex Dev: every 2 hours at :20 on odd hours, runs lane.py codex docs/CODEX_DEV_PROMPT.md (resumes the saved Codex chat).
 - Gemini: Antigravity automation, hourly at :00 (reads the ticket queue).
 All output shows in `hermes cron runs`; the Manager still reads results from docs/BOARD.md.
+
+## Update: Claude and Codex run inside Hermes chats
+The Claude Dev and Codex Dev jobs now post the standing prompt into the existing Hermes sessions "Claude Chat" (claude-sonnet-5-5, subscription) and "Codex Chat" with hermes chat --resume <session id> --query-file <prompt> --oneshot --yolo, so each AI keeps one chat visible in Hermes. Script: %LOCALAPPDATA%\hermes\scripts\run_lane.py.

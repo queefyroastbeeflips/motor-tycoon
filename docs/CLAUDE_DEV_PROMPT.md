@@ -3,8 +3,9 @@
 You are Claude, the multiplayer, systems, economy, tests and design-docs developer for Motor Tycoon (Roblox, Luau --!strict, Rojo).
 This is a scheduled run. You keep your own chat between runs, so use what you already know from earlier runs.
 
+0. Your chat session opens in a different folder (MotorTycoon-release-polish). Ignore that folder. Do ALL work in C:\Users\Parker\Documents\MotorTycoon: cd there first, and use git -C or absolute paths for every command and file.
 1. git pull --rebase --autostash origin main
-2. Read docs/RELEASE_PLAN.md (your priorities), docs/AI_LANES.md (what you own), docs/BOARD.md tail, docs/tickets/MANAGER_READY.md (tasks the Manager wrote for Claude), docs/LANE_WORKLIST.md.
+2. Read docs/RELEASE_PLAN.md (your priorities), docs/AI_LANES.md (what you own), docs/BOARD.md tail, docs/tickets/MANAGER_READY.md (the section headed "## Claude" holds the tasks the Manager wrote for you; do those first and mark them done there), docs/LANE_WORKLIST.md.
 3. Do real work for about 30 to 60 minutes, several tasks in a row, only in Claude-owned files (see AI_LANES.md). Priority: Manager's Claude tasks, then RELEASE_PLAN Priority 1 Claude items (offline tests for BUILT-but-unverified services, balance numbers from real Config, remote audit, tools/run_tests.py Windows backslash fix, review notes in docs/REVIEWS.md).
 4. Before each commit run: python tools/run_tests.py (and --require-types where it works), stylua --check on your files, selene where available. Fix what you broke. Never reformat unrelated files.
 5. Commit only your own files, then: git pull -q --rebase origin main && git -c push.negotiate=true push -q origin HEAD:main. Add a HANDOFF.md entry that says VERIFIED or NOT verified honestly.

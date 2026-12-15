@@ -75,3 +75,6 @@ Windows quirk: run_tests --require-types fails on Windows because the diagnostic
 
 ## Batch sizes (so Gemini runs long)
 Gemini works through its whole OPEN queue in one run (up to 15 tickets or about 30 minutes). Every Manager run should leave 8 to 15 small, concrete, independent Gemini tickets in docs/tickets/gemini/OPEN (UI screens for Gate 3, art scripts, icons, mesh scripts from MESHY_BRIEF.md), never fewer than 5 while Gemini work remains. Same idea for Claude and Codex: hand each a multi-part task per run, not a single step.
+
+## How Claude and Codex get tasks (updated)
+Claude and Codex work in their own Hermes chats ("Claude Chat", "Codex Chat"), woken by scheduled jobs every 2 hours. Do NOT run them through lane.py. The Manager hands them work by writing it under "## Claude" and "## Codex" headings in docs/tickets/MANAGER_READY.md (small, concrete, with files, exit check and the doc line to tick; 3 to 8 tasks each). They read that file at the start of their run and mark tasks done. Gemini still gets tickets through lane.py gemini-app. lane.py claude|codex remains only a fallback if a Hermes chat is down.
