@@ -19,6 +19,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C118 anti-exploit logging: Flags turns moveGuard and walletJump on only when RunService:IsStudio() (live servers keep them off, release checklist unchanged). Added the missing server-move grace to VehicleService.teleport (garage recall) and the gorge rescue walk-out, so those do not log false teleports. New DevQA check simulates a 10 minute session (walk, drive, recall, respawn, steady income) and requires zero alerts. Not run in Studio yet: run ServerStorage.DevQA and play 10 minutes, expect no [MoveGuard] lines.
 
+- C119 save audit: every Season 1 field (pass, crew, quests, skill ranks, claims) lives in the free stats dict, so it already has a default and needs no schema bump (stays 17, consistent). DataService.migrate now drops non-numbers and NaN/inf and floors negatives (quest -1 = done kept). test_migrate covers good data, junk, old save, double migrate and a size budget (maxed pass and 40 quests under 8 KB). Not done: a DataStore-level DevQA round trip (the existing offline harness test covers migrate only).
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -32,5 +34,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C119, then back to finish C115 once prompts exist)
+## Next (C120, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.

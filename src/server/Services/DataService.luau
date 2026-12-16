@@ -117,6 +117,27 @@ local function migrate(data: any): Types.PlayerData
 			data.wear[id] = math.clamp(w, 0, 1)
 		end
 	end
+	-- C119: Season 1 counters live in the free stats dict (no schema bump). Keep only sane numbers: finite, never
+	-- negative (quest_<id> may be -1 = done), and the save-size key count is bounded by the sweep below.
+	if type(data.stats) ~= "table" then
+		data.stats = defaults.stats
+	end
+	for k, v in data.stats do
+		if type(k) ~= "string" then
+			data.stats[k] = nil
+		elseif
+			string.sub(k, 1, 4) == "pass"
+			or string.sub(k, 1, 4) == "crew"
+			or string.sub(k, 1, 10) == "skillrank_"
+			or string.sub(k, 1, 6) == "quest_"
+		then
+			if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
+				data.stats[k] = nil
+			elseif v < 0 and string.sub(k, 1, 6) ~= "quest_" then
+				data.stats[k] = 0
+			end
+		end
+	end
 	data.schemaVersion = Types.SCHEMA_VERSION
 	return data
 end

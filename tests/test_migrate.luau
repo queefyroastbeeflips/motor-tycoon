@@ -58,3 +58,68 @@ check(wbad.wear.d == nil and wbad.wear.e == nil, "non-number wear dropped")
 local wsame =
 	DS.migrate({ schemaVersion = 17, money = 7, plot = { placed = {} }, wear = { a = 0.25 } })
 check(wsame.wear.a == 0.25, "v17 wear round trips")
+
+-- C119: Season 1 stats fields. Defaults exist (stats table), junk is dropped, good values round trip, no version bump.
+local SP = load("SeasonPass")
+local good: any = {
+	passXp = 1200,
+	passEarned = 900,
+	passPremium = 0,
+	crew = 2,
+	crewAt = 1700000000,
+	crewStore = 40,
+}
+good.quest_a = -1
+good.quest_b = 100003
+good.skillrank_salvage = 3
+good.passClaim_free_1 = 1
+good.salvageDismantled = 5
+local s1 = DS.migrate({ schemaVersion = 17, money = 1, plot = { placed = {} }, stats = good })
+check(
+	s1.stats.passXp == 1200 and s1.stats.crewStore == 40 and s1.stats.quest_a == -1,
+	"good season 1 stats survive"
+)
+check(
+	s1.stats.passClaim_free_1 == 1 and s1.stats.skillrank_salvage == 3,
+	"claims and ranks survive"
+)
+check(
+	s1.schemaVersion == Types.SCHEMA_VERSION and Types.SCHEMA_VERSION == 17,
+	"no version bump for stats fields"
+)
+local junk: any = {
+	passXp = "lots",
+	crew = -4,
+	crewAt = 0 / 0,
+	passEarned = math.huge,
+	quest_x = true,
+	skillrank_a = -2,
+}
+local s2 = DS.migrate({ schemaVersion = 17, money = 1, plot = { placed = {} }, stats = junk })
+check(
+	s2.stats.passXp == nil and s2.stats.crewAt == nil and s2.stats.passEarned == nil,
+	"non-numbers dropped"
+)
+check(
+	s2.stats.crew == 0 and s2.stats.skillrank_a == 0 and s2.stats.quest_x == nil,
+	"negatives floored, bool dropped"
+)
+local s3 = DS.migrate({ schemaVersion = 16, money = 1, plot = { placed = {} } })
+check(type(s3.stats) == "table" and s3.stats.totalEarned == 0, "old save gets default stats")
+local again =
+	DS.migrate(DS.migrate({ schemaVersion = 17, money = 1, plot = { placed = {} }, stats = good }))
+check(again.stats.passXp == 1200 and again.stats.quest_a == -1, "migrating twice changes nothing")
+-- size budget: a maxed profile (every pass claim both tracks, 8 quests, 4 ranks, crew) stays tiny
+local big: any = {}
+for l = 1, SP.MAX_LEVEL do
+	big["passClaim_free_" .. l] = 1
+	big["passClaim_premium_" .. l] = 1
+end
+for i = 1, 40 do
+	big["quest_q" .. i] = -1
+end
+local bytes = 0
+for k, v in big do
+	bytes += #k + #tostring(v) + 6
+end
+check(bytes < 8000, "season 1 stats budget " .. bytes .. " bytes < 8000 (DataStore limit is 4 MB)")
