@@ -101,4 +101,26 @@ function PassHelper.toastText(gained: number): string?
 	return "+" .. math.floor(gained) .. " pass XP"
 end
 
+-- C147: one line for rewards newly claimed between two PassClaims lists. nil when nothing new.
+function PassHelper.claimToast(P: any, tier: number, before: string?, after: string?): string?
+	local old = PassHelper.claimed(before)
+	local found: { { level: number, premium: boolean } } = {}
+	for key in PassHelper.claimed(after) do
+		local kind, num = string.match(key, "^([fp])(%d+)$")
+		local level = tonumber(num)
+		if not old[key] and kind and level and level >= 1 and level <= P.MAX_LEVEL then
+			table.insert(found, { level = level, premium = kind == "p" })
+		end
+	end
+	if #found == 0 then
+		return nil
+	end
+	if #found > 1 then
+		return "Claimed " .. #found .. " rewards"
+	end
+	local one = found[1]
+	local c = cell(P, one.level, P.MAX_LEVEL, one.premium, true, true, tier)
+	return "Claimed level " .. one.level .. ": " .. c.text
+end
+
 return PassHelper

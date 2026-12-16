@@ -113,6 +113,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 16:10 run: C146 done. Skill Ranks screen shows a "Top skill: Salvager II - 700 more for Salvager III" line, or "max rank". Display only, tested. Studio check owed: open the screen at 360x640. Not run in Studio.
 
+- 16:10 run (2): C147 done. Claiming a pass reward now shows "Claimed level N: $X + Y bolts" (or "Claimed N rewards") in the pass toast label, no tween, join value ignored, nothing without the seasonPass flag. Tested in PassHelper. Studio check owed: with seasonPass on, claim a ready level in the pass screen and see the toast; at 360x640 it must fit. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

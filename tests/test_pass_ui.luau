@@ -25,3 +25,18 @@ check(
 )
 check(H.countdown(100, 50) == "0h 0m left this week", "countdown never negative")
 check(next(H.claimed(nil)) == nil and H.claimed("f1,p2").p2 == true, "claim list parse")
+
+-- C147: claim toast
+check(
+	H.claimToast(P, 1, nil, "f1")
+		== "Claimed level 1: $"
+			.. tostring(P.coinReward(1, 1)):gsub("(%d)(%d%d%d)$", "%1,%2")
+			.. (P.boltReward(1, false) > 0 and " + " .. P.boltReward(1, false) .. " bolts" or ""),
+	tostring(H.claimToast(P, 1, nil, "f1"))
+)
+check(
+	H.claimToast(P, 1, "f1", "f1") == nil and H.claimToast(P, 1, nil, nil) == nil,
+	"nothing new, no toast"
+)
+check(H.claimToast(P, 1, "f1", "f1,f2,p2") == "Claimed 2 rewards", "two new")
+check(H.claimToast(P, 1, "", "f99,x1,p0") == nil, "junk keys ignored")

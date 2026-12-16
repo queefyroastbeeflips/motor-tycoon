@@ -68,6 +68,43 @@ player:GetAttributeChangedSignal("PassXp"):Connect(function()
 	end)
 end)
 
+-- C147: reward name toast on claim. Same label, no tween; the value present at join is ignored.
+local SeasonPass = require(
+	game:GetService("ReplicatedStorage")
+		:WaitForChild("Shared")
+		:WaitForChild("Config")
+		:WaitForChild("SeasonPass")
+)
+local lastClaims = player:GetAttribute("PassClaims")
+local claimToken = 0
+player:GetAttributeChangedSignal("PassClaims"):Connect(function()
+	local now = player:GetAttribute("PassClaims")
+	local before = lastClaims
+	lastClaims = now
+	local tier = player:GetAttribute("PassTier")
+	local text = Helper.claimToast(
+		SeasonPass,
+		if typeof(tier) == "number" then tier else 1,
+		if typeof(before) == "string" then before else nil,
+		if typeof(now) == "string" then now else nil
+	)
+	if not text then
+		return
+	end
+	claimToken += 1
+	local mine = claimToken
+	token += 1 -- cancels a pending XP toast so the two never fight over the label
+	label.Size = UDim2.fromOffset(280, 26)
+	label.Text = text
+	label.Visible = true
+	task.delay(SHOW, function()
+		if mine == claimToken then
+			label.Visible = false
+			label.Size = UDim2.fromOffset(180, 26)
+		end
+	end)
+end)
+
 local initial = player:GetAttribute("PassXp")
 if typeof(initial) == "number" then
 	last = initial
