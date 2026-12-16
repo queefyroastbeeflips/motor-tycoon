@@ -585,3 +585,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-16 09:49 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: C129 junk-input tests for job claim/reroll; crew remote only accepts the string hire
 - 2026-12-17 [claude] DONE: C131 pass XP toast (PassToast, static, merges gains in 1.2 s); not seen in Studio
+- 2026-12-17 [claude] PARTIAL: C130 one DevQA row for Season 1 save round trip (not run; DevQA only runs in Studio)

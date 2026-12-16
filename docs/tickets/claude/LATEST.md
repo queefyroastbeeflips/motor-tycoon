@@ -42,6 +42,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C131: PassToast.client.luau shows "+N pass XP" under the top bar when the server PassXp attribute rises; join value ignored, gains within 1.2 s merge, hides after 2.5 s, no tween so reduced motion is respected. Text helper tested. Position (y=96) not checked on phone. Left: C130 DevQA round trips, C132 text audit.
 
+- C130 partial: DevQAService has a new row that pushes pass/crew/skill/quest stats through DataService.migrate and checks they survive and junk is dropped. It compiles and lints but the row itself has not been run (DevQA runs only in Studio). Claim, rank-up and crew-hire rows not added: those need live services. Left: C132 text audit.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

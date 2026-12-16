@@ -14,6 +14,7 @@ local GoodSamaritanCfg = require(Config.GoodSamaritan)
 local HappeningsCfg = require(Config.Happenings)
 local MoveGuardCfg = require(Config.MoveGuard)
 local NextGoalCfg = require(Config.NextGoal)
+local SeasonPassCfg = require(Config.SeasonPass)
 local RadioCluesCfg = require(Config.RadioClues)
 local TownRepCfg = require(Config.TownRep)
 local TruckHelpCfg = require(Config.TruckHelp)
@@ -160,6 +161,33 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 				end
 			end
 			return alerts == 0, "alerts " .. alerts
+		end,
+	},
+	{
+		-- C130: Season 1 progress keys survive the load-time sanitiser unchanged, and junk is cleaned out.
+		name = "Season 1 progress survives a save round trip (pass, crew, skill, quest)",
+		run = function()
+			local saved: any = {
+				schemaVersion = 17,
+				money = 1,
+				plot = { placed = {} },
+				stats = {
+					passXp = 250,
+					passEarned = 250,
+					crewHired = 2,
+					skillrank_trader = 3,
+					quest_done = 1,
+					passBad = "x",
+				},
+			}
+			local m: any = DataService.migrate(saved)
+			local st = m.stats or {}
+			local ok = st.passXp == 250
+				and st.crewHired == 2
+				and st.skillrank_trader == 3
+				and st.quest_done == 1
+			local level = SeasonPassCfg.levelFor(st.passXp or 0)
+			return ok and st.passBad == nil and level >= 1, "pass level " .. tostring(level)
 		end,
 	},
 	{
