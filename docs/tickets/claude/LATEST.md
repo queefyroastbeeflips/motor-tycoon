@@ -67,6 +67,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 06:50 run: decided the radio finding myself: Dustbowl rumour now follows the normal clue every third week when flag dustbowl is on (spot never in Dustbowl). Replaces the old region check and the pin test. Not heard in Studio.
 
+- 07:10 run: nothing new on main. Went through all 12 RELEASE_PLAN gates: each is either built or waits on the owner (two-device lock test, telemetry log destination, tier pacing, Studio/phone checks). No code gate left for me. Needs a fresh queue or owner decisions.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
