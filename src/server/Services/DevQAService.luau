@@ -173,8 +173,8 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 				money = 1,
 				plot = { placed = {} },
 				stats = {
-					passXp = 250,
-					passEarned = 250,
+					passXp = 310,
+					passEarned = 310,
 					crewHired = 2,
 					skillrank_trader = 3,
 					quest_done = 1,
@@ -183,7 +183,7 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 			}
 			local m: any = DataService.migrate(saved)
 			local st = m.stats or {}
-			local ok = st.passXp == 250
+			local ok = st.passXp == 310
 				and st.crewHired == 2
 				and st.skillrank_trader == 3
 				and st.quest_done == 1
