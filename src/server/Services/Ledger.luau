@@ -78,6 +78,7 @@ Ledger.KINDS = {
 	recovery = "Gameplay",
 	auction = "Gameplay", -- player to player: buyer sink, seller source, the fee is burned
 	contract = "Gameplay",
+	quest = "Gameplay", -- C104
 	crew_hire = "Gameplay", -- C99
 	crew_wage = "Gameplay", -- C99
 	season_pass = "Gameplay", -- C102
