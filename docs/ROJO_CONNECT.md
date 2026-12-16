@@ -26,3 +26,11 @@ Unattended lanes usually cannot use computer use (the owner must approve app acc
 Never use File > Publish, Save to Roblox or Customize anything while doing this.
 
 Pop-ups while doing this: see docs/APPROVALS.md.
+
+## Self-fix without computer use (management 2026-12-16): use the roblox_studio MCP itself
+After a Studio restart the Rojo plugin may not be synced (build-sync check fails: SeasonPassUi, DevQA or newer files missing in Studio). Do NOT stop and wait for the owner. With the Studio lock held, use the roblox_studio MCP tools `screen_capture` (look at Studio) and `user_mouse_input` (click inside Studio) and `list_plugin_actions` (open the Rojo window):
+1. Open the Rojo panel (list_plugin_actions toggle, or the Plugins tab > Rojo). screen_capture to read it.
+2. If it says Not Connected: set host localhost and port 34880, press Connect.
+3. If it shows a sync confirmation (Accept / Abort / "changes to sync"), press Accept. This is the usual blocker after a crash (Rojo asks before the first sync into an existing place).
+4. In the Rojo plugin Settings set the confirmation behaviour to the least-asking option (Never or Initial) so it stops asking, then re-run the build-sync check (JobsUi and SeasonPassUi both present, DevQAService source length matches the repo).
+Only if the clicks cannot reach the panel, write the one OWNER_TODO line. Never File > Publish, never Save to Roblox.

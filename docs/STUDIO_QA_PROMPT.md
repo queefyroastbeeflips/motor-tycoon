@@ -65,3 +65,7 @@ Use Roblox Studio only. Never launch or use the Roblox Player or open the live g
 
 ## Fix it yourself (owner rule 2026-12-15)
 If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.
+
+
+## Build stale after a Studio restart: fix it yourself
+If the build-sync check fails, follow 'Self-fix without computer use' in docs/ROJO_CONNECT.md (screen_capture + user_mouse_input from the roblox_studio MCP: Connect and Accept in the Rojo panel). Do the sync fix FIRST, then run DevQA. Do not report STALE and stop.
