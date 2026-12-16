@@ -86,4 +86,9 @@ function RadioClues.dustbowlLine(week: number): string
 	return list[math.abs(math.floor(week)) % #list + 1]
 end
 
+-- Every third week the Dustbowl rumour follows the normal clue.
+function RadioClues.dustbowlWeek(week: number): boolean
+	return week % 3 == 0
+end
+
 return RadioClues

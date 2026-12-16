@@ -43,23 +43,8 @@ check(
 	"dustbowl line follows the week"
 )
 
--- C127 follow-up: the weekly radio spot is one of 6 angles x 3 radii around the origin (north half, 160-210 studs).
--- Pins a finding: none of the 18 spots is in the Dustbowl, so RadioWreckService's Dustbowl line can never fire
--- with the current map. If this starts failing, the line became reachable; update the test.
-do
-	local Regions: any = load("Regions")
-	local hits, total = 0, 0
-	for _, deg in { 15, 45, 75, 105, 135, 165 } do
-		for _, r in { 160, 185, 210 } do
-			local a = math.rad(deg)
-			local reg =
-				Regions.at(math.floor(math.cos(a) * r + 0.5), math.floor(math.sin(a) * r + 0.5))
-			total += 1
-			if reg and reg.id == "Dustbowl" then
-				hits += 1
-			end
-		end
-	end
-	check(hits == 0, "radio spots in Dustbowl changed (was 0 of 18): " .. hits)
-	check(total == 18, "18 candidate spots")
-end
+-- C127b: the rumour rides on every third week only.
+check(
+	C.dustbowlWeek(0) and C.dustbowlWeek(3) and not C.dustbowlWeek(1) and not C.dustbowlWeek(2),
+	"every third week"
+)

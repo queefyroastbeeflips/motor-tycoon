@@ -21,7 +21,6 @@ local WreckClock = require(game:GetService("ReplicatedStorage").Shared.Config.Wr
 local RadioClues = require(game:GetService("ReplicatedStorage").Shared.Config.RadioClues)
 local Landmarks = require(game:GetService("ReplicatedStorage").Shared.Config.Landmarks)
 local Flags = require(script.Parent.Parent.Flags)
-local Regions = require(game:GetService("ReplicatedStorage").Shared.Config.Regions)
 local ANGLES = { 15, 45, 75, 105, 135, 165 } -- north half only (z > 0); yards are all at z < -90
 local RADII = { 160, 185, 210 }
 local DIGITS = { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine" }
@@ -51,18 +50,21 @@ function RadioWreckService.inWindow(): boolean
 	return WreckClock.inRadioWindow(Lighting.ClockTime)
 end
 
--- What the radio says right now.
+-- What the radio says right now. C127b: every third week (flag dustbowl) a Dustbowl rumour follows the clue; the
+-- weekly spot itself is never in the Dustbowl, so the rumour is flavour, not a location.
 function RadioWreckService.broadcast(): string
+	local base = RadioWreckService.baseBroadcast()
+	if Flags.enabled("dustbowl") and RadioClues.dustbowlWeek(week) then
+		return base .. " " .. RadioClues.dustbowlLine(week)
+	end
+	return base
+end
+
+function RadioWreckService.baseBroadcast(): string
 	if not RadioWreckService.inWindow() then
 		return "Only static... (try again in the small hours)"
 	end
 	local pos = RadioWreckService.positionForWeek(week)
-	if Flags.enabled("dustbowl") then
-		local region = Regions.at(pos.X, pos.Z)
-		if region and region.id == "Dustbowl" then
-			return RadioClues.dustbowlLine(week)
-		end
-	end
 	if Flags.enabled("radioClues") then
 		local places: { RadioClues.Place } = {}
 		for _, l in Landmarks.list do

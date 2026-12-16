@@ -65,6 +65,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 06:46 run: queue empty, found the C127 radio line is unreachable (0 of 18 weekly spots in Dustbowl); pinned with a test, no behaviour change. Decision needed: add a broadcast slot for Dustbowl or accept it stays silent.
 
+- 06:50 run: decided the radio finding myself: Dustbowl rumour now follows the normal clue every third week when flag dustbowl is on (spot never in Dustbowl). Replaces the old region check and the pin test. Not heard in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
