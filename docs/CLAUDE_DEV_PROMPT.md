@@ -88,3 +88,6 @@ Read only the files your current item needs; do not reread whole docs every run.
 
 ## Never stop on an empty queue (management 2026-12-15)
 If your queue is empty or blocked on an owner pick: decide it yourself (see Never wait for the owner), then take the next item. If nothing is left, read docs/RELEASE_PLAN.md and docs/GAME_BIBLE.md, write at least 8 new BUILD items into MANAGER_READY.md and BACKLOG.md, and start the first. A run that ends with 'queue empty' and no new work is a failed run.
+
+## Money rule (CI)
+Never write `.money = ` outside Ledger.luau, DataService.luau or WorldService.luau; CI fails on it. Add a Ledger function instead. Before every push run: grep -rnE "\.money *[+-]?= " src --include=*.luau | grep -v Ledger.luau | grep -v DataService.luau | grep -v WorldService.luau
