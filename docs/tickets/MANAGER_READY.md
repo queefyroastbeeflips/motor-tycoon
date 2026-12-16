@@ -14,7 +14,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 8. DONE **C117** - BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
 9. DONE **C118** - SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
 10. DONE **C119** - SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
-11. **C120** - POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
+11. DONE **C120** - POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
 12. **C121** - POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.
 13. **C122** - DISCOVERY: add 6 more radio clues and 6 more wreck stories tied to the Dustbowl, no map markers, hand-written, short, in Config with text keys.
 14. **C123** - PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.

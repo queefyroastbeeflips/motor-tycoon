@@ -21,6 +21,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C119 save audit: every Season 1 field (pass, crew, quests, skill ranks, claims) lives in the free stats dict, so it already has a default and needs no schema bump (stays 17, consistent). DataService.migrate now drops non-numbers and NaN/inf and floors negatives (quest -1 = done kept). test_migrate covers good data, junk, old save, double migrate and a size budget (maxed pass and 40 quests under 8 KB). Not done: a DataStore-level DevQA round trip (the existing offline harness test covers migrate only).
 
+- C120 first 10 minutes: read Objectives against RESEARCH_2026-12 (clear first goal: yes; first-sale banner with next tier: C84 exists; gap: the goal toast was a flat "Objective complete!"). Now it says "Goal complete! (+$25) Next: <next goal text>" via new ObjectiveLine, so every payout previews what is next. Test: test_objective_line. Not seen in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -34,5 +36,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C120, then back to finish C115 once prompts exist)
+## Next (C121, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.

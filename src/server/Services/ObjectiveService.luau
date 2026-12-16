@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local ObjectiveLine = require(ReplicatedStorage.Shared.Config.ObjectiveLine)
 local Pin = require(ReplicatedStorage.Shared.Config.Pin)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
@@ -98,16 +99,7 @@ function ObjectiveService.report(player: Player, eventId: string)
 				Ledger.source(player, "objective", objective.reward)
 			end
 			DataService.markDirty(player)
-			local suffix = if objective.reward > 0
-				then string.format(" (+$%d)", objective.reward)
-				else ""
-			-- The goal line disappears after the last one, so say that was the last one.
-			NotifyService.send(
-				player,
-				if currentIndex(data.tutorial.done)
-					then "Objective complete!" .. suffix
-					else "All starter goals done!" .. suffix .. " Next: save up for upgrades."
-			)
+			NotifyService.send(player, ObjectiveLine.complete(data.tutorial.done, objective.reward))
 			ObjectiveService.sendState(player)
 			return
 		end
