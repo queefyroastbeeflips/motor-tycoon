@@ -1,3 +1,20 @@
+# Studio QA 2026-12-16T17:31Z (cron): STUDIO BUILD STALE (Rojo sync prompt pending, clicks do not land)
+- Build checked: repo main 73688df (src same as c3003b2 + 4cf7d80 + e364d3d). Studio b99ad2b3-..., place 104536036654705, Edit mode.
+- Build-sync check FAILED again: no SeasonPassUi, no Server.Radio, no ServerStorage.DevQA, DevQAService 4600 chars vs 7202 in repo. rojo serve on 34880 (pid 11820) is current; a stale serve on 34942 (pids 31472/37820, started 12/14) is still running.
+- Self-fix (docs/ROJO_CONNECT.md) was tried: the Rojo plugin IS connected to 34880 and is showing "Sync changes for project 'MotorTycoon'" with Abort / Accept (ConfirmingPage.Visible = true; list shows Badges modified, CarShow/CosmeticTrack/Dustbowl added...). I sent Accept clicks through user_mouse_input with plugin_gui_id 'edit_cloud_13916111004_Rojo 7.7.1' at (614,265) (centre of the Accept button from AbsolutePosition), 4 variants (click, moveTo+down/up with waits, hover first, focus click first). Every call returned Success but the confirmation page stayed visible and nothing synced. So MCP clicks cannot reach this panel.
+- Not tried: computer use (needs the owner's approval per ROJO_CONNECT.md; lock-holder rule), Rojo Settings change to "Never ask".
+- NOT TESTED (blocked by stale build): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge, Dustbowl radio rumour.
+- Lock: taken ~17:25Z (file text wrongly said 23:27Z, my clock typo), released 2026-12-16T17:31Z.
+
+## Failures for lanes
+- None FAILED in game code. Environment: Rojo is waiting for someone to press Accept in the Studio Rojo panel (visible in the plugin window). One click from the owner, then Studio QA can run a full pass.
+
+## Suggested next checks
+- Owner: press Accept in the Rojo panel (and set Rojo Settings > Confirmation to Initial/Never so it stops asking). Then next run: build-sync check, DevQA:Invoke() in Play, save/rejoin with vehicle wear, C110/C111/C112 panels, C115, radio rumour.
+- Manager: a lane with approved computer use could press Accept; MCP clicks do not work on this widget. Kill the stale rojo serve on 34942 (pids 31472, 37820).
+
+Previous report follows.
+
 # Studio QA 2026-12-16T16:48Z (cron): STUDIO BUILD STALE (MCP is back)
 - Build checked: repo main c3003b2 (src since last report 14fc8a2: 4cf7d80 Season 1 telemetry, e364d3d Dustbowl radio rumour). NOT the build in Studio.
 - Studio MCP answers again: studio id changed to b99ad2b3-... (reopened ~16:39Z), place 104536036654705 (the LIVE place, not the TEST place), Edit mode, persistedToCloud true. get_studio_state and execute_luau (Edit) worked on the first try.

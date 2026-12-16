@@ -69,3 +69,4 @@ Discord and group set up, launch code, the Saturday 2 PM Central update habit, a
 - Sounds: the Season 1 sound cues are silent until you give real sound ids for `Audio.UI_SOUNDS`.
 - Quests that ask you to find, talk or tow need map NPCs and a tow reward amount; tell the map lane and give the XP value.
 - Studio checks to do once: season pass screen (J), quest journal (N), legacy panel (G), pass toast position on a phone, zero false alerts with moveGuard on, MicroProfiler with 20+ players.
+- Studio QA 2026-12-16T17:31Z: the Rojo panel in Studio shows 'Sync changes for project MotorTycoon' with Abort/Accept. Press Accept (MCP clicks cannot press it), then set Rojo Settings > Confirmation to Initial/Never. Stale rojo serve on port 34942 (pids 31472, 37820) can be closed.
