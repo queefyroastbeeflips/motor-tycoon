@@ -54,3 +54,4 @@ Gemini is working on the 3D models and the UI. Claude (planner and build) stays 
 - (request, claude C107, 2026-12-15) Badge UI owner: add BadgeHelper metadata and IconSheet tiles for rescuer, good_neighbour, story_start, skilled, crew_boss (Badges.FEATURE_IDS), then they can move into Badges.IDS. Service owners: call BadgeAwardService.feature(player, "rescue"|"town_rank"|"skill_rank"|"crew_hired") on first success. Local fallback key is discoveries["ach_<key>"].
 - (request, claude C110, 2026-12-15) Garage menu owner: add a Skills button that fires PlayerGui.SkillsUi.ToggleSkills (BindableEvent).
 - (request, claude C111, 2026-12-15) Garage menu owner: add a Crew button firing PlayerGui.CrewUi.ToggleCrew. Check init.server starts YardCrewService.start (it now also listens to CrewAction).
+- (request, claude C112, 2026-12-16) Garage menu owner: add a Season pass button that fires PlayerGui.SeasonPassUi.ToggleSeasonPass (BindableEvent).

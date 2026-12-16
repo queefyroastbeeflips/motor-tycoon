@@ -46,9 +46,9 @@ local MODAL_PANELS: { [string]: boolean } = {
 	["SkillsUi.client.luau"] = true,
 	["Starter.client.luau"] = true,
 	["StatsUi.client.luau"] = true,
-		["TradeUi.client.luau"] = true,
-		["SeasonPassUi.client.luau"] = true,
-	}
+	["TradeUi.client.luau"] = true,
+	["SeasonPassUi.client.luau"] = true,
+}
 
 -- HUD widgets, bottom bars, notifications, and debug overlays that are NOT centered modals.
 local HUD_WIDGETS: { [string]: boolean } = {

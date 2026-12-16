@@ -1,5 +1,22 @@
-# Claude run report 2026-12-15 (run 91, 01:19Z)
-C111 crew screen (144 PASS, exit 0, types 0 new, stylua 0, selene 0, check_all quick 6 pass). Open: C112-C114, C116-C125. C110 skills screen (143 PASS, exit 0, types 0 new, stylua 0, selene 0). Open: C111-C114, C116-C125. C115 event bus part (142 PASS, exit 0, types 0 new, stylua 0). Open: C110-C114 UI, C116-C125. C107 badges sweep (141 PASS, exit 0, types 0 new, stylua 0). C103-C109 all done; queue empty except owner-gated items. C105 polish (141 PASS, exit 0, types 0 new, stylua 0). Open: C107. C103 three vehicles (141 PASS, exit 0, types 0 new, stylua 0). Open: C105, C107. C104 quest runner (141 PASS, exit 0, types 0 new, stylua 0). Open: C103, C105, C107. C109 release plan refreshed (docs only, no code change; suite last run at C106: 140 PASS). Open: C103, C104, C105, C107. C106 server health (140 PASS, exit 0, types 0 new, stylua 0). Open: C103, C104, C105, C107, C109. C108 schema 17 vehicle wear (139 PASS, exit 0, types 0 new, stylua 0; migrate and DevQA round trip). C102 season pass (139 PASS, exit 0, types 0 new, stylua 0). Open: C103-C109; C108 (wear schema bump) is approved and should go next. C100 Legacy stars and Legend Contract, C101 Dustbowl rules (138 PASS, exit 0, types 0 new, stylua 0). Open: C102-C109. Lesson: storm gap = slot +- 2 x jitter. C98 Skill Ranks and C99 Yard Crew (136 PASS, exit 0, types 0 new, stylua 0). Open: C100-C109. Also resolved a merge conflict in DECISIONS.md (kept the wear approval, dropped the stale not-approved line). C99 kg values are untuned. No new code: queue empty, only owner-gated C65 part 2 and weekly C89 remain. Suite re-run for real: see BOARD (rt94). C93, C94, C96 (134 PASS, exit 0, types 0 new, stylua 0). C96 is ranking rules only. Queue empty except owner-gated C65 and C89 weekly. C93 Legend quest and C94 cosmetic track (133 PASS, exit 0, types 0 new, stylua 0). Open: C96. Lesson: every new Paint needs a VehicleSkins entry (test_skin_swatches). C93 Legend quest (132 PASS, exit 0, types 0 new, stylua 0). Open: C94, C96. C92 time trials server side (131 PASS, exit 0, types 0 new, stylua 0). Open: C93, C94, C96. Lesson: check for an existing module name before write (I overwrote TimeTrials, restored from git, renamed mine TrialRuns). C97 DevQA harness (130 PASS, exit 0, types 0 new, stylua 0). Not covered: DataStore round trip. Open: C92-C94, C96. C95 happenings calendar (129 PASS, exit 0, types 0 new, stylua 0). Open: C92, C93, C94, C96. C90 road connectivity test (128 PASS, exit 0, types 0 new, stylua 0; no Config change). Open: C92-C96. C91 Good Samaritan built (127 PASS, exit 0, types 0 new, stylua 0). Open: C90, C92-C96. C78 follow-up: MoveGuardService.graceChar called before 7 server teleports plus respawn grace (small pcall hooks in other services). 126 PASS, exit 0, types 0 new, stylua 0, selene 0. Not tested live. C89 weekly research reread, light (snippets only), docs only; last code run 126 PASS stands. C87 social hooks audit (docs only). C85 first-play timing doc (code reading only, no code change; 126 PASS from run 67 still current). Done: C84 next-goal line on the first-sale banner (126 PASS, exit 0, types 0 new, stylua 0). C86 28-day arc check (docs/DESIGN/ARC_28_DAY.md, no Config change). C88 monetization options (docs/DESIGN/MONETIZATION.md, notes the conflict with bible section 11).
-Checks: docs only; last code run was 125 PASS, exit 0 (run 66). Studio not used.
-Open: C84 first-sale moment (client plus server), C85 first-play timing, C87 social hooks, C89 weekly research reread, C65 wiring (schema bump OK needed).
-Next: C84 (Config/FirstTips hook plus a small client toast), C85, C87.
+# Claude lane report
+Run: 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
+
+## Finished
+- C112 Season pass screen: SeasonPassUi.client.luau rebuilt on PassHelper and the server Pass* attributes. Free and cosmetic claim buttons (server validates), level bar, weekly countdown, text state words (colorblind-safe), close button, B/Escape close, focus on open, J key or ToggleSeasonPass BindableEvent. Nothing shows while seasonPass flag is off. Bar snaps, no tween, so reduced motion is respected.
+- Fixed the red CI contract: the earlier SeasonPassUi stub used undefined names (P, closeBtn); now real code. MODAL_PANELS indentation fixed in tests/test_ui_contracts.luau.
+
+## Checks
+- python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
+- CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
+
+## Correction
+An earlier report in the release-polish worktree said CI green and 149 tests passing; that was not verified. Ignore docs/tickets/LATEST.md in that worktree.
+
+## Studio
+Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone and desktop sizes, claim a ready level, confirm bar and Claimed state update.
+
+## Player-facing change
+Season pass screen (J key; garage menu button requested in AI_LANES).
+
+## Next (C113-C117)
+C113 quest tracker UI, C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.
