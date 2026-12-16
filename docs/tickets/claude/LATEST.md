@@ -99,6 +99,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 14:14 run: C139 done. docs/LAUNCH.md has a new "Feature flags at launch" section built from Flags.luau (63 flags: 22 on, 41 off) with a one-new-flag-per-Saturday rule and the owner decisions still open (legend contract, trading, auction, pass premium). New release check "flags in launch plan" fails when a flag is added without being listed. Docs and tooling only. Not run in Studio.
 
+- 14:14 run (2): C140 done. Season pass test now checks the reward tables: 32 coin levels, coin totals per tier (6,400 / 19,200 / 51,200 / 128,000 / 256,000), no non-milestone level pays zero, milestones pay no bag, bolt tables sit on whole levels 1-40, tier clamping. Passes. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
