@@ -1,3 +1,17 @@
+# Studio QA 2026-12-16T00:51Z (cron): STUDIO UNAVAILABLE
+- Build checked: repo main b3c31af (not loaded into Studio; could not confirm). Rojo on 34880 is listening with one client connected.
+- Studio window listed (place 104536036654705) but every MCP call except list_roblox_studios (script_search, get_studio_state) timed out after 300 s. Tried twice, no retry loop. Lock released.
+- NOT TESTED (tried, blocked by the MCP timeout): save/rejoin round trip, DevQA table, build-sync check, and checks for changes since the 22:50Z report: C103 three Season 1 vehicles, C104 quest runner, C105 Scrap Rush warning and Car Show caps, C106 server health sweeps, C107 badges, C108 schema 17 vehicle wear, Ledger/HealthService fix 8051cc7.
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge hung. Owner may need to restart Studio or the MCP plugin (docs/OWNER_TODO.md).
+
+## Suggested next checks
+- Next run: DevQA:Invoke() first, then save/rejoin with vehicle wear (schema 17), quest runner flag, new vehicles in Shop and spawn.
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-15 22:50Z smoke (cron, Edit + Play, TEST place 104536036654705, no publish/save)
 - VERIFIED: build synced (TelemetryService, MoveGuardService, Config GoodSamaritan and NextGoal present). Play start/stop OK. Console clean, no errors or warnings. MapAudit ALL PASS: pass 572, fail 0, parts 25364, road parts 921. RegionBeacons 6 placed, RegionSpawn filled. 36 ScreenGuis, 68 client script descendants. Test player Tier 5, NewDriver false.
 - NOT TESTED: all size/visual checks (viewport 1x1), C84 first-sale banner, C90/C91 Good Samaritan live, MoveGuard teleport grace live, phone/controller, convoy receipt, report menu, comeback popup.

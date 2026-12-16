@@ -58,3 +58,4 @@ Play it like a stranger. Do not follow docs. Phone if you can (Roblox app, open 
 Discord and group set up, launch code, the Saturday 2 PM Central update habit, and the YouTuber outreach list. Templates are in `docs/LAUNCH_KIT/`.
 - [x] Studio Rojo setup (2026-12-14): port `34880`, Auto Reconnect on. If QA still sees a stale build, stop play, disconnect the Rojo plugin, reconnect to `localhost:34880` per `docs/ROJO_CONNECT.md`, confirm JobsUi, ConvoyUi and Strings are present, then let Studio QA rerun the device checks with a usable viewport.
 - Send the TEST place ID and universe ID (and copy the original Salvage and Haul place into it once) so QA can start save/rejoin tests: fill docs/TEST_PLACE.md.
+- Studio MCP calls time out (2026-12-16 00:41Z QA run): restart Roblox Studio or its MCP plugin so QA checks can run.
