@@ -625,3 +625,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-16 16:16 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: X15 route matrix in MAP_STATUS.md
+
+- 2026-12-16 [studio-qa] Studio build stale (no SeasonPassUi/Radio/DevQA; Rojo plugin not connected); MCP works again; lock released

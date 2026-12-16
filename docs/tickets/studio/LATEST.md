@@ -1,3 +1,20 @@
+# Studio QA 2026-12-16T16:48Z (cron): STUDIO BUILD STALE (MCP is back)
+- Build checked: repo main c3003b2 (src since last report 14fc8a2: 4cf7d80 Season 1 telemetry, e364d3d Dustbowl radio rumour). NOT the build in Studio.
+- Studio MCP answers again: studio id changed to b99ad2b3-... (reopened ~16:39Z), place 104536036654705 (the LIVE place, not the TEST place), Edit mode, persistedToCloud true. get_studio_state and execute_luau (Edit) worked on the first try.
+- Build-sync check FAILED: Studio has JobsUi, but no SeasonPassUi, no Server.Radio, no ServerStorage.DevQA; DevQAService source is 4600 chars vs 7202 in repo (no 'Season 1'). rojo serve is running (pid 11820, port 34880) but the Rojo plugin is not connected to it.
+- Lock taken at 16:47Z, released at 2026-12-16T16:48Z. The owner was working at the PC (chat window on screen), so I did not drive the mouse to press Connect in the Rojo panel (needs screen approval, per docs/ROJO_CONNECT.md). Added the line to docs/OWNER_TODO.md and HANDOFF.
+- NOT TESTED (blocked by stale build, not tried on the old build because they need new UI/code): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge, Dustbowl radio rumour.
+
+## Failures for lanes
+- None FAILED in game code. Environment: Rojo plugin not synced in the reopened Studio. Owner: press Connect at localhost:34880 in the Rojo panel.
+- Process: the open Studio window is the live place, not 'Motor Tycoon TEST' (tools/open_studio.ps1). Never save or publish it. TEST_PLACE_ID in docs/TEST_PLACE.md is still empty, so no publishing is possible anyway.
+
+## Suggested next checks
+- Next run: build-sync check first (SeasonPassUi, Radio, DevQA present). If present: DevQA:Invoke() in Play, save/rejoin with vehicle wear, C110/C111/C112 panels, C115, radio rumour line.
+- Manager: Studio QA can resume its normal schedule (MCP works); it needs the owner's Rojo Connect click, or a window where the owner approves computer use.
+
+Previous report follows.
+
 # Studio QA 2026-12-16T14:50Z (cron): STUDIO UNAVAILABLE (6th run in a row)
 - Build checked: repo main ca8d0a0 (not loaded into Studio; could not confirm). src changed since the last report (14fc8a2): 4cf7d80 (Season 1 telemetry events), e364d3d (Dustbowl radio rumour); the rest are tests only.
 - list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
