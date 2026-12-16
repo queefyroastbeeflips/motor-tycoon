@@ -119,6 +119,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 17:10 run: C149 done. tierUp and contractDone telemetry now sent (log-only, pcall, behind telemetry flag). vehicleBought still unsent (purchase path in the shared init file, left for a focused look). Not run in Studio.
 
+- 17:12 run: C150 done. vehicleBought telemetry sent for the three big trucks (log-only, pcall, telemetry flag). All defined telemetry events are now sent. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
