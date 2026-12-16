@@ -93,4 +93,12 @@ function PassHelper.countdown(now: number, endsAt: number): string
 	return h .. "h " .. math.floor((left % 3600) / 60) .. "m left this week"
 end
 
+-- C131: text for the small "+N pass XP" toast. Gains within `gap` seconds merge; nil when nothing to show.
+function PassHelper.toastText(gained: number): string?
+	if gained ~= gained or gained <= 0 or gained == math.huge then
+		return nil
+	end
+	return "+" .. math.floor(gained) .. " pass XP"
+end
+
 return PassHelper

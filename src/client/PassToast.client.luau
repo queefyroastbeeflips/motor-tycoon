@@ -1,0 +1,74 @@
+--!strict
+-- C131 small "+N pass XP" toast. Display only: it watches the PassXp attribute the server publishes (nothing shows
+-- while the seasonPass flag is off, and the value present at join is ignored). Gains within MERGE seconds add up
+-- into one toast. No tween or movement, so reduced motion is respected by construction.
+local Players = game:GetService("Players")
+
+local Helper = require(script.Parent:WaitForChild("PassHelper"))
+
+local MERGE = 1.2
+local SHOW = 2.5
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PassToast"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local label = Instance.new("TextLabel")
+label.AnchorPoint = Vector2.new(0.5, 0)
+label.Position = UDim2.new(0.5, 0, 0, 96)
+label.Size = UDim2.fromOffset(180, 26)
+label.BackgroundTransparency = 0.35
+label.BackgroundColor3 = Color3.fromRGB(20, 24, 30)
+label.TextColor3 = Color3.fromRGB(255, 214, 90)
+label.Font = Enum.Font.GothamBold
+label.TextSize = 16
+label.Visible = false
+label.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = label
+
+local last: number? = nil
+local pending = 0
+local token = 0
+
+player:GetAttributeChangedSignal("PassXp"):Connect(function()
+	local v = player:GetAttribute("PassXp")
+	if typeof(v) ~= "number" then
+		return
+	end
+	local prev = last
+	last = v
+	if prev == nil or v <= prev then
+		return
+	end
+	pending += v - prev
+	token += 1
+	local mine = token
+	task.delay(MERGE, function()
+		if mine ~= token then
+			return
+		end
+		local text = Helper.toastText(pending)
+		pending = 0
+		if not text then
+			return
+		end
+		label.Text = text
+		label.Visible = true
+		task.delay(SHOW, function()
+			if mine == token then
+				label.Visible = false
+			end
+		end)
+	end)
+end)
+
+local initial = player:GetAttribute("PassXp")
+if typeof(initial) == "number" then
+	last = initial
+end
