@@ -89,6 +89,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 11:46 run: C130 finished as far as offline allows. Two more DevQA rows: pass level steps exactly at the XP thresholds and caps at 40; crew hire needs tier 3, a free slot and the fee. Both use config only. They compile, lint and pass the type check, but DevQA runs only in Studio so the rows have not been run. The claim, rank-up and live hire round trips still need live services (Studio).
 
+- 12:11 run: queue was empty, so wrote C135-C142 (remote junk tests, combined economy sim, launch plan, reward and crew config tests, Studio QA list). C134-style first item done: Settings remote now has a junk-payload test (every junk key and value pair, fresh player each, no error and nothing written). Passes. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

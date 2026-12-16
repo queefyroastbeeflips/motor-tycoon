@@ -127,3 +127,29 @@ do
 		check(p.attrs.PinnedGoal == nil, "junk pins set no attribute")
 	end
 end
+
+-- Settings: junk keys and values never error and never write a setting.
+do
+	load("SettingsService").start()
+	check(handlers.Settings ~= nil, "Settings handler connected")
+	local p = mkPlayer(401)
+	datas[p] = { settings = {}, discoveries = {} }
+	local dirtyBefore = dirty
+	local allOk = true
+	local id = 500
+	for _, k in junk do
+		for _, v in junk do
+			-- a fresh player per pair, so the rate limit cannot hide a bad write
+			id += 1
+			local q = mkPlayer(id)
+			datas[q] = { settings = {}, discoveries = {} }
+			if not pcall(handlers.Settings, q, k, v) or next(datas[q].settings) ~= nil then
+				allOk = false
+			end
+		end
+	end
+	check(allOk, "Settings survives every junk key and value pair")
+	check(pcall(handlers.Settings, p), "Settings survives a missing payload")
+	check(next(datas[p].settings) == nil, "junk settings write nothing")
+	check(dirty == dirtyBefore, "junk settings mark nothing dirty")
+end

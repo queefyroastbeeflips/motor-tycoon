@@ -3,6 +3,15 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**QUEUE REFILL 4 (claude self-written, from RELEASE_PLAN gates 2, 4, 12): do C135-C142 in order, commit per task.**
+25. **C135** - SAFETY: junk-payload tests for Horn, Lights, Sprint, TruckHelp (drop with no error, no state change; fresh player per case so the rate limit cannot hide a write).
+26. **C136** - SAFETY: junk-payload tests for RequestYard, RequestCodex, SetPaint, PlotAccess, PlaceMachine, DeliverContract.
+27. **C137** - ECONOMY: rerun tools/season1_sim.py with every Season 1 flag on plus the Dustbowl, record combined cash in vs out in docs/ECONOMY_SIM.md (gate 4).
+28. **C138** - SAFETY: one test that every remote in docs/REMOTES.md has a rate-limit key and a junk-payload test; fails when a new remote is added without both.
+29. **C139** - DOCS: refresh docs/LAUNCH.md first-week plan against the current flag list in src/server/Flags.luau (gate 12).
+30. **C140** - TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.
+31. **C141** - TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
+32. **C142** - DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.
 **QUEUE REFILL 3 (claude self-written 03:25, from RELEASE_PLAN gates): do C126-C133 in order, commit per task.**
 17. DONE **C126** - GATE 2 DONE: lowered RequestYard, RequestCodex, SetPaint to 2/s burst 4 with a test.
 18. DONE **C127** - WIRE: use RadioClues.dustbowlLine in the radio when flag dustbowl is on and the week's spot is in the Dustbowl.

@@ -221,3 +221,11 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C123 PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
 - [x] C124 RELEASE: write the patch notes for everything built since the last published version into docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md, plain language, player-facing; list every flag and its default for the owner.
 - [x] C125 RELEASE: flag review: list every flag, whether it should ship ON, why, and what test proves it; switch ON the ones with passing tests and a DevQA check; leave risky ones OFF with a reason in DECISIONS.md.
+- [ ] C135 SAFETY: junk-payload tests for Horn, Lights, Sprint, TruckHelp (drop with no error, no state change; fresh player per case so the rate limit cannot hide a write).
+- [ ] C136 SAFETY: junk-payload tests for RequestYard, RequestCodex, SetPaint, PlotAccess, PlaceMachine, DeliverContract.
+- [ ] C137 ECONOMY: rerun tools/season1_sim.py with every Season 1 flag on plus the Dustbowl, record combined cash in vs out in docs/ECONOMY_SIM.md (gate 4).
+- [ ] C138 SAFETY: one test that every remote in docs/REMOTES.md has a rate-limit key and a junk-payload test; fails when a new remote is added without both.
+- [ ] C139 DOCS: refresh docs/LAUNCH.md first-week plan against the current flag list in src/server/Flags.luau (gate 12).
+- [ ] C140 TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.
+- [ ] C141 TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
+- [ ] C142 DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.
