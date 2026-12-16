@@ -93,6 +93,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 13:10 run: C136 mostly done. PlotAccess set path now has a junk-payload test (NaN, infinity, huge, negative, fractional, strings, tables, wrong roles: all refused, no error, lists unchanged). The other five remotes need heavy services (Plot, Vehicle, Contract) that do not load offline; RequestYard and RequestCodex take no payload, DeliverContract is checked by Validate.number which has its own tests. Passes, full suite and lint clean. Not run in Studio.
 
+- 13:14 run: C137 done. season1_sim.py now totals every faucet and sink per tier (docs/ECONOMY_SIM.md). FINDING: the Legend Teardown is the runaway. A solo helper gets pool x tier = 20k to 100k per contract, so one day a week is already 29% (T1), 27% (T3), 41% (T4), 76% (T5) of weekly income against the 25% rule; every day a week is 100% to 412%. Pass bags and crew wages are fine. Nothing changed in game balance: needs an owner call (per-player weekly cap, lower pool, or pool split by server size). Assumes a solo helper takes the whole pool, which the split code allows.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

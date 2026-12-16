@@ -48,6 +48,27 @@ for t, (slots, fee, wage) in sorted(crew.items()):
     share = per_hour / (CPM[t] * 60)
     P(f"| T{t} | {slots} | {fee:,} | {per_hour:,.0f} | {share:.1%} |")
 P("\nCrew wages stop when the owner is away (crew never work offline), so wages cannot drain an idle wallet.")
+# C137: every Season 1 faucet and sink together, per tier, per week at HOURS hours played.
+P("\n## All Season 1 flags on, together (C137)\n")
+P("Faucets: pass coin bags (whole pass spread over its minimum weeks) plus the Legend Teardown paid to a solo helper "
+  "(pool x their tier). The contract is one per day for the whole server, so 1 day a week is a normal week and 7 days "
+  "is the worst case. Sink: crew wages for the hours played, with every slot hired. Quest coins are one-off and left out.\n")
+P("| Tier | Income/week | Pass | Legend, 1 day | Legend, 7 days | Crew wages | Faucets 1 day vs income | Faucets 7 days vs income | Net of wages, 7 days |")
+P("|---|---|---|---|---|---|---|---|---|")
+flags = []
+for t in range(1, 6):
+    income = CPM[t] * 60 * HOURS
+    passwk = len(coin_levels) * BASE * MULT[t - 1] / weeks
+    leg1, leg7 = pool * t, pool * t * 7
+    wages = crew[t][0] * crew[t][2] * 3600 * HOURS / period if t in crew else 0
+    f1, f7 = (passwk + leg1) / income, (passwk + leg7) / income
+    if f7 > 0.25:
+        flags.append((t, f1, f7))
+    P(f"| T{t} | {income:,} | {passwk:,.0f} | {leg1:,} | {leg7:,} | {wages:,.0f} | {f1:.0%} | {f7:.0%} | {passwk + leg7 - wages:,.0f} |")
+if flags:
+    P("\nFLAG: above the 25% runaway rule at 7 days a week for tiers " + ", ".join(f"T{t} ({f7:.0%})" for t, f1, f7 in flags) + ". The 1-day column is the expected case. The Legend pool is the large faucet: it needs an owner decision or a per-player weekly cap before Season 1 goes on.")
+else:
+    P("\nNo tier passes the 25% runaway rule.")
 text = "\n".join(out)
 print(text)
 if "--write" in sys.argv:

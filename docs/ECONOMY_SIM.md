@@ -26,3 +26,17 @@ Legend Teardown: pool 20,000 x tier average, one contract per day, split by help
 | T5 | 6 | 250,000 | 4,320 | 24.2% |
 
 Crew wages stop when the owner is away (crew never work offline), so wages cannot drain an idle wallet.
+
+## All Season 1 flags on, together (C137)
+
+Faucets: pass coin bags (whole pass spread over its minimum weeks) plus the Legend Teardown paid to a solo helper (pool x their tier). The contract is one per day for the whole server, so 1 day a week is a normal week and 7 days is the worst case. Sink: crew wages for the hours played, with every slot hired. Quest coins are one-off and left out.
+
+| Tier | Income/week | Pass | Legend, 1 day | Legend, 7 days | Crew wages | Faucets 1 day vs income | Faucets 7 days vs income | Net of wages, 7 days |
+|---|---|---|---|---|---|---|---|---|
+| T1 | 73,200 | 914 | 20,000 | 140,000 | 0 | 29% | 193% | 140,914 |
+| T2 | 283,800 | 2,743 | 40,000 | 280,000 | 0 | 15% | 100% | 282,743 |
+| T3 | 252,000 | 7,314 | 60,000 | 420,000 | 60,000 | 27% | 170% | 367,314 |
+| T4 | 241,200 | 18,286 | 80,000 | 560,000 | 60,000 | 41% | 240% | 518,286 |
+| T5 | 178,800 | 36,571 | 100,000 | 700,000 | 43,200 | 76% | 412% | 693,371 |
+
+FLAG: above the 25% runaway rule at 7 days a week for tiers T1 (193%), T2 (100%), T3 (170%), T4 (240%), T5 (412%). The 1-day column is the expected case. The Legend pool is the large faucet: it needs an owner decision or a per-player weekly cap before Season 1 goes on.
