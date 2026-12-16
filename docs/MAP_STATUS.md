@@ -470,3 +470,17 @@ Findings (proposals for the owner, not applied):
 3. The three mud patches are near spawn (z 70 to 295), so a new player meets them before any off-road upgrade. At 0.3 base traction the starter loses 42 percent there; acceptable, but do not raise MUD_BASE_TRACTION down.
 4. Steering, braking and slope values are VehicleService physics constants (STEER_SPEED 3) and cannot be judged without driving: left to Studio QA.
 Pinned by `tests/test_vehicle_tuning.luau` (mud factor rises and clamps; crawler beats starter and heavy pickup in mud; every driveable vehicle keeps 20+ studs/s in mud). NOT driven in Studio.
+
+## Route matrix (claude X15, 2026-12-17)
+Region centre to the nearest road, measured from `Roads.segments()` and `Regions.list` (stud distance, centre to nearest road segment). Connectivity itself is pinned by `tests/test_road_connectivity.luau`; open state by `tests/test_frontier_flags.luau`.
+| Region | Centre (x, z) | Nearest road | Distance | Opens |
+|---|---|---|---|---|
+| Westfield | 0, -20 | TownSpine | 12 | launch |
+| Ironworks | 900, 1300 | IronworksAvenue | 20 | launch |
+| PineRidge | -850, 1350 | RidgeTrail | 26 | launch |
+| CrusherQuarry | 250, 700 | QuarryRoad | 110 | frontier flag, Update 1 |
+| OldSmokey | 2000, 600 | SmokeyRoad | 127 | frontier flag, Update 2 (closed) |
+| Dustbowl | -2000, 400 | WidowmakerPass | 0 | frontier flag, Season 1 (closed) |
+| Bogwater | 1100, 2500 | BogEast | 47 | frontier flag (closed) |
+| WhiteoutValley | 0, 3000 | FrostRoad | 68 | secret, never opens |
+Notes: the Quarry, Old Smokey and Bogwater centres sit 47 to 127 studs off their road because the road runs to the entrance, not the middle; that is expected, not a gap. Whether the roads feel right to drive is Studio QA.

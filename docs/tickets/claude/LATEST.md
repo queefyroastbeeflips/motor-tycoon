@@ -83,6 +83,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 10:11 run: C134 flags-off test now also covers the Dustbowl storm refresh. All Season 1 flags (pass, crew, quests, legacy, legend contract, dustbowl) now have an off-state test.
 
+- 10:16 run: X15 done. Route matrix table added to MAP_STATUS.md (region to nearest road, distance, when it opens), built from a throwaway probe of Roads and Regions. Docs only.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
