@@ -6,6 +6,14 @@
 - NOT TESTED (blocked by stale build): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge, Dustbowl radio rumour.
 - Lock: taken ~17:25Z (file text wrongly said 23:27Z, my clock typo), released 2026-12-16T17:31Z.
 
+## 2026-12-16T18:11Z Studio QA (cron) vs main 72cbea1
+- Build sync: now CURRENT. DevQAService 8207 chars = repo 8207; SeasonPassUi, SkillsUi, JobsUi present; RadioWreckService present. The Rojo Accept blocker is gone (owner or plugin synced it). Studio id b99ad2b3-..., place 104536036654705 (LIVE place; Play only, nothing saved or published).
+- Play run, server console: MapAudit ALL PASS (572/0). DevQA headless: 16 of 17 PASS (new C130 pass-level and crew-hire rows pass; vehicle wear schema 17 round trip passes; anti-exploit 0 false alerts).
+- FAIL: "Season 1 progress survives a save round trip (pass, crew, skill, quest)" returns "pass level 0". Cause is the test row, not the game: it saves passXp=250 and requires levelFor(250) >= 1, but level 1 needs 310 XP (the "level steps" row shows level 1 at 310). The migrate keys all survive. Fix for Claude/Codex: use passXp/passEarned >= 310 (or assert level via xpToReach(1)) in DevQAService.luau lines ~171-191. Owner file: DevQAService (C130 lane).
+- Noise: [Rojo-Warn] "Http requests can only be executed by game server" in Play (harmless); Assistant plugin version-change warning; several ContentId "Asset type does not match" / 911769342 not found warnings (asset ids not named, not new to this run; worth a manager look).
+- NOT TESTED: DataStore save/rejoin round trip (live place, not allowed), client Play panels (C110 Skills, C111 Yard Crew, C112 Pass), C115 event bridge, Dustbowl radio rumour. Play ended before the client datamodel call, so no client UI evidence.
+- Lock: taken 2026-12-16T18:11Z, released at end of run.
+
 ## Failures for lanes
 - None FAILED in game code. Environment: Rojo is waiting for someone to press Accept in the Studio Rojo panel (visible in the plugin window). One click from the owner, then Studio QA can run a full pass.
 
