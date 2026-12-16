@@ -111,3 +111,16 @@ check(rsAttrs.DailyJobsActive == false, "flag off: DailyJobsActive is published 
 flagOn = true
 Service.start()
 check(rsAttrs.DailyJobsActive == true, "flag on: DailyJobsActive is true")
+
+-- C129: junk indexes never error and never pay or change the list.
+flagOn = true
+local junk: { any } = { 0 / 0, math.huge, -math.huge, -1, 0, 99, {}, true, string.rep("9", 10000) }
+local listBefore, paidBefore = #datas[player].jobs.list, #paid
+for _, j in junk do
+	check(pcall(Service.claim, player, j), "junk claim does not error")
+	check(pcall(Service.reroll, player, j), "junk reroll does not error")
+end
+check(
+	#paid == paidBefore and #datas[player].jobs.list == listBefore,
+	"junk claim/reroll changes nothing"
+)

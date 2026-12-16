@@ -38,6 +38,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C127: RadioWreckService.broadcast returns RadioClues.dustbowlLine(week) when flag dustbowl is on and Regions.at(spot) is the Dustbowl. Today the weekly spot is north, radius 160-210, so it only triggers if the Dustbowl region covers that ring; I did not check the map. No offline test (service needs Lighting/Workspace fakes). Left: C129 crew/job fuzz, C130, C131, C132.
 
+- C129 finished: job claim/reroll tested with NaN, inf, negatives, tables, 10k strings (no error, no change). CrewAction already ignores anything but the string "hire", so no extra test.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

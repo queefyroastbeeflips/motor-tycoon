@@ -7,7 +7,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 17. DONE **C126** - GATE 2 DONE: lowered RequestYard, RequestCodex, SetPaint to 2/s burst 4 with a test.
 18. DONE **C127** - WIRE: use RadioClues.dustbowlLine in the radio when flag dustbowl is on and the week's spot is in the Dustbowl.
 19. DONE **C128** - BALANCE: re-tune YardCrew wages so wage share is under 25 percent of tier income in docs/ECONOMY_SIM.md; update test and sim.
-PARTIAL 20. **C129** - SAFETY: remote fuzz test for PassAction, CrewAction, JobAction (NaN, tables, long strings, wrong types) must drop with no error and no state change.
+20. DONE **C129** - SAFETY: remote fuzz test for PassAction, CrewAction, JobAction (NaN, tables, long strings, wrong types) must drop with no error and no state change.
 21. **C130** - DEVQA: DevQA checks for SeasonPass claim, Skill rank-up, Crew hire and Quest step round trips through DataService.
 22. **C131** - UI: HUD pass-XP toast (small, throttled, reduced motion respected) when pass XP is gained.
 23. **C132** - POLISH: text-key audit for all Season 1 screens, no hard-coded English outside Config.
