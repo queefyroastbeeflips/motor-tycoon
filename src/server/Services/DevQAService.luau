@@ -15,6 +15,7 @@ local HappeningsCfg = require(Config.Happenings)
 local MoveGuardCfg = require(Config.MoveGuard)
 local NextGoalCfg = require(Config.NextGoal)
 local SeasonPassCfg = require(Config.SeasonPass)
+local YardCrewCfg = require(Config.YardCrew)
 local RadioCluesCfg = require(Config.RadioClues)
 local TownRepCfg = require(Config.TownRep)
 local TruckHelpCfg = require(Config.TruckHelp)
@@ -188,6 +189,33 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 				and st.quest_done == 1
 			local level = SeasonPassCfg.levelFor(st.passXp or 0)
 			return ok and st.passBad == nil and level >= 1, "pass level " .. tostring(level)
+		end,
+	},
+	{
+		-- C130: pass level steps exactly at the XP thresholds, and never past the cap.
+		name = "Season pass level steps at the XP thresholds",
+		run = function()
+			local need = SeasonPassCfg.xpToReach(1)
+			local ok = SeasonPassCfg.levelFor(need - 1) == 0
+				and SeasonPassCfg.levelFor(need) == 1
+				and SeasonPassCfg.levelFor(1e12) == SeasonPassCfg.MAX_LEVEL
+			return ok, "level 1 at " .. need
+		end,
+	},
+	{
+		-- C130: crew hire rules: below tier 3 no, full no, short of cash no, otherwise yes.
+		name = "Yard crew hire needs tier 3, a free slot and the fee",
+		run = function()
+			local row = YardCrewCfg.row(3)
+			if not row then
+				return false, "no tier 3 row"
+			end
+			local rich = row.fee * 10
+			local ok = not (YardCrewCfg.canHire(2, 0, rich))
+				and not (YardCrewCfg.canHire(3, row.slots, rich))
+				and not (YardCrewCfg.canHire(3, 0, row.fee - 1))
+				and (YardCrewCfg.canHire(3, 0, row.fee))
+			return ok, "tier 3 fee " .. row.fee
 		end,
 	},
 	{

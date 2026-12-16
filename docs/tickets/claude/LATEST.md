@@ -87,6 +87,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 11:12 run: retried the radio spot test now that the harness has a Vector3 mock. RadioWreckService loads offline with WorldService and NotifyService stubbed, but positionForWeek uses Roblox Random, which the harness does not have; a fake generator would not test the real spots, so no test was added. The 0-of-18 Dustbowl finding stays covered by the C127b change. Needs Studio.
 
+- 11:46 run: C130 finished as far as offline allows. Two more DevQA rows: pass level steps exactly at the XP thresholds and caps at 40; crew hire needs tier 3, a free slot and the fee. Both use config only. They compile, lint and pass the type check, but DevQA runs only in Studio so the rows have not been run. The claim, rank-up and live hire round trips still need live services (Studio).
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
