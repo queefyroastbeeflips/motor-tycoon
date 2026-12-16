@@ -135,6 +135,34 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 		end,
 	},
 	{
+		-- C118: a normal 10 minute session (walk, drive, a recall and a respawn, steady income) must log nothing.
+		name = "Anti-exploit guards: zero false alerts in a normal 10 minute session",
+		run = function()
+			local M = MoveGuardCfg
+			local s = M.new()
+			local alerts, x, z = 0, 0, 0
+			local window: { { t: number, amount: number } } = {}
+			for t = 1, 600 do
+				local speed = if t % 120 < 40 then 16 elseif t % 120 < 100 then 55 else 0 -- walk, drive, stand
+				x += speed
+				if t == 300 or t == 450 then
+					M.grace(s, t) -- recall or respawn: the server moves the player far away
+					x, z = x + 2500, z - 900
+				end
+				if M.sample(s, x, z, t) ~= nil then
+					alerts += 1
+				end
+				if t % 10 == 0 then
+					table.insert(window, { t = t, amount = 100 }) -- about 600 coins a minute
+				end
+				if M.walletJump(window, t) then
+					alerts += 1
+				end
+			end
+			return alerts == 0, "alerts " .. alerts
+		end,
+	},
+	{
 		name = "Next goal line",
 		run = function()
 			local line = NextGoalCfg.line(0) or ""

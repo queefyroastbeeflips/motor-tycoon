@@ -106,6 +106,10 @@ function Flags.names(): { string }
 end
 
 if RunService:IsStudio() then
+	-- C118: the log-only anti-exploit guards run in Studio sessions only, so false alerts show up in testing and never
+	-- reach a live server (a live server has IsStudio() false and keeps them at the default off).
+	state.moveGuard = true
+	state.walletJump = true
 	local hook = Instance.new("BindableEvent")
 	hook.Name = "DevFlag"
 	hook.Parent = game:GetService("ServerStorage")

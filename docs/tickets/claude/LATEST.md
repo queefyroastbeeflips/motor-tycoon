@@ -17,6 +17,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C117 economy sim: new tools/season1_sim.py reads the real configs and writes docs/ECONOMY_SIM.md. Finding 1: pass coins at tier 5 hit 25.6% of weekly income, so the multiplier went 50 to 40 (now 20.5%). Finding 2: Yard Crew book wages are 71% (T3), 398% (T4), 2013% (T5) of tier income at the sim pace, and crew output is not modelled, so yardCrew stays off and the wage needs a re-tune (owner-visible in DECISIONS). Sim income is still 2 to 4 times slower than the bible pace (balance_sim outliers), unchanged here.
 
+- C118 anti-exploit logging: Flags turns moveGuard and walletJump on only when RunService:IsStudio() (live servers keep them off, release checklist unchanged). Added the missing server-move grace to VehicleService.teleport (garage recall) and the gorge rescue walk-out, so those do not log false teleports. New DevQA check simulates a 10 minute session (walk, drive, recall, respawn, steady income) and requires zero alerts. Not run in Studio yet: run ServerStorage.DevQA and play 10 minutes, expect no [MoveGuard] lines.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -30,5 +32,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C118, then back to finish C115 once prompts exist)
+## Next (C119, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.

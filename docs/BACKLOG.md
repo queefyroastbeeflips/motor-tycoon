@@ -213,7 +213,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C115 (part) Config/EventBridge + JobService.note as the one event bus: strip, sale, convoy, daily-job claim feed pass XP; sell_kg feeds quest haul steps (material id and qty now passed by EconomyService). Not wired: tow, codex find, quest find/talk/survive, crew (own timer). test_event_bridge.
 - [ ] C116 WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
 - [ ] C117 BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
-- [ ] C118 SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
+- [x] C118 SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
 - [ ] C119 SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
 - [ ] C120 POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
 - [ ] C121 POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.

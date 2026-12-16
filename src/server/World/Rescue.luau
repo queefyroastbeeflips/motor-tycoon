@@ -65,6 +65,9 @@ local function check(player: Player)
 	if character and root and root:IsA("BasePart") and inGorge(root.Position) then
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if not (humanoid and humanoid.SeatPart) then
+			pcall(function() -- C118
+				require(script.Parent.Parent.Services.MoveGuardService).grace(player)
+			end)
 			character:PivotTo(spotFor(root.Position) * CFrame.new(8, 3, 0))
 		end
 	end
