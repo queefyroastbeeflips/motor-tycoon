@@ -592,3 +592,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-16 10:12 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: X13 data half: tests/test_salvage_zones.luau checks the salvage zone plan (real regions, counts, wreck share, unique seeds). Live marker counts still only checked by MapAudit in Studio
 - 2026-12-17 [claude] DONE: X16 mud pin for the three highest-capacity vehicles (vehicles have no mass field, so capacity stands in)
+
+- 2026-12-16 10:48 UTC [claude] run 1 ended with 1 open items left; starting the next run now
+- 2026-12-17 [claude] DONE: X17 data form: tests/test_region_atmosphere.luau (every look legal, zone ids unique and real). No transition function exists to test; the fade itself needs Studio
