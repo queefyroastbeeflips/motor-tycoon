@@ -148,3 +148,5 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C108) Private test place only: join, then in Studio set Flags.vehicleWear true and call VehicleWearService.add for a truck, leave and rejoin; the wear value must come back. Never on the live place.
 - (claude C110) With flag skillRanks on, press K: Skills panel lists 4 skills with rank bar, numbers and perk text; fits a phone viewport; X and B close it; with flag off it says not open yet.
 - (claude C111) With flag yardCrew on at tier 3+, press Y: panel shows crew, wages and scrap bar; Hire pays the fee once per press and the count updates; phone-size fit; X and B close.
+
+- (claude C112) With flag seasonPass on, press P: panel shows pass XP/level, claimed levels bar with progress bar and countdown to weekly reset; premium levels show "needs pass"; Hire pays via Ledger/Bolts. PassUi uses Motion.tween for reduced motion safety.
