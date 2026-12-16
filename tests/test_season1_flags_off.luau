@@ -80,3 +80,9 @@ data.stats.totalEarned = 1e12
 check(Legacy.refresh(p) == 0 and attrs == 0, "legacy stars not published while off")
 check(Legend.step(p, 1) == false, "legend contract counts no step while off (no active contract)")
 check(paid == 0 and bolts == 0, "legacy and legend moved no cash or bolts")
+
+-- Dustbowl storm: off means it never touches ReplicatedStorage (the harness stub has no SetAttribute, so a
+-- call that got past the flag would error here).
+local Dust: any = load("DustbowlService")
+local dok = pcall(Dust.refresh, 1e6)
+check(dok, "dustbowl refresh is a no-op while off")
