@@ -43,3 +43,4 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-16 02:31 UTC manager: agy usage gemini 5h 76% left, weekly 1% left (resets 2026-12-20T22:53Z); Gemini stays PAUSED under the 10% weekly rule
 
 - 2026-12-16 06:33 UTC manager: agy usage gemini 5h 96%, weekly 1% (resets 2026-12-20T22:53Z); Gemini stays PAUSED
+- 2026-12-16 08:30 UTC agy usage: Gemini weekly remaining 0% (resets 2026-12-20T22:53:32Z), five-hour 100%. Gemini stays paused. Codex cooldown to 2026-12-18 22:01 local. Claude restored 02:00 UTC.
