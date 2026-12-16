@@ -48,6 +48,7 @@ local state: { [string]: boolean } = {
 	regionSpawner = true, -- ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
 	regionRichness = true, -- ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
 	tradingKill = false, -- C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER.md)
+	serverHealth = false, -- C106: periodic data sanity sweep (HealthService); clamps only, never adds value
 	vehicleWear = false, -- C108: per-vehicle wear (VehicleWearService); save field wear exists (schema v17) regardless
 	seasonPass = false, -- C102: Season 1 pass XP and claims (SeasonPassService); premium needs a receipt handler (not built)
 	dustbowl = false, -- C101: dust storm attributes (DustbowlService); area still opens only via frontier + Regions.OPEN

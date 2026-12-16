@@ -8,6 +8,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
 local Config = ReplicatedStorage.Shared.Config
+local ServerHealthCfg = require(ReplicatedStorage.Shared.Config.ServerHealth)
 local DailyRetentionCfg = require(Config.DailyRetention)
 local GoodSamaritanCfg = require(Config.GoodSamaritan)
 local HappeningsCfg = require(Config.Happenings)
@@ -121,6 +122,16 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 			local m: any = DataService.migrate(saved)
 			return m.schemaVersion == 17 and m.wear.Pickup == 0.4 and m.wear.Bad == nil,
 				"wear " .. tostring(m.wear.Pickup)
+		end,
+	},
+	{
+		name = "Server health rules fix bad cash and inventory",
+		run = function()
+			local bad = ServerHealthCfg.badInventory({ ok = 3, neg = -1, nan = 0 / 0 })
+			return ServerHealthCfg.fixMoney(-5) == 0
+				and ServerHealthCfg.fixMoney(10) == nil
+				and #bad == 2,
+				"bad " .. #bad
 		end,
 	},
 	{
