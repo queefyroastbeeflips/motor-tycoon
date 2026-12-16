@@ -210,7 +210,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C112 UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
 - [ ] C113 UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
 - [ ] C114 UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
-- [ ] C115 WIRE: connect Season 1 services to real gameplay events (job done, tow, salvage, codex find) so XP, pass, crew and quests actually progress; one place (event bus), no duplicate grants, tests for every hook.
+- [x] C115 (part) Config/EventBridge + JobService.note as the one event bus: strip, sale, convoy, daily-job claim feed pass XP; sell_kg feeds quest haul steps (material id and qty now passed by EconomyService). Not wired: tow, codex find, quest find/talk/survive, crew (own timer). test_event_bridge.
 - [ ] C116 WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
 - [ ] C117 BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
 - [ ] C118 SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.

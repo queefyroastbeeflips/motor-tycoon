@@ -532,3 +532,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 [manager] 2026-12-15 18:32 queued 9 tasks: claude 9 (CI fix first), codex 0 (cooldown), gemini 0 (paused); CI red on main from HealthService.luau:24 Ledger guard, routed to claude.
 [studio-qa] 18:51 verified 0, failed 0, not tested all (Studio MCP timed out)
+- 2026-12-15 [claude] STARTED: C115 wire Season 1 services to gameplay events
+- 2026-12-15 [claude] DONE: C115 event bus (part)
+- 2026-12-15 [claude] RUN SUMMARY 01:13Z: 1 done, 0 blocked, C110-C114 UI and C116-C125 still open

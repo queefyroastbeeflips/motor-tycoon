@@ -64,7 +64,7 @@ function EconomyService.sellAll(player: Player, materialId: string, keep: number
 		)
 	end)
 	require(script.Parent.FirstTipService).report(player, "firstSale") -- lazy: loads after this module
-	JobService.note(player, "sell_kg", nil, qty)
+	JobService.note(player, "sell_kg", materialId, qty)
 	WeeklyHaulService.note(player, qty * def.weight)
 	ProgressionService.check(player)
 	return earned

@@ -92,11 +92,15 @@ end
 
 -- Other services call this when something a job counts happens. Cheap when the flag is off.
 function JobService.note(player: Player, event: string, typeId: string?, amount: number?)
-	pcall(function() -- C102: pass XP for the events that match the spec
-		local map = { strip = "strip", convoy = "convoy" }
-		local xp = map[event]
-		if xp then
-			require(script.Parent.SeasonPassService).addXp(player, xp)
+	pcall(function() -- C115: one bridge decides what each event feeds (pass XP, quest steps)
+		local Bridge = require(ReplicatedStorage.Shared.Config.EventBridge)
+		local passKey = Bridge.passEvent(event)
+		if passKey then
+			require(script.Parent.SeasonPassService).addXp(player, passKey)
+		end
+		local kind = Bridge.questKind(event)
+		if kind and typeId then
+			require(script.Parent.QuestService).note(player, kind, typeId, amount)
 		end
 	end)
 	pcall(function() -- C98: skill counts ride on the same events
@@ -138,6 +142,7 @@ function JobService.claim(player: Player, index: unknown)
 	local coins = Jobs.claim(stateOf(data), index, tierOf(data))
 	if coins then
 		pay(player, data, coins)
+		JobService.note(player, "claim", nil, 1)
 		NotifyService.send(player, "Job done: +" .. coins .. " coins.")
 		send(player, data)
 	end
