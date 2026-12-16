@@ -588,3 +588,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 [claude] PARTIAL: C130 one DevQA row for Season 1 save round trip (not run; DevQA only runs in Studio)
 - 2026-12-17 [claude] DONE: C132 text audit; two hard-coded pass strings moved to Strings
 - 2026-12-17 [claude] DONE: X12 as a data test (Roads has no barriers, so it checks Regions.OPEN against the region list and the flag). Claude queue otherwise empty; remaining backlog is Codex map work
+
+- 2026-12-16 10:12 UTC [claude] run 1 ended with 1 open items left; starting the next run now
+- 2026-12-17 [claude] DONE: X13 data half: tests/test_salvage_zones.luau checks the salvage zone plan (real regions, counts, wreck share, unique seeds). Live marker counts still only checked by MapAudit in Studio

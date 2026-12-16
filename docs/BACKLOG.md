@@ -100,7 +100,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] X10 (2026-12-15 manager, queued, parked for Codex cooldown) Independent launch-region count test in tests/test_spawn_footprint.luau against the ECONOMY_CHECK targets (completes X1).
 - [ ] X11 (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
 - [x] X12 (2026-12-15 manager, queued, parked) Frontier flag consistency test: every locked frontier region in Regions.luau has a matching barrier in Roads.luau.
-- [ ] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
+- [x] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
 - [ ] X14 (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
 - [ ] X15 (2026-12-15 manager, queued, parked) Route matrix doc in docs/MAP_STATUS.md once X11 and X12 pass.
 - [ ] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
