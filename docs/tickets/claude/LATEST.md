@@ -71,6 +71,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 07:11 run: wrote section G in OWNER_TODO.md, the Season 1 decisions and Studio checks that only the owner can close. No code left in my lane.
 
+- 08:01 run: tried a radio spot test; RadioWreckService cannot load in the offline harness (Vector3 is not stubbed), so dropped it. Nothing else buildable. Needs a fresh queue.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
