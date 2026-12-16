@@ -47,6 +47,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 - C132: grep of the Season 1 screens (pass, quest, legacy, crew, skills, toast) found two literal strings in the pass screen ("Level", "Claimed"); both now in Strings. Other screens already use Strings or helper text.
 - Queue C126-C133 is finished except C115 quest triggers and the Studio checks.
 
+- 04:10 run: queue C126-C133 was already finished. Took X12: tests/test_frontier_flags.luau (Roads.luau has no barrier entries, so the test checks Regions.OPEN against the real region list and areaOpen with the flag off/on). Other open backlog items (X9-X11, X13-X17) are Codex map files; left alone. Needs a new queue from management.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
