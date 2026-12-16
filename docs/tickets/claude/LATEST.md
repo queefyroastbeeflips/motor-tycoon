@@ -69,6 +69,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 07:10 run: nothing new on main. Went through all 12 RELEASE_PLAN gates: each is either built or waits on the owner (two-device lock test, telemetry log destination, tier pacing, Studio/phone checks). No code gate left for me. Needs a fresh queue or owner decisions.
 
+- 07:11 run: wrote section G in OWNER_TODO.md, the Season 1 decisions and Studio checks that only the owner can close. No code left in my lane.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

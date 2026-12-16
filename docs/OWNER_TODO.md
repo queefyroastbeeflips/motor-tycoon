@@ -59,3 +59,12 @@ Discord and group set up, launch code, the Saturday 2 PM Central update habit, a
 - [x] Studio Rojo setup (2026-12-14): port `34880`, Auto Reconnect on. If QA still sees a stale build, stop play, disconnect the Rojo plugin, reconnect to `localhost:34880` per `docs/ROJO_CONNECT.md`, confirm JobsUi, ConvoyUi and Strings are present, then let Studio QA rerun the device checks with a usable viewport.
 - Send the TEST place ID and universe ID (and copy the original Salvage and Haul place into it once) so QA can start save/rejoin tests: fill docs/TEST_PLACE.md.
 - Studio MCP calls time out (2026-12-16 00:41Z QA run): restart Roblox Studio or its MCP plugin so QA checks can run.
+
+## G. Season 1 decisions waiting on you (all flags are OFF; nothing here changes the live game)
+- Telemetry (gate 9): pick where the log lines go. Until then the flag `telemetry` stays off. Season 1 now logs pass claims, crew hires and quest finishes too.
+- Yard crew (flag `yardCrew`): wages are set to about 24% of income per tier (docs/ECONOMY_SIM.md). Say if you want them lower or higher before it goes on.
+- Pass tier 5 multiplier was cut from 50 to 40 so the season stays balanced (docs/ECONOMY_SIM.md). Veto if you disagree.
+- Dustbowl (flag `dustbowl`): switch on only after a private test. The radio rumour for it plays every third week.
+- Sounds: the Season 1 sound cues are silent until you give real sound ids for `Audio.UI_SOUNDS`.
+- Quests that ask you to find, talk or tow need map NPCs and a tow reward amount; tell the map lane and give the XP value.
+- Studio checks to do once: season pass screen (J), quest journal (N), legacy panel (G), pass toast position on a phone, zero false alerts with moveGuard on, MicroProfiler with 20+ players.

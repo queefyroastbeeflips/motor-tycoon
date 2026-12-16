@@ -608,3 +608,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-16 12:50 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: fixed the unreachable Dustbowl radio line: with flag dustbowl on, every third week the Dustbowl rumour follows the normal clue (flavour only, flag stays off)
+
+- 2026-12-16 13:11 UTC [claude] run 1 ended with 1 open items left; starting the next run now
