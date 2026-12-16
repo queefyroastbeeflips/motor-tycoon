@@ -7,7 +7,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 1. **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
 2. **C111** - UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.
 3. DONE **C112** - UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
-4. **C113** - UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
+4. DONE **C113** - UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
 5. **C114** - UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
 6. **C115** - WIRE: connect Season 1 services to real gameplay events (job done, tow, salvage, codex find) so XP, pass, crew and quests actually progress; one place (event bus), no duplicate grants, tests for every hook.
 7. **C116** - WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.

@@ -23,6 +23,12 @@ Strings.TEXT = {
 	PASS_LOCKED = "Season pass (not open yet)",
 	PASS_CLAIM = "Claim",
 
+	-- Quest journal (C113)
+	QUEST_TITLE = "Quest journal",
+	QUEST_LOCKED = "Quests (not open yet)",
+	QUEST_EMPTY = "No quests yet - talk to people around the map",
+	QUEST_TRACK = "Show quest hint on screen",
+
 	-- Common controls & states
 	CLOSE = "X",
 	RETRY = "Retry",

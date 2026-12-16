@@ -48,6 +48,7 @@ local MODAL_PANELS: { [string]: boolean } = {
 	["StatsUi.client.luau"] = true,
 	["TradeUi.client.luau"] = true,
 	["SeasonPassUi.client.luau"] = true,
+	["QuestUi.client.luau"] = true,
 }
 
 -- HUD widgets, bottom bars, notifications, and debug overlays that are NOT centered modals.
@@ -124,7 +125,7 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
-	check(checkedModals == 20, "all 20 modal panels checked (" .. tostring(checkedModals) .. ")")
+	check(checkedModals == 21, "all 21 modal panels checked (" .. tostring(checkedModals) .. ")")
 
 	for _, hudFile in ENFORCED_HUD_WIDGETS do
 		local src = CLIENT_SOURCES[hudFile]

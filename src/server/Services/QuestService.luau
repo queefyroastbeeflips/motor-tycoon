@@ -33,6 +33,27 @@ local function activeCount(data: any): number
 	return n
 end
 
+-- C113: QuestLog attribute for the journal ("id:step:count;..." step 0 = finished). Display only.
+function QuestService.publish(player: Player)
+	if not Flags.enabled("storyQuests") then
+		return
+	end
+	local data: any = DataService.get(player)
+	if not data then
+		return
+	end
+	local parts = {}
+	for id in Story.quests do
+		local s = QuestRules.unpack(data.stats[key(id)])
+		if s then
+			table.insert(parts, id .. ":" .. (if s.done then 0 else s.step) .. ":" .. s.count)
+		end
+	end
+	table.sort(parts)
+	player:SetAttribute("QuestOn", true)
+	player:SetAttribute("QuestLog", table.concat(parts, ";"))
+end
+
 -- Starts a quest. Only the giver NPC may offer it (npcId must match). Idempotent for a running or finished quest.
 function QuestService.accept(player: Player, id: string, npcId: string): (boolean, string)
 	if not Flags.enabled("storyQuests") then
@@ -55,6 +76,7 @@ function QuestService.accept(player: Player, id: string, npcId: string): (boolea
 	data.stats[key(id)] = QuestRules.pack(QuestRules.start())
 	DataService.markDirty(player)
 	NotifyService.send(player, "Quest: " .. quest.title)
+	QuestService.publish(player)
 	return true, "ok"
 end
 
@@ -83,6 +105,9 @@ function QuestService.note(player: Player, kind: string, target: string, amount:
 			end
 		end
 	end
+	if advanced > 0 then
+		QuestService.publish(player)
+	end
 	return advanced
 end
 
@@ -109,6 +134,19 @@ function QuestService.finish(player: Player, id: string)
 		require(script.Parent.BadgeAwardService).feature(player, "quest_done")
 	end)
 	NotifyService.send(player, "Quest done: " .. Story.quests[id].title)
+	QuestService.publish(player)
+end
+
+-- C113: publish the journal once the profile loads.
+function QuestService.start()
+	game:GetService("Players").PlayerAdded:Connect(function(p: Player)
+		task.spawn(function()
+			while p.Parent and not DataService.get(p) do
+				task.wait(1)
+			end
+			pcall(QuestService.publish, p)
+		end)
+	end)
 end
 
 return QuestService

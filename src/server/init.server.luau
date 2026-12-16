@@ -82,6 +82,7 @@ require(Services.TimeTrialService).start()
 require(Services.SkillService).start()
 require(Services.YardCrewService).start()
 require(Services.SeasonPassService).start() -- C112
+require(Services.QuestService).start() -- C113
 require(Services.LegacyService).start()
 require(Services.DustbowlService).start()
 require(Services.HealthService).start()

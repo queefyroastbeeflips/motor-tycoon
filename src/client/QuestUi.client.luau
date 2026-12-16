@@ -1,0 +1,191 @@
+--!strict
+-- C113 quest journal and HUD line. Display only: the server (QuestService, flag storyQuests) publishes the
+-- QuestLog attribute; nothing shows while the flag is off. Press N, or fire the "ToggleQuests" BindableEvent in
+-- PlayerGui from the garage menu (request in AI_LANES). The HUD hint line is OFF until the player ticks it.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local Helper = require(script.Parent:WaitForChild("QuestHelper"))
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Story = require(Config:WaitForChild("Story"))
+local QuestRewards = require(Config:WaitForChild("QuestRewards"))
+local P = UiKit.PALETTE
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "QuestUi"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local toggle = Instance.new("BindableEvent")
+toggle.Name = "ToggleQuests"
+toggle.Parent = gui
+
+local hud = Instance.new("TextLabel")
+hud.BackgroundTransparency = 1
+hud.AnchorPoint = Vector2.new(0.5, 0)
+hud.Position = UDim2.fromScale(0.5, 0.01)
+hud.Size = UDim2.fromOffset(360, 22)
+hud.Font = UiKit.FONTS.BODY
+hud.TextSize = 14
+hud.TextColor3 = P.TEXT
+hud.TextStrokeTransparency = 0.5
+hud.Visible = false
+hud.Parent = gui
+
+local frame = Instance.new("Frame")
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.Size = UDim2.fromOffset(420, 360)
+frame.BackgroundColor3 = P.INK
+frame.BackgroundTransparency = 0.1
+frame.Visible = false
+frame.Parent = gui
+UiKit.fit(frame, 420, 360)
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.fromOffset(12, 8)
+title.Size = UDim2.new(1, -64, 0, 28)
+title.Font = UiKit.FONTS.BODY
+title.TextSize = 20
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextColor3 = P.GOLD
+title.Text = Strings.t("QUEST_TITLE")
+title.Parent = frame
+
+local close = Instance.new("TextButton")
+close.Position = UDim2.new(1, -52, 0, 8)
+close.Size = UDim2.fromOffset(44, 44)
+close.Text = Strings.t("CLOSE")
+close.Font = UiKit.FONTS.BODY
+close.TextSize = 18
+close.Parent = frame
+
+local track = Instance.new("TextButton")
+track.Position = UDim2.fromOffset(12, 56)
+track.Size = UDim2.new(1, -24, 0, 44)
+track.Font = UiKit.FONTS.BODY
+track.TextSize = 14
+track.Parent = frame
+
+local list = Instance.new("ScrollingFrame")
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.Position = UDim2.fromOffset(12, 108)
+list.Size = UDim2.new(1, -24, 1, -116)
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.CanvasSize = UDim2.fromOffset(0, 0)
+list.ScrollBarThickness = 6
+list.Parent = frame
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.Parent = list
+
+local showHint = false
+
+local function rows(): { Helper.Row }
+	return Helper.rows(Story, QuestRewards, player:GetAttribute("QuestLog"))
+end
+
+local function refreshHud()
+	local text = if player:GetAttribute("QuestOn") == true and showHint
+		then Helper.hudLine(rows())
+		else ""
+	hud.Text = text
+	hud.Visible = text ~= ""
+end
+
+local function render()
+	for _, c in list:GetChildren() do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	track.Text = (if showHint then "[On] " else "[Off] ") .. Strings.t("QUEST_TRACK")
+	if player:GetAttribute("QuestOn") ~= true then
+		title.Text = Strings.t("QUEST_LOCKED")
+		return
+	end
+	title.Text = Strings.t("QUEST_TITLE")
+	local all = rows()
+	if #all == 0 then
+		title.Text = Strings.t("QUEST_EMPTY")
+	end
+	for i, row in all do
+		local item = Instance.new("Frame")
+		item.LayoutOrder = i
+		item.Size = UDim2.new(1, 0, 0, 62)
+		item.BackgroundTransparency = 1
+		item.Parent = list
+		local name = Instance.new("TextLabel")
+		name.BackgroundTransparency = 1
+		name.Size = UDim2.new(1, 0, 0, 20)
+		name.Font = UiKit.FONTS.BODY
+		name.TextSize = 16
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextColor3 = if row.done then P.GOLD else P.TEXT
+		-- words as well as colour: "Done" or the step text (colorblind-safe)
+		name.Text = row.title .. (if row.done then "  -  Done" else "")
+		name.Parent = item
+		local step = Instance.new("TextLabel")
+		step.BackgroundTransparency = 1
+		step.Position = UDim2.fromOffset(0, 22)
+		step.Size = UDim2.new(1, 0, 0, 38)
+		step.Font = UiKit.FONTS.BODY
+		step.TextSize = 13
+		step.TextWrapped = true
+		step.TextXAlignment = Enum.TextXAlignment.Left
+		step.TextYAlignment = Enum.TextYAlignment.Top
+		step.TextColor3 = P.TEXT
+		local extra = if row.progress ~= "" then " (" .. row.progress .. ")" else ""
+		step.Text = (if row.done then "" else row.stepText .. extra .. "  ")
+			.. (if row.rewardText ~= "" then "Reward " .. row.rewardText else "")
+		step.Parent = item
+	end
+end
+
+local function setOpen(open: boolean)
+	frame.Visible = open
+	if open then
+		render()
+	end
+end
+
+toggle.Event:Connect(function()
+	setOpen(not frame.Visible)
+end)
+close.Activated:Connect(function()
+	setOpen(false)
+end)
+track.Activated:Connect(function()
+	showHint = not showHint
+	refreshHud()
+	render()
+end)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.N then
+		setOpen(not frame.Visible)
+	end
+end)
+for _, name in { "QuestOn", "QuestLog" } do
+	player:GetAttributeChangedSignal(name):Connect(function()
+		refreshHud()
+		if frame.Visible then
+			render()
+		end
+	end)
+end
+UiKit.closeOnB(frame)
+UiKit.focusOnOpen(frame, function()
+	return close
+end)
+UiKit.enforce(gui)
