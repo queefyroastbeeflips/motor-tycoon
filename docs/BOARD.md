@@ -580,3 +580,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-16 09:17 UTC [claude] run 1 ended with 12 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: C126 RequestYard/RequestCodex/SetPaint limits 2/s burst 4 + test. PARTIAL: C129 pass claim fuzz test (crew and job remotes not fuzzed yet)
 - 2026-12-17 [claude] DONE: C128 crew wages cut to 500/250/120 per crew per 10 min (23.8-24.9% of income in sim, was 71-2013%); C133 sim rerun. yardCrew flag still off
+- 2026-12-17 [claude] DONE: C127 radio reads a Dustbowl line when flag dustbowl is on and the week's spot is in the Dustbowl (no test; needs Studio)

@@ -36,6 +36,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C128/C133: YardCrew wages cut (T3 1500->500, T4 4000->250, T5 10000->120 per crew per period); season1_sim rerun, ECONOMY_SIM.md refreshed: wage share 23.8/24.9/24.2% (was 71/398/2013). Tests updated. Crew flag still off; not tried in Studio. Remaining queue: C127, C129 (crew/job remotes), C130, C131, C132.
 
+- C127: RadioWreckService.broadcast returns RadioClues.dustbowlLine(week) when flag dustbowl is on and Regions.at(spot) is the Dustbowl. Today the weekly spot is north, radius 160-210, so it only triggers if the Dustbowl region covers that ring; I did not check the map. No offline test (service needs Lighting/Workspace fakes). Left: C129 crew/job fuzz, C130, C131, C132.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
