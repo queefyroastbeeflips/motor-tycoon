@@ -49,6 +49,7 @@ function SkillService.refresh(player: Player): number
 		end
 		player:SetAttribute("SkillPerk_" .. skill.perk, SkillRanks.perkFraction(rank))
 		player:SetAttribute("SkillRank_" .. skill.id, rank)
+		player:SetAttribute("SkillCount_" .. skill.id, count(skill, data)) -- C110: the Skills screen reads this
 	end
 	return ups
 end

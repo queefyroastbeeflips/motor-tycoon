@@ -42,6 +42,7 @@ local MODAL_PANELS: { [string]: boolean } = {
 	["RollUi.client.luau"] = true,
 	["RouteUi.client.luau"] = true,
 	["SettingsUi.client.luau"] = true,
+	["SkillsUi.client.luau"] = true,
 	["Starter.client.luau"] = true,
 	["StatsUi.client.luau"] = true,
 	["TradeUi.client.luau"] = true,
@@ -121,7 +122,7 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
-	check(checkedModals == 17, "all 17 modal panels checked (" .. tostring(checkedModals) .. ")")
+	check(checkedModals == 18, "all 18 modal panels checked (" .. tostring(checkedModals) .. ")")
 
 	for _, hudFile in ENFORCED_HUD_WIDGETS do
 		local src = CLIENT_SOURCES[hudFile]

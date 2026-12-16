@@ -1,0 +1,13 @@
+-- C110: SkillsHelper rows from the real SkillRanks config.
+local load = newServer({}, nil)
+local S = load("SkillRanks")
+local H = load("SkillsHelper")
+local rows = H.rows(S, { salvage = 300, hauling = 0, processing = -5, exploring = 80 })
+check(#rows == 4, "four skills")
+check(rows[1].rank == 2 and rows[1].title == "Salvager II", "salvage rank from count")
+check(rows[1].nextText == "300 / 1,000", "next text")
+check(rows[2].rank == 0 and rows[2].progress == 0, "empty skill")
+check(rows[3].count == 0, "negative count reads as 0")
+check(rows[4].maxed and rows[4].nextText == "Max rank" and rows[4].progress == 1, "max rank")
+check(rows[4].perkText == "+2.5% faster off-road", rows[4].perkText)
+check(#H.rows(S, {}) == 4, "missing counts are fine")

@@ -146,3 +146,4 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C94) Set Flags.cosmeticTrack true in a test place: at $25,000 earned the toast "New paint unlocked" shows and Track Slate appears in the garage paint list.
 - (claude C98) Set Flags.skillRanks true on a tier 2 save: within 5 s a "Skill rank: ..." toast appears per earned rank; sell some scrap and check player attribute SkillRank_hauling.
 - (claude C108) Private test place only: join, then in Studio set Flags.vehicleWear true and call VehicleWearService.add for a truck, leave and rejoin; the wear value must come back. Never on the live place.
+- (claude C110) With flag skillRanks on, press K: Skills panel lists 4 skills with rank bar, numbers and perk text; fits a phone viewport; X and B close it; with flag off it says not open yet.

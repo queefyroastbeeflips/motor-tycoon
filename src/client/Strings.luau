@@ -9,6 +9,10 @@ Strings.TEXT = {
 	WINCH_STUCK = "STUCK TRUCK",
 	WINCH_STUCK_DIST = "%d studs away",
 
+	-- Skill ranks screen (C110)
+	SKILLS_TITLE = "Skills",
+	SKILLS_LOCKED = "Skills (not open yet)",
+
 	-- Common controls & states
 	CLOSE = "X",
 	RETRY = "Retry",
