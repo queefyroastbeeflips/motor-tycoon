@@ -137,14 +137,10 @@ Remotes.get("Purchase").OnServerEvent
 				ObjectiveService.report(player, "buy_big_truck")
 				pcall(
 					function() -- C150: log-only telemetry, vehicle ids are our own catalogue names
-						require(Services.TelemetryService).report(
-							player,
-							"vehicleBought",
-							{
-								vehicleId = itemId,
-								tier = tonumber(player:GetAttribute("Tier")) or 0,
-							}
-						)
+						require(Services.TelemetryService).report(player, "vehicleBought", {
+							vehicleId = itemId,
+							tier = tonumber(player:GetAttribute("Tier")) or 0,
+						})
 					end
 				)
 			elseif
