@@ -92,7 +92,25 @@ local function render()
 		return
 	end
 	title.Text = Strings.t("SKILLS_TITLE")
-	for i, row in Helper.rows(SkillRanks, counts) do
+	local rows = Helper.rows(SkillRanks, counts)
+	local topText = Helper.topLine(SkillRanks, rows)
+	if topText ~= "" then
+		local topItem = Instance.new("Frame")
+		topItem.LayoutOrder = 99
+		topItem.Size = UDim2.new(1, 0, 0, 22)
+		topItem.BackgroundTransparency = 1
+		topItem.Parent = list
+		local topLabel = Instance.new("TextLabel")
+		topLabel.BackgroundTransparency = 1
+		topLabel.Size = UDim2.fromScale(1, 1)
+		topLabel.Font = UiKit.FONTS.BODY
+		topLabel.TextSize = 14
+		topLabel.TextXAlignment = Enum.TextXAlignment.Left
+		topLabel.TextColor3 = P.GOLD
+		topLabel.Text = topText
+		topLabel.Parent = topItem
+	end
+	for i, row in rows do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = i
 		item.Size = UDim2.new(1, 0, 0, 60)

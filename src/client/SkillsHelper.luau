@@ -54,4 +54,29 @@ function SkillsHelper.rows(S: any, counts: { [string]: number }): { Row }
 	return out
 end
 
+-- C146: one line about the highest-ranked skill (first wins a tie). S is the shared SkillRanks module.
+function SkillsHelper.topLine(S: any, rows: { Row }): string
+	local best: Row? = nil
+	for _, row in rows do
+		if row.count > 0 and (best == nil or row.rank > best.rank) then
+			best = row
+		end
+	end
+	if best == nil then
+		return ""
+	end
+	local skill = S.get(best.id)
+	local nxt: number? = if skill then skill.thresholds[best.rank + 1] else nil
+	if best.maxed or nxt == nil then
+		return "Top skill: " .. best.title .. " - max rank"
+	end
+	local nextTitle = if skill then S.title(skill, best.rank + 1) else ""
+	return "Top skill: "
+		.. best.title
+		.. " - "
+		.. comma(nxt - best.count)
+		.. " more for "
+		.. nextTitle
+end
+
 return SkillsHelper

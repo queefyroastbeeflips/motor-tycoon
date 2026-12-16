@@ -11,3 +11,12 @@ check(rows[3].count == 0, "negative count reads as 0")
 check(rows[4].maxed and rows[4].nextText == "Max rank" and rows[4].progress == 1, "max rank")
 check(rows[4].perkText == "+2.5% faster off-road", rows[4].perkText)
 check(#H.rows(S, {}) == 4, "missing counts are fine")
+
+-- C146: top skill line
+local t1 = H.rows(S, { salvage = 300, hauling = 0, processing = 10, exploring = 10 })
+check(H.topLine(S, t1) == "Top skill: Salvager II - 700 more for Salvager III", H.topLine(S, t1))
+check(H.topLine(S, H.rows(S, {})) == "", "no counts, no line")
+check(
+	H.topLine(S, H.rows(S, { exploring = 80, salvage = 300 })):find("max rank") ~= nil,
+	"max rank state"
+)
