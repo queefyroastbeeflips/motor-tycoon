@@ -124,6 +124,17 @@ def step_remote_coverage():
     return (1, chr(10).join(out)) if out else (0, f"ok ({len(handled)} remotes)")
 
 
+def step_flags_doc():
+    """C139: every flag in Flags.luau is named in docs/LAUNCH.md."""
+    src = (ROOT / "src/server/Flags.luau").read_text(encoding="utf-8")
+    start = src.index("boolean } = {")
+    body = src[start : src.index(chr(10) + "}", start)]
+    names = re.findall(r"^\s+(\w+) = (?:true|false)", body, re.M)
+    doc = (ROOT / "docs/LAUNCH.md").read_text(encoding="utf-8")
+    missing = [n for n in names if f"`{n}`" not in doc]
+    return (1, "flags missing from docs/LAUNCH.md: " + ", ".join(missing)) if missing else (0, f"ok ({len(names)} flags)")
+
+
 def step_tests():
     return run([sys.executable, "tools/run_tests.py", "--require-types"], timeout=1500)
 
@@ -143,6 +154,7 @@ def main():
         ("money only via Ledger", step_money_audit),
         ("remotes documented", step_remotes_doc),
         ("remote coverage", step_remote_coverage),
+        ("flags in launch plan", step_flags_doc),
     ]
     if not args.quick:
         steps.append(("compile + types + tests", step_tests))

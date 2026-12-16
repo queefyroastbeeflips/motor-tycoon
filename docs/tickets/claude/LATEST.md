@@ -97,6 +97,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 14:10 run: C138 done. New step "remote coverage" in tools/check_all.py: every remote the server handles must have a RateLimit key, a RateLimit.allow call, a row in docs/REMOTES.md and a mention in a test. It found three remotes with no docs row (PassAction, AuctionAction, WinchAction); rows written from their handlers. Check passes (7 of 7), full test suite clean. Not run in Studio.
 
+- 14:14 run: C139 done. docs/LAUNCH.md has a new "Feature flags at launch" section built from Flags.luau (63 flags: 22 on, 41 off) with a one-new-flag-per-Saturday rule and the owner decisions still open (legend contract, trading, auction, pass premium). New release check "flags in launch plan" fails when a flag is added without being listed. Docs and tooling only. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

@@ -39,6 +39,83 @@ Gates: zero unexplained wallet jumps, save_failed under 0.1 percent of sessions,
 first sale. Read D1 and D7 retention, first-play bounce. Ads only if retention is healthy: 5 to 7 USD a day for 7 to 10
 days, judge by D1 and D7 of the ad cohort.
 
+## Feature flags at launch (refreshed 2026-12-16 from src/server/Flags.luau, claude C139)
+
+63 flags: 22 on, 41 off. Off means the feature does nothing and shows nothing. Turning one on is an owner step in Flags.luau plus the evidence named in docs/RELEASE_CHECKLIST_FOR_OWNER.md. `python tools/check_all.py` fails if a flag is missing from this section.
+
+Week 1 rule: ship the on list as is. Add at most one off flag per Saturday slot, smallest blast radius first, and watch wallet jumps and save_failed for a week before the next.
+
+### On at launch
+
+- `towing`: TowService: tow hitches, wreck hauling and the Dismantle Bay
+- `convoys`: ConvoyService: the convoy order board
+- `daily`: DailyService: the daily streak reward
+- `events`: EventService and ScrapRushService: timed world events and Scrap Rush
+- `friendsBonus`: FriendsService: +5% sales per friend in the server, up to +15% (owner turned on 2026-12-06)
+- `sprint`: V2-13: sprint with stamina (SprintService)
+- `plotBackups`: P-1: keep 3 rolling copies of the plot in the saved record (Config/PlotBackups), safety ne...
+- `moderation`: owner 2026-12-15 on; C57: report/block remotes and trade block check (ModerationService)
+- `retention`: owner 2026-12-15 on; C54: day-14 bolts and the come-back bonus in DailyService (Config/Dai...
+- `guide`: the marker that points to the current goal (GuideService)
+- `firstTips`: GAME_BIBLE 22.9: first-time tips, once each (FirstTipService, Config/FirstTips)
+- `headlights`: LAUNCH_SPECS L3: truck headlights, auto at dusk (LightsService, Headlights.client)
+- `timing`: LAUNCH_SPECS L10: Speedway lap clock and Stunt Park jump distance (CheckpointService)
+- `arrivalBanner`: LAUNCH_SPECS L10: the region arrival banner (ArrivalService)
+- `recallFee`: owner 2026-12-15: game was too easy; C71: Bring truck costs coins by distance, waits a few...
+- `truckHelp`: LAUNCH_SPECS L9: Flip truck and Bring my truck (TruckHelpService)
+- `regionSpawner`: ECONOMY_CHECK E2: fill the map lane's salvage spots in every open region
+- `regionRichness`: ECONOMY_CHECK E3: region richness, region materials, tool yield on every wreck type
+- `townRep`: owner 2026-12-15 on; C76: sales in a town earn favors and reputation levels (TownRepService)
+- `wreckStories`: owner 2026-12-15 on; C74: salvaging a wreck reveals a found-history; logbook pays mileston...
+- `radioClues`: owner 2026-12-15 on; C73: the old radio gives a vague spoken clue instead of coordinates (...
+- `ropeStrain`: owner 2026-12-15 on; C75: rain and storm raise winch rope strain (Config/Winch.STRAIN_MULT)
+
+### Off at launch (each needs its own go decision)
+
+- `convoyV2`: ConvoyService v2: multi-material orders, team bonus, receipt, ConvoyState remote (docs/DES...
+- `partRarity`: V2-1: wrecks roll part rarity and condition, which scales their material pay
+- `physicalParts`: V2-3: stripped parts appear as objects to carry (needs partRarity)
+- `plotAccess`: V2-8: trusted and blocked lists for yards (PermissionService)
+- `wheelMeshes`: C-2: imported tyre, rim and brake meshes on the wheels (needs ids in Config/WheelMeshes.IDS)
+- `carMeshes`: C-2: imported car meshes on the chassis (needs ids in Config/CarMeshes.IDS)
+- `towRating`: C-1: vehicles need a tow rating for the wreck class (Config/TowRules)
+- `recipes`: V2-11: upgrades built from parts at the Starter Garage (needs physicalParts)
+- `building`: V2-9: building pieces on your own yard (BuildService)
+- `wreckClasses`: V2-14: road wrecks come in several classes (needs physicalParts)
+- `restore`: V2-10: the Restoration Bench (needs physicalParts)
+- `barnKeys`: V2-15: garage keys and the locked garage in the hidden barn (needs physicalParts)
+- `rolls`: Gold Bolts and crates (docs/DESIGN/ROLLS_AUCTION_PREMIUM.md)
+- `vehicleSkins`: vehicle skin crate and garage preview (docs/DESIGN/VEHICLE_SKINS.md)
+- `winch`: V2-12: winch your truck out of mud, and recovery jobs (WinchService)
+- `auction`: the auction house on one server (AuctionService)
+- `winchTiers`: C69: better cables also reel faster (Config/Winch.SPEED_MULT)
+- `dailyJobs`: U5: Mayor Cho's daily jobs (JobService, Config/Jobs); needs the board UI before it goes on
+- `trading`: player to player trading, no coins (TradeService, docs/TRADING_SPEC.md); OFF until the two...
+- `tradingKill`: C80: true switches trading AND the auction house off (see docs/RELEASE_CHECKLIST_FOR_OWNER...
+- `storyQuests`: C104: quest runner (QuestService); no dialogue UI or find objects yet
+- `serverHealth`: C106: periodic data sanity sweep (HealthService); clamps only, never adds value
+- `vehicleWear`: C108: per-vehicle wear (VehicleWearService); save field wear exists (schema v17) regardless
+- `seasonPass`: C102: Season 1 pass XP and claims (SeasonPassService); premium needs a receipt handler (no...
+- `dustbowl`: C101: dust storm attributes (DustbowlService); area still opens only via frontier + Region...
+- `legacyStars`: C100: star count from lifetime earnings (LegacyService)
+- `legendContract`: C100: daily Ironworks Teardown (LegendContractService); no wreck model yet
+- `yardCrew`: C99: yard crew, wages and storage (YardCrewService); no remote or UI yet
+- `skillRanks`: C98: four skills with ranks (SkillService); perks published as attributes
+- `carShow`: C96: Car Show top-5 list (Config/CarShow, pure; no service or UI yet)
+- `cosmeticTrack`: C94: free play-earned paints (CosmeticTrackService)
+- `legendQuest`: C93: three chained goals after tier 3 (LegendQuestService)
+- `timeTrials`: C92: server-validated time trials (TimeTrialService); no client hook yet
+- `happenings`: C95: weekly theme attributes (HappeningsService); display only, needs a banner UI hook
+- `goodSamaritan`: C91: small world-paid bonus per winch rescue and a title at 10 (Config/GoodSamaritan)
+- `telemetry`: C81: log-only funnel events (TelemetryService, docs/DESIGN/TELEMETRY.md); no network
+- `moveGuard`: C78: log-only speed and teleport lines (MoveGuardService); never punishes
+- `walletJump`: C78: log-only line when a player earns over MoveGuard.WALLET_PER_MINUTE in 60 s (Ledger)
+- `weeklyRescue`: C68: weekly winch rescue board numbers (WeeklyRescueService); needs the board UI hook
+- `weeklyHaul`: C58: weekly haul board numbers (WeeklyHaulService, docs/IDEAS.md #9); needs the board UI hook
+- `frontier`: map lane (Q26): false = roads into unfinished areas are barred and their plates hidden
+
+Needs an owner decision before it goes on: `legendContract` (pays over the 25% faucet rule, see ECONOMY_SIM.md and BACKLOG C143), `trading` and `auction` (two-account Studio test), `seasonPass` premium (no receipt handler).
+
 ## 8 week live ops calendar (fixed update slot Saturday 2 pm US Central, matches Scrap Rush)
 | Week | Weekly rotation (under 2 h) | Content or work | Community |
 |---|---|---|---|
