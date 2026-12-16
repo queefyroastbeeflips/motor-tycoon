@@ -105,6 +105,9 @@ function QuestService.finish(player: Player, id: string)
 			data.discoveries["ledger_page_" .. reward.ledgerPage] = true
 		end
 	end
+	pcall(function()
+		require(script.Parent.BadgeAwardService).feature(player, "quest_done")
+	end)
 	NotifyService.send(player, "Quest done: " .. Story.quests[id].title)
 end
 

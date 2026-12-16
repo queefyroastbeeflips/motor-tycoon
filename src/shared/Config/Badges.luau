@@ -53,9 +53,32 @@ Badges.WRECK = {
 	RadioWreck = "tuned_in",
 } :: { [string]: string }
 
+-- C107: events from the newer systems that earn a badge key. Until the Roblox id exists the award is kept locally
+-- as discoveries["ach_<key>"] so the Codex/badge UI can still show it.
+-- Their ids live apart from IDS until the client BadgeHelper has metadata for them (AI_LANES request).
+Badges.FEATURE_IDS = {
+	rescuer = 0, -- first rescue
+	good_neighbour = 0, -- first town reputation rank
+	story_start = 0, -- finish any story quest
+	skilled = 0, -- first skill rank
+	crew_boss = 0, -- hire a yard crew worker
+} :: { [string]: number }
+
+Badges.FEATURE = {
+	rescue = "rescuer",
+	town_rank = "good_neighbour",
+	quest_done = "story_start",
+	skill_rank = "skilled",
+	crew_hired = "crew_boss",
+} :: { [string]: string }
+
+function Badges.localKey(key: string): string
+	return "ach_" .. key
+end
+
 -- The Roblox badge id for a key, or nil while it is not created (or the key is unknown).
 function Badges.idFor(key: string): number?
-	local id = Badges.IDS[key]
+	local id = Badges.IDS[key] or Badges.FEATURE_IDS[key]
 	if typeof(id) == "number" and id > 0 then
 		return id
 	end

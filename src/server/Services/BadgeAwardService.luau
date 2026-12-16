@@ -20,7 +20,28 @@ local function attempt(player: Player, id: number): boolean
 	return ok and result == true
 end
 
+-- C107: feature event name -> award (also records the local fallback).
+function BadgeAwardService.feature(player: Player, event: string)
+	local key = Badges.FEATURE[event]
+	if key then
+		BadgeAwardService.award(player, key)
+	end
+end
+
 function BadgeAwardService.award(player: Player, key: string)
+	if Badges.IDS[key] == nil and Badges.FEATURE_IDS[key] == nil then
+		return
+	end
+	-- Local fallback: always remember it, so the UI works before the Roblox badge exists.
+	local data: any = require(script.Parent.DataService).get(player)
+	if
+		data
+		and type(data.discoveries) == "table"
+		and not data.discoveries[Badges.localKey(key)]
+	then
+		data.discoveries[Badges.localKey(key)] = true
+		require(script.Parent.DataService).markDirty(player)
+	end
 	local id = Badges.idFor(key)
 	if not id then
 		return

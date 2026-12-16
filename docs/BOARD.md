@@ -527,3 +527,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-16 00:14 UTC [claude] run 8 ended with 2 open items left; starting the next run now
 - 2026-12-15 [claude] STARTED: C107 codex and achievements sweep
+- 2026-12-15 [claude] DONE: C107 badges sweep
+- 2026-12-15 [claude] RUN SUMMARY 00:16Z: 1 done, 0 blocked, queue empty

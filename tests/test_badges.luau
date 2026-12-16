@@ -153,3 +153,9 @@ do
 	task.spawn = realSpawn
 	ids.welcome, ids.full_load = savedWelcome, savedFull
 end
+
+-- C107: feature events map to real badge keys; local keys are distinct.
+for event, key in Badges.FEATURE do
+	check(Badges.FEATURE_IDS[key] ~= nil, event .. " maps to a badge key")
+	check(Badges.localKey(key) == "ach_" .. key, "local key for " .. key)
+end
