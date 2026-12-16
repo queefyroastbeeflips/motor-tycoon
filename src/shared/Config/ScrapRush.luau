@@ -38,4 +38,22 @@ function ScrapRush.nextStart(now: number): number
 	return ScrapRush.lastStart(now) + 7 * 86400
 end
 
+-- C105 polish: a heads-up before the slot, and an anti-cheese gap between strips that count for the reward.
+ScrapRush.WARN_SECONDS = 10 * 60
+ScrapRush.MIN_STRIP_GAP = 3 -- strips closer together than this (seconds) do not count toward the reward
+
+-- True in the 10 minutes before the next slot (and not while a rush runs).
+function ScrapRush.isWarning(now: number): boolean
+	if ScrapRush.isActive(now) then
+		return false
+	end
+	local untilNext = ScrapRush.nextStart(now) - now
+	return untilNext > 0 and untilNext <= ScrapRush.WARN_SECONDS
+end
+
+-- Whether a strip at `now` counts, given the player's previous counted strip time (nil = none yet).
+function ScrapRush.stripCounts(lastCounted: number?, now: number): boolean
+	return lastCounted == nil or now - lastCounted >= ScrapRush.MIN_STRIP_GAP
+end
+
 return ScrapRush

@@ -17,6 +17,8 @@ local ScrapRushService = {}
 -- Studio-only override: epoch second when a forced rush ends (nil = follow the real calendar).
 local devEndsAt: number? = nil
 
+local lastStrip: { [Player]: number } = {}
+
 local function endsAt(): number?
 	local now = os.time()
 	if devEndsAt then
@@ -52,14 +54,30 @@ function ScrapRushService.claim(player: Player): boolean
 	if not data or data.discoveries[ScrapRush.REWARD_KEY] then
 		return false
 	end
+	local now = os.time()
+	if not ScrapRush.stripCounts(lastStrip[player], now) then
+		return false
+	end
+	lastStrip[player] = now
 	data.discoveries[ScrapRush.REWARD_KEY] = true
 	DataService.markDirty(player)
 	NotifyService.send(player, "Scrap Rush reward: Rush Orange truck paint unlocked!")
 	return true
 end
 
+local warned = 0
+
 local function publish()
 	local e = endsAt()
+	-- C105: one heads-up per slot, 10 minutes ahead; attribute lets the UI show a countdown.
+	local soon = ScrapRush.isWarning(os.time())
+	Workspace:SetAttribute("ScrapRushSoon", soon)
+	if soon and warned ~= ScrapRush.nextStart(os.time()) then
+		warned = ScrapRush.nextStart(os.time())
+		for _, p in Players:GetPlayers() do
+			NotifyService.send(p, "Scrap Rush starts in 10 minutes. Get your truck ready!")
+		end
+	end
 	local was = Workspace:GetAttribute("ScrapRush") == true
 	Workspace:SetAttribute("ScrapRush", e ~= nil)
 	Workspace:SetAttribute("ScrapRushEndsAt", e or 0)

@@ -2380,3 +2380,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C104 quest runner behind flag storyQuests (off); offline only.
 
 2026-12-15 (claude): C103 three vehicles in shop data (plain bodies); offline only.
+
+2026-12-15 (claude): C105 Scrap Rush warning and strip gap live under existing events flag; Car Show caps offline.

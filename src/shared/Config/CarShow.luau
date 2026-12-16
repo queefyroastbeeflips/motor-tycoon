@@ -8,10 +8,23 @@ CarShow.TOP_N = 5
 CarShow.PER_PAINT = 10 -- points per unlocked paint
 CarShow.PER_ITEM = 5 -- points per owned display item
 
+CarShow.MAX_PAINTS = 40 -- C105 anti-cheese: counts above these caps score nothing more
+CarShow.MAX_ITEMS = 60
+CarShow.MIN_TIER = 1 -- a fresh account cannot enter the ranking
+
+-- Whether a player may appear on the board at all.
+function CarShow.eligible(tier: number): boolean
+	return tier == tier and tier >= CarShow.MIN_TIER
+end
+
 -- Score from counts; negative or NaN counts score 0.
 function CarShow.score(paints: number, items: number): number
-	local p = if paints == paints and paints > 0 then math.floor(paints) else 0
-	local i = if items == items and items > 0 then math.floor(items) else 0
+	local p = if paints == paints and paints > 0
+		then math.min(CarShow.MAX_PAINTS, math.floor(paints))
+		else 0
+	local i = if items == items and items > 0
+		then math.min(CarShow.MAX_ITEMS, math.floor(items))
+		else 0
 	return p * CarShow.PER_PAINT + i * CarShow.PER_ITEM
 end
 

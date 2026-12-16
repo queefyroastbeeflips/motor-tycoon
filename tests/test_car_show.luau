@@ -18,3 +18,27 @@ check(top[2].name == "b" and top[3].name == "a", "tie goes to the lower userId")
 check(top[5].name == "d", "fifth place")
 check(list[1].name == "a", "input not reordered")
 check(#C.top({}) == 0, "empty list")
+
+-- C105 polish
+local load2 = newServer({}, nil)
+local CS = load2("CarShow")
+check(
+	CS.score(1000, 0) == CS.MAX_PAINTS * CS.PER_PAINT
+		and CS.score(0, 1000) == CS.MAX_ITEMS * CS.PER_ITEM,
+	"score caps"
+)
+check(
+	CS.eligible(1) and not CS.eligible(0) and not CS.eligible(0 / 0),
+	"fresh accounts not on the board"
+)
+local SR = load2("ScrapRush")
+local start = SR.lastStart(1800000000)
+check(
+	SR.isWarning(SR.nextStart(start) - 300) and not SR.isWarning(SR.nextStart(start) - 700),
+	"warning window"
+)
+check(not SR.isWarning(start + 10), "no warning during a rush")
+check(
+	SR.stripCounts(nil, 100) and not SR.stripCounts(100, 101) and SR.stripCounts(100, 103),
+	"strip gap"
+)
