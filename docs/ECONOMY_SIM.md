@@ -21,8 +21,8 @@ Legend Teardown: pool 20,000 x tier average, one contract per day, split by help
 
 | Crew tier | Slots | Hire fee | Wage per hour all hired | Wage share of income while playing |
 |---|---|---|---|---|
-| T3 | 2 | 25,000 | 18,000 | 71.4% |
-| T4 | 4 | 80,000 | 96,000 | 398.0% |
-| T5 | 6 | 250,000 | 360,000 | 2013.4% |
+| T3 | 2 | 25,000 | 6,000 | 23.8% |
+| T4 | 4 | 80,000 | 6,000 | 24.9% |
+| T5 | 6 | 250,000 | 4,320 | 24.2% |
 
 Crew wages stop when the owner is away (crew never work offline), so wages cannot drain an idle wallet.

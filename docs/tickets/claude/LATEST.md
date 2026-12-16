@@ -34,6 +34,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 - C126 gate 2: the three button remotes now allow 2/s, burst 4 (was 10/10); test_remote_validation asserts it; REMOTES.md and RELEASE_PLAN updated. Not Studio-verified. Queue refill 3 (C126-C133) written into MANAGER_READY because the queue was empty.
 - C129 partial: tests/test_pass_fuzz.luau throws NaN, inf, fractions, negatives, tables and 10k-char strings at the pass claim; nothing changes, a valid claim pays once, a repeat pays nothing. Crew and Job remotes still need the same.
 
+- C128/C133: YardCrew wages cut (T3 1500->500, T4 4000->250, T5 10000->120 per crew per period); season1_sim rerun, ECONOMY_SIM.md refreshed: wage share 23.8/24.9/24.2% (was 71/398/2013). Tests updated. Crew flag still off; not tried in Studio. Remaining queue: C127, C129 (crew/job remotes), C130, C131, C132.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

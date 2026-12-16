@@ -15,9 +15,9 @@ YardCrew.PERIOD = 600 -- seconds between wages and passive scrap
 YardCrew.MAX_CATCHUP = 3 -- most periods credited at once (lag only; crew never work while the owner is away)
 YardCrew.NAMES = { "Big Lou", "Tess", "Moose", "Dot", "Ricky", "Nell" }
 YardCrew.TIERS = {
-	[3] = { slots = 2, fee = 25000, wage = 1500, storeKg = 5000, kgPerPeriod = 120 },
-	[4] = { slots = 4, fee = 80000, wage = 4000, storeKg = 15000, kgPerPeriod = 300 },
-	[5] = { slots = 6, fee = 250000, wage = 10000, storeKg = 40000, kgPerPeriod = 700 },
+	[3] = { slots = 2, fee = 25000, wage = 500, storeKg = 5000, kgPerPeriod = 120 },
+	[4] = { slots = 4, fee = 80000, wage = 250, storeKg = 15000, kgPerPeriod = 300 },
+	[5] = { slots = 6, fee = 250000, wage = 120, storeKg = 40000, kgPerPeriod = 700 },
 } :: { [number]: TierRow }
 
 function YardCrew.row(tier: number): TierRow?
