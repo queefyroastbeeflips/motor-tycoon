@@ -17,7 +17,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 11. DONE **C120** - POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
 12. DONE **C121** - POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.
 13. DONE **C122** - DISCOVERY: add 6 more radio clues and 6 more wreck stories tied to the Dustbowl, no map markers, hand-written, short, in Config with text keys.
-14. **C123** - PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
+PARTIAL 14. **C123** - PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
 15. **C124** - RELEASE: write the patch notes for everything built since the last published version into docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md, plain language, player-facing; list every flag and its default for the owner.
 16. **C125** - RELEASE: flag review: list every flag, whether it should ship ON, why, and what test proves it; switch ON the ones with passing tests and a DevQA check; leave risky ones OFF with a reason in DECISIONS.md.
 **QUEUE REFILL (management 17:52): the old list was empty. DECISIONS: the schema 16 to 17 bump for wear is APPROVED. Do C98-C109 in order, commit per task, keep going until empty; if empty again, read docs/RELEASE_PLAN.md and docs/GAME_BIBLE.md and write 8 new BUILD items yourself, then continue. Never stop with only 'queue empty'.**

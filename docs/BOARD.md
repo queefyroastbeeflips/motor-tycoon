@@ -574,3 +574,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 [claude] DONE: C120 goal-complete toast now shows the reward and previews the next goal (ObjectiveLine)
 - 2026-12-17 [claude] DONE: C121 sound hooks for skill rank up, pass level and quest step (existing cues, 1.5 s gap, silent until ids are filled in)
 - 2026-12-17 [claude] DONE: C122 six Dustbowl wreck stories (now 26) and six Dustbowl radio lines (data only, not yet wired)
+- 2026-12-17 [claude] PARTIAL: C123 perf audit of Season 1 loops done, no code change needed; per-service budget tests not added

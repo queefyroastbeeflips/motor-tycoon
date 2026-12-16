@@ -27,6 +27,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C122 Dustbowl content: 6 new wreck stories (ids 21-26, desert themed, picked up by the existing logbook; the all-found test now expects 26, the 20-story milestone still pays once) and RadioClues.DUSTBOWL with 6 digit-free, place-free lines plus RadioClues.dustbowlLine(week). The radio lines are NOT wired into RadioWreckService (the clue picker is flag-gated and I did not change what the radio says live); wiring needs your call.
 
+- C123 perf audit (PARTIAL, read only): no new service or client screen uses Heartbeat or RenderStepped. Loops: crew tick 60 s, legacy refresh 30 s, legend contract 5 s, dustbowl 10 s, all one pass over the players with pcall and no table growth; the only client loop is the legacy countdown at 1 s and only renders while the panel is open. Per-player saved data is bounded (C119 size test). I did not add budget tests: the harness cannot time a sweep, so a test would only assert a made-up number. Need a Studio MicroProfiler run with 20+ players to prove it.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -40,5 +42,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C123, then back to finish C115 once prompts exist)
+## Next (C124, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.
