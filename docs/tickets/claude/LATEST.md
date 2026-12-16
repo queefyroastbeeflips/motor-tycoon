@@ -29,6 +29,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C123 perf audit (PARTIAL, read only): no new service or client screen uses Heartbeat or RenderStepped. Loops: crew tick 60 s, legacy refresh 30 s, legend contract 5 s, dustbowl 10 s, all one pass over the players with pcall and no table growth; the only client loop is the legacy countdown at 1 s and only renders while the panel is open. Per-player saved data is bounded (C119 size test). I did not add budget tests: the harness cannot time a sweep, so a test would only assert a made-up number. Need a Studio MicroProfiler run with 20+ players to prove it.
 
+- C124/C125: docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md has player-facing notes plus a table of all 63 flags (22 on, generated from Flags.luau). Flag review is in DECISIONS: I switched nothing on, because no Season 1 screen or service has had a Studio or phone run. First to try after one Studio session: skillRanks, seasonPass free track, serverHealth. C110-C125 queue is now finished except C115 (quest triggers) and C123 (no Studio profiler run).
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -42,5 +44,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C124, then back to finish C115 once prompts exist)
+## Next (queue empty; read RELEASE_PLAN and write 8 more, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.
