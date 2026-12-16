@@ -23,6 +23,14 @@ function ProgressionService.check(player: Player)
 			data.unlocks[key] = true
 			DataService.markDirty(player)
 			NotifyService.send(player, tier.message)
+			pcall(function() -- C149: log-only telemetry
+				local T = require(script.Parent.TelemetryService)
+				T.report(
+					player,
+					"tierUp",
+					{ tier = tier.tier, hoursPlayed = T.secondsIn(player, os.clock()) / 3600 }
+				)
+			end)
 			BadgeAwardService.award(player, "tier_" .. tier.tier)
 			if tier.tier == 1 then
 				ObjectiveService.report(player, "reach_tier1")

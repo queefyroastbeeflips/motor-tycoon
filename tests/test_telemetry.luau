@@ -59,3 +59,7 @@ check(
 	T.build("sessionEnd", { minutes = 14, tier = 1, reason = "left" }) ~= nil,
 	"sessionEnd payload"
 )
+
+-- C149
+check(T.build("tierUp", { tier = 2, hoursPlayed = 1.5 }) ~= nil, "tierUp payload")
+check(T.build("contractDone", { tier = 1 }) ~= nil, "contractDone payload")
