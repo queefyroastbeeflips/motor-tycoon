@@ -491,3 +491,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C101 Dustbowl
 - 2026-12-15 [claude] DONE: C101 Dustbowl rules
 - 2026-12-15 [claude] RUN SUMMARY 23:57Z: 2 done, 0 blocked, see tickets/claude/LATEST.md
+
+- 2026-12-15 23:58 UTC [claude] run 2 ended with 11 open items left; starting the next run now
+- 2026-12-15 [claude] STARTED: C102 Season pass
