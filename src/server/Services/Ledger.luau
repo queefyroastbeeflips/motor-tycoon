@@ -225,6 +225,15 @@ local function check(player: Player, s: Session, kind: string, amount: number)
 	end
 end
 
+-- Health repair only (HealthService): sets cash to a clamped value. Kept here so every cash write stays in the Ledger.
+function Ledger.repairCash(player: Player, value: number)
+	local data: any = DataService.get(player)
+	if data then
+		data.money = value
+		DataService.markDirty(player)
+	end
+end
+
 function Ledger.source(player: Player, kind: string, amount: number): boolean
 	local data = DataService.get(player)
 	if not data or amount ~= amount or amount <= 0 or amount == math.huge then

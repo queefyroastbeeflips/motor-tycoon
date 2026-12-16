@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
+local Ledger = require(script.Parent.Ledger)
 local ServerHealth = require(ReplicatedStorage.Shared.Config.ServerHealth)
 
 local HealthService = {}
@@ -21,7 +22,7 @@ function HealthService.sweep(player: Player): number
 	local fixed = ServerHealth.fixMoney(data.money)
 	if fixed ~= nil then
 		warn("[Health] " .. player.Name .. " cash " .. tostring(data.money) .. " set to " .. fixed)
-		data.money = fixed
+		Ledger.repairCash(player, fixed)
 		found += 1
 	end
 	if type(data.inventory) == "table" then
