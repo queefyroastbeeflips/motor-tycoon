@@ -238,6 +238,40 @@ player:GetAttributeChangedSignal("Tier"):Connect(function()
 	lastTier = nextTier
 end)
 
+-- C121: Season 1 feedback. Skill rank up and pass level up play the existing level-up cue; a quest step plays the
+-- success cue. One shared gap so a burst of changes is a single sound. Values seen at join are ignored. Cues are silent
+-- until their sound ids are filled in (Audio.UI_SOUNDS), and the one-shot path already honours mute and volume.
+local s1Last: { [string]: any } = {}
+local s1PlayedAt = 0
+local S1_GAP = 1.5
+player.AttributeChanged:Connect(function(name: string)
+	local cue: string? = nil
+	if name == "PassLevel" or string.sub(name, 1, 10) == "SkillRank_" then
+		cue = "levelUp"
+	elseif name == "QuestLog" then
+		cue = "success"
+	end
+	if not cue then
+		return
+	end
+	local value = player:GetAttribute(name)
+	local before = s1Last[name]
+	s1Last[name] = value
+	if before == nil then
+		return
+	end
+	local grew = if typeof(value) == "number" and typeof(before) == "number"
+		then value > before
+		else value ~= before
+	if cue == "success" and typeof(value) == "string" and #value <= #(before :: string) then
+		grew = false -- a quest finishing or clearing shrinks the log; only a new step or quest sounds
+	end
+	if grew and os.clock() - s1PlayedAt >= S1_GAP then
+		s1PlayedAt = os.clock()
+		playCue(cue)
+	end
+end)
+
 local winchActive = false
 Remotes.get("WinchState").OnClientEvent:Connect(function(state: unknown)
 	local isActive = typeof(state) == "table" and (state :: any).active == true

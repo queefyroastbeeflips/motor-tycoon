@@ -572,3 +572,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 [claude] DONE: C118 moveGuard and walletJump on in Studio sessions only (live default off); vehicle teleport and gorge rescue now grace the guard; DevQA 10-minute zero-false-alert check. Needs a Studio run.
 - 2026-12-17 [claude] DONE: C119 save audit: Season 1 stats fields sanitised in migrate, round-trip and size tests, no version bump needed
 - 2026-12-17 [claude] DONE: C120 goal-complete toast now shows the reward and previews the next goal (ObjectiveLine)
+- 2026-12-17 [claude] DONE: C121 sound hooks for skill rank up, pass level and quest step (existing cues, 1.5 s gap, silent until ids are filled in)

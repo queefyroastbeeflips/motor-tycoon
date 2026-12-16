@@ -23,6 +23,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C120 first 10 minutes: read Objectives against RESEARCH_2026-12 (clear first goal: yes; first-sale banner with next tier: C84 exists; gap: the goal toast was a flat "Objective complete!"). Now it says "Goal complete! (+$25) Next: <next goal text>" via new ObjectiveLine, so every payout previews what is next. Test: test_objective_line. Not seen in Studio.
 
+- C121 sound hooks: AudioFx plays the existing level-up cue on a skill rank or pass level rising and the success cue on a new quest step, with one shared 1.5 s gap, join-time values ignored, mute and volume honoured by the shared one-shot path. No motion involved, so reduced motion is unaffected. The cue sound ids are still empty placeholders in Audio.UI_SOUNDS (no licensed ids available), so it is silent until Parker supplies them. Crew-paid has no event to hook (no attribute changes on payment), not done. No test for the client hook.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -36,5 +38,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C121, then back to finish C115 once prompts exist)
+## Next (C122, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.
