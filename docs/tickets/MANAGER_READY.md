@@ -4,7 +4,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 ## Claude
 **QUEUE REFILL 4 (claude self-written, from RELEASE_PLAN gates 2, 4, 12): do C135-C142 in order, commit per task.**
-25. **C135** - SAFETY: junk-payload tests for Horn, Lights, Sprint, TruckHelp (drop with no error, no state change; fresh player per case so the rate limit cannot hide a write).
+25. **C135** (read 12:11: Horn takes no payload, Lights ignores any non-boolean before any work, Sprint already has test_sprint; none need a new test) - SAFETY: junk-payload tests for Horn, Lights, Sprint, TruckHelp (drop with no error, no state change; fresh player per case so the rate limit cannot hide a write).
 26. **C136** - SAFETY: junk-payload tests for RequestYard, RequestCodex, SetPaint, PlotAccess, PlaceMachine, DeliverContract.
 27. **C137** - ECONOMY: rerun tools/season1_sim.py with every Season 1 flag on plus the Dustbowl, record combined cash in vs out in docs/ECONOMY_SIM.md (gate 4).
 28. **C138** - SAFETY: one test that every remote in docs/REMOTES.md has a rate-limit key and a junk-payload test; fails when a new remote is added without both.
