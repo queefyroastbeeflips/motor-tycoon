@@ -108,6 +108,11 @@ check(
 	#xp == before + 2 and xp[before + 1] == "contract" and xp[before + 2] == "full_load_sale",
 	"each hook grants once"
 )
+-- C144: a winch recovery grants tow XP once, and nothing else
+local beforeTow = #xp
+Service.note(player, "recover", nil, 1)
+check(#xp == beforeTow + 1 and xp[beforeTow + 1] == "tow", "recover grants tow xp once")
+check(#quest == 1, "recover feeds no quest step")
 -- every mapped pass key must exist in the real XP table
 local SP = load("SeasonPass")
 for event, key in EB.PASS do

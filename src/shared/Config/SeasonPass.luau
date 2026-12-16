@@ -19,6 +19,7 @@ SeasonPass.XP = {
 	quest_step = 40,
 	trial_medal = 50,
 	car_show = 50,
+	tow = 40, -- C144: winch recovery; decided by Claude, owner may veto
 } :: { [string]: number }
 SeasonPass.FREE_BOLTS =
 	{ [4] = 10, [14] = 10, [24] = 10, [34] = 10, [38] = 10 } :: { [number]: number }

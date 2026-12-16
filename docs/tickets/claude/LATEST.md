@@ -107,6 +107,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 15:10 run (3): manager C143 (DevQA row) fixed: the save round trip row now saves 310 XP, the level 1 threshold, so level >= 1 holds. Suite passes offline; the row itself only runs in Studio. Note: my BACKLOG C143 id (Legend pay decision) clashes with the manager C143; the owner decision is still open.
 
+- 15:15 run: C144 done. Winch recovery now grants 40 pass XP once (new recover to tow in EventBridge, tow = 40 in SeasonPass.XP, only after the recovery pay succeeds). Test added; full suite passes. Server flag seasonPass still gates it. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

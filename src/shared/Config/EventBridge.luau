@@ -12,6 +12,7 @@ EventBridge.PASS = {
 	contract = "contract", -- ContractService.deliver
 	full_load = "full_load_sale", -- WorldService sell-all bonus
 	quest_step = "quest_step", -- QuestService, once per advanced step
+	recover = "tow", -- C144: WinchService.finishJob, only after the recovery pay went through
 } :: { [string]: string }
 
 -- Event -> QuestRules step kind (target is the typeId the reporter passes; amount is the count).
