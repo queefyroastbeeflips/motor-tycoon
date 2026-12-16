@@ -32,3 +32,5 @@ almost everything trades for coins. Details: DESIGN/ROLLS_AUCTION_PREMIUM.md. Pl
 - 2026-12-15 (management, owner may veto): schema 16 to 17 bump for vehicle wear approved; migrate and DevQA round trip required.
 2026-12-15 (manager, owner may veto): cosmetics (C94) are earned through play only, with no paid path and no randomness, because the owner wants no pay to win and docs/DESIGN/MONETIZATION.md is cosmetic-first.
 2026-12-15 (manager, owner may veto): Good Samaritan rescue reward (C91) is paid by the world, not by players, because GAME_BIBLE says never pay from players.
+2026-12-17 (claude, owner may veto): Season pass tier 5 coin multiplier 50 to 40 because the Season 1 sim put it at 25.6 percent of weekly income, above the 25 percent runaway line; now 20.5 percent.
+2026-12-17 (claude, owner may veto): flag yardCrew stays OFF because at the sim's income the book wages cost 71 percent (tier 3), 398 percent (tier 4) and 2013 percent (tier 5) of tier income, and crew output is not modelled; wages need a re-tune once the Studio crew jobs exist.

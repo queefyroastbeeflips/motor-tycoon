@@ -11,7 +11,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 5. DONE **C114** - UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
 6. PARTIAL **C115** - WIRE: connect Season 1 services to real gameplay events (job done, tow, salvage, codex find) so XP, pass, crew and quests actually progress; one place (event bus), no duplicate grants, tests for every hook.
 7. DONE **C116** - WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
-8. **C117** - BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
+8. DONE **C117** - BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
 9. **C118** - SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
 10. **C119** - SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
 11. **C120** - POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
