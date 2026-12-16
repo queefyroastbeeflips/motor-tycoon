@@ -44,3 +44,18 @@ check(T.build("passClaim", { level = 0 / 0, premium = false }) == nil, "passClai
 check(T.build("crewHire", { crew = 2 }) ~= nil, "crewHire builds")
 check(T.build("questDone", { questId = "q1" }) ~= nil, "questDone builds")
 check(T.build("questDone", { questId = string.rep("x", 99) }) == nil, "questDone refuses long ids")
+
+-- C148: the payloads the server now sends for funnel steps and session end are valid
+check(
+	T.build("firstDismantle", { objectId = "tutorial", secondsIn = 12 }) ~= nil,
+	"firstDismantle payload"
+)
+check(T.build("firstHaul", { region = "tutorial", secondsIn = 90 }) ~= nil, "firstHaul payload")
+check(
+	T.build("firstMachine", { machineId = "tutorial", secondsIn = 300 }) ~= nil,
+	"firstMachine payload"
+)
+check(
+	T.build("sessionEnd", { minutes = 14, tier = 1, reason = "left" }) ~= nil,
+	"sessionEnd payload"
+)

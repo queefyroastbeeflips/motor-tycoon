@@ -91,6 +91,27 @@ function ObjectiveService.report(player: Player, eventId: string)
 	for _, objective in Objectives do
 		if objective.id == eventId then
 			data.tutorial.done[eventId] = true
+			pcall(
+				function() -- C148: onboarding funnel, log-only (flag telemetry); the first time a step is done
+					local T = require(script.Parent.TelemetryService)
+					local secs = T.secondsIn(player, os.clock())
+					if eventId == "salvage" then
+						T.report(
+							player,
+							"firstDismantle",
+							{ objectId = "tutorial", secondsIn = secs }
+						)
+					elseif eventId == "haul" then
+						T.report(player, "firstHaul", { region = "tutorial", secondsIn = secs })
+					elseif eventId == "place_machine" then
+						T.report(
+							player,
+							"firstMachine",
+							{ machineId = "tutorial", secondsIn = secs }
+						)
+					end
+				end
+			)
 			local badge = Badges.OBJECTIVE[eventId]
 			if badge then
 				BadgeAwardService.award(player, badge)

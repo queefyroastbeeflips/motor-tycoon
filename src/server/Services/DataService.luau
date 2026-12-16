@@ -444,6 +444,15 @@ local function onPlayerRemoving(player: Player)
 	if not session or session.released then
 		return
 	end
+	pcall(function() -- C148: log-only session end; never blocks the save
+		local T = require(script.Parent.TelemetryService)
+		T.report(player, "sessionEnd", {
+			minutes = math.floor(T.secondsIn(player, os.clock()) / 60),
+			tier = tonumber(player:GetAttribute("Tier")) or 0,
+			reason = "left",
+		})
+		T.left(player)
+	end)
 	DataService.runBeforeRelease(player)
 	releaseSession(player, session)
 	sessions[player] = nil
