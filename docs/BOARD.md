@@ -494,3 +494,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-15 23:58 UTC [claude] run 2 ended with 11 open items left; starting the next run now
 - 2026-12-15 [claude] STARTED: C102 Season pass
+- 2026-12-15 [claude] DONE: C102 Season pass (server rules)
+- 2026-12-15 [claude] RUN SUMMARY 00:01Z: 1 done, 0 blocked

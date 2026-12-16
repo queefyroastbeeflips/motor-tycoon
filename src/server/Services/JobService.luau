@@ -92,6 +92,13 @@ end
 
 -- Other services call this when something a job counts happens. Cheap when the flag is off.
 function JobService.note(player: Player, event: string, typeId: string?, amount: number?)
+	pcall(function() -- C102: pass XP for the events that match the spec
+		local map = { strip = "strip", convoy = "convoy" }
+		local xp = map[event]
+		if xp then
+			require(script.Parent.SeasonPassService).addXp(player, xp)
+		end
+	end)
 	pcall(function() -- C98: skill counts ride on the same events
 		require(script.Parent.SkillService).note(
 			player,
