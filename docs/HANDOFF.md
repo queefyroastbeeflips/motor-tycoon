@@ -2392,3 +2392,6 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C111 crew screen and CrewAction remote (50 remotes), flag yardCrew off; NOT verified in Studio.
 
 2026-12-16 (studio-qa): Studio build stale at 2026-12-16T16:48Z: reopened Studio (live place 104536036654705, Edit mode) is missing ServerStorage.DevQA, SeasonPassUi, Radio; JobsUi present; Rojo plugin not synced although rojo serve runs on 34880. Owner was at the PC, so no screen control. Nothing tested on the new build.
+
+## 2026-12-16T21:42Z Studio QA (cron) vs main e7b73d3
+- VERIFIED: MapAudit ALL PASS 572/0; DevQA 17/17 (C143 fixed, season pass round trip passes). Client pass/crew/skills ScreenGuis load without errors. NOT TESTED: C144/C145 in live Play, radio rumour, save/rejoin. Details in docs/tickets/studio/LATEST.md.

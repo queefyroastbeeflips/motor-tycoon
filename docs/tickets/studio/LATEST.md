@@ -1,3 +1,19 @@
+# Studio QA 2026-12-16T21:42Z (cron): DevQA 17/17, MapAudit ALL PASS on main e7b73d3
+- Build checked: repo main e7b73d3 (C143, C144, C145 since last tested 72cbea1). Studio b99ad2b3-..., place 104536036654705 (dev place; Play only, nothing saved or published). Build sync CURRENT: DevQAService 8207 chars = repo; CrewHelper, CrewUi, SkillsUi, PassUi, SeasonPassUi, JobsUi present in Edit; CrewHelper has the C145 wait text, YardCrewService has CrewWaiting.
+- VERIFIED: MapAudit SUMMARY ALL PASS (pass 572, fail 0, parts 25364, road parts 921).
+- VERIFIED: ServerStorage.DevQA:Invoke() 17 of 17 PASS. C143 fixed: "Season 1 progress survives a save round trip" now passes (pass level 1); "Season pass level steps" passes (level 1 at 310); "Yard crew hire needs tier 3, a free slot and the fee" passes (tier 3 fee 25000); vehicle wear schema 17 round trip passes; anti-exploit alerts 0.
+- VERIFIED (partial): client Play datamodel has PassUi, SeasonPassUi, PassToast, SkillsUi, CrewUi, JobsUi, ConvoyUi ScreenGuis loaded with descendants (CrewUi 24, PassUi 19, SeasonPassUi 19, SkillsUi 15); no client script errors in the console. Panel layout and button behaviour NOT verified.
+- NOT TESTED: C144 tow pass XP and C145 crew waiting line in live Play (no tow or crew hire driven; only source and headless checks), C115 event bridge behaviour, Dustbowl radio rumour, DataStore save/rejoin in Studio (_TEST store), pixel and size checks (viewport 1x1 in MCP).
+- Noise: Assistant plugin version-change warning only; no new errors.
+
+## Failures for lanes
+- None. C143 closed.
+
+## Suggested next checks
+- Drive a tow and a crew hire in Play (needs tier 3 and cash) to see the pass XP gain and the waiting-for-wages line; Play, buy, stop, Play again for the save/rejoin check.
+
+Previous report follows.
+
 # Studio QA 2026-12-16T18:41Z (cron): no player-facing changes since the last QA report
 - Build checked: repo main ae30b65. Last report was built on 72cbea1; `git diff 72cbea1..HEAD -- src tests assets` shows only tests/test_remote_payloads.luau (C135 junk-payload test). No src or asset change, so Studio was not opened and the lock was not taken (owner: none).
 - NOT TESTED (not retried this run, nothing changed since the 18:11Z attempt): client Play panels (C110 Skills, C111 Yard Crew, C112 Pass), C115 event bridge, Dustbowl radio rumour, DataStore save/rejoin in Studio. The 18:11Z run already ran DevQA 16/17 on a current build.
