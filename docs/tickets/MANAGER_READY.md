@@ -146,6 +146,16 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - **G36-G43 client polish & reduced-motion confirmation (client only; offline tests green `103/103`):** Re-confirm in a live viewport (when `>= 1x1`) that Convoy receipt layout (`G38`) keeps `>= 8 px` clearance above `ReceiptFooter`/`Done` with scrolling for 6+ rows at `360x640`, `640x360`, and `1920x1080`, `JobsUi` (`G41`) stays hidden when `DailyJobsActive` is missing/OFF and enables green Claim / 2-step Reroll when ON, and toggling `reducedMotion` suppresses `Celebrate` confetti bursts and snaps `Motion.tween` transitions (`G39`).
 - **G44-G53 client polish, HUD, map filters, and audio confirmation (client only; offline checks green `111/111`):** In a live viewport (`>= 1x1`), inspect `GarageInspect` animated colorblind stat bars (`G44`), `Guide` pulsing highlight outline & `reducedMotion` (`G45`), toast queue 3-slot stacking / dedupe / `4 s` life (`G46`), `HudBar` `0.4 s` count-up & reducedMotion skip (`G48`), phone/tablet safe-area & `14 px` text readability (`G49`), `MapScreen` pin filters + session persistence (`G50`), `PassUi` track states & progress bar (`G51`), new audio cues (`G52` once IDs are added), and friendly empty/error states (`G53`).
 
+## Studio QA (claude C142, Season 1, all flags are off by default; turn on one at a time with DevFlag in a test place)
+- seasonPass: earn a sale; pass XP toast shows once per throttle window; open the pass screen, claim level 1 only after 310 XP; claim again does nothing; rejoin keeps level and claims. Premium row stays locked.
+- skillRanks: do a strip, a sale, a convoy and a repair; each skill bar moves; rank-up toast shows; rejoin keeps ranks.
+- yardCrew: at tier 3 hire one crew member (fee charged once); wait 10 minutes: wage paid and scrap rises; with cash under the wage the crew show "waiting" and cash does not go negative; rejoin shows the catch-up summary (max 3 periods).
+- legacyStars: stars show from lifetime earnings and never drop after spending; rejoin keeps them.
+- legendContract: BLOCKED until the owner decides the pay (BACKLOG C143 owner decision). If tested: contract shows once per day, a second helper splits as designed.
+- dustbowl: with the frontier open, Dust attribute rises and falls; screen dims on phone size; reduced motion removes the sway. Region stays closed otherwise.
+- timeTrials and carShow: no client hook yet, nothing to see; confirm no errors in the output with the flags on.
+- Every item: check the Output window for red errors, and test at 360x640 and with a controller.
+
 ## Studio QA (claude C59)
 - Flag winch on, join, go to a winch site (Config/Winch SITES): every "Stranded_*" truck shows an amber outline and a "STUCK TRUCK / N studs away" tag, readable on a phone-size window. Hook, reel to the post: the tag disappears when the truck is recovered and the "+$" toast shows. With reduced motion on, the outline does not pulse.
 - (claude C60) Flags recipes, barnKeys, physical parts on: open the parts panel; top row shows "Garage keys: n" (gold when n>0), updates after a road wreck strip finds a key and after opening the barn; recipe rows show Build; readable on phone size.

@@ -229,4 +229,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C139 DOCS: refresh docs/LAUNCH.md first-week plan against the current flag list in src/server/Flags.luau (gate 12).
 - [x] C140 TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.
 - [x] C141 TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
-- [ ] C142 DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.
+- [x] C142 DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.

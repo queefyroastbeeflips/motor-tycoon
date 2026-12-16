@@ -103,6 +103,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 15:10 run: C141 done. Yard crew test now covers tiers 3-5 and every crew size: short by 1 coin or broke means wait with no wage and no scrap, partial cash pays whole periods only, wage never exceeds cash, full store adds nothing. Passes. Not run in Studio.
 
+- 15:10 run (2): C142 done. Season 1 Studio-only checks listed in MANAGER_READY under "Studio QA (claude C142)". Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
