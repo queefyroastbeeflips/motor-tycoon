@@ -1,3 +1,18 @@
+# Studio QA 2026-12-16T14:50Z (cron): STUDIO UNAVAILABLE (6th run in a row)
+- Build checked: repo main ca8d0a0 (not loaded into Studio; could not confirm). src changed since the last report (14fc8a2): 4cf7d80 (Season 1 telemetry events), e364d3d (Dustbowl radio rumour); the rest are tests only.
+- list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
+- NOT TESTED (tried, blocked by the MCP timeout): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), build-sync check, C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge, Dustbowl radio rumour (e364d3d).
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge hung since 00:51Z (14 h). Owner action already in docs/OWNER_TODO.md: restart Roblox Studio or its MCP plugin. QA does not kill Studio, since it may hold unsaved work.
+
+## Suggested next checks
+- Same as before: DevQA:Invoke() first, save/rejoin with vehicle wear, then C110/C111/C112 panels, then C115, then the radio rumour line.
+- Manager: pause the Studio QA schedule until get_studio_state answers; each run only burns usage.
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-16T08:45Z (cron): STUDIO UNAVAILABLE (5th run in a row)
 - Build checked: repo main 14fc8a2 (not loaded into Studio; could not confirm). src changed since the last report: b651616 (C112 season pass screen, UI contract fix) and 14fc8a2 (SeasonPassUi type errors, MODAL_PANELS indent).
 - list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state (with studio_id) timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
