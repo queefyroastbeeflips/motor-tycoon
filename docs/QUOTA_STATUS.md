@@ -45,3 +45,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-16 06:33 UTC manager: agy usage gemini 5h 96%, weekly 1% (resets 2026-12-20T22:53Z); Gemini stays PAUSED
 - 2026-12-16 08:30 UTC agy usage: Gemini weekly remaining 0% (resets 2026-12-20T22:53:32Z), five-hour 100%. Gemini stays paused. Codex cooldown to 2026-12-18 22:01 local. Claude restored 02:00 UTC.
 - 2026-12-16 12:30 CST manager: agy usage gemini weekly 0%, resets 2026-12-20T22:53Z; Gemini stays PAUSED; Codex cooldown to 2026-12-18 22:01 local. Claude queue refilled to C143-C147 (C143 fixes the Studio QA save-round-trip test threshold, passXp 250 vs 310).
+
+- 2026-12-16 16:30 CST manager: agy usage gemini weekly 0% (resets 2026-12-20T22:53Z), five-hour disabled; Gemini PAUSED; Codex cooldown to 2026-12-18 22:01 local
