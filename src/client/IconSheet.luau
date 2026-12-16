@@ -170,6 +170,9 @@ local VEHICLE_ICON: { [string]: string } = {
 	HeavyWrecker = "Winch",
 	Flatbed = "Bed",
 	MudCrawler = "Wheel",
+	RollbackWrecker = "Winch",
+	DumpTruck = "Bed",
+	DuneBuggy = "Wheel",
 	Forklift = "Frame",
 }
 

@@ -63,6 +63,27 @@ local Shops: { [string]: ShopDef } = {
 				unlockTier = 3,
 			},
 			{
+				itemId = "RollbackWrecker",
+				kind = "Vehicle",
+				price = 60000,
+				stock = "Restricted",
+				unlockTier = 2,
+			},
+			{
+				itemId = "DumpTruck",
+				kind = "Vehicle",
+				price = 180000,
+				stock = "Restricted",
+				unlockTier = 3,
+			},
+			{
+				itemId = "DuneBuggy",
+				kind = "Vehicle",
+				price = 350000,
+				stock = "Restricted",
+				unlockTier = 4,
+			},
+			{
 				itemId = "MudCrawler",
 				kind = "Vehicle",
 				price = 9500,

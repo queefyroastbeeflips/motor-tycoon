@@ -25,6 +25,9 @@ TowRules.RATING = {
 	HeavyWrecker = 5,
 	Flatbed = 2,
 	MudCrawler = 4,
+	RollbackWrecker = 4,
+	DumpTruck = 0,
+	DuneBuggy = 0,
 	UtilityTrailer = 0,
 } :: { [string]: number }
 

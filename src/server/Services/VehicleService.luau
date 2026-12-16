@@ -509,6 +509,9 @@ local VEHICLE_COLORS: { [string]: { chassis: Color3, cab: Color3 } } = {
 	HeavyWrecker = { chassis = Color3.fromRGB(150, 30, 30), cab = Color3.fromRGB(190, 50, 45) },
 	Flatbed = { chassis = Color3.fromRGB(70, 70, 80), cab = Color3.fromRGB(95, 95, 110) },
 	MudCrawler = { chassis = Color3.fromRGB(90, 70, 40), cab = Color3.fromRGB(120, 95, 55) },
+	RollbackWrecker = { chassis = Color3.fromRGB(200, 120, 20), cab = Color3.fromRGB(230, 150, 40) },
+	DumpTruck = { chassis = Color3.fromRGB(190, 160, 30), cab = Color3.fromRGB(220, 190, 50) },
+	DuneBuggy = { chassis = Color3.fromRGB(210, 170, 90), cab = Color3.fromRGB(235, 200, 120) },
 }
 
 -- groundCFrame: where the pickup's ground contact point should be, facing the front (-Z).
