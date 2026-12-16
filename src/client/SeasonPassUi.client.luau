@@ -108,7 +108,7 @@ local function cell(parent: Instance, x: number, track: string, level: number, c
 	b.TextColor3 = if c.state == "ready" then P.GOLD else P.TEXT
 	local word = if c.state == "ready"
 		then Strings.t("PASS_CLAIM")
-		elseif c.state == "claimed" then "Claimed"
+		elseif c.state == "claimed" then Strings.t("PASS_CLAIMED")
 		elseif c.state == "premium" then "Needs pass"
 		else "Locked"
 	b.Text = track .. ": " .. c.text .. "  [" .. word .. "]"
@@ -139,7 +139,8 @@ local function render()
 	local xp = num("PassXp")
 	local level = SeasonPass.levelFor(xp)
 	local pct = Helper.progress(SeasonPass, xp)
-	levelText.Text = "Level "
+	levelText.Text = Strings.t("PASS_LEVEL")
+		.. " "
 		.. level
 		.. " / "
 		.. SeasonPass.MAX_LEVEL

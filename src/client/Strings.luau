@@ -22,6 +22,8 @@ Strings.TEXT = {
 	PASS_TITLE = "Season pass",
 	PASS_LOCKED = "Season pass (not open yet)",
 	PASS_CLAIM = "Claim",
+	PASS_CLAIMED = "Claimed",
+	PASS_LEVEL = "Level",
 
 	-- Legacy and Teardown (C114)
 	LEGACY_TITLE = "Legacy and Teardown",

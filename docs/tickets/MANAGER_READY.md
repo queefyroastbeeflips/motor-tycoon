@@ -10,7 +10,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 20. DONE **C129** - SAFETY: remote fuzz test for PassAction, CrewAction, JobAction (NaN, tables, long strings, wrong types) must drop with no error and no state change.
 PARTIAL 21. **C130** - DEVQA: DevQA checks for SeasonPass claim, Skill rank-up, Crew hire and Quest step round trips through DataService.
 22. DONE **C131** - UI: HUD pass-XP toast (small, throttled, reduced motion respected) when pass XP is gained.
-23. **C132** - POLISH: text-key audit for all Season 1 screens, no hard-coded English outside Config.
+23. DONE **C132** - POLISH: text-key audit for all Season 1 screens, no hard-coded English outside Config.
 24. DONE **C133** - RELEASE: rerun tools/season1_sim.py after C128 and refresh docs/RELEASE_PLAN.md gate 4.
 **QUEUE REFILL 2 (management 18:45): Season 1 server services are built; now UI, wiring, balance, safety and release. Do C110-C125 in order, commit per task, keep going. Gemini is parked, so UI is yours. When done, read RELEASE_PLAN.md and write 8 more.**
 1. DONE **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.

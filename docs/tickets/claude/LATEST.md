@@ -44,6 +44,9 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C130 partial: DevQAService has a new row that pushes pass/crew/skill/quest stats through DataService.migrate and checks they survive and junk is dropped. It compiles and lints but the row itself has not been run (DevQA runs only in Studio). Claim, rank-up and crew-hire rows not added: those need live services. Left: C132 text audit.
 
+- C132: grep of the Season 1 screens (pass, quest, legacy, crew, skills, toast) found two literal strings in the pass screen ("Level", "Claimed"); both now in Strings. Other screens already use Strings or helper text.
+- Queue C126-C133 is finished except C115 quest triggers and the Studio checks.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
