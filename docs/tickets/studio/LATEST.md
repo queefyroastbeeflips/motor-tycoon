@@ -1,3 +1,19 @@
+# Studio QA 2026-12-16T08:45Z (cron): STUDIO UNAVAILABLE (5th run in a row)
+- Build checked: repo main 14fc8a2 (not loaded into Studio; could not confirm). src changed since the last report: b651616 (C112 season pass screen, UI contract fix) and 14fc8a2 (SeasonPassUi type errors, MODAL_PANELS indent).
+- list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state (with studio_id) timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
+- NOT TESTED (tried, blocked by the MCP timeout): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), build-sync check, C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge.
+- Git: `git pull --rebase` hit "could not reset --hard" (stale lock message, no .git/*.lock present); repo is main ahead 2 with untracked analyze_test.py, test_gui_check.py, test_gui_count.py (not mine) and an autostash left at stash@{0}. Not touched.
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge hung since 00:51Z (8 h). Owner action already in docs/OWNER_TODO.md: restart Roblox Studio or its MCP plugin. QA does not kill Studio, since it may hold unsaved work.
+
+## Suggested next checks
+- Same as before: DevQA:Invoke() first, save/rejoin with vehicle wear, then C110/C111/C112 panels, then C115.
+- Manager: pause the Studio QA schedule until get_studio_state answers; each run only burns usage.
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-16T06:50Z (cron): STUDIO UNAVAILABLE (4th run in a row)
 - Build checked: repo main 4de048e (not loaded into Studio; could not confirm). No src/tests/assets changes since b2686cf; only docs commits.
 - list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).

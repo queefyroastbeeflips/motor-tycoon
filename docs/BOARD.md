@@ -562,3 +562,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-16 [claude] DONE: C112 Season pass screen (SeasonPassUi on PassHelper, claim buttons, bar, countdown, J key + ToggleSeasonPass); CI contract fixed
 - [claude] RUN SUMMARY 2026-12-16 08:40 UTC: 1 done, 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-16 [claude] DONE: C113 quest journal (N key, QuestLog attribute from QuestService, optional HUD hint off by default)
+[studio-qa] 2026-12-16 02:45 CST verified 0, failed 0, not tested 12 (Studio MCP hung, 5th run)
