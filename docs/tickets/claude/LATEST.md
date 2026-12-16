@@ -77,6 +77,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 09:01 run: nothing new for my lane. Studio QA reports the Studio connection has been hung for 14 hours (6 runs), so none of the Season 1 screens have been checked live. Owner needs to restart Studio or its MCP plugin.
 
+- 09:01 run (repeat): extended the C134 flags-off test to the quest service (accept, note, publish all do nothing while storyQuests is off). Passes offline.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

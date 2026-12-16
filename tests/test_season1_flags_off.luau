@@ -58,3 +58,17 @@ check(
 	data.stats.passXp == 100000 and data.stats.crew == 1 and data.money == 5,
 	"saved data untouched"
 )
+
+-- Quest service, same rule: flag off means no accept, no progress, no attributes, no save change.
+local Quest: any = load("QuestService")
+local qdata = data.stats
+local qok, qwhy = Quest.accept(p, "anything", "anyone")
+check(qok == false and qwhy == "off", "quest accept refused while off")
+check(Quest.note(p, "haul", "x", 5) == 0, "quest note advances nothing while off")
+Quest.publish(p)
+check(attrs == 0, "quest publishes no attributes while off")
+check(
+	data.stats == qdata and data.stats.passXp == 100000 and data.stats.crew == 1,
+	"quest left saved stats alone"
+)
+check(paid == 0 and bolts == 0, "quest moved no cash or bolts")
