@@ -1,3 +1,19 @@
+# Studio QA 2026-12-16T02:41Z (cron): STUDIO UNAVAILABLE (2nd run in a row)
+- Build checked: repo main b2686cf (not loaded into Studio; could not confirm). Last report was built on b3c31af. Since then src changed: C110 SkillsUi, C111 CrewUi + YardCrewService, C112 PassUi/SeasonPassService rewrite, C115 event bridge (EconomyService, JobService).
+- Studio window is listed (place 104536036654705, studio id 5280fbee) and RobloxStudioBeta.exe is running, but get_studio_state timed out after 300 s. list_roblox_studios works. One attempt, no retry. Lock never taken (owner: none, since 00:51Z).
+- NOT TESTED (tried, blocked by the MCP timeout): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), build-sync check, C103-C108, C110 Skills panel (K), C111 Yard Crew panel (Y), C112 Pass panel (P), C115 event bridge.
+- Rojo: 5 rojo.exe processes are running; only 34880 is expected. Not touched.
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge still hung. docs/OWNER_TODO.md already says "restart Roblox Studio or its MCP plugin"; until then Studio checks cannot run. Offline tests (python tools/run_tests.py --require-types) are the only evidence lanes can produce.
+- Fixed in MANAGER_READY.md: the C112 Studio check was listed three times and wrongly mentioned "Hire pays"; now once, corrected.
+
+## Suggested next checks
+- First thing once MCP responds: DevQA:Invoke(), save/rejoin with vehicle wear, then C110/C111/C112 panels (flags skillRanks, yardCrew, seasonPass), then C115 (pass XP and quest haul events).
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-16T00:51Z (cron): STUDIO UNAVAILABLE
 - Build checked: repo main b3c31af (not loaded into Studio; could not confirm). Rojo on 34880 is listening with one client connected.
 - Studio window listed (place 104536036654705) but every MCP call except list_roblox_studios (script_search, get_studio_state) timed out after 300 s. Tried twice, no retry loop. Lock released.
