@@ -91,17 +91,28 @@ local function render()
 	end
 	title.Text = Strings.t("CREW_TITLE")
 	local attrs = {}
-	for _, k in { "CrewCount", "CrewSlots", "CrewFee", "CrewWage", "CrewStore", "CrewStoreCap" } do
+	for _, k in
+		{
+			"CrewCount",
+			"CrewSlots",
+			"CrewFee",
+			"CrewWage",
+			"CrewStore",
+			"CrewStoreCap",
+			"CrewWaiting",
+			"CrewNextAt",
+		}
+	do
 		attrs[k] = player:GetAttribute(k)
 	end
 	local stats = player:FindFirstChild("leaderstats")
 	local moneyValue = stats and stats:FindFirstChild("Money")
 	local money = if moneyValue and moneyValue:IsA("IntValue") then moneyValue.Value else nil
-	local view = Helper.view(attrs, money or 0)
+	local view = Helper.view(attrs, money or 0, os.time())
 	summary.Text = view.summary
 	wages.Text = view.wageText
 	store.Text = view.storeText
-	hint.Text = view.hint
+	hint.Text = if view.hint ~= "" then view.hint else view.waitText
 	fill.Size = UDim2.fromScale(view.storeRatio, 1)
 	hire.Visible = true
 	hire.Text = view.hireText

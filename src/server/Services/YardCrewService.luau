@@ -35,6 +35,8 @@ function YardCrewService.publish(player: Player)
 	player:SetAttribute("CrewStore", num(data.stats.crewStore))
 	player:SetAttribute("CrewStoreCap", if row then row.storeKg else 0)
 	player:SetAttribute("CrewTier", tier)
+	local at = num(data.stats.crewAt)
+	player:SetAttribute("CrewNextAt", if at > 0 and crew > 0 then at + YardCrew.PERIOD else 0) -- C145, display only
 end
 
 function YardCrewService.hire(player: Player): (boolean, string)
@@ -99,6 +101,7 @@ function YardCrewService.tick(player: Player, now: number?): number
 	end
 	DataService.markDirty(player)
 	YardCrewService.publish(player)
+	player:SetAttribute("CrewWaiting", waiting) -- C145, display only; cleared by the next paid tick
 	return kg
 end
 

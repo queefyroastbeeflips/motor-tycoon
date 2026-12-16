@@ -23,6 +23,28 @@ check(
 	"full"
 )
 check(H.view({}, 1e9).hireText == "Locked" and not H.view({}, 1e9).canHire, "tier locked")
+-- C145: waiting line
+local ww = H.view(
+	{ CrewCount = 2, CrewSlots = 2, CrewWage = 3000, CrewWaiting = true, CrewNextAt = 1000 },
+	0,
+	700
+)
+check(
+	ww.waitText == "Waiting for wages: $3,000 due in 5:00",
+	"waiting text with countdown: " .. ww.waitText
+)
+check(
+	H.view({ CrewCount = 2, CrewWaiting = true, CrewWage = 5 }, 0).waitText
+		== "Waiting for wages: $5 due",
+	"no clock"
+)
+check(H.view({ CrewCount = 2, CrewWaiting = false }, 0).waitText == "", "paid shows nothing")
+check(H.view({ CrewCount = 0, CrewWaiting = true }, 0).waitText == "", "no crew shows nothing")
+check(
+	H.view({ CrewCount = 2, CrewWaiting = true, CrewNextAt = 10 }, 0, 99).waitText:find("0:00")
+		~= nil,
+	"overdue clamps to 0:00"
+)
 local w = H.view(
 	{ CrewCount = 2, CrewSlots = 2, CrewWage = 3000, CrewStore = 2500, CrewStoreCap = 5000 },
 	0

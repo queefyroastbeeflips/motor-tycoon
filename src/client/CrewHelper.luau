@@ -10,6 +10,7 @@ export type View = {
 	storeText: string,
 	storeRatio: number,
 	hint: string,
+	waitText: string,
 }
 
 local function comma(n: number): string
@@ -25,7 +26,21 @@ local function n(v: any): number
 	return if type(v) == "number" and v == v and v >= 0 then v else 0
 end
 
-function CrewHelper.view(a: { [string]: any }, money: number): View
+-- C145: "waiting for wages" line. nowSec is os.time() on the client; CrewNextAt is when the next wage tick is due.
+local function waitLine(a: { [string]: any }, nowSec: number?): string
+	if a.CrewWaiting ~= true or n(a.CrewCount) == 0 then
+		return ""
+	end
+	local text = "Waiting for wages: $" .. comma(n(a.CrewWage)) .. " due"
+	local nextAt = n(a.CrewNextAt)
+	if nowSec and nextAt > 0 then
+		local left = math.max(0, math.ceil(nextAt - nowSec))
+		text ..= string.format(" in %d:%02d", left // 60, left % 60)
+	end
+	return text
+end
+
+function CrewHelper.view(a: { [string]: any }, money: number, nowSec: number?): View
 	local crew, slots, fee = n(a.CrewCount), n(a.CrewSlots), n(a.CrewFee)
 	local store, cap = n(a.CrewStore), n(a.CrewStoreCap)
 	local hint = ""
@@ -47,6 +62,7 @@ function CrewHelper.view(a: { [string]: any }, money: number): View
 		storeText = "Stored scrap " .. comma(store) .. " / " .. comma(cap) .. " kg",
 		storeRatio = if cap > 0 then math.clamp(store / cap, 0, 1) else 0,
 		hint = hint,
+		waitText = waitLine(a, nowSec),
 	}
 end
 
