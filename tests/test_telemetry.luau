@@ -37,3 +37,10 @@ check(
 	T.build(5, {}) == nil and T.build(nil, nil) == nil and T.build("tierUp", "x") == nil,
 	"junk arguments refused"
 )
+
+-- Season 1 events: valid payloads build, junk is refused.
+check(T.build("passClaim", { level = 3, premium = false }) ~= nil, "passClaim builds")
+check(T.build("passClaim", { level = 0 / 0, premium = false }) == nil, "passClaim refuses NaN")
+check(T.build("crewHire", { crew = 2 }) ~= nil, "crewHire builds")
+check(T.build("questDone", { questId = "q1" }) ~= nil, "questDone builds")
+check(T.build("questDone", { questId = string.rep("x", 99) }) == nil, "questDone refuses long ids")

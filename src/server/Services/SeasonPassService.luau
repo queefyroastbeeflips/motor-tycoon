@@ -125,6 +125,13 @@ function SeasonPassService.claim(player: Player, level: number, track: string): 
 	end
 	DataService.markDirty(player)
 	SeasonPassService.publish(player)
+	pcall(function() -- log-only telemetry, never blocks a claim
+		require(script.Parent.TelemetryService).report(
+			player,
+			"passClaim",
+			{ level = level, premium = premium }
+		)
+	end)
 	return true, "ok"
 end
 

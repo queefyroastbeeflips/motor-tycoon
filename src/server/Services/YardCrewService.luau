@@ -58,6 +58,9 @@ function YardCrewService.hire(player: Player): (boolean, string)
 	data.stats.crewAt = os.time()
 	DataService.markDirty(player)
 	YardCrewService.publish(player)
+	pcall(function() -- log-only telemetry, never blocks a hire
+		require(script.Parent.TelemetryService).report(player, "crewHire", { crew = crew + 1 })
+	end)
 	NotifyService.send(
 		player,
 		YardCrew.NAMES[(crew % #YardCrew.NAMES) + 1] .. " joins your yard crew"

@@ -61,6 +61,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 05:46 run: nothing new on main, no buildable item (C130 partial needs live services; X9/X11/X14/X15 map lane or Studio). Needs a fresh queue.
 
+- 06:11 run: queue empty, so wrote my own item from RELEASE_PLAN gate 9: three Season 1 telemetry events wired into pass claim, crew hire and quest finish (log only, behind the telemetry flag, never blocks play) plus test cases. Not seen in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

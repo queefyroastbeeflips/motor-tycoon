@@ -61,6 +61,13 @@ Telemetry.EVENTS = {
 		oncePerPlayer = false,
 		maxPerSession = 5,
 	},
+	passClaim = {
+		fields = { level = "number", premium = "boolean" },
+		oncePerPlayer = false,
+		maxPerSession = 40,
+	},
+	crewHire = { fields = { crew = "number" }, oncePerPlayer = false, maxPerSession = 10 },
+	questDone = { fields = { questId = "string" }, oncePerPlayer = false, maxPerSession = 20 },
 	sessionEnd = {
 		fields = { minutes = "number", tier = "number", reason = "string" },
 		oncePerPlayer = false,

@@ -138,6 +138,9 @@ function QuestService.finish(player: Player, id: string)
 	pcall(function()
 		require(script.Parent.BadgeAwardService).feature(player, "quest_done")
 	end)
+	pcall(function() -- log-only telemetry
+		require(script.Parent.TelemetryService).report(player, "questDone", { questId = id })
+	end)
 	NotifyService.send(player, "Quest done: " .. Story.quests[id].title)
 	QuestService.publish(player)
 end
