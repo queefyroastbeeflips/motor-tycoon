@@ -565,3 +565,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 [studio-qa] 2026-12-16 02:45 CST verified 0, failed 0, not tested 12 (Studio MCP hung, 5th run)
 - 2026-12-17 [claude] DONE: C114 Legacy stars + Ironworks Teardown panel (G key); C110/C111 confirmed already built (52a7350, c0faf4d)
 - 2026-12-17 [claude] PARTIAL: C115 contract, full-load and quest-step now feed pass XP through the event bus; quest find/talk/tow events still need NPC and object prompts (map lane)
+
+- 2026-12-16 08:48 UTC [claude] run 1 ended with 13 open items left; starting the next run now
+- 2026-12-17 [claude] DONE: C116 Dustbowl tier 4 gate and Sun-Baked wrecks in SalvageService (flag dustbowl, still off); area stays closed via frontier

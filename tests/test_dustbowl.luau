@@ -24,3 +24,11 @@ for i = 2, #starts do
 	check(gap >= 1800 and gap <= 2700, "30 to 45 minutes between storms")
 end
 check(#starts >= 30, "about 38 storms a day")
+check(
+	D.regionAllows("Dustbowl", 4) and not D.regionAllows("Dustbowl", 3),
+	"gate only the Dustbowl by tier"
+)
+check(
+	D.regionAllows("Westfield", 0) and D.regionAllows("Ironworks", 0),
+	"other regions are open to all"
+)

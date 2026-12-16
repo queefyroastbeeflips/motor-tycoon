@@ -13,6 +13,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 - C115 (partial): EventBridge now maps contract delivery, full-load sale and quest steps to pass XP; all go through JobService.note so each action grants once. Test checks every mapped key exists in SeasonPass.XP.
 - C115 blocked part: nothing in the game calls QuestService.begin or sends find/talk events yet (no NPC dialogue or pickup prompts), and tow/recover has no pass XP key. That needs map-lane prompts and an owner decision on a tow XP value.
 
+- C116 Dustbowl wiring: SalvageService refuses stripping in the Dustbowl below tier 4 (server, from saved unlocks, shows the sign text) and rolls Sun-Baked (15 percent, common pay x1.3) on Dustbowl wrecks. Both only run when flag dustbowl is on (default off). Spawn tables, weather, richness and map zone already existed. test_dustbowl covers the gate.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -26,5 +28,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C116-C118, then back to finish C115 once prompts exist)
+## Next (C117-C118, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.

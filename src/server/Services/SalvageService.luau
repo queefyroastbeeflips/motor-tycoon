@@ -39,6 +39,8 @@ local Combo = require(game.ReplicatedStorage.Shared.Config.Combo)
 local BadgeAwardService = require(script.Parent.BadgeAwardService)
 local RegionEconomy = require(game.ReplicatedStorage.Shared.Config.RegionEconomy)
 local Regions = require(game.ReplicatedStorage.Shared.Config.Regions)
+local Dustbowl = require(game.ReplicatedStorage.Shared.Config.Dustbowl)
+local Tiers = require(game.ReplicatedStorage.Shared.Config.Tiers)
 local WreckClassService = require(script.Parent.WreckClassService)
 local BarnKeyService = require(script.Parent.BarnKeyService)
 
@@ -360,6 +362,16 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 	then
 		needed = ToolLadder.steps(tool, steps)
 	end
+	-- C116 (flag dustbowl): tier gate for the ghost town, checked here on the server from saved unlocks.
+	if Flags.enabled("dustbowl") then
+		local regionId = SalvageService.regionOf(object :: Model)
+		if
+			not Dustbowl.regionAllows(regionId, Tiers.of(if profile then profile.unlocks else {}))
+		then
+			NotifyService.send(player, Dustbowl.SIGN)
+			return false
+		end
+	end
 	local stage = (stageByObject[object] or 0) + 1
 	local toCargo = false
 	local lootTally: { [string]: number }? = nil
@@ -383,6 +395,16 @@ function SalvageService.dismantleStep(player: Player, object: Instance): boolean
 			and (typeId == "CarWreck" or typeId == "PileupWreck" or typeId == "NightWreck")
 		then
 			SalvageService.scaleCommon(rewards, tool.yield)
+		end
+		-- C116 (flag dustbowl): 15 percent of Dustbowl wrecks are Sun-Baked, common pay x1.3.
+		if
+			Flags.enabled("dustbowl")
+			and RegionEconomy.WRECKS[typeId :: string]
+			and SalvageService.regionOf(object :: Model) == "Dustbowl"
+			and Dustbowl.sunBaked(math.random())
+		then
+			SalvageService.scaleCommon(rewards, Dustbowl.value(100, true) / 100)
+			NotifyService.send(player, "Sun-Baked! Worth more.")
 		end
 		local parts = PartRollService.roll(player, object, typeId :: string)
 		if parts then

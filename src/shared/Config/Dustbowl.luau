@@ -25,6 +25,11 @@ function Dustbowl.value(base: number, baked: boolean): number
 	return if baked then math.floor(base * Dustbowl.SUN_BAKED_VALUE) else base
 end
 
+-- C116: may this tier work in this region? Only the Dustbowl is gated; every other region is open to everyone.
+function Dustbowl.regionAllows(regionId: string, tier: number): boolean
+	return regionId ~= "Dustbowl" or Dustbowl.canWork(tier)
+end
+
 -- Start second of the storm in slot k (same on every server).
 local function startOf(k: number): number
 	local h = (k * 2654435761) % 4294967296
