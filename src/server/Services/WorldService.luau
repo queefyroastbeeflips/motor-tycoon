@@ -240,6 +240,9 @@ local function makeDealer(position: Vector3, parent: Instance)
 			NotifyService.send(player, string.format("FULL LOAD! +5%% bonus: +$%d", fullLoadBonus))
 			player:SetAttribute("FullLoadAt", os.clock()) -- the client stamps it (Combo.client)
 			BadgeAwardService.award(player, "full_load")
+			pcall(function() -- C115
+				require(script.Parent.JobService).note(player, "full_load", nil, 1)
+			end)
 		end
 		-- Personal best: the biggest single Sell all (Stats panel).
 		local sale = data.money - moneyBefore

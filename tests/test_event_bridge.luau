@@ -96,3 +96,20 @@ Service.note(player, "sell_kg", "Copper", 4)
 Service.note(player, "process", nil, 2)
 check(#xp == 2 and xp[1] == "strip" and xp[2] == "sale", "pass xp once per event")
 check(#quest == 1 and quest[1] == "haul:Copper:4", "haul note carries material and qty")
+check(
+	EB.passEvent("contract") == "contract" and EB.passEvent("full_load") == "full_load_sale",
+	"contract and full load map"
+)
+check(EB.passEvent("quest_step") == "quest_step", "quest step maps")
+local before = #xp
+Service.note(player, "contract", nil, 1)
+Service.note(player, "full_load", nil, 1)
+check(
+	#xp == before + 2 and xp[before + 1] == "contract" and xp[before + 2] == "full_load_sale",
+	"each hook grants once"
+)
+-- every mapped pass key must exist in the real XP table
+local SP = load("SeasonPass")
+for event, key in EB.PASS do
+	check(SP.XP[key] ~= nil, "pass XP key exists for " .. event)
+end

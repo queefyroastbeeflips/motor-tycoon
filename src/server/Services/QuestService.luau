@@ -106,6 +106,11 @@ function QuestService.note(player: Player, kind: string, target: string, amount:
 		end
 	end
 	if advanced > 0 then
+		pcall(
+			function() -- C115: one pass XP grant per call that moved any quest (the pass caps the weekly total)
+				require(script.Parent.SeasonPassService).addXp(player, "quest_step")
+			end
+		)
 		QuestService.publish(player)
 	end
 	return advanced

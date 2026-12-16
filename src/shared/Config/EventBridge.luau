@@ -9,6 +9,9 @@ EventBridge.PASS = {
 	sell_kg = "sale",
 	convoy = "convoy",
 	claim = "daily_job",
+	contract = "contract", -- ContractService.deliver
+	full_load = "full_load_sale", -- WorldService sell-all bonus
+	quest_step = "quest_step", -- QuestService, once per advanced step
 } :: { [string]: string }
 
 -- Event -> QuestRules step kind (target is the typeId the reporter passes; amount is the count).

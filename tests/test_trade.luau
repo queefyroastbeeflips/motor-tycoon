@@ -68,7 +68,10 @@ ok, why = Trade.cleanOffer(nine)
 check(ok, "exactly 8 is fine")
 local clean
 ok, why, clean = Trade.cleanOffer({ { kind = "item", id = "a", name = "Free Car", value = 99999 } })
-check(ok and #clean == 1 and clean[1].name == nil and clean[1].value == nil, "unknown fields are dropped")
+check(
+	ok and #clean == 1 and clean[1].name == nil and clean[1].value == nil,
+	"unknown fields are dropped"
+)
 
 -- ---- ownership ----
 local a = player({ items = { item("i1"), item("i2") } })
@@ -95,16 +98,31 @@ local giver = player({
 	stash = { { d = "Alternator", r = 1, c = 1, v = 10, u = "p1" } },
 })
 local taker = player({ items = { item("j1", "paint_candy") } })
-ok, why = Trade.commit(giver, taker, offer({ "item", "i1" }, { "part", "p1" }), offer({ "item", "j1" }), NOW)
+ok, why = Trade.commit(
+	giver,
+	taker,
+	offer({ "item", "i1" }, { "part", "p1" }),
+	offer({ "item", "j1" }),
+	NOW
+)
 check(ok, "swap commits: " .. tostring(why))
 check(#giver.items == 2 and giver.items[2].i == "j1", "giver got j1 and kept i2")
 check(#taker.items == 1 and taker.items[1].i == "i1", "taker swapped j1 for i1")
-check(#giver.stash == 0 and #taker.stash == 1 and taker.stash[1].u == "p1", "the part moved with its id")
+check(
+	#giver.stash == 0 and #taker.stash == 1 and taker.stash[1].u == "p1",
+	"the part moved with its id"
+)
 check(Trade.tradesToday(giver, NOW) == 1 and Trade.tradesToday(taker, NOW) == 1, "both counted")
 check(#ids(giver.items) + #ids(taker.items) == 3, "nothing created or lost")
 
 -- double commit is idempotent: the things are gone, so the second try changes nothing
-ok, why = Trade.commit(giver, taker, offer({ "item", "i1" }, { "part", "p1" }), offer({ "item", "j1" }), NOW)
+ok, why = Trade.commit(
+	giver,
+	taker,
+	offer({ "item", "i1" }, { "part", "p1" }),
+	offer({ "item", "j1" }),
+	NOW
+)
 check(not ok and why == "not_owned", "committing the same trade twice refuses")
 check(#giver.items == 2 and #taker.items == 1, "double commit moved nothing")
 check(Trade.tradesToday(giver, NOW) == 1, "double commit did not count twice")
@@ -179,7 +197,10 @@ local sk1 = player({ discoveries = { rush_orange = true } })
 local sk2 = player()
 ok, why = Trade.commit(sk1, sk2, offer({ "skin", "rush_orange" }), {}, NOW)
 check(ok, "an earned skin trades: " .. tostring(why))
-check(sk1.discoveries.rush_orange == nil and sk2.discoveries.rush_orange == true, "the unlock moved")
+check(
+	sk1.discoveries.rush_orange == nil and sk2.discoveries.rush_orange == true,
+	"the unlock moved"
+)
 local sk3 = player({ discoveries = { rush_orange = true } })
 ok, why = Trade.commit(sk3, sk2, offer({ "skin", "rush_orange" }), {}, NOW)
 check(not ok and why == "has_skin", "one copy per skin per player")
@@ -204,7 +225,10 @@ ok, why = Trade.validateOffer(v1, offer({ "vehicle", "StarterPickup" }), NOW)
 check(not ok and why == "bound", "the starter vehicle is bound")
 ok, why = Trade.commit(v1, v2, offer({ "vehicle", "HeavyPickup" }), {}, NOW)
 check(ok, "a bought vehicle trades: " .. tostring(why))
-check(v1.unlocks.owned_HeavyPickup == nil and v1.unlocks.pick_HeavyPickup == nil, "giver lost it and its pick")
+check(
+	v1.unlocks.owned_HeavyPickup == nil and v1.unlocks.pick_HeavyPickup == nil,
+	"giver lost it and its pick"
+)
 check(v2.unlocks.owned_HeavyPickup == true, "receiver owns it")
 local v3 = player()
 ok, why = Trade.commit(v2, v3, offer({ "vehicle", "HeavyPickup" }), {}, NOW + 5)
@@ -240,7 +264,10 @@ check(ready == true, "both confirmed: ready to commit")
 
 -- a change resets everything
 Trade.nextState(s, "b", "offer", offer({ "item", "j1" }), 111)
-check(not s.lockedA and not s.lockedB and not s.confirmA and not s.confirmB, "a change clears locks and confirms")
+check(
+	not s.lockedA and not s.lockedB and not s.confirmA and not s.confirmB,
+	"a change clears locks and confirms"
+)
 ok, why = Trade.nextState(s, "a", "confirm", s.version, 120)
 check(not ok and why == "not_locked", "cannot confirm before both lock")
 Trade.nextState(s, "a", "unlock", nil, 121)
@@ -253,12 +280,18 @@ Trade.nextState(cs, "a", "offer", offer({ "item", "k1" }), 0)
 Trade.nextState(cs, "b", "offer", offer({ "item", "k2" }), 0)
 Trade.nextState(cs, "a", "cancel", nil, 5)
 check(cs.state == "cancelled", "cancelled")
-check(#x1.items == 1 and x1.items[1].i == "k1" and #x2.items == 1 and x2.items[1].i == "k2", "cancel loses nothing")
+check(
+	#x1.items == 1 and x1.items[1].i == "k1" and #x2.items == 1 and x2.items[1].i == "k2",
+	"cancel loses nothing"
+)
 ok, why = Trade.nextState(cs, "b", "lock", nil, 6)
 check(not ok and why == "closed", "a closed session takes no more steps")
 ok, why = Trade.nextState(s, "c", "lock", nil, 1)
 check(not ok, "a stranger side is refused")
-check(Trade.sideOf(s, 1) == "a" and Trade.sideOf(s, 2) == "b" and Trade.sideOf(s, 3) == nil, "sides")
+check(
+	Trade.sideOf(s, 1) == "a" and Trade.sideOf(s, 2) == "b" and Trade.sideOf(s, 3) == nil,
+	"sides"
+)
 for _, reason in { "no_coins", "bound", "version", "daily_cap" } do
 	check(Trade.REASONS[reason] ~= nil, reason .. " has toast text")
 end
