@@ -555,3 +555,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 [studio-qa] 2026-12-16 02:41Z verified 0, failed 0, not tested 8 (Studio MCP hung, get_studio_state timeout)
 
 - [studio-qa] 2026-12-16 04:41Z verified 0, failed 0, not tested 8 (Studio MCP still hung, get_studio_state timeout)
+
+[manager] 2026-12-16 06:33 UTC queued 3 tasks: claude 9 (task 0 = CI fix: SeasonPassUi.client.luau playerGui unknown global + no close path fail test_ui_contracts; 19/20 count still open), codex 0 (cooldown to Fri Dec 18), gemini 0 (paused, weekly 1%); CI main red on 4de048e (run 49725237301), full suite exit 1 locally
