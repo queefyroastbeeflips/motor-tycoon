@@ -205,7 +205,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C108 (C65 part 2) Schema 16 to 17: data.wear {vehicleId -> 0..1} with migration (clamps, drops bad values), VehicleWearService (add, speedFactor, repair as Ledger sink), flag vehicleWear OFF, DevQA round trip check, migrate tests. Not wired: the haul code calling add, the speed code using speedFactor, garage repair button (AI_LANES). Studio: private place save and rejoin check queued.
 - [x] C109 RELEASE_PLAN status column updated from repo and flags; "Missing per gate" list added. Owner items stay owner items; builder items are already in AI_LANES.
 
-- [ ] C110 UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
+- [~] C110 UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
 - [ ] C111 UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.
 - [ ] C112 UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
 - [ ] C113 UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
