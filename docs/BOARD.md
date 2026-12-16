@@ -612,3 +612,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-16 13:11 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 
 - 2026-12-16 14:01 UTC [claude] run 1 ended with 1 open items left; starting the next run now
+
+- 2026-12-16 14:11 UTC [claude] run 1 ended with 1 open items left; starting the next run now
+- 2026-12-17 [claude] DONE: C134 test that Season 1 pass and crew do nothing while their flags are off (no pay, no attributes, save untouched)

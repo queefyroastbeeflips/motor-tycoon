@@ -73,6 +73,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 08:01 run: tried a radio spot test; RadioWreckService cannot load in the offline harness (Vector3 is not stubbed), so dropped it. Nothing else buildable. Needs a fresh queue.
 
+- 08:11 run: C134 flags-off test for SeasonPassService and YardCrewService (claim, xp, publish, hire, tick). Passes offline. Quest service not covered (needs more stubs).
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
