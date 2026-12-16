@@ -30,3 +30,15 @@ for w = 1, 50 do
 end
 check(rare == 10, "one week in five is rare")
 check(C.isRare(7) == C.isRare(7), "rare is deterministic")
+-- C122: Dustbowl lines are plain: six, unique, digit-free, stable per week.
+check(#C.DUSTBOWL == 6, "six dustbowl lines")
+local seen = {}
+for _, line in C.DUSTBOWL do
+	check(line:find("%d") == nil, "no digits in a dustbowl line")
+	check(not seen[line], "dustbowl lines are unique")
+	seen[line] = true
+end
+check(
+	C.dustbowlLine(3) == C.dustbowlLine(3) and C.dustbowlLine(0) ~= C.dustbowlLine(1),
+	"dustbowl line follows the week"
+)

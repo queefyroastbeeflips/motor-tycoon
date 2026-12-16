@@ -70,4 +70,20 @@ function RadioClues.clue(x: number, z: number, places: { Place }, rare: boolean)
 	)
 end
 
+-- C122: Dustbowl radio lines. Hand written, no digits, no places or directions, so there is nothing to put on a map.
+-- Same line for the same week on every server.
+RadioClues.DUSTBOWL = {
+	"Static, then a dry voice: the wind out past the ghost town has shifted the sand off something.",
+	"A tired voice: heat shimmer, a glint of chrome where the road used to be.",
+	"Half a signal: someone saw a roof sticking out of a dune, just before the storm.",
+	"A whisper over the hiss: the old gas station sign is still swinging, and so is whatever is parked behind it.",
+	"A cracked broadcast: ravens circle the same spot every noon out in the desert.",
+	"A flat voice: the storm uncovered tire tracks that end in the middle of nowhere.",
+} :: { string }
+
+function RadioClues.dustbowlLine(week: number): string
+	local list = RadioClues.DUSTBOWL
+	return list[math.abs(math.floor(week)) % #list + 1]
+end
+
 return RadioClues

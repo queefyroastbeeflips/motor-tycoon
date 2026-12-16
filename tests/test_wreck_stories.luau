@@ -52,7 +52,7 @@ local S = load("WreckStoryService")
 local p: any = { UserId = 7 }
 datas[p] = { discoveries = {} }
 
-check(#W.LIST == 20, "twenty stories")
+check(#W.LIST == 26, "twenty-six stories")
 check(W.isWreck("CarWreck") and not W.isWreck("Appliance"), "only wrecks tell stories")
 check(W.next({}, 7).id ~= W.next({}, 8).id, "players start at different stories")
 check(S.reveal(p, "Appliance") == false and #notes == 0, "a crate reveals nothing")
@@ -71,7 +71,7 @@ check(
 for _ = 1, 30 do
 	S.reveal(p, "CarWreck")
 end
-check(W.countFound(datas[p].discoveries) == 20, "all stories found, never more")
+check(W.countFound(datas[p].discoveries) == 26, "all stories found, never more")
 check(#paid == 3 and paid[3] == 1200, "each milestone paid exactly once")
 check(S.reveal(p, "CarWreck") == false, "nothing left to reveal")
 flagOn = false

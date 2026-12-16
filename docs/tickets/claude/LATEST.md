@@ -25,6 +25,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C121 sound hooks: AudioFx plays the existing level-up cue on a skill rank or pass level rising and the success cue on a new quest step, with one shared 1.5 s gap, join-time values ignored, mute and volume honoured by the shared one-shot path. No motion involved, so reduced motion is unaffected. The cue sound ids are still empty placeholders in Audio.UI_SOUNDS (no licensed ids available), so it is silent until Parker supplies them. Crew-paid has no event to hook (no attribute changes on payment), not done. No test for the client hook.
 
+- C122 Dustbowl content: 6 new wreck stories (ids 21-26, desert themed, picked up by the existing logbook; the all-found test now expects 26, the 20-story milestone still pays once) and RadioClues.DUSTBOWL with 6 digit-free, place-free lines plus RadioClues.dustbowlLine(week). The radio lines are NOT wired into RadioWreckService (the clue picker is flag-gated and I did not change what the radio says live); wiring needs your call.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
@@ -38,5 +40,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C122, then back to finish C115 once prompts exist)
+## Next (C123, then back to finish C115 once prompts exist)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.

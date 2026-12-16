@@ -136,6 +136,42 @@ WreckStories.LIST = {
 		note = "A logbook in the glovebox with every fuel stop.",
 		cause = "Retired with honors, then abandoned.",
 	},
+	{
+		id = 21,
+		plate = "Plate DB-1101",
+		note = "A water canteen, still full, hangs from the mirror.",
+		cause = "The radiator boiled dry a mile from the well.",
+	},
+	{
+		id = 22,
+		plate = "Plate SW-7742",
+		note = "Postcards from every town on the old desert road.",
+		cause = "A dust cloud hid the washout.",
+	},
+	{
+		id = 23,
+		plate = "Plate GH-0610",
+		note = "The front seat is buried in a drift of fine sand.",
+		cause = "Left when the town emptied overnight.",
+	},
+	{
+		id = 24,
+		plate = "Plate RN-3359",
+		note = "A prospector's pan and a hand-drawn map under the seat.",
+		cause = "The map was wrong by one canyon.",
+	},
+	{
+		id = 25,
+		plate = "Plate HT-9087",
+		note = "Someone painted 'Sun-Baked Special' on the door.",
+		cause = "The paint outlived the engine.",
+	},
+	{
+		id = 26,
+		plate = "Plate OL-4426",
+		note = "A bus ticket to the coast, never punched.",
+		cause = "Stalled at the edge of the storm line.",
+	},
 } :: { Story }
 
 -- Logbook milestones: stories collected -> coins (paid once each). Test values.
