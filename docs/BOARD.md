@@ -553,3 +553,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 [manager] 2026-12-16 02:31 UTC queued 3 tasks: claude 9 (task 0 = CI fix test_ui_contracts 19/20 modal panels), codex 0 (cooldown to Fri Dec 18), gemini 0 (paused, weekly 1%); CI b2686cf failed, C65 schema bump marked APPROVED from DECISIONS
 [studio-qa] 2026-12-16 02:41Z verified 0, failed 0, not tested 8 (Studio MCP hung, get_studio_state timeout)
+
+- [studio-qa] 2026-12-16 04:41Z verified 0, failed 0, not tested 8 (Studio MCP still hung, get_studio_state timeout)

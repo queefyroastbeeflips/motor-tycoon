@@ -1,3 +1,18 @@
+# Studio QA 2026-12-16T04:41Z (cron): STUDIO UNAVAILABLE (3rd run in a row)
+- Build checked: repo main 9026193 (not loaded into Studio; could not confirm). No src/tests/assets changes since b2686cf (the build of the last report); only docs commits.
+- list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
+- NOT TESTED (tried, blocked by the MCP timeout): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), build-sync check, C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge.
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge still hung since 00:51Z. Owner action needed (already in docs/OWNER_TODO.md): restart Roblox Studio or its MCP plugin. QA does not kill Studio itself, since it may hold unsaved work.
+
+## Suggested next checks
+- Same as the 02:41Z report: DevQA:Invoke() first, save/rejoin with vehicle wear, then C110/C111/C112 panels, then C115.
+- Manager: while MCP is down, further QA runs only burn usage; consider pausing the Studio QA schedule until get_studio_state answers.
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-16T02:41Z (cron): STUDIO UNAVAILABLE (2nd run in a row)
 - Build checked: repo main b2686cf (not loaded into Studio; could not confirm). Last report was built on b3c31af. Since then src changed: C110 SkillsUi, C111 CrewUi + YardCrewService, C112 PassUi/SeasonPassService rewrite, C115 event bridge (EconomyService, JobService).
 - Studio window is listed (place 104536036654705, studio id 5280fbee) and RobloxStudioBeta.exe is running, but get_studio_state timed out after 300 s. list_roblox_studios works. One attempt, no retry. Lock never taken (owner: none, since 00:51Z).
