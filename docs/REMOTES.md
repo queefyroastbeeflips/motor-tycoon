@@ -34,6 +34,9 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 | TradeCancel | 2, 4 | session id as above | TradeService |
 | JobAction | 2, 4 | flag dailyJobs; action is exactly "claim", "reroll" or "open"; index a whole number naming one of the player's own three jobs; claim only pays a finished, unclaimed job (marked claimed before the pay), reroll only an untouched job and once a day | JobService |
 | CrewAction | 1, 2 | flag yardCrew; action is exactly "hire"; everything else ignored; YardCrewService.hire checks tier, free slot and money and pays through Ledger kind crew_hire |
+| PassAction | 3, 6 | flag seasonPass (the server publishes nothing and pays nothing while off); action exactly "claim", level a number and track a string, else only a refresh is sent; SeasonPassService.claim checks the level is reached, the track owned and the reward unclaimed, marks it claimed before paying through Ledger | SeasonPassService |
+| AuctionAction | 3, 6 | flag auction; action exactly "open", "list", "cancel", "buy" or "collect", anything else dropped; ids, price and quantity checked in AuctionService (own listing, stock, cash); the player is held while a sale settles so a leave cannot half-save it | AuctionService |
+| WinchAction | 6, 10 | flag winch; action exactly "hook", "reel" or "release"; reel counts only a literal true; release and stopping the reel are never limited, so a cable cannot be left taut; the pull itself is server physics | WinchService |
 
 Server to client only (no handler): JobState, TradeInvite, TradeState, Notify, OpenShop, YardState, Objective, ContractState, CodexState, DismantleStep, DecorState, Celebrate, TitleState, PlotAccessState, PartsState, RollState, PartRoutes, ConvoyState, WinchState, AuctionState (the server sends these; a client firing one reaches no handler).
 

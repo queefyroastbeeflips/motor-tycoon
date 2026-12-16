@@ -96,6 +96,34 @@ def step_remotes_doc():
     return (1, "\n".join(out)) if out else (0, f"ok ({len(names)} remotes)")
 
 
+def step_remote_coverage():
+    """C138: every client to server remote has a RateLimit key, a REMOTES.md table row, a RateLimit.allow call and a test."""
+    server = ROOT / "src" / "server"
+    handled = set()
+    allowed = set()
+    for f in server.rglob("*.luau"):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        handled.update(re.findall(r'get\("(\w+)"\)\s*\.OnServer(?:Event|Invoke)', text))
+        allowed.update(re.findall(r'RateLimit\.allow\(\s*\w+,\s*"(\w+)"', text))
+    limits = set(re.findall(r"^\s+(\w+) = \{ rate", (server / "Util/RateLimit.luau").read_text(encoding="utf-8"), re.M))
+    rows = set(re.findall(r"^\| (\w+) \|", (ROOT / "docs/REMOTES.md").read_text(encoding="utf-8"), re.M))
+    tests = chr(10).join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "tests").glob("*.luau"))
+    out = []
+    for name in sorted(handled):
+        gaps = []
+        if name not in limits:
+            gaps.append("no RateLimit.LIMITS key")
+        if name not in allowed:
+            gaps.append("no RateLimit.allow call")
+        if name not in rows:
+            gaps.append("no docs/REMOTES.md row")
+        if name not in tests:
+            gaps.append("not named in any test")
+        if gaps:
+            out.append(f"{name}: " + ", ".join(gaps))
+    return (1, chr(10).join(out)) if out else (0, f"ok ({len(handled)} remotes)")
+
+
 def step_tests():
     return run([sys.executable, "tools/run_tests.py", "--require-types"], timeout=1500)
 
@@ -114,6 +142,7 @@ def main():
         ("remote rate-limit audit", step_remote_audit),
         ("money only via Ledger", step_money_audit),
         ("remotes documented", step_remotes_doc),
+        ("remote coverage", step_remote_coverage),
     ]
     if not args.quick:
         steps.append(("compile + types + tests", step_tests))
