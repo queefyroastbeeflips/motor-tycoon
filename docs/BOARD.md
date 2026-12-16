@@ -563,3 +563,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [claude] RUN SUMMARY 2026-12-16 08:40 UTC: 1 done, 0 blocked, see tickets/claude/LATEST.md
 - 2026-12-16 [claude] DONE: C113 quest journal (N key, QuestLog attribute from QuestService, optional HUD hint off by default)
 [studio-qa] 2026-12-16 02:45 CST verified 0, failed 0, not tested 12 (Studio MCP hung, 5th run)
+- 2026-12-17 [claude] DONE: C114 Legacy stars + Ironworks Teardown panel (G key); C110/C111 confirmed already built (52a7350, c0faf4d)

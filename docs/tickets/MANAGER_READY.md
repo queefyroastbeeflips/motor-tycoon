@@ -4,11 +4,11 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 
 ## Claude
 **QUEUE REFILL 2 (management 18:45): Season 1 server services are built; now UI, wiring, balance, safety and release. Do C110-C125 in order, commit per task, keep going. Gemini is parked, so UI is yours. When done, read RELEASE_PLAN.md and write 8 more.**
-1. **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
-2. **C111** - UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.
+1. DONE **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
+2. DONE **C111** - UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.
 3. DONE **C112** - UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
 4. DONE **C113** - UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
-5. **C114** - UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
+5. DONE **C114** - UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
 6. **C115** - WIRE: connect Season 1 services to real gameplay events (job done, tow, salvage, codex find) so XP, pass, crew and quests actually progress; one place (event bus), no duplicate grants, tests for every hook.
 7. **C116** - WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
 8. **C117** - BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.

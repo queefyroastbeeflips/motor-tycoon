@@ -18,6 +18,9 @@ local active: { startedAt: number, total: number, steps: { [number]: number }, d
 function LegendContractService.begin(now: number)
 	active = { startedAt = now, total = 0, steps = {}, done = false }
 	ReplicatedStorage:SetAttribute("LegendContractActive", true)
+	-- C114 display attributes (read only for clients): steps done of STEPS, when it leaves
+	ReplicatedStorage:SetAttribute("LegendContractSteps", 0)
+	ReplicatedStorage:SetAttribute("LegendContractEnds", now + LC.LIFETIME)
 end
 
 function LegendContractService.isActive(): boolean
@@ -40,6 +43,8 @@ function LegendContractService.step(player: Player, now: number): boolean
 	end
 	a.total += 1
 	a.steps[player.UserId] = (a.steps[player.UserId] or 0) + 1
+	ReplicatedStorage:SetAttribute("LegendContractSteps", a.total)
+	player:SetAttribute("LegendContractMine", a.steps[player.UserId])
 	if a.total >= LC.STEPS then
 		LegendContractService.finish(true)
 	end
@@ -68,6 +73,17 @@ function LegendContractService.finish(finished: boolean): number
 	end
 	local pay = LC.split(LC.pool(tiers), byKey, finished)
 	local paid = 0
+	-- C114 result for the result screen: "finished|steps|coins" per helper (coins 0 until paid below)
+	for key, p in players do
+		p:SetAttribute(
+			"LegendContractResult",
+			(if finished then "1" else "0")
+				.. "|"
+				.. (byKey[key] or 0)
+				.. "|"
+				.. math.floor(pay[key] or 0)
+		)
+	end
 	for key, coins in pay do
 		local p = players[key]
 		if p and coins > 0 and Ledger.source(p, "legend_contract", coins) then

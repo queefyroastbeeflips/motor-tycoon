@@ -23,6 +23,9 @@ Strings.TEXT = {
 	PASS_LOCKED = "Season pass (not open yet)",
 	PASS_CLAIM = "Claim",
 
+	-- Legacy and Teardown (C114)
+	LEGACY_TITLE = "Legacy and Teardown",
+
 	-- Quest journal (C113)
 	QUEST_TITLE = "Quest journal",
 	QUEST_LOCKED = "Quests (not open yet)",

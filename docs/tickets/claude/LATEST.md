@@ -1,11 +1,14 @@
 # Claude lane report
-Run: 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
+Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 ## Finished
 - C112 Season pass screen: SeasonPassUi.client.luau rebuilt on PassHelper and the server Pass* attributes. Free and cosmetic claim buttons (server validates), level bar, weekly countdown, text state words (colorblind-safe), close button, B/Escape close, focus on open, J key or ToggleSeasonPass BindableEvent. Nothing shows while seasonPass flag is off. Bar snaps, no tween, so reduced motion is respected.
 - Fixed the red CI contract: the earlier SeasonPassUi stub used undefined names (P, closeBtn); now real code. MODAL_PANELS indentation fixed in tests/test_ui_contracts.luau.
 
 - C113 quest journal: QuestHelper (pure rows), QuestUi (N key or ToggleQuests, list with step, progress, reward, words not colour, optional HUD hint off by default), server QuestService.publish writes the QuestLog attribute on join, start, progress and finish (display only, no new remote, saves unchanged). New test_quest_ui.luau. Modal count in the UI contract is now 21.
+
+- C114 Legacy and Teardown panel: LegacyHelper (pure text), LegacyUi (G key or ToggleLegacy): star count and next milestone, live Teardown briefing with step count and countdown, result line after payout. Server only publishes display attributes (LegendContractSteps, LegendContractEnds, per-player LegendContractMine and LegendContractResult); payouts and rules unchanged. New test_legacy_ui.luau; modal count is 22.
+- C110 and C111 were already built in earlier commits; marked DONE in MANAGER_READY.
 
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
@@ -20,5 +23,5 @@ Not used: Studio QA is queued. Check: set seasonPass on, open with J on phone an
 ## Player-facing change
 Season pass screen (J key; garage menu button requested in AI_LANES).
 
-## Next (C114-C117)
+## Next (C115-C118)
 C114 legacy stars panel, C115 event-bus wiring, C116 Dustbowl wiring, C117 economy sim.
