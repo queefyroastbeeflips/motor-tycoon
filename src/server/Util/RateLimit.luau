@@ -16,9 +16,9 @@ RateLimit.LIMITS = {
 	-- client -> server remotes
 	Purchase = { rate = 2, burst = 4 },
 	PlaceMachine = { rate = 5, burst = 10 },
-	RequestYard = { rate = 10, burst = 10 },
-	RequestCodex = { rate = 10, burst = 10 },
-	SetPaint = { rate = 10, burst = 10 },
+	RequestYard = { rate = 2, burst = 4 },
+	RequestCodex = { rate = 2, burst = 4 },
+	SetPaint = { rate = 2, burst = 4 },
 	PartsAction = { rate = 4, burst = 6 },
 	TitleAction = { rate = 4, burst = 6 },
 	ModerationAction = { rate = 2, burst = 4 },

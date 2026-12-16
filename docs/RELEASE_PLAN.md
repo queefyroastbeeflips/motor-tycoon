@@ -7,7 +7,7 @@ Rule: AIs never publish, never use credentials, never spend. Owner-only items ar
 | # | Gate | Who | Status |
 |---|------|-----|--------|
 | 1 | Saving works and never loses cash or vehicles (migrate, retry, session lock, forced leave) | Claude + owner test | Studio and live join verified by owner 2026-12-15; two-device session-lock test still owner |
-| 2 | Every remote validated and rate limited, no debug remotes shipped | Claude | Done: 49 remotes documented and audited (C77, docs/REMOTES.md); rate limits fail closed (C16). Still open: lower three limits (needs a client check). |
+| 2 | Every remote validated and rate limited, no debug remotes shipped | Claude | Done: 49 remotes documented and audited (C77, docs/REMOTES.md); rate limits fail closed (C16). Three button remotes lowered to 2/s burst 4 (client fires only on taps). |
 | 3 | Anti-exploit: speed and teleport guard in log-only mode, wallet-jump alert | Claude | Built, log-only, flags moveGuard and walletJump OFF (C78); switch on in a private test, read the log, then decide |
 | 4 | Economy sound: no runaway cash, sinks working, pacing decided | Claude | Sim v3 done, pacing decided by management; rechecked C79 and C86; new Season 1 flags (crew wages, pass, contract) add sinks and small sources, all off; recheck when they go on | |
 | 5 | Onboarding: first 10 minutes works, hints optional, not too easy | Claude | Built (C70, C72); needs Studio feel check |
@@ -33,7 +33,7 @@ Rule: AIs never publish, never use credentials, never spend. Owner-only items ar
 
 ## Missing per gate (C109, 2026-12-15, from the repo and flags)
 - Gate 1: two-device session-lock test (owner). Schema is v17 (wear); private-place save and rejoin check of the wear field is queued for Studio QA.
-- Gate 2: lower the RequestYard, RequestCodex and SetPaint limits (client check first).
+- Gate 2: nothing open.
 - Gate 3: needs a log read from a private test with moveGuard on; nothing blocks otherwise.
 - Gate 4: owner picks tier pacing (C14 option B or C17 v2) and the Flatbed buff (X6); late-game coin sink (C79) undecided.
 - Gate 5, 6, 7, 10: need a person in Studio or on a phone (feel check, QA play-test, phone and controller, device FPS).

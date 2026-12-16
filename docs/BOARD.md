@@ -576,3 +576,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 [claude] DONE: C122 six Dustbowl wreck stories (now 26) and six Dustbowl radio lines (data only, not yet wired)
 - 2026-12-17 [claude] PARTIAL: C123 perf audit of Season 1 loops done, no code change needed; per-service budget tests not added
 - 2026-12-17 [claude] DONE: C124 PATCH_NOTES_NEXT with all 63 flags; C125 flag review in DECISIONS (nothing switched on, no Studio proof)
+
+- 2026-12-16 09:17 UTC [claude] run 1 ended with 12 open items left; starting the next run now

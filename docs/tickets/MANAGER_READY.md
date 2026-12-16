@@ -3,6 +3,15 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**QUEUE REFILL 3 (claude self-written 03:25, from RELEASE_PLAN gates): do C126-C133 in order, commit per task.**
+17. **C126** - GATE 2 DONE: lowered RequestYard, RequestCodex, SetPaint to 2/s burst 4 with a test.
+18. **C127** - WIRE: use RadioClues.dustbowlLine in the radio when flag dustbowl is on and the week's spot is in the Dustbowl.
+19. **C128** - BALANCE: re-tune YardCrew wages so wage share is under 25 percent of tier income in docs/ECONOMY_SIM.md; update test and sim.
+20. **C129** - SAFETY: remote fuzz test for PassAction, CrewAction, JobAction (NaN, tables, long strings, wrong types) must drop with no error and no state change.
+21. **C130** - DEVQA: DevQA checks for SeasonPass claim, Skill rank-up, Crew hire and Quest step round trips through DataService.
+22. **C131** - UI: HUD pass-XP toast (small, throttled, reduced motion respected) when pass XP is gained.
+23. **C132** - POLISH: text-key audit for all Season 1 screens, no hard-coded English outside Config.
+24. **C133** - RELEASE: rerun tools/season1_sim.py after C128 and refresh docs/RELEASE_PLAN.md gate 4.
 **QUEUE REFILL 2 (management 18:45): Season 1 server services are built; now UI, wiring, balance, safety and release. Do C110-C125 in order, commit per task, keep going. Gemini is parked, so UI is yours. When done, read RELEASE_PLAN.md and write 8 more.**
 1. DONE **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
 2. DONE **C111** - UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.

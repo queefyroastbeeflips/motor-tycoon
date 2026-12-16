@@ -12,9 +12,9 @@ inside 60 s set the player attribute `FloodFlag`, write a warn line, and add an 
 |---|---|---|---|
 | Purchase | 2, 4 | shopId and itemId must be strings up to 64 chars; player within 30 studs of that shop stand (Util/Range); ShopService checks shop, stock, money | init.server.luau |
 | PlaceMachine | 5, 10 | machineId a key of Config/Machines; cx, cz integers 0-64; rot integer 0-3; PlotService checks bounds, overlap, ownership | PlotService |
-| RequestYard | 10, 10 | no arguments | PlotService |
-| RequestCodex | 10, 10 | no arguments | CodexService |
-| SetPaint | 10, 10 (plus the older 0.5 s gap) | index checked in VehicleService.setPaint (integer, existing colour, unlock rules) | VehicleService |
+| RequestYard | 2, 4 | no arguments | PlotService |
+| RequestCodex | 2, 4 | no arguments | CodexService |
+| SetPaint | 2, 4 (plus the older 0.5 s gap) | index checked in VehicleService.setPaint (integer, existing colour, unlock rules) | VehicleService |
 | BuildAction | 5, 10 | flag building on; "place" or "remove"; piece id, cell, level and turn checked against Config/Build; own yard only, owner within 24 studs of it; cap, overlap, machines, materials checked | BuildService |
 | PlotAccess | 4, 6 | "set" or "clear"; user id and role types checked; only players here or already listed; own lists only | PermissionService |
 | Sprint | 5, 10 (releasing is never limited) | only `true` counts as held; stamina and speed are server side | SprintService |
@@ -48,7 +48,7 @@ stations (WorldService); machine use and pickup (PlotService); bundle carry and 
 vehicle load (VehicleService); cargo unload (CargoService); barn find, restore, sell, display (BarnService);
 Buried Cadillac dig; radio tune; showroom shelves. Services keep their own owner and range checks as well.
 
-## Verified (Studio, 2026-12-01)
+## Verified (Studio, 2026-12-01; limits for RequestYard, RequestCodex, SetPaint were 10/10 then, now 2/4 offline-tested only)
 - 200 RequestCodex in one burst: 10 accepted, 190 dropped. 50 SetPaint and 50 RequestYard in later seconds:
   10 each accepted. Total dropped 270, FloodFlag set on the third flood second.
 - SellAll(NaN), SellAll({}), SellAll(100k string), StartJob(NaN, inf), PlaceMachine(inf, -inf, table),

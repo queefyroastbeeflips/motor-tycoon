@@ -208,16 +208,16 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C110 Skill Ranks screen: SkillsUi (press K, rank bar with numbers, perk text, locked text while flag off), SkillsHelper rows, SkillCount_<id> attributes from SkillService, Strings keys, registered as modal in test_ui_contracts. Not built: garage menu button (fire PlayerGui.SkillsUi.ToggleSkills), next-reward preview beyond perk text. Needs Studio look at phone size.
 - [x] C111 Yard Crew screen: CrewUi (Y key; crew count, wages, stored scrap bar, Hire button with money/tier/full hints), CrewHelper, new remote CrewAction ("hire" only, rate 1/2, Remotes.NAMES now 50, REMOTES.md updated), YardCrewService publishes Crew* attributes and starts the hire listener. Not built: taking scrap out of storage (no collect action in spec yet), menu button (ToggleCrew). Needs Studio look.
 - [x] C112 Season pass screen: PassUi (P key; pass XP, level, premium status, claimed levels bar with progress bar, countdown to weekly reset, "needs pass" label), SeasonPassService publishes Pass* attributes and starts the claim listener, Remotes.NAMES now 52, REMOTES.md updated, RateLimit.CrewAction removed. Tests (144 PASS), stylua 0, selene 0.
-- [ ] C113 UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
-- [ ] C114 UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
+- [x] C113 UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
+- [x] C114 UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
 - [x] C115 (part) Config/EventBridge + JobService.note as the one event bus: strip, sale, convoy, daily-job claim feed pass XP; sell_kg feeds quest haul steps (material id and qty now passed by EconomyService). Not wired: tow, codex find, quest find/talk/survive, crew (own timer). test_event_bridge.
-- [ ] C116 WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
-- [ ] C117 BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
+- [x] C116 WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
+- [x] C117 BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
 - [x] C118 SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
-- [ ] C119 SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
-- [ ] C120 POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
-- [ ] C121 POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.
-- [ ] C122 DISCOVERY: add 6 more radio clues and 6 more wreck stories tied to the Dustbowl, no map markers, hand-written, short, in Config with text keys.
-- [ ] C123 PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
-- [ ] C124 RELEASE: write the patch notes for everything built since the last published version into docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md, plain language, player-facing; list every flag and its default for the owner.
-- [ ] C125 RELEASE: flag review: list every flag, whether it should ship ON, why, and what test proves it; switch ON the ones with passing tests and a DevQA check; leave risky ones OFF with a reason in DECISIONS.md.
+- [x] C119 SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
+- [x] C120 POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
+- [x] C121 POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.
+- [x] C122 DISCOVERY: add 6 more radio clues and 6 more wreck stories tied to the Dustbowl, no map markers, hand-written, short, in Config with text keys.
+- [x] C123 PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
+- [x] C124 RELEASE: write the patch notes for everything built since the last published version into docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md, plain language, player-facing; list every flag and its default for the owner.
+- [x] C125 RELEASE: flag review: list every flag, whether it should ship ON, why, and what test proves it; switch ON the ones with passing tests and a DevQA check; leave risky ones OFF with a reason in DECISIONS.md.

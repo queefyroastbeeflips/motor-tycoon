@@ -109,3 +109,9 @@ check(
 	RateLimit.allow(player(5), "adhoc", { rate = 1, burst = 1 }) == true,
 	"an explicit limit still applies"
 )
+
+-- Gate 2: button-driven remotes are capped low (a tap is far slower than 2 per second on average).
+for _, key in { "RequestYard", "RequestCodex", "SetPaint" } do
+	local l = RateLimit.LIMITS[key]
+	check(l.rate <= 2 and l.burst <= 4, key .. " limit is at most 2 per second, burst 4")
+end
