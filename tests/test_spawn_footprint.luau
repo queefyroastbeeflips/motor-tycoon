@@ -63,3 +63,17 @@ check(
 	SpawnFootprint.level(edgeCorner, 10, 20, 4, { 0 }, 0.3) == 0,
 	"corner exactly at tolerance is accepted"
 )
+
+-- X10: independent launch-region count. Regions not on the frontier list are the launch regions; the plan says three.
+do
+	local load = newServer({}, nil)
+	local Regions: any = load("Regions")
+	local n = 0
+	for _, r in Regions.list do
+		if Regions.OPEN[r.id] == nil then
+			n += 1
+			check(Regions.areaOpen(r.id, false), "launch region is open: " .. r.id)
+		end
+	end
+	check(n == 3, "three launch regions (found " .. n .. ")")
+end
