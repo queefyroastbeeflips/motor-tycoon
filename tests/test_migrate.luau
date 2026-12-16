@@ -40,3 +40,21 @@ check(
 	(m :: any).vehicles.Pickup == true and m.unlocks.SomePart == true,
 	"owned trucks and unlocks survive"
 )
+
+-- C108: schema v17 wear field. Old saves get an empty table; bad stored values are dropped or clamped.
+local w16 = DS.migrate({ schemaVersion = 16, money = 7, plot = { placed = {} } })
+check(
+	type(w16.wear) == "table" and next(w16.wear) == nil and w16.schemaVersion == 17,
+	"v16 gets empty wear"
+)
+local wbad = DS.migrate({
+	schemaVersion = 16,
+	money = 7,
+	plot = { placed = {} },
+	wear = { a = 0.4, b = 5, c = -2, d = "x", e = 0 / 0 },
+})
+check(wbad.wear.a == 0.4 and wbad.wear.b == 1 and wbad.wear.c == 0, "wear clamped to 0..1")
+check(wbad.wear.d == nil and wbad.wear.e == nil, "non-number wear dropped")
+local wsame =
+	DS.migrate({ schemaVersion = 17, money = 7, plot = { placed = {} }, wear = { a = 0.25 } })
+check(wsame.wear.a == 0.25, "v17 wear round trips")

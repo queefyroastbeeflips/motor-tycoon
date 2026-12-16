@@ -81,6 +81,7 @@ export type PlayerData = {
 	lostFound: { PartEntry }, -- overflow, sold at half price after 24 hours (v5)
 	worldParts: { PartEntry }, -- parts currently out in the world; put away on the next visit (v5)
 	permissions: { allow: { number }, deny: { number } }, -- user ids trusted or blocked on the yard (v6)
+	wear: { [string]: number }, -- vehicle id -> wear 0..1 (v17, C108; only used while flag vehicleWear is on)
 	restore: { class: string, step: number, parts: { PartEntry } }?, -- the car on the Restoration Bench (v9)
 	bolts: number, -- Gold Bolts, the rare currency (v11); only server/Services/Bolts changes it
 	rolls: {
@@ -102,7 +103,7 @@ export type PlayerData = {
 }
 
 local Types = {}
-Types.SCHEMA_VERSION = 16 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction, v14 pin and settings, v15 saved part pity, v16 daily jobs
+Types.SCHEMA_VERSION = 17 -- v2 plot, v3 tutorial, v4 uid, v5 stash, v6 permissions, v7 pieces, v8 piece parts, v9 restore, v10 garage keys, v11 bolts, v12 items, v13 auction, v14 pin and settings, v15 saved part pity, v16 daily jobs, v17 vehicle wear
 
 -- Next unused machine uid for a list of placed machines.
 function Types.nextUid(placed: { { uid: number? } }): number
@@ -139,6 +140,7 @@ function Types.defaultPlayerData(): PlayerData
 		rarityPity = {},
 		jobs = { day = 0, list = {}, rerolled = false },
 		permissions = { allow = {}, deny = {} },
+		wear = {},
 	}
 end
 

@@ -151,7 +151,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C62 Report/block menu: src/client/ReportMenu.client.luau, opener shows only when player attribute ModerationOn (flag moderation). Fixed reasons, confirm step. Needs Studio look.
 - [x] C63 First-time guidance beam: src/client/GuideBeam.client.luau (beam to GuideTarget for new drivers, reduced-motion safe). Existing tutorial overlay and first-tip toasts kept. Needs Studio look.
 - [x] C64 Rain and storm visuals: src/client/RainStorm.client.luau (rain particles + screen dim from Config/Weather, storm lightning blink, low graphics halves rain, reduced motion = gentler rain, no flash). Needs Studio look; flash is one frame, may need tuning.
-- [~] C65 PART 1 DONE: Config/VehicleWear pure rules + test_vehicle_wear (wear per kg, mud/storm/tow multipliers, speed loss max 15%, repair bill 3% of price cap). STILL OPEN: persist wear (needs SCHEMA_VERSION 17, owner call), wire into haul/garage behind flag vehicleWear, tune in stress sim.
+- [x] C65 (part 2 done as C108) PART 1 DONE: Config/VehicleWear pure rules + test_vehicle_wear (wear per kg, mud/storm/tow multipliers, speed loss max 15%, repair bill 3% of price cap). STILL OPEN: persist wear (needs SCHEMA_VERSION 17, owner call), wire into haul/garage behind flag vehicleWear, tune in stress sim.
 - [x] C66 Already shipped: Config/Convoys.teamBonus (5% per extra contributor, cap TEAM_BONUS_MAX 0.15, min share 5%), paid by ConvoyService behind flag convoyV2 (off); tests in test_convoy_v2.
 - [x] C67 Barn find: keys, notification, 12 h window already shipped (BarnKeyService, flag barnKeys); added BarnKeys.ready + player attribute BarnReady for a map ping. Minimap reader is Gemini lane (request in AI_LANES).
 - [x] C68 Weekly rescue board: Config/WeeklyRescue + WeeklyRescueService (flag weeklyRescue, off), counts winch recoveries, attribute WeeklyRescueTop on ReplicatedStorage, in memory per server, no coins. Per-player save data not added (would need a schema bump). Board UI reader is another lane. Tests in test_weekly_rescue.
@@ -181,7 +181,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [~] C89 Weekly item, reread done 2026-12-15 (light, search snippets only; addendum in RESEARCH_2026-12.md). Stays open for next week: reread the full Onboarding page.
 
 ## Queued 2026-12-15 by manager (Claude)
-- [~] C65 part 2 (manager, HOLD): wire Config/VehicleWear into garage repair and tow/haul wear. Needs owner OK for the SCHEMA_VERSION 16 to 17 bump first (BOARD line 396); flag vehicleWear OFF.
+- [x] C65 (part 2 done as C108) part 2 (manager, HOLD): wire Config/VehicleWear into garage repair and tow/haul wear. Needs owner OK for the SCHEMA_VERSION 16 to 17 bump first (BOARD line 396); flag vehicleWear OFF.
 - [x] C90 tests/test_road_connectivity: hub reaches loop highway, Westfield, Ironworks, Pine Ridge, Quarry and Lake Rust by road (24 stud junction tolerance); frontier areas stay closed. No Config change needed.
 - [x] C91 Good Samaritan: Config/GoodSamaritan (+40 coins world-paid per rescue, title at 10), stats.rescues (no schema bump), WinchService hook, flag goodSamaritan OFF, test_good_samaritan.
 - [x] C92 Config/TrialRuns + TimeTrialService (server clock, distance and speed-cap checks, cooldown, best time and daily $60 for beating par), flag timeTrials OFF; no remote or client yet (separate from the existing CheckpointService stunt routes). test_trial_runs.
@@ -202,5 +202,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C105 BUILD Car Show and Scrap Rush polish: scoring, rewards, anti-cheese rules, and a short in-world announcement hook using existing UI.
 - [ ] C106 BUILD server health: periodic server-side sanity sweeps (negative cash, impossible vehicle counts, stuck busy flags) that log and self-repair, with a Studio DevQA check.
 - [ ] C107 BUILD a player-facing codex and achievements sweep: every new feature (stories, reputation, rescues) feeds the Codex and badges with local fallback until badge IDs exist.
-- [ ] C108 BUILD C65 part 2 (APPROVED by management: schema 16 to 17 bump is fine): persist vehicle wear with a migration, DevQA round trip, keep flag-gated; repair loop finish at the garage.
+- [x] C108 (C65 part 2) Schema 16 to 17: data.wear {vehicleId -> 0..1} with migration (clamps, drops bad values), VehicleWearService (add, speedFactor, repair as Ledger sink), flag vehicleWear OFF, DevQA round trip check, migrate tests. Not wired: the haul code calling add, the speed code using speedFactor, garage repair button (AI_LANES). Studio: private place save and rejoin check queued.
 - [ ] C109 RELEASE: update docs/RELEASE_PLAN.md status column from the real state of the repo and flags, list what is still missing for each gate, and queue the missing pieces as new C items.

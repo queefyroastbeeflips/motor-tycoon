@@ -174,7 +174,7 @@ check(
 	fresh.pass == nil and fresh.skins == nil and fresh.passTier == nil,
 	"no pass or skin fields in the save yet"
 )
-check(Types.SCHEMA_VERSION == 16, "schema is v16; a bump needs a migration test here (C17)")
+check(Types.SCHEMA_VERSION == 17, "schema is v17; a bump needs a migration test here (C17)")
 -- A future field written by a newer build survives a load and save round trip under the current build.
 saved =
 	{ Player_77 = { data = { schemaVersion = 16, money = 1, pass = { tier = 4 } }, lockTime = 0 } }

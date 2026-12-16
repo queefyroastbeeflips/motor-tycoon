@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local Flags = require(script.Parent.Parent.Flags)
+local DataService = require(script.Parent.DataService)
 local Config = ReplicatedStorage.Shared.Config
 local DailyRetentionCfg = require(Config.DailyRetention)
 local GoodSamaritanCfg = require(Config.GoodSamaritan)
@@ -106,6 +107,20 @@ local checks: { { name: string, run: () -> (boolean, string) } } = {
 			local H = HappeningsCfg
 			local t = H.current(os.time())
 			return #t.name > 0 and H.secondsLeft(os.time()) > 0, t.name
+		end,
+	},
+	{
+		name = "Vehicle wear survives a save round trip (schema 17)",
+		run = function()
+			local saved: any = {
+				schemaVersion = 16,
+				money = 1,
+				plot = { placed = {} },
+				wear = { Pickup = 0.4, Bad = "x" },
+			}
+			local m: any = DataService.migrate(saved)
+			return m.schemaVersion == 17 and m.wear.Pickup == 0.4 and m.wear.Bad == nil,
+				"wear " .. tostring(m.wear.Pickup)
 		end,
 	},
 	{

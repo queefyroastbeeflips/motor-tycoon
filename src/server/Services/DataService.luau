@@ -106,6 +106,17 @@ local function migrate(data: any): Types.PlayerData
 	data.plot.pieces = data.plot.pieces or {}
 	-- v8: car parts held inside building pieces.
 	data.plot.pieceParts = data.plot.pieceParts or {}
+	-- v17: vehicle wear. Keep only numbers, clamped 0..1; anything else is dropped (never trust a stored value).
+	if type(data.wear) ~= "table" then
+		data.wear = {}
+	end
+	for id, w in data.wear do
+		if type(id) ~= "string" or type(w) ~= "number" or w ~= w then
+			data.wear[id] = nil
+		else
+			data.wear[id] = math.clamp(w, 0, 1)
+		end
+	end
 	data.schemaVersion = Types.SCHEMA_VERSION
 	return data
 end
