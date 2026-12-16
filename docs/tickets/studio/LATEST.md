@@ -1,3 +1,18 @@
+# Studio QA 2026-12-16T06:50Z (cron): STUDIO UNAVAILABLE (4th run in a row)
+- Build checked: repo main 4de048e (not loaded into Studio; could not confirm). No src/tests/assets changes since b2686cf; only docs commits.
+- list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
+- NOT TESTED (tried, blocked by the MCP timeout): DevQA:Invoke() table, save/rejoin round trip (vehicle wear, schema 17), build-sync check, C103-C108, C110 Skills panel, C111 Yard Crew panel, C112 Pass panel, C115 event bridge.
+
+## Failures for lanes
+- None FAILED. Environment: Studio MCP bridge hung since 00:51Z (6 h). Owner action already in docs/OWNER_TODO.md: restart Roblox Studio or its MCP plugin. QA does not kill Studio, since it may hold unsaved work.
+
+## Suggested next checks
+- Same as before: DevQA:Invoke() first, save/rejoin with vehicle wear, then C110/C111/C112 panels, then C115.
+- Manager: further Studio QA runs only burn usage while get_studio_state hangs; pause the schedule until it answers.
+
+---
+Previous report follows.
+
 # Studio QA 2026-12-16T04:41Z (cron): STUDIO UNAVAILABLE (3rd run in a row)
 - Build checked: repo main 9026193 (not loaded into Studio; could not confirm). No src/tests/assets changes since b2686cf (the build of the last report); only docs commits.
 - list_roblox_studios works (place 104536036654705, studio id 5280fbee). get_studio_state timed out after 300 s again. One attempt, no retry. Lock never taken (owner: none).
