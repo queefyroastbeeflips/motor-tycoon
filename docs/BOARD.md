@@ -529,3 +529,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-15 [claude] STARTED: C107 codex and achievements sweep
 - 2026-12-15 [claude] DONE: C107 badges sweep
 - 2026-12-15 [claude] RUN SUMMARY 00:16Z: 1 done, 0 blocked, queue empty
+
+[manager] 2026-12-15 18:32 queued 9 tasks: claude 9 (CI fix first), codex 0 (cooldown), gemini 0 (paused); CI red on main from HealthService.luau:24 Ledger guard, routed to claude.

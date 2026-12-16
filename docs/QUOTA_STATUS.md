@@ -33,3 +33,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-15 20:37Z gemini: paused (weekly 9%, under 10% rule) until 2026-12-20T22:53Z, unchanged. codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged.
 
 - 2026-12-15 22:35 UTC gemini usage (manager): 5h 94% remaining, weekly 6% remaining (resets 2026-12-20T22:53Z); gemini stays paused (weekly under 10%). codex COOLDOWN until Fri Dec 18 10:01 PM local, unchanged; its X2/X11 rerouted to claude as C90.
+
+2026-12-15 18:32 manager: gemini usage (health.md watchdog, agy usage not re-run): 5h 88%, weekly 4%. Gemini stays paused until weekly reset 2026-12-20T22:53Z. Codex COOLDOWN until Fri 2026-12-18 22:01 local; X2/X11 remain rerouted to Claude (C90).
