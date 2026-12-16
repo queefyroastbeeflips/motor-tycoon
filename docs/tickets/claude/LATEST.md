@@ -51,6 +51,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 04:12 run: queue empty again; took X13 (data half only, markers need Studio). Next candidates X14, X16, X17 are Codex-lane map/vehicle tests; management should refill my queue.
 
+- 04:46 run: X16 done in test_vehicle_tuning (top 3 by maxCargoWeight keep 20+ studs/s in mud and are not far faster than the crawler). Left in backlog: X14, X17 and Codex map items; my queue needs a refill.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

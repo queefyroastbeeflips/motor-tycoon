@@ -103,7 +103,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
 - [ ] X14 (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
 - [ ] X15 (2026-12-15 manager, queued, parked) Route matrix doc in docs/MAP_STATUS.md once X11 and X12 pass.
-- [ ] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
+- [x] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
 - [ ] X17 (2026-12-15 manager, queued, parked) Weather and region atmosphere regression test: transitions from every region to every neighbour stay legal (follows X5).
 - [x] G44 (2026-12-15, gemini) Garage vehicle stat bars: animated stat bars (speed, haul, toughness) with colorblind-safe palette, tests for bar math at 0 and max. See `docs/tickets/gemini/DONE/G44-garage-vehicle-stat-bars.result.md`.
 - [x] G45 (2026-12-15, gemini) Tutorial step highlights: pulsing outline helper for the first-run steps, respects Motion reduced mode, offline test for step order. See `docs/tickets/gemini/DONE/G45-tutorial-step-highlights.result.md`.

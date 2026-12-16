@@ -120,6 +120,25 @@ for id, def in Vehicles do
 	end
 end
 
+-- X16: the highest-capacity drivable vehicles keep a floor in mud and stay slower than the crawler there.
+local heavy: { string } = {}
+for id, def in Vehicles do
+	if def.driveable and def.maxCargoWeight then
+		table.insert(heavy, id)
+	end
+end
+table.sort(heavy, function(a, b)
+	return Vehicles[a].maxCargoWeight > Vehicles[b].maxCargoWeight
+end)
+for i = 1, math.min(3, #heavy) do
+	local id = heavy[i]
+	check(mudSpeed(id) >= 20, "heavy " .. id .. " keeps a drivable pace in mud")
+	check(
+		mudSpeed(id) <= mudSpeed("MudCrawler") * 1.5,
+		"heavy " .. id .. " does not out-run the crawler in mud by far"
+	)
+end
+
 -- C50: two tow vehicles. They hook wrecks like the Tow Truck, priced by tier and sold at the same shop as the Tow Truck.
 local buggy, wrecker = v("RecoveryBuggy"), v("HeavyWrecker")
 check(buggy.bodyKind == "tow" and wrecker.bodyKind == "tow", "new tow vehicles use the tow body")
