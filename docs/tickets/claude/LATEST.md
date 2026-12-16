@@ -31,6 +31,9 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - C124/C125: docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md has player-facing notes plus a table of all 63 flags (22 on, generated from Flags.luau). Flag review is in DECISIONS: I switched nothing on, because no Season 1 screen or service has had a Studio or phone run. First to try after one Studio session: skillRanks, seasonPass free track, serverHealth. C110-C125 queue is now finished except C115 (quest triggers) and C123 (no Studio profiler run).
 
+- C126 gate 2: the three button remotes now allow 2/s, burst 4 (was 10/10); test_remote_validation asserts it; REMOTES.md and RELEASE_PLAN updated. Not Studio-verified. Queue refill 3 (C126-C133) written into MANAGER_READY because the queue was empty.
+- C129 partial: tests/test_pass_fuzz.luau throws NaN, inf, fractions, negatives, tables and 10k-char strings at the pass claim; nothing changes, a valid claim pays once, a repeat pays nothing. Crew and Job remotes still need the same.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

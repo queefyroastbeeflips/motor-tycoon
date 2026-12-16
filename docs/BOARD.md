@@ -578,3 +578,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 [claude] DONE: C124 PATCH_NOTES_NEXT with all 63 flags; C125 flag review in DECISIONS (nothing switched on, no Studio proof)
 
 - 2026-12-16 09:17 UTC [claude] run 1 ended with 12 open items left; starting the next run now
+- 2026-12-17 [claude] DONE: C126 RequestYard/RequestCodex/SetPaint limits 2/s burst 4 + test. PARTIAL: C129 pass claim fuzz test (crew and job remotes not fuzzed yet)
