@@ -207,7 +207,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 
 - [x] C110 Skill Ranks screen: SkillsUi (press K, rank bar with numbers, perk text, locked text while flag off), SkillsHelper rows, SkillCount_<id> attributes from SkillService, Strings keys, registered as modal in test_ui_contracts. Not built: garage menu button (fire PlayerGui.SkillsUi.ToggleSkills), next-reward preview beyond perk text. Needs Studio look at phone size.
 - [x] C111 Yard Crew screen: CrewUi (Y key; crew count, wages, stored scrap bar, Hire button with money/tier/full hints), CrewHelper, new remote CrewAction ("hire" only, rate 1/2, Remotes.NAMES now 50, REMOTES.md updated), YardCrewService publishes Crew* attributes and starts the hire listener. Not built: taking scrap out of storage (no collect action in spec yet), menu button (ToggleCrew). Needs Studio look.
-- [ ] C112 UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
+- [~] C112 UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
 - [ ] C113 UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
 - [ ] C114 UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
 - [x] C115 (part) Config/EventBridge + JobService.note as the one event bus: strip, sale, convoy, daily-job claim feed pass XP; sell_kg feeds quest haul steps (material id and qty now passed by EconomyService). Not wired: tow, codex find, quest find/talk/survive, crew (own timer). test_event_bridge.
