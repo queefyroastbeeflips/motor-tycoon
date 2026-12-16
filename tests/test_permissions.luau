@@ -95,6 +95,39 @@ check(P.pushOut(60, 20, 0, 0, 48, 3) == nil, "already outside")
 check(Service.clear(owner) and #lists.allow == 0 and #lists.deny == 0, "clear")
 check(not Service.set(owner, 999, "blocked"), "cannot add someone who is not here")
 check(not Service.set(owner, "2", "blocked") and not Service.set(owner, 2, {}), "bad types")
+-- C136: junk ids and roles never error and never change the lists.
+do
+	local junkIds: { any } = {
+		0 / 0,
+		math.huge,
+		-math.huge,
+		1e300,
+		-5,
+		2.5,
+		"2",
+		true,
+		{},
+		buffer.create(1),
+		function() end,
+	}
+	local junkRoles: { any } = { 0 / 0, 1, true, {}, "", string.rep("x", 5000), "ADMIN", "owner" }
+	local before = #lists.allow + #lists.deny
+	local clean = true
+	for _, id in junkIds do
+		for _, r in junkRoles do
+			local ok, res = pcall(Service.set, owner, id, r)
+			if not ok or res ~= false then
+				clean = false
+			end
+		end
+		local ok, res = pcall(Service.set, owner, id, "blocked")
+		if not ok or res ~= false then
+			clean = false
+		end
+	end
+	check(clean, "junk ids and roles are refused without error")
+	check(#lists.allow + #lists.deny == before, "junk ids and roles change no list")
+end
 check(Service.set(owner, 2, "blocked"), "block someone here")
 here = { owner }
 check(Service.set(owner, 2, "visitor"), "an absent listed player can still be removed")

@@ -91,6 +91,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 12:11 run: queue was empty, so wrote C135-C142 (remote junk tests, combined economy sim, launch plan, reward and crew config tests, Studio QA list). C134-style first item done: Settings remote now has a junk-payload test (every junk key and value pair, fresh player each, no error and nothing written). Passes. Not run in Studio.
 
+- 13:10 run: C136 mostly done. PlotAccess set path now has a junk-payload test (NaN, infinity, huge, negative, fractional, strings, tables, wrong roles: all refused, no error, lists unchanged). The other five remotes need heavy services (Plot, Vehicle, Contract) that do not load offline; RequestYard and RequestCodex take no payload, DeliverContract is checked by Validate.number which has its own tests. Passes, full suite and lint clean. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
