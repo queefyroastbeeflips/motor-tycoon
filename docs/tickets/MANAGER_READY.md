@@ -3,6 +3,23 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**QUEUE REFILL 2 (management 18:45): Season 1 server services are built; now UI, wiring, balance, safety and release. Do C110-C125 in order, commit per task, keep going. Gemini is parked, so UI is yours. When done, read RELEASE_PLAN.md and write 8 more.**
+1. **C110** - UI: Skill Ranks screen (client): four skills, rank bars, next reward, uses UiKit and Motion, phone-size contracts, local text keys, opened from the garage menu. Flag-gated.
+2. **C111** - UI: Yard Crew and storage screen: hire, wages, stored items, offline catch-up summary on join, phone-safe, colorblind-safe.
+3. **C112** - UI: Season pass 1 screen: levels, free and cosmetic tracks, claim buttons, progress bar, countdown, reduced motion respected.
+4. **C113** - UI: Story quest tracker and journal: current step, rewards, quest log tab, unobtrusive HUD line (optional, off by default hints).
+5. **C114** - UI: Legacy stars and Legend Contract panel: stars on profile, Ironworks Teardown briefing and result screen.
+6. **C115** - WIRE: connect Season 1 services to real gameplay events (job done, tow, salvage, codex find) so XP, pass, crew and quests actually progress; one place (event bus), no duplicate grants, tests for every hook.
+7. **C116** - WIRE: Dustbowl region in the map: travel gating by tier, region spawn tables, wrecks and weather from Config, map legend entry.
+8. **C117** - BALANCE: run the economy sim with every Season 1 source and sink switched on; fix any runaway; write results to docs/ECONOMY_SIM.md with the numbers a human can read.
+9. **C118** - SAFETY: switch on the log-only anti-exploit flags (moveGuard, walletJump) in the Studio build only; add a DevQA check that a normal 10 minute session produces zero false alerts.
+10. **C119** - SAFETY: save-data audit: every new Season 1 field has a default, migration, size budget check and a DevQA round trip; make sure data.version bumps are consistent.
+11. **C120** - POLISH: first 10 minutes pass: read the onboarding steps against docs/DESIGN/RESEARCH_2026-12.md and fix gaps (clear first goal, joyful first payout, preview of what is next).
+12. **C121** - POLISH: sound and feedback hooks for new features (rank up, crew paid, pass level, quest step): use existing sound keys, short, reduced-motion friendly, never spam.
+13. **C122** - DISCOVERY: add 6 more radio clues and 6 more wreck stories tied to the Dustbowl, no map markers, hand-written, short, in Config with text keys.
+14. **C123** - PERF: audit all new services for per-frame work and big tables; cap loops; add a budget test per service so it fails if a sweep exceeds its limit.
+15. **C124** - RELEASE: write the patch notes for everything built since the last published version into docs/LAUNCH_KIT/PATCH_NOTES_NEXT.md, plain language, player-facing; list every flag and its default for the owner.
+16. **C125** - RELEASE: flag review: list every flag, whether it should ship ON, why, and what test proves it; switch ON the ones with passing tests and a DevQA check; leave risky ones OFF with a reason in DECISIONS.md.
 **QUEUE REFILL (management 17:52): the old list was empty. DECISIONS: the schema 16 to 17 bump for wear is APPROVED. Do C98-C109 in order, commit per task, keep going until empty; if empty again, read docs/RELEASE_PLAN.md and docs/GAME_BIBLE.md and write 8 new BUILD items yourself, then continue. Never stop with only 'queue empty'.**
 1. **C98** - BUILD Season 1 S4 Skill Ranks (docs/SEASON1_SPECS.md S4): four skills with ranks, server-side XP and rank-up, Config driven, flag-gated, wired to jobs and salvage; save fields with migration.
 2. **C99** - BUILD Season 1 S5 Yard Crew and yard storage (S5): hire crew, passive scrap income with a cap and offline catch-up, storage slots, Config driven, flag-gated, save fields with migration.
