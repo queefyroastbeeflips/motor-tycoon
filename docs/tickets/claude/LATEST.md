@@ -101,6 +101,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 14:14 run (2): C140 done. Season pass test now checks the reward tables: 32 coin levels, coin totals per tier (6,400 / 19,200 / 51,200 / 128,000 / 256,000), no non-milestone level pays zero, milestones pay no bag, bolt tables sit on whole levels 1-40, tier clamping. Passes. Not run in Studio.
 
+- 15:10 run: C141 done. Yard crew test now covers tiers 3-5 and every crew size: short by 1 coin or broke means wait with no wage and no scrap, partial cash pays whole periods only, wage never exceeds cash, full store adds nothing. Passes. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

@@ -228,5 +228,5 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C138 SAFETY: one test that every remote in docs/REMOTES.md has a rate-limit key and a junk-payload test; fails when a new remote is added without both.
 - [x] C139 DOCS: refresh docs/LAUNCH.md first-week plan against the current flag list in src/server/Flags.luau (gate 12).
 - [x] C140 TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.
-- [ ] C141 TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
+- [x] C141 TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
 - [ ] C142 DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.
