@@ -72,3 +72,11 @@ check(
 	"quest left saved stats alone"
 )
 check(paid == 0 and bolts == 0, "quest moved no cash or bolts")
+
+-- Legacy stars and the legend contract, same rule.
+local Legacy: any = load("LegacyService")
+local Legend: any = load("LegendContractService")
+data.stats.totalEarned = 1e12
+check(Legacy.refresh(p) == 0 and attrs == 0, "legacy stars not published while off")
+check(Legend.step(p, 1) == false, "legend contract counts no step while off (no active contract)")
+check(paid == 0 and bolts == 0, "legacy and legend moved no cash or bolts")
