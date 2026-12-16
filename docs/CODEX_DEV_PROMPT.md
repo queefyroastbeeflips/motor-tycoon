@@ -59,3 +59,7 @@ The owner cannot see questions asked in the Hermes chats. When you reach a choic
 
 ## CI must stay green (selene)
 Before starting work: run `gh run list --limit 1 --json conclusion` (gh is signed in). If it is not success, fix the failing check FIRST, then continue. Before every commit run the offline tests, and write UI code the way selene wants: use UDim2.fromOffset(x, y) / UDim2.fromScale(x, y) instead of UDim2.new when only offsets or only scales are set; no unused variables; no shadowing. Never leave main red across more than one commit.
+
+
+## Fix it yourself (owner rule 2026-12-15)
+If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.

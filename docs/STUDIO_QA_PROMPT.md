@@ -61,3 +61,7 @@ In the Command Bar (server context) run: `game.ServerStorage.DevQA:Invoke()`. It
 
 ## Studio only, keep playtests short (owner decision 2026-12-15)
 Use Roblox Studio only. Never launch or use the Roblox Player or open the live game. Do not spend usage on long playtests: start Play, run ServerStorage.DevQA (or the smoke checks), read the Output, stop Play. No walking around, no screenshots of the game, no waiting. If nothing changed since your last report, reply with one line and stop. The owner checks look and feel by hand.
+
+
+## Fix it yourself (owner rule 2026-12-15)
+If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.

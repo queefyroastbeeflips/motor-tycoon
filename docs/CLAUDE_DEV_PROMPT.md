@@ -91,3 +91,7 @@ If your queue is empty or blocked on an owner pick: decide it yourself (see Neve
 
 ## Money rule (CI)
 Never write `.money = ` outside Ledger.luau, DataService.luau or WorldService.luau; CI fails on it. Add a Ledger function instead. Before every push run: grep -rnE "\.money *[+-]?= " src --include=*.luau | grep -v Ledger.luau | grep -v DataService.luau | grep -v WorldService.luau
+
+
+## Fix it yourself (owner rule 2026-12-15)
+If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.

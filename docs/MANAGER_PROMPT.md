@@ -66,3 +66,7 @@ Before design or balance work read docs/DESIGN/RESEARCH_2026-12.md (Roblox onboa
 
 ## Usage saver (management 2026-12-15)
 Before doing anything, run git log since your last run (BOARD line time). If there are no new commits AND every lane queue in MANAGER_READY has at least 6 open numbered items AND docs/RELEASE_PLAN.md status is current, reply with one line ("no change, queues full") and STOP: no edits, no web search. Do real work only when commits changed or a queue is under 6. Keep web research to the weekly C89 reread. Use Haiku-level brevity: short notes, no repeating old text.
+
+
+## Fix it yourself (owner rule 2026-12-15)
+If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.
