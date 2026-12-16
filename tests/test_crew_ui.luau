@@ -1,17 +1,14 @@
 -- C111: CrewHelper view states from real attribute-shaped input.
 local load = newServer({}, nil)
 local H = load("CrewHelper")
-local v = H.view(
-	{
-		CrewCount = 0,
-		CrewSlots = 2,
-		CrewFee = 25000,
-		CrewWage = 0,
-		CrewStore = 0,
-		CrewStoreCap = 5000,
-	},
-	30000
-)
+local v = H.view({
+	CrewCount = 0,
+	CrewSlots = 2,
+	CrewFee = 25000,
+	CrewWage = 0,
+	CrewStore = 0,
+	CrewStoreCap = 5000,
+}, 30000)
 check(v.canHire and v.hireText == "Hire - $25,000" and v.summary == "0 of 2 crew", "can hire")
 check(
 	not H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 25000 }, 100).canHire,

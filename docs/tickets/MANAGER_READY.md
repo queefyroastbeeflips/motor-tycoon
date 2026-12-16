@@ -150,3 +150,7 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 - (claude C111) With flag yardCrew on at tier 3+, press Y: panel shows crew, wages and scrap bar; Hire pays the fee once per press and the count updates; phone-size fit; X and B close.
 
 - (claude C112) With flag seasonPass on, press P: panel shows pass XP/level, claimed levels bar with progress bar and countdown to weekly reset; premium levels show "needs pass"; Hire pays via Ledger/Bolts. PassUi uses Motion.tween for reduced motion safety.
+
+- (claude C112) With flag seasonPass on, press P: panel shows pass XP/level, claimed levels bar with progress bar and countdown to weekly reset; premium levels show "needs pass"; Hire pays via Ledger/Bolts. PassUi uses Motion.tween for reduced motion safety.
+
+- (claude C112) With flag seasonPass on, press P: panel shows pass XP/level, claimed levels bar with progress bar and countdown to weekly reset; premium levels show "needs pass"; Hire pays via Ledger/Bolts. PassUi uses Motion.tween for reduced motion safety.

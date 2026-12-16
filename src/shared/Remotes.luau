@@ -57,6 +57,7 @@ Remotes.NAMES = {
 	"TradeState", -- server -> client: { open, id, version, wait, you, them, inventory } or { open = false, state }
 	"JobAction", -- client -> server: "claim" or "reroll" and a job index (whole number), or "open" (flag dailyJobs)
 	"CrewAction", -- client -> server: exactly "hire" (flag yardCrew); state comes back as Crew* player attributes
+	"PassAction", -- client -> server: "claim", a level (whole number) and a track "free" or "premium" (flag seasonPass)
 	"JobState", -- server -> client: { rows = { { index, label, target, progress, claimed, reward } }, canReroll }
 	"PartRoutes", -- server -> client: { rows = { PartRoutes.Row } } parts of the last stripped wreck (flag partRarity)
 	"ConvoyState", -- server -> client: ConvoyService.snapshot() fields, or { open = false, receipt = { complete, total, bonus, rows } } (flag convoyV2)

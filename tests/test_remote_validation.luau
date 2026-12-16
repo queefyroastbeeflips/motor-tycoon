@@ -35,6 +35,7 @@ local CLIENT_TO_SERVER = {
 	"TradeConfirm",
 	"TradeCancel",
 	"CrewAction",
+	"PassAction",
 	"JobAction",
 }
 local names: { [string]: boolean } = {}

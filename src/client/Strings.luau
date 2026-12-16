@@ -18,6 +18,11 @@ Strings.TEXT = {
 	CREW_LOCKED = "Yard crew (not open yet)",
 	CREW_HIRE = "Hire",
 
+	-- Season pass screen (C112)
+	PASS_TITLE = "Season pass",
+	PASS_LOCKED = "Season pass (not open yet)",
+	PASS_CLAIM = "Claim",
+
 	-- Common controls & states
 	CLOSE = "X",
 	RETRY = "Retry",

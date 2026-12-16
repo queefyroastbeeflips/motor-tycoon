@@ -81,6 +81,7 @@ require(Services.DevQAService).start() -- C97, Studio only
 require(Services.TimeTrialService).start()
 require(Services.SkillService).start()
 require(Services.YardCrewService).start()
+require(Services.SeasonPassService).start() -- C112
 require(Services.LegacyService).start()
 require(Services.DustbowlService).start()
 require(Services.HealthService).start()

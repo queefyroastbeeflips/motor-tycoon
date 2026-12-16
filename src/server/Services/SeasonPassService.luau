@@ -10,6 +10,8 @@ local Ledger = require(script.Parent.Ledger)
 local Bolts = require(script.Parent.Bolts)
 local NotifyService = require(script.Parent.NotifyService)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local SeasonPass = require(ReplicatedStorage.Shared.Config.SeasonPass)
 
 local SeasonPassService = {}
@@ -18,6 +20,40 @@ SeasonPassService.SEASON_START = 1797206400 + 259200 -- a Monday 00:00 UTC; the 
 
 local function num(v: any): number
 	return if type(v) == "number" then v else 0
+end
+
+-- C112: display attributes for the pass screen. PassClaims is a comma list like "f1,f2,p1".
+function SeasonPassService.publish(player: Player, now: number?)
+	if not Flags.enabled("seasonPass") then
+		return
+	end
+	local data: any = DataService.get(player)
+	if not data then
+		return
+	end
+	local t = now or os.time()
+	local claims = {}
+	for level = 1, SeasonPass.MAX_LEVEL do
+		if data.stats["passClaim_free_" .. level] then
+			table.insert(claims, "f" .. level)
+		end
+		if data.stats["passClaim_premium_" .. level] then
+			table.insert(claims, "p" .. level)
+		end
+	end
+	local xp = num(data.stats.passXp)
+	local weeks = SeasonPass.weeksIn(t, SeasonPassService.SEASON_START)
+	player:SetAttribute("PassOn", true)
+	player:SetAttribute("PassXp", xp)
+	player:SetAttribute("PassLevel", SeasonPass.levelFor(xp))
+	player:SetAttribute("PassPremium", num(data.stats.passPremium) == 1)
+	player:SetAttribute("PassClaims", table.concat(claims, ","))
+	player:SetAttribute("PassTier", Tiers.of(data.unlocks))
+	player:SetAttribute(
+		"PassRoom",
+		SeasonPass.room(t, SeasonPassService.SEASON_START, num(data.stats.passEarned))
+	)
+	player:SetAttribute("PassWeekEnds", SeasonPassService.SEASON_START + weeks * SeasonPass.WEEK)
 end
 
 function SeasonPassService.addXp(player: Player, event: string, now: number?): number
@@ -42,6 +78,7 @@ function SeasonPassService.addXp(player: Player, event: string, now: number?): n
 		NotifyService.send(player, "Pass level " .. after)
 	end
 	DataService.markDirty(player)
+	SeasonPassService.publish(player, t)
 	return gain
 end
 
@@ -87,7 +124,31 @@ function SeasonPassService.claim(player: Player, level: number, track: string): 
 		Bolts.add(player, bolts)
 	end
 	DataService.markDirty(player)
+	SeasonPassService.publish(player)
 	return true, "ok"
+end
+
+function SeasonPassService.start()
+	pcall(function()
+		Remotes.get("PassAction").OnServerEvent
+			:Connect(function(player: Player, action: unknown, level: unknown, track: unknown)
+				if not RateLimit.allow(player, "PassAction") then
+					return
+				end
+				if action == "claim" and type(level) == "number" and type(track) == "string" then
+					SeasonPassService.claim(player, level, track)
+				end
+				SeasonPassService.publish(player)
+			end)
+	end)
+	game:GetService("Players").PlayerAdded:Connect(function(p: Player)
+		task.spawn(function()
+			while p.Parent and not DataService.get(p) do
+				task.wait(1)
+			end
+			pcall(SeasonPassService.publish, p)
+		end)
+	end)
 end
 
 return SeasonPassService
