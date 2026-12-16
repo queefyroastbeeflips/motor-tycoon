@@ -604,3 +604,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-16 12:11 UTC [claude] run 1 ended with 1 open items left; starting the next run now
 - 2026-12-17 [claude] DONE: Gate 9 telemetry for Season 1: passClaim, crewHire, questDone events (log only, flag telemetry, pcall wrapped) with tests. A log destination is still an owner pick
+- 2026-12-17 [claude] FINDING: none of the 18 weekly radio spots lies in the Dustbowl, so the C127 Dustbowl radio line never fires. Pinned by a test; owner or map lane to decide (move spots or add a Dustbowl broadcast slot)
