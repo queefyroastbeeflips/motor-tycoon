@@ -1,0 +1,158 @@
+--!strict
+-- C111 Yard Crew screen. Display only: reads the Crew* player attributes (YardCrewService, flag yardCrew) and sends
+-- the "hire" action on remote CrewAction. Press Y, or fire PlayerGui.CrewUi.ToggleCrew from a menu (AI_LANES).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local Helper = require(script.Parent:WaitForChild("CrewHelper"))
+local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local P = UiKit.PALETTE
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "CrewUi"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local toggle = Instance.new("BindableEvent")
+toggle.Name = "ToggleCrew"
+toggle.Parent = gui
+
+local frame = Instance.new("Frame")
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.Size = UDim2.fromOffset(380, 270)
+frame.BackgroundColor3 = P.INK
+frame.BackgroundTransparency = 0.1
+frame.Visible = false
+frame.Parent = gui
+UiKit.fit(frame, 380, 270)
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+local function label(y: number, h: number, size: number, color: Color3): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Position = UDim2.fromOffset(12, y)
+	l.Size = UDim2.new(1, -24, 0, h)
+	l.Font = UiKit.FONTS.BODY
+	l.TextSize = size
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextColor3 = color
+	l.Parent = frame
+	return l
+end
+
+local title = label(8, 28, 20, P.GOLD)
+local summary = label(48, 22, 16, P.TEXT)
+local wages = label(72, 20, 14, P.TEXT)
+local store = label(100, 20, 14, P.TEXT)
+local hint = label(190, 20, 14, P.GOLD)
+
+local bar = Instance.new("Frame")
+bar.Position = UDim2.fromOffset(12, 126)
+bar.Size = UDim2.new(1, -24, 0, 10)
+bar.BackgroundColor3 = P.INK
+bar.BorderSizePixel = 0
+bar.Parent = frame
+local fill = Instance.new("Frame")
+fill.BackgroundColor3 = P.GOLD
+fill.BorderSizePixel = 0
+fill.Parent = bar
+
+local close = Instance.new("TextButton")
+close.Position = UDim2.new(1, -52, 0, 8)
+close.Size = UDim2.fromOffset(44, 44)
+close.Text = Strings.t("CLOSE")
+close.Font = UiKit.FONTS.BODY
+close.TextSize = 18
+close.Parent = frame
+
+local hire = Instance.new("TextButton")
+hire.Position = UDim2.fromOffset(12, 144)
+hire.Size = UDim2.new(1, -24, 0, 44)
+hire.Font = UiKit.FONTS.BODY
+hire.TextSize = 16
+hire.Parent = frame
+
+local function render()
+	if player:GetAttribute("CrewOn") ~= true then
+		title.Text = Strings.t("CREW_LOCKED")
+		summary.Text, wages.Text, store.Text, hint.Text = "", "", "", ""
+		hire.Visible = false
+		fill.Size = UDim2.fromScale(0, 1)
+		return
+	end
+	title.Text = Strings.t("CREW_TITLE")
+	local attrs = {}
+	for _, k in { "CrewCount", "CrewSlots", "CrewFee", "CrewWage", "CrewStore", "CrewStoreCap" } do
+		attrs[k] = player:GetAttribute(k)
+	end
+	local stats = player:FindFirstChild("leaderstats")
+	local moneyValue = stats and stats:FindFirstChild("Money")
+	local money = if moneyValue and moneyValue:IsA("IntValue") then moneyValue.Value else nil
+	local view = Helper.view(attrs, money or 0)
+	summary.Text = view.summary
+	wages.Text = view.wageText
+	store.Text = view.storeText
+	hint.Text = view.hint
+	fill.Size = UDim2.fromScale(view.storeRatio, 1)
+	hire.Visible = true
+	hire.Text = view.hireText
+	hire.Active = view.canHire
+	hire.AutoButtonColor = view.canHire
+	hire.TextTransparency = if view.canHire then 0 else 0.5
+end
+
+local function setOpen(open: boolean)
+	frame.Visible = open
+	if open then
+		render()
+	end
+end
+
+toggle.Event:Connect(function()
+	setOpen(not frame.Visible)
+end)
+close.Activated:Connect(function()
+	setOpen(false)
+end)
+hire.Activated:Connect(function()
+	if hire.Active then
+		Remotes.get("CrewAction"):FireServer("hire")
+	end
+end)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.Y then
+		setOpen(not frame.Visible)
+	end
+end)
+for _, k in { "CrewOn", "CrewCount", "CrewStore" } do
+	player:GetAttributeChangedSignal(k):Connect(function()
+		if frame.Visible then
+			render()
+		end
+	end)
+end
+task.spawn(function()
+	local stats = player:WaitForChild("leaderstats", 30)
+	local money = stats and stats:WaitForChild("Money", 30)
+	if money and money:IsA("ValueBase") then
+		(money :: IntValue):GetPropertyChangedSignal("Value"):Connect(function()
+			if frame.Visible then
+				render()
+			end
+		end)
+	end
+end)
+UiKit.closeOnB(frame)
+UiKit.focusOnOpen(frame, function()
+	return close
+end)
+UiKit.enforce(gui)

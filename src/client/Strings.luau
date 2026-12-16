@@ -13,6 +13,11 @@ Strings.TEXT = {
 	SKILLS_TITLE = "Skills",
 	SKILLS_LOCKED = "Skills (not open yet)",
 
+	-- Yard crew screen (C111)
+	CREW_TITLE = "Yard crew",
+	CREW_LOCKED = "Yard crew (not open yet)",
+	CREW_HIRE = "Hire",
+
 	-- Common controls & states
 	CLOSE = "X",
 	RETRY = "Retry",

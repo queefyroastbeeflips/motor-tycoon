@@ -1,0 +1,34 @@
+-- C111: CrewHelper view states from real attribute-shaped input.
+local load = newServer({}, nil)
+local H = load("CrewHelper")
+local v = H.view(
+	{
+		CrewCount = 0,
+		CrewSlots = 2,
+		CrewFee = 25000,
+		CrewWage = 0,
+		CrewStore = 0,
+		CrewStoreCap = 5000,
+	},
+	30000
+)
+check(v.canHire and v.hireText == "Hire - $25,000" and v.summary == "0 of 2 crew", "can hire")
+check(
+	not H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 25000 }, 100).canHire,
+	"poor cannot hire"
+)
+check(
+	H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 25000 }, 100).hint == "Need $25,000 to hire.",
+	"money hint"
+)
+check(
+	H.view({ CrewCount = 2, CrewSlots = 2, CrewFee = 1 }, 1e9).hint == "Crew full for this tier.",
+	"full"
+)
+check(H.view({}, 1e9).hireText == "Locked" and not H.view({}, 1e9).canHire, "tier locked")
+local w = H.view(
+	{ CrewCount = 2, CrewSlots = 2, CrewWage = 3000, CrewStore = 2500, CrewStoreCap = 5000 },
+	0
+)
+check(w.storeRatio == 0.5 and w.wageText == "Wages $3,000 per 10 min", "store and wage text")
+check(H.view({ CrewStore = -4, CrewStoreCap = 10 }, 0).storeRatio == 0, "negative reads 0")

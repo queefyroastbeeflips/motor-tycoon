@@ -2388,3 +2388,5 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 2026-12-15 (claude): C115 JobService.note bridges pass XP and quest haul; flags still off; offline only, NOT verified in Studio.
 
 2026-12-15 (claude): C110 Skills screen, flag skillRanks off; NOT verified in Studio.
+
+2026-12-15 (claude): C111 crew screen and CrewAction remote (50 remotes), flag yardCrew off; NOT verified in Studio.

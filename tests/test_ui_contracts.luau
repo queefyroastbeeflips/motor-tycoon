@@ -32,6 +32,7 @@ local MODAL_PANELS: { [string]: boolean } = {
 	["ComebackPopup.client.luau"] = true,
 	["ReportMenu.client.luau"] = true,
 	["ConvoyUi.client.luau"] = true,
+	["CrewUi.client.luau"] = true,
 	["DecorUi.client.luau"] = true,
 	["init.client.luau"] = true,
 	["JobsUi.client.luau"] = true,
@@ -122,7 +123,7 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
-	check(checkedModals == 18, "all 18 modal panels checked (" .. tostring(checkedModals) .. ")")
+	check(checkedModals == 19, "all 19 modal panels checked (" .. tostring(checkedModals) .. ")")
 
 	for _, hudFile in ENFORCED_HUD_WIDGETS do
 		local src = CLIENT_SOURCES[hudFile]

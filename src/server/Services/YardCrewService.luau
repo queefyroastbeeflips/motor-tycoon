@@ -9,11 +9,32 @@ local Ledger = require(script.Parent.Ledger)
 local NotifyService = require(script.Parent.NotifyService)
 local YardCrew = require(ReplicatedStorage.Shared.Config.YardCrew)
 local Tiers = require(ReplicatedStorage.Shared.Config.Tiers)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 
 local YardCrewService = {}
 
 local function num(v: any): number
 	return if type(v) == "number" then v else 0
+end
+
+-- C111: the screen reads these player attributes (display only).
+function YardCrewService.publish(player: Player)
+	local data: any = DataService.get(player)
+	if not data or not Flags.enabled("yardCrew") then
+		return
+	end
+	local tier = Tiers.of(data.unlocks)
+	local row = YardCrew.row(tier)
+	local crew = num(data.stats.crew)
+	player:SetAttribute("CrewOn", true)
+	player:SetAttribute("CrewCount", crew)
+	player:SetAttribute("CrewSlots", if row then row.slots else 0)
+	player:SetAttribute("CrewFee", if row then row.fee else 0)
+	player:SetAttribute("CrewWage", if row then row.wage * crew else 0)
+	player:SetAttribute("CrewStore", num(data.stats.crewStore))
+	player:SetAttribute("CrewStoreCap", if row then row.storeKg else 0)
+	player:SetAttribute("CrewTier", tier)
 end
 
 function YardCrewService.hire(player: Player): (boolean, string)
@@ -36,6 +57,7 @@ function YardCrewService.hire(player: Player): (boolean, string)
 	data.stats.crew = crew + 1
 	data.stats.crewAt = os.time()
 	DataService.markDirty(player)
+	YardCrewService.publish(player)
 	NotifyService.send(
 		player,
 		YardCrew.NAMES[(crew % #YardCrew.NAMES) + 1] .. " joins your yard crew"
@@ -73,10 +95,31 @@ function YardCrewService.tick(player: Player, now: number?): number
 		NotifyService.send(player, "We'll wait.")
 	end
 	DataService.markDirty(player)
+	YardCrewService.publish(player)
 	return kg
 end
 
 function YardCrewService.start()
+	pcall(function()
+		Remotes.get("CrewAction").OnServerEvent:Connect(function(player: Player, action: unknown)
+			if not RateLimit.allow(player, "CrewAction") then
+				return
+			end
+			if action == "hire" then
+				YardCrewService.hire(player)
+			end
+			YardCrewService.publish(player)
+		end)
+	end)
+	game:GetService("Players").PlayerAdded:Connect(function(p: Player)
+		task.spawn(function()
+			while p.Parent and not DataService.get(p) do
+				task.wait(1)
+			end
+			pcall(YardCrewService.tick, p)
+			pcall(YardCrewService.publish, p)
+		end)
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(60)

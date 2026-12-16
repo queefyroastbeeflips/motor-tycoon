@@ -43,6 +43,7 @@ RateLimit.LIMITS = {
 	TradeConfirm = { rate = 2, burst = 4 },
 	TradeCancel = { rate = 2, burst = 4 },
 	JobAction = { rate = 2, burst = 4 },
+	CrewAction = { rate = 1, burst = 2 },
 } :: { [string]: Limit }
 
 local FLOOD_WINDOW = 60
