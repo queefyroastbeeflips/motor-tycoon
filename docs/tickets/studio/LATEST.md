@@ -1,3 +1,16 @@
+# Studio QA 2026-12-16T18:41Z (cron): no player-facing changes since the last QA report
+- Build checked: repo main ae30b65. Last report was built on 72cbea1; `git diff 72cbea1..HEAD -- src tests assets` shows only tests/test_remote_payloads.luau (C135 junk-payload test). No src or asset change, so Studio was not opened and the lock was not taken (owner: none).
+- NOT TESTED (not retried this run, nothing changed since the 18:11Z attempt): client Play panels (C110 Skills, C111 Yard Crew, C112 Pass), C115 event bridge, Dustbowl radio rumour, DataStore save/rejoin in Studio. The 18:11Z run already ran DevQA 16/17 on a current build.
+- Open defect still queued: DevQA row "Season 1 progress survives a save round trip" (passXp=250 vs level 1 needing 310 XP). Test-row bug, already queued as C143 (FIX FIRST) in MANAGER_READY.md for Claude. Re-run DevQA once C143 lands in src.
+
+## Failures for lanes
+- None new. C143 (Claude, src/server/Services/DevQAService.luau lines ~168-191) still open.
+
+## Suggested next checks
+- After C143 or any src change lands: build-sync check, DevQA:Invoke() (expect 17/17), then client panels C110/C111/C112 and C115, radio rumour, save/rejoin in Studio.
+
+Previous report follows.
+
 # Studio QA 2026-12-16T17:31Z (cron): STUDIO BUILD STALE (Rojo sync prompt pending, clicks do not land)
 - Build checked: repo main 73688df (src same as c3003b2 + 4cf7d80 + e364d3d). Studio b99ad2b3-..., place 104536036654705, Edit mode.
 - Build-sync check FAILED again: no SeasonPassUi, no Server.Radio, no ServerStorage.DevQA, DevQAService 4600 chars vs 7202 in repo. rojo serve on 34880 (pid 11820) is current; a stale serve on 34942 (pids 31472/37820, started 12/14) is still running.
