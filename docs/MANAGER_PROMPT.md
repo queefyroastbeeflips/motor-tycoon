@@ -70,3 +70,7 @@ Before doing anything, run git log since your last run (BOARD line time). If the
 
 ## Fix it yourself (owner rule 2026-12-15)
 If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.
+
+
+## Keep the Claude queue full (owner rule 2026-12-15)
+Every run, count the Claude items not marked DONE or BLOCKED. If fewer than 10, add real BUILD, UI, wiring, balance, safety or release items (from RELEASE_PLAN.md gates, GAME_BIBLE.md, SEASON1_SPECS.md, IDEAS) until there are 10 to 15. Never skip this because nothing changed. The watchdog also starts you early when the queue drops under 4.
