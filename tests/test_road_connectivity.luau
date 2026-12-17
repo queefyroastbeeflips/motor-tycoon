@@ -165,3 +165,15 @@ for _, g in GATES do
 		"barrier with frontier on matches OPEN: " .. g.area
 	)
 end
+
+-- C167: RegionGateways.ENTRY_TRACKS (server file, mirrored): each front-door track is a real, dirt, usable road.
+local ENTRY_TRACKS =
+	{ "QuarryRoad", "SmokeyRoad", "WidowmakerPass", "BogRoad", "ColdRoad", "DustMain" }
+for _, id in ENTRY_TRACKS do
+	local road = Roads.get(id)
+	check(road ~= nil, "entry track exists: " .. id)
+	if road then
+		check((road :: any).kind == "Dirt", "entry track is a dirt road: " .. id)
+		check(Roads.length(road :: any) >= 60, "entry track long enough for a gateway: " .. id)
+	end
+end
