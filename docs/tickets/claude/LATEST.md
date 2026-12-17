@@ -145,6 +145,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 23:13 run: C160 done (bug). The rescue count (stats.rescues) was only kept while goodSamaritan was on, so Legend quest, the free paint track and the 10-rescue title would never progress with that flag off. Now every winch rescue is counted; only the +40 bonus and title toast stay behind goodSamaritan. No pay change with flags off. No offline test (WinchService does not load offline). Studio check owed: goodSamaritan off, rescue once, stats.rescues rises, no bonus paid. Not run in Studio.
 
+- 00:10 run: queue empty (C90-C97, C108, C143-C160 all done). Built tests/test_region_layout.luau (X1 data part): unique ids/names, every region inside the map, centre in map, no two regions overlap, OPEN names real regions. Passes first time, no Config change. X14 (quarry markers dry and supported) needs terrain height, so it stays Studio/map-lane work. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
