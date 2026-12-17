@@ -369,16 +369,17 @@ local function finishJob(player: Player, session: Session, job: Job)
 		DataService.markDirty(player)
 		JobService.note(player, "recover", nil, 1)
 		pcall(function() -- C91 Good Samaritan, flag goodSamaritan
-			if not Flags.enabled("goodSamaritan") then
-				return
-			end
 			local GS = require(game:GetService("ReplicatedStorage").Shared.Config.GoodSamaritan)
 			local data = DataService.get(player)
 			if not data then
 				return
 			end
+			-- C160: always count the rescue (Legend quest, paint track and titles read it); only the bonus is flagged.
 			local n = (data.stats[GS.STAT] or 0) + 1
 			data.stats[GS.STAT] = n
+			if not Flags.enabled("goodSamaritan") then
+				return
+			end
 			local bonus, titled = GS.rewardFor(n)
 			Ledger.source(player, "recovery", bonus)
 			if titled then

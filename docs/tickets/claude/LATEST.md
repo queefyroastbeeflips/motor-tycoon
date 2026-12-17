@@ -143,6 +143,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 23:10 run: C159 done. Free paint track now shows its next goal: server sets CosmeticNext ("Next paint: Rescue 10 stuck vehicles (4/10)") each check while cosmeticTrack is on; new CosmeticNext label under the Legend line, hidden when empty or all unlocked. No reward change. Updates only on objective events. C90-C97 all already built. Studio check owed: both lines on at 360x640 do not overlap each other or the HUD. Not run in Studio.
 
+- 23:13 run: C160 done (bug). The rescue count (stats.rescues) was only kept while goodSamaritan was on, so Legend quest, the free paint track and the 10-rescue title would never progress with that flag off. Now every winch rescue is counted; only the +40 bonus and title toast stay behind goodSamaritan. No pay change with flags off. No offline test (WinchService does not load offline). Studio check owed: goodSamaritan off, rescue once, stats.rescues rises, no bonus paid. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
