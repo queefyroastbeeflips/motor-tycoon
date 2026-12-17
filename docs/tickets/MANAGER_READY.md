@@ -3,6 +3,11 @@
 Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
 
 ## Claude
+**REROUTE (manager 2026-12-17 04:30 CST): Gemini is at 0% weekly until 2026-12-20 and Codex is in cooldown to 2026-12-18 22:01 local. Claude takes Gemini's plain-code UI items G54, G57, G59, G61 as C168-C171 (tagged rerouted from gemini). Do C168-C171 after C162-C165, in order, commit per task. Build first, tests only to protect the build.**
+168. **C168** (rerouted from gemini G54) - BUILD winch rescue UI for the Winch daily job: stuck-truck marker, rope/tension indicator, rescue progress bar and payout toast. Files: src/client (new WinchRescueUi), reuse the toast queue. Check: test_ui_contracts; add a text-key test in test_string_keys. Exit: no server change, no new remote.
+169. **C169** (rerouted from gemini G57) - BUILD recipes and garage keys UI: recipe list with owned parts, craft button with confirm step, key badge on locked garages. Files: src/client (RecipesUi / garage card), existing recipe and key Config. Check: test_ui_contracts phone-size.
+170. **C170** (rerouted from gemini G59) - BUILD comeback gift and streak catch-up popup: friendly card, claim button, reduced-motion safe. Files: src/client (new popup), claim uses the existing remote only. Check: test_ui_contracts; Studio check owed under ## Studio QA.
+171. **C171** (rerouted from gemini G61) - BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop. Files: src/client HUD objective/waypoint only; objective source of truth stays on the server. Check: trace the HUD objective, waypoint and action together (onboarding rule); Studio check owed.
 **QUEUE REFILL 7 (manager 2026-12-17 00:30 CST): Claude queue was empty after C161. Codex in cooldown to 2026-12-18 22:01 local; Gemini at 0% weekly until 2026-12-20. Do C162-C165 in order, commit per task. Data-first, no Config edits unless the task says so, no Studio.**
 162. **C162** - TEST: Crusher Quarry marker validation (BACKLOG X14, data only): every marker inside the quarry region, dry (not in water) and on a supported surface per the Config data; fails if a marker is added outside. Files: tests/test_quarry_markers.luau (new), src/shared/Config (read only). Check: python tools/run_tests.py.
 163. **C163** - MAP: finish any region whose landmarks or salvage spots are marked missing in docs/MAP_STATUS.md (BACKLOG X9), data-first in Config; add or extend a test that checks each one. Files: docs/MAP_STATUS.md, src/shared/Config (map data). Check: python tools/run_tests.py; MapAudit offline ALL PASS. Stop at 3 regions and report the rest.
@@ -114,14 +119,14 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 9. **G52 (`954c95c`) — DONE:** Audio cue audit & event hooks (`Config/Audio.luau`, `AudioFx.client.luau`, `tests/test_audio_fallback.luau`, `docs/UI_SOUND_AUDIT.md`) for `purchase`, `levelUp`, `towHooked`.
 10. **G53 (`6fa21dc`) — DONE:** Friendly empty/error wording pass (`Strings.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`).
 **NEW (G54-G63): build these next, in order, commit per task. Owner wants real features and polish, not tests.**
-1. **G54** - BUILD winch rescue UI for the new Winch daily job: stuck-truck marker, rope/tension indicator, rescue progress bar and payout toast, flag-gated, phone-safe.
+1. **G54** (rerouted to Claude C168-C171) - BUILD winch rescue UI for the new Winch daily job: stuck-truck marker, rope/tension indicator, rescue progress bar and payout toast, flag-gated, phone-safe.
 2. **G55** - BUILD icons and garage cards for the new Recovery Buggy and Heavy Wrecker tow vehicles (icon keys, shop entries, stat bars).
 3. **G56** - BUILD 3D look for Recovery Buggy and Heavy Wrecker: simple low-poly models or recolored existing rigs with wheels, wired like other vehicles.
-4. **G57** - BUILD recipes and garage keys UI: recipe list with owned parts, craft button with confirm, key badge on locked garages.
+4. **G57** (rerouted to Claude C168-C171) - BUILD recipes and garage keys UI: recipe list with owned parts, craft button with confirm, key badge on locked garages.
 5. **G58** - BUILD storm weekend visuals: rain/dust particles, darker sky tint, wind sound cue, respects low graphics and reduced motion.
-6. **G59** - BUILD comeback gift and streak catch-up popup: friendly card, claim button, reduced-motion safe.
+6. **G59** (rerouted to Claude C168-C171) - BUILD comeback gift and streak catch-up popup: friendly card, claim button, reduced-motion safe.
 7. **G60** - BUILD report/mute/block UI for chat and trade: small menu on player names, confirm step, clear feedback.
-8. **G61** - BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop.
+8. **G61** (rerouted to Claude C168-C171) - BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop.
 9. **G62** - POLISH garage and shop: smooth card transitions, better empty states, vehicle turntable preview in the garage.
 10. **G63** - POLISH map: region unlock celebration, route line to the next objective, nicer pins for jobs and winch rescues.
 
