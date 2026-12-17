@@ -135,6 +135,11 @@ def step_flags_doc():
     return (1, "flags missing from docs/LAUNCH.md: " + ", ".join(missing)) if missing else (0, f"ok ({len(names)} flags)")
 
 
+def step_py_tests():
+    """C162/C165: the source-reading python tests (quarry markers, service loop budget)."""
+    return run([sys.executable, "-m", "unittest", "tests.test_quarry_markers", "tests.test_service_loops"])
+
+
 def step_tests():
     return run([sys.executable, "tools/run_tests.py", "--require-types"], timeout=1500)
 
@@ -155,6 +160,7 @@ def main():
         ("remotes documented", step_remotes_doc),
         ("remote coverage", step_remote_coverage),
         ("flags in launch plan", step_flags_doc),
+        ("source-reading tests", step_py_tests),
     ]
     if not args.quick:
         steps.append(("compile + types + tests", step_tests))
