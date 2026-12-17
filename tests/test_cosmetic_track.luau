@@ -16,3 +16,16 @@ end
 for _, r in C.RUNGS do
 	check(have[r.discovery] == true, r.id .. " has a paint")
 end
+-- C159: display line
+check(
+	C.nextLine({ totalEarned = 1000 }, {}) == "Next paint: Earn $25,000 in total sales (1000/25000)",
+	"first rung line"
+)
+check(
+	C.nextLine({ rescues = 99 }, { track_slate = true }):find("%(10/10%)") ~= nil,
+	"second rung capped"
+)
+check(
+	C.nextLine({}, { track_slate = true, track_ember = true, track_royal = true }) == "",
+	"all unlocked gives none"
+)

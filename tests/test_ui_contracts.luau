@@ -55,6 +55,7 @@ local MODAL_PANELS: { [string]: boolean } = {
 -- HUD widgets, bottom bars, notifications, and debug overlays that are NOT centered modals.
 local HUD_WIDGETS: { [string]: boolean } = {
 	["PassToast.client.luau"] = true,
+	["CosmeticNext.client.luau"] = true,
 	["LegendGoal.client.luau"] = true,
 	["TrialUi.client.luau"] = true,
 	["CarShowBoard.client.luau"] = true,

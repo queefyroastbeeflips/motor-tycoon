@@ -44,4 +44,19 @@ function CosmeticTrack.newlyEarned(
 	return out
 end
 
+-- C159: display line for the next rung not yet unlocked, "Next paint: <text> (have/need)"; "" when all are unlocked.
+function CosmeticTrack.nextLine(
+	stats: { [string]: any },
+	discoveries: { [string]: boolean }
+): string
+	for _, r in CosmeticTrack.RUNGS do
+		if not discoveries[r.discovery] then
+			local v = stats[r.stat]
+			local have = if type(v) == "number" then math.min(math.floor(v), r.need) else 0
+			return ("Next paint: %s (%s/%s)"):format(r.text, tostring(have), tostring(r.need))
+		end
+	end
+	return ""
+end
+
 return CosmeticTrack

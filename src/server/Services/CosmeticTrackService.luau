@@ -24,6 +24,8 @@ function CosmeticTrackService.check(player: Player): number
 	if #got > 0 then
 		DataService.markDirty(player)
 	end
+	-- Display only: the client shows this attribute.
+	player:SetAttribute("CosmeticNext", CosmeticTrack.nextLine(data.stats, data.discoveries))
 	return #got
 end
 
