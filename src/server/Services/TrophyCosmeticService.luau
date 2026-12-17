@@ -7,15 +7,16 @@ local TrophyCosmeticService = {}
 -- Top 3 players this week: { name, gain }
 TrophyCosmeticService.TOP_EARNERS = {} -- will be set by publish()
 
--- When weeklyBoard is ON and a player's gain exceeds their last week's, they get trophy cosmetic reward
+-- Publish the top 3 earners to ReplicatedStorage for client display
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 TrophyCosmeticService.REWARD_THRESHOLD = 50 -- minimum gain above last week to award trophy (configurable)
+TrophyCosmeticService.PUBLISH_DELAY = 1 -- seconds between updates
 
+local Players = game:GetService("Players")
+local WeeklyBoardConfig = require(ReplicatedStorage.Shared.Config.WeeklyBoard)
 local Flags = require(script.Parent.Parent.Flags)
 local DataService = require(script.Parent.DataService)
 local Ledger = require(script.Parent.Ledger)
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
-local WeeklyBoard = require(ReplicatedStorage.Shared.Config.WeeklyBoard)
 
 -- Current week as days since start of server
 local currentWeek = function(): number
@@ -87,6 +88,7 @@ function TrophyCosmeticService.onNewWeekGain(player: Player, weeks: number, newG
 	end
 end
 
+-- Publish the top 3 earners to ReplicatedStorage for client display
 function TrophyCosmeticService.publish()
 	if not Flags.enabled("weeklyBoard") then
 		return
@@ -101,18 +103,36 @@ function TrophyCosmeticService.publish()
 		end
 	end
 
-	TrophyCosmeticService.TOP_EARNERS = WeeklyBoard.top(entries) -- use WeeklyBoard's top() function
+	-- Sort entries by gain (descending)
+	table.sort(entries, function(a, b)
+		return a.gain > b.gain
+	end)
 
-	-- Update player discovery states with their trophy level
-	local weeklyEntry = entries[1] -- assume we're ranking this week
-	if weeklyEntry and weeklyEntry.gain > 0 then
-		local data = DataService.get(Players[1])
-		if not data.discoveries.trophy_level then
-			data.discoveries.trophy_level = 1
+	-- Get top 3
+	local topEntries = {}
+	for _, entry in ipairs(entries) do
+		if #topEntries < 3 then
+			table.insert(
+				topEntries,
+				{ name = entry.name, gain = math.floor(entry.gain * 100) .. " pts" }
+			)
 		end
 	end
+
+	TrophyCosmeticService.TOP_EARNERS = topEntries
+
+	-- Format for display as JSON string (easier to read on Roblox screen)
+	local displayName = ""
+	for _, e in ipairs(topEntries) do
+		displayName = displayName
+			.. string.format("[%d] %s - %s pts\n", #topEntries, e.name, e.gain)
+	end
+
+	-- Publish to ReplicatedStorage attribute for client UI to read
+	ReplicatedStorage:SetAttribute("WeeklyBoard", displayName or "[No earners this week]")
 end
 
+-- Start the service that publishes every PUBLISH_DELAY seconds when flag is ON
 function TrophyCosmeticService.start()
 	task.spawn(function()
 		while true do
@@ -120,20 +140,8 @@ function TrophyCosmeticService.start()
 				break
 			end
 
-			local thisWeek = currentWeek()
-			local entries = {}
-
-			for _, p in ipairs(Players:GetPlayers()) do
-				local w = currentWeek()
-				local gain = TrophyCosmeticService.playerWeeklyGain(p, w)
-				if gain then
-					table.insert(entries, { name = p.DisplayName or "No Name", gain = gain })
-				end
-			end
-
-			TrophyCosmeticService.TOP_EARNERS = WeeklyBoard.top(entries)
-
-			task.wait(3600) -- update hourly (or every 1 hour since os.time() is updated hourly)
+			TrophyCosmeticService.publish()
+			task.wait(TrophyCosmeticService.PUBLISH_DELAY)
 		end
 	end)
 end
