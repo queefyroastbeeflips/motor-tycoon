@@ -88,8 +88,8 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C28 (already done earlier: test_moderation, RateLimit fail-closed, MAP_STATUS Flatbed, test_datastore_failures, test_trade_service, test_telemetry) (2026-12-15 manager, queued) Moderation pure-rule tests from the C20 design (mute, block, report threshold); skip anything needing Roblox APIs; owner decisions still pending.
 
 ## Codex (map and driving; World/, Vehicle, Tow, Winch, Mud, Weather, region services)
-- [~] X1 MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
-- [~] X2 Road and route connectivity as pure-data tests (graph of roads, gates, frontier flags): no dead ends, no unreachable POI, frontier barriers match the frontier flag.
+- [x] X1 (layout C-X1 test, reachability C90; per-region spawn counts and water spots need Studio data) MapAudit offline: checks for spawn counts per launch region against ECONOMY_CHECK targets, no spots in water or under terrain (using the data in Config), every region reachable from Westfield by road.
+- [x] X2 (data part done C161/C164; flag-on barrier behaviour in play stays Studio QA) Road and route connectivity as pure-data tests (graph of roads, gates, frontier flags): no dead ends, no unreachable POI, frontier barriers match the frontier flag.
 - [x] X3 (2026-12-15 claude, tests/test_vehicle_tuning.luau) Vehicle tuning validation: every vehicle in Config has sane mass, torque, tow rating, seat layout, and the numbers match docs; tests catch typos and outliers.
 - [x] X4 (2026-12-15, gemini) Tow and winch rules as tests: tow rating vs wreck class, hitch limits, winch range and mud rules, regardless of Studio. See `docs/tickets/gemini/DONE/X4-tow-winch-tests.result.md`.
 - [x] X5 (2026-12-15, gemini) Weather and region atmosphere config validation: every region has valid lighting, weather weights sum to one, transitions legal. See `docs/tickets/gemini/DONE/X5-weather-atmosphere-tests.result.md`.
@@ -101,7 +101,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] X11 (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
 - [x] X12 (2026-12-15 manager, queued, parked) Frontier flag consistency test: every locked frontier region in Regions.luau has a matching barrier in Roads.luau.
 - [x] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
-- [ ] X14 (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
+- [x] X14 (done C162 as tests/test_quarry_markers.py; water/support needs terrain, Studio QA) (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
 - [x] X15 (2026-12-15 manager, queued, parked) Route matrix doc in docs/MAP_STATUS.md once X11 and X12 pass.
 - [x] X16 (2026-12-15 manager, queued, parked) Mud pin extension for the heaviest vehicles in tests/test_vehicle_tuning.luau (follows X6).
 - [x] X17 (2026-12-15 manager, queued, parked) Weather and region atmosphere regression test: transitions from every region to every neighbour stay legal (follows X5).

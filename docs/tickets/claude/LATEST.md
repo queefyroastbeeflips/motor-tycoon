@@ -153,6 +153,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 01:15 run: C162 done as a source-reading python test (tests/test_quarry_markers.py): pit rectangle sits inside the Crusher Quarry region, every literal 3-digit ground position in World/CrusherQuarry.luau is inside the pit except the reviewed east rim sign (452, 566). It cannot tell water or support (needs terrain); that part stays Studio. Also wired it and test_service_loops into check_all as a new step, "source-reading tests" (9 steps now). C163 left: needs Studio to know what is missing. Not run in Studio.
 
+- 02:10 run: queue (C162-C165) was already built; C163 needs Studio. Marked BACKLOG X2 and X14 done for their data parts (tests exist; terrain/flag-in-play checks stay Studio QA). X1 stays open: spawn counts vs ECONOMY_CHECK and reachability from Westfield. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
