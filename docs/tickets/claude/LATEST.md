@@ -147,6 +147,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 00:10 run: queue empty (C90-C97, C108, C143-C160 all done). Built tests/test_region_layout.luau (X1 data part): unique ids/names, every region inside the map, centre in map, no two regions overlap, OPEN names real regions. Passes first time, no Config change. X14 (quarry markers dry and supported) needs terrain height, so it stays Studio/map-lane work. Not run in Studio.
 
+- 00:15 run: C161 (X2 data part) done. test_road_connectivity now also checks driving checkpoints sit on a road and inside the map, every road segment stays inside the map, and each road is at least 30 studs long with a width. Passes, no Config change. X2 stays [~]: frontier-barrier vs flag needs Studio. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

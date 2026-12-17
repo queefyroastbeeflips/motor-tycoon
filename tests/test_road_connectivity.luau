@@ -124,3 +124,22 @@ for _, id in ids do
 	end
 end
 print("road islands: " .. table.concat(islands, ","))
+
+-- C161 (X2): every driving checkpoint lies on a road, and every road stays inside the map.
+for _, c in Roads.CHECKPOINTS do
+	local clearance = Roads.clearance(c.position)
+	check(clearance < 14, "checkpoint on a road: " .. c.name)
+	check(Regions.inMap(c.position.X, c.position.Z), "checkpoint inside map: " .. c.name)
+end
+for _, s in segs do
+	check(
+		Regions.inMap(s.a.X, s.a.Z) and Regions.inMap(s.b.X, s.b.Z),
+		"road inside map: " .. s.roadId
+	)
+end
+-- No road is a stub: each has at least 2 points of length and a positive width.
+for _, id in ids do
+	local road = Roads.get(id)
+	check(road ~= nil and Roads.length(road :: any) >= 30, "road long enough: " .. id)
+	check(#byRoad[id] >= 1 and byRoad[id][1].width > 0, "road has width: " .. id)
+end
