@@ -46,6 +46,20 @@ class ServiceLoops(unittest.TestCase):
                         bad.append(f"{p.name}:{i + 1} wait under 1s")
         self.assertEqual(bad, [], "busy loop in server service")
 
+    def test_season1_sweeps_are_slow(self):
+        """C165: Season 1 sweeps (crew wages, car show board, happenings, legend contract) wait 5 s or more per pass."""
+        names = ["YardCrewService", "CarShowService", "HappeningsService", "LegendContractService", "TimeTrialService", "CosmeticTrackService"]
+        bad = []
+        for name in names:
+            lines = (SERVICES / (name + ".luau")).read_text(encoding="utf-8").splitlines()
+            for i, line in enumerate(lines):
+                if re.match(r"[ 	]*while true do", line):
+                    body = chr(10).join(lines[i : i + 30])
+                    nums = [float(m.group(1)) for m in re.finditer(r"wait[(]([0-9.]+)[)]", body)]
+                    if not nums or max(nums) < 5:
+                        bad.append(f"{name}:{i + 1}")
+        self.assertEqual(bad, [], "Season 1 sweep waits under 5 s")
+
     def test_checker_catches_busy_loop(self):
         body = "while true do\n  x = x + 1\nend"
         self.assertEqual([m.group(1) for m in WAIT.finditer(body)], [])

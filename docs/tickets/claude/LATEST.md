@@ -155,6 +155,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 02:10 run: queue (C162-C165) was already built; C163 needs Studio. Marked BACKLOG X2 and X14 done for their data parts (tests exist; terrain/flag-in-play checks stay Studio QA). X1 stays open: spawn counts vs ECONOMY_CHECK and reachability from Westfield. Not run in Studio.
 
+- 02:11 run: C165 extended: tests/test_service_loops.py now fails if any Season 1 sweep (crew wages, car show board, happenings, legend contract) waits under 5 s per pass. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
