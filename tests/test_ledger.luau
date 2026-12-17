@@ -65,6 +65,7 @@ for _, kind in
 		"recovery",
 		"trial",
 		"recall",
+		"goal",
 		"legend",
 	}
 do

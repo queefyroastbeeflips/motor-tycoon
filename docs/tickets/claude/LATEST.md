@@ -183,6 +183,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 08:11 run: C177: new tests/test_ledger_kinds.py checks every literal Ledger.source/sink kind is in Ledger.KINDS. It found a real gap: the truck recall fee (recallFee flag, off) sinks "recall", which was unlisted and would have warned each time. Added recall = Gameplay to KINDS and the ledger test list. Wired into check_all. Not run in Studio.
 
+- 09:10 run: C187 BUILT (flag goalsBoard, off): Config/Goals (3 daily + 3 weekly goals, tier rotates by day), GoalsService (progress = stat change since period start, auto-pays finished goals, Ledger kind goal, daily streak bonus), GoalsBoard.client (Goals button + panel, display only, no tween), test_goals. Studio check owed: button/panel fit at 360x640 and a goal paying once. Not run in Studio. Other C178-C186 still open.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

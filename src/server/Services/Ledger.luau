@@ -94,6 +94,7 @@ Ledger.KINDS = {
 	upgrade = "Shop",
 	plot = "Shop",
 	fee = "Gameplay",
+	goal = "Gameplay", -- C187: daily and weekly goal rewards
 	recall = "Gameplay", -- C177: truck recall fee sink
 	parts = "Shop",
 	decor = "Shop",

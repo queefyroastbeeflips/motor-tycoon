@@ -89,6 +89,7 @@ require(Services.HealthService).start()
 require(Services.LegendContractService).start()
 require(Services.HappeningsService).start() -- C95, flag happenings
 require(Services.CarShowService).start() -- C154, flag carShow, display only
+require(Services.GoalsService).start() -- C187, flag goalsBoard
 require(Services.JobService).start()
 
 -- Every client -> server remote is rate limited (Util/RateLimit, docs/REMOTES.md) and validated here before

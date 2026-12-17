@@ -101,6 +101,7 @@ Week 1 rule: ship the on list as is. Add at most one off flag per Saturday slot,
 - `legendContract`: C100: daily Ironworks Teardown (LegendContractService); no wreck model yet
 - `yardCrew`: C99: yard crew, wages and storage (YardCrewService); no remote or UI yet
 - `skillRanks`: C98: four skills with ranks (SkillService); perks published as attributes
+- `goalsBoard`: C187: Daily and Weekly goals board (GoalsService pays finished goals, Goals button panel)
 - `carShow`: C96: Car Show top-5 list (Config/CarShow, pure; no service or UI yet)
 - `cosmeticTrack`: C94: free play-earned paints (CosmeticTrackService)
 - `legendQuest`: C93: three chained goals after tier 3 (LegendQuestService)

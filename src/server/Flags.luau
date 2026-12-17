@@ -57,6 +57,7 @@ local state: { [string]: boolean } = {
 	legendContract = false, -- C100: daily Ironworks Teardown (LegendContractService); no wreck model yet
 	yardCrew = false, -- C99: yard crew, wages and storage (YardCrewService); no remote or UI yet
 	skillRanks = false, -- C98: four skills with ranks (SkillService); perks published as attributes
+	goalsBoard = false, -- C187: Daily and Weekly goals board (GoalsService, Config/Goals, GoalsBoard.client)
 	carShow = false, -- C96: Car Show top-5 board (CarShowService publishes CarShowBoard; CarShowBoard.client shows it)
 	cosmeticTrack = false, -- C94: free play-earned paints (CosmeticTrackService)
 	legendQuest = false, -- C93: three chained goals after tier 3 (LegendQuestService)
