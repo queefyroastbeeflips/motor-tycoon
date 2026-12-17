@@ -666,3 +666,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 05:13 UTC [claude] run 1 ended with 2 open items left; starting the next run now
 
 - 2026-12-17 06:15 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-17 06:30 UTC [manager] 00:30 CST queued 4 tasks: claude C162-C165 (codex cooldown to 12-18 22:01 local, gemini 0% weekly to 12-20). CI main green on 3f087eb.
