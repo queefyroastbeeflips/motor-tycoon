@@ -95,3 +95,7 @@ Never write `.money = ` outside Ledger.luau, DataService.luau or WorldService.lu
 
 ## Fix it yourself (owner rule 2026-12-15)
 If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad doc, idle queue), fix it in this run and note it in one line. Do not wait for the owner and do not just report it. Only publishing, credentials and spending are owner-only.
+
+
+## Build over tests (owner decision 2026-12-17)
+The owner wants real development. At most 1 TEST task in every 4 commits, and only for code you just wrote. When the queue has no BUILD task left, write 8 new BUILD tasks yourself from docs/IDEAS.md, docs/MAP_FUN_PLAN.md, docs/GAME_LOOPS_AND_FUN.md and docs/RELEASE_PLAN.md and keep going. A new feature must be visible to the player (UI, content, reward), not just a data check.
