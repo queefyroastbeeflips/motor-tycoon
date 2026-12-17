@@ -191,6 +191,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 10:10 run: C185 BUILT: the shared event bonus (pool grows with players) and toast already existed. Added flag eventTeamBonus (off), EventParticipation.resultLine, an EventResult attribute set when an event pays, and EventResult.client (one line, 8 s, no tween). Tests in test_events. Studio check: line shows after an event and does not overlap the weekly board at 360x640. Not run in Studio.
 
+- 10:14 run: C184 part BUILT: mud patch size already follows weather (MudScale). Added flag weatherMud (off), Weather.chipText, a WeatherChip attribute, WeatherChip.client (small chip, no tween), tests in test_goals. NOT done: vehicle slowdown in rain and dry-weather shrink beyond scale 1. Studio check: chip position at 360x640. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

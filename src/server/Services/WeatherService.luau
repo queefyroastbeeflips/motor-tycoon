@@ -38,6 +38,12 @@ function WeatherService.set(stateId: string, seconds: number?, thenState: string
 	local previous = Workspace:GetAttribute("Weather")
 	Workspace:SetAttribute("Weather", stateId)
 	Workspace:SetAttribute("MudScale", state.mudScale)
+	Workspace:SetAttribute(
+		"WeatherChip",
+		if require(script.Parent.Parent.Flags).enabled("weatherMud")
+			then Weather.chipText(stateId)
+			else nil
+	) -- C184, display only
 	deadline = os.clock() + (seconds or math.random(Weather.MIN_SECONDS, Weather.MAX_SECONDS))
 	forcedNext = thenState
 	if previous ~= stateId and previous ~= nil then

@@ -57,3 +57,10 @@ check(#top == 3, "top three only")
 check(top[1].name == "c" and top[2].name == "a" and top[3].name == "b", "order and tie by name")
 check(#W.top({}) == 0 and W.lines({})[1] == "Nobody has earned this week yet", "empty board text")
 check(W.lines(top)[1] == "1. c - $900", "board line")
+
+-- C184 weather chip
+local WX = load("Weather")
+check(WX.chipText("Rain") == "Rain - mud +25%", "rain chip")
+check(WX.chipText("Storm") == "Storm - mud +50%", "storm chip")
+check(WX.chipText("Clear") == "Clear - mud normal", "clear chip")
+check(WX.chipText("Bogus") == "" and WX.chipText(nil) == "", "unknown is empty")

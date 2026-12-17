@@ -29,4 +29,17 @@ function Weather.mudScaleOf(stateId: string?): number
 	return if s then s.mudScale else 1
 end
 
+-- C184: HUD chip text, e.g. "Rain - mud +25%". Clear shows "Clear - mud normal".
+function Weather.chipText(stateId: string?): string
+	local s = if stateId then Weather.STATES[stateId] else nil
+	if not s then
+		return ""
+	end
+	local pct = math.floor((s.mudScale - 1) * 100 + 0.5)
+	if pct == 0 then
+		return s.label .. " - mud normal"
+	end
+	return string.format("%s - mud %+d%%", s.label, pct)
+end
+
 return Weather
