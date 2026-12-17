@@ -419,4 +419,25 @@ function MapZones.pinPulseScale(clockSec: number, reducedMotion: boolean): numbe
 	return 0.9 + wave * 0.2
 end
 
+-- G63: geometry of the route line from the player dot (ax, ay) to the pin (bx, by), in canvas pixels.
+-- Returns centre x/y, length and rotation in degrees for a thin Frame; nil when the points are the same.
+function MapZones.routeLine(
+	ax: number,
+	ay: number,
+	bx: number,
+	by: number
+): { x: number, y: number, length: number, angle: number }?
+	local dx, dy = bx - ax, by - ay
+	local length = math.sqrt(dx * dx + dy * dy)
+	if length < 1 then
+		return nil
+	end
+	return {
+		x = (ax + bx) / 2,
+		y = (ay + by) / 2,
+		length = length,
+		angle = math.deg(math.atan2(dy, dx)),
+	}
+end
+
 return MapZones

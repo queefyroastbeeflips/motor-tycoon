@@ -609,6 +609,17 @@ do
 	pInner.Parent = pinMarker
 end
 
+-- G63: thin line from the player dot to the pin. A plain rotated Frame, no tween.
+local routeLine = Instance.new("Frame")
+routeLine.Name = "RouteLine"
+routeLine.AnchorPoint = Vector2.new(0.5, 0.5)
+routeLine.BackgroundColor3 = UiKit.PALETTE.GOLD
+routeLine.BackgroundTransparency = 0.4
+routeLine.BorderSizePixel = 0
+routeLine.Visible = false
+routeLine.ZIndex = 8
+routeLine.Parent = canvas
+
 local pinReadout = Instance.new("TextLabel")
 pinReadout.Name = "PinReadout"
 pinReadout.BackgroundColor3 = UiKit.PALETTE.INK
@@ -1079,6 +1090,7 @@ local function updatePinVisuals()
 	local pinVal = player:GetAttribute("MapPinPos")
 	if typeof(pinVal) ~= "Vector3" then
 		pinMarker.Visible = false
+		routeLine.Visible = false
 		clearPinBtn.Visible = false
 		pinReadout.Text = "Tap map to set pin"
 		return
@@ -1104,6 +1116,23 @@ local function updatePinVisuals()
 		readoutText = if pinLabel then ("Pin: " .. pinLabel) else "Pin active"
 	end
 	pinReadout.Text = if waypointVisible then readoutText else (readoutText .. " (Hidden)")
+
+	routeLine.Visible = false
+	if waypointVisible and root and root:IsA("BasePart") then
+		local from = toCanvas(root.Position.X, root.Position.Z)
+		local geo = MapZones.routeLine(
+			math.clamp(from.X, 0, MAP_SIZE),
+			math.clamp(from.Y, 0, MAP_SIZE),
+			math.clamp(cPos.X, 0, MAP_SIZE),
+			math.clamp(cPos.Y, 0, MAP_SIZE)
+		)
+		if geo then
+			routeLine.Position = UDim2.fromOffset(geo.x, geo.y)
+			routeLine.Size = UDim2.fromOffset(geo.length, 2)
+			routeLine.Rotation = geo.angle
+			routeLine.Visible = true
+		end
+	end
 end
 
 local function wreckPositionOf(inst: Instance): Vector3?

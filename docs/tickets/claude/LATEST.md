@@ -169,6 +169,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 06:10 run: queue empty (C168-C171 done). Checked G55/G58/G60: Recovery Buggy and Heavy Wrecker shop/icons/stats, RainStorm/DustStorm and ReportMenu already exist; G56 (3D models) needs Studio. Built part of G63: RegionWelcome banner ("Welcome to <place>" once per place per session, 4 s, no tween, display only) with RegionWelcomeHelper tests. Route line and pins from G63 not done. Studio check owed: banner position at 360x640 vs HappeningBanner. Not run in Studio.
 
+- 06:14 run: G63 route line done: the full map now draws a thin gold line from your dot to the waypoint pin (MapZones.routeLine geometry, tested in test_map_zones; plain rotated Frame, no tween, hidden with the pin filter). Pins/region welcome were already done. Studio check owed: line looks right on the full map at 360x640. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

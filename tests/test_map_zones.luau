@@ -274,3 +274,13 @@ end
 -- C152: legend story line
 check(MapZones.storyLine("A dusty sedan") == "Last story: A dusty sedan", "story line")
 check(MapZones.storyLine("") == "" and MapZones.storyLine(nil) == "", "no story hidden")
+
+-- G63: route line geometry
+do
+	local l = MapZones.routeLine(0, 0, 30, 40) :: any
+	check(l.x == 15 and l.y == 20 and l.length == 50, "route line centre and length")
+	check(math.abs(l.angle - 53.13) < 0.01, "route line angle")
+	check(MapZones.routeLine(5, 5, 5, 5) == nil, "same point has no line")
+	local w = MapZones.routeLine(10, 0, 0, 0) :: any
+	check(math.abs(w.angle - 180) < 0.01, "pointing west is 180 degrees")
+end
