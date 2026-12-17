@@ -1,6 +1,6 @@
 OWNER CONFIRMED (2026-12-14, Parker): place 104536036654705 (universe 10780541589, window title "Motor Tycoon: Salvage and Haul") is the main game place and the development place. It is not live yet. AIs may open it, playtest, run audits and flip dev flags there through the lock. AIs never publish, never File > Publish, never Save to Roblox and never call save_place or close_place; the owner does the release click. Code reaches Studio through the repo and Rojo, not by editing scripts in Studio. Studio QA must NOT stop because the place name looks like the real game; that is expected.
 
-owner: none
+owner: qa, since: 2026-12-17T09:41Z
 note: whoever needs the Studio GUI writes "owner: <build|map|planner>, since: <UTC time>", commits and pushes this file, and writes "owner: none, since: 2026-12-08T05:05Z time> when done. A lock older than 30 minutes is stale.
 
 ONE STUDIO RULE (owner, 2026-12-03). Applies to every lane.
