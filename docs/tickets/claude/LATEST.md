@@ -121,6 +121,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 17:12 run: C150 done. vehicleBought telemetry sent for the three big trucks (log-only, pcall, telemetry flag). All defined telemetry events are now sent. Not run in Studio.
 
+- 18:10 run: C149 (manager, rank-up toast) done. A rank rising on the Skill Ranks attributes shows "Rank up: <title>" in the pass toast label, no tween, join values ignored. Tested in SkillsHelper. Note: manager ids C149/C150 clash with my earlier telemetry C149/C150 (both done). Studio check owed: with skillRanks on, rank up and see the toast at 360x640. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

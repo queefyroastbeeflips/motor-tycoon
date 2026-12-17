@@ -20,3 +20,15 @@ check(
 	H.topLine(S, H.rows(S, { exploring = 80, salvage = 300 })):find("max rank") ~= nil,
 	"max rank state"
 )
+
+-- C149: rank-up toast text
+check(
+	H.rankUpText(S, "salvage", 1, 2) == "Rank up: " .. S.title(S.get("salvage"), 2),
+	tostring(H.rankUpText(S, "salvage", 1, 2))
+)
+check(H.rankUpText(S, "salvage", nil, 2) == nil, "join value ignored")
+check(
+	H.rankUpText(S, "salvage", 2, 2) == nil and H.rankUpText(S, "salvage", 3, 2) == nil,
+	"no change or drop"
+)
+check(H.rankUpText(S, "nope", 1, 2) == nil, "unknown skill")

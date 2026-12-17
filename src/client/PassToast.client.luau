@@ -105,6 +105,50 @@ player:GetAttributeChangedSignal("PassClaims"):Connect(function()
 	end)
 end)
 
+-- C149: skill rank-up toast. Ranks present at join are only remembered, never shown.
+local SkillRanks = require(
+	game:GetService("ReplicatedStorage")
+		:WaitForChild("Shared")
+		:WaitForChild("Config")
+		:WaitForChild("SkillRanks")
+)
+local SkillsHelper = require(script.Parent:WaitForChild("SkillsHelper"))
+local lastRank: { [string]: number } = {}
+for name, value in player:GetAttributes() do
+	if string.sub(name, 1, 10) == "SkillRank_" and typeof(value) == "number" then
+		lastRank[name] = value
+	end
+end
+player.AttributeChanged:Connect(function(name)
+	if string.sub(name, 1, 10) ~= "SkillRank_" then
+		return
+	end
+	local value = player:GetAttribute(name)
+	local after = if typeof(value) == "number" then value else nil
+	local before = lastRank[name]
+	if after then
+		lastRank[name] = after
+	else
+		lastRank[name] = nil
+	end
+	local text = SkillsHelper.rankUpText(SkillRanks, string.sub(name, 11), before, after)
+	if not text then
+		return
+	end
+	claimToken += 1
+	local mine = claimToken
+	token += 1
+	label.Size = UDim2.fromOffset(280, 26)
+	label.Text = text
+	label.Visible = true
+	task.delay(SHOW, function()
+		if mine == claimToken then
+			label.Visible = false
+			label.Size = UDim2.fromOffset(180, 26)
+		end
+	end)
+end)
+
 local initial = player:GetAttribute("PassXp")
 if typeof(initial) == "number" then
 	last = initial

@@ -79,4 +79,16 @@ function SkillsHelper.topLine(S: any, rows: { Row }): string
 		.. nextTitle
 end
 
+-- C149: toast text when a skill rank rises. nil for unknown skills, no change, a drop, or no earlier value.
+function SkillsHelper.rankUpText(S: any, skillId: string, before: number?, after: number?): string?
+	if before == nil or after == nil or after <= before then
+		return nil
+	end
+	local skill = S.get(skillId)
+	if not skill then
+		return nil
+	end
+	return "Rank up: " .. S.title(skill, after)
+end
+
 return SkillsHelper
