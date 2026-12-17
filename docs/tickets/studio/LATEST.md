@@ -1,3 +1,20 @@
+# Studio QA 2026-12-17T00:45Z (cron): DevQA 17/17, MapAudit ALL PASS on main 6a0340d
+- Build checked: repo main 6a0340d (C146 to C150 since last tested e7b73d3: pass toast, skill rank-up toast, crew paid toast, telemetry events). Studio b99ad2b3-..., place 104536036654705 (dev place; Play only, nothing saved or published). Build sync CURRENT: DevQAService 8207 chars = repo, YardCrewService 4821 = repo, PassHelper, PassToast and SkillsHelper present.
+- VERIFIED: MapAudit SUMMARY ALL PASS (pass 572, fail 0, parts 25364, road parts 921).
+- VERIFIED: DevQA 17 of 17 passed (wear schema 17 round trip, Season 1 save round trip, pass level 1 at 310, crew hire tier 3 fee 25000, anti-exploit alerts 0).
+- VERIFIED: Client PlayerGui has PassToast, PassUi, SeasonPassUi, SkillsUi, CrewUi, JobsUi, ConvoyUi. Console shows no script errors; only the Assistant plugin version-change warning (Studio noise).
+- NOT TESTED: the pass, skill rank-up and crew paid toasts firing in live Play (need a driven tow, a tier 3 crew hire with $25000 and a rank-up), telemetry events at runtime, DataStore save/rejoin in the _TEST store, C115 event bridge, Dustbowl radio rumour, pixel and size checks.
+
+## Failures for lanes
+- none
+
+## Suggested next checks
+- Drive a tow plus a crew hire in Play and confirm each toast shows once and cash drops by the fee.
+- Play, buy, stop, Play for save/rejoin against the _TEST store.
+- Watch output for telemetry lines after a contract, a tier up and a vehicle purchase.
+
+Previous report follows.
+
 # Studio QA 2026-12-16T21:42Z (cron): DevQA 17/17, MapAudit ALL PASS on main e7b73d3
 - Build checked: repo main e7b73d3 (C143, C144, C145 since last tested 72cbea1). Studio b99ad2b3-..., place 104536036654705 (dev place; Play only, nothing saved or published). Build sync CURRENT: DevQAService 8207 chars = repo; CrewHelper, CrewUi, SkillsUi, PassUi, SeasonPassUi, JobsUi present in Edit; CrewHelper has the C145 wait text, YardCrewService has CrewWaiting.
 - VERIFIED: MapAudit SUMMARY ALL PASS (pass 572, fail 0, parts 25364, road parts 921).
