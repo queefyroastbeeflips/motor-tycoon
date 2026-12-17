@@ -177,6 +177,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 07:10 run: queue empty (C163/X9 Studio, C143 owner). Built C174: tests/test_print_tags.py fails on any one-line print() in src without a [Tag]; passes today; wired into check_all. Not run in Studio.
 
+- 07:12 run: C175 built: tests/test_flag_use.py fails if a flag in Flags.luau is never read anywhere in src (tradingKill is a reviewed exception, read inside Flags.luau). Passes for all 63 flags; wired into check_all. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
