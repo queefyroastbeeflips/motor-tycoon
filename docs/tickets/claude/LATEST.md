@@ -157,6 +157,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 02:11 run: C165 extended: tests/test_service_loops.py now fails if any Season 1 sweep (crew wages, car show board, happenings, legend contract) waits under 5 s per pass. Not run in Studio.
 
+- 03:12 run: queue was empty, so built C166 from MAP_STATUS (X9 data side): tests/test_plates.py reads World/Plates.luau and checks 30 plates P01-P30 in order, unique names, hints present, all inside Regions.MAP (x -2400..2400, z -500..3400), none within 10 studs of another. Wired into check_all. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
