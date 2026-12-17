@@ -137,6 +137,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 21:12 run: C156 done (time trial hook). New TrialAction remote (rate 2/4, flag timeTrials): start needs the player within 60 studs of the start line, finish is judged by the server clock, distance and speed cap; result goes back as the TrialLast display attribute. New TrialUi shows Start/Finish button near a start line. Gap: no offline test of the handler (service does not load offline); judge maths already tested. Studio check owed: flag on, drive Westfield start to end, finish accepted, too-early finish rejected, buttons fit at 360x640. Not run in Studio.
 
+- 22:10 run: C157 done. Ledger now knows kinds trial and legend (legend quest step reward had the same missing-kind warning). Test lists both. Studio re-test owed: timeTrials on, finish Westfield Dash, no Ledger warning. recall is a sink; not checked whether sink warns. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

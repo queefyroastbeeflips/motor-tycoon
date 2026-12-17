@@ -63,6 +63,8 @@ for _, kind in
 		"sinister",
 		"shop",
 		"recovery",
+		"trial",
+		"legend",
 	}
 do
 	check(Ledger.KINDS[kind] ~= nil, kind .. " is a known Ledger kind")

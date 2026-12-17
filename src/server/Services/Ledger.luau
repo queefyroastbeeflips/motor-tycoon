@@ -99,6 +99,8 @@ Ledger.KINDS = {
 	daily = "TimedReward",
 	rumor = "TimedReward",
 	code = "TimedReward", -- Config/Codes coin rewards (small, once per player)
+	trial = "TimedReward", -- C157: time trial reward
+	legend = "TimedReward", -- C157: Legend quest step reward
 } :: { [string]: string }
 
 Ledger.FUNNEL = { "spawn", "first_dismantle", "first_sell", "first_purchase", "first_contract" }
