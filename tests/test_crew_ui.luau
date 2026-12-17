@@ -51,3 +51,8 @@ local w = H.view(
 )
 check(w.storeRatio == 0.5 and w.wageText == "Wages $3,000 per 10 min", "store and wage text")
 check(H.view({ CrewStore = -4, CrewStoreCap = 10 }, 0).storeRatio == 0, "negative reads 0")
+
+-- C150 (manager): paid toast text
+check(H.paidText(3, 4500) == "Crew paid $4,500 (3 workers)", tostring(H.paidText(3, 4500)))
+check(H.paidText(1, 20) == "Crew paid $20 (1 worker)", "singular")
+check(H.paidText(0, 20) == nil and H.paidText(2, 0) == nil, "nothing paid")

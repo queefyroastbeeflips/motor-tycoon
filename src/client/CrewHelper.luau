@@ -66,4 +66,16 @@ function CrewHelper.view(a: { [string]: any }, money: number, nowSec: number?): 
 	}
 end
 
+-- C150 (manager): one toast line for a paid wage tick. nil when nothing was paid or no crew.
+function CrewHelper.paidText(crew: number, wage: number): string?
+	if crew <= 0 or wage <= 0 then
+		return nil
+	end
+	return "Crew paid $"
+		.. comma(wage)
+		.. " ("
+		.. crew
+		.. (if crew == 1 then " worker)" else " workers)")
+end
+
 return CrewHelper

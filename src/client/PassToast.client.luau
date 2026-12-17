@@ -149,6 +149,39 @@ player.AttributeChanged:Connect(function(name)
 	end)
 end)
 
+-- C150 (manager): crew paid toast, driven by the CrewPaidSeq counter; the value at join is ignored.
+local CrewHelper = require(script.Parent:WaitForChild("CrewHelper"))
+local lastPaidSeq = player:GetAttribute("CrewPaidSeq")
+player:GetAttributeChangedSignal("CrewPaidSeq"):Connect(function()
+	local seq = player:GetAttribute("CrewPaidSeq")
+	local before = lastPaidSeq
+	lastPaidSeq = seq
+	local wage = player:GetAttribute("CrewPaid")
+	local crew = player:GetAttribute("CrewCount")
+	if typeof(seq) ~= "number" or typeof(before) ~= "number" or seq <= before then
+		return
+	end
+	local text = CrewHelper.paidText(
+		if typeof(crew) == "number" then crew else 0,
+		if typeof(wage) == "number" then wage else 0
+	)
+	if not text then
+		return
+	end
+	claimToken += 1
+	local mine = claimToken
+	token += 1
+	label.Size = UDim2.fromOffset(280, 26)
+	label.Text = text
+	label.Visible = true
+	task.delay(SHOW, function()
+		if mine == claimToken then
+			label.Visible = false
+			label.Size = UDim2.fromOffset(180, 26)
+		end
+	end)
+end)
+
 local initial = player:GetAttribute("PassXp")
 if typeof(initial) == "number" then
 	last = initial

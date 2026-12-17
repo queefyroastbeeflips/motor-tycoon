@@ -94,6 +94,9 @@ function YardCrewService.tick(player: Player, now: number?): number
 		YardCrew.tick(Tiers.of(data.unlocks), crew, data.money, num(data.stats.crewStore), periods)
 	if wage > 0 then
 		Ledger.sink(player, "crew_wage", wage)
+		-- C150 (manager), display only: the client toasts when the sequence number rises
+		player:SetAttribute("CrewPaid", wage)
+		player:SetAttribute("CrewPaidSeq", num(player:GetAttribute("CrewPaidSeq")) + 1)
 	end
 	data.stats.crewStore = num(data.stats.crewStore) + kg
 	if waiting then
