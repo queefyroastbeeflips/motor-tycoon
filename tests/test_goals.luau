@@ -42,3 +42,18 @@ check(
 		and string.find(lines[3], "5 favors", 1, true) ~= nil,
 	"no rep shows next goal"
 )
+
+-- C181 weekly board
+local W = load("WeeklyBoard")
+local top = W.top({
+	{ name = "b", gain = 50 },
+	{ name = "a", gain = 50 },
+	{ name = "c", gain = 900 },
+	{ name = "d", gain = 0 },
+	{ name = "e", gain = 10 },
+	{ name = "f", gain = 0 / 0 },
+})
+check(#top == 3, "top three only")
+check(top[1].name == "c" and top[2].name == "a" and top[3].name == "b", "order and tie by name")
+check(#W.top({}) == 0 and W.lines({})[1] == "Nobody has earned this week yet", "empty board text")
+check(W.lines(top)[1] == "1. c - $900", "board line")

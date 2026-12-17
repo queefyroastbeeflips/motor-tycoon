@@ -66,6 +66,7 @@ local HUD_WIDGETS: { [string]: boolean } = {
 	["Celebrate.client.luau"] = true,
 	["Combo.client.luau"] = true,
 	["DailyChip.client.luau"] = true,
+	["WeeklyBoard.client.luau"] = true,
 	["TownPerks.client.luau"] = true,
 	["GoalsBoard.client.luau"] = true,
 	["DriveHud.client.luau"] = true,

@@ -7,7 +7,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 178. **C178** - BUILD Restoration project (IDEAS 4): rare barn-find chassis restored in 3 stages with salvage parts, then sell or display in the yard. Server service, Ledger kind, UI panel, flag restoration.
 179. **C179** - BUILD Night-only glowing wrecks (IDEAS 3): rare wrecks spawn only at night with better loot, glow marker visible from far, flag nightWrecks.
 180. **C180** - BUILD Rival scavenger trucks (IDEAS 7): AI trucks race players to Cargo Spill and Pileup events; if the AI wins the event pays less. Flag rivals.
-181. **C181** - BUILD Weekly haul leaderboard (IDEAS 9): weight hauled this week, top three get a trophy cosmetic, board UI in town, flag weeklyBoard.
+181. DONE (09:18 board built, flag weeklyBoard off; trophy cosmetic still open) **C181** - BUILD Weekly haul leaderboard (IDEAS 9): weight hauled this week, top three get a trophy cosmetic, board UI in town, flag weeklyBoard.
 182. **C182** - BUILD Garage customization (IDEAS 8): paint colors, name plate, trophy bolt-ons from finished contracts; UI in the garage, flag customize.
 183. **C183** - BUILD Machine adjacency chains (IDEAS 5): conveyor next to a press feeds it with a speed bonus; layout hint UI in the yard, flag adjacency.
 184. **C184** - BUILD Weather changes the map (IDEAS 2): rain grows mud patches and slows vehicles, dry weather shrinks them; HUD weather chip, flag weatherMud.
