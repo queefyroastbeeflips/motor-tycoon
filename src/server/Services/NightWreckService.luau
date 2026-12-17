@@ -57,6 +57,9 @@ function NightWreckService.get(): Model?
 end
 
 function NightWreckService.start()
+	if not require(script.Parent.Parent.Flags).enabled("nightWrecks") then
+		return -- kill switch (Flags.nightWrecks)
+	end
 	task.spawn(function()
 		while true do
 			task.wait(2)

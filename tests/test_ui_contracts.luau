@@ -67,6 +67,7 @@ local HUD_WIDGETS: { [string]: boolean } = {
 	["Combo.client.luau"] = true,
 	["DailyChip.client.luau"] = true,
 	["WeatherChip.client.luau"] = true,
+	["NightWreckMarker.client.luau"] = true, -- C179: glowing wreck marker
 	["EventResult.client.luau"] = true,
 	["WeeklyBoard.client.luau"] = true,
 	["TownPerks.client.luau"] = true,

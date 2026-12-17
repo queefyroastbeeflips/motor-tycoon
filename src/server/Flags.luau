@@ -61,6 +61,7 @@ local state: { [string]: boolean } = {
 	weeklyBoard = false, -- C181: weekly top earners board (WeeklyBoardService, Config/WeeklyBoard)
 	eventTeamBonus = false, -- C185: event results panel (team bonus itself is always on)
 	weatherMud = false, -- C184: weather HUD chip showing the mud change
+	nightWrecks = false, -- C179: glowing wrecks at night (no slowdown/shrink on dry, just a visual)
 	carShow = false, -- C96: Car Show top-5 board (CarShowService publishes CarShowBoard; CarShowBoard.client shows it)
 	cosmeticTrack = false, -- C94: free play-earned paints (CosmeticTrackService)
 	legendQuest = false, -- C93: three chained goals after tier 3 (LegendQuestService)
