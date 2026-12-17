@@ -1,10 +1,12 @@
-# Studio QA report 2026-12-17 00:58 CST (main 650a143, code = 3f087eb C161)
+# Studio QA report 2026-12-17 03:55 CST (main after 4948908 C160; Studio build synced to C157-C159 + JobsUi)
 
-- Preflight: Studio connected via MCP, Rojo synced, scripts present (LegendGoal, CosmeticNext, WinchService, Ledger). Viewport is 1x1, so no pixel or device checks.
-- Save/rejoin (`_TEST` store, unpublished Studio): Play, DevGrant +5 SteelSheet (82 -> 87), stop, Play again: SteelSheet 87, tier 5, HeavyPickup owned, 5 DismantleBay, streak 7 all came back. PASS. No Output errors from DataService.
-- Fresh-profile run: NOT RUN this time (not exercised).
-- C158/C159 client GUIs: LegendGoal and CosmeticNext exist; setting the player attribute shows the label with the right text, clearing hides it. PASS. Size and overlap NOT VERIFIED (1x1 viewport).
-- C157 Ledger trial/legend kinds: not driven live (DataService accessor differs from what I tried; Ledger is not exposed that way). Headless: full suite 155 PASS, 0 FAIL.
-- C160 goodSamaritan stat: not driven live; covered headless only (test_winch PASS).
-- Newly-ON flags (recallFee, radioClues, wreckStories, ropeStrain, townRep, retention, moderation), daily streak days 3/7, convoy receipt, phone sweep, G17-G24: not driven live this run. Left open.
-- Flags changed: none. Published save/rejoin remains blocked (needs a private test universe).
+- Preflight: Studio connected via MCP (place 104536036654705, universe 10780541589, Edit mode). LegendGoal, CosmeticNext, PassToast, JobsUi exist; Ledger source has the `trial` kind. ConvoyUi, Strings and the Rojo port (34880) NOT checked. Viewport is about 800x600 in Play.
+- Save/rejoin (`_TEST` store PlayerData_v1_TEST, unpublished Studio): Play, DevGrant +7 CopperWire (9 -> 16), finished a Westfield trial (best 15.97 s -> 7.68 s), stop, Play again, DevData dump: CopperWire 16, trial best 7.68, money 505493, 10 placed machines, schema 17, streak 7 all came back. PASS. No DataService errors.
+- Fresh-profile (FreshProfile): NOT RUN.
+- In-Play headless DevQA suite: 17 of 17 PASS (recall fee, radio clues, wreck stories, rope strain, town rep, retention comeback, trading kill switch, Good Samaritan reward, MoveGuard grace, happenings theme, wear round trip, health rules, anti-exploit, season 1, crew hire, goal line). MapAudit: 572 pass, 0 fail.
+- C157: with DevFlag timeTrials true, live remote TrialAction start `westfield` (player teleported to the start line) then finish at x=600: TrialLast "Westfield Dash: 7.7s - par beaten". No "[Ledger] unknown kind trial" in Output. PARTIAL: the daily reward for westfield was already claimed today (trialpaid_westfield = 20804), and I could not clear it (DataService is not reachable from the MCP command bar), so the Ledger "trial" payout itself was not exercised in this run.
+- C158/C159: setting the LegendGoal and CosmeticNext player attributes shows the labels (320x24, CosmeticNext 26 px below LegendGoal, so no overlap); clearing them hides both. PASS. Absolute screen position NOT VERIFIED (the Studio viewport reports a -58 px GUI inset), no phone or device check.
+- C160 (goodSamaritan off, winch rescue still counts): NOT TESTED live (needs a real winch rescue); covered headless only.
+- Newly-ON flags (recallFee, radioClues, wreckStories, ropeStrain, townRep, retention, moderation): only the headless DevQA checks above ran in-Play; no live play-through. Daily streak days 3/7, convoy receipt, phone/controller sweep, G17-G24: NOT VERIFIED this run.
+- Flags changed: none (timeTrials was flipped only at runtime and is gone after Play stopped). Play is stopped. Nothing published or saved to Roblox.
+- Note: a command-bar `require(DataService)` returns a separate module instance (DS.get returns nil); use the Dev* BindableEvents instead.
