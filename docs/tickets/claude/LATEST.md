@@ -131,6 +131,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 20:10 run: C153 (from C95 gap) done. New HappeningBanner shows "<theme> - N days left. <line>" from the HappeningName/Line/EndsAt attributes; hidden while the happenings flag is off; no tween. Studio check owed: turn happenings on, banner fits at 360x640. Other flag gaps left: carShow has no service/UI, timeTrials has no client hook. Not run in Studio.
 
+- 20:15 run: C154 done (Car Show service). CarShowService publishes top garages by paint count as the CarShowBoard attribute every 2 min while the carShow flag is on; display only, no pay, no client input. Still no client panel to show it. Studio check owed: flag on, read the attribute. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

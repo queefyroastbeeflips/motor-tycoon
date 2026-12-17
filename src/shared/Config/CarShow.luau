@@ -44,4 +44,33 @@ function CarShow.top(entries: { Entry }): { Entry }
 	return out
 end
 
+-- C154: paints a player can use: free colors, plus those whose discovery key is set or Codex count is met.
+function CarShow.paintCount(
+	colors: { any },
+	discoveries: { [string]: boolean },
+	codexEntries: number
+): number
+	local n = 0
+	for _, c in colors do
+		local okDisc = c.requiresDiscovery == nil or discoveries[c.requiresDiscovery] == true
+		local okEntries = c.requiresEntries == nil or codexEntries >= c.requiresEntries
+		if okDisc and okEntries then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- One line per ranked garage, "1. Name - 120". Empty list gives one placeholder line.
+function CarShow.boardLines(top: { Entry }): { string }
+	if #top == 0 then
+		return { "No garages ranked yet" }
+	end
+	local out: { string } = {}
+	for i, e in top do
+		out[i] = i .. ". " .. e.name .. " - " .. e.score
+	end
+	return out
+end
+
 return CarShow

@@ -42,3 +42,17 @@ check(
 	SR.stripCounts(nil, 100) and not SR.stripCounts(100, 101) and SR.stripCounts(100, 103),
 	"strip gap"
 )
+
+-- C154: paint count and board text
+local colors = {
+	{ name = "a" },
+	{ name = "b", requiresDiscovery = "x" },
+	{ name = "c", requiresEntries = 10 },
+}
+check(C.paintCount(colors, {}, 0) == 1, "only free color")
+check(C.paintCount(colors, { x = true }, 10) == 3, "all unlocked")
+check(C.boardLines({})[1] == "No garages ranked yet", "empty board")
+check(
+	C.boardLines({ { name = "Ann", userId = 1, score = 120 } })[1] == "1. Ann - 120",
+	"board line"
+)
