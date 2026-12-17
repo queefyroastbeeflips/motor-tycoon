@@ -679,3 +679,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 10:11 UTC [claude] run 1 ended with 2 open items left; starting the next run now
 
 - [manager] 04:30 CST queued 4 tasks: claude C168-C171 (rerouted from gemini G54/G57/G59/G61; C162-C165 still queued), codex 0 (cooldown to 12-18 22:01), gemini 0 (paused, 0% weekly to 12-20). CI main green on 72878ff. Studio QA last ran 03:55 CST; C157 Ledger trial fix is on main (trial kind present). Gates: no gate change; Gate 2 still nothing open. Owner-only: C143 Legend Teardown pay (balance choice still open; not decided here because it needs the economy sim numbers).
+
+- 2026-12-17 11:15 UTC [claude] run 1 ended with 2 open items left; starting the next run now
