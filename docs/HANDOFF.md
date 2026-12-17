@@ -1,5 +1,8 @@
 # Handoff / Dev Log
 
+## 2026-12-17 03:55 UTC [Studio QA]
+- Main 281662a, Studio b99ad2b3 (place 104536036654705, Play only, nothing published). DevQA 17/17, MapAudit ALL PASS. Save/rejoin in the _TEST store: PASS (SteelSheet 77 to 82, money 505493, tier 5 and tools came back after stop and Play). Fresh profile: PASS (money 150, tier 0). C156 time trial start/finish and +60 reward VERIFIED; C154/C155 car show board VERIFIED; C153 banner VERIFIED with hand-set attributes. FAILED (minor): "[Ledger] unknown kind trial" (C157). Full list in docs/tickets/studio/LATEST.md.
+
 ## 2026-12-15 04:43 UTC [Studio QA]
 
 - **Studio build stale:** Rojo was already listening on `127.0.0.1:34872`, but after 20 seconds the Edit model for place `104536036654705` still lacked the `JobsUi` and `ConvoyUi` scripts tracked on `main`. No playtest started; queued checks remain open. The Rojo Connect step is already in `OWNER_TODO.md`.

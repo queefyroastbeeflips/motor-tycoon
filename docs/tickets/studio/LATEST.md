@@ -1,3 +1,27 @@
+# Studio QA 2026-12-17T03:55Z (cron): DevQA 17/17, MapAudit ALL PASS, save/rejoin PASS, fresh profile PASS on main 281662a (C151-C156)
+- Build checked: repo main 281662a (C151 to C156 since last tested 6a0340d). Studio b99ad2b3-..., place 104536036654705 (dev place; Play only, nothing published, saves went to PlayerData_v1_TEST). Build sync CURRENT: script lengths of TrialUi, CarShowBoard, HappeningBanner, PassToast, TimeTrialService, CarShowService all equal the repo.
+- VERIFIED: MapAudit SUMMARY ALL PASS (pass 572, fail 0, parts 25364, road parts 921).
+- VERIFIED: DevQA 17 of 17 passed (recall fee, radio clue, wreck story, rope strain 1 vs 1.15 in rain, town rep, comeback bonus, kill switch, Good Samaritan, wear schema 17, Season 1 round trip, crew hire, anti-exploit alerts 0). DevQA and the newly-ON flags are covered headless only (not driven live).
+- VERIFIED: Save and rejoin in Studio (_TEST store). DevData dump showed store PlayerData_v1_TEST, ephemeral false, money 505493. Granted 5 SteelSheet with DevGrant (77 to 82), stopped Play, waited 15 s, Played again: Inv_SteelSheet 82, Money 505493, Tier 5, Owned_HeavyPickup true, 5 DismantleBay machines, DailyStreak 7 all came back. No DataStore errors in Output. Not covered: shutdown save, two servers, real rejoin timing (needs a published test place).
+- VERIFIED: Fresh profile run (ServerStorage FreshProfile=true, then cleared): Output "FreshProfile: new in-memory profile, nothing will be saved"; Money 150, Tier 0, no Owned_ tools, Inv_SteelSheet 0, DailyStreak 1, NewDriver true.
+- VERIFIED (C156, flag timeTrials via DevFlag): TrialUi shows "Start: Westfield Dash"; TrialAction start gives "Westfield Dash: go!" and the button becomes "Finish trial"; finish gives "Westfield Dash: 16.0s - par beaten", button hides, +60 coins paid (505433 to 505493), stats trial_westfield 15.97 and trialpaid_westfield saved. The 16 s run was a teleport (MoveGuard logged one teleport from my test move), so it proves the flow, not real driving.
+- VERIFIED (C154/C155, flag carShow): CarShowBoard attribute appeared after about 50 s as "1. ProjectEvolution - 120"; the client panel is visible, "Car Show / 1. ProjectEvolution - 120", 190x110 px at (602,62).
+- VERIFIED (C153): HappeningBanner shows "Storm Week - ends today. Rain makes ropes strain faster." at 520x40 when the three attributes are set by hand on ReplicatedStorage. The server publisher itself was NOT seen publishing (600 s loop; my 280 s wait ended first; a manual publish from the command-bar context read the flag as off).
+- FAILED (minor): Output "[Ledger] unknown kind trial" when the time trial reward is paid. Ledger.KINDS has no "trial" entry, so the reward is paid but the analytics category falls back to Gameplay and the outlier median list is by an unregistered kind. Fix queued as C157 for Claude.
+- NOT TESTED: C152 map legend last story row, C151 quest toast, C150 crew paid toast, C149 skill rank-up toast, C144 pass toast (no driven tow, crew hire or rank-up), the newly-ON flags in live Play (recallFee wait/charge/cancel, rope snaps in rain, town rep toast, report/block menu), convoy receipt at the three sizes, phone and controller sweep, daily streak day 3/7. The Studio viewport reads 1x1 for the client plugin context, so pixel sizes could not be checked.
+- Console: no script errors; only the Assistant plugin version-change warning.
+
+## Failures for lanes
+- Claude (Ledger kinds, shared hook): time trial reward logs "[Ledger] unknown kind trial". Repro: DevFlag timeTrials true, TrialAction start westfield then finish. Suspected file: src/server/Services/Ledger.luau KINDS (add trial = "TimedReward" or "Gameplay"). Task C157.
+
+## Suggested next checks
+- Wait 10 minutes with happenings on and confirm HappeningsService publishes by itself; test the banner with the real attributes.
+- Drive a real Westfield Dash (vehicle, not teleport) and confirm the par check.
+- Drive a tow plus a crew hire and confirm the pass, rank-up and crew paid toasts show once.
+- Open the Map legend and check the last story row (C152); open the Car Show board on a phone-size viewport.
+
+Previous report follows.
+
 # Studio QA 2026-12-17T00:45Z (cron): DevQA 17/17, MapAudit ALL PASS on main 6a0340d
 - Build checked: repo main 6a0340d (C146 to C150 since last tested e7b73d3: pass toast, skill rank-up toast, crew paid toast, telemetry events). Studio b99ad2b3-..., place 104536036654705 (dev place; Play only, nothing saved or published). Build sync CURRENT: DevQAService 8207 chars = repo, YardCrewService 4821 = repo, PassHelper, PassToast and SkillsHelper present.
 - VERIFIED: MapAudit SUMMARY ALL PASS (pass 572, fail 0, parts 25364, road parts 921).
