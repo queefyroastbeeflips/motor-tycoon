@@ -17,3 +17,11 @@ done[L.key(s2)] = true
 done[L.key(L.current(done) :: any)] = true
 check(L.current(done) == nil, "all three done leaves nothing")
 check(L.met(s1, { rescues = "x" }) == false, "bad stat type is not met")
+-- C158: display line
+check(L.line(done, {}) == "", "all done gives no line")
+check(
+	L.line({}, { rescues = 2 }) == "Legend: Rescue 5 stuck vehicles with the winch (2/5)",
+	"progress line"
+)
+check(L.line({}, { rescues = 99 }):find("%(5/5%)") ~= nil, "progress capped at need")
+check(L.line({}, {}):find("%(0/5%)") ~= nil, "missing stat is zero")

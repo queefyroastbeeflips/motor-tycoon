@@ -139,6 +139,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 22:10 run: C157 done. Ledger now knows kinds trial and legend (legend quest step reward had the same missing-kind warning). Test lists both. Studio re-test owed: timeTrials on, finish Westfield Dash, no Ledger warning. recall is a sink; not checked whether sink warns. Not run in Studio.
 
+- 22:12 run: C158 done. Legend quest goal line: server sets LegendGoal attribute ("Legend: Rescue 5 stuck vehicles with the winch (2/5)") on each check while legendQuest is on and tier 3 reached; new LegendGoal client label shows it, hidden when empty. No reward change. Updates only when ObjectiveService calls check, so progress can lag until the next objective event. Studio check owed: flag on, tier 3, line shows and fits at 360x640, does not overlap HUD. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

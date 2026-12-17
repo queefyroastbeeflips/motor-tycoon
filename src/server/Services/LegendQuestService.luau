@@ -20,6 +20,10 @@ function LegendQuestService.check(player: Player): number
 	if not data or Tiers.of(data.unlocks) < LegendQuest.MIN_TIER then
 		return 0
 	end
+	-- Display only: the client shows this attribute.
+	local function publish()
+		player:SetAttribute("LegendGoal", LegendQuest.line(data.discoveries, data.stats))
+	end
 	local finished = 0
 	while true do
 		local step = LegendQuest.current(data.discoveries)
@@ -37,6 +41,7 @@ function LegendQuestService.check(player: Player): number
 				else ("Title earned: %s (+$%d)"):format(LegendQuest.TITLE, step.reward)
 		)
 	end
+	publish()
 	if finished > 0 then
 		DataService.markDirty(player)
 	end

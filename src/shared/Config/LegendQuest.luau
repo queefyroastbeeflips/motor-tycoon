@@ -52,4 +52,15 @@ function LegendQuest.met(step: Step, stats: { [string]: any }): boolean
 	return type(v) == "number" and v >= step.need
 end
 
+-- C158: one display line for the current step, "Legend: <text> (2/5)"; "" when all steps are done.
+function LegendQuest.line(done: { [string]: any }, stats: { [string]: any }): string
+	local step = LegendQuest.current(done)
+	if not step then
+		return ""
+	end
+	local v = stats[step.stat]
+	local have = if type(v) == "number" then math.min(math.floor(v), step.need) else 0
+	return ("Legend: %s (%s/%s)"):format(step.text, tostring(have), tostring(step.need))
+end
+
 return LegendQuest
