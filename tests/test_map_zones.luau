@@ -270,3 +270,7 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 	end
 end
+
+-- C152: legend story line
+check(MapZones.storyLine("A dusty sedan") == "Last story: A dusty sedan", "story line")
+check(MapZones.storyLine("") == "" and MapZones.storyLine(nil) == "", "no story hidden")

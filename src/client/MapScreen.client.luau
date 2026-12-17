@@ -935,6 +935,31 @@ for idx, item in MapZones.legendItems() do
 	table.insert(legendRows, row)
 end
 
+-- C152: last wreck story, read-only; hidden until one has been found.
+local storyRow = Instance.new("TextLabel")
+storyRow.Name = "Legend_LastStory"
+storyRow.LayoutOrder = 4
+storyRow.Size = UDim2.new(1, 0, 0, 48)
+storyRow.BackgroundColor3 = UiKit.PALETTE.CARD
+storyRow.BackgroundTransparency = 0.25
+storyRow.Font = UiKit.FONTS.BODY
+storyRow.TextSize = UiKit.MIN_READABLE_TEXT
+storyRow.TextColor3 = UiKit.PALETTE.TEXT
+storyRow.TextWrapped = true
+storyRow.TextXAlignment = Enum.TextXAlignment.Left
+storyRow.TextYAlignment = Enum.TextYAlignment.Top
+storyRow.ZIndex = 12
+storyRow.Visible = false
+storyRow.Parent = legendScroll
+Instance.new("UICorner", storyRow).CornerRadius = UDim.new(0, 5)
+local function refreshStory()
+	local text = MapZones.storyLine(player:GetAttribute("WreckStoryLast"))
+	storyRow.Text = text
+	storyRow.Visible = text ~= ""
+end
+refreshStory()
+player:GetAttributeChangedSignal("WreckStoryLast"):Connect(refreshStory)
+
 local legendOpen = initialViewport.X >= 540
 local userToggledLegend = false
 

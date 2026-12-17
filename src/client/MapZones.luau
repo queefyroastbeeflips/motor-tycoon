@@ -369,6 +369,14 @@ function MapZones.legendItems(): { LegendItem }
 	return MapZones.LEGEND
 end
 
+-- C152: read-only legend line for the last wreck story found. "" when none (the row stays hidden).
+function MapZones.storyLine(text: unknown): string
+	if type(text) ~= "string" or text == "" then
+		return ""
+	end
+	return "Last story: " .. text
+end
+
 function MapZones.hasFullCoverage(): (boolean, string?)
 	for _, region in Regions.list do
 		if not region.secret and MapZones.ZONES[region.id] == nil then

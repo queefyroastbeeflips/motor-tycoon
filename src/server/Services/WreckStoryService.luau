@@ -26,6 +26,7 @@ function WreckStoryService.reveal(player: Player, typeId: string): boolean
 	data.discoveries[WreckStories.key(story.id)] = true
 	DataService.markDirty(player)
 	NotifyService.send(player, "Found: " .. WreckStories.text(story))
+	player:SetAttribute("WreckStoryLast", WreckStories.text(story)) -- C152, display only (map legend)
 	local found = WreckStories.countFound(data.discoveries)
 	for _, m in WreckStories.MILESTONES do
 		local key = WreckStories.milestoneKey(m.count)

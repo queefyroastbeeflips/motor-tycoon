@@ -49,7 +49,7 @@ local load = newServer({
 })
 local W = load("WreckStories")
 local S = load("WreckStoryService")
-local p: any = { UserId = 7 }
+local p: any = { UserId = 7, SetAttribute = function() end }
 datas[p] = { discoveries = {} }
 
 check(#W.LIST == 26, "twenty-six stories")

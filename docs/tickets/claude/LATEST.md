@@ -127,6 +127,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 19:10 run: manager C151 done. Quest step toast (Step done / Quest done) from the QuestLog attribute, no tween, join log ignored, no reward change. Studio check owed: finish a quest step at 360x640. Left: C152 (map legend story). Not run in Studio.
 
+- 19:15 run: manager C152 done. Map legend shows a read-only "Last story: ..." row once a wreck story is found (server sets display attribute WreckStoryLast; row hidden until then; no new remote). Gap: it is the last story seen this session only, not saved across rejoin. Studio check owed: open map legend at 360x640 after salvaging a wreck, MapAudit still ALL PASS. Not run in Studio. Manager queue C149-C152 now all done.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
