@@ -26,3 +26,18 @@ check(
 check(#H.rows(Story, Rewards, "Nope:1:0") == 0, "unknown quest ignored")
 local mixed = H.rows(Story, Rewards, first .. ":0:0;PeteHeatTest:1:0")
 check(mixed[1].done == false and mixed[2].done == true, "active quests sort first")
+
+-- C151: step toast
+local qid = first
+local steps = #Story.quests[qid].steps
+check(
+	H.stepToast(Story, qid .. ":1:0", qid .. ":2:0") == "Step done: " .. Story.quests[qid].title,
+	"step rise"
+)
+check(
+	H.stepToast(Story, qid .. ":" .. steps .. ":0", qid .. ":0:0")
+		== "Quest done: " .. Story.quests[qid].title,
+	"quest done"
+)
+check(H.stepToast(Story, nil, qid .. ":2:0") == nil, "join ignored")
+check(H.stepToast(Story, qid .. ":1:1", qid .. ":1:2") == nil, "count only")

@@ -182,6 +182,36 @@ player:GetAttributeChangedSignal("CrewPaidSeq"):Connect(function()
 	end)
 end)
 
+-- C151: quest step toast; the log present at join is only remembered.
+local QuestHelper = require(script.Parent:WaitForChild("QuestHelper"))
+local QuestStory = require(
+	game:GetService("ReplicatedStorage")
+		:WaitForChild("Shared")
+		:WaitForChild("Config")
+		:WaitForChild("Story")
+)
+local lastQuestLog = player:GetAttribute("QuestLog")
+player:GetAttributeChangedSignal("QuestLog"):Connect(function()
+	local after = player:GetAttribute("QuestLog")
+	local text = QuestHelper.stepToast(QuestStory, lastQuestLog, after)
+	lastQuestLog = after
+	if not text then
+		return
+	end
+	claimToken += 1
+	local mine = claimToken
+	token += 1
+	label.Size = UDim2.fromOffset(280, 26)
+	label.Text = text
+	label.Visible = true
+	task.delay(SHOW, function()
+		if mine == claimToken then
+			label.Visible = false
+			label.Size = UDim2.fromOffset(180, 26)
+		end
+	end)
+end)
+
 local initial = player:GetAttribute("PassXp")
 if typeof(initial) == "number" then
 	last = initial

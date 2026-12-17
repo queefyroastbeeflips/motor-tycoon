@@ -90,4 +90,28 @@ function QuestHelper.hudLine(rows: { Row }): string
 	return ""
 end
 
+-- C151: toast text when a quest moves on. Compares the log at join/last change with the new one.
+-- A step counts as finished when the step number rises or the quest reaches 0 (done). nil if nothing finished.
+function QuestHelper.stepToast(Story: any, before: unknown, after: unknown): string?
+	if type(before) ~= "string" then
+		return nil
+	end
+	local old = {}
+	for _, e in QuestHelper.parse(before) do
+		old[e.id] = e
+	end
+	for _, e in QuestHelper.parse(after) do
+		local prev = old[e.id]
+		local quest = Story.quests[e.id]
+		if prev and quest and prev.step ~= 0 then
+			if e.step == 0 then
+				return "Quest done: " .. quest.title
+			elseif e.step > prev.step then
+				return "Step done: " .. quest.title
+			end
+		end
+	end
+	return nil
+end
+
 return QuestHelper
