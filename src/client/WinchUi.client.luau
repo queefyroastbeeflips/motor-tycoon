@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local WinchHelper = require(script.Parent:WaitForChild("WinchHelper"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local Workspace = game:GetService("Workspace")
@@ -116,6 +117,7 @@ drop.Size = UDim2.fromOffset(82, 46)
 drop.TextSize = 13
 
 local active = false
+local pullStart: number? = nil
 local reeling = false
 
 local function toggleHook()
@@ -158,7 +160,13 @@ Remotes.get("WinchState").OnClientEvent:Connect(function(state: any)
 	if typeof(state) ~= "table" then
 		return
 	end
+	local wasActive = active
 	active = state.active == true
+	if active and (not wasActive or pullStart == nil) then
+		pullStart = tonumber(state.left)
+	elseif not active then
+		pullStart = nil
+	end
 	reeling = active and state.reeling == true
 	panel.Visible = active
 	if active then
@@ -171,11 +179,7 @@ Remotes.get("WinchState").OnClientEvent:Connect(function(state: any)
 		title.Text = if state.overload == true
 			then "TOO HEAVY for your " .. tostring(state.cable)
 			elseif tension >= 0.85 then "Groaning! Rest the winch"
-			else string.format(
-				"%s  -  %d studs to go",
-				tostring(state.cable),
-				tonumber(state.left) or 0
-			)
+			else WinchHelper.title(tostring(state.cable), pullStart, tonumber(state.left))
 		reel.Text = if reeling then "REST (C)" else "REEL (C)"
 		reel.BackgroundColor3 = if reeling
 			then Color3.fromRGB(60, 110, 170)

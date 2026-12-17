@@ -161,6 +161,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 04:11 run: queue empty; built C167: test_road_connectivity now checks the six RegionGateways entry tracks (QuarryRoad, SmokeyRoad, WidowmakerPass, BogRoad, ColdRoad, DustMain) exist, are Dirt and are at least 60 studs long (list mirrored from World/RegionGateways.luau). Not run in Studio.
 
+- 05:10 run: C168 done. The winch rescue UI already had markers, a tension meter and a payout message ("Recovered! +$"), so the gap was rescue progress: new WinchHelper (percent of rope reeled in) and the panel title now shows "N studs to go (P%)". No server change, no new remote, no tween. Tested in tests/test_winch_ui.luau. Studio check owed: panel text fits at 360x640.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

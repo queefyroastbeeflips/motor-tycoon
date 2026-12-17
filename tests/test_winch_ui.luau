@@ -1,0 +1,10 @@
+-- C168: WinchHelper progress text.
+local load = newServer({}, nil)
+local H = load("WinchHelper")
+check(H.percent(40, 40) == 0, "start of pull is 0 percent")
+check(H.percent(40, 10) == 75, "three quarters in")
+check(H.percent(40, 0) == 100, "done is 100")
+check(H.percent(40, 55) == 0, "left above start clamps to 0")
+check(H.percent(nil, 5) == 0 and H.percent(0, 0) == 0, "no start is 0, no divide by zero")
+check(H.title("Rope", 40, 10) == "Rope  -  10 studs to go (75%)", "title text")
+check(H.title("Rope", 40, -3):find(" 0 studs") ~= nil, "negative left shows 0")
