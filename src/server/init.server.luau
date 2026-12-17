@@ -27,6 +27,7 @@ if not mapOk then
 end
 DataService.start()
 require(Services.Ledger).start()
+require(Services.TrophyCosmeticService).start() -- C181: top 3 weekly earners get trophy cosmetic reward
 MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()
@@ -56,6 +57,7 @@ require(Services.EventService).start()
 require(Services.NightWreckService).start()
 require(Services.RivalsService).start() -- C180: rival scavengers (AI trucks race players)
 require(Services.ConditionalWreckService).start()
+require(Services.RestorationService).start() -- C178: 3-stage chassis restore
 require(Services.ScrapRushService).start()
 require(Services.BuriedCadillacService).start()
 require(Services.GhostCarService).start()

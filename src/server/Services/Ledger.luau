@@ -99,6 +99,7 @@ Ledger.KINDS = {
 	parts = "Shop",
 	decor = "Shop",
 	daily = "TimedReward",
+	trophy_unlock = "TimedReward", -- C181: weekly top 3 earners get trophy cosmetic reward
 	rumor = "TimedReward",
 	code = "TimedReward", -- Config/Codes coin rewards (small, once per player)
 	trial = "TimedReward", -- C157: time trial reward
