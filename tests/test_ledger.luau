@@ -64,6 +64,7 @@ for _, kind in
 		"shop",
 		"recovery",
 		"trial",
+		"recall",
 		"legend",
 	}
 do
