@@ -137,7 +137,7 @@ def step_flags_doc():
 
 def step_py_tests():
     """C162/C165: the source-reading python tests (quarry markers, service loop budget)."""
-    return run([sys.executable, "-m", "unittest", "tests.test_quarry_markers", "tests.test_service_loops", "tests.test_plates", "tests.test_reduced_motion", "tests.test_remote_use", "tests.test_print_tags", "tests.test_flag_use"])
+    return run([sys.executable, "-m", "unittest", "tests.test_quarry_markers", "tests.test_service_loops", "tests.test_plates", "tests.test_reduced_motion", "tests.test_remote_use", "tests.test_print_tags", "tests.test_flag_use", "tests.test_docs_remotes"])
 
 
 def step_tests():
