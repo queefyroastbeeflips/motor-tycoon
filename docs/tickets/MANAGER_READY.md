@@ -143,6 +143,9 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 
 ## Studio QA
 
+- **(QA 2026-12-17 09:45 CST) C187 goals board (claude):** DevFlag goalsBoard true, join: client GUI GoalsBoard exists; player attributes GoalsDaily/GoalsWeekly are strings, GoalsStreak a number; Goals button visible (84x28 at 12,236), tap shows panel (300x220). With flag off nothing shows. Output: no red errors, no double payout on rejoin.
+- **(QA 2026-12-17 09:45 CST) C181 weekly board (claude):** DevFlag weeklyBoard true: ReplicatedStorage attribute WeeklyBoard is a string, WeeklyBoard label shows 190x80 at right, y 240, not overlapping GoalsButton or other HUD at 360x640. Flag off: hidden.
+- **(QA 2026-12-17 09:45 CST) C186 town perks (claude):** TownPerks GUI exists in PlayerGui; opens without error with townRep on; text fits 360x640.
 - **(QA 2026-12-17 studio-qa) G63 + C168 pixel checks (claude):** open MapScreen at 360x640 and 1920x1080, tap to set a pin: gold RouteLine runs from your dot to the pin, PinReadout not overlapped. Join at 360x640: "Welcome to <region>" banner (max 420x36 at y 52) clear of HUD. Winch: DevWinch mud, hook and reel: title shows "N studs to go (P%)" rising to 100%. Script checks already VERIFIED; only size/look remain.
 - **(QA 2026-12-17 00:45 CST) C157 recheck (claude):** DevFlag timeTrials true, TrialAction start westfield then finish: Output must NOT show "[Ledger] unknown kind trial". Expect Ledger.KINDS has trial and legend.
 - **(QA) C158 LegendGoal + C159 CosmeticNext (claude):** client GUIs LegendGoal and CosmeticNext exist in PlayerGui. Set player attribute LegendGoal / CosmeticNext to a string: labels show (320x24 at y 36 and y 62, no overlap), clear to empty: hidden. Pixel size NOT VERIFIED (1x1 viewport).
