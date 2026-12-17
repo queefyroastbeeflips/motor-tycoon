@@ -1,5 +1,8 @@
 # Handoff / Dev Log
 
+## 2026-12-17 12:46 UTC [Studio QA]
+- Main 1731b5a, Studio b99ad2b3 (place 104536036654705, Play only, nothing published). DevQA 17/17, MapAudit ALL PASS (572/0). Save/rejoin _TEST store PASS (CopperWire 16 to 23, money 505493, 10 machines, schema 17). Fresh profile PASS (money 150, no machines). G63 region banner and map RouteLine VERIFIED by script (viewport 1x1, pixels not verified). C168 WinchHelper text VERIFIED, live pull not tested. No failures. Full list in docs/tickets/studio/LATEST.md.
+
 ## 2026-12-17 03:55 UTC [Studio QA]
 - Main 281662a, Studio b99ad2b3 (place 104536036654705, Play only, nothing published). DevQA 17/17, MapAudit ALL PASS. Save/rejoin in the _TEST store: PASS (SteelSheet 77 to 82, money 505493, tier 5 and tools came back after stop and Play). Fresh profile: PASS (money 150, tier 0). C156 time trial start/finish and +60 reward VERIFIED; C154/C155 car show board VERIFIED; C153 banner VERIFIED with hand-set attributes. FAILED (minor): "[Ledger] unknown kind trial" (C157). Full list in docs/tickets/studio/LATEST.md.
 

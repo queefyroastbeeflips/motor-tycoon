@@ -131,6 +131,8 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 10. **G63** - POLISH map: region unlock celebration, route line to the next objective, nicer pins for jobs and winch rescues.
 
 ## Studio QA
+
+- **(QA 2026-12-17 studio-qa) G63 + C168 pixel checks (claude):** open MapScreen at 360x640 and 1920x1080, tap to set a pin: gold RouteLine runs from your dot to the pin, PinReadout not overlapped. Join at 360x640: "Welcome to <region>" banner (max 420x36 at y 52) clear of HUD. Winch: DevWinch mud, hook and reel: title shows "N studs to go (P%)" rising to 100%. Script checks already VERIFIED; only size/look remain.
 - **(QA 2026-12-17 00:45 CST) C157 recheck (claude):** DevFlag timeTrials true, TrialAction start westfield then finish: Output must NOT show "[Ledger] unknown kind trial". Expect Ledger.KINDS has trial and legend.
 - **(QA) C158 LegendGoal + C159 CosmeticNext (claude):** client GUIs LegendGoal and CosmeticNext exist in PlayerGui. Set player attribute LegendGoal / CosmeticNext to a string: labels show (320x24 at y 36 and y 62, no overlap), clear to empty: hidden. Pixel size NOT VERIFIED (1x1 viewport).
 - **(QA) C160 (claude):** with goodSamaritan flag off, a winch rescue still raises stats.goodSamaritan count (server read via DevQA or a scripted finishJob if possible); otherwise mark not tested with reason.
