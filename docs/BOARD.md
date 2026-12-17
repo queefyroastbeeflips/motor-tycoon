@@ -691,3 +691,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-17 13:12 UTC [claude] run 1 ended with 2 open items left; starting the next run now
 
 - 2026-12-17 14:11 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-17 14:31 UTC manager: agy usage Gemini Models Weekly Limit Remaining 0% 2026-12-20T22:53:32Z Gemini Models Five Hour Limit Remaining disabled; Gemini stays PAUSED; Codex cooldown to 2026-12-18 22:01 local. Queues checked: Claude 49 open (C149-C152, C162-C165, C178-C187, C135-C142 etc.), Codex 3 parked, Gemini paused (G54-G63 open). CI main e0a35ea green.
