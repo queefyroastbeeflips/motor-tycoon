@@ -60,4 +60,25 @@ function TownRep.earns(saleValue: number): boolean
 	return saleValue == saleValue and saleValue >= TownRep.MIN_SALE
 end
 
+-- C186: perk list lines for the town panel. levels maps town -> reputation level (missing = 0).
+-- One line per town: "Westfield  level 2/3  - Trusted: ..." (the best perk earned) or the next goal when none yet.
+function TownRep.perkLines(levels: { [string]: number }): { string }
+	local out = {}
+	for _, town in TownRep.TOWNS do
+		local lv = math.clamp(math.floor(levels[town] or 0), 0, #TownRep.LEVELS)
+		local text
+		if lv > 0 then
+			text = TownRep.LEVELS[lv].perk
+		else
+			text = string.format(
+				"%d favors to unlock: %s",
+				TownRep.LEVELS[1].favors,
+				TownRep.LEVELS[1].perk
+			)
+		end
+		table.insert(out, string.format("%s  level %d/%d  - %s", town, lv, #TownRep.LEVELS, text))
+	end
+	return out
+end
+
 return TownRep

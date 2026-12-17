@@ -185,6 +185,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 09:10 run: C187 BUILT (flag goalsBoard, off): Config/Goals (3 daily + 3 weekly goals, tier rotates by day), GoalsService (progress = stat change since period start, auto-pays finished goals, Ledger kind goal, daily streak bonus), GoalsBoard.client (Goals button + panel, display only, no tween), test_goals. Studio check owed: button/panel fit at 360x640 and a goal paying once. Not run in Studio. Other C178-C186 still open.
 
+- 09:10 run: C186 BUILT: TownRep.perkLines + TownPerks.client (a "Town" button and panel listing each town's level and best perk, from the Rep_<town> attributes; hidden until a town has a rep value; display only, no tween). Tests in test_goals. Studio check owed: button does not overlap the Goals button at 360x640. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

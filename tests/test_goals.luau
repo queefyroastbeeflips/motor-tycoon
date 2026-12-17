@@ -29,3 +29,16 @@ check(
 	"open line"
 )
 check(string.find(G.line(goal, goal.target, true), "[x]", 1, true) ~= nil, "claimed line")
+
+-- C186 town perk lines (TownRep config)
+local T = load("TownRep")
+local lines = T.perkLines({ Westfield = 2, Ironworks = 99 })
+check(#lines == 3, "one line per town")
+check(string.find(lines[1], "level 2/3", 1, true) ~= nil, "Westfield level 2")
+check(string.find(lines[1], "Trusted", 1, true) ~= nil, "level 2 perk text")
+check(string.find(lines[2], "level 3/3", 1, true) ~= nil, "level capped at max")
+check(
+	string.find(lines[3], "level 0/3", 1, true) ~= nil
+		and string.find(lines[3], "5 favors", 1, true) ~= nil,
+	"no rep shows next goal"
+)
