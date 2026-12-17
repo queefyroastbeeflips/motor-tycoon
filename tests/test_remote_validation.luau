@@ -21,6 +21,7 @@ local CLIENT_TO_SERVER = {
 	"Sprint",
 	"RollAction",
 	"WinchAction",
+	"TrialAction",
 	"AuctionAction",
 	"TruckHelp",
 	"PinGoal",

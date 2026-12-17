@@ -39,6 +39,7 @@ Remotes.NAMES = {
 	"RollState", -- server -> client: { bolts, allowed, crates = { { id, name, price, lines } }, message?, open? }
 	"WinchAction", -- client -> server: "hook" | "reel" true/false | "release" (flag winch)
 	"WinchState", -- server -> client: { active, tension, reeling, cable, overload, left }
+	"TrialAction", -- client -> server: "start" trialId | "finish" (flag timeTrials)
 	"AuctionAction", -- client -> server: "open" | "list" kind id price | "cancel" id | "buy" sellerId id | "collect"
 	"AuctionState", -- server -> client: { buy, sell, mine, due, fee, message?, open? }
 	"TruckHelp", -- client -> server: "flip" | "recall" (Flip truck / Bring my truck, flag truckHelp)
