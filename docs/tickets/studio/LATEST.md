@@ -1,28 +1,28 @@
 # Studio QA report
+Run: 2026-12-17 09:40 CST (15:40 UTC). Build on main: eeef1ce (HEAD at run start 2fbc00c, C181). Studio did NOT have it: **Studio build stale**. Place 104536036654705, universe 10780541589. Edit then Play, nothing published or saved.
 
-Run: 2026-12-17 06:46 local (2026-12-17 12:46 UTC). Build checked: main 1731b5a (G63 route line on map; HEAD at run start was ff2bc86 plus the lock commit). Studio had it: yes (RegionWelcome, RegionWelcomeHelper, WinchHelper, MapZones, JobsUi, ConvoyUi, Strings present; RegionWelcome source length 1828 = repo). Rojo on 34880 (pid 11820). Place 104536036654705, universe 10780541589, Edit then Play, nothing published or saved.
+## Build sync
+- Rojo serve on 34880 (pid 14844, started 09:16 CST) has no established client. Studio Output: "[Rojo-Warn] Disconnected ... 09:12:16" (server restart), no auto-reconnect.
+- Studio has GoalsBoard.client and GoalsService (GoalsService source 4338 bytes vs repo 4365), but no WeeklyBoard, TownPerks, WeeklyBoardService or Config/WeeklyBoard. Studio Flags and Server init have no goalsBoard / GoalsService wiring (DevFlag goalsBoard true printed, but GoalsDaily/GoalsWeekly/GoalsStreak stayed nil after 12 s).
+- Self-fix tried once: widget clicks via user_mouse_input on Rojo panel Disconnect (plugin_gui_id edit_cloud_13916111004_Rojo 7.7.1): "Success" but panel state unchanged ("32 minutes ago" label never updated, capture_plugin_gui returns the Properties panel, panel renders blank). computer_use click refused (UIPI: Studio is High integrity). Not retried (no retry loops). OWNER_TODO line updated.
 
-- DevQA (ServerStorage.DevQA:Invoke in Play): VERIFIED 17/17 PASS. MapAudit: VERIFIED ALL PASS (572 pass, 0 fail, 921 road parts). Region salvage spots: Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, CrusherQuarry 32, OldSmokey 32, Dustbowl 32, LakeRust 20.
-- Save/rejoin (PlayerData_v1_TEST, ephemeral=false): VERIFIED. DevGrant CopperWire +7 (16 to 23), stop Play, Play again: CopperWire 23, money 505493, trial_westfield 7.68, 10 placed machines, schema 17, streak 7, tier_5 true.
-- Fresh profile (ServerStorage FreshProfile=true): VERIFIED. ephemeral=true, money 150, 0 placed machines, 0 unlocks, schema 17. Attribute cleared afterwards (nil).
-- G63 region welcome banner (client): VERIFIED by script. Moved the character to Ironworks: label "Welcome to Ironworks District", visible, 420x36 abs; hidden after 4 s; returning to Westfield (already seen) shows nothing; Pine Ridge shows "Welcome to Pine Ridge". Pixel position/phone size NOT VERIFIED (viewport 1x1).
-- G63 map route line (client): VERIFIED by script. Setting player attribute MapPinPos (500,0,600) from Westfield made MapScreen RouteLine visible (size 33x2, rotation -51.1); clearing the attribute hid it. Visual look on the open map, and line length on a real canvas, NOT VERIFIED (map not opened, viewport 1x1).
-- C168 winch progress text: PARTIAL. WinchHelper.title is correct in the client ("Rope  -  100 studs to go (0%)", 40 left = 60%, 0 left = 100%, nil start = 0%). A live winch pull was NOT TESTED (needs a stranded truck, hook and reel; no scripted drive in this run).
-- C157 trial Ledger payout: NOT TESTED again (trialpaid_westfield already claimed in the test profile; use a fresh profile + DevFlag timeTrials to exercise the payout).
-- Output: no red errors in either Play session. Only [MoveGuard] teleport lines from my own CFrame moves (expected, not a bug) and the Studio Assistant plugin version warning.
-- NOT TESTED (not possible here): phone/controller sweep, convoy receipt layout, G17-G53 panels at real sizes, daily streak days 3/7 advance, flags newly ON beyond DevQA headless rows. Reason: Play viewport reads 1x1 through MCP and no screen control was granted in this unattended run.
-
-## Failures for lanes
-- None.
+## Checks
+- DevQA (ServerStorage.DevQA:Invoke in Play): VERIFIED 17/17 PASS (recall fee near 0 far 225, radio clue, wreck story, rope strain clear 1 rain 1.15, town rep, comeback away 1000 same-day 0, kill switch, Good Samaritan bonus 40, MoveGuard grace, happenings Storm Week, vehicle wear schema 17, health rules, zero false alerts in 10 min session, Season 1 round trip, pass level 1 at 310, yard crew tier 3 fee 25000, next goal Tier 1 at $1,500). Run on the stale build, but none of these touch C181/C186/C187.
+- MapAudit: VERIFIED ALL PASS (572 pass, 0 fail, 921 road parts, 25364 parts). Salvage spots Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, CrusherQuarry 32, OldSmokey 32, Dustbowl 32, LakeRust 20.
+- Output: no red errors; only [Rojo-Warn] disconnect and the Studio Assistant plugin version warning.
+- C187 goals board: NOT TESTED. Blocked: stale build, wiring missing in Studio (above).
+- C181 weekly board: NOT TESTED. Blocked: stale build, files missing.
+- C186 town perks: NOT TESTED. Blocked: stale build, file missing.
+- Save/rejoin (_TEST store) and fresh profile: NOT TESTED this run (no code on those paths changed since 1731b5a; both VERIFIED there). Studio started with FreshProfile in-memory.
+- G63 pixel checks, C168 live winch, C157 trial payout, phone/controller sweep, convoy receipt, G17-G53 panels, daily streak 3/7: NOT TESTED (viewport 1x1 via MCP, no screen control; C157 needs fresh profile plus DevFlag timeTrials).
 
 ## Needs screen control
-- Map open at 360x640 and 1920x1080: pin set, RouteLine thickness and direction toward the pin, PinReadout not overlapping.
-- Region welcome banner at 360x640: 420x36 max, y=52, must not overlap HUD or toast column.
-- Winch panel during a real pull: percent text fits at 360x640.
-- Convoy receipt, phone/controller sweep, G17-G53 list in MANAGER_READY.md.
+- Same list as the 06:46 report (map 360x640 and 1920x1080, banner 360x640, winch panel, convoy receipt, G17-G53, phone/controller sweep), plus GoalsButton (84x28 at 12,236), GoalsPanel (300x220 at 12,268) and WeeklyBoard label (190x80 right edge, y 240) overlap check at 360x640 once synced.
+
+## Failures for lanes
+- None FAILED. One infrastructure blocker (owner / screen control): Rojo plugin not connected to localhost:34880, so C181, C186, C187 are unverifiable in Studio. Fix: in Studio open the Rojo panel (Plugins tab), press Connect to localhost:34880, Accept the sync prompt. Alternatively close and reopen the Studio place so Auto Reconnect fires while the server is up.
 
 ## Suggested next checks
-- Fresh profile + DevFlag timeTrials true: start/finish Westfield Dash, Output must not show "[Ledger] unknown kind trial".
-- DevWinch "mud" then hook and reel a real pull to read the percent text.
-- Daily streak: DevDaily reset, advance to day 3 and 7.
-- Tooling note: DevData "dump" captured through LogService.MessageOut inside execute_luau and JSON-decoded is a compact way to read a profile.
+- After Rojo is reconnected: DevFlag goalsBoard true (note two DevFlag BindableEvents exist in ServerStorage during Play; fire the one the Flags module created, or fire both) then read player attributes GoalsDaily, GoalsWeekly, GoalsStreak after 10 s; DevFlag weeklyBoard true then ReplicatedStorage attribute WeeklyBoard; check no double payout on rejoin.
+- Fresh profile + DevFlag timeTrials true, Westfield Dash start and finish, expect no "[Ledger] unknown kind trial".
+- Studio hygiene note for lanes: ServerStorage holds a duplicate DevFlag BindableEvent in Edit mode (saved in the place), so DevFlag:Fire from a script may hit the one with no listener.

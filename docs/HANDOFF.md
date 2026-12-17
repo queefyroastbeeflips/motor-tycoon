@@ -2401,3 +2401,6 @@ Owner items still open: badge ids and group id (OWNER_SETUP 1 and 2), the horn s
 
 ## 2026-12-16T21:42Z Studio QA (cron) vs main e7b73d3
 - VERIFIED: MapAudit ALL PASS 572/0; DevQA 17/17 (C143 fixed, season pass round trip passes). Client pass/crew/skills ScreenGuis load without errors. NOT TESTED: C144/C145 in live Play, radio rumour, save/rejoin. Details in docs/tickets/studio/LATEST.md.
+
+## 2026-12-17 09:55 CST studio-qa
+Studio build stale: Rojo plugin disconnected since 09:12 CST (server restart) and did not reconnect; Studio lacks C186/C181 files and C187 wiring. DevQA 17/17 and MapAudit ALL PASS on the old build. Details in docs/tickets/studio/LATEST.md. Lock released.
