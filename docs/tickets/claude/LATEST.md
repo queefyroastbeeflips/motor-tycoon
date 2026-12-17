@@ -165,6 +165,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 05:10 run (cont.): C169, C170, C171 checked against source: PartsUi already has recipes and key count, ComebackPopup (C61) and GuideBeam/Guide (C63) already exist, so nothing duplicated. Marked DONE in MANAGER_READY with what is still Studio-only (garage-card key badge placement, guide trace). Not run in Studio.
 
+- 05:15 run: X11 done: tests/test_road_graph.luau builds the road graph from Roads.list (ends within 40 studs of another road) and checks all 37 roads form one network. No Config edits. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

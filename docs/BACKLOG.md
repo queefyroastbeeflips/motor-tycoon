@@ -98,7 +98,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] X8 (2026-12-15 claude, typed tables, 3 baseline lines removed) Type errors in Codex-owned files that CI also reports (PartCatalog, PartRoutes, RegionLoot): fix at the root, not with casts.
 - [ ] X9 Map content scripts: finish any region whose landmarks or salvage spots are marked missing in MAP_STATUS.md, data-first so tests can check it.
 - [x] X10 (2026-12-15 manager, queued, parked for Codex cooldown) Independent launch-region count test in tests/test_spawn_footprint.luau against the ECONOMY_CHECK targets (completes X1).
-- [ ] X11 (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
+- [x] X11 (done: tests/test_road_graph.luau, 37 roads one network) (2026-12-15 manager, queued, parked) Road graph fixtures for X2 once the Vector3 harness decision is made: pure-data graph only, no Config edits.
 - [x] X12 (2026-12-15 manager, queued, parked) Frontier flag consistency test: every locked frontier region in Regions.luau has a matching barrier in Roads.luau.
 - [x] X13 (2026-12-15 manager, queued, parked) Salvage spot coverage per region in tests/test_map_budget.luau, reported in MAP_STATUS.md.
 - [x] X14 (done C162 as tests/test_quarry_markers.py; water/support needs terrain, Studio QA) (2026-12-15 manager, queued, parked) Crusher Quarry marker validation: every marker dry and supported, as data tests.
