@@ -189,6 +189,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 09:18 run: C181 board BUILT (flag weeklyBoard, off): Config/WeeklyBoard (top 3, tie by name), WeeklyBoardService (weekly earnings gain from saved week base, published every 60 s, this server only), WeeklyBoard.client (small display-only box, no tween), tests in test_goals. Note: no hauled-weight stat exists, so it ranks cash earned. Trophy cosmetic NOT done. Studio check: box position at 360x640 vs Car Show box. Not run in Studio.
 
+- 10:10 run: C185 BUILT: the shared event bonus (pool grows with players) and toast already existed. Added flag eventTeamBonus (off), EventParticipation.resultLine, an EventResult attribute set when an event pays, and EventResult.client (one line, 8 s, no tween). Tests in test_events. Studio check: line shows after an event and does not overlap the weekly board at 360x640. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.

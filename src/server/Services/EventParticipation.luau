@@ -33,4 +33,18 @@ function EventParticipation.bonusFor(participants: number): number
 	return math.min(400, 100 * (1 + 0.5 * (participants - 1)))
 end
 
+-- C185: one results line for the panel, e.g. "Cargo Spill done: 3 players, +$200 each".
+function EventParticipation.resultLine(label: string, players: number, bonus: number): string
+	if players < 1 or bonus <= 0 then
+		return label .. " done: nobody joined"
+	end
+	return string.format(
+		"%s done: %d %s, +$%d each",
+		label,
+		players,
+		if players == 1 then "player" else "players",
+		bonus
+	)
+end
+
 return EventParticipation

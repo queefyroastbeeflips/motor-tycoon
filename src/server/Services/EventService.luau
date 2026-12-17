@@ -92,6 +92,18 @@ local function payParticipationBonus(eventId: string)
 		end
 	end
 	local bonus = EventParticipation.bonusFor(#present)
+	if require(script.Parent.Parent.Flags).enabled("eventTeamBonus") then -- C185: results panel text, display only
+		game:GetService("ReplicatedStorage"):SetAttribute(
+			"EventResult",
+			EventParticipation.resultLine(
+				(Events :: any)[eventId].label or eventId,
+				#present,
+				bonus
+			)
+				.. "|"
+				.. os.time()
+		)
+	end
 	if bonus <= 0 then
 		return
 	end

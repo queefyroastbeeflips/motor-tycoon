@@ -103,6 +103,7 @@ Week 1 rule: ship the on list as is. Add at most one off flag per Saturday slot,
 - `skillRanks`: C98: four skills with ranks (SkillService); perks published as attributes
 - `goalsBoard`: C187: Daily and Weekly goals board (GoalsService pays finished goals, Goals button panel)
 - `weeklyBoard`: C181: weekly top earners board (no trophy cosmetic yet)
+- `eventTeamBonus`: C185: event results line (the shared bonus itself is already always on)
 - `carShow`: C96: Car Show top-5 list (Config/CarShow, pure; no service or UI yet)
 - `cosmeticTrack`: C94: free play-earned paints (CosmeticTrackService)
 - `legendQuest`: C93: three chained goals after tier 3 (LegendQuestService)

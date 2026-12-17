@@ -11,7 +11,7 @@ Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemi
 182. **C182** - BUILD Garage customization (IDEAS 8): paint colors, name plate, trophy bolt-ons from finished contracts; UI in the garage, flag customize.
 183. **C183** - BUILD Machine adjacency chains (IDEAS 5): conveyor next to a press feeds it with a speed bonus; layout hint UI in the yard, flag adjacency.
 184. **C184** - BUILD Weather changes the map (IDEAS 2): rain grows mud patches and slows vehicles, dry weather shrinks them; HUD weather chip, flag weatherMud.
-185. **C185** - BUILD Shared event rewards: when several players join an event the pool grows and everyone gets a bonus; toast and results panel, flag eventTeamBonus.
+185. DONE (10:10: pool bonus already existed; added flag eventTeamBonus + results line) **C185** - BUILD Shared event rewards: when several players join an event the pool grows and everyone gets a bonus; toast and results panel, flag eventTeamBonus.
 186. DONE (09:10 built) **C186** - BUILD Town reputation perks: at reputation tiers the town gives a visible perk (cheaper repairs, a new contract slot, a banner); perk list UI.
 187. DONE (09:10 built, flag goalsBoard off, Studio check owed) **C187** - BUILD Daily and weekly goals board in town with 3 goals each and a streak reward; client panel plus server tracking, flag goalsBoard.
 **REROUTE (manager 2026-12-17 04:30 CST): Gemini is at 0% weekly until 2026-12-20 and Codex is in cooldown to 2026-12-18 22:01 local. Claude takes Gemini's plain-code UI items G54, G57, G59, G61 as C168-C171 (tagged rerouted from gemini). Do C168-C171 after C162-C165, in order, commit per task. Build first, tests only to protect the build.**

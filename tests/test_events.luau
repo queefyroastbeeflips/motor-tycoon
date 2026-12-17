@@ -46,3 +46,11 @@ for id, def in Events do
 	end
 end
 check(count >= 5, "five events configured: " .. count)
+
+-- C185 results line
+check(
+	P.resultLine("Cargo Spill", 3, 200) == "Cargo Spill done: 3 players, +$200 each",
+	"result line"
+)
+check(P.resultLine("Cargo Spill", 1, 100) == "Cargo Spill done: 1 player, +$100 each", "singular")
+check(P.resultLine("Cargo Spill", 0, 0) == "Cargo Spill done: nobody joined", "nobody")
