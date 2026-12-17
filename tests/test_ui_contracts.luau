@@ -60,6 +60,7 @@ local HUD_WIDGETS: { [string]: boolean } = {
 	["TrialUi.client.luau"] = true,
 	["CarShowBoard.client.luau"] = true,
 	["HappeningBanner.client.luau"] = true,
+	["RegionWelcome.client.luau"] = true,
 	["AudioFx.client.luau"] = true,
 	["BuildUi.client.luau"] = true,
 	["Celebrate.client.luau"] = true,
