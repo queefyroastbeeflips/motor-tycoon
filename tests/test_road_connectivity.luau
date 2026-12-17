@@ -143,3 +143,25 @@ for _, id in ids do
 	check(road ~= nil and Roads.length(road :: any) >= 30, "road long enough: " .. id)
 	check(#byRoad[id] >= 1 and byRoad[id][1].width > 0, "road has width: " .. id)
 end
+
+-- C164 (X2): frontier gates. These mirror GATES in src/server/World/Frontier.luau (server file, not loadable offline).
+-- The barrier stands 40 studs along the road, so each road must be longer, and each area must be a real region.
+-- Barrier up = not Regions.areaOpen(area, flag): closed areas keep barriers with the flag off; with it on, only
+-- OPEN areas lose theirs.
+local GATES = {
+	{ road = "QuarryRoad", area = "CrusherQuarry" },
+	{ road = "FlatsRoad", area = "OldSmokey" },
+	{ road = "SaltRoad", area = "Dustbowl" },
+	{ road = "BogRoad", area = "Bogwater" },
+	{ road = "ColdRoad", area = "WhiteoutValley" },
+}
+for _, g in GATES do
+	local road = Roads.get(g.road)
+	check(road ~= nil and Roads.length(road :: any) > 40, "gate road long enough: " .. g.road)
+	check(Regions.get(g.area) ~= nil, "gate area is a region: " .. g.area)
+	check(Regions.areaOpen(g.area, false) == false, "barrier up with frontier off: " .. g.area)
+	check(
+		Regions.areaOpen(g.area, true) == (Regions.OPEN[g.area] == true),
+		"barrier with frontier on matches OPEN: " .. g.area
+	)
+end

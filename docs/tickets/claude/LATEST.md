@@ -149,6 +149,8 @@ Run (updated): 2026-12-16 08:40 UTC (scheduled Tue 10:31 PM run)
 
 - 00:15 run: C161 (X2 data part) done. test_road_connectivity now also checks driving checkpoints sit on a road and inside the map, every road segment stays inside the map, and each road is at least 30 studs long with a width. Passes, no Config change. X2 stays [~]: frontier-barrier vs flag needs Studio. Not run in Studio.
 
+- 01:10 run: C164 done (test_road_connectivity: the 5 frontier gates have a long-enough road, a real region, barrier up with frontier off, and matching OPEN with it on; the gate list is mirrored from World/Frontier.luau because that file does not load offline). C165 done (tests/test_service_loops.py: no per-frame hooks in server services, every while true / while X.Parent loop waits at least 1 s, with reviewed allowlist: VehicleService Heartbeat, LegendQuestService break-bounded, and four older sub-second loops: WorldService 0.5 s, LightingService 0.5 s, TowService 0.5 s, PlotService fan spin 0.15 s, which is the heaviest and first to move to events if profiling shows load). C162 NOT built: quarry markers are hardcoded in World/CrusherQuarry.luau, not Config, so a data-only marker test is not possible without moving them (a map-lane Config edit). C163 not built: MAP_STATUS needs Studio to say what is missing. Not run in Studio.
+
 ## Checks
 - python tools/run_tests.py --require-types: no FAIL. stylua --check src: 0. selene src: 0 warnings. money-write grep: clean.
 - CI on origin main was red before this commit (test_ui_contracts 19/20); this commit should clear it, confirm next run.
