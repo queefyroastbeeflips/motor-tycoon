@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Machines = require(ReplicatedStorage.Shared.Config.Machines)
 local Yard = require(ReplicatedStorage.Shared.Config.Yard)
+-- Type declaration for server-side globals accessible from client
+local Config = {} -- DataService is on Server; client receives data through Remotes.ChainHints
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -19,7 +21,7 @@ chainHintsGui.ResetOnSpawn = true
 chainHintsGui.Parent = playerGui
 
 -- Helper: Get grid coordinates from world position
-function getGridPos(machine: BasePart): {number, number}
+function getGridPos(machine: BasePart): { a: number, b: number }
 	local cx = math.round(machine.Position.x / 1.0) -- 1 stud per cell
 	local cz = math.round(machine.Position.z / 1.0)
 	return cx, cz

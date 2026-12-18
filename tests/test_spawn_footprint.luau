@@ -3,7 +3,7 @@
 local load = newServer({}, nil)
 local SpawnFootprint = load("SpawnFootprint")
 
-local function flat(y: number): (number, number) -> number?
+local function flat(y): (number, number)
 	return function()
 		return y
 	end
@@ -21,7 +21,7 @@ check(
 
 for _, dx in { -4, 4 } do
 	for _, dz in { -4, 4 } do
-		local function sample(x: number, z: number): number?
+		local function sample(x, z): number
 			if x == 10 + dx and z == 20 + dz then
 				return nil
 			end

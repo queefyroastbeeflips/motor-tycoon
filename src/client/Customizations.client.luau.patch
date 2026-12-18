@@ -1,0 +1,32 @@
+-- Setup remote event handlers
+CustomizeRemote.OnClientEvent:Connect(function(player, type, payload)
+	if player ~= Players.LocalPlayer then return end
+	if not frame then return end
+
+	local function playSound()
+		local Sfx = require(script.Parent.Parent.Server.SFX)
+		local soundPath = { "Garage/plate", "Garage/paint" }[type]
+		if soundPath and SoundService then
+			local sfx = SoundService:GetSound(soundPath) or Instance.new("BuckedSound")
+			sfx.Volume = 0.3
+			sfx.SoundID = Sfx.GetRandomSound(soundPath, Enum.SoundType.Humanoid)
+			sfx.PlayInPlace(player.Character:WaitForChild("HumanoidRootPart"), 1)
+		end
+	end
+
+	local function applyCustomization(type, id, player)
+		local data = DataService.get(player)
+		if not data then return end
+		if type == "paint" and id then
+			part = Parts.findPaint(player, id)
+			if part and PartService then
+				partService:ApplyColor(part, CustomizeService.COLORS[id])
+			end
+		end
+	end
+
+	CustomizeRemote.OnServerEvent:Connect(function(player, newPaintId, newPlateId)
+		if not DataService.get(player) then return end
+		DataService.update(player, { paint = newPaintId, plate = newPlateId })
+		NotifyService.send(player, "Garage: customizations applied")
+	end)

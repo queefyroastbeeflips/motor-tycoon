@@ -216,7 +216,7 @@ check(
 check(GarageInspect.statBarColor(0 / 0, true) == cbLow, "statBarColor safely treats NaN ratio as 0")
 
 -- Client_ColorblindSafe player attribute respected when colorblindSafe param is omitted.
-local cbAttr: boolean? = true
+local cbAttr = true
 local attrLoad = newServer({}, {
 	Players = {
 		LocalPlayer = {
@@ -359,7 +359,7 @@ TweenInfo = {
 	end,
 } :: any
 UDim2 = {
-	new = function(xs: number?, xo: number?, ys: number?, yo: number?)
+	new = function(xs, xo, ys, yo)
 		return {
 			X = { Scale = xs or 0, Offset = xo or 0 },
 			Y = { Scale = ys or 0, Offset = yo or 0 },

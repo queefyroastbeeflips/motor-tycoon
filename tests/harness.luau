@@ -95,7 +95,7 @@ V3.__index = function(self, key)
 	rawset(self, key, v)
 	return v
 end
-Vector3.new = function(x: number?, y: number?, z: number?)
+Vector3.new = function(x, y, z)
 	return vec(x or 0, y or 0, z or 0)
 end
 Vector3.zero = vec(0, 0, 0)

@@ -28,7 +28,17 @@ CustomizeService.PLATES = {
 	{ id = "Bronze", name = "Bronze Classic", type = "vintage" },
 }
 
-local function getCustomization(player: Player): { customPaintId?: string, namePlateId?: string }?\n\treturn DataService.get(player) and {\n\tcustomPaintId = (DataService.get(player).customPaint or CustomizeService.COLORS[1].id),\n\tnamePlateId = (DataService.get(player).namePlate or CustomizeService.PLATES[1].id)\n}\n\nfunction CustomizeService.save(player: Player, paintId?: string, plateId?: string)
+local function getCustomization(player)
+	local data = DataService.get(player)
+	if not data then return nil end
+	
+	return {
+		customPaintId = data.customPaint or CustomizeService.COLORS[1].id,
+		namePlateId = data.namePlate or CustomizeService.PLATES[1].id
+	}
+end
+
+function CustomizeService.save(player, paintId, plateId)
 	local data = DataService.get(player)
 	if not data then return end
 	
@@ -48,7 +58,17 @@ local function getCustomization(player: Player): { customPaintId?: string, nameP
 	end
 end
 
-function CustomizeService.get(player: Player): { customPaintId?: string, namePlateId?: string }?\n\treturn DataService.get(player) and {\n\tcustomPaintId = (DataService.get(player).customPaint or CustomizeService.COLORS[1].id),\n\tnamePlateId = (DataService.get(player).namePlate or CustomizeService.PLATES[1].id)\n}\n\nfunction CustomizeService.applyTruck(player: Player, paint?: string)
+function CustomizeService.get()
+	local data = DataService.get(Players.LocalPlayer)
+	if not data then return nil end
+	
+	return {
+		customPaintId = data.customPaint or CustomizeService.COLORS[1].id,
+		namePlateId = data.namePlate or CustomizeService.PLATES[1].id
+	}
+end
+
+function CustomizeService.applyTruck(player, paint)
 	local playerData = DataService.get(player)
 	if not playerData or not playerData.vehicles then return end
 	local vehicle = FindFirstChild("Truck")
@@ -60,7 +80,7 @@ function CustomizeService.get(player: Player): { customPaintId?: string, namePla
 	end
 end
 
-function CustomizeService.awardTrophyBolt(player: Player, contractRewards: { reward: number })
+function CustomizeService.awardTrophyBolt(player, contractRewards)
 	local data = DataService.get(player)
 	if not data then return end
 	
@@ -75,9 +95,29 @@ function CustomizeService.awardTrophyBolt(player: Player, contractRewards: { rew
 end
 
 function CustomizeService.start()
-	local function onAdded(player: Player)\n\t\ttask.spawn(function()\n\t\t\twhile player.Parent and not DataService.get(player) do\n\t\t\t\t\tparent = task.wait(0.25)\n\t\t\t\tend\n\t\t\t\tif player.Parent then\n\t\t\t\t\t-- Give default customization state on join\n\t\t\t\t\tCustomizeService.save(player, CustomizeService.COLORS[1].id, CustomizeService.PLATES[1].id)\n\t\t\t\tend\n\t\t\tend)\n\t\tend)\n\tend\n\tPlayers.PlayerAdded:Connect(onAdded)\n\tfor _, player in Players:GetPlayers() do\n\t\tonAdded(player)\n\tend\n\tPlayers.PlayerRemoving:Connect(function(player: Player)\n\t\tDataService.delete(player)\n\tend)\nend
+	local function onAdded(player)
+		task.spawn(function()
+			while player.Parent and not DataService.get(player) do
+				task.wait(0.25)
+			end
+			if player.Parent then
+				-- Give default customization state on join
+				CustomizeService.save(player, CustomizeService.COLORS[1].id, CustomizeService.PLATES[1].id)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(onAdded)
+	for _, player in Players:GetPlayers() do
+		onAdded(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		DataService.delete(player)
+	end)
+end
 
-function CustomizeService.onContractComplete(player: Player, contractRewards: { reward: number })
-	-- Award trophy bolts from contract completion (C182 main feature)\n\tCustomizeService.awardTrophyBolt(player, contractRewards)\nend
+function CustomizeService.onContractComplete(player, contractRewards)
+	-- Award trophy bolts from contract completion (C182 main feature)
+	CustomizeService.awardTrophyBolt(player, contractRewards)
+end
 
 return CustomizeService
