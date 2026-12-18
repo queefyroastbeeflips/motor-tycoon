@@ -60,6 +60,7 @@ local state: { [string]: boolean } = {
 	skillRanks = false, -- C98: four skills with ranks (SkillService); perks published as attributes
 	goalsBoard = false, -- C187: Daily and Weekly goals board (GoalsService, Config/Goals, GoalsBoard.client)
 	weeklyBoard = true, -- C181: top 3 weekly earners get trophy cosmetic (TrophyCosmeticService)
+	trophyBolt = false, -- Keep the new contract reward disabled pending QA.
 	eventTeamBonus = false, -- C185: event results panel (team bonus itself is always on)
 	weatherMud = false, -- C184: weather HUD chip showing the mud change
 	rivals = false, -- C180: rival scavengers (AI trucks race players to events)

@@ -2,10 +2,13 @@
 remembers earlier work, logs to docs/BOARD.md and flags quota errors in docs/QUOTA_STATUS.md.
 
 Usage:  python tools/hermes/lane.py <claude|codex|gemini|gemini-app> <prompt-file|--list> [--repo PATH] [--new]   (gemini = Antigravity, agy.exe)
-Exit codes: 0 ok, 75 quota/cooldown (re-route the ticket), 1 other error.
+Exit codes: 0 ok, 75 unavailable (inspect health before transferring), 124 timeout, 1 other error.
 The prompt goes in a FILE (quotes break on the command line). Result text is printed to stdout.
 """
 import datetime, json, os, re, shutil, subprocess, sys, uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from recovery import Recovery, RUN_SECONDS
 
 QUOTA = re.compile(r"\b429\b|rate.?limit|usage limit|quota|overloaded|resource.?exhausted|too many requests", re.I)
 STATE = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "hermes", "lane_sessions.json")
@@ -111,7 +114,7 @@ def queue_app(pfile, repo):
     print(f"QUEUED {tid} (waiting for Parker to say go in the Antigravity app)")
 
 
-def main():
+def run_task():
     args = sys.argv[1:]
     if len(args) < 2:
         sys.exit(__doc__)
@@ -126,7 +129,7 @@ def main():
     sid = state.get(lane, {}).get("session")
     with open(pfile, encoding="utf-8") as f:
         prompt = f.read()
-    p = subprocess.run(build(lane, sid, new, pfile), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace")
+    p = subprocess.run(build(lane, sid, new, pfile), input=prompt, capture_output=True, text=True, cwd=repo, encoding="utf-8", errors="replace", timeout=RUN_SECONDS)
     out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
     new_sid, text = parse(lane, p.stdout or out)
     if lane == "codex" and not new_sid:
@@ -136,13 +139,21 @@ def main():
     os.makedirs(log_dir, exist_ok=True)
     with open(os.path.join(log_dir, lane + "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".log"), "w", encoding="utf-8") as lf:
         lf.write("exit=%s\n--- stdout\n%s\n--- stderr\n%s\n" % (p.returncode, p.stdout, p.stderr))
-    if p.returncode != 0 and QUOTA.search(out):
+    provider_error = False
+    if lane == "claude":
+        try:
+            result = json.loads((p.stdout or "").strip().splitlines()[-1])
+            provider_error = isinstance(result, dict) and result.get("is_error") is True
+        except (ValueError, IndexError):
+            pass
+    failed = p.returncode != 0 or provider_error
+    if failed and QUOTA.search(out):
         append(status, f"- {now()} {lane}: COOLDOWN (quota or rate limit). Ticket not done: {title}")
         append(board, f"- {now()} [{lane}] BLOCKED, quota. Re-route: {title}")
         print(f"COOLDOWN {lane}")
         sys.exit(75)
-    bad = p.returncode != 0
-    why = "exit %s" % p.returncode
+    bad = failed
+    why = "provider error" if provider_error else "exit %s" % p.returncode
     if not bad and not (text or "").strip():
         bad, why = True, "empty reply"
     if not bad and lane == "gemini" and "auto-denied" in out:
@@ -163,6 +174,40 @@ def main():
     append(status, f"- {now()} {lane}: OK")
     append(board, f"- {now()} [{lane}] DONE: {title}")
     print(text)
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) < 2 or args[0] == "gemini-app":
+        return run_task()
+    provider = args[0]
+    if provider not in ORDER:
+        sys.exit("unknown lane " + provider)
+    recovery = Recovery(os.path.join(os.path.dirname(STATE), "worker_health.sqlite3"))
+    try:
+        token, reason = recovery.claim(provider)
+        if token is None:
+            print("SKIPPED " + provider + ": " + reason)
+            sys.exit(75)
+        code = 1
+        try:
+            result = run_task()
+            code = 0
+            return result
+        except subprocess.TimeoutExpired:
+            code = 124
+            print("BLOCKED " + provider + ": timed out; host must confirm child processes stopped")
+            sys.exit(code)
+        except KeyboardInterrupt:
+            code = 124
+            raise
+        except SystemExit as error:
+            code = error.code if isinstance(error.code, int) else 1
+            raise
+        finally:
+            recovery.finish(provider, token, code)
+    finally:
+        recovery.close()
 
 
 if __name__ == "__main__":
