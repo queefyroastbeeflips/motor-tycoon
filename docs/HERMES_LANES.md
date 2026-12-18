@@ -52,3 +52,24 @@ The Claude Dev and Codex Dev jobs now post the standing prompt into the existing
 Run reports: each lane overwrites docs/tickets/<lane>/LATEST.md at the end of every run; the Manager reads them and writes adapted next orders (see RELEASE_PLAN.md, Adaptive orders).
 
 Watchdog: Hermes job "Motor Tycoon Watchdog" runs scripts/health_check.py every 15 minutes with no LLM and no usage. It removes dead lane locks, finishes or flags stuck git operations, pushes commits a lane left behind, restores the repo git identity, releases a Studio lock older than 35 minutes, and flags Studio or Antigravity being closed, low disk, hung jobs and stale lane reports in %LOCALAPPDATA%\hermes\health\health.md.
+
+## Persistent recovery guard
+
+The repository dispatcher records each provider's health in
+%LOCALAPPDATA%/hermes/worker_health.sqlite3. One provider can have one active
+run or recovery probe. Ordinary failures back off for 5, 10, 20, 40, then
+60 minutes. Quota errors wait at least 30 minutes. A later successful run
+clears the failures. Timed-out or interrupted runs remain held for host
+cleanup while other provider queues continue.
+
+Inspect with python tools/hermes/recovery.py status. The host watchdog can
+reset a held provider after confirming the old process tree is stopped and
+its partial work is accounted for. The command is
+python tools/hermes/recovery.py reset PROVIDER --processes-stopped.
+An unexpired active lease cannot be reset.
+
+Current scheduled jobs use the Windows-only run_lane.py wrapper. That wrapper
+must wrap its existing Hermes invocation with Recovery.claim/finish, using
+the same database path as lane.py, before these protections cover that route.
+Never nest both guards for the same provider. Read PROGRESS.md for deployment
+and test evidence. Cloud checks cover repository code, not Windows deployment.

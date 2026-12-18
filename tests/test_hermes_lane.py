@@ -63,6 +63,24 @@ class LaneResultTests(unittest.TestCase):
         self.assertNotIn("DONE", board)
         self.assertFalse(saved)
 
+    def test_timeout_is_held_across_scheduled_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with (
+                patch.object(lane, "STATE", str(Path(directory) / "sessions.json")),
+                patch.object(lane.sys, "argv", ["lane.py", "claude", "task.txt"]),
+                patch.object(lane, "run_task", side_effect=subprocess.TimeoutExpired(
+                    "worker", 2700
+                )) as worker,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaises(SystemExit) as first:
+                    lane.main()
+                self.assertEqual(first.exception.code, 124)
+                with self.assertRaises(SystemExit) as second:
+                    lane.main()
+                self.assertEqual(second.exception.code, 75)
+                self.assertEqual(worker.call_count, 1)
+
     def test_success_can_discuss_quota(self):
         code, board, saved = self.run_result(
             {"is_error": False, "result": "Fixed quota reporting", "session_id": "ok"}

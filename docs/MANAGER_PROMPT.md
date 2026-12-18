@@ -19,6 +19,37 @@ Read the latest watchdog health report and docs/QUOTA_STATUS.md to determine whi
 
 When Codex is available and Claude or Gemini is cooling down, put the highest-priority ready code or text ticket in the Codex queue. Check BOARD and the worker reports for an active claim, then move the ticket once, keeping its ID, file scope, and checks. Mark the original lane's entry as transferred so it cannot pick up the same task on recovery. Leave Gemini-only model, icon, and texture work in its queue. If Codex is also cooling down, retain the queued work and let the watchdog handle recovery.
 
+## Recovery and continued work
+
+Read `python tools/hermes/recovery.py status` on the Windows host when using
+the repository dispatcher. It stores worker state independently of the
+Manager's model and survives restarts. A scheduled skip during backoff is
+expected. Check its reason before treating exit 75 as quota.
+
+After a provider failure, preserve its partial diff and exact ticket ID.
+Before transferring that ticket, confirm the old process has stopped, release
+its ownership claim, and include its partial work and failed checks. If cleanup
+is uncertain, park that ticket and assign the available model a different,
+unclaimed task. Other providers continue their own queues. Recover the failed
+worker on the next permitted probe. Never declare it restored solely from a
+timer or a watchdog push.
+
+If all remote models are unavailable, the deterministic watchdog can still
+synchronize and check health. Queue the next ready tasks and wait for a
+successful provider probe. Keep Gemini-only assets queued for its return.
+Use a local model for small scoped drafts only after its generation check
+has passed. Record which work is running, parked, or awaiting verification.
+
+For the current Hermes-chat schedule, the host wrapper must use the same
+Recovery.claim/finish protocol around its existing Hermes command. It must
+pass exit 124 for a timeout and skip when claim returns no token. The
+repository dispatcher already implements this protocol. Verify the actual
+Windows wrapper adopts it before claiming scheduled protection is deployed.
+A timeout or interrupted lease requires the watchdog to confirm all child
+processes stopped and the claim/diff is accounted for before running
+`python tools/hermes/recovery.py reset <provider> --processes-stopped`.
+The reset does not terminate processes.
+
 ## 3. Adapt the orders ("Adaptive orders" in docs/RELEASE_PLAN.md)
 For each lane write its next 3 to 5 big tasks (30 to 60 minutes each, files named, definition of done, check to run) into docs/tickets/MANAGER_READY.md under "## Claude", "## Codex", "## Gemini":
 - Finished and verified: drop it; take the follow-up that lane suggested if it is more valuable than the next backlog item, else the next BACKLOG item (mark it [~] when queued).
