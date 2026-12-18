@@ -26,14 +26,59 @@ export type Effects = {
 
 local Parts = {}
 
-Parts.SLOTS = { "tires", "engine", "bed", "bumper", "rack" }
+Parts.SLOTS = { "tires", "engine", "bed", "bumper", "rack", "paint", "namePlate" }
 Parts.SLOT_NAMES = {
 	tires = "Tires",
 	engine = "Engine",
 	bed = "Bed",
 	bumper = "Front bumper",
 	rack = "Roof",
+	paint = "Paint",
+	namePlate = "Name Plate",
 } :: { [string]: string }
+
+-- Paint colors and name plates (visual customizations, tier 0)
+Parts.LIST[#Parts.LIST + 1] = {
+	id = "RustPaint",
+	slot = "paint",
+	name = "Rust Red",
+	blurb = "Worn rust finish.",
+	price = 0,
+	unlockTier = 0,
+},
+Parts.LIST[#Parts.LIST + 1] = {
+	id = "OxidizedGray",
+	slot = "paint",
+	name = "Oxidized Gray",
+	blurb = "Dull metallic gray.",
+	price = 0,
+	unlockTier = 0,
+},
+Parts.LIST[#Parts.LIST + 1] = {
+	id = "MatteBlack",
+	slot = "paint",
+	name = "Matte Black",
+	blurb = "Glowing matte in neon.",
+	price = 0,
+	unlockTier = 0,
+},
+Parts.LIST[#Parts.LIST + 1] = {
+	id = "PearlWhite",
+	slot = "paint",
+	name = "Pearl White",
+	blurb = "Shiny white paint.",
+	price = 0,
+	unlockTier = 0,
+},
+-- Additional colors (expandable)
+-- Parts.LIST[#Parts.LIST + 1] = { -- Example entry to add more colors
+
+-- Name plate styles (expandsable)
+-- Parts.LIST[#Parts.LIST + 1] = {
+-- id = "SteelPlate", slot = "namePlate", name = "Plain Steel",
+-- blurb = "Stock steel plate.", price = 0, unlockTier = 0,
+
+return Parts
 
 Parts.STOCK_CARGO_SLOWDOWN = 0.35
 Parts.STOCK_TOW_SLOWDOWN = 0.45

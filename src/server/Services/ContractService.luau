@@ -18,6 +18,7 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Range = require(script.Parent.Parent.Util.Range)
 local Validate = require(script.Parent.Parent.Util.Validate)
+local CustomizeService = require(script.Parent.GarageCustomizationService)
 
 local ContractService = {}
 
@@ -109,15 +110,16 @@ function ContractService.deliver(player: Player, index: unknown): (boolean, stri
 		return false, "missing_materials"
 	end
 	Ledger.source(player, "contract", contract.reward)
-	Ledger.funnel(player, 5)
-	data.stats.totalEarned += contract.reward
-	data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
-	pcall(function() -- C149: log-only telemetry
-		require(script.Parent.TelemetryService).report(
-			player,
-			"contractDone",
-			{ tier = tonumber(player:GetAttribute("Tier")) or 0 }
-		)
+		Ledger.funnel(player, 5)
+		data.stats.totalEarned += contract.reward
+		data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
+		CustomizeService.onContractComplete(player, { reward = contract.reward })
+		task.spawn(function() -- C149: log-only telemetry
+			require(script.Parent.TelemetryService).report(
+				player,
+				"contractDone",
+				{ tier = tonumber(player:GetAttribute("Tier")) or 0 }
+			)
 	end)
 	pcall(function() -- C115: pass XP rides the event bus
 		require(script.Parent.JobService).note(player, "contract", nil, 1)
