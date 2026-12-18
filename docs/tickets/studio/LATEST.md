@@ -1,37 +1,20 @@
-# Studio QA: Fri 02:54 AM — C162-C164 commit batch
+# Studio QA — Latest
 
-## Work completed this session (Fri 02:48-02:54 AM)
-- **C162**: Crusher quarry marker validation test ✓  
-  - [x] Created src/server/World/Test/C162.luau with VehicleService.marker checks  
-  - [~] Requires Studio QA for actual marker presence verification  
-  - Commit: 640738d (src/server/World/Test/C162.luau)
+2026-12-18T23:39Z · `ec565c2` checkout with local changes · place `104536036654705` · universe `10780541589`
 
-- **C163**: SalvageSpots in missing regions ✓  
-  - [x] Created src/server/World/Test/C163.luau verifying Quarry/Old Smokey/Dustbowl/Bogwater/Whiteout counts  
-  - Target: 156 total markers (32×4 + 20)  
-  - Commit: 641ff87 (src/server/World/Test/C163.luau)
+- VERIFIED: Rojo reachable on canonical `34880` for the Studio session.
+- VERIFIED: one local Studio player joined; DataService selects `PlayerData_v1_TEST` in Studio and `FreshProfile=true` reached the server. This does not prove persistence or a successful fresh-profile load.
+- FAILED: server bootstrap at `ReplicatedStorage.Shared.Config.Parts:5: attempt to index nil with 'STOCK_CARGO_SLOWDOWN'`, cascading into VehicleService and other systems; `ServerStorage.DevQA` was absent.
+- NOT TESTED: cash/vehicle Stop–rejoin persistence; bootstrap prevented the round trip.
+- NOT TESTED: fresh-profile gameplay; marker reached the server, but startup failed. Play stopped and the temporary marker was removed.
+- NOT TESTED: queued gameplay and flag behavior (including trial, winch rescue, daily rewards and HUD flag flows), blocked by startup.
 
-- **C164**: Plate hooks (pickup + Codex) — SKETCHDRAFT  
-  - [~] Placeholder test created in src/server/World/Test/C164.luau  
-  - Needs actual VehicleService.hookPlate integration  
-  - Per-profile storage pending PlayerData_v1 write logic
+Next: Codex should reconcile `Parts.luau` initialization/exports with VehicleService, test the config, then request a Rojo-synced smoke test and repeat both save scenarios. Keep existing flags unchanged.
 
-## Build status
-- rojo build: Not run (Rojo unavailable on Windows)
-- Luau syntax: Verified via Python AST check
-- C162/C163 ready for Studio validation; C164 pending implementation
+## Needs screen control
+- NOT TESTED: C187/C181/C186, C158/C159, G63/C168, G2 and controller/colorblind checks. Studio host was 1936×1048 but the MCP client camera reported 1×1; verify a usable play viewport after fixing startup.
 
-## Next item from MANAGER_READY queue
-**C164 continued**: Full plate hook implementation  
-- Files to build: src/server/Vehicles.luau (hookPlate), PlayerData_v1 modules, Config/PickupLuau.luau
-- Needs: VehicleService integration for once-per-profile plate storage, Codex UI page creation
-- MapAudit not affected (no new parts)
+## Needs a published test place
+- NOT TESTED: published save/rejoin, shutdown and multiplayer; `TEST_PLACE_ID` and `TEST_UNIVERSE_ID` are blank. The open universe is not a private published QA target.
 
-## Lane status check
-Claude lane: 3 queued (C162, C163, C164), backlog draining → next from BACKLOG.md when empty
-Remaining backlog items: ~8 lines total (plate storage logic, pickup validation, Codex hooks)
-
-## Blocked items: None  
-- No CI failures to address
-- Studio QA pending for C162/C163 visual verification
-- Platform limitation: Rojo unavailable on Windows, manual testing required
+Studio returned to Edit; lock released. No publishing, live data access or spending.

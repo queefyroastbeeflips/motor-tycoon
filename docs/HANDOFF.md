@@ -1236,6 +1236,8 @@ NOT verified: the colour seen on a spawned truck, hidden swatches with the flag 
 Do not switch the Paint Crate on before the auction house: duplicates are useless until they can be traded.
 Test profile: 12 Gold Bolts, one Matte Olive.
 
+
+- 2026-12-18T23:39Z Studio QA (`ec565c2`, Rojo `34880`): server bootstrap failed at `ReplicatedStorage.Shared.Config.Parts:5: attempt to index nil with 'STOCK_CARGO_SLOWDOWN'`. Studio `_TEST` save/rejoin, fresh-profile gameplay and device checks remain open; no publish or live data access. Studio returned to Edit and the lock was released.
 ## 2026-12-05 build (scheduled run): claim V2-12
 
 Claiming V2-12 (WN winch and Recovery Dispatch), flag winch (OFF). Please do not start it in another session.

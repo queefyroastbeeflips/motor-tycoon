@@ -166,6 +166,8 @@ the _TEST store, so a published place opened in Studio with API access never tou
 98. [ ] Flag rolls on: the Rolls screen has Parts and Paint tabs. Roll a paint: 3 Bolts go and it names the colour.
     In the Paint menu the rolled colour applies to the truck; an unrolled Crate colour is refused. Rejoin: still owned.
     Flag off: no Crate swatches in the Paint menu.
+
+- 2026-12-18T23:39Z Studio QA (`ec565c2`, Rojo `34880`): server bootstrap failed at `ReplicatedStorage.Shared.Config.Parts:5: attempt to index nil with 'STOCK_CARGO_SLOWDOWN'`. Studio `_TEST` save/rejoin, fresh-profile gameplay and device checks remain open; no publish or live data access. Studio returned to Edit and the lock was released.
 99. [ ] Flag winch on: buy a Winch Rope at Miller's. Park in mud, stand by the truck, press WINCH (Z), then REEL (C).
     Rest before the bar fills. The truck comes out in under 30 s and is not lifted or flung. Try it seated, with the
     trailer, and from a side-on angle.
