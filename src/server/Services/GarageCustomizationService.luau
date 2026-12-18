@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Parts = require(ReplicatedStorage.Shared.Config.Parts)
-local ContractService = require(script.Parent.ContractService)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
@@ -80,20 +79,6 @@ function CustomizeService.applyTruck(player, paint)
 	end
 end
 
-function CustomizeService.awardTrophyBolt(player, contractRewards)
-	local data = DataService.get(player)
-	if not data then return end
-	
-	for _, c in contractRewards do
-		-- Award 5 bolts per $1000 earned (expandable scaling)
-		local amount = math.floor(c.reward / 1000 * 5)
-		if amount > 0 then
-			TrophyBolt.award(player, amount)
-			NotifyService.send(player, "Trophy Bolt: +" .. amount)
-		end
-	end
-end
-
 function CustomizeService.start()
 	local function onAdded(player)
 		task.spawn(function()
@@ -115,9 +100,11 @@ function CustomizeService.start()
 	end)
 end
 
-function CustomizeService.onContractComplete(player, contractRewards)
-	-- Award trophy bolts from contract completion (C182 main feature)
-	CustomizeService.awardTrophyBolt(player, contractRewards)
+function CustomizeService.onContractComplete(player: Player, reward: number)
+	local amount = math.floor(reward / 1000 * 5)
+	if amount > 0 and TrophyBolt.award(player, amount) then
+		NotifyService.send(player, "Trophy Bolt: +" .. amount)
+	end
 end
 
 return CustomizeService

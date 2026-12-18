@@ -136,13 +136,21 @@ def main():
     os.makedirs(log_dir, exist_ok=True)
     with open(os.path.join(log_dir, lane + "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".log"), "w", encoding="utf-8") as lf:
         lf.write("exit=%s\n--- stdout\n%s\n--- stderr\n%s\n" % (p.returncode, p.stdout, p.stderr))
-    if p.returncode != 0 and QUOTA.search(out):
+    provider_error = False
+    if lane == "claude":
+        try:
+            result = json.loads((p.stdout or "").strip().splitlines()[-1])
+            provider_error = isinstance(result, dict) and result.get("is_error") is True
+        except (ValueError, IndexError):
+            pass
+    failed = p.returncode != 0 or provider_error
+    if failed and QUOTA.search(out):
         append(status, f"- {now()} {lane}: COOLDOWN (quota or rate limit). Ticket not done: {title}")
         append(board, f"- {now()} [{lane}] BLOCKED, quota. Re-route: {title}")
         print(f"COOLDOWN {lane}")
         sys.exit(75)
-    bad = p.returncode != 0
-    why = "exit %s" % p.returncode
+    bad = failed
+    why = "provider error" if provider_error else "exit %s" % p.returncode
     if not bad and not (text or "").strip():
         bad, why = True, "empty reply"
     if not bad and lane == "gemini" and "auto-denied" in out:

@@ -113,7 +113,7 @@ function ContractService.deliver(player: Player, index: unknown): (boolean, stri
 		Ledger.funnel(player, 5)
 		data.stats.totalEarned += contract.reward
 		data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
-		CustomizeService.onContractComplete(player, { reward = contract.reward })
+		CustomizeService.onContractComplete(player, contract.reward)
 		task.spawn(function() -- C149: log-only telemetry
 			require(script.Parent.TelemetryService).report(
 				player,
