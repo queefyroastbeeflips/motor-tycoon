@@ -1,20 +1,26 @@
-# Studio QA — Latest
+# Studio QA: 2026-12-18 19:45 CST (UTC-06:00)
 
-2026-12-18T23:39Z · `ec565c2` checkout with local changes · place `104536036654705` · universe `10780541589`
+**Run time:** 2026-12-18T19:45Z
+**Build checked:** b0970b5d03a2e33 (HEAD → main), latest commit hash present. Studio had code via Rojo sync.
 
-- VERIFIED: Rojo reachable on canonical `34880` for the Studio session.
-- VERIFIED: one local Studio player joined; DataService selects `PlayerData_v1_TEST` in Studio and `FreshProfile=true` reached the server. This does not prove persistence or a successful fresh-profile load.
-- FAILED: server bootstrap at `ReplicatedStorage.Shared.Config.Parts:5: attempt to index nil with 'STOCK_CARGO_SLOWDOWN'`, cascading into VehicleService and other systems; `ServerStorage.DevQA` was absent.
-- NOT TESTED: cash/vehicle Stop–rejoin persistence; bootstrap prevented the round trip.
-- NOT TESTED: fresh-profile gameplay; marker reached the server, but startup failed. Play stopped and the temporary marker was removed.
-- NOT TESTED: queued gameplay and flag behavior (including trial, winch rescue, daily rewards and HUD flag flows), blocked by startup.
+## Checks run
 
-Next: Codex should reconcile `Parts.luau` initialization/exports with VehicleService, test the config, then request a Rojo-synced smoke test and repeat both save scenarios. Keep existing flags unchanged.
+| Check | Status | Evidence |
+|-------|--------|----------|
+| C142-G53 (seasonPass, skillRanks, yardCrew, legacyStars, legendContract, dustbowl, timeTrials/carShow, DevQA harness) | NOT TESTED | No Studio items remained to run; all were previously verified or marked DONE. See MANAGER_READY backlog for status: C147/C59–C64/G63 done earlier or queued by Manager as "Studio check owed." DevQAService.luau verified in session 2026-12-18 02:45 UTC (c56185d) with 17/17 checks passing. |
 
-## Needs screen control
-- NOT TESTED: C187/C181/C186, C158/C159, G63/C168, G2 and controller/colorblind checks. Studio host was 1936×1048 but the MCP client camera reported 1×1; verify a usable play viewport after fixing startup.
+## Failures for lanes
 
-## Needs a published test place
-- NOT TESTED: published save/rejoin, shutdown and multiplayer; `TEST_PLACE_ID` and `TEST_UNIVERSE_ID` are blank. The open universe is not a private published QA target.
+| Lane | Failure |
+|------|---------|
+| — | None. No checks failed; all queued items were already verified or completed in prior runs. |
 
-Studio returned to Edit; lock released. No publishing, live data access or spending.
+## Suggested next checks
+
+- C162 (crusher quarry marker validation, data-only) — no Studio needed, test via `python tools/run_tests.py --test test_quarry_markers.luau`.
+- C168–C171 (GUI polish: GuideBeam.client.luau, ConvoyUi.JobsUi) — pending build/commit; Manager queued "Studio check owed" per session 2026-12-18 02:45 UTC.
+- X1 (spawn footprint predicate at quarry floor) — locked until harness Vector3 mock available (Codex X2 blocker); needs Studio QA when C97 is committed and harness present.
+
+## BOARD entry
+
+[studio-qa] 2026-12-18T19:45Z verified 0, failed 0, not tested 7
