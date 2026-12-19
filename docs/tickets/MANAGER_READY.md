@@ -14,19 +14,24 @@ Do not claim CI repair files concurrently with Codex.
 
 ## Codex
 
-1. **RECOVERY-1 — integrate PR #1 after checking Windows claims.** The cloud
-   branch repairs Parts, contract completion, startup dependencies and the
-   duplicate leaderboard publisher. Review preserved drafts and verify
-   python tools/run_tests.py --require-types, StyLua, Selene and Rojo.
-   Integrate the recovery guard into the Windows-only run_lane.py and verify
-   a failed provider backs off while another can run. Report actual commit
-   and check results. Cloud cannot verify Windows integration.
-2. **X1 — independent launch-footprint assertions.** After RECOVERY-1,
-   compare actual regional counts with ECONOMY_CHECK targets in
-   tests/test_spawn_footprint.luau. Claim that test and report exact mapping.
-3. **Driving feel — config polish.** After X1, claim the tuning config and
-   improve the highest-priority issue recorded in MAP_STATUS. Reuse existing
+1. **RECOVERY-1 — Windows host guard integration only.** PR #1 is already
+   merged at a22fc55 and both GitHub jobs pass, including all 161 offline
+   game tests and ten recovery tests. Read its current source. Integrate
+   Recovery.claim/finish into the Windows-only run_lane.py after checking
+   host claims. Verify a failed provider backs off while another can run.
+   Report actual host script changes and probe results. Cloud cannot verify
+   this host task. Preserve partial work and select another task if blocked.
+2. **X1 — independent launch-footprint assertions.** This test-only scope
+   can proceed while host integration is blocked. Compare actual regional
+   counts with ECONOMY_CHECK targets in tests/test_spawn_footprint.luau.
+   Claim that test and report exact mapping.
+3. **Driving feel — config polish.** Claim the tuning config and improve
+   the highest-priority issue recorded in MAP_STATUS. Reuse existing
    vehicle tuning checks and queue a specific Studio drive test.
+
+Check the latest CI SHA before scheduling any repair or repeating a suite.
+A check already passing on unchanged source needs no additional worker run.
+Do not duplicate the merged repair or report a completed check as new work.
 
 X2/X11 road connectivity was completed through C90. The numeric Vector3
 mock and test_road_connectivity already exist. Reproduce a current failure
