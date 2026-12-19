@@ -1,2 +1,1 @@
-owner: studio-qa
-since: 2026-12-18T19:45Z
+owner: none
