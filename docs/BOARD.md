@@ -749,3 +749,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-18 23:10 UTC [claude] run 1 ended with 2 open items left; starting the next run now
 
 - 2026-12-18 23:11 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-19 00:00 UTC [claude] STARTED: release CI triage and C178 restoration.
