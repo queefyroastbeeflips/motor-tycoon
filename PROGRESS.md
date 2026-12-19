@@ -66,3 +66,15 @@ Latest Codex report and queue now reflect the verified source instead of the
 obsolete Vector3 blocker. No save/truck recovery implementation changed.
 Windows scheduler integration, live provider availability and Studio remain
 unverified from Cloud. Claims released for integration.
+
+## Usage verification
+Done — Cloud Codex releases .github/workflows/check.yml and
+docs/tickets/MANAGER_READY.md for duplicate CI cleanup and stale integration
+wording. Main a22fc55 passes both GitHub jobs. No newer host report is synced.
+Current worker health and provider billing remain inaccessible from Cloud.
+
+Validated workflow YAML and event filters. CI runs once per PR update and
+again on main integration. Feature-branch pushes alone no longer start a
+second copy of PR CI. Queue marks PR #1 integrated and keeps independent
+X1 and tuning work eligible while Windows host repair is blocked.
+No new AI provider calls or gameplay tests run during this config-only audit.
