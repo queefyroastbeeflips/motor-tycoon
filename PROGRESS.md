@@ -50,8 +50,19 @@ Deployment remains pending host integration using the protocol in MANAGER_PROMPT
 and HERMES_LANES. PR #1 carries this follow-up. No live provider calls made.
 
 ## Release repair
-Active — Cloud Codex claims docs/tickets/MANAGER_READY.md,
+Done — Cloud Codex releases docs/tickets/MANAGER_READY.md,
 docs/CODEX_DEV_PROMPT.md, the startup list, GarageCustomizationService,
 TrophyCosmeticService, RivalsService, RestorationService, Customizations.client,
 ChainHintsUi.client, and docs/drafts/release-recovery. This branch owns the
 offline repair. Windows should continue unrelated unclaimed work until integration.
+
+Release repair results — 380 sources compile, zero require cycles, zero new
+type diagnostics, all 161 offline tests pass. All ten Python recovery tests pass.
+Pinned StyLua and Rojo pass locally. GitHub lint-and-build on 8ef2c34 passes,
+including Selene, remote audit and economy audit. Recovery tests now run in CI.
+Incomplete duplicate prototypes are preserved outside src and remain unfinished.
+Working paint, adjacency arrows and WeeklyBoardService stay in the game.
+Latest Codex report and queue now reflect the verified source instead of the
+obsolete Vector3 blocker. No save/truck recovery implementation changed.
+Windows scheduler integration, live provider availability and Studio remain
+unverified from Cloud. Claims released for integration.
