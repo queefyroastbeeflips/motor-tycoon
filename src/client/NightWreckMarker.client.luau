@@ -36,8 +36,3 @@ end
 
 refresh()
 Workspace:GetAttributeChangedSignal("Night"):Connect(refresh)
-
-MODAL_PANELS = {
-	-- C179: NightWreckMarker + WeatherChip
-	"NightWreckMarker.client.luau", -- C179: glowing wreck marker
-}

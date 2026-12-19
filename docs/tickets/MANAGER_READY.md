@@ -1,20 +1,45 @@
-# Manager-ready tickets — 2026-12-19 00:30 CST
+# Manager-ready tickets
 
-Claude and Codex pick up these assignments in their scheduled Hermes chats; Gemini uses the Antigravity OPEN queue. Do not launch a headless worker from this manager run. No Studio, Roblox publishing, spending or credential entry. Mark STARTED/DONE here and in `docs/BOARD.md`.
+Read the current worker health and BOARD before assigning work. Each ticket has
+one owner. A transfer preserves its ID, partial diff and checks and releases
+the previous claim only after its process has stopped.
 
 ## Claude
-**CI FIX FIRST (manager 2026-12-19 00:30 CST):** Latest CI on main (ded6e60e3ff, run 50433545187) is FAILING. Fix typed diagnostics in RestorationService, RivalsService, GarageCustomizationService and PartsService. Run `python tools/run_tests.py --require-types`, then verify Actions run for the repair SHA. After CI passes, continue C90-X17 from BACKLOG per AI_LANES.md ownership rules.
+
+Paused while subscription usage is unavailable. Restoration projects, rival
+trucks, nameplates, trophy cosmetics and duplicate client drafts remain
+unfinished. Sources are preserved in docs/drafts/release-recovery. They need
+working APIs, gameplay hooks and offline checks before returning to src.
+Do not claim CI repair files concurrently with Codex.
 
 ## Codex
-**CI repair adjudication (first; isolated lane only).** Same as above — fix typed diagnostics in RestorationService, RivalsService, GarageCustomizationService and PartsService. Run `python tools/run_tests.py --require-types`, then verify Actions run for the repair SHA. CI fix must pass before X1/X2 can proceed (X2 blocked on Vector3 mock).
 
-**Next after CI passes:**
-1. **X1** — independent launch-footprint assertions. Assert 45/30/35/30/20 region counts against `docs/ECONOMY_CHECK.md` in `tests/test_spawn_footprint.luau`. Run focused suite and record mapping.
+1. **RECOVERY-1 — integrate PR #1 after checking Windows claims.** The cloud
+   branch repairs Parts, contract completion, startup dependencies and the
+   duplicate leaderboard publisher. Review preserved drafts and verify
+   python tools/run_tests.py --require-types, StyLua, Selene and Rojo.
+   Integrate the recovery guard into the Windows-only run_lane.py and verify
+   a failed provider backs off while another can run. Report actual commit
+   and check results. Cloud cannot verify Windows integration.
+2. **X1 — independent launch-footprint assertions.** After RECOVERY-1,
+   compare actual regional counts with ECONOMY_CHECK targets in
+   tests/test_spawn_footprint.luau. Claim that test and report exact mapping.
+3. **Driving feel — config polish.** After X1, claim the tuning config and
+   improve the highest-priority issue recorded in MAP_STATUS. Reuse existing
+   vehicle tuning checks and queue a specific Studio drive test.
+
+X2/X11 road connectivity was completed through C90. The numeric Vector3
+mock and test_road_connectivity already exist. Reproduce a current failure
+before reopening that task. A stale report cannot block the queue.
 
 ## Gemini
-Paused for quota until 2026-12-20T22:53Z (weekly remaining 0%). Queue G54+ parked until reset.
+
+Asset tasks remain parked until usage returns and a successful probe confirms
+availability. Keep model and texture tasks scoped to the asset lane.
 
 ## Studio QA
-2 of 12 release criteria met. Not tested items pending. Studio lock held since Dec 18 23:39Z (over 30 min stale).
 
---- END MANAGER READY FILE --- TIMESTAMP: 2026-12-19 00:30 CST
+Read the latest Studio report and current lock. Recover a stale lock only after
+confirming its process stopped. Verify first spawn, first sale, first purchase,
+paint selection, adjacency arrows and the weekly earnings display on the
+integrated repair build. Record each actual result with the tested SHA.

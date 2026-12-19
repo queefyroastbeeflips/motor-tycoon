@@ -40,3 +40,7 @@ jobs:
         run: bash tools/setup_tools.sh
       - name: Compile, type check, logic tests
         run: python3 tools/run_tests.py --require-types
+      - name: Hermes recovery regression checks
+        run: |
+          python3 tests/test_hermes_lane.py
+          python3 tests/test_hermes_recovery.py
