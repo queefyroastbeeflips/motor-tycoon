@@ -21,7 +21,7 @@ DONE (C170: already built as ComebackPopup.client.luau (C61) plus DailyChip stre
 DONE (C171: already built as GuideBeam.client.luau and Guide.client.luau (C63, flag guide); beam hides near the goal and in reduced motion; Studio trace owed) 171. **C171** (rerouted from gemini G61) - BUILD first-time guidance visuals: arrow/beam to the next objective, tip cards, auto-hide after the first salvage-to-sale loop. Files: src/client HUD objective/waypoint only; objective source of truth stays on the server. Check: trace the HUD objective, waypoint and action together (onboarding rule); Studio check owed.
 **QUEUE REFILL 7 (manager 2026-12-17 00:30 CST): Claude queue was empty after C161. Codex in cooldown to 2026-12-18 22:01 local; Gemini at 0% weekly until 2026-12-20. Do C162-C165 in order, commit per task. Data-first, no Config edits unless the task says so, no Studio.**
 162. **C162** - TEST: Crusher Quarry marker validation (BACKLOG X14, data only): every marker inside the quarry region, dry (not in water) and on a supported surface per the Config data; fails if a marker is added outside. Files: tests/test_quarry_markers.luau (new), src/shared/Config (read only). Check: python tools/run_tests.py.
-163. **C163** - MAP: finish any region whose landmarks or salvage spots are marked missing in docs/MAP_STATUS.md (BACKLOG X9), data-first in Config; add or extend a test that checks each one. Files: docs/MAP_STATUS.md, src/shared/Config (map data). Check: python tools/run_tests.py; MapAudit offline ALL PASS. Stop at 3 regions and report the rest.
+163. **C163** **PARKED — do not pick; X9 returned to Codex.** - MAP: finish any region whose landmarks or salvage spots are marked missing in docs/MAP_STATUS.md (BACKLOG X9), data-first in Config; add or extend a test that checks each one. Files: docs/MAP_STATUS.md, src/shared/Config (map data). Check: python tools/run_tests.py; MapAudit offline ALL PASS. Stop at 3 regions and report the rest.
 164. **C164** - TEST: road frontier barrier matches the frontier flag (BACKLOG X2 remaining part, pure data): every frontier barrier in the road graph is present when its frontier flag is off and absent when on. Files: tests/test_road_connectivity.luau only. Check: python tools/run_tests.py.
 165. **C165** - PERF: finish C123 (PARTIAL): cap the remaining loops in new Season 1 services that have no cap, and extend the budget test so it fails if a sweep exceeds its limit. Files: the affected src/server services, tests/test_perf_budget.luau. Check: python tools/run_tests.py; stylua --check src; selene src.
 **DONE FIX FIRST (Studio QA 2026-12-17T03:55Z): C157** - Ledger prints "[Ledger] unknown kind trial" when a time trial reward is paid (TimeTrialService calls Ledger.source(player, "trial", 60)). Add `trial = "TimedReward"` to Ledger.KINDS in src/server/Services/Ledger.luau (one line, shared hook rule 3c). Check: python tools/run_tests.py; Studio re-test: DevFlag timeTrials true, start and finish Westfield Dash, no warning in Output.
@@ -105,17 +105,16 @@ Manager decisions (owner may veto; logged in docs/DECISIONS.md): C94 cosmetics a
 
 ## Codex
 
-**COOLDOWN - usage limit (HTTP 429), the watchdog measured it until Fri 2026-12-18 22:01 local.** Its scheduled runs skip themselves; do not spend usage on it. Plain code/text tasks are rerouted below and tagged. When QUOTA_STATUS.md shows `codex: RESTORED`, the Manager moves the parked items back to the front of this list.
+**Quota restored at 02:15 UTC. Isolated CI repair is active; shared feature work remains paused.** Codex owns the repair below; Claude and Gemini must not take parallel changes in the affected files. Run items in order, from current `main`; the non-CI items are parked until the feature lane resumes.
 
-Parked for Codex (not active), in order. X2 and X11 were rerouted to Claude as C90 (the harness Vector3 blocker is gone).
-1. **X1 - finish spawn/streaming guardrails (remaining).** `92f3bb9` and the tolerance-boundary checks (`fc4b93a`) landed. Still open: independent launch-region counts in `tests/test_spawn_footprint.luau` vs ECONOMY_CHECK targets, plus Studio respawn/traversal (queued under Studio QA).
-2. **X2 - road connectivity and frontier gating.** Unblocked: Claude H1 landed (`7c7cb14`). Then write `tests/test_road_connectivity.luau` (hub-to-unlocked-region reachability, locked-frontier behaviour, valid edge endpoints); scope `src/shared/Config/Roads.luau`, `Regions.luau`. Tick BACKLOG X2 after the route matrix is published.
-3. **X6 - driving feel pass on config only**, then **X7 map budget** (see BACKLOG).
+1. **CI repair adjudication (first; isolated lane only).** [CI on `31d7f18`](https://github.com/queefyroastbeeflips/motor-tycoon/actions/runs/50432003367) failed. Fix typed diagnostics in RestorationService, RivalsService, GarageCustomizationService and PartsService (the earlier Parts change is already on main); then restore the runtime suites failing on `STOCK_CARGO_SLOWDOWN` and the quarry/road fixtures lacking `RunService.IsStudio`; classify ChainHintsUi in the UI contract. Retain existing assertions. Run `python tools/run_tests.py --require-types`, then verify the Actions run for the repair SHA.
+2. **X1 — independent launch-footprint assertions.** In `tests/test_spawn_footprint.luau`, assert the launch-region counts 45/30/35/30/20 against `docs/ECONOMY_CHECK.md` independent of the spawn-loop totals. Run the focused suite and record the region-to-count mapping; keep actual streaming under Studio QA.
+3. **X9 — reclaim the pending map work from C163.** Use X9 scope in BACKLOG, not X2 road-graph files. Verify the original X9 acceptance offline and put any remaining driving checks under Studio QA. Report the exact commit and focused test; C163 is parked to avoid two writers.
 
-Rerouted out of this list (tagged where they now sit): X3 vehicle tuning guardrails -> Claude; X4 tow/winch coverage and X5 weather/atmosphere config coverage -> Gemini (after restore).
+X2 road/flag coverage already landed (`cd6a3ce`, `b70457b`, `7c7cb14`); Studio route traversal is still owed. Do not requeue completed X3–X8 or X10–X17.
 
 ## Gemini
-Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: weekly remaining 6%, under the 10% rule). Gemini items below stay queued and are not rerouted in this run.
+Paused for quota until 2026-12-20T22:53:32Z (latest `agy usage`: 0% weekly remaining; 5-hour window disabled). Keep this queue parked.
 
 **DONE (17:25Z): `G44`–`G53` all landed on `main` (`81747a5`..`6fa21dc`); all Gemini items (`G1`–`G53`) in `docs/BACKLOG.md` are marked `[x]`. Ready for new queue (`G54`+ in `docs/tickets/gemini/LATEST.md`).**
 
@@ -142,6 +141,12 @@ Paused for quota until 2026-12-20T22:53:32Z (agy usage at 2026-12-15 22:35 UTC: 
 10. **G63** - POLISH map: region unlock celebration, route line to the next objective, nicer pins for jobs and winch rescues.
 
 ## Studio QA
+
+
+**2026-12-18 20:30 CST — NOT TESTED in Studio.** Use the QA lane's lock and a local unpublished candidate; record the build SHA, flag state and actual result in HANDOFF. Offline checks are not playtest evidence.
+- **X1/X2:** Respawn and verify the safety floor at `(x=5, z=25, y=-48)` and safe shelf at `y=0`. Drive each of the five launch routes out and back with streaming enabled; no void falls or broken connections. Check the frontier barrier with the feature flag off/on and confirm the Quarry remains reachable and recoverable after the driver leaves and returns.
+- **C168/C169:** In the `DevWinch mud` fixture, hook and reel to 100%; verify the expected completion and cleanup. In PartsUi verify owned counts, confirmation, BarnKeys and locked-card presentation; no built badge on the locked card.
+- **C170/C171:** Use an eligible fixture and confirm the automatic award fires once without a new button; verify the HUD instruction, waypoint beam and server action together, including guide flag changes and reduced motion.
 
 - **(QA 2026-12-17 09:45 CST) C187 goals board (claude):** DevFlag goalsBoard true, join: client GUI GoalsBoard exists; player attributes GoalsDaily/GoalsWeekly are strings, GoalsStreak a number; Goals button visible (84x28 at 12,236), tap shows panel (300x220). With flag off nothing shows. Output: no red errors, no double payout on rejoin.
 - **(QA 2026-12-17 09:45 CST) C181 weekly board (claude):** DevFlag weeklyBoard true: ReplicatedStorage attribute WeeklyBoard is a string, WeeklyBoard label shows 190x80 at right, y 240, not overlapping GoalsButton or other HUD at 360x640. Flag off: hidden.
