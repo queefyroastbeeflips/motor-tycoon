@@ -30,7 +30,7 @@ CustomizeService.PLATES = {
 local function getCustomization(player)
 	local data = DataService.get(player)
 	if not data then return nil end
-	
+
 	return {
 		customPaintId = data.customPaint or CustomizeService.COLORS[1].id,
 		namePlateId = data.namePlate or CustomizeService.PLATES[1].id
@@ -40,12 +40,12 @@ end
 function CustomizeService.save(player, paintId, plateId)
 	local data = DataService.get(player)
 	if not data then return end
-	
+
 	data.customPaint = paintId and paintId ~= CustomizeService.COLORS[1].id and paintId or nil
 	data.namePlate = plateId and plateId ~= CustomizeService.PLATES[1].id and plateId or nil
-	
+
 	DataService.markDirty(player)
-	
+
 	-- Apply visual changes to truck if selected
 	if paintId and paintId ~= CustomizeService.COLORS[1].id then
 		local playerData = DataService.get(player)
@@ -60,7 +60,7 @@ end
 function CustomizeService.get()
 	local data = DataService.get(Players.LocalPlayer)
 	if not data then return nil end
-	
+
 	return {
 		customPaintId = data.customPaint or CustomizeService.COLORS[1].id,
 		namePlateId = data.namePlate or CustomizeService.PLATES[1].id
@@ -72,7 +72,7 @@ function CustomizeService.applyTruck(player, paint)
 	if not playerData or not playerData.vehicles then return end
 	local vehicle = FindFirstChild("Truck")
 	if not vehicle or not vehicle:IsA("Model") then return end
-	
+
 	-- Apply custom paint (simplified - actual implementation would modify materials)
 	if paint ~= CustomizeService.COLORS[1].id then
 		NotifyService.send(player, "Customization applied!")
