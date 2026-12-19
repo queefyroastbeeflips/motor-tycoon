@@ -725,3 +725,39 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-18 21:10 UTC [claude] run 1 ended with 2 open items left; starting the next run now
 
 - 2026-12-18 21:11 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 21:46 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 21:46 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-18 21:46 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 22:10 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 22:10 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-18 22:11 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 23:00 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 23:00 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-18 23:01 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 23:10 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-18 23:10 UTC [claude] run 1 ended with 2 open items left; starting the next run now
+
+- 2026-12-18 23:11 UTC [claude] RUN FAILED exit 1: un once that turn is dropped:     "Scheduled run (Fri 02:10 PM). Open C:\Users\Parker\Documents\MotorTycoon\docs\C…"  session_id: local-cbd8e364a034613d2ba3f783a0838fe4dd93d663aca232ae63fce2a06265ce93
+
+- 2026-12-19 00:00 UTC [claude] STARTED: release CI triage and C178 restoration.
+- [codex] RUN SUMMARY 23:45Z: 1 done (X1 tolerance-boundary checks), 1 blocked (X2 harness Vector3 mock needed). 
+- [codex] 2026-12-19 ~23:45 UTC (scheduled, main checkout ): X1 tolerance-boundary checks added to tests/test_spawn_footprint.luau; required-types and StyLua clean on all touched files. X2 road connectivity blocked until a Vector3 harness mock is added by Claude or the Manager. Studio lock was over 30 minutes old and not taken this run.
+
+- 2026-12-19 01:15 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-19 02:15 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- [manager] 2026-12-18 20:30 CST queued 3 updated tasks: claude 0, codex 3 (1 active, 2 parked), gemini 0. Prior manager update verified on main; CI on `31d7f18` red; Studio checks still open.
+
+- 2026-12-19 07:30 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
