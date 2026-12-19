@@ -48,3 +48,10 @@ No game source changed in this follow-up, so the earlier game check results
 still apply. The current Windows Hermes-chat scheduler bypasses this dispatcher.
 Deployment remains pending host integration using the protocol in MANAGER_PROMPT
 and HERMES_LANES. PR #1 carries this follow-up. No live provider calls made.
+
+## Release repair
+Active — Cloud Codex claims docs/tickets/MANAGER_READY.md,
+docs/CODEX_DEV_PROMPT.md, the startup list, GarageCustomizationService,
+TrophyCosmeticService, RivalsService, RestorationService, Customizations.client,
+ChainHintsUi.client, and docs/drafts/release-recovery. This branch owns the
+offline repair. Windows should continue unrelated unclaimed work until integration.

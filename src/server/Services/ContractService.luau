@@ -110,16 +110,16 @@ function ContractService.deliver(player: Player, index: unknown): (boolean, stri
 		return false, "missing_materials"
 	end
 	Ledger.source(player, "contract", contract.reward)
-		Ledger.funnel(player, 5)
-		data.stats.totalEarned += contract.reward
-		data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
-		CustomizeService.onContractComplete(player, contract.reward)
-		task.spawn(function() -- C149: log-only telemetry
-			require(script.Parent.TelemetryService).report(
-				player,
-				"contractDone",
-				{ tier = tonumber(player:GetAttribute("Tier")) or 0 }
-			)
+	Ledger.funnel(player, 5)
+	data.stats.totalEarned += contract.reward
+	data.stats.contractsDone = (data.stats.contractsDone or 0) + 1
+	CustomizeService.onContractComplete(player, contract.reward)
+	task.spawn(function() -- C149: log-only telemetry
+		require(script.Parent.TelemetryService).report(
+			player,
+			"contractDone",
+			{ tier = tonumber(player:GetAttribute("Tier")) or 0 }
+		)
 	end)
 	pcall(function() -- C115: pass XP rides the event bus
 		require(script.Parent.JobService).note(player, "contract", nil, 1)

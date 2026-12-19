@@ -27,7 +27,6 @@ if not mapOk then
 end
 DataService.start()
 require(Services.Ledger).start()
-require(Services.TrophyCosmeticService).start() -- C181: top 3 weekly earners get trophy cosmetic reward
 MachineService.start()
 require(Services.VehicleService).start()
 PlotService.start()
