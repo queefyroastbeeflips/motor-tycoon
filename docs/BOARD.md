@@ -761,3 +761,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [manager] 2026-12-18 20:30 CST queued 3 updated tasks: claude 0, codex 3 (1 active, 2 parked), gemini 0. Prior manager update verified on main; CI on `31d7f18` red; Studio checks still open.
 
 - 2026-12-19 07:30 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-21 00:45 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
