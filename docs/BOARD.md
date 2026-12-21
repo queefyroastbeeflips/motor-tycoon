@@ -763,3 +763,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-19 07:30 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
 
 - 2026-12-21 00:45 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-21 08:00 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
