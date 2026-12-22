@@ -1,5 +1,7 @@
 # Motor Tycoon QA checklist (planner, 2026-12-02)
 
+**2026-12-22 15:49 UTC scheduled Studio QA:** Fresh-profile spawn, DevQA (17/17) and MapAudit (572/572) verified. Startup sound asset types failed. The five queued gameplay checks remain untested; private published persistence remains blocked. See `docs/tickets/studio/LATEST.md`.
+
 **Studio QA, 2026-12-22 12:50 UTC:** DevQA passed 17/17 in Studio Play on gameplay revision `8ef2c34`. First sale, first purchase, paint selection, adjacency, and weekly earnings refresh remain unverified end to end. See `docs/tickets/studio/LATEST.md`.
 
 **Studio QA, 2026-12-15:** Daily Streak day-3/day-7 HUD and toast plus the gold pickup plate verified; garage application and clean Output not confirmed. X1 spawn, marker totals and quarry center support verified; full launch-region drive remains open. Checks 51–54 remain open (client viewport `1×1`); convoy receipt and jobs board were absent from the loaded snapshot. G5 local sheets opened; visual acceptance remains open. See `HANDOFF.md` for evidence.

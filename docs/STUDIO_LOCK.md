@@ -1,2 +1,1 @@
-owner: qa
-since: 2026-12-22T15:42:51Z
+owner: none

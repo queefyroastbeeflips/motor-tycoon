@@ -1,5 +1,18 @@
 # Handoff / Dev Log
 
+## 2026-12-22 15:49 UTC — Scheduled Studio QA
+
+- VERIFIED — Fresh-profile spawn: $150, 0 items, tier 0, first crate objective displayed at 1245×563.
+- VERIFIED — Studio DevQA: all 17 fixture rows passed; see `docs/tickets/studio/LATEST.md`.
+- VERIFIED — MapAudit: 572 passed, 0 failed; 25,364 parts, busiest chunk 364, 921 roads.
+- FAILED — Four startup sound loads reported `Asset type does not match requested type`; Gemini triage queued.
+- NOT TESTED — First sale: no dismantle/load/yard sale or HUD transition exercised.
+- NOT TESTED — First purchase: no legitimately earned cash/purchase/owned-list transition exercised.
+- NOT TESTED — Paint selection: no actual garage selection/reopen exercised.
+- NOT TESTED — Adjacency: zero machines at fresh spawn; no valid/invalid move exercised.
+- NOT TESTED — Weekly earnings: WeeklyBoard UI existed and TotalEarned was 0; no qualifying earnings or refresh exercised.
+
+
 ## 2026-12-22 12:50 UTC [Studio QA]
 
 - **VERIFIED:** Studio Play `ServerStorage.DevQA` passed 17/17 on gameplay revision `8ef2c34` (checkout `cdb16c6`). Four sampled script lengths matched the checkout via Rojo; this is not a whole-place comparison.

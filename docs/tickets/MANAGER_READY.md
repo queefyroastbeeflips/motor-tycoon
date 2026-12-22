@@ -42,6 +42,8 @@ before reopening that task. A stale report cannot block the queue.
 Asset tasks remain parked until usage returns and a successful probe confirms
 availability. Keep model and texture tasks scoped to the asset lane.
 
+- **Studio startup audio asset triage (30 min; when quota resumes):** confirm the four rejected sound IDs listed in `docs/tickets/studio/LATEST.md` are usable Audio assets or recommend valid, explicitly licensed replacements. Record type/access evidence; no upload or spend. Coordinate ownership before editing `src/shared/Config/Audio.luau`; completion requires a Studio rerun with no type errors and the four cues checked.
+
 ## Studio QA
 
 Record each result with the Studio build and lock. Integrated recovery (`9ad0fe1`, `8ef2c34`):
