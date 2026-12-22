@@ -1,5 +1,11 @@
 # Handoff / Dev Log
 
+## 2026-12-22 12:50 UTC [Studio QA]
+
+- **VERIFIED:** Studio Play `ServerStorage.DevQA` passed 17/17 on gameplay revision `8ef2c34` (checkout `cdb16c6`). Four sampled script lengths matched the checkout via Rojo; this is not a whole-place comparison.
+- **NOT TESTED:** First sale, first purchase, garage paint selection, adjacency, and weekly earnings refresh. The sale/weekly setup stopped at the fresh-profile/data guard before changing gameplay state. DevQA does not cover DataStore round trips, live remotes, or UI.
+- Stopped Play and restored the original `FreshProfile` setting. No Roblox publish.
+
 ## 2026-12-17 12:46 UTC [Studio QA]
 - Main 1731b5a, Studio b99ad2b3 (place 104536036654705, Play only, nothing published). DevQA 17/17, MapAudit ALL PASS (572/0). Save/rejoin _TEST store PASS (CopperWire 16 to 23, money 505493, 10 machines, schema 17). Fresh profile PASS (money 150, no machines). G63 region banner and map RouteLine VERIFIED by script (viewport 1x1, pixels not verified). C168 WinchHelper text VERIFIED, live pull not tested. No failures. Full list in docs/tickets/studio/LATEST.md.
 
