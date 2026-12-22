@@ -101,3 +101,5 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-21 00:45 UTC codex: RESTORED (cooldown time passed, no new 429)
 
 - 2026-12-21 08:00 UTC claude: RESTORED (cooldown time passed, no new 429)
+
+- 2026-12-22 07:30 UTC claude: RESTORED (cooldown time passed, no new 429)
