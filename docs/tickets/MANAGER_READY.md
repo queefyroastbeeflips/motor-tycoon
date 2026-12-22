@@ -46,7 +46,7 @@ availability. Keep model and texture tasks scoped to the asset lane.
 
 Record each result with the Studio build and lock. Integrated recovery (`9ad0fe1`, `8ef2c34`):
 
-- **First spawn and release flags — Codex:** Start a fresh Studio session, invoke `ServerStorage.DevQA` first, then verify a character, the initial HUD/goal, no `STOCK_CARGO_SLOWDOWN` startup error, and that the retired experimental surfaces stay off.
+
 - **First sale — Codex:** With a fresh profile, salvage and load one part, sell it at the yard, and verify the server credits cash once and the HUD updates the goal.
 - **First purchase — Codex:** Buy one affordable garage vehicle with earned cash; verify cash is deducted once and the vehicle appears in the owned list.
 - **Paint selection — Codex:** Open the launcher’s garage customization panel for an owned vehicle, select an available paint, and verify selection and vehicle finish agree after reopening the panel.
