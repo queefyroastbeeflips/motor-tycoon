@@ -195,3 +195,16 @@ not on this list goes under "other". The planner will turn each into a numbered 
 85. Plot backups (flag plotBackups, on): build a few pieces, wait 10 minutes or rejoin twice, then read your record in the TEST store and check plotBackups has up to 3 snapshots, each with your pieces. Wipe the plot with a dev command and save: a snapshot of the old plot must exist at once. Needs Studio and a published TEST place; not run.
 86. Wheel meshes (flag wheelMeshes, off, no ids yet): with the flag on and no ids in Config/WheelMeshes.IDS every wheel looks as before. After the owner imports part_Tyre, part_Rim and part_Brake and sets the ids, drive with DevFlag("wheelMeshes"): all four wheels show tread and five-spoke rims facing outward on both sides, spin and steer with the vehicle, and nothing sinks into the ground. Needs Studio; not run.
 87. Headroom (carMeshes on, once meshes are imported): sit in each road vehicle. The head must stay inside the roof and windows, no head or shoulders through the body, and the legs should not show through the floor from outside. Seat spots live in CarMeshes.SEAT (y -0.7, z per car); change z or SEAT_Y if a car is off. Open vehicles (Roadster, DuneBuggy, UTV) are meant to show the driver.
+
+## Studio QA — 2026-12-22 09:51 UTC
+
+- **VERIFIED — First spawn:** Goal 1/16 “Hold E on a crate to strip it”; E/Dismantle/Metal Crate prompt; $150, Tier 0, Carry 0/60.
+- **NOT TESTED — First sale:** No sale performed during the brief spawn smoke test.
+- **NOT TESTED — First purchase:** No purchase performed.
+- **NOT TESTED — Paint selection:** No paint selection performed.
+- **NOT TESTED — Adjacency arrows:** No machine placement or adjacency interaction performed.
+- **NOT TESTED — Weekly earnings refresh:** Empty baseline observed; no qualifying earnings event or refresh exercised.
+
+DevQA: 17/17 passed. Sampled Studio source matched `8ef2c34` via Rojo `34880`; parked modules were absent. The prior `STOCK_CARGO_SLOWDOWN` startup error did not recur. FreshProfile was in-memory in the authorized development window (place `104536036654705`, universe `10780541589`); returned to Edit and restored the attribute to unset. No publishing, live data access, device QA, or persistence QA. No separate private universe was verified.
+
+Queue totals: 1 verified, 0 failed, 5 not tested.
