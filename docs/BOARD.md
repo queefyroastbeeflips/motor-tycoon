@@ -785,3 +785,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-23 [gemini-app] DONE: G56-C103-vehicle-meshes (Blender GameLite OBJs + previews for RecoveryBuggy, HeavyWrecker, RollbackWrecker, DumpTruck, DuneBuggy)
 - 2026-12-23 [gemini-app] DONE: G58-storm-visuals-wind-cue (DustStorm lowGraphics + Motion.isReduced, Audio stormWind cue hook + fallback test)
 - [gemini] RUN SUMMARY 2026-12-23T22:27Z: 4 done (a6d9744, b7ecb32, 9435d04, 867e57a), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-23 [gemini-app] DONE: G55-vehicle-icons (5 bespoke 256x256 vehicle icons on 7x5 icons_sheet + IconSheet + coverage/sheet tests)
+- 2026-12-23 [gemini-app] DONE: G62-garage-shop-polish (Shop category/affordable filter chips + EmptyShopCard, Garage 3D TurntableViewport + VehicleWear condition hint + Motion scale reveal)
+- 2026-12-23 [gemini-app] DONE: G60-report-mute-block-minimap-barn (ModerationUiHelper + ReportMenu local Mute/Unmute + 2-step Block confirm + phone-safe opener, Minimap BarnReady HiddenBarn ping)
+- [gemini] RUN SUMMARY 2026-12-23T23:27Z: 3 done (04a2284, ad24a514, 26632b7d), 0 blocked, see tickets/gemini/LATEST.md

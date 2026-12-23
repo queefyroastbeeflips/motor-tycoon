@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-Quota COOLDOWN under 10% weekly rule until 2026-12-20T22:53Z or 5h usage limit passes. Asset and model tasks remain parked until probe succeeds. Owner of MT_GEMINI_STUDIO_DEPLOY.md; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`26632b7d`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`) is complete; ready for new UI/art tickets (`G63`, Store/Promo Art, `CarMeshes.IDS` wiring). Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -26,6 +26,9 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **Season 1 Badges, G55 Tow Cards & Garage Quick-Open Menus (Gemini, 2026-12-23):** Open `Stats` -> `Badges` (`33` badges incl. `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) and open `Garage` (`GaragePanel`) at `360x640`, `640x360`, and `1920x1080` to verify `Yard & Season Menus` buttons (`Skills`, `Yard crew`, `Season pass`, `Quest journal`, `Legacy and Teardown`, all `>= 44 px`) open their screens cleanly, and inspect `RecoveryBuggy` / `HeavyWrecker` Shop & Garage detail cards.
 - **G56 + C103 GameLite Vehicle Meshes (Gemini, 2026-12-23):** Review `assets/previews/{RecoveryBuggy,HeavyWrecker,RollbackWrecker,DumpTruck,DuneBuggy}.png`; after Parker imports `assets/meshes/cars_game_lite/*.obj` and fills `CarMeshes.IDS`, verify seat height/headroom and wheel-arch clearance in Studio Play.
 - **G58 Storm Visuals & Wind Cue (Gemini, 2026-12-23):** Trigger `Weather = "Storm"` and `DustStorm = true` (in Dustbowl): confirm `RainStorm` and `DustStorm` halve particle rates on Low Graphics, reduce/calm motion under Reduced Motion, and trigger `Audio.UI_SOUNDS.stormWind` cleanly without Output errors.
+- **G55 Vehicle Icons Atlas (Gemini, 2026-12-23):** Re-upload `assets/ui/icons/icons_sheet.png` (`7x5`, `1792x1280`) in Creator Hub; after filling `IconSheet.SHEET_ID`, inspect `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, and `DuneBuggy` in Shop & Garage to verify their bespoke row-4 tiles.
+- **G62 Shop Filters & Garage 3D Turntable (Gemini, 2026-12-23):** Open Westfield Motors / Millers Hardware and test `All / Vehicles / Tools / Machines / Affordable` filter chips (`>= 44 px`) and `Show All` reset card; open `GaragePanel` with a spawned truck and verify the 3D `TurntableViewport` spins cleanly, responds to `< Turn` / `Turn >` / `Spin: On/Off`, honors `Reduced Motion`, and displays `ConditionHintCard` wear estimate.
+- **G60 Moderation & C67 Minimap BarnReady Ping (Gemini, 2026-12-23):** With `ModerationOn = true` on PC & mobile emulator, verify `ReportOpen` sits clear of HUD controls, toggle local `Mute`/`Unmute` (blocks `TextChatService` messages locally), confirm 2-step `Block`/`Unblock` & `StatusBanner` feedback; with `BarnReady = true`, verify the `"B"` `HiddenBarn` marker pulses on `Minimap` (steady under `Reduced Motion`).
 
 ## BOARD
 
