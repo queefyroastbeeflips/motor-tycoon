@@ -216,7 +216,7 @@ local ok, err = pcall(function()
 	-- 4b. G52 cues (purchase, levelUp, towHooked): silent fallback on empty/nil/invalid/muted/zero-volume,
 	-- and 1 valid Sound instance created when configured with a test rbxassetid:// and non-zero sfxVolume.
 	sfxGroup = makeSoundGroup()
-	local g52Cues = { "purchase", "levelUp", "towHooked" }
+	local g52Cues = { "purchase", "levelUp", "towHooked", "stormWind" }
 	for _, cue in g52Cues do
 		local origSpec = Audio.UI_SOUNDS[cue]
 		local origId = origSpec.id
@@ -306,4 +306,5 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["AudioFx.client.luau"
 	check(string.find(audioFxSrc, '"purchase"', 1, true) ~= nil, "AudioFx hooks purchase cue")
 	check(string.find(audioFxSrc, '"levelUp"', 1, true) ~= nil, "AudioFx hooks levelUp cue")
 	check(string.find(audioFxSrc, '"towHooked"', 1, true) ~= nil, "AudioFx hooks towHooked cue")
+	check(string.find(audioFxSrc, '"stormWind"', 1, true) ~= nil, "AudioFx hooks stormWind cue")
 end

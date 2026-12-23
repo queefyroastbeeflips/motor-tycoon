@@ -7,6 +7,7 @@
 -- not pop. Outside the Dustbowl nothing happens, whatever the attribute says. It adds its own ColorCorrection and a
 -- particle part that follows the camera: it never touches the region Atmosphere that RegionAtmosphere tweens.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -14,9 +15,19 @@ local Workspace = game:GetService("Workspace")
 
 local config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Motion = require(script.Parent:WaitForChild("Motion"))
+local player = Players.LocalPlayer
 
 local FADE_PER_SECOND = 0.33
 local MAX_RATE = 55
+local LOW_QUALITY = 4
+
+local function lowGraphics(): boolean
+	local ok, quality = pcall(function()
+		return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
+	end)
+	return ok and typeof(quality) == "number" and quality >= 1 and quality <= LOW_QUALITY
+end
 
 local dustRegion: any = nil
 for _, region in Regions.list do
@@ -95,7 +106,18 @@ RunService.RenderStepped:Connect(function(dt: number)
 	grade.Contrast = -0.18 * level
 	grade.Brightness = -0.05 * level
 	grade.Saturation = -0.1 * level
-	grit.Rate = MAX_RATE * level
+	local reduced = Motion.isReduced(player)
+	local rate = MAX_RATE * level
+	if lowGraphics() then
+		rate *= 0.5
+	end
+	if reduced then
+		rate *= 0.55
+		grit.RotSpeed = NumberRange.new(0, 0)
+	else
+		grit.RotSpeed = NumberRange.new(-20, 20)
+	end
+	grit.Rate = rate
 	-- The streaks start upwind (west) of the camera and blow east.
 	part.CFrame = CFrame.new(position + Vector3.new(-45, 6, 0))
 end)

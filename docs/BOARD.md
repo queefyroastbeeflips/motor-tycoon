@@ -782,3 +782,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-23 [gemini-app] DONE: AUDIO-startup-preload-triage (wrap PreloadAsync audio IDs in Sound instances; verified all 4 AssetTypeId 3)
 - 2026-12-23 [gemini-app] DONE: G55-C107-badges-garage-menus (33 badges art+metadata, G55 RecoveryBuggy/HeavyWrecker card checks, Garage Season 1 menu buttons)
+- 2026-12-23 [gemini-app] DONE: G56-C103-vehicle-meshes (Blender GameLite OBJs + previews for RecoveryBuggy, HeavyWrecker, RollbackWrecker, DumpTruck, DuneBuggy)
+- 2026-12-23 [gemini-app] DONE: G58-storm-visuals-wind-cue (DustStorm lowGraphics + Motion.isReduced, Audio stormWind cue hook + fallback test)

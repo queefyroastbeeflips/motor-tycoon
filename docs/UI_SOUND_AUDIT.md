@@ -13,6 +13,7 @@ Every UI and gameplay feedback cue is configured in one table (`Audio.UI_SOUNDS`
 | `purchase` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("purchase")` on `Notify` purchase/unlock messages (`Purchased!`, `Bought ...`, reward `unlocked`, excluding errors/sales/`Not unlocked yet`). |
 | `levelUp` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("levelUp")` when `player:GetAttribute("Tier")` advances above the player's joined baseline tier. |
 | `towHooked` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("towHooked")` on `WinchState` `active` `false/nil -> true`, vehicle `TowLoad` `0/nil -> > 0`, and vehicle `TrailerHitched` `false -> true`. |
+| `stormWind` | Placeholder (`""`) | `""` | `AudioFx.client.luau` `playCue("stormWind")` on `Workspace` `Weather == "Storm"` or `DustStorm` onset (`15 s` cooldown). |
 
 ## Client UI Action Inventory (Gaps vs Wired Hooks)
 | Screen / File | UI Action | Feedback Kind | Before G14 | After G14 Hook |

@@ -24,6 +24,8 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - [~] **X80** — adjacent placement: no stale arrows when moving part out (repro: valid adjacency, drag out, verify no arrow remains)
 - **Startup audio preload triage (Gemini, 2026-12-23):** Join Play once after commit and check Output: expect zero `"Asset type does not match requested type"` warnings for `uiClick` (`120095615441688`), `toggle` (`101600514617108`), `celebrate` (`139913402154578`), and `impact` (`87396909371715`), and verify click/toggle/celebrate/impact cues play with SFX enabled.
 - **Season 1 Badges, G55 Tow Cards & Garage Quick-Open Menus (Gemini, 2026-12-23):** Open `Stats` -> `Badges` (`33` badges incl. `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) and open `Garage` (`GaragePanel`) at `360x640`, `640x360`, and `1920x1080` to verify `Yard & Season Menus` buttons (`Skills`, `Yard crew`, `Season pass`, `Quest journal`, `Legacy and Teardown`, all `>= 44 px`) open their screens cleanly, and inspect `RecoveryBuggy` / `HeavyWrecker` Shop & Garage detail cards.
+- **G56 + C103 GameLite Vehicle Meshes (Gemini, 2026-12-23):** Review `assets/previews/{RecoveryBuggy,HeavyWrecker,RollbackWrecker,DumpTruck,DuneBuggy}.png`; after Parker imports `assets/meshes/cars_game_lite/*.obj` and fills `CarMeshes.IDS`, verify seat height/headroom and wheel-arch clearance in Studio Play.
+- **G58 Storm Visuals & Wind Cue (Gemini, 2026-12-23):** Trigger `Weather = "Storm"` and `DustStorm = true` (in Dustbowl): confirm `RainStorm` and `DustStorm` halve particle rates on Low Graphics, reduce/calm motion under Reduced Motion, and trigger `Audio.UI_SOUNDS.stormWind` cleanly without Output errors.
 
 ## BOARD
 

@@ -31,6 +31,7 @@ Audio.UI_SOUNDS = {
 	purchase = { id = "", volume = 0.55, pitch = 1.0 }, -- placeholder for shop, parts, decor, and auction purchases
 	levelUp = { id = "", volume = 0.65, pitch = 1.0 }, -- placeholder for yard tier advancements
 	towHooked = { id = "", volume = 0.5, pitch = 1.0 }, -- placeholder for winch/tow/trailer hook transitions
+	stormWind = { id = "", volume = 0.4, pitch = 1.0 }, -- placeholder for storm/dust-storm wind onset cue
 } :: { [string]: UiSoundSpec }
 
 function Audio.classifyNotify(text: string): "cash" | "error" | "success" | "info"

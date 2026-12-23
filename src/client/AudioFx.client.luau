@@ -335,6 +335,25 @@ for _, child in workspace:GetChildren() do
 end
 workspace.ChildAdded:Connect(watchVehicle)
 
+-- G58: Storm weekend / dust-storm wind cue hook (triggers on storm onset, rate-limited).
+local windPlayedAt = 0
+local WIND_COOLDOWN = 15
+local wasStormActive = false
+local function checkStormWind()
+	local weather = workspace:GetAttribute("Weather")
+	local dust = workspace:GetAttribute("DustStorm")
+	local dustOn = dust == true or (typeof(dust) == "number" and dust > 0)
+	local active = weather == "Storm" or dustOn
+	if active and not wasStormActive and os.clock() - windPlayedAt >= WIND_COOLDOWN then
+		windPlayedAt = os.clock()
+		playCue("stormWind")
+	end
+	wasStormActive = active
+end
+workspace:GetAttributeChangedSignal("Weather"):Connect(checkStormWind)
+workspace:GetAttributeChangedSignal("DustStorm"):Connect(checkStormWind)
+checkStormWind()
+
 -- Mute button ------------------------------------------------------------------------------------------------
 local gui = Instance.new("ScreenGui")
 gui.Name = "AudioFx"
