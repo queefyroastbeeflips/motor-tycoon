@@ -266,6 +266,222 @@ def bolt(d):
     circle(d, 128, 128, 16, DARK)
 
 
+def _tire(d, cx, cy, r_tire, r_rim, hub_color=ORANGE, lugs=0, paddle=False):
+    if lugs > 0:
+        for i in range(lugs):
+            a = math.radians(i * (360.0 / lugs))
+            if paddle:
+                # Swept sand-paddle scoops around the rear buggy tire
+                tx = cx + (r_tire + 5) * math.cos(a)
+                ty = cy + (r_tire + 5) * math.sin(a)
+                px = -math.sin(a) * 5
+                py = math.cos(a) * 5
+                bx = cx + (r_tire - 4) * math.cos(a)
+                by = cy + (r_tire - 4) * math.sin(a)
+                d.polygon(
+                    [
+                        (u(bx - px), u(by - py)),
+                        (u(tx - px * 0.6), u(ty - py * 0.6)),
+                        (u(tx + px * 0.6), u(ty + py * 0.6)),
+                        (u(bx + px), u(by + py)),
+                    ],
+                    fill=DARK,
+                )
+            else:
+                lx = cx + (r_tire + 1) * math.cos(a)
+                ly = cy + (r_tire + 1) * math.sin(a)
+                circle(d, lx, ly, 5.5, DARK)
+    circle(d, cx, cy, r_tire, (70, 76, 92), DARK, 5)
+    circle(d, cx, cy, r_rim, STEEL, DARK, 4)
+    circle(d, cx, cy, max(5, r_rim * 0.4), hub_color, DARK, 3)
+
+
+def _cage_tube(d, pts, w_outer=11, w_inner=5, color=STEEL):
+    d.line([(u(x), u(y)) for x, y in pts], fill=DARK, width=u(w_outer), joint="curve")
+    d.line([(u(x), u(y)) for x, y in pts], fill=color, width=u(w_inner), joint="curve")
+
+
+def recovery_buggy(d):
+    # Open tubular roll-cage with seat back inside
+    rrect(d, 86, 92, 108, 124, 5, ORANGE, DARK, 4)
+    _cage_tube(d, [(50, 134), (72, 76), (146, 76), (180, 124)])
+    _cage_tube(d, [(112, 76), (112, 126)], w_outer=10, w_inner=4)
+    _cage_tube(d, [(72, 76), (48, 134)], w_outer=10, w_inner=4)
+    # Amber roof lightbar
+    rrect(d, 94, 58, 138, 74, 4, GOLD, DARK, 4)
+    rrect(d, 102, 62, 114, 70, 2, ORANGE)
+    rrect(d, 118, 62, 130, 70, 2, ORANGE)
+    # Compact off-road buggy body tub
+    d.polygon(
+        [(u(40), u(134)), (u(62), u(120)), (u(168), u(120)), (u(196), u(134)), (u(196), u(160)), (u(40), u(160))],
+        fill=BLUE,
+        outline=DARK,
+        width=u(5),
+    )
+    rrect(d, 88, 130, 152, 146, 4, STEEL, DARK, 3)
+    # Compact front winch & hook on nose
+    rrect(d, 190, 136, 212, 156, 4, STEEL, DARK, 4)
+    circle(d, 210, 146, 11, ORANGE, DARK, 4)
+    circle(d, 210, 146, 4, DARK)
+    # Knobby tires
+    _tire(d, 72, 166, 31, 15, ORANGE, lugs=10)
+    _tire(d, 170, 166, 31, 15, ORANGE, lugs=10)
+
+
+def heavy_wrecker(d):
+    # Raised crane boom & hydraulic cylinder at rear
+    _cage_tube(d, [(106, 136), (76, 94)], w_outer=11, w_inner=5, color=STEEL)
+    d.polygon(
+        [(u(44), u(52)), (u(56), u(42)), (u(138), u(120)), (u(122), u(134))],
+        fill=ORANGE,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(32), u(42)), (u(48), u(42)), (u(54), u(56)), (u(36), u(56))],
+        fill=STEEL,
+        outline=DARK,
+        width=u(4),
+    )
+    # Cable and tow hook
+    d.line([(u(40), u(56)), (u(40), u(96))], fill=DARK, width=u(5))
+    d.arc([u(28), u(94), u(52), u(118)], start=30, end=270, fill=DARK, width=u(9))
+    d.arc([u(29), u(95), u(51), u(117)], start=40, end=260, fill=GOLD, width=u(5))
+    # Heavy rear utility deck & side lockers
+    rrect(d, 44, 130, 144, 166, 6, STEEL, DARK, 5)
+    rrect(d, 58, 140, 126, 158, 4, ORANGE, DARK, 3)
+    # Exhaust stack & heavy cab
+    rrect(d, 130, 66, 140, 132, 3, STEEL, DARK, 4)
+    d.polygon(
+        [(u(140), u(166)), (u(140), u(78)), (u(184), u(78)), (u(200), u(108)), (u(218), u(116)), (u(218), u(166))],
+        fill=ORANGE,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(152), u(88)), (u(178), u(88)), (u(192), u(112)), (u(152), u(112))],
+        fill=GLASS,
+        outline=DARK,
+        width=u(4),
+    )
+    rrect(d, 152, 66, 174, 78, 3, GOLD, DARK, 3)
+    rrect(d, 206, 146, 224, 164, 4, STEEL, DARK, 4)
+    # Twin rear axles + front wheel
+    _tire(d, 62, 174, 22, 10, GOLD)
+    _tire(d, 108, 174, 22, 10, GOLD)
+    _tire(d, 184, 174, 24, 11, GOLD)
+
+
+def rollback_wrecker(d):
+    # Lower chassis rail
+    rrect(d, 62, 148, 212, 166, 5, (70, 76, 92), DARK, 5)
+    # Tilted steel rollback deck & rear loading ramp
+    d.polygon(
+        [(u(34), u(164)), (u(140), u(108)), (u(148), u(124)), (u(42), u(180))],
+        fill=STEEL,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(24), u(178)), (u(40), u(168)), (u(44), u(180)), (u(26), u(188))],
+        fill=ORANGE,
+        outline=DARK,
+        width=u(4),
+    )
+    d.line([(u(42), u(164)), (u(136), u(114))], fill=LIGHT, width=u(4))
+    # Deck winch & cable
+    circle(d, 134, 106, 12, ORANGE, DARK, 4)
+    circle(d, 134, 106, 4, DARK)
+    d.line([(u(124), u(112)), (u(72), u(140))], fill=DARK, width=u(4))
+    # Rollback cab
+    d.polygon(
+        [(u(146), u(166)), (u(146), u(86)), (u(186), u(86)), (u(202), u(114)), (u(218), u(122)), (u(218), u(166))],
+        fill=BLUE,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(156), u(96)), (u(180), u(96)), (u(194), u(118)), (u(156), u(118))],
+        fill=GLASS,
+        outline=DARK,
+        width=u(4),
+    )
+    rrect(d, 156, 74, 176, 86, 3, GOLD, DARK, 3)
+    rrect(d, 206, 146, 224, 164, 4, STEEL, DARK, 4)
+    # Wheels
+    _tire(d, 78, 174, 24, 11, ORANGE)
+    _tire(d, 184, 174, 24, 11, ORANGE)
+
+
+def dump_truck(d):
+    # Chassis & hydraulic dump ram
+    rrect(d, 50, 148, 212, 166, 5, (70, 76, 92), DARK, 5)
+    _cage_tube(d, [(128, 152), (96, 114)], w_outer=11, w_inner=5, color=STEEL)
+    # Angled quarry dump hopper bed with cab canopy overhang
+    d.polygon(
+        [
+            (u(32), u(144)),
+            (u(136), u(112)),
+            (u(142), u(56)),
+            (u(174), u(46)),
+            (u(174), u(60)),
+            (u(126), u(72)),
+            (u(42), u(100)),
+        ],
+        fill=GOLD,
+        outline=DARK,
+        width=u(5),
+    )
+    for x0, y0, x1, y1 in ((62, 102, 68, 130), (92, 92, 98, 120), (120, 82, 126, 110)):
+        d.line([(u(x0), u(y0)), (u(x1), u(y1))], fill=ORANGE, width=u(6))
+    # Quarry cab
+    d.polygon(
+        [(u(144), u(166)), (u(144), u(90)), (u(186), u(90)), (u(198), u(118)), (u(218), u(124)), (u(218), u(166))],
+        fill=ORANGE,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(156), u(100)), (u(180), u(100)), (u(190), u(120)), (u(156), u(120))],
+        fill=GLASS,
+        outline=DARK,
+        width=u(4),
+    )
+    rrect(d, 206, 144, 224, 166, 4, STEEL, DARK, 4)
+    # Rugged quarry tires
+    _tire(d, 76, 172, 29, 13, GOLD, lugs=10)
+    _tire(d, 182, 172, 29, 13, GOLD, lugs=10)
+
+
+def dune_buggy(d):
+    # Open sweeping desert roll-frame
+    _cage_tube(d, [(66, 150), (92, 78), (140, 78), (196, 142)])
+    _cage_tube(d, [(92, 78), (112, 140)], w_outer=10, w_inner=4)
+    _cage_tube(d, [(140, 78), (132, 134)], w_outer=10, w_inner=4)
+    # Visible coilover suspension shocks (rear & front)
+    _cage_tube(d, [(92, 98), (68, 152)], w_outer=11, w_inner=5, color=GOLD)
+    _cage_tube(d, [(158, 114), (184, 158)], w_outer=11, w_inner=5, color=GOLD)
+    # Lightweight desert orange body shell
+    d.polygon(
+        [(u(72), u(156)), (u(94), u(126)), (u(154), u(126)), (u(206), u(146)), (u(198), u(162)), (u(72), u(162))],
+        fill=ORANGE,
+        outline=DARK,
+        width=u(5),
+    )
+    d.polygon(
+        [(u(108), u(136)), (u(150), u(136)), (u(178), u(148)), (u(108), u(148))],
+        fill=GOLD,
+        outline=DARK,
+        width=u(3),
+    )
+    # Rear exhaust stinger
+    d.line([(u(52), u(128)), (u(76), u(138))], fill=DARK, width=u(8))
+    d.line([(u(52), u(128)), (u(76), u(138))], fill=STEEL, width=u(4))
+    # Huge rear sand-paddle tire + nimble front desert tire
+    _tire(d, 68, 162, 35, 16, GOLD, lugs=9, paddle=True)
+    _tire(d, 186, 170, 24, 11, GOLD)
+
+
 ICONS = dict(
     Engine=engine,
     Door=door,
@@ -295,6 +511,11 @@ ICONS = dict(
     Torch=torch,
     Winch=winch,
     Bolts=bolt,
+    RecoveryBuggy=recovery_buggy,
+    HeavyWrecker=heavy_wrecker,
+    RollbackWrecker=rollback_wrecker,
+    DumpTruck=dump_truck,
+    DuneBuggy=dune_buggy,
 )
 
 

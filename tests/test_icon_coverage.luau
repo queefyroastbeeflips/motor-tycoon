@@ -11,7 +11,7 @@ local Machines = load("Machines")
 local Vehicles = load("Vehicles")
 
 local SHEET_W = IconSheet.COLS * IconSheet.TILE_SIZE
-local SHEET_H = 4 * IconSheet.TILE_SIZE
+local SHEET_H = 5 * IconSheet.TILE_SIZE
 
 local function checkTileValid(tile: string, context: string)
 	check(
@@ -30,7 +30,7 @@ local function checkTileValid(tile: string, context: string)
 			and size == IconSheet.TILE_SIZE
 			and x % IconSheet.TILE_SIZE == 0
 			and y % IconSheet.TILE_SIZE == 0,
-		context .. " rect fits 7x4 atlas: " .. tostring(tile)
+		context .. " rect fits 7x5 atlas: " .. tostring(tile)
 	)
 end
 
@@ -40,7 +40,7 @@ for tileKey in IconSheet.TILES do
 	tileCount += 1
 	checkTileValid(tileKey, "IconSheet.TILES." .. tileKey)
 end
-check(tileCount == 28, "expected 28 atlas tiles in IconSheet.TILES")
+check(tileCount == 33, "expected 33 atlas tiles in IconSheet.TILES")
 
 -- 2. Badges: every key in Config/Badges.IDS must have an IconSheet mapping and fallback code.
 local badgeCount = 0
@@ -265,6 +265,19 @@ for vehicleId in Vehicles do
 	check(typeof(glyph) == "string" and #glyph > 0, ctx .. " has non-empty fallbackGlyph")
 end
 check(vehicleCount >= 8, "covered all Config/Vehicles entries (incl. StarterPickup)")
+
+for _, bespokeVehicleId in
+	{ "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck", "DuneBuggy" }
+do
+	check(
+		IconSheet.keyForVehicle(bespokeVehicleId) == bespokeVehicleId,
+		bespokeVehicleId .. " maps to its distinct bespoke tile"
+	)
+	check(
+		IconSheet.keyForShopItem(bespokeVehicleId, "Vehicle") == bespokeVehicleId,
+		bespokeVehicleId .. " shop item maps to its distinct bespoke tile"
+	)
+end
 
 -- 9. Generic inventory item kinds & fallbackGlyph safety tests.
 local INVENTORY_KINDS = {

@@ -17,11 +17,11 @@ for _, slot in Parts.SLOTS do
 		x >= 0
 			and x < 1792
 			and y >= 0
-			and y < 1024
+			and y < 1280
 			and tile == 256
 			and x % 256 == 0
 			and y % 256 == 0,
-		"part slot " .. slot .. " rect inside 7x4 sheet"
+		"part slot " .. slot .. " rect inside 7x5 sheet"
 	)
 end
 
@@ -31,7 +31,7 @@ for shopId, shop in Shops do
 		check(IconSheet.TILES[key] ~= nil, shopId .. "/" .. item.itemId .. " maps to icon tile")
 		local x, y, tile = IconSheet.rectFor(key)
 		check(
-			x >= 0 and x < 1792 and y >= 0 and y < 1024 and tile == 256,
+			x >= 0 and x < 1792 and y >= 0 and y < 1280 and tile == 256,
 			item.itemId .. " rect valid"
 		)
 		if item.stock == "Restricted" and (item.unlockTier or 0) > 0 then
@@ -58,3 +58,15 @@ end
 check(IconSheet.isCompactCard(360) == true, "360x640 uses compact two-band card layout")
 check(IconSheet.isCompactCard(640) == false, "640x360 uses horizontal card layout")
 check(IconSheet.isCompactCard(1920) == false, "1920x1080 uses horizontal card layout")
+
+for _, vehicleId in { "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck", "DuneBuggy" } do
+	check(
+		IconSheet.keyForVehicle(vehicleId) == vehicleId,
+		vehicleId .. " resolves to its bespoke icon tile"
+	)
+	local vx, vy, vtile = IconSheet.rectFor(vehicleId)
+	check(
+		vx >= 0 and vx < 1792 and vy == 1024 and vtile == 256 and vx % 256 == 0,
+		vehicleId .. " rect sits on row 4 of 7x5 sheet"
+	)
+end

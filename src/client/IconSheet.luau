@@ -1,6 +1,6 @@
 --!strict
 -- Shared icon sheet atlas and semantic card helpers for Shop and Parts screens (G10).
--- Sheet layout matches tools/art/make_icons.py (7 columns x 4 rows of 256x256 PNG tiles in assets/ui/icons/icons_sheet.png).
+-- Sheet layout matches tools/art/make_icons.py (7 columns x 5 rows of 256x256 PNG tiles in assets/ui/icons/icons_sheet.png).
 -- Parker fills SHEET_ID after uploading assets/ui/icons/icons_sheet.png in Roblox Studio Asset Manager.
 local IconSheet = {}
 
@@ -39,6 +39,11 @@ IconSheet.TILES = {
 	Torch = { col = 4, row = 3 },
 	Winch = { col = 5, row = 3 },
 	Bolts = { col = 6, row = 3 },
+	RecoveryBuggy = { col = 0, row = 4 },
+	HeavyWrecker = { col = 1, row = 4 },
+	RollbackWrecker = { col = 2, row = 4 },
+	DumpTruck = { col = 3, row = 4 },
+	DuneBuggy = { col = 4, row = 4 },
 } :: { [string]: TileCoord }
 
 local FALLBACK_TAG: { [string]: string } = {
@@ -70,6 +75,11 @@ local FALLBACK_TAG: { [string]: string } = {
 	Torch = "CUT",
 	Winch = "WIN",
 	Bolts = "ITM",
+	RecoveryBuggy = "BUG",
+	HeavyWrecker = "WRK",
+	RollbackWrecker = "RBK",
+	DumpTruck = "DMP",
+	DuneBuggy = "DUN",
 }
 
 local SLOT_ICON: { [string]: string } = {
@@ -171,13 +181,13 @@ local VEHICLE_ICON: { [string]: string } = {
 	HeavyPickup = "Wheel",
 	Offroad4x4 = "Wheel",
 	TowTruck = "Winch",
-	RecoveryBuggy = "Winch",
-	HeavyWrecker = "Winch",
+	RecoveryBuggy = "RecoveryBuggy",
+	HeavyWrecker = "HeavyWrecker",
 	Flatbed = "Bed",
 	MudCrawler = "Wheel",
-	RollbackWrecker = "Winch",
-	DumpTruck = "Bed",
-	DuneBuggy = "Wheel",
+	RollbackWrecker = "RollbackWrecker",
+	DumpTruck = "DumpTruck",
+	DuneBuggy = "DuneBuggy",
 	Forklift = "Frame",
 }
 

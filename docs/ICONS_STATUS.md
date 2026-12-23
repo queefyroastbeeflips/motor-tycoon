@@ -1,7 +1,7 @@
 # Icons, Badges & Minimap Art Status (G5)
 
 Generated and visually verified contact sheets:
-- [icons_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/icons/icons_sheet.png) — 28 icons (`256x256` RGBA PNGs) from `tools/art/make_icons.py`
+- [icons_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/icons/icons_sheet.png) — 33 icons (28 core + 5 bespoke vehicles; `256x256` RGBA PNGs on a 7x5 sheet) from `tools/art/make_icons.py`
 - [badges_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/badges/badges_sheet.png) — 33 badges (`512x512` circular RGBA PNGs: 28 core + 5 Season 1 feature badges `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) from `tools/art/make_badges.py`
 - [minimap_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/minimap/minimap_sheet.png) — 8 minimap/map markers (`128x128` RGBA PNGs) from `tools/art/make_minimap_icons.py`
 - Manifest: `assets/ui/icons/manifest.json`
@@ -20,6 +20,7 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
 - **Materials (`Config/Materials.luau`):** `MixedScrap`, `SteelSheet`, `CopperWire`, `SteelBundle` (`icon_Bundle.png`), `CopperBundle`, `Aluminium`, `AluminiumBundle`, `ChromeTrim`, `GoldWire`, `VintageBadge`, `SpectralChrome`.
 - **Truck slots & wreck part categories (`Config/Parts.luau`, `Config/PartCatalog.luau`):** `Glass`, `Cube`, `Bed`, `Bumper`, `Rack`, `Frame`, `Electrical` (while `Engine`, `Door`, `Hood`, `Wheel`, `Seats` have Meshy equivalents in `meshy/`).
 - **Tools & UI (`Config/Tools.luau`):** `Coins`, `Gear`, `Torch`, `Winch`, `Bolts` (Meshy has `gold-bolt.png`).
+- **Vehicles (`Config/Vehicles.luau`):** 5 bespoke vehicle silhouettes (`RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy` on row 4 of the 7x5 sheet).
 - **Badges (`Config/Badges.luau`):** All 28 circular `512x512` badges (`badge_<key>.png`). Visually inspected: all 28 are unique after giving `rush_hour` a distinct stopwatch motif separate from `storm_chaser`.
 - **Minimap & map markers (`Minimap.client.luau`, `MapScreen.client.luau`):** All 8 `128x128` markers (`you`, `truck`, `dealer`, `yard`, `goal_star`, `wreck_dot`, `gold_wreck_dot`, `unknown`). Visually inspected: `dealer` renders as a crisp `$` on green.
 - **Map regions, legend & locked-frontier overlays (`MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, G20):** Generated under `assets/ui/map/` via `tools/art/make_map_art.py` (`assets/ui/map/manifest.json`):
@@ -29,7 +30,7 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
   - **Contact sheets:** [map_zones_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_zones_sheet.png) and [map_legend_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_legend_sheet.png).
 
 ## Fallback Icon Mappings (G37)
-Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`. When multiple items share one of the 28 `IconSheet.TILES` atlas tiles, `IconSheet` provides both the atlas tile fallback code (`FALLBACK_TAG`) and domain-specific fallback codes (`tagForBadge`, `tagForRegion`).
+Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`. When multiple items share one of the 33 `IconSheet.TILES` atlas tiles, `IconSheet` provides both the atlas tile fallback code (`FALLBACK_TAG`) and domain-specific fallback codes (`tagForBadge`, `tagForRegion`).
 
 ### Badges (`Config/Badges.IDS` + `FEATURE_IDS`, 33 keys)
 - **Starter & Progression:** `welcome` → `VintageBadge` (`BDG` / `WL`), `first_paycheck` → `Coins` (`CSH` / `$1`), `wheels` → `Wheel` (`TIR` / `TRK`), `tool_time` → `Torch` (`CUT` / `TOL`), `open_for_business` → `Gear` (`MCH` / `MCH`), `tier_1`..`tier_5` → shared `VintageBadge` (`BDG` / `T1`..`T5`).
@@ -43,7 +44,7 @@ Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`.
 - **Reward `kind` fallbacks (`keyForPassReward`):** `coins` → `Coins` (`CSH`), `crate` → `Bundle` (`BND`), `paint` → `ChromeTrim` (`TRM`), `skin` → `Hood` (`HOD`), `decor` → `Electrical` (`DET`), `title` → `VintageBadge` (`BDG`), `slot` → `Bolts` (`ITM`), `vehicle` → `Winch` (`WIN`).
 
 ### Shop Items (`Config/Shops`, 24 items)
-- **Vehicles:** `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`); `TowTruck` → `Winch` (`WIN`); `UtilityTrailer`, `Flatbed` → `Bed` (`BED`); `Forklift` → `Frame` (`FRK`).
+- **Vehicles:** `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`); `TowTruck` → `Winch` (`WIN`); `UtilityTrailer`, `Flatbed` → `Bed` (`BED`); `Forklift` → `Frame` (`FRK`); `RecoveryBuggy` → `RecoveryBuggy` (`BUG`); `HeavyWrecker` → `HeavyWrecker` (`WRK`); `RollbackWrecker` → `RollbackWrecker` (`RBK`); `DumpTruck` → `DumpTruck` (`DMP`); `DuneBuggy` → `DuneBuggy` (`DUN`).
 - **Tools:** `CuttingTorch`, `PlasmaCutter`, `HydraulicShear`, `DemolitionRig` → `Torch` (`CUT`); `IndustrialShredder` → `Gear` (`MCH`); `WreckingCrane`, `WinchRope`, `SteelCable`, `HeavyWinch` → `Winch` (`WIN`); `HandCart` → `Frame` (`FRK`); `MetalDetector` → `Electrical` (`DET`).
 - **Machines:** `SortingConveyor` → `SteelSheet` (`CNV`); `MetalPress`, `Crusher` → `Cube` (`PRS`); `Shredder` → `Gear` (`MCH`); `RestorationBench` → `Engine` (`ENG`); `DismantleBay` → `Door` (`DOR`).
 - **Kind fallbacks (`keyForShopItem`):** `Vehicle` → `Wheel` (`TIR`), `Tool` → `Torch` (`CUT`), `Machine` → `Gear` (`MCH`), default → `Bolts` (`ITM`).
@@ -81,10 +82,12 @@ Added explicit domain lookup tables and helpers (`hasPart`/`keyForPart`, `hasToo
 - **Default (`keyForMachine` fallback):** `Gear` (`MCH`).
 
 ### Vehicles (`Config/Vehicles`, 13 vehicles)
-- `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler`, `DuneBuggy` → `Wheel` (`TIR`).
-- `UtilityTrailer`, `Flatbed`, `DumpTruck` → `Bed` (`BED`).
-- `TowTruck`, `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker` → `Winch` (`WIN`).
-- `Forklift` → `Frame` (`FRK`).
+- **Bespoke vehicle tiles:** `RecoveryBuggy` → `RecoveryBuggy` (`BUG`), `HeavyWrecker` → `HeavyWrecker` (`WRK`), `RollbackWrecker` → `RollbackWrecker` (`RBK`), `DumpTruck` → `DumpTruck` (`DMP`), `DuneBuggy` → `DuneBuggy` (`DUN`).
+- **Shared fallback tiles:**
+  - `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`).
+  - `UtilityTrailer`, `Flatbed` → `Bed` (`BED`).
+  - `TowTruck` → `Winch` (`WIN`).
+  - `Forklift` → `Frame` (`FRK`).
 - **Default (`keyForVehicle` fallback):** `Wheel` (`TIR`).
 
 ### Generic Inventory Item Kinds (`keyForInventory`, 12 kinds) & Fallback Glyphs (`fallbackGlyph`)

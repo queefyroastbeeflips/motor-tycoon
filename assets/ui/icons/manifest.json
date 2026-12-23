@@ -32,7 +32,12 @@
     {"key": "Electrical", "file": "assets/ui/icons/icon_Electrical.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["PartCatalog:Electrical"]},
     {"key": "Torch", "file": "assets/ui/icons/icon_Torch.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Tools:CuttingTorch", "Tools:PlasmaCutter"]},
     {"key": "Winch", "file": "assets/ui/icons/icon_Winch.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Tools:WinchRope", "Tools:SteelCable", "Tools:HeavyWinch"]},
-    {"key": "Bolts", "file": "assets/ui/icons/icon_Bolts.png", "meshy": "assets/ui/icons/meshy/gold-bolt.png", "status": "meshy_ready_unuploaded", "mapsTo": ["Currency:GoldBolts"]}
+    {"key": "Bolts", "file": "assets/ui/icons/icon_Bolts.png", "meshy": "assets/ui/icons/meshy/gold-bolt.png", "status": "meshy_ready_unuploaded", "mapsTo": ["Currency:GoldBolts"]},
+    {"key": "RecoveryBuggy", "file": "assets/ui/icons/icon_RecoveryBuggy.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Vehicles:RecoveryBuggy"]},
+    {"key": "HeavyWrecker", "file": "assets/ui/icons/icon_HeavyWrecker.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Vehicles:HeavyWrecker"]},
+    {"key": "RollbackWrecker", "file": "assets/ui/icons/icon_RollbackWrecker.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Vehicles:RollbackWrecker"]},
+    {"key": "DumpTruck", "file": "assets/ui/icons/icon_DumpTruck.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Vehicles:DumpTruck"]},
+    {"key": "DuneBuggy", "file": "assets/ui/icons/icon_DuneBuggy.png", "meshy": null, "status": "vector_placeholder", "mapsTo": ["Vehicles:DuneBuggy"]}
   ],
   "meshyExtras": [
     {"key": "battery", "file": "assets/ui/icons/meshy/battery.png", "status": "meshy_ready_unuploaded"},
