@@ -249,4 +249,56 @@ function LoadingHelper.welcomeLayout(
 	}
 end
 
+-- Collects trimmed, deduplicated non-empty audio asset IDs across Audio.IDS and Audio.UI_SOUNDS
+-- so Loading.client can preload them via Sound instances (PreloadAsync rejects bare audio ID strings).
+function LoadingHelper.collectSoundIds(
+	audioIds: { [string]: unknown }?,
+	uiSounds: { [string]: unknown }?
+): { string }
+	local out: { string } = {}
+	local seen: { [string]: boolean } = {}
+
+	local function push(raw: unknown)
+		if typeof(raw) ~= "string" then
+			return
+		end
+		local cleaned = trim(raw)
+		if cleaned ~= "" and not seen[cleaned] then
+			seen[cleaned] = true
+			table.insert(out, cleaned)
+		end
+	end
+
+	if typeof(audioIds) == "table" then
+		local keys: { string } = {}
+		for key in audioIds do
+			if typeof(key) == "string" then
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys)
+		for _, key in keys do
+			push(audioIds[key])
+		end
+	end
+
+	if typeof(uiSounds) == "table" then
+		local keys: { string } = {}
+		for key in uiSounds do
+			if typeof(key) == "string" then
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys)
+		for _, key in keys do
+			local spec = uiSounds[key]
+			if typeof(spec) == "table" then
+				push((spec :: { [string]: unknown }).id)
+			end
+		end
+	end
+
+	return out
+end
+
 return LoadingHelper

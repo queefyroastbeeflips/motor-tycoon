@@ -22,6 +22,7 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - [~] **X70** — first purchase: verify cash deducted on garage buy and vehicle appears in owned list (repro: fresh profile → earn $50 → open launcher → purchase)
 - [~] **X71** — paint selection: UI sync on reopen after paint change (repro: select paint, close panel, reopen, check vehicle finish matches)
 - [~] **X80** — adjacent placement: no stale arrows when moving part out (repro: valid adjacency, drag out, verify no arrow remains)
+- **Startup audio preload triage (Gemini, 2026-12-23):** Join Play once after commit and check Output: expect zero `"Asset type does not match requested type"` warnings for `uiClick` (`120095615441688`), `toggle` (`101600514617108`), `celebrate` (`139913402154578`), and `impact` (`87396909371715`), and verify click/toggle/celebrate/impact cues play with SFX enabled.
 
 ## BOARD
 

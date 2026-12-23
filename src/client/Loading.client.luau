@@ -341,24 +341,26 @@ task.spawn(function()
 end)
 
 -- Collect UI & configured game assets for ContentProvider:PreloadAsync.
+-- Audio IDs must be wrapped in Sound instances so PreloadAsync requests AssetTypeId 3 (Audio)
+-- instead of defaulting bare strings to Image ("Asset type does not match requested type").
 local preloadTargets: { any } = { gui, Shared }
+local tempPreloadInstances: { Instance } = {}
 for _, child in playerGui:GetChildren() do
 	if child ~= gui then
 		table.insert(preloadTargets, child)
 	end
 end
-for _, assetId in Audio.IDS do
-	if typeof(assetId) == "string" and assetId ~= "" then
-		table.insert(preloadTargets, assetId)
-	end
-end
-for _, spec in Audio.UI_SOUNDS do
-	if typeof(spec.id) == "string" and spec.id ~= "" then
-		table.insert(preloadTargets, spec.id)
-	end
+for _, assetId in LoadingHelper.collectSoundIds(Audio.IDS :: any, Audio.UI_SOUNDS :: any) do
+	local sound = Instance.new("Sound")
+	sound.SoundId = assetId
+	table.insert(preloadTargets, sound)
+	table.insert(tempPreloadInstances, sound)
 end
 if typeof(IconSheet.SHEET_ID) == "string" and IconSheet.SHEET_ID ~= "" then
-	table.insert(preloadTargets, IconSheet.SHEET_ID)
+	local sheetImage = Instance.new("ImageLabel")
+	sheetImage.Image = IconSheet.SHEET_ID
+	table.insert(preloadTargets, sheetImage)
+	table.insert(tempPreloadInstances, sheetImage)
 end
 
 local loadedAssets = 0
@@ -372,6 +374,9 @@ if not preloadDone then
 				loadedAssets += 1
 			end)
 		end)
+		for _, temp in tempPreloadInstances do
+			temp:Destroy()
+		end
 		if not ok then
 			loadedAssets = totalAssets
 		end

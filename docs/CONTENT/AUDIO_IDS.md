@@ -28,3 +28,12 @@ A name shown as "########" (id 96182116445731) was censored by Roblox, do not us
 
 ## Studio check 2026-12-03 (build lane Q15 run, seen by planner)
 Output showed: toggle, uiClick and celebrate loaded; the engine placeholder loaded; impact rbxassetid://101279453194662 (impactMetal_heavy_000) FAILED: 'Asset is not approved for the requester' and Asset Manager shows a warning triangle on it. Replace the impact slot with a spare (try impactGeneric_light_003 87396909371715), play it in Studio, and keep only ids that load.
+
+## Studio startup audio asset triage (2026-12-23, Gemini)
+Studio QA (`2026-12-22 15:49 UTC`) reported `"Asset type does not match requested type"` on startup for:
+- `120095615441688` (`uiClick`) — Economy API `details`: `Name: "click_001"`, `AssetTypeId: 3` (Audio), Creator `ProjectEvolution` (`471640597`).
+- `101600514617108` (`toggle`) — Economy API `details`: `Name: "toggle_001"`, `AssetTypeId: 3` (Audio), Creator `ProjectEvolution` (`471640597`).
+- `139913402154578` (`celebrate`) — Economy API `details`: `Name: "confirmation_001"`, `AssetTypeId: 3` (Audio), Creator `ProjectEvolution` (`471640597`).
+- `87396909371715` (`impact`) — Economy API `details`: `Name: "impactGeneric_light_003"`, `AssetTypeId: 3` (Audio), Creator `ProjectEvolution` (`471640597`).
+
+Root cause: all four IDs are valid Audio assets (`AssetTypeId: 3`), not wrong asset types. `src/client/Loading.client.luau` previously passed raw `rbxassetid://...` string IDs from `Audio.IDS` and `Audio.UI_SOUNDS` directly into `ContentProvider:PreloadAsync(preloadTargets)`, where Roblox treats bare strings as Image requests and rejects `AssetTypeId: 3` with `"Asset type does not match requested type"`. Fixed `Loading.client.luau` + `LoadingHelper.collectSoundIds` to wrap preloaded audio IDs in deduplicated `Sound` instances (`Sound.SoundId = assetId`) and destroy them after `PreloadAsync`. Config/Audio.luau did not need ID replacements.

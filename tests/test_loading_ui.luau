@@ -140,3 +140,29 @@ check(
 	not desktopWelcome.compact and desktopWelcome.buttonHeight >= 44,
 	"1920x1080 welcome button >= 44px"
 )
+
+-- 5. Startup audio preload collector deduplicates IDs and skips empty placeholders
+local Audio = load("Audio")
+local realSoundIds = LoadingHelper.collectSoundIds(Audio.IDS, Audio.UI_SOUNDS)
+check(#realSoundIds >= 4, "collectSoundIds keeps configured non-empty audio assets")
+local seenSounds: { [string]: boolean } = {}
+for _, id in realSoundIds do
+	check(typeof(id) == "string" and id ~= "", "collected sound id is non-empty")
+	check(not seenSounds[id], "collected sound id is deduplicated: " .. id)
+	seenSounds[id] = true
+end
+
+local testCollected = LoadingHelper.collectSoundIds(
+	{ uiClick = "rbxassetid://1", toggle = "  ", horn = "" },
+	{
+		click = { id = "rbxassetid://1", volume = 0.3, pitch = 1 },
+		success = { id = "", volume = 0.5, pitch = 1 },
+		cash = { id = "rbxassetid://2", volume = 0.5, pitch = 1 },
+	}
+)
+check(
+	#testCollected == 2
+		and testCollected[1] == "rbxassetid://1"
+		and testCollected[2] == "rbxassetid://2",
+	"collectSoundIds skips blanks, trims whitespace, and deduplicates across IDS and UI_SOUNDS"
+)

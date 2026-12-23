@@ -43,3 +43,6 @@ Every UI and gameplay feedback cue is configured in one table (`Audio.UI_SOUNDS`
 
 ## Next Owner Step
 Upload short CC0 sound effects (`success`, `error`, `cash`, `purchase`, `levelUp`, `towHooked` — plus `horn` if still unset) in Roblox Studio Asset Manager and paste their `rbxassetid://...` strings into `Audio.UI_SOUNDS` in `src/shared/Config/Audio.luau`. No client UI code changes needed.
+
+## Studio Startup Preload Fix (2026-12-23, Gemini)
+Verified via Roblox Economy API that all four `Audio.IDS` slots (`120095615441688`, `101600514617108`, `139913402154578`, `87396909371715`) are valid `AssetTypeId: 3` Audio assets. Updated `LoadingHelper.collectSoundIds` + `Loading.client.luau` to pass temporary `Sound` instances (and `ImageLabel` for `IconSheet.SHEET_ID`) to `ContentProvider:PreloadAsync` instead of bare string IDs so startup preloading requests the Audio asset type cleanly.
