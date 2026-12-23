@@ -214,6 +214,10 @@ local truckIcon = marker("Truck", 12, Color3.fromRGB(90, 170, 255), nil, 6)
 local dealerIcon = marker("Dealer", 16, Color3.fromRGB(110, 210, 120), "$", 6)
 local yardIcon = marker("Yard", 16, Color3.fromRGB(240, 240, 240), "Y", 6)
 local goalIcon = marker("Goal", 18, GOLD, "*", 8)
+local barnIcon = marker("Barn", 16, Color3.fromRGB(255, 190, 50), "B", 7)
+local barnScale = Instance.new("UIScale")
+barnScale.Name = "BarnScale"
+barnScale.Parent = barnIcon
 local dots: { GuiObject } = {}
 for i = 1, Minimap.MAX_DOTS do
 	dots[i] = marker("Wreck" .. i, 6, Color3.fromRGB(170, 170, 175), nil, 3)
@@ -234,8 +238,26 @@ local function positionOf(inst: Instance?): Vector3?
 		return inst:GetPivot().Position
 	elseif inst and inst:IsA("BasePart") then
 		return inst.Position
+	elseif inst and inst:IsA("Folder") then
+		local part = inst:FindFirstChildWhichIsA("BasePart")
+		if part then
+			return part.Position
+		end
 	end
 	return nil
+end
+
+local function isBarnPingReady(barnReady: unknown, barn: Instance?): boolean
+	return barnReady == true and barn ~= nil
+end
+
+local function resolveBarnPosition(barn: Instance?): Vector3?
+	if not barn then
+		return nil
+	end
+	return positionOf(
+		barn:FindFirstChild("LockedGarage") or barn:FindFirstChild("ClassicChassis") or barn
+	)
 end
 
 local function ownTruck(): Model?
@@ -390,6 +412,18 @@ while true do
 	put(yardIcon, from, positionOf(Workspace:FindFirstChild("Yard_" .. player.UserId)))
 	local goal = player:GetAttribute("GuideTarget")
 	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
+
+	-- Hidden barn garage-key ping (C67): visible and pulsing while BarnReady == true and HiddenBarn exists.
+	local barn = Workspace:FindFirstChild("HiddenBarn")
+	local barnPos = if isBarnPingReady(player:GetAttribute("BarnReady"), barn)
+		then resolveBarnPosition(barn)
+		else nil
+	put(barnIcon, from, barnPos)
+	if barnPos then
+		barnScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
+	else
+		barnScale.Scale = 1
+	end
 
 	-- Waypoint pin indicator (clamped to rim edge when outside range) + distance readout (G31).
 	local pinAttr = player:GetAttribute("MapPinPos")

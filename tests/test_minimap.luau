@@ -39,3 +39,48 @@ local few = Minimap.nearest({ { d = 400 }, { d = 10 } }, function(p)
 	return p.d
 end)
 check(#few == 1 and few[1].d == 10, "out of range dropped")
+
+-- C67: HiddenBarn BarnReady ping & reduced-motion pulse contract
+local MapZones = load("MapZones")
+check(MapZones.pinPulseScale(0.25, true) == 1, "reduced motion clamps barn pulse scale to 1")
+local minPulse, maxPulse = math.huge, -math.huge
+for step = 0, 20 do
+	local s = MapZones.pinPulseScale(step * 0.1, false)
+	minPulse = math.min(minPulse, s)
+	maxPulse = math.max(maxPulse, s)
+end
+check(
+	minPulse >= 0.899 and maxPulse <= 1.101 and maxPulse > minPulse,
+	"barn pulse animates smoothly within [0.9, 1.1]"
+)
+
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local src = CLIENT_SOURCES["Minimap.client.luau"]
+	check(src ~= nil, "Minimap.client.luau present in CLIENT_UI_SOURCES")
+	check(string.find(src, 'marker("Barn"', 1, true) ~= nil, "Minimap creates Barn marker")
+	check(string.find(src, "BarnScale", 1, true) ~= nil, "Minimap attaches BarnScale UIScale")
+	check(
+		string.find(src, 'GetAttribute("BarnReady")', 1, true) ~= nil,
+		"Minimap reads player BarnReady attribute"
+	)
+	check(
+		string.find(src, 'FindFirstChild("HiddenBarn")', 1, true) ~= nil,
+		"Minimap looks up HiddenBarn in Workspace"
+	)
+	check(
+		string.find(src, 'IsA("Folder")', 1, true) ~= nil,
+		"Minimap resolves position for Folder-based HiddenBarn"
+	)
+	check(
+		string.find(src, "isBarnPingReady", 1, true) ~= nil
+			and string.find(src, "barnReady == true and barn ~= nil", 1, true) ~= nil,
+		"Minimap requires BarnReady == true and HiddenBarn present"
+	)
+	check(
+		string.find(src, "MapZones.pinPulseScale(os.clock(), isReducedMotion())", 1, true) ~= nil,
+		"Minimap pulses Barn marker respecting isReducedMotion()"
+	)
+end

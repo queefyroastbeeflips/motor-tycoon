@@ -1,187 +1,427 @@
 --!strict
--- Report / block menu (C62). Server side is ModerationService (flag moderation): it sets the player attribute
--- ModerationOn, so this stays hidden while the flag is off. Report needs a fixed reason and a confirm step.
--- All limits are enforced on the server; this only fires the remote. Roblox's own report menu is still the main channel.
+-- Report / mute / block menu (C62 / G60). Server side is ModerationService (flag moderation): it sets the player
+-- attribute ModerationOn, so this stays hidden while the flag is off. Report and Block use a 2-step confirm flow
+-- so neither fires on 1 click; Mute is local and filters TextChatService safely.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
-local Remotes =
-	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes"))
-local Moderation = require(game:GetService("ReplicatedStorage").Shared.Config.Moderation)
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local Moderation = require(ReplicatedStorage:WaitForChild("Shared").Config.Moderation)
+local ModerationUiHelper = require(script.Parent:WaitForChild("ModerationUiHelper"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local remote = Remotes.get("ModerationAction")
 
+local muteState = ModerationUiHelper.newMuteState()
+ModerationUiHelper.installTextChatHook(muteState)
+
+local confirmState = ModerationUiHelper.newConfirmState()
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "ReportMenu"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 18
-gui.Enabled = false
+gui.Enabled = true
 gui.Parent = playerGui
 
 local card = Instance.new("Frame")
+card.Name = "ReportCard"
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.5)
-card.Size = UDim2.fromOffset(360, 380)
+card.Size = UDim2.fromOffset(460, 400)
 card.BackgroundColor3 = P.INK
+card.Visible = false
 card.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = card
-UiKit.fit(card, 360, 380)
+local cardStroke = Instance.new("UIStroke")
+cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+cardStroke.Color = P.GOLD
+cardStroke.Thickness = 1.5
+cardStroke.Transparency = 0.45
+cardStroke.Parent = card
+
+UiKit.fit(card, 460, 400)
 UiKit.enforce(gui)
 
-local function button(parent: Instance, text: string, w: number, color: Color3): TextButton
+local function button(
+	parent: Instance,
+	text: string,
+	w: number,
+	color: Color3,
+	textColor: Color3?
+): TextButton
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.fromOffset(w, 44)
+	b.Size = UDim2.fromOffset(math.max(ModerationUiHelper.MIN_TOUCH_TARGET, w), 44)
 	b.BackgroundColor3 = color
-	b.TextColor3 = P.INK
-	b.Font = UiKit.FONTS.BODY
-	b.TextSize = 18
+	b.TextColor3 = textColor or P.INK
+	b.Font = F.BOLD
+	b.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	b.Text = text
+	b.TextTruncate = Enum.TextTruncate.AtEnd
 	b.Parent = parent
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, 8)
 	c.Parent = b
-	UiKit.wireFeedback(b)
+	UiKit.wireFeedback(b, "click")
 	return b
 end
 
 local title = Instance.new("TextLabel")
+title.Name = "Title"
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 8)
-title.Size = UDim2.new(1, -24, 0, 30)
-title.Font = UiKit.FONTS.BODY
-title.TextSize = 22
+title.Size = UDim2.new(1, -24, 0, 32)
+title.Font = F.TITLE
+title.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.TITLE)
 title.TextColor3 = P.GOLD
+title.TextXAlignment = Enum.TextXAlignment.Left
 title.Text = Strings.t("REPORT_TITLE")
 title.Parent = card
 
+local statusBanner = Instance.new("Frame")
+statusBanner.Name = "StatusBanner"
+statusBanner.Position = UDim2.fromOffset(10, 44)
+statusBanner.Size = UDim2.new(1, -20, 0, 32)
+statusBanner.BackgroundColor3 = P.CARD
+statusBanner.BackgroundTransparency = 0.1
+statusBanner.Visible = false
+statusBanner.Parent = card
+local statusCorner = Instance.new("UICorner")
+statusCorner.CornerRadius = UDim.new(0, 8)
+statusCorner.Parent = statusBanner
+local statusStroke = Instance.new("UIStroke")
+statusStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+statusStroke.Color = P.GOLD
+statusStroke.Thickness = 1
+statusStroke.Transparency = 0.35
+statusStroke.Parent = statusBanner
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusLabel"
+statusLabel.BackgroundTransparency = 1
+statusLabel.Position = UDim2.fromOffset(10, 0)
+statusLabel.Size = UDim2.new(1, -20, 1, 0)
+statusLabel.Font = F.BODY
+statusLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+statusLabel.TextColor3 = P.TEXT
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
+statusLabel.Text = ""
+statusLabel.Parent = statusBanner
+
 local list = Instance.new("ScrollingFrame")
-list.BackgroundTransparency = 1
-list.Position = UDim2.fromOffset(8, 44)
-list.Size = UDim2.new(1, -16, 1, -108)
+list.Name = "PlayerList"
+list.BackgroundColor3 = P.TRACK
+list.BackgroundTransparency = 0.3
+list.BorderSizePixel = 0
+list.Position = UDim2.fromOffset(10, 46)
+list.Size = UDim2.new(1, -20, 1, -108)
 list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 4
+list.Selectable = false
 list.Parent = card
+local listCorner = Instance.new("UICorner")
+listCorner.CornerRadius = UDim.new(0, 8)
+listCorner.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingTop = UDim.new(0, 4)
+listPad.PaddingBottom = UDim.new(0, 4)
+listPad.PaddingLeft = UDim.new(0, 4)
+listPad.PaddingRight = UDim.new(0, 4)
+listPad.Parent = list
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
-local close = button(card, Strings.t("REPORT_CLOSE"), 140, P.GOLD)
+local close = button(card, Strings.t("REPORT_CLOSE"), 140, P.GOLD, P.ON_GOLD)
+close.Name = "CloseButton"
 close.AnchorPoint = Vector2.new(0.5, 1)
 close.Position = UDim2.new(0.5, 0, 1, -10)
 
-local REASON_KEYS = {
+local REASON_KEYS: { [string]: string } = {
 	scam = Strings.t("REPORT_scam"),
 	harassment = Strings.t("REPORT_harassment"),
 	griefing = Strings.t("REPORT_griefing"),
 	cheating = Strings.t("REPORT_cheating"),
 	other = Strings.t("REPORT_other"),
 }
-local confirmFor: { userId: number, name: string }? = nil
+
+local firstFocusControl: GuiObject? = nil
 local render: () -> ()
 
-local function blockedSet(): { [number]: boolean }
-	local set: { [number]: boolean } = {}
-	local raw = player:GetAttribute("BlockedIds")
-	if typeof(raw) == "string" then
-		for id in string.gmatch(raw, "%d+") do
-			set[tonumber(id) :: number] = true
-		end
+local function syncListBounds()
+	if statusBanner.Visible then
+		list.Position = UDim2.fromOffset(10, 82)
+		list.Size = UDim2.new(1, -20, 1, -144)
+	else
+		list.Position = UDim2.fromOffset(10, 46)
+		list.Size = UDim2.new(1, -20, 1, -108)
 	end
-	return set
+end
+
+local function clearStatus()
+	statusLabel.Text = ""
+	statusBanner.Visible = false
+	syncListBounds()
+end
+
+local function showStatus(text: string, accent: Color3?)
+	if text == "" then
+		clearStatus()
+		return
+	end
+	statusLabel.Text = text
+	statusStroke.Color = accent or P.GOLD
+	statusBanner.Visible = true
+	syncListBounds()
+	statusBanner.BackgroundTransparency = 1
+	statusLabel.TextTransparency = 1
+	Motion.tween(
+		statusBanner,
+		TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ BackgroundTransparency = 0.1 },
+		{ player = player }
+	)
+	Motion.tween(
+		statusLabel,
+		TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ TextTransparency = 0 },
+		{ player = player }
+	)
+end
+
+local function currentRowWidth(): number
+	if list.AbsoluteSize.X > 40 then
+		return list.AbsoluteSize.X - 14
+	end
+	local camera = Workspace.CurrentCamera
+	local vp = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local rect =
+		UiKit.fitRect(vp.X, vp.Y, ModerationUiHelper.PANEL_MAX_W, ModerationUiHelper.PANEL_MAX_H)
+	return rect.width - 34
 end
 
 function render()
 	for _, child in list:GetChildren() do
-		if not child:IsA("UIListLayout") then
+		if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
 			child:Destroy()
 		end
 	end
-	local pending = confirmFor
-	if pending then
+
+	local focusItems: { GuiObject } = {}
+
+	if confirmState.pendingMode == "report" and confirmState.targetUserId then
+		local targetName = confirmState.targetName or ""
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
-		label.Size = UDim2.new(1, -8, 0, 40)
+		label.Size = UDim2.new(1, -8, 0, 42)
 		label.TextWrapped = true
-		label.Font = UiKit.FONTS.BODY
-		label.TextSize = 16
+		label.Font = F.BOLD
+		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
 		label.TextColor3 = P.TEXT
-		label.Text = Strings.fmt("REPORT_CONFIRM", pending.name)
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Text = Strings.fmt("REPORT_CONFIRM", targetName)
 		label.Parent = list
+
 		for _, reason in Moderation.REASONS do
-			local b = button(list, REASON_KEYS[reason] or reason, 300, P.GOLD)
+			local b = button(list, REASON_KEYS[reason] or reason, 300, P.GOLD, P.ON_GOLD)
+			b.Size = UDim2.new(1, -4, 0, 44)
 			b.Activated:Connect(function()
-				remote:FireServer("report", pending.userId, reason)
-				confirmFor = nil
+				local ok, uid, validReason = ModerationUiHelper.confirmReport(confirmState, reason)
+				if ok and uid and validReason then
+					remote:FireServer("report", uid, validReason)
+					showStatus(ModerationUiHelper.statusMessage("reported", targetName), P.GOLD)
+				end
 				render()
 			end)
+			table.insert(focusItems, b)
 		end
-		local no = button(list, Strings.t("REPORT_NO"), 300, P.TEXT)
+
+		local no = button(list, Strings.t("REPORT_NO"), 300, P.ROW, P.TEXT)
+		no.Size = UDim2.new(1, -4, 0, 44)
 		no.Activated:Connect(function()
-			confirmFor = nil
+			ModerationUiHelper.cancelConfirm(confirmState)
 			render()
 		end)
+		table.insert(focusItems, no)
+		table.insert(focusItems, close)
+		UiKit.wireFocusOrder(focusItems, 1, false)
+		firstFocusControl = focusItems[1] or close
 		return
 	end
-	local blocked = blockedSet()
+
+	if confirmState.pendingMode == "block" and confirmState.targetUserId then
+		local targetName = confirmState.targetName or ""
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Size = UDim2.new(1, -8, 0, 56)
+		label.TextWrapped = true
+		label.Font = F.BOLD
+		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
+		label.TextColor3 = P.TEXT
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Text = Strings.fmt("REPORT_BLOCK_CONFIRM", targetName)
+		label.Parent = list
+
+		local yes = button(list, Strings.t("REPORT_BLOCK_YES"), 300, P.RED, P.TEXT)
+		yes.Size = UDim2.new(1, -4, 0, 44)
+		yes.Activated:Connect(function()
+			local ok, uid = ModerationUiHelper.confirmBlock(confirmState)
+			if ok and uid then
+				remote:FireServer("block", uid)
+				showStatus(ModerationUiHelper.statusMessage("blocked", targetName), P.ERROR)
+			end
+			render()
+		end)
+		table.insert(focusItems, yes)
+
+		local no = button(list, Strings.t("REPORT_NO"), 300, P.ROW, P.TEXT)
+		no.Size = UDim2.new(1, -4, 0, 44)
+		no.Activated:Connect(function()
+			ModerationUiHelper.cancelConfirm(confirmState)
+			render()
+		end)
+		table.insert(focusItems, no)
+		table.insert(focusItems, close)
+		UiKit.wireFocusOrder(focusItems, 1, false)
+		firstFocusControl = focusItems[1] or close
+		return
+	end
+
+	local blocked = ModerationUiHelper.parseBlockedIds(player:GetAttribute("BlockedIds"))
+	local rl = ModerationUiHelper.rowLayout(currentRowWidth())
 	local shown = 0
+
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
 			shown += 1
 			local row = Instance.new("Frame")
-			row.BackgroundTransparency = 1
-			row.Size = UDim2.new(1, -8, 0, 44)
+			row.BackgroundColor3 = P.CARD
+			row.Size = UDim2.new(1, -4, 0, rl.rowHeight)
 			row.Parent = list
-			local name = Instance.new("TextLabel")
-			name.BackgroundTransparency = 1
-			name.Size = UDim2.new(1, -170, 1, 0)
-			name.TextXAlignment = Enum.TextXAlignment.Left
-			name.Font = UiKit.FONTS.BODY
-			name.TextSize = 16
-			name.TextColor3 = P.TEXT
-			name.TextTruncate = Enum.TextTruncate.AtEnd
-			name.Text = other.DisplayName
-			name.Parent = row
-			local rep = button(row, Strings.t("REPORT_REPORT"), 76, P.GOLD)
-			rep.Position = UDim2.new(1, -164, 0, 0)
+			local rowCorner = Instance.new("UICorner")
+			rowCorner.CornerRadius = UDim.new(0, 8)
+			rowCorner.Parent = row
+
+			local nameLabel = Instance.new("TextLabel")
+			nameLabel.BackgroundTransparency = 1
+			nameLabel.Position = UDim2.fromOffset(rl.nameX, rl.nameY)
+			nameLabel.Size = UDim2.fromOffset(rl.nameWidth, rl.nameHeight)
+			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+			nameLabel.Font = F.BOLD
+			nameLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+			nameLabel.TextColor3 = P.TEXT
+			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+			nameLabel.Text = other.DisplayName
+			nameLabel.Parent = row
+
+			local rep = button(row, Strings.t("REPORT_REPORT"), rl.report.w, P.GOLD, P.ON_GOLD)
+			rep.Position = UDim2.fromOffset(rl.report.x, rl.report.y)
+			rep.Size = UDim2.fromOffset(rl.report.w, rl.report.h)
 			rep.Activated:Connect(function()
-				confirmFor = { userId = other.UserId, name = other.DisplayName }
+				ModerationUiHelper.beginReport(confirmState, other.UserId, other.DisplayName)
 				render()
 			end)
+
+			local muted = ModerationUiHelper.isMuted(muteState, other.UserId)
+			local muteBtn = button(
+				row,
+				Strings.t(if muted then "REPORT_UNMUTE" else "REPORT_MUTE"),
+				rl.mute.w,
+				if muted then P.ROW_ACTIVE else P.BLUE,
+				P.TEXT
+			)
+			muteBtn.Position = UDim2.fromOffset(rl.mute.x, rl.mute.y)
+			muteBtn.Size = UDim2.fromOffset(rl.mute.w, rl.mute.h)
+			muteBtn.Activated:Connect(function()
+				local nowMuted = ModerationUiHelper.toggleMute(muteState, other.UserId)
+				ModerationUiHelper.syncTextChatSources(muteState)
+				showStatus(
+					ModerationUiHelper.statusMessage(
+						if nowMuted then "muted" else "unmuted",
+						other.DisplayName
+					),
+					P.INFO_TEXT
+				)
+				render()
+			end)
+
 			local isBlocked = blocked[other.UserId] == true
 			local blk = button(
 				row,
 				Strings.t(if isBlocked then "REPORT_UNBLOCK" else "REPORT_BLOCK"),
-				82,
+				rl.block.w,
+				if isBlocked then P.ROW else P.RED,
 				P.TEXT
 			)
-			blk.Position = UDim2.new(1, -82, 0, 0)
+			blk.Position = UDim2.fromOffset(rl.block.x, rl.block.y)
+			blk.Size = UDim2.fromOffset(rl.block.w, rl.block.h)
 			blk.Activated:Connect(function()
-				remote:FireServer(if isBlocked then "unblock" else "block", other.UserId)
+				if isBlocked then
+					remote:FireServer("unblock", other.UserId)
+					showStatus(
+						ModerationUiHelper.statusMessage("unblocked", other.DisplayName),
+						P.GOLD
+					)
+				else
+					ModerationUiHelper.beginBlock(confirmState, other.UserId, other.DisplayName)
+					render()
+				end
 			end)
+
+			table.insert(focusItems, rep)
+			table.insert(focusItems, muteBtn)
+			table.insert(focusItems, blk)
 		end
 	end
+
 	if shown == 0 then
 		local none = Instance.new("TextLabel")
 		none.BackgroundTransparency = 1
-		none.Size = UDim2.new(1, -8, 0, 40)
-		none.Font = UiKit.FONTS.BODY
-		none.TextSize = 16
-		none.TextColor3 = P.TEXT
+		none.Size = UDim2.new(1, -8, 0, 44)
+		none.Font = F.BODY
+		none.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+		none.TextColor3 = P.MUTED
 		none.Text = Strings.t("REPORT_NONE")
 		none.Parent = list
 	end
+
+	table.insert(focusItems, close)
+	UiKit.wireFocusOrder(focusItems, 1, false)
+	firstFocusControl = focusItems[1] or close
 end
 
+UiKit.focusOnOpen(card, function()
+	return firstFocusControl or close
+end)
+UiKit.closeOnB(card)
+
+card:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not card.Visible then
+		ModerationUiHelper.cancelConfirm(confirmState)
+		clearStatus()
+	end
+end)
+
+card:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	if card.Visible then
+		render()
+	end
+end)
+
 close.Activated:Connect(function()
-	gui.Enabled = false
-	confirmFor = nil
+	card.Visible = false
 end)
 
 -- Small opener, only while the server says moderation is on.
@@ -191,37 +431,78 @@ openGui.ResetOnSpawn = false
 openGui.DisplayOrder = 5
 openGui.Enabled = false
 openGui.Parent = playerGui
-local open = button(openGui, Strings.t("REPORT_OPEN"), 80, P.TEXT)
-open.Size = UDim2.fromOffset(80, 44)
-open.AnchorPoint = Vector2.new(1, 1)
-open.Position = UDim2.new(1, -8, 1, -8)
-open.Activated:Connect(function()
-	confirmFor = nil
-	render()
-	gui.Enabled = true
-	UiKit.focusOnOpen(card, function()
-		return close
+UiKit.enforce(openGui)
+
+local open = button(openGui, Strings.t("REPORT_OPEN"), 84, P.INK, P.TEXT)
+open.Name = "OpenButton"
+open.Size = UDim2.fromOffset(84, 44)
+local openStroke = Instance.new("UIStroke")
+openStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+openStroke.Color = P.GOLD
+openStroke.Thickness = 1.5
+openStroke.Transparency = 0.45
+openStroke.Parent = open
+
+local function layoutOpener()
+	local camera = Workspace.CurrentCamera
+	local vp = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local pos = ModerationUiHelper.openerLayout(vp.X, vp.Y, UserInputService.TouchEnabled)
+	open.AnchorPoint = Vector2.new(pos.anchorX, pos.anchorY)
+	open.Position = UDim2.new(pos.scaleX, pos.offsetX, pos.scaleY, pos.offsetY)
+	open.Size = UDim2.fromOffset(pos.width, pos.height)
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOpener)
+		end
+		layoutOpener()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
 	end)
-	UiKit.closeOnB(card)
+end
+
+open.Activated:Connect(function()
+	if card.Visible then
+		card.Visible = false
+		return
+	end
+	ModerationUiHelper.cancelConfirm(confirmState)
+	clearStatus()
+	render()
+	card.Visible = true
 end)
 
 local function refreshOpener()
-	openGui.Enabled = player:GetAttribute("ModerationOn") == true
+	local on = player:GetAttribute("ModerationOn") == true
+	openGui.Enabled = on
+	if not on then
+		card.Visible = false
+	end
 end
+
 player:GetAttributeChangedSignal("ModerationOn"):Connect(refreshOpener)
 player:GetAttributeChangedSignal("BlockedIds"):Connect(function()
-	if gui.Enabled then
+	if card.Visible then
 		render()
 	end
 end)
 Players.PlayerAdded:Connect(function()
-	if gui.Enabled then
+	if card.Visible then
 		render()
 	end
 end)
 Players.PlayerRemoving:Connect(function()
 	task.defer(function()
-		if gui.Enabled then
+		if card.Visible then
 			render()
 		end
 	end)
