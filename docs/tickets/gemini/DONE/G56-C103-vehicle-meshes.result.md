@@ -1,0 +1,22 @@
+# G56 + C103 Result — GameLite 3D Vehicle Models & Previews
+
+- **Status:** DONE
+- **Changed files:**
+  - `tools/art/car_kit.py`: added specs in `CARS` for `RecoveryBuggy` (open amber cage, bullbar, lightbar, beacon, A-frame boom), `HeavyWrecker` (crimson heavy cab, bullbar, lightbar, beacon, wrecker rear shoulders, A-frame boom), `RollbackWrecker` (teal cab, bullbar, beacon, rollback bed, stake posts, under-bed toolboxes), and `DumpTruck` (yellow quarry cab, bullbar, beacon, tall dump bed); added roof-cage mount support for beacon/lightbar and wrecker/bed height parameters.
+  - `tools/art/render_previews.py`: added `cars_game_lite` discovery before `cars_narrow` so GameLite exports render cleanly at `800x500` with `3.9`-stud wheel track.
+  - `assets/meshes/cars_game_lite/`: generated 31 OBJ parts across `RecoveryBuggy` (3,202 tris), `HeavyWrecker` (3,344 tris), `RollbackWrecker` (3,188 tris), `DumpTruck` (2,820 tris), and `DuneBuggy` (2,256 tris).
+  - `assets/previews/`: rendered and visually inspected `RecoveryBuggy.png`, `HeavyWrecker.png`, `RollbackWrecker.png`, `DumpTruck.png`, `DuneBuggy.png`, plus updated `manifest.json`.
+  - `src/shared/Config/CarMeshes.luau`: regenerated `GEOMETRY` and `SEAT` via `tools/art/update_car_meshes.py` and mapped all 5 vehicles to `*GameLite` sets in `CarMeshes.SET_OF` (preserving `IDS = {}`).
+  - `tests/test_car_meshes.luau`: added checks for `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, and `DuneBuggy` `SET_OF`, `GEOMETRY.Body`, and cabin seat bounds.
+  - `docs/CONTENT/MESH_MANIFEST.md` & `docs/CONTENT/CAR_MESHES.md`: updated manifest (`10 groups, 605164 faces`) and documented bounds, tris, and seat coords.
+- **Verification:**
+  - Blender 5.3.1 `car_kit.py` (`GAMEWIDE=1 LITE=1 NOPREVIEW=1`) -> exit `0`
+  - `python tools/art/mesh_bounds.py assets/meshes/cars_game_lite --check` -> exit `0` (`-- OK: 8 kits, 48 OBJs verified`)
+  - Blender 5.3.1 `render_previews.py -- --only RecoveryBuggy,HeavyWrecker,RollbackWrecker,DumpTruck,DuneBuggy --force` -> exit `0`
+  - `python tools/art/update_car_meshes.py` + `python tools/art/manifest.py` -> exit `0`
+  - Visual inspection of all 5 PNGs in `assets/previews/`: clean 3/4 framing, upright geometry, aligned 4-wheel arches, booms/beds/roll-cages clear of tires.
+  - `stylua --check src` -> exit `0`
+  - `selene` -> `0 errors, 0 warnings, 0 parse errors`
+  - `python tools/run_tests.py --require-types` -> `PASS` (full suite + `test_car_meshes.luau`).
+- **Studio Check Needed:**
+  - Parker bulk-imports `assets/meshes/cars_game_lite/*.obj` into Studio and populates `CarMeshes.IDS`, then Studio QA verifies seat clearance and wheel-arch alignment in Play.

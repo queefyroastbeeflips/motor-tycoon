@@ -152,6 +152,28 @@ def discover_models(meshes_root):
                 }
             )
 
+    # 1b. Game-wide lite cars in assets/meshes/cars_game_lite/ (for sets not in cars/, e.g. DuneBuggy/DumpTruck/etc.)
+    game_lite_dir = os.path.join(meshes_root, "cars_game_lite")
+    if os.path.isdir(game_lite_dir):
+        gl_names = sorted({f.split("_")[0] for f in os.listdir(game_lite_dir) if f.endswith(".obj")})
+        for name in gl_names:
+            if name in seen_cars:
+                continue
+            seen_cars.add(name)
+            spec = ck.CARS.get(name, {})
+            targets.append(
+                {
+                    "name": name,
+                    "kind": "car",
+                    "car_key": name,
+                    "track": 3.9,
+                    "add_wheels": True,
+                    "files": files_for("cars_game_lite", lambda f, n=name: f.startswith(n + "_")),
+                    "color": spec.get("color", (0.7, 0.25, 0.2)),
+                    "stripe": spec.get("stripe", (0.96, 0.96, 0.96)),
+                }
+            )
+
     # 2. Additional car models only present in cars_narrow/
     narrow_dir = os.path.join(meshes_root, "cars_narrow")
     if os.path.isdir(narrow_dir):

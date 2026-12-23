@@ -58,16 +58,27 @@
       "assets/meshes/cars/Cruiser_Trim.obj"
     ]
   },
-  "DuneBuggy.png": {
-    "hash": "9c05676e96d74480b99ab5112f3408af6b26f5bcd86c04e371daffc3b9aaf812",
+  "DumpTruck.png": {
+    "hash": "cabd1bf8023c15f5964c957c8227fc4766e7873b2b084022eb426f464b3b3203",
     "kind": "car",
     "sources": [
-      "assets/meshes/cars_narrow/DuneBuggy_Body.obj",
-      "assets/meshes/cars_narrow/DuneBuggy_Glass.obj",
-      "assets/meshes/cars_narrow/DuneBuggy_Interior.obj",
-      "assets/meshes/cars_narrow/DuneBuggy_LampF.obj",
-      "assets/meshes/cars_narrow/DuneBuggy_LampR.obj",
-      "assets/meshes/cars_narrow/DuneBuggy_Trim.obj"
+      "assets/meshes/cars_game_lite/DumpTruck_Beacon.obj",
+      "assets/meshes/cars_game_lite/DumpTruck_Body.obj",
+      "assets/meshes/cars_game_lite/DumpTruck_Glass.obj",
+      "assets/meshes/cars_game_lite/DumpTruck_LampF.obj",
+      "assets/meshes/cars_game_lite/DumpTruck_LampR.obj",
+      "assets/meshes/cars_game_lite/DumpTruck_Trim.obj"
+    ]
+  },
+  "DuneBuggy.png": {
+    "hash": "5a240530aa17f3b05ec25e7885f108e230a3a6c02e7fa079f05a8e7a979c4b54",
+    "kind": "car",
+    "sources": [
+      "assets/meshes/cars_game_lite/DuneBuggy_Body.obj",
+      "assets/meshes/cars_game_lite/DuneBuggy_Glass.obj",
+      "assets/meshes/cars_game_lite/DuneBuggy_LampF.obj",
+      "assets/meshes/cars_game_lite/DuneBuggy_LampR.obj",
+      "assets/meshes/cars_game_lite/DuneBuggy_Trim.obj"
     ]
   },
   "Flatbed.png": {
@@ -101,6 +112,19 @@
       "assets/meshes/cars/Hatchback_LampF.obj",
       "assets/meshes/cars/Hatchback_LampR.obj",
       "assets/meshes/cars/Hatchback_Trim.obj"
+    ]
+  },
+  "HeavyWrecker.png": {
+    "hash": "4eee6249a909ee5a4a7da4d0bcde13c961fdc4844694ba719cbbc969f6472217",
+    "kind": "car",
+    "sources": [
+      "assets/meshes/cars_game_lite/HeavyWrecker_Beacon.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_Body.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_Boom.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_Glass.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_LampF.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_LampR.obj",
+      "assets/meshes/cars_game_lite/HeavyWrecker_Trim.obj"
     ]
   },
   "HotRod.png": {
@@ -483,6 +507,19 @@
       "assets/meshes/cars_narrow/RallyWagon_Trim.obj"
     ]
   },
+  "RecoveryBuggy.png": {
+    "hash": "2307ab208667f8496b88e872223a0a83bff1c913387a4379009ab827640001bc",
+    "kind": "car",
+    "sources": [
+      "assets/meshes/cars_game_lite/RecoveryBuggy_Beacon.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_Body.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_Boom.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_Glass.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_LampF.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_LampR.obj",
+      "assets/meshes/cars_game_lite/RecoveryBuggy_Trim.obj"
+    ]
+  },
   "Roadster.png": {
     "hash": "c468a379afc227a46669636f34da664eddf2f7eefb653488ac955c17a27ae681",
     "kind": "car",
@@ -493,6 +530,19 @@
       "assets/meshes/cars_narrow/Roadster_LampF.obj",
       "assets/meshes/cars_narrow/Roadster_LampR.obj",
       "assets/meshes/cars_narrow/Roadster_Trim.obj"
+    ]
+  },
+  "RollbackWrecker.png": {
+    "hash": "216287b117b88483a34108356978ebda9791c22f9c98ab485ecd20b30b22a5b5",
+    "kind": "car",
+    "sources": [
+      "assets/meshes/cars_game_lite/RollbackWrecker_Beacon.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_Body.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_Boom.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_Glass.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_LampF.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_LampR.obj",
+      "assets/meshes/cars_game_lite/RollbackWrecker_Trim.obj"
     ]
   },
   "Sedan.png": {

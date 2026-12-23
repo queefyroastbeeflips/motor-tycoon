@@ -23,3 +23,13 @@ for _, entry in M.SEAT do
 		"every fitted seat is inside the cabin"
 	)
 end
+
+-- G56 + C103: new tow & haul vehicles map to GameLite mesh sets with geometry and valid seat coordinates.
+for _, vehicleId in { "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck", "DuneBuggy" } do
+	local setName = M.SET_OF[vehicleId]
+	check(typeof(setName) == "string" and setName ~= "", vehicleId .. " mapped in SET_OF")
+	local geom = M.GEOMETRY[setName]
+	check(type(geom) == "table" and geom.Body ~= nil, vehicleId .. " has GEOMETRY.Body")
+	local sy, sz = M.seat(vehicleId, true)
+	check(sy < 0.5 and sz > -1.7 and sz < 0.9, vehicleId .. " fitted seat is inside cabin bounds")
+end

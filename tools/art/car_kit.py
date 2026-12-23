@@ -162,10 +162,42 @@ CARS = {
         top=[(-6.0, 1.2, 2.4), (-5.3, 2.0, 2.7), (-3.4, 2.2, 2.8), (-2.0, 4.1, 2.5), (0.0, 4.1, 2.5), (0.5, 1.5, 3.2), (5.9, 1.5, 3.2)],
         screen=(-3.4, -2.0), rear=(0.0, 0.5), windows=[(-1.8, -0.1)], color=(0.8, 0.16, 0.04), lamp="round", tow=True,
     ),
+    # Recovery buggy: agile open/caged off-road tow rig with lightbar, bullbar, beacon and A-frame boom.
+    "RecoveryBuggy": dict(
+        nt=3.4,
+        len=1.1,
+        top=[(-6.0, 1.15, 2.3), (-5.3, 1.75, 2.5), (-3.1, 1.95, 2.6), (-1.0, 2.05, 2.4), (0.8, 2.05, 2.4), (1.4, 1.65, 3.2), (5.9, 1.65, 3.2)],
+        screen=(-3.1, -2.5), rear=(0.8, 1.4), windows=[(-0.6, -0.4)], color=(0.90, 0.45, 0.06),
+        lamp="round", cage=True, cage_h=2.1, tow=True, beacon=True, bullbar=True, lightbar=True,
+    ),
+    # Heavy wrecker: tall industrial cab, wide rear wrecker shoulders, heavy A-frame boom and bullbar.
+    "HeavyWrecker": dict(
+        nt=3.9,
+        len=1.2,
+        top=[(-6.0, 1.35, 2.55), (-5.3, 2.35, 2.8), (-3.5, 2.55, 2.85), (-2.4, 4.4, 2.65), (-0.1, 4.4, 2.65), (0.5, 1.65, 3.4), (5.9, 1.65, 3.4)],
+        screen=(-3.5, -2.4), rear=(-0.1, 0.5), windows=[(-2.1, -0.3)], color=(0.72, 0.16, 0.06),
+        lamp="round", tow=True, wrecker=True, beacon=True, bullbar=True, lightbar=True,
+    ),
     # Flatbed truck: long deck with stake posts, for bundle crates.
     "Flatbed": dict(
         top=[(-6.0, 1.3, 2.4), (-5.3, 2.1, 2.7), (-3.2, 2.3, 2.8), (-1.8, 4.0, 2.5), (0.2, 4.0, 2.5), (0.7, 1.45, 3.2), (5.9, 1.45, 3.2)],
         screen=(-3.2, -1.8), rear=(0.2, 0.7), windows=[(-1.6, 0.0)], color=(0.15, 0.4, 0.65), lamp="round", beacon=True, flat=True, bullbar=True,
+    ),
+    # Rollback wrecker: cab-forward carrier with a long low rollback bed.
+    "RollbackWrecker": dict(
+        nt=3.9,
+        len=1.25,
+        top=[(-6.0, 1.25, 2.5), (-5.4, 2.25, 2.75), (-3.3, 2.45, 2.8), (-2.1, 4.15, 2.6), (0.3, 4.15, 2.6), (0.8, 1.35, 3.3), (5.9, 1.35, 3.3)],
+        screen=(-3.3, -2.1), rear=(0.3, 0.8), windows=[(-1.9, 0.0)], color=(0.14, 0.46, 0.62),
+        lamp="round", beacon=True, flat=True, bullbar=True,
+    ),
+    # Dump truck: heavy quarry dumper with tall, wide dump bed walls.
+    "DumpTruck": dict(
+        nt=3.9,
+        len=1.25,
+        top=[(-6.0, 1.35, 2.55), (-5.3, 2.45, 2.8), (-3.2, 2.65, 2.85), (-2.2, 4.35, 2.65), (-0.2, 4.35, 2.65), (0.4, 1.75, 3.45), (5.9, 1.75, 3.45)],
+        screen=(-3.2, -2.2), rear=(-0.2, 0.4), windows=[(-2.0, -0.4)], color=(0.86, 0.62, 0.08),
+        lamp="round", bed=(0.5, 5.9), bed_h=3.55, bed_w=0.15, beacon=True, bullbar=True,
     ),
     # Mud crawler: narrow, tall, roll cage and bull bar (game width 4.4, track 3.1).
     "Crawler": dict(
@@ -298,14 +330,24 @@ def tail_fins(car):
 
 
 def bed_walls(car):
-    """Pickup bed walls, built apart from the body so the arch boolean cannot swallow them (it did)."""
+    """Pickup bed walls (or heavy wrecker side shoulders), built apart from the body so the arch boolean cannot swallow them."""
     bm = bmesh.new()
-    z0, z1 = car["bed"]
-    w = HW - 0.1
-    box(bm, -w, -w + 0.45, 1.6, 2.75, z0 + 0.35, z1 - 0.3)
-    box(bm, w - 0.45, w, 1.6, 2.75, z0 + 0.35, z1 - 0.3)
-    box(bm, -w, w, 1.6, 2.75, z1 - 0.3, z1)
-    box(bm, -w, w, 1.6, 3.0, z0, z0 + 0.35)
+    if car.get("wrecker"):
+        zt = car["top"][-1][0]
+        zc = car["rear"][1]
+        w = HW - 0.05
+        for sx in (-1, 1):
+            x0, x1 = (w - 1.5, w) if sx > 0 else (-w, -w + 1.5)
+            box(bm, x0, x1, 1.55, 2.55, zc + 0.4, zt - 0.1)
+    else:
+        z0, z1 = car["bed"]
+        w = HW - 0.1 + car.get("bed_w", 0.0)
+        bh = car.get("bed_h", 2.75)
+        front_h = bh + 0.3 if car.get("bed_h") else 3.0
+        box(bm, -w, -w + 0.45, 1.6, bh, z0 + 0.35, z1 - 0.3)
+        box(bm, w - 0.45, w, 1.6, bh, z0 + 0.35, z1 - 0.3)
+        box(bm, -w, w, 1.6, bh, z1 - 0.3, z1)
+        box(bm, -w, w, 1.6, front_h, z0, z0 + 0.35)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -477,7 +519,7 @@ def trim(car):
         zc0, zc1 = car["screen"][0] + 0.6, car["rear"][0] + 0.4
         ytop, wtop = interp(top, (zc0 + zc1) / 2)
         wc = wtop + 0.2
-        h = 2.4
+        h = car.get("cage_h", 2.4)
         for sx in (-1, 1):
             beam(bm, (sx * wc, ytop, zc0), (sx * (wc - 0.3), ytop + h, zc0 + 0.5), 0.12)
             beam(bm, (sx * wc, ytop, zc1), (sx * (wc - 0.3), ytop + h, zc1 - 0.2), 0.12)
@@ -550,8 +592,10 @@ def deck_trim(car, bm):
     top = car["top"]
     zt = top[-1][0]
     zc = car["rear"][1]
+    rail_y0, rail_y1 = (2.55, 2.85) if car.get("wrecker") else (1.55, 2.1)
+    rail_x = HW - 0.75 if car.get("wrecker") else HW - 0.35
     for s in (-1, 1):
-        box(bm, s * (HW - 0.35) - 0.12, s * (HW - 0.35) + 0.12, 1.55, 2.1, zc + 0.4, zt)
+        box(bm, s * rail_x - 0.12, s * rail_x + 0.12, rail_y0, rail_y1, zc + 0.4, zt - (0.1 if car.get("wrecker") else 0.0))
     box(bm, -HW + 0.4, HW - 0.4, 1.55, 3.4, zc + 0.35, zc + 0.75)  # headboard
     box(bm, -HW + 0.4, HW - 0.4, 1.55, 2.0, zt - 0.2, zt + 0.05)  # tail board
 
@@ -620,12 +664,18 @@ def cyl_z(bm, x, y, r, z0, z1, n=10):
 
 
 def beacon(car):
-    """Amber warning light bar on the cab roof (Tow Truck): a bar with a dome at each end."""
+    """Amber warning light bar on the cab roof (or roll cage top): a bar with a dome at each end."""
     bm = bmesh.new()
     top = car["top"]
-    y = max(p[1] for p in top)  # the spec is smoothed by now, so find the roof by height, not by index
-    flat = [p[0] for p in top if p[1] >= y - 0.05]
-    zc = sum(flat) / len(flat)
+    if car.get("cage"):
+        zc0, zc1 = car["screen"][0] + 0.6, car["rear"][0] + 0.4
+        ytop, _ = interp(top, (zc0 + zc1) / 2)
+        y = ytop + car.get("cage_h", 2.4)
+        zc = zc1 - 0.2
+    else:
+        y = max(p[1] for p in top)  # the spec is smoothed by now, so find the roof by height, not by index
+        flat = [p[0] for p in top if p[1] >= y - 0.05]
+        zc = sum(flat) / len(flat)
     box(bm, -1.7, 1.7, y + 0.05, y + 0.32, zc - 0.35, zc + 0.35)
     for sx in (-1, 1):
         cyl_z(bm, sx * 1.55, y + 0.5, 0.33, zc - 0.3, zc + 0.3, 10)
@@ -648,8 +698,14 @@ def lamps(car, front):
         else:
             box(bm, s * (HW - 1.4) - 0.8, s * (HW - 1.4) + 0.8, 0.35, 0.8, zr - 0.2, zr + 0.08)
     if front and car.get("lightbar"):
-        zl = car["screen"][1] + 0.4
-        yroof, _ = interp(car["top"], zl)
+        if car.get("cage"):
+            zc0, zc1 = car["screen"][0] + 0.6, car["rear"][0] + 0.4
+            ytop, _ = interp(car["top"], (zc0 + zc1) / 2)
+            zl = zc0 + 0.5
+            yroof = ytop + car.get("cage_h", 2.4)
+        else:
+            zl = car["screen"][1] + 0.4
+            yroof, _ = interp(car["top"], zl)
         for k in range(5):
             cyl_z(bm, -1.4 + k * 0.7, yroof + 0.3, 0.28, zl - 0.35, zl + 0.05, 8)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -690,11 +746,11 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-TALL_BODIES = {"Van", "Trail", "Crawler", "UTV", "DuneBuggy", "BoxTruck"}  # keep their height; everything else gets a lower cabin
+TALL_BODIES = {"Van", "Trail", "Crawler", "UTV", "DuneBuggy", "BoxTruck", "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck"}  # keep their height; everything else gets a lower cabin
 
 
 MIN_ROOF = 3.45  # a seated player's head tops out about 3.0 above the chassis centre when the seat is at SEAT_Y; keep the roof above it
-OPEN_CARS = {"Roadster", "DuneBuggy", "UTV"}  # no roof to bump into
+OPEN_CARS = {"Roadster", "DuneBuggy", "UTV", "RecoveryBuggy"}  # no roof to bump into
 
 
 def fitted(name, car):
@@ -778,8 +834,8 @@ def build_car(name, car, clear=True):
         if key == "Body":
             cut_arches(obj)
         finish(obj, bevel, smooth=key in ("Body", "Trim"))
-        if key == "Body" and ("bed" in car or car.get("fins") or car.get("spoiler") == "wing"):
-            extra = new_obj(f"{name}_bed", bed_walls(car) if "bed" in car else tail_fins(car))
+        if key == "Body" and ("bed" in car or car.get("wrecker") or car.get("fins") or car.get("spoiler") == "wing"):
+            extra = new_obj(f"{name}_bed", bed_walls(car) if ("bed" in car or car.get("wrecker")) else tail_fins(car))
             extra.data.materials.append(mat)
             finish(extra, 0.06)
             bpy.ops.object.select_all(action="DESELECT")
