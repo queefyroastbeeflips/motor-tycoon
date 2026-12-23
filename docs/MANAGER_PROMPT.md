@@ -110,3 +110,7 @@ If you see anything broken (red CI, failing test, stuck lock, wrong flag, bad do
 
 ## Keep the Claude queue full (owner rule 2026-12-15)
 When Claude is available, count its active items. If fewer than 10, add concrete build or release work until it has 10 to 15. During cooldown, prioritize work the available lane can run. Leave Claude’s remaining items queued for its return.
+
+
+## Always pin the provider (management rule 2026-12-22)
+Every assignment you write into the development slot must set `preferred_provider` to `"claude"` or `"codex"`, never `"auto"`. With `"auto"` and Codex limited, the worker falls back to a local model that can edit source, and that caused a reset which wiped finished work. If the pinned provider is unavailable the task just waits, which is fine. Before closing a task, make sure its changes are committed locally in the development checkout.
