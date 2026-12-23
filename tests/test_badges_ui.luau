@@ -3,18 +3,20 @@ local load = newServer({}, nil)
 local Badges = load("Badges")
 local BadgeHelper = load("BadgeHelper")
 
--- 1. Full coverage against Config/Badges.IDS.
+-- 1. Full coverage against Config/Badges.IDS and FEATURE_IDS.
 local fullOk, missingKey = BadgeHelper.hasFullCoverage()
 check(
 	fullOk and missingKey == nil,
-	"BadgeHelper covers every badge in Config/Badges.IDS: " .. tostring(missingKey)
+	"BadgeHelper covers every badge in Config/Badges: " .. tostring(missingKey)
 )
 
 local entries = BadgeHelper.list()
-check(#entries >= 28, "all 28 badge entries listed")
+check(#entries >= 33, "all 33 core + feature badge entries listed")
 local seen: { [string]: boolean } = {}
 for _, meta in entries do
-	check(Badges.IDS[meta.key] ~= nil, "Badges.IDS has key " .. meta.key)
+	local existsInConfig = Badges.IDS[meta.key] ~= nil
+		or (typeof(Badges.FEATURE_IDS) == "table" and Badges.FEATURE_IDS[meta.key] ~= nil)
+	check(existsInConfig, "Badges.IDS or FEATURE_IDS has key " .. meta.key)
 	check(not seen[meta.key], "no duplicate badge key " .. meta.key)
 	seen[meta.key] = true
 	check(typeof(meta.title) == "string" and #meta.title > 0, meta.key .. " has title")
@@ -74,3 +76,14 @@ check(
 )
 local newly = BadgeHelper.newlyEarned({ welcome = true }, { welcome = true, wheels = true })
 check(#newly == 1 and newly[1] == "wheels", "newlyEarned diffs unlocked badge keys cleanly")
+
+-- 4. Season 1 feature badges unlock via discoveries["ach_<key>"] local fallback (C107).
+local featureStats = BadgeHelper.buildStats({
+	discoveries = {
+		ach_rescuer = true,
+		ach_skilled = true,
+	},
+})
+check(BadgeHelper.isEarned("rescuer", featureStats), "ach_rescuer unlocks rescuer badge")
+check(BadgeHelper.isEarned("skilled", featureStats), "ach_skilled unlocks skilled badge")
+check(not BadgeHelper.isEarned("crew_boss", featureStats), "unearned feature badge stays locked")

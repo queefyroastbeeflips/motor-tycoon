@@ -23,6 +23,7 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - [~] **X71** — paint selection: UI sync on reopen after paint change (repro: select paint, close panel, reopen, check vehicle finish matches)
 - [~] **X80** — adjacent placement: no stale arrows when moving part out (repro: valid adjacency, drag out, verify no arrow remains)
 - **Startup audio preload triage (Gemini, 2026-12-23):** Join Play once after commit and check Output: expect zero `"Asset type does not match requested type"` warnings for `uiClick` (`120095615441688`), `toggle` (`101600514617108`), `celebrate` (`139913402154578`), and `impact` (`87396909371715`), and verify click/toggle/celebrate/impact cues play with SFX enabled.
+- **Season 1 Badges, G55 Tow Cards & Garage Quick-Open Menus (Gemini, 2026-12-23):** Open `Stats` -> `Badges` (`33` badges incl. `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) and open `Garage` (`GaragePanel`) at `360x640`, `640x360`, and `1920x1080` to verify `Yard & Season Menus` buttons (`Skills`, `Yard crew`, `Season pass`, `Quest journal`, `Legacy and Teardown`, all `>= 44 px`) open their screens cleanly, and inspect `RecoveryBuggy` / `HeavyWrecker` Shop & Garage detail cards.
 
 ## BOARD
 

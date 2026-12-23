@@ -442,5 +442,43 @@ check(
 	"subsequent refresh picks up colorblind-safe bar color"
 )
 
+-- G55 + Season 1 garage menu quick-open targets (AI_LANES C110-C114).
+local buggyDetail = UiGarage.buildDetail(Vehicles, "RecoveryBuggy", nil)
+check(
+	buggyDetail.status == "ready"
+		and buggyDetail.iconKey == "Winch"
+		and buggyDetail.canTow == true
+		and buggyDetail.offRoadPct == 70,
+	"RecoveryBuggy Garage detail card & icon"
+)
+local wreckerDetail = UiGarage.buildDetail(Vehicles, "HeavyWrecker", nil)
+check(
+	wreckerDetail.status == "ready"
+		and wreckerDetail.iconKey == "Winch"
+		and wreckerDetail.canTow == true
+		and wreckerDetail.maxCargoWeight == 700,
+	"HeavyWrecker Garage detail card & icon"
+)
+
+local targets = UiGarage.seasonMenuTargets()
+check(#targets == 5, "5 Season 1 quick-open menu buttons registered in GarageInspect")
+local firedEvents: { [string]: number } = {}
+local fakePlayerGui = {}
+for _, target in targets do
+	fakePlayerGui[target.gui] = {
+		[target.event] = {
+			Fire = function()
+				firedEvents[target.event] = (firedEvents[target.event] or 0) + 1
+			end,
+		},
+	}
+	local firedOk = UiGarage.fireToggleEvent(fakePlayerGui, target.gui, target.event)
+	check(firedOk and firedEvents[target.event] == 1, "fires " .. target.gui .. "." .. target.event)
+end
+check(
+	not UiGarage.fireToggleEvent(fakePlayerGui, "MissingUi", "ToggleMissing"),
+	"missing toggle safe"
+)
+
 TweenInfo = origTweenInfo
 UDim2 = origUDim2

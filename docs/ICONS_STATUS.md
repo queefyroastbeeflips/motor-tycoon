@@ -2,7 +2,7 @@
 
 Generated and visually verified contact sheets:
 - [icons_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/icons/icons_sheet.png) — 28 icons (`256x256` RGBA PNGs) from `tools/art/make_icons.py`
-- [badges_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/badges/badges_sheet.png) — 28 badges (`512x512` circular RGBA PNGs) from `tools/art/make_badges.py`
+- [badges_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/badges/badges_sheet.png) — 33 badges (`512x512` circular RGBA PNGs: 28 core + 5 Season 1 feature badges `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) from `tools/art/make_badges.py`
 - [minimap_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/minimap/minimap_sheet.png) — 8 minimap/map markers (`128x128` RGBA PNGs) from `tools/art/make_minimap_icons.py`
 - Manifest: `assets/ui/icons/manifest.json`
 
@@ -31,11 +31,12 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
 ## Fallback Icon Mappings (G37)
 Enforced by `tests/test_icon_coverage.luau` against `src/client/IconSheet.luau`. When multiple items share one of the 28 `IconSheet.TILES` atlas tiles, `IconSheet` provides both the atlas tile fallback code (`FALLBACK_TAG`) and domain-specific fallback codes (`tagForBadge`, `tagForRegion`).
 
-### Badges (`Config/Badges.IDS`, 28 keys)
+### Badges (`Config/Badges.IDS` + `FEATURE_IDS`, 33 keys)
 - **Starter & Progression:** `welcome` → `VintageBadge` (`BDG` / `WL`), `first_paycheck` → `Coins` (`CSH` / `$1`), `wheels` → `Wheel` (`TIR` / `TRK`), `tool_time` → `Torch` (`CUT` / `TOL`), `open_for_business` → `Gear` (`MCH` / `MCH`), `tier_1`..`tier_5` → shared `VintageBadge` (`BDG` / `T1`..`T5`).
 - **Finds & Salvage:** `lucky_find` → `ChromeTrim` (`TRM` / `RAR`), `purple_haze` → `SpectralChrome` (`SPC` / `EPC`), `gold_rush` → `GoldWire` (`GLD` / `LGD`), `tow_pro` → `Winch` (`WIN` / `TOW`), `night_shift` → `Electrical` (`DET` / `NGT`), `storm_chaser` → `Torch` (`CUT` / `STM`).
 - **Secrets:** `i_believe` → `SpectralChrome` (`SPC` / `GHO`), `tuned_in` → `Electrical` (`DET` / `RAD`), `grave_digger` → `Hood` (`HOD` / `DIG`), `barn_finder` → `Door` (`DOR` / `BRN`).
 - **Milestones:** `team_player` → `Bed` (`BED` / `CNV`), `week_warrior` → `Coins` (`CSH` / `7D`), `rush_hour` → `Engine` (`ENG` / `RSH`), `bookworm` → `MixedScrap` (`SCR` / `CDX`), `full_load` → `Bundle` (`BND` / `90%`), `combo_king` → `Cube` (`PRS` / `x10`), `sky_high` → `Bumper` (`BMP` / `150`), `last_hauler` → `Winch` (`WIN` / `END`).
+- **Season 1 Features (`Badges.FEATURE_IDS`):** `rescuer` → `Winch` (`WIN` / `RES`), `good_neighbour` → `Door` (`DOR` / `NBR`), `story_start` → `MixedScrap` (`SCR` / `QST`), `skilled` → `Gear` (`MCH` / `SKL`), `crew_boss` → `Frame` (`FRK` / `CRW`).
 
 ### Season Pass (`Config/Pass.LEVELS`, 40 tiers)
 - **Direct tier `iconKey` tiles:** `Coins` (`CSH`), `Engine` (`ENG`), `ChromeTrim` (`TRM`), `Bundle` (`BND`), `Wheel` (`TIR`), `VintageBadge` (`BDG`), `Hood` (`HOD`), `SpectralChrome` (`SPC`), `Electrical` (`DET`), `Bolts` (`ITM`), `Winch` (`WIN`).
@@ -79,10 +80,10 @@ Added explicit domain lookup tables and helpers (`hasPart`/`keyForPart`, `hasToo
 - `SortingConveyor` → `SteelSheet` (`CNV`).
 - **Default (`keyForMachine` fallback):** `Gear` (`MCH`).
 
-### Vehicles (`Config/Vehicles`, 8 vehicles)
-- `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler` → `Wheel` (`TIR`).
-- `UtilityTrailer`, `Flatbed` → `Bed` (`BED`).
-- `TowTruck` → `Winch` (`WIN`).
+### Vehicles (`Config/Vehicles`, 13 vehicles)
+- `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler`, `DuneBuggy` → `Wheel` (`TIR`).
+- `UtilityTrailer`, `Flatbed`, `DumpTruck` → `Bed` (`BED`).
+- `TowTruck`, `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker` → `Winch` (`WIN`).
 - `Forklift` → `Frame` (`FRK`).
 - **Default (`keyForVehicle` fallback):** `Wheel` (`TIR`).
 

@@ -336,6 +336,33 @@ check(
 	"short tap disarms and delegates authoritative check to server"
 )
 
+-- G55: RecoveryBuggy and HeavyWrecker shop entries compute clean rarity, price, and tier-locked states.
+local shopsCfg = load("Shops")
+local westfieldItems: { [string]: any } = {}
+for _, entry in shopsCfg.WestfieldMotors.items do
+	westfieldItems[entry.itemId] = entry
+end
+check(westfieldItems.RecoveryBuggy ~= nil, "WestfieldMotors lists RecoveryBuggy")
+check(westfieldItems.HeavyWrecker ~= nil, "WestfieldMotors lists HeavyWrecker")
+local buggyAvail = ShopCardHelper.computeCardState(westfieldItems.RecoveryBuggy, {
+	tier = 2,
+	money = 10000,
+	ownedOnce = false,
+})
+check(
+	buggyAvail.status == "available" and buggyAvail.priceText == "$7,500",
+	"RecoveryBuggy card formats $7,500 at tier 2"
+)
+local wreckerLocked = ShopCardHelper.computeCardState(westfieldItems.HeavyWrecker, {
+	tier = 2,
+	money = 50000,
+	ownedOnce = false,
+})
+check(
+	wreckerLocked.locked and wreckerLocked.needTier == 3 and wreckerLocked.priceText == "$22,000",
+	"HeavyWrecker card locks below tier 3 with $22,000 price"
+)
+
 -- 5. Zero new remotes & init.client.luau wiring checks.
 local knownRemotes: { [string]: boolean } = {}
 for _, name in Remotes.NAMES do

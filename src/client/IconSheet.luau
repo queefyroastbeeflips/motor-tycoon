@@ -130,6 +130,11 @@ local BADGE_ICON: { [string]: { tile: string, tag: string } } = {
 	combo_king = { tile = "Cube", tag = "x10" },
 	sky_high = { tile = "Bumper", tag = "150" },
 	last_hauler = { tile = "Winch", tag = "END" },
+	rescuer = { tile = "Winch", tag = "RES" },
+	good_neighbour = { tile = "Door", tag = "NBR" },
+	story_start = { tile = "MixedScrap", tag = "QST" },
+	skilled = { tile = "Gear", tag = "SKL" },
+	crew_boss = { tile = "Frame", tag = "CRW" },
 }
 
 local PASS_KIND_ICON: { [string]: string } = {

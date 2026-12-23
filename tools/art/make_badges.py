@@ -212,6 +212,40 @@ def draw_crown(d):
     d.polygon(pts, fill=GOLD, outline=DARK, width=u(8))
 
 
+def draw_rescuer(d):
+    circle(d, 210, 290, 68, (64, 70, 86), DARK, 8)
+    circle(d, 210, 290, 26, STEEL, DARK, 6)
+    d.line([(u(326), u(122)), (u(326), u(220))], fill=STEEL, width=u(16))
+    d.arc([u(254), u(210), u(386), u(342)], start=300, end=195, fill=ORANGE, width=u(26))
+
+
+def draw_neighbour(d):
+    d.polygon([(u(144), u(244)), (u(256), u(146)), (u(368), u(244)), (u(368), u(362)), (u(144), u(362))], fill=BLUE, outline=DARK, width=u(8))
+    rrect(d, 224, 272, 288, 362, 6, ORANGE, DARK, 6)
+    star(d, 256, 216, 40, 18, 5, GOLD, DARK, 5)
+
+
+def draw_journal(d):
+    rrect(d, 136, 152, 256, 364, 10, LIGHT, DARK, 8)
+    rrect(d, 256, 152, 376, 364, 10, LIGHT, DARK, 8)
+    rrect(d, 246, 152, 266, 364, 4, DARK)
+    for y in (198, 240, 282):
+        d.line([(u(160), u(y)), (u(232), u(y))], fill=SLATE, width=u(10))
+        d.line([(u(280), u(y)), (u(352), u(y))], fill=SLATE, width=u(10))
+    rrect(d, 316, 304, 344, 382, 4, ORANGE, DARK, 5)
+
+
+def draw_skilled(d):
+    draw_wrench(d, BLUE)
+    star(d, 174, 176, 46, 20, 5, GOLD, DARK, 6)
+
+
+def draw_crew_boss(d):
+    circle(d, 256, 268, 104, GOLD, DARK, 8)
+    rrect(d, 132, 278, 380, 324, 12, ORANGE, DARK, 8)
+    rrect(d, 228, 154, 284, 278, 8, LIGHT, DARK, 6)
+
+
 BADGES = [
     ("welcome", ORANGE, draw_sign),
     ("first_paycheck", GOLD, draw_coin),
@@ -241,6 +275,11 @@ BADGES = [
     ("combo_king", GOLD, draw_combo),
     ("sky_high", ORANGE, draw_ramp),
     ("last_hauler", GOLD, draw_crown),
+    ("rescuer", ORANGE, draw_rescuer),
+    ("good_neighbour", GREEN, draw_neighbour),
+    ("story_start", CYAN, draw_journal),
+    ("skilled", BLUE, draw_skilled),
+    ("crew_boss", GOLD, draw_crew_boss),
 ]
 
 

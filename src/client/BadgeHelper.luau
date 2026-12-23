@@ -343,6 +343,56 @@ local ORDERED_LIST: { BadgeMeta } = {
 		1,
 		"END"
 	),
+	makeBadge(
+		29,
+		"rescuer",
+		"First Rescue",
+		"Season 1",
+		"Rescue a stuck truck with the winch.",
+		"rescues",
+		1,
+		"RES"
+	),
+	makeBadge(
+		30,
+		"good_neighbour",
+		"Good Neighbour",
+		"Season 1",
+		"Reach your first town reputation rank.",
+		"good_neighbour",
+		1,
+		"NBR"
+	),
+	makeBadge(
+		31,
+		"story_start",
+		"Story Starter",
+		"Season 1",
+		"Complete your first story quest.",
+		"story_start",
+		1,
+		"QST"
+	),
+	makeBadge(
+		32,
+		"skilled",
+		"Skilled Hand",
+		"Season 1",
+		"Reach Rank 1 in any yard skill.",
+		"skilled",
+		1,
+		"SKL"
+	),
+	makeBadge(
+		33,
+		"crew_boss",
+		"Crew Boss",
+		"Season 1",
+		"Hire your first yard crew member.",
+		"crew_boss",
+		1,
+		"CRW"
+	),
 }
 
 BadgeHelper.META = {} :: { [string]: BadgeMeta }
@@ -432,15 +482,24 @@ function BadgeHelper.list(): { BadgeMeta }
 	return out
 end
 
--- Verifies every entry in Config/Badges.IDS has metadata in BadgeHelper.META (and no unknown extras).
+-- Verifies every entry in Config/Badges.IDS and FEATURE_IDS has metadata in BadgeHelper.META (and no unknown extras).
 function BadgeHelper.hasFullCoverage(): (boolean, string?)
 	for key in Badges.IDS do
 		if BadgeHelper.META[key] == nil then
 			return false, "missing metadata for " .. tostring(key)
 		end
 	end
+	if typeof(Badges.FEATURE_IDS) == "table" then
+		for key in Badges.FEATURE_IDS do
+			if BadgeHelper.META[key] == nil then
+				return false, "missing metadata for " .. tostring(key)
+			end
+		end
+	end
 	for key in BadgeHelper.META do
-		if Badges.IDS[key] == nil then
+		local inIds = Badges.IDS[key] ~= nil
+		local inFeature = typeof(Badges.FEATURE_IDS) == "table" and Badges.FEATURE_IDS[key] ~= nil
+		if not inIds and not inFeature then
 			return false, "extra metadata not in Badges.IDS: " .. tostring(key)
 		end
 	end
@@ -458,6 +517,9 @@ local function hasExplicitEarnedFlag(key: string, stats: { [string]: any }): boo
 		return true
 	end
 	if typeof(stats.unlocks) == "table" and stats.unlocks[key] == true then
+		return true
+	end
+	if typeof(stats.discoveries) == "table" and stats.discoveries["ach_" .. key] == true then
 		return true
 	end
 	return false
@@ -654,6 +716,13 @@ function BadgeHelper.buildStats(
 			for k, v in titleState.badges do
 				if v == true then
 					out.badges[k] = true
+				end
+			end
+		end
+		if typeof(titleState.discoveries) == "table" then
+			for k, v in titleState.discoveries do
+				if v == true and typeof(k) == "string" and string.sub(k, 1, 4) == "ach_" then
+					out.badges[string.sub(k, 5)] = true
 				end
 			end
 		end

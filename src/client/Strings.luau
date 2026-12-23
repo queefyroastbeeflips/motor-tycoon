@@ -157,6 +157,7 @@ Strings.TEXT = {
 	GARAGE_SLOTS_HEADER = "Part Slots",
 	GARAGE_PAINT_HEADER = "Paint Swatches (Applies Live)",
 	GARAGE_RENAME_HEADER = "Vehicle Nickname",
+	GARAGE_PANELS_HEADER = "Yard & Season Menus",
 	GARAGE_STAT_SPEED = "Top Speed",
 	GARAGE_STAT_CAPACITY = "Cargo Cap",
 	GARAGE_STAT_OFFROAD = "Mud Traction",

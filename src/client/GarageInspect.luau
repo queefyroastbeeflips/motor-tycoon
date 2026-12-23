@@ -37,6 +37,7 @@ local FALLBACK_STRINGS: { [string]: string } = {
 	GARAGE_STAT_TOW = "Tow & Haul",
 	GARAGE_REFRESH = "Refresh",
 	GARAGE_SKINS_HEADER = "Skin Finishes & Plates",
+	GARAGE_PANELS_HEADER = "Yard & Season Menus",
 	GARAGE_TOW_CAPABLE = "Tow Ready",
 	GARAGE_PALLET_CAPABLE = "Pallet Lift",
 	GARAGE_CARGO_ONLY = "Cargo Only",
@@ -104,6 +105,82 @@ export type VehicleDetail = {
 }
 
 local MAX_NAME_LEN = 20
+
+export type SeasonMenuTarget = {
+	id: string,
+	gui: string,
+	event: string,
+	labelKey: string,
+	fallbackLabel: string,
+}
+
+local SEASON_MENU_TARGETS: { SeasonMenuTarget } = {
+	{
+		id = "Skills",
+		gui = "SkillsUi",
+		event = "ToggleSkills",
+		labelKey = "SKILLS_TITLE",
+		fallbackLabel = "Skills",
+	},
+	{
+		id = "Crew",
+		gui = "CrewUi",
+		event = "ToggleCrew",
+		labelKey = "CREW_TITLE",
+		fallbackLabel = "Yard crew",
+	},
+	{
+		id = "SeasonPass",
+		gui = "SeasonPassUi",
+		event = "ToggleSeasonPass",
+		labelKey = "PASS_TITLE",
+		fallbackLabel = "Season pass",
+	},
+	{
+		id = "Quests",
+		gui = "QuestUi",
+		event = "ToggleQuests",
+		labelKey = "QUEST_TITLE",
+		fallbackLabel = "Quest journal",
+	},
+	{
+		id = "Legacy",
+		gui = "LegacyUi",
+		event = "ToggleLegacy",
+		labelKey = "LEGACY_TITLE",
+		fallbackLabel = "Legacy and Teardown",
+	},
+}
+
+function GarageInspect.seasonMenuTargets(): { SeasonMenuTarget }
+	return SEASON_MENU_TARGETS
+end
+
+-- Fires a named BindableEvent inside PlayerGui[guiName] when mounted; returns false safely otherwise.
+function GarageInspect.fireToggleEvent(playerGui: any, guiName: string, eventName: string): boolean
+	if typeof(playerGui) ~= "table" and typeof(playerGui) ~= "Instance" then
+		return false
+	end
+	if typeof(guiName) ~= "string" or typeof(eventName) ~= "string" then
+		return false
+	end
+	local guiObj = if typeof((playerGui :: any).FindFirstChild) == "function"
+		then (playerGui :: any):FindFirstChild(guiName)
+		else (playerGui :: any)[guiName]
+	if not guiObj then
+		return false
+	end
+	local ev = if typeof(guiObj.FindFirstChild) == "function"
+		then guiObj:FindFirstChild(eventName)
+		else guiObj[eventName]
+	if not ev or typeof(ev.Fire) ~= "function" then
+		return false
+	end
+	local ok = pcall(function()
+		ev:Fire()
+	end)
+	return ok
+end
 
 function GarageInspect.sanitizeName(raw: string): string
 	local trimmed = string.gsub(raw, "^%s+", "")
@@ -1194,6 +1271,62 @@ local function renderRenameSection(
 	end)
 end
 
+local function renderSeasonMenusSection(
+	body: ScrollingFrame,
+	player: Player,
+	panel: Frame,
+	compact: boolean
+)
+	makeSectionHeader(body, 60, tr("GARAGE_PANELS_HEADER"))
+	local holder = Instance.new("Frame")
+	holder.Name = "SeasonMenusSection"
+	holder.LayoutOrder = 65
+	holder.Size = UDim2.new(1, -8, 0, 0)
+	holder.AutomaticSize = Enum.AutomaticSize.Y
+	holder.BackgroundColor3 = P.CARD
+	holder.Parent = body
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = holder
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.Parent = holder
+
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = if compact
+		then UDim2.fromOffset(124, GarageInspect.MIN_TOUCH_TARGET)
+		else UDim2.fromOffset(136, GarageInspect.MIN_TOUCH_TARGET)
+	grid.CellPadding = UDim2.fromOffset(6, 6)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = holder
+
+	for i, target in SEASON_MENU_TARGETS do
+		local rawLabel = Strings.t(target.labelKey)
+		local btnText = if rawLabel == target.labelKey then target.fallbackLabel else rawLabel
+		local btn = makeActionButton(
+			holder,
+			target.id .. "MenuBtn",
+			btnText,
+			grid.CellSize,
+			UDim2.new(),
+			P.ROW_ACTIVE,
+			P.GOLD,
+			13
+		)
+		btn.LayoutOrder = i
+		btn.Activated:Connect(function()
+			local pGui = player:FindFirstChildOfClass("PlayerGui")
+				or player:FindFirstChild("PlayerGui")
+			if GarageInspect.fireToggleEvent(pGui, target.gui, target.event) then
+				panel.Visible = false
+			end
+		end)
+	end
+end
+
 function GarageInspect.refreshBody(
 	panel: Frame,
 	body: ScrollingFrame,
@@ -1261,6 +1394,10 @@ function GarageInspect.refreshBody(
 
 	title.Text = detail.headerTitle
 
+	local cam = Workspace.CurrentCamera
+	local viewportX = if cam then cam.ViewportSize.X else 1920
+	local compact = IconSheet.isCompactCard(viewportX)
+
 	if detail.status == "error" then
 		renderStateCard(
 			body,
@@ -1273,6 +1410,7 @@ function GarageInspect.refreshBody(
 			P.RED,
 			rerender
 		)
+		renderSeasonMenusSection(body, player, panel, compact)
 		return
 	end
 
@@ -1288,12 +1426,9 @@ function GarageInspect.refreshBody(
 			P.BLUE,
 			rerender
 		)
+		renderSeasonMenusSection(body, player, panel, compact)
 		return
 	end
-
-	local cam = Workspace.CurrentCamera
-	local viewportX = if cam then cam.ViewportSize.X else 1920
-	local compact = IconSheet.isCompactCard(viewportX)
 
 	renderStatusCard(body, detail, compact)
 	renderStatsSection(body, detail, compact)
@@ -1309,6 +1444,8 @@ function GarageInspect.refreshBody(
 	if detail.vehicleId then
 		renderRenameSection(body, detail.vehicleId, customNames, rerender)
 	end
+
+	renderSeasonMenusSection(body, player, panel, compact)
 end
 
 function GarageInspect.mount(panel: Frame, button: TextButton)

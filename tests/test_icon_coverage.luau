@@ -73,6 +73,17 @@ for wreckId, badgeKey in Badges.WRECK do
 	)
 end
 
+if typeof(Badges.FEATURE_IDS) == "table" then
+	for featureKey in Badges.FEATURE_IDS do
+		check(
+			IconSheet.hasBadge(featureKey),
+			"Badges.FEATURE_IDS." .. featureKey .. " has IconSheet mapping"
+		)
+		local tile = IconSheet.keyForBadge(featureKey)
+		checkTileValid(tile, "FeatureBadge:" .. featureKey)
+	end
+end
+
 -- 3. Season Pass: every tier reward (free + premium) must resolve via tile or documented kind fallback.
 local passChecks = 0
 for lvl, tier in Pass.LEVELS do
