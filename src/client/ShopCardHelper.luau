@@ -52,6 +52,20 @@ export type ShopContext = {
 }
 
 export type CardStatus = "owned" | "locked" | "short" | "available"
+export type FilterKey = "all" | "Vehicle" | "Tool" | "Machine" | "affordable"
+
+export type FilterDef = {
+	key: FilterKey,
+	labelKey: string,
+}
+
+export type FilterSummary = {
+	total: number,
+	shown: number,
+	filterKey: FilterKey,
+	countText: string,
+	emptyText: string?,
+}
 
 export type ShopCardState = {
 	itemId: string,
@@ -382,6 +396,70 @@ function ShopCardHelper.tapBuy(
 	return {
 		action = "armed",
 		buttonState = ShopCardHelper.buttonState(cardState, true),
+	}
+end
+
+ShopCardHelper.FILTERS = {
+	{ key = "all", labelKey = "SHOP_FILTER_ALL" },
+	{ key = "Vehicle", labelKey = "SHOP_FILTER_VEHICLES" },
+	{ key = "Tool", labelKey = "SHOP_FILTER_TOOLS" },
+	{ key = "Machine", labelKey = "SHOP_FILTER_MACHINES" },
+	{ key = "affordable", labelKey = "SHOP_FILTER_AFFORD" },
+} :: { FilterDef }
+
+-- Returns the ordered subset of filter tabs relevant to the given shop item list.
+function ShopCardHelper.availableFilters(items: { ShopItemInput }): { FilterDef }
+	local presentKinds: { [string]: boolean } = {}
+	for _, item in items do
+		if typeof(item) == "table" and typeof(item.kind) == "string" then
+			presentKinds[item.kind] = true
+		end
+	end
+	local out: { FilterDef } = {}
+	for _, def in ShopCardHelper.FILTERS do
+		if def.key == "all" or def.key == "affordable" or presentKinds[def.key] == true then
+			table.insert(out, def)
+		end
+	end
+	return out
+end
+
+-- Returns true when a shop item and its computed cardState match the active filter.
+function ShopCardHelper.matchesFilter(
+	item: ShopItemInput,
+	cardState: ShopCardState,
+	filterKey: FilterKey?
+): boolean
+	if filterKey == nil or filterKey == "all" then
+		return true
+	end
+	if filterKey == "affordable" then
+		return cardState.status == "available"
+	end
+	return item.kind == filterKey
+end
+
+-- Summarizes visible vs total catalog items and supplies an empty-state message when 0 match.
+function ShopCardHelper.summarizeVisible(
+	totalCount: number,
+	shownCount: number,
+	filterKey: FilterKey?
+): FilterSummary
+	local activeFilter: FilterKey = if filterKey then filterKey else "all"
+	local safeTotal = math.max(0, math.floor(totalCount))
+	local safeShown = math.max(0, math.floor(shownCount))
+	local emptyText: string? = nil
+	if safeShown == 0 then
+		emptyText = if safeTotal == 0 or activeFilter == "all"
+			then Strings.t("SHOP_EMPTY")
+			else Strings.t("SHOP_FILTER_EMPTY")
+	end
+	return {
+		total = safeTotal,
+		shown = safeShown,
+		filterKey = activeFilter,
+		countText = Strings.fmt("SHOP_COUNT_FMT", safeShown, safeTotal),
+		emptyText = emptyText,
 	}
 end
 

@@ -214,8 +214,13 @@ local shopCorner = Instance.new("UICorner")
 shopCorner.CornerRadius = UDim.new(0, 10)
 shopCorner.Parent = shopFrame
 
+local shopScale = Instance.new("UIScale")
+shopScale.Name = "ShopScale"
+shopScale.Scale = 1
+shopScale.Parent = shopFrame
+
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -60, 0, 44)
+title.Size = UDim2.new(1, -146, 0, 44)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
@@ -226,6 +231,27 @@ title.Parent = shopFrame
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = 24
 titleLimit.Parent = title
+
+local shopCount = Instance.new("TextLabel")
+shopCount.Name = "ShopCount"
+shopCount.Size = UDim2.fromOffset(82, 26)
+shopCount.Position = UDim2.new(1, -138, 0, 12)
+shopCount.BackgroundColor3 = P.CARD
+shopCount.TextColor3 = P.MUTED
+shopCount.Font = F.BOLD
+shopCount.TextScaled = true
+shopCount.Text = ""
+shopCount.Visible = false
+shopCount.Parent = shopFrame
+do
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = shopCount
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 12
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = shopCount
+end
 
 local closeButton = Instance.new("TextButton")
 closeButton.Size = UDim2.fromOffset(44, 44)
@@ -245,9 +271,26 @@ do
 	limit.Parent = closeButton
 end
 
+local filterBar = Instance.new("ScrollingFrame")
+filterBar.Name = "ShopFilterBar"
+filterBar.Position = UDim2.fromOffset(8, 50)
+filterBar.Size = UDim2.new(1, -16, 0, 44)
+filterBar.BackgroundTransparency = 1
+filterBar.BorderSizePixel = 0
+filterBar.ScrollBarThickness = 0
+filterBar.ScrollingDirection = Enum.ScrollingDirection.X
+filterBar.AutomaticCanvasSize = Enum.AutomaticSize.X
+filterBar.CanvasSize = UDim2.new()
+filterBar.Parent = shopFrame
+local filterLayout = Instance.new("UIListLayout")
+filterLayout.FillDirection = Enum.FillDirection.Horizontal
+filterLayout.Padding = UDim.new(0, 6)
+filterLayout.SortOrder = Enum.SortOrder.LayoutOrder
+filterLayout.Parent = filterBar
+
 local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(8, 56)
-list.Size = UDim2.new(1, -16, 1, -64)
+list.Position = UDim2.fromOffset(8, 100)
+list.Size = UDim2.new(1, -16, 1, -108)
 list.BackgroundTransparency = 1
 list.ScrollBarThickness = 6
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -275,6 +318,7 @@ local function displayName(itemId: string): string
 end
 
 local currentShop: string? = nil
+local activeShopFilter: ShopCardHelper.FilterKey = "all"
 local confirmState = ShopCardHelper.newConfirmState()
 
 closeButton.Activated:Connect(function()
@@ -304,6 +348,11 @@ local function renderShop(shopId: string)
 			child:Destroy()
 		end
 	end
+	for _, child in filterBar:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
 	local stats = player:FindFirstChild("leaderstats")
 	local money = stats and stats:FindFirstChild("Money")
 	local moneyValue: number? = if money and money:IsA("IntValue") then money.Value else nil
@@ -314,7 +363,7 @@ local function renderShop(shopId: string)
 		end
 	end
 
-	local rowIndex = 0
+	local visibleCatalog: { any } = {}
 	for _, item in shop.items do
 		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
 			continue
@@ -325,6 +374,59 @@ local function renderShop(shopId: string)
 		if item.needsWinch and ReplicatedStorage:GetAttribute("WinchActive") ~= true then
 			continue
 		end
+		table.insert(visibleCatalog, item)
+	end
+
+	local filterDefs = ShopCardHelper.availableFilters(visibleCatalog)
+	local validFilter = false
+	for _, def in filterDefs do
+		if def.key == activeShopFilter then
+			validFilter = true
+			break
+		end
+	end
+	if not validFilter then
+		activeShopFilter = "all"
+	end
+
+	for idx, def in filterDefs do
+		local isSelected = def.key == activeShopFilter
+		local chip = Instance.new("TextButton")
+		chip.Name = "Filter_" .. def.key
+		chip.LayoutOrder = idx
+		chip.Size = UDim2.fromOffset(
+			if def.key == "all" then 58 elseif def.key == "affordable" then 98 else 86,
+			44
+		)
+		chip.BackgroundColor3 = if isSelected then P.GOLD else P.CARD
+		chip.TextColor3 = if isSelected then P.ON_GOLD else P.TEXT
+		chip.Font = F.BOLD
+		chip.TextScaled = true
+		chip.Text = Strings.t(def.labelKey)
+		chip.Parent = filterBar
+		local chipCorner = Instance.new("UICorner")
+		chipCorner.CornerRadius = UDim.new(0, 8)
+		chipCorner.Parent = chip
+		local chipPad = Instance.new("UIPadding")
+		chipPad.PaddingLeft = UDim.new(0, 6)
+		chipPad.PaddingRight = UDim.new(0, 6)
+		chipPad.Parent = chip
+		local chipLimit = Instance.new("UITextSizeConstraint")
+		chipLimit.MaxTextSize = 13
+		chipLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		chipLimit.Parent = chip
+		UiKit.wireFeedback(chip, "click")
+		chip.Activated:Connect(function()
+			if activeShopFilter ~= def.key then
+				activeShopFilter = def.key
+				renderShop(shopId)
+			end
+		end)
+	end
+
+	local rowIndex = 0
+	local shownCount = 0
+	for _, item in visibleCatalog do
 		-- One-off items (vehicles, tools) can be owned once; machines can be bought repeatedly.
 		local ownedOnce = player:GetAttribute("Owned_" .. item.itemId) == true
 		local ownedAttr = player:GetAttribute("MachineCount_" .. item.itemId)
@@ -337,6 +439,10 @@ local function renderShop(shopId: string)
 			pricing = Pricing,
 			progression = Progression,
 		})
+		if not ShopCardHelper.matchesFilter(item, cardState, activeShopFilter) then
+			continue
+		end
+		shownCount += 1
 		local toolInfo = Tools[item.itemId]
 		local unlockText = cardState.unlockRequirement
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
@@ -548,6 +654,68 @@ local function renderShop(shopId: string)
 			end)
 		end
 	end
+	local summary = ShopCardHelper.summarizeVisible(#visibleCatalog, shownCount, activeShopFilter)
+	shopCount.Text = summary.countText
+	shopCount.Visible = summary.total > 0
+
+	if summary.emptyText then
+		local emptyCard = Instance.new("Frame")
+		emptyCard.Name = "EmptyShopCard"
+		emptyCard.LayoutOrder = 10
+		emptyCard.Size = UDim2.new(1, -6, 0, if activeShopFilter ~= "all" then 116 else 72)
+		emptyCard.BackgroundColor3 = P.CARD
+		emptyCard.Parent = list
+		local ecCorner = Instance.new("UICorner")
+		ecCorner.CornerRadius = UDim.new(0, 8)
+		ecCorner.Parent = emptyCard
+		local ecStroke = Instance.new("UIStroke")
+		ecStroke.Thickness = 1
+		ecStroke.Color = P.GOLD
+		ecStroke.Transparency = 0.35
+		ecStroke.Parent = emptyCard
+		local ecLabel = Instance.new("TextLabel")
+		ecLabel.Position = UDim2.fromOffset(12, 10)
+		ecLabel.Size = UDim2.new(1, -24, 0, 44)
+		ecLabel.BackgroundTransparency = 1
+		ecLabel.TextWrapped = true
+		ecLabel.TextScaled = true
+		ecLabel.TextXAlignment = Enum.TextXAlignment.Left
+		ecLabel.Font = F.BODY
+		ecLabel.TextColor3 = P.TEXT
+		ecLabel.Text = summary.emptyText
+		ecLabel.Parent = emptyCard
+		local ecLimit = Instance.new("UITextSizeConstraint")
+		ecLimit.MaxTextSize = 15
+		ecLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		ecLimit.Parent = ecLabel
+
+		if activeShopFilter ~= "all" then
+			local resetBtn = Instance.new("TextButton")
+			resetBtn.Name = "ResetFilter"
+			resetBtn.AnchorPoint = Vector2.new(0, 1)
+			resetBtn.Position = UDim2.new(0, 12, 1, -10)
+			resetBtn.Size = UDim2.fromOffset(120, 44)
+			resetBtn.BackgroundColor3 = P.GOLD
+			resetBtn.TextColor3 = P.ON_GOLD
+			resetBtn.Font = F.BOLD
+			resetBtn.TextScaled = true
+			resetBtn.Text = Strings.t("SHOP_FILTER_RESET")
+			resetBtn.Parent = emptyCard
+			local rc = Instance.new("UICorner")
+			rc.CornerRadius = UDim.new(0, 8)
+			rc.Parent = resetBtn
+			local rLimit = Instance.new("UITextSizeConstraint")
+			rLimit.MaxTextSize = 14
+			rLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			rLimit.Parent = resetBtn
+			UiKit.wireFeedback(resetBtn, "click")
+			resetBtn.Activated:Connect(function()
+				activeShopFilter = "all"
+				renderShop(shopId)
+			end)
+		end
+	end
+
 	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
 	local rumor = require(Config:WaitForChild("Rumors")).forShop(shopId, os.time())
 	if rumor then
@@ -577,9 +745,21 @@ local function openShop(shopId: string)
 		return
 	end
 	ShopCardHelper.disarm(confirmState)
+	activeShopFilter = "all"
 	currentShop = shopId
 	renderShop(shopId)
 	shopFrame.Visible = true
+	if not Motion.isReduced(player) then
+		shopScale.Scale = 0.96
+		Motion.tween(
+			shopScale,
+			TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Scale = 1 },
+			{ player = player }
+		)
+	else
+		shopScale.Scale = 1
+	end
 end
 
 Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)

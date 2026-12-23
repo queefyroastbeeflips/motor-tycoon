@@ -401,4 +401,54 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) 
 			"init.client.luau only uses existing remote: " .. remoteName
 		)
 	end
+	check(
+		string.find(initSrc, "ShopFilterBar", 1, true) ~= nil,
+		"init.client.luau mounts ShopFilterBar"
+	)
+	check(
+		string.find(initSrc, "EmptyShopCard", 1, true) ~= nil,
+		"init.client.luau renders EmptyShopCard on empty filtered views"
+	)
 end
+
+-- 6. Shop filter tabs, matching rules, and empty-state summaries (G62).
+local wmFilters = ShopCardHelper.availableFilters(shopsCfg.WestfieldMotors.items)
+check(#wmFilters == 3, "WestfieldMotors filter bar has All, Vehicles, Affordable")
+check(
+	wmFilters[1].key == "all" and wmFilters[2].key == "Vehicle" and wmFilters[3].key == "affordable",
+	"WestfieldMotors available filter order"
+)
+local mhFilters = ShopCardHelper.availableFilters(shopsCfg.MillersHardware.items)
+check(
+	#mhFilters >= 3 and mhFilters[1].key == "all" and mhFilters[#mhFilters].key == "affordable",
+	"MillersHardware includes present category tabs plus All and Affordable"
+)
+
+check(
+	ShopCardHelper.matchesFilter(westfieldItems.RecoveryBuggy, buggyAvail, "all") == true
+		and ShopCardHelper.matchesFilter(westfieldItems.RecoveryBuggy, buggyAvail, "Vehicle") == true
+		and ShopCardHelper.matchesFilter(westfieldItems.RecoveryBuggy, buggyAvail, "Tool") == false
+		and ShopCardHelper.matchesFilter(westfieldItems.RecoveryBuggy, buggyAvail, "affordable")
+			== true,
+	"available vehicle matches all, Vehicle, and affordable"
+)
+check(
+	ShopCardHelper.matchesFilter(westfieldItems.HeavyWrecker, wreckerLocked, "affordable") == false
+		and ShopCardHelper.matchesFilter(westfieldItems.HeavyWrecker, wreckerLocked, "Vehicle")
+			== true,
+	"locked vehicle matches Vehicle category but not affordable filter"
+)
+
+local sumFilteredEmpty = ShopCardHelper.summarizeVisible(10, 0, "affordable")
+check(
+	sumFilteredEmpty.countText == "0/10 shown"
+		and sumFilteredEmpty.emptyText == Strings.t("SHOP_FILTER_EMPTY"),
+	"filtered zero result shows SHOP_FILTER_EMPTY"
+)
+local sumShopEmpty = ShopCardHelper.summarizeVisible(0, 0, "all")
+check(sumShopEmpty.emptyText == Strings.t("SHOP_EMPTY"), "empty shop shows SHOP_EMPTY")
+local sumNonEmpty = ShopCardHelper.summarizeVisible(10, 4, "Vehicle")
+check(
+	sumNonEmpty.countText == "4/10 shown" and sumNonEmpty.emptyText == nil,
+	"non-empty summary clears emptyText"
+)

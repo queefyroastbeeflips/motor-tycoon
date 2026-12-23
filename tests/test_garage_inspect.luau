@@ -446,7 +446,7 @@ check(
 local buggyDetail = UiGarage.buildDetail(Vehicles, "RecoveryBuggy", nil)
 check(
 	buggyDetail.status == "ready"
-		and buggyDetail.iconKey == "Winch"
+		and buggyDetail.iconKey == IconSheet.keyForVehicle("RecoveryBuggy")
 		and buggyDetail.canTow == true
 		and buggyDetail.offRoadPct == 70,
 	"RecoveryBuggy Garage detail card & icon"
@@ -454,10 +454,34 @@ check(
 local wreckerDetail = UiGarage.buildDetail(Vehicles, "HeavyWrecker", nil)
 check(
 	wreckerDetail.status == "ready"
-		and wreckerDetail.iconKey == "Winch"
+		and wreckerDetail.iconKey == IconSheet.keyForVehicle("HeavyWrecker")
 		and wreckerDetail.canTow == true
 		and wreckerDetail.maxCargoWeight == 700,
 	"HeavyWrecker Garage detail card & icon"
+)
+
+-- G62 Turntable angle & wear estimate helpers.
+check(
+	math.abs(UiGarage.turntableAngle(350, 1, true, false) - 18) < 1e-6,
+	"turntableAngle advances smoothly and wraps at 360"
+)
+check(
+	UiGarage.turntableAngle(45, 2, true, true) == 45,
+	"turntableAngle freezes auto-spin when reducedMotion is active"
+)
+check(
+	UiGarage.turntableAngle(-45, 0, false, false) == 315,
+	"turntableAngle wraps negative manual step cleanly"
+)
+local healthyWear = UiGarage.wearSummary(100, 4500)
+check(
+	not healthyWear.isWorn and healthyWear.estimatedBill == 0 and healthyWear.speedLossPct == 0,
+	"100% condition reports healthy with zero repair bill"
+)
+local wornWear = UiGarage.wearSummary(20, 50000)
+check(
+	wornWear.isWorn and wornWear.estimatedBill > 0 and wornWear.speedLossPct > 0,
+	"20% condition reports worn estimate and speed loss"
 )
 
 local targets = UiGarage.seasonMenuTargets()

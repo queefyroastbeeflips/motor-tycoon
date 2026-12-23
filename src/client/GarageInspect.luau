@@ -5,6 +5,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -25,6 +26,8 @@ GarageInspect.STAT_MAX = {
 	haul = 2600,
 	toughness = 100,
 }
+GarageInspect.TURNTABLE_SPIN_DPS = 28
+GarageInspect.TURNTABLE_STEP_DEG = 45
 
 local selectedSkinId = "base_red"
 local selectedPlateIdx = 1
@@ -101,7 +104,18 @@ export type VehicleDetail = {
 	towRatingText: string?,
 	haulCapabilityText: string?,
 	conditionPct: number?,
+	vehiclePrice: number?,
 	stats: { StatBar }?,
+}
+
+export type WearSummary = {
+	conditionPct: number,
+	wear: number,
+	isWorn: boolean,
+	estimatedBill: number,
+	speedFactor: number,
+	speedLossPct: number,
+	message: string,
 }
 
 local MAX_NAME_LEN = 20
@@ -201,6 +215,103 @@ end
 
 function GarageInspect.iconForPart(slot: string): string
 	return IconSheet.keyForPart(slot)
+end
+
+local function loadVehicleWear(): any?
+	local ok, mod = pcall(function()
+		local Shared = ReplicatedStorage:WaitForChild("Shared")
+		local Config = Shared:WaitForChild("Config")
+		return require(Config:WaitForChild("VehicleWear"))
+	end)
+	return if ok and typeof(mod) == "table" then mod else nil
+end
+
+function GarageInspect.turntableAngle(
+	currentDeg: number,
+	dt: number,
+	autoSpin: boolean,
+	reducedMotion: boolean
+): number
+	local base = if typeof(currentDeg) == "number" and currentDeg == currentDeg
+		then currentDeg
+		else 0
+	if autoSpin and not reducedMotion and typeof(dt) == "number" and dt == dt and dt > 0 then
+		base += GarageInspect.TURNTABLE_SPIN_DPS * dt
+	end
+	return ((base % 360) + 360) % 360
+end
+
+function GarageInspect.turntableCameraCFrame(
+	center: Vector3,
+	radius: number,
+	yawDeg: number
+): CFrame
+	local dist = math.max(8, radius * 1.65)
+	local rad = math.rad(yawDeg)
+	local camPos = center + Vector3.new(math.cos(rad) * dist, dist * 0.36, math.sin(rad) * dist)
+	if typeof(CFrame) == "table" or typeof(CFrame) == "userdata" then
+		local ok, cf: any = pcall(function()
+			return CFrame.lookAt(camPos, center)
+		end)
+		if ok and cf then
+			return cf :: CFrame
+		end
+	end
+	return CFrame.new(camPos)
+end
+
+function GarageInspect.wearSummary(conditionPct: number?, vehiclePrice: number?): WearSummary
+	local cond = math.clamp(
+		if typeof(conditionPct) == "number" and conditionPct == conditionPct
+			then conditionPct
+			else 100,
+		0,
+		100
+	)
+	local wear = math.clamp((100 - cond) / 100, 0, 1)
+	local price = if typeof(vehiclePrice) == "number" and vehiclePrice > 0 then vehiclePrice else 0
+	local vw = loadVehicleWear()
+	local speedFactor = 1
+	local bill = 0
+	local wornThreshold = 0.6
+	if vw then
+		if typeof(vw.WORN_AT) == "number" then
+			wornThreshold = vw.WORN_AT
+		end
+		if typeof(vw.speedFactor) == "function" then
+			speedFactor = vw.speedFactor(wear)
+		end
+		if typeof(vw.repairBill) == "function" then
+			bill = vw.repairBill(price, wear)
+		end
+	else
+		if wear > wornThreshold then
+			local t = (math.min(wear, 1) - wornThreshold) / (1 - wornThreshold)
+			speedFactor = 1 - 0.15 * t
+		end
+		if wear > 0 and price > 0 then
+			bill = math.max(25, math.floor(price * 0.03 * math.min(wear, 1)))
+		end
+	end
+	local isWorn = wear >= 0.05
+	local speedLossPct = math.max(0, math.floor((1 - speedFactor) * 100 + 0.5))
+	local msg = if not isWorn
+		then Strings.t("GARAGE_WEAR_HEALTHY")
+		elseif bill > 0 then Strings.fmt(
+			"GARAGE_WEAR_HINT_FMT",
+			math.floor(cond + 0.5),
+			UiKit.money(bill)
+		)
+		else Strings.t("GARAGE_WEAR_WORN")
+	return {
+		conditionPct = math.floor(cond + 0.5),
+		wear = wear,
+		isWorn = isWorn,
+		estimatedBill = bill,
+		speedFactor = speedFactor,
+		speedLossPct = speedLossPct,
+		message = msg,
+	}
 end
 
 function GarageInspect.towRatingFor(
@@ -533,6 +644,7 @@ function GarageInspect.buildDetail(
 		towRatingText = towText,
 		haulCapabilityText = haulText,
 		conditionPct = cond,
+		vehiclePrice = if typeof(vehicleDef.price) == "number" then vehicleDef.price else 0,
 		stats = GarageInspect.statsFor(vehicleDef, o.partSpeed, o.partMud, effCap, cond),
 	}
 end
@@ -783,6 +895,232 @@ local function renderStatusCard(body: ScrollingFrame, detail: VehicleDetail, com
 	sub.TextWrapped = compact
 end
 
+local turntableStateByPanel: { [Instance]: { yawDeg: number, autoSpin: boolean } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
+
+local function cloneTruckPreview(worldModel: WorldModel, truck: Model?): (Vector3, number, number)
+	if not truck then
+		return Vector3.new(), 10, 0
+	end
+	local partCount = 0
+	local ok, clone = pcall(function()
+		return truck:Clone()
+	end)
+	if ok and clone and clone:IsA("Model") then
+		for _, desc in clone:GetDescendants() do
+			if
+				desc:IsA("LuaSourceContainer")
+				or desc:IsA("Constraint")
+				or desc:IsA("JointInstance")
+			then
+				desc:Destroy()
+			elseif desc:IsA("BasePart") then
+				desc.Anchored = true
+				desc.CanCollide = false
+				partCount += 1
+			end
+		end
+		if partCount > 0 then
+			clone:PivotTo(CFrame.new())
+			clone.Parent = worldModel
+			local _, boundsSize = clone:GetBoundingBox()
+			local radius = math.max(8, boundsSize.Magnitude * 0.55)
+			return Vector3.new(0, boundsSize.Y * 0.15, 0), radius, partCount
+		end
+		clone:Destroy()
+	end
+	return Vector3.new(), 10, 0
+end
+
+local function renderTurntableSection(
+	body: ScrollingFrame,
+	detail: VehicleDetail,
+	truck: Model?,
+	panel: Frame,
+	compact: boolean
+)
+	makeSectionHeader(body, 14, Strings.t("GARAGE_PREVIEW_HEADER"))
+	local state = turntableStateByPanel[panel]
+	if not state then
+		state = { yawDeg = 35, autoSpin = true }
+		turntableStateByPanel[panel] = state
+	end
+
+	local cardHeight = if compact then 142 else 156
+	local card = Instance.new("Frame")
+	card.Name = "TurntableCard"
+	card.LayoutOrder = 16
+	card.Size = UDim2.new(1, -8, 0, cardHeight)
+	card.BackgroundColor3 = P.CARD
+	card.Parent = body
+	local cardCorner = Instance.new("UICorner")
+	cardCorner.CornerRadius = UDim.new(0, 8)
+	cardCorner.Parent = card
+	local cardStroke = Instance.new("UIStroke")
+	cardStroke.Thickness = 1.5
+	cardStroke.Color = P.GOLD
+	cardStroke.Transparency = 0.4
+	cardStroke.Parent = card
+
+	local viewport = Instance.new("ViewportFrame")
+	viewport.Name = "TurntableViewport"
+	viewport.Position = UDim2.fromOffset(8, 6)
+	viewport.Size = UDim2.new(1, -16, 1, -58)
+	viewport.BackgroundColor3 = Color3.fromRGB(22, 26, 36)
+	pcall(function()
+		viewport.Ambient = Color3.fromRGB(165, 175, 195)
+		viewport.LightColor = Color3.fromRGB(255, 245, 230)
+		viewport.LightDirection = Vector3.new(-1, -2, -1)
+	end)
+	viewport.Parent = card
+	local vpCorner = Instance.new("UICorner")
+	vpCorner.CornerRadius = UDim.new(0, 8)
+	vpCorner.Parent = viewport
+
+	local world = Instance.new("WorldModel")
+	world.Parent = viewport
+	local cam = Instance.new("Camera")
+	pcall(function()
+		cam.FieldOfView = 42
+	end)
+	cam.Parent = viewport
+	pcall(function()
+		viewport.CurrentCamera = cam
+	end)
+
+	local center, radius, clonedParts = cloneTruckPreview(world, truck)
+	pcall(function()
+		cam.CFrame = GarageInspect.turntableCameraCFrame(center, radius, state.yawDeg)
+	end)
+
+	if clonedParts == 0 then
+		IconSheet.createIconBadge(
+			viewport,
+			detail.iconKey,
+			48,
+			UDim2.new(0.5, -24, 0.5, -24),
+			P.GOLD,
+			false
+		)
+	end
+
+	local angleLbl = makeText(
+		viewport,
+		string.format("%d\u{00B0}", math.floor(state.yawDeg + 0.5)),
+		UDim2.fromOffset(54, 20),
+		UDim2.new(1, -6, 1, -4),
+		F.BOLD,
+		P.MUTED,
+		Enum.TextXAlignment.Right,
+		UiKit.MIN_READABLE_TEXT,
+		12
+	)
+	angleLbl.AnchorPoint = Vector2.new(1, 1)
+
+	local function syncTurntable()
+		angleLbl.Text = string.format("%d\u{00B0}", math.floor(state.yawDeg + 0.5))
+		pcall(function()
+			cam.CFrame = GarageInspect.turntableCameraCFrame(center, radius, state.yawDeg)
+		end)
+	end
+
+	local btnRow = Instance.new("Frame")
+	btnRow.BackgroundTransparency = 1
+	btnRow.Position = UDim2.new(0, 8, 1, -48)
+	btnRow.Size = UDim2.new(1, -16, 0, GarageInspect.MIN_TOUCH_TARGET)
+	btnRow.Parent = card
+	local btnLayout = Instance.new("UIListLayout")
+	btnLayout.FillDirection = Enum.FillDirection.Horizontal
+	btnLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	btnLayout.Padding = UDim.new(0, 8)
+	btnLayout.Parent = btnRow
+
+	local btnW = if compact then 92 else 112
+	local leftBtn = makeActionButton(
+		btnRow,
+		"TurnLeftBtn",
+		Strings.t("GARAGE_TURN_LEFT"),
+		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(),
+		P.ROW_ACTIVE,
+		P.TEXT,
+		13
+	)
+	local spinBtn = makeActionButton(
+		btnRow,
+		"TurnAutoBtn",
+		Strings.t(if state.autoSpin then "GARAGE_TURN_AUTO" else "GARAGE_TURN_PAUSED"),
+		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(),
+		if state.autoSpin then P.GOLD else P.ROW,
+		if state.autoSpin then P.ON_GOLD else P.TEXT,
+		13
+	)
+	local rightBtn = makeActionButton(
+		btnRow,
+		"TurnRightBtn",
+		Strings.t("GARAGE_TURN_RIGHT"),
+		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.new(),
+		P.ROW_ACTIVE,
+		P.TEXT,
+		13
+	)
+
+	leftBtn.Activated:Connect(function()
+		state.yawDeg = GarageInspect.turntableAngle(
+			state.yawDeg - GarageInspect.TURNTABLE_STEP_DEG,
+			0,
+			false,
+			false
+		)
+		syncTurntable()
+	end)
+	rightBtn.Activated:Connect(function()
+		state.yawDeg = GarageInspect.turntableAngle(
+			state.yawDeg + GarageInspect.TURNTABLE_STEP_DEG,
+			0,
+			false,
+			false
+		)
+		syncTurntable()
+	end)
+	spinBtn.Activated:Connect(function()
+		state.autoSpin = not state.autoSpin
+		spinBtn.Text =
+			Strings.t(if state.autoSpin then "GARAGE_TURN_AUTO" else "GARAGE_TURN_PAUSED")
+		spinBtn.BackgroundColor3 = if state.autoSpin then P.GOLD else P.ROW
+		spinBtn.TextColor3 = if state.autoSpin then P.ON_GOLD else P.TEXT
+	end)
+
+	if clonedParts > 0 and RunService and RunService.RenderStepped then
+		local spinConn: RBXScriptConnection? = nil
+		spinConn = RunService.RenderStepped:Connect(function(dt: number)
+			if not card.Parent or not panel.Visible then
+				if not card.Parent and spinConn then
+					spinConn:Disconnect()
+					spinConn = nil
+				end
+				return
+			end
+			if state.autoSpin and not Motion.isReduced(Players.LocalPlayer) then
+				state.yawDeg = GarageInspect.turntableAngle(state.yawDeg, dt, true, false)
+				syncTurntable()
+			end
+		end)
+		if (card :: any).Destroying then
+			card.Destroying:Connect(function()
+				if spinConn then
+					spinConn:Disconnect()
+					spinConn = nil
+				end
+			end)
+		end
+	end
+end
+
 local priorRatiosByBody: { [Instance]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
 
 local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, compact: boolean)
@@ -893,6 +1231,28 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		13
 	)
 	towVal.AnchorPoint = Vector2.new(1, 0)
+
+	local wear = GarageInspect.wearSummary(detail.conditionPct, detail.vehiclePrice)
+	local wearCard = Instance.new("Frame")
+	wearCard.Name = "ConditionHintCard"
+	wearCard.LayoutOrder = 26
+	wearCard.Size = UDim2.new(1, -8, 0, 32)
+	wearCard.BackgroundColor3 = pal.ROW
+	wearCard.Parent = body
+	local wcCorner = Instance.new("UICorner")
+	wcCorner.CornerRadius = UDim.new(0, 8)
+	wcCorner.Parent = wearCard
+	makeText(
+		wearCard,
+		wear.message,
+		UDim2.new(1, -20, 1, 0),
+		UDim2.fromOffset(10, 0),
+		F.BODY,
+		if wear.isWorn then pal.AMBER else pal.SUCCESS_TEXT,
+		Enum.TextXAlignment.Left,
+		UiKit.MIN_READABLE_TEXT,
+		12
+	)
 end
 
 local function renderPartSlotsSection(
@@ -1431,6 +1791,7 @@ function GarageInspect.refreshBody(
 	end
 
 	renderStatusCard(body, detail, compact)
+	renderTurntableSection(body, detail, truck, panel, compact)
 	renderStatsSection(body, detail, compact)
 
 	if typeof(Parts) == "table" and typeof(Parts.SLOTS) == "table" then
@@ -1465,6 +1826,11 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	end
 	UiKit.fit(panel, 480, 420)
 	UiKit.enforce(panel)
+
+	local panelScale = Instance.new("UIScale")
+	panelScale.Name = "PanelScale"
+	panelScale.Scale = 1
+	panelScale.Parent = panel
 
 	local title = makeText(
 		panel,
@@ -1584,8 +1950,20 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		if panel.Visible then
 			priorRatiosByBody[body] = {}
 			refresh()
+			if not Motion.isReduced(player) then
+				panelScale.Scale = 0.96
+				Motion.tween(
+					panelScale,
+					TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{ Scale = 1 },
+					{ player = player }
+				)
+			else
+				panelScale.Scale = 1
+			end
 		else
 			priorRatiosByBody[body] = nil
+			panelScale.Scale = 1
 		end
 	end)
 
