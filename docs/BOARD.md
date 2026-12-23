@@ -777,3 +777,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-22 15:49 UTC [studio-qa] verified 3, failed 1, not tested 5
 
 - 2026-12-22 23:00 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-23 19:15 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
