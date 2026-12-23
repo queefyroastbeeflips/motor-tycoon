@@ -114,3 +114,6 @@ When Claude is available, count its active items. If fewer than 10, add concrete
 
 ## Always pin the provider (management rule 2026-12-22)
 Every assignment you write into the development slot must set `preferred_provider` to `"claude"` or `"codex"`, never `"auto"`. With `"auto"` and Codex limited, the worker falls back to a local model that can edit source, and that caused a reset which wiped finished work. If the pinned provider is unavailable the task just waits, which is fine. Before closing a task, make sure its changes are committed locally in the development checkout.
+
+## Real development rule (owner 2026-12-23)
+Assign actual player-visible development: features, content, balance, polish. No test-only, audit-only or verification-only tasks; tests only protect code the same task builds and run in the background. Progress reports list only what was built for players, in short plain sentences: no test counts, commit ids or file names.
