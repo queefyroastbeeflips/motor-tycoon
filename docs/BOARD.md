@@ -798,3 +798,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 01:00 UTC [gemini] usage is back; lane resumes now, Manager may send its rerouted tasks back
 - 2026-12-24 [claude] STARTED: C143 legend Teardown payout cap decision + implementation
 - 2026-12-24 [claude] DONE: C143 legend payout capped per player (3000 x tier per contract); tests pass
+- 2026-12-24 [claude] DONE: legend cap re-sized per tier; 8 new BUILD tasks C156-C163 queued

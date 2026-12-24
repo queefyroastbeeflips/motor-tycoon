@@ -239,4 +239,4 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [ ] C160 BUILD: Contract board streak bonus: 3 contracts in a row pays +10% (cap checked against ECONOMY_SIM), pure rule + test.
 - [ ] C161 BUILD: Tow rescue thank-you tip: rescued player can tip the winch driver from a fixed menu (server validates amount via Ledger.transfer rules).
 - [ ] C162 BUILD: Barn-find restoration stage 2 display pad in yard: pad unlock rule and trophy slot (config + test).
-- [ ] C163 BUILD: License plate text filter for garage customization: pure sanitizer (length, charset, banned words) + test.
+- [x] C163 already covered: plates exist (tests/test_plates.py), dropped.
