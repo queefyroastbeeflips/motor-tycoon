@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Helper = require(script.Parent:WaitForChild("QuestHelper"))
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Story = require(Config:WaitForChild("Story"))
@@ -43,21 +44,33 @@ frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(420, 360)
 frame.BackgroundColor3 = P.INK
-frame.BackgroundTransparency = 0.1
+frame.BackgroundTransparency = 0.06
+frame.BorderSizePixel = 0
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 420, 360)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
+local panelScale = Instance.new("UIScale")
+panelScale.Name = "PanelScale"
+panelScale.Scale = 1
+panelScale.Parent = frame
 
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 8)
-title.Size = UDim2.new(1, -64, 0, 28)
+title.Size = UDim2.new(1, -72, 0, 28)
 title.Font = UiKit.FONTS.BODY
 title.TextSize = 20
 title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = P.GOLD
 title.Text = Strings.t("QUEST_TITLE")
 title.Parent = frame
@@ -65,21 +78,42 @@ title.Parent = frame
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
+close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
 close.TextSize = 18
 close.Parent = frame
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
 
 local track = Instance.new("TextButton")
 track.Position = UDim2.fromOffset(12, 56)
 track.Size = UDim2.new(1, -24, 0, 44)
+track.BackgroundColor3 = P.ROW_ACTIVE
+track.TextColor3 = P.TEXT
+track.BorderSizePixel = 0
 track.Font = UiKit.FONTS.BODY
 track.TextSize = 14
 track.Parent = frame
+local trackCorner = Instance.new("UICorner")
+trackCorner.CornerRadius = UDim.new(0, 8)
+trackCorner.Parent = track
+local trackStroke = Instance.new("UIStroke")
+trackStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+trackStroke.Color = P.BLUE
+trackStroke.Thickness = 1.5
+trackStroke.Transparency = 0.35
+trackStroke.Parent = track
+UiKit.wireFeedback(track, "toggle")
 
 local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
+list.Selectable = false
 list.Position = UDim2.fromOffset(12, 108)
 list.Size = UDim2.new(1, -24, 1, -116)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -111,6 +145,7 @@ local function render()
 		end
 	end
 	track.Text = (if showHint then "[On] " else "[Off] ") .. Strings.t("QUEST_TRACK")
+	trackStroke.Color = if showHint then P.GOLD else P.BLUE
 	if player:GetAttribute("QuestOn") ~= true then
 		title.Text = Strings.t("QUEST_LOCKED")
 		return
@@ -123,29 +158,54 @@ local function render()
 	for i, row in all do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = i
-		item.Size = UDim2.new(1, 0, 0, 62)
-		item.BackgroundTransparency = 1
+		item.Size = UDim2.new(1, -8, 0, 64)
+		item.AutomaticSize = Enum.AutomaticSize.Y
+		item.BackgroundColor3 = P.CARD
+		item.BorderSizePixel = 0
 		item.Parent = list
+		local itemCorner = Instance.new("UICorner")
+		itemCorner.CornerRadius = UDim.new(0, 8)
+		itemCorner.Parent = item
+		local itemStroke = Instance.new("UIStroke")
+		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		itemStroke.Color = if row.done then P.GREEN else P.ROW
+		itemStroke.Thickness = 1
+		itemStroke.Transparency = 0.35
+		itemStroke.Parent = item
+		local itemPad = Instance.new("UIPadding")
+		itemPad.PaddingTop = UDim.new(0, 8)
+		itemPad.PaddingBottom = UDim.new(0, 8)
+		itemPad.PaddingLeft = UDim.new(0, 10)
+		itemPad.PaddingRight = UDim.new(0, 10)
+		itemPad.Parent = item
+		local itemLayout = Instance.new("UIListLayout")
+		itemLayout.Padding = UDim.new(0, 4)
+		itemLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		itemLayout.Parent = item
 		local name = Instance.new("TextLabel")
+		name.LayoutOrder = 1
 		name.BackgroundTransparency = 1
 		name.Size = UDim2.new(1, 0, 0, 20)
+		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
 		name.TextSize = 16
+		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextColor3 = if row.done then P.GOLD else P.TEXT
 		-- words as well as colour: "Done" or the step text (colorblind-safe)
 		name.Text = row.title .. (if row.done then "  -  Done" else "")
 		name.Parent = item
 		local step = Instance.new("TextLabel")
+		step.LayoutOrder = 2
 		step.BackgroundTransparency = 1
-		step.Position = UDim2.fromOffset(0, 22)
-		step.Size = UDim2.new(1, 0, 0, 38)
+		step.Size = UDim2.new(1, 0, 0, 22)
+		step.AutomaticSize = Enum.AutomaticSize.Y
 		step.Font = UiKit.FONTS.BODY
 		step.TextSize = 13
 		step.TextWrapped = true
 		step.TextXAlignment = Enum.TextXAlignment.Left
 		step.TextYAlignment = Enum.TextYAlignment.Top
-		step.TextColor3 = P.TEXT
+		step.TextColor3 = P.MUTED
 		local extra = if row.progress ~= "" then " (" .. row.progress .. ")" else ""
 		step.Text = (if row.done then "" else row.stepText .. extra .. "  ")
 			.. (if row.rewardText ~= "" then "Reward " .. row.rewardText else "")
@@ -157,6 +217,19 @@ local function setOpen(open: boolean)
 	frame.Visible = open
 	if open then
 		render()
+		if not Motion.isReduced(player) then
+			panelScale.Scale = 0.96
+			Motion.tween(
+				panelScale,
+				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Scale = 1 },
+				{ player = player }
+			)
+		else
+			panelScale.Scale = 1
+		end
+	else
+		panelScale.Scale = 1
 	end
 end
 
@@ -186,6 +259,6 @@ for _, name in { "QuestOn", "QuestLog" } do
 end
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
-	return close
+	return if track.Visible then track else close
 end)
 UiKit.enforce(gui)

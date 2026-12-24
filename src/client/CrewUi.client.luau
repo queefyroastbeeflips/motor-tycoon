@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Helper = require(script.Parent:WaitForChild("CrewHelper"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local P = UiKit.PALETTE
@@ -28,13 +29,24 @@ frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(380, 270)
 frame.BackgroundColor3 = P.INK
-frame.BackgroundTransparency = 0.1
+frame.BackgroundTransparency = 0.06
+frame.BorderSizePixel = 0
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 380, 270)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
+local panelScale = Instance.new("UIScale")
+panelScale.Name = "PanelScale"
+panelScale.Scale = 1
+panelScale.Parent = frame
 
 local function label(y: number, h: number, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
@@ -50,36 +62,66 @@ local function label(y: number, h: number, size: number, color: Color3): TextLab
 end
 
 local title = label(8, 28, 20, P.GOLD)
+title.Size = UDim2.new(1, -72, 0, 28)
+title.TextTruncate = Enum.TextTruncate.AtEnd
 local summary = label(48, 22, 16, P.TEXT)
 local wages = label(72, 20, 14, P.TEXT)
 local store = label(100, 20, 14, P.TEXT)
-local hint = label(190, 20, 14, P.GOLD)
+local hint = label(196, 24, 14, P.GOLD)
+hint.TextWrapped = true
 
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 126)
 bar.Size = UDim2.new(1, -24, 0, 10)
-bar.BackgroundColor3 = P.INK
+bar.BackgroundColor3 = P.TRACK
 bar.BorderSizePixel = 0
+bar.ClipsDescendants = true
 bar.Parent = frame
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = bar
 local fill = Instance.new("Frame")
 fill.BackgroundColor3 = P.GOLD
 fill.BorderSizePixel = 0
 fill.Parent = bar
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = fill
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
+close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
 close.TextSize = 18
 close.Parent = frame
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
 
 local hire = Instance.new("TextButton")
 hire.Position = UDim2.fromOffset(12, 144)
 hire.Size = UDim2.new(1, -24, 0, 44)
-hire.Font = UiKit.FONTS.BODY
+hire.BackgroundColor3 = P.GREEN
+hire.TextColor3 = P.TEXT
+hire.BorderSizePixel = 0
+hire.Font = UiKit.FONTS.BOLD
 hire.TextSize = 16
 hire.Parent = frame
+local hireCorner = Instance.new("UICorner")
+hireCorner.CornerRadius = UDim.new(0, 8)
+hireCorner.Parent = hire
+local hireStroke = Instance.new("UIStroke")
+hireStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+hireStroke.Color = P.GOLD
+hireStroke.Thickness = 1
+hireStroke.Transparency = 0.45
+hireStroke.Parent = hire
+UiKit.wireFeedback(hire, "click")
 
 local function render()
 	if player:GetAttribute("CrewOn") ~= true then
@@ -118,6 +160,7 @@ local function render()
 	hire.Text = view.hireText
 	hire.Active = view.canHire
 	hire.AutoButtonColor = view.canHire
+	hire.BackgroundColor3 = if view.canHire then P.GREEN else P.DISABLED
 	hire.TextTransparency = if view.canHire then 0 else 0.5
 end
 
@@ -125,6 +168,19 @@ local function setOpen(open: boolean)
 	frame.Visible = open
 	if open then
 		render()
+		if not Motion.isReduced(player) then
+			panelScale.Scale = 0.96
+			Motion.tween(
+				panelScale,
+				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Scale = 1 },
+				{ player = player }
+			)
+		else
+			panelScale.Scale = 1
+		end
+	else
+		panelScale.Scale = 1
 	end
 end
 
@@ -164,6 +220,9 @@ task.spawn(function()
 end)
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
+	if hire.Visible and hire.Active then
+		return hire
+	end
 	return close
 end)
 UiKit.enforce(gui)

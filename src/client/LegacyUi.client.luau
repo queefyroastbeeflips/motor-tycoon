@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local Helper = require(script.Parent:WaitForChild("LegacyHelper"))
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Legacy = require(Config:WaitForChild("Legacy"))
@@ -31,15 +32,26 @@ frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(420, 280)
 frame.BackgroundColor3 = P.INK
-frame.BackgroundTransparency = 0.1
+frame.BackgroundTransparency = 0.06
+frame.BorderSizePixel = 0
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 420, 280)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
+local panelScale = Instance.new("UIScale")
+panelScale.Name = "PanelScale"
+panelScale.Scale = 1
+panelScale.Parent = frame
 
-local function text(y: number, h: number, size: number, color: Color3): TextLabel
+local function text(parent: Instance, y: number, h: number, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromOffset(12, y)
@@ -50,41 +62,100 @@ local function text(y: number, h: number, size: number, color: Color3): TextLabe
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
 	l.TextColor3 = color
-	l.Parent = frame
+	l.Parent = parent
 	return l
 end
 
-local title = text(8, 28, 20, P.GOLD)
-title.Size = UDim2.new(1, -64, 0, 28)
+local function card(y: number, h: number, strokeColor: Color3, strokeAlpha: number): Frame
+	local box = Instance.new("Frame")
+	box.Position = UDim2.fromOffset(12, y)
+	box.Size = UDim2.new(1, -24, 0, h)
+	box.BackgroundColor3 = P.CARD
+	box.BorderSizePixel = 0
+	box.Parent = frame
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 8)
+	c.Parent = box
+	local s = Instance.new("UIStroke")
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Color = strokeColor
+	s.Thickness = 1
+	s.Transparency = strokeAlpha
+	s.Parent = box
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = box
+	return box
+end
+
+local title = text(frame, 8, 28, 20, P.GOLD)
+title.Size = UDim2.new(1, -72, 0, 28)
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Text = Strings.t("LEGACY_TITLE")
-local stars = text(48, 44, 16, P.TEXT)
-local briefing = text(100, 80, 14, P.TEXT)
-local result = text(190, 60, 14, P.GOLD)
+local stars = text(frame, 44, 40, 15, P.TEXT)
+
+local briefingCard = card(92, 78, P.ROW, 0.35)
+local briefing = text(briefingCard, 0, 0, 14, P.MUTED)
+briefing.Position = UDim2.new()
+briefing.Size = UDim2.fromScale(1, 1)
+
+local resultCard = card(178, 58, P.GOLD, 0.45)
+resultCard.Visible = false
+local result = text(resultCard, 0, 0, 14, P.GOLD)
+result.Position = UDim2.new()
+result.Size = UDim2.fromScale(1, 1)
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
+close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
 close.TextSize = 18
 close.Parent = frame
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
 
 local function render()
+	local active = ReplicatedStorage:GetAttribute("LegendContractActive")
 	stars.Text = Helper.starsLine(Legacy, player:GetAttribute("LegacyStars"))
+	briefing.TextColor3 = if active == true then P.TEXT else P.MUTED
 	briefing.Text = Helper.briefing(
 		LC,
-		ReplicatedStorage:GetAttribute("LegendContractActive"),
+		active,
 		ReplicatedStorage:GetAttribute("LegendContractSteps"),
 		ReplicatedStorage:GetAttribute("LegendContractEnds"),
 		os.time()
 	)
-	result.Text = Helper.result(player:GetAttribute("LegendContractResult"))
+	local resultText = Helper.result(player:GetAttribute("LegendContractResult"))
+	result.Text = resultText
+	resultCard.Visible = resultText ~= ""
 end
 
 local function setOpen(open: boolean)
 	frame.Visible = open
 	if open then
 		render()
+		if not Motion.isReduced(player) then
+			panelScale.Scale = 0.96
+			Motion.tween(
+				panelScale,
+				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Scale = 1 },
+				{ player = player }
+			)
+		else
+			panelScale.Scale = 1
+		end
+	else
+		panelScale.Scale = 1
 	end
 end
 
