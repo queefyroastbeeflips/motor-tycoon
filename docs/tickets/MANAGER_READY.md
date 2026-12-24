@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`d7b83abf`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G73`, `G75`–`G76`) is complete; `G74` & `G77`–`G83` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`41d481d0`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G77`, `G80`–`G83`) is complete; `G78`–`G79` & `G84`–`G89` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -40,6 +40,10 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G71 StatsUi Season 1 Progress & PassUi Polish (Gemini, 2026-12-24):** Open `Stats` (`StatsUi`) with `LegacyStars`/`SkillRank_*` active to verify the 4 skill progress bars, `LegacyStars` count, `Skills`/`Legacy` quick-open buttons (`>= 44 px`), and `PassUi` (`P`) `P.RED`/`P.TRACK`/`Motion.tween` parity.
 - **G72 + G76 Season 1 3D Props & `Part_PassRigTire` Previews (Gemini, 2026-12-24):** Review `assets/previews/Prop_{CrewShed,HydraulicShear,PressWreck,CrewTrophy,DustBeacon}.png`, `assets/previews/{Forklift,UtilityTrailer}.png`, and `assets/previews/Part_PassRigTire.png` ahead of Creator Hub OBJ upload.
 - **G73 + G75 HUD Contrast & Live Colorblind Restyle (Gemini, 2026-12-24):** Verify `CosmeticNext` (`P.INFO_TEXT`), `ExploreHud`, `DailyChip`, `TrialUi`, and `GoalsBoard` text contrast and toggle Settings -> Colorblind Mode while panels/chips are already open to confirm live recoloring of backgrounds, status labels, and `UIStroke` borders.
+- **G74 Mobile Menu Season 1 Quick-Access (Gemini, 2026-12-24):** On compact phone (`360x640` / `640x360` or `ForceCompact = true`) with Season 1 flags enabled, open `Menu` (`MenuToggle`) and verify `Season pass`, `Yard crew`, `Quest journal`, `Skills`, and `Legacy and Teardown` tiles render cleanly at `>= 44 px` inside `MenuGrid`, open their screens, and auto-collapse the grid.
+- **G80 `LegacyStars` Nameplate, Yard Sign & Leaderboard Badge (Gemini, 2026-12-24):** With `legacyStars` active and a player carrying `LegacyStars >= 1`, verify `[★N]` appears cleanly on overhead `TitleTag`, plot `"'s Yard"` sign, and `WeeklyBoard` rows without duplicated stars.
+- **G81 Season 1 Prop LODs (Gemini, 2026-12-24):** Verify `assets/meshes/lod/{CrewShed,HydraulicShear,PressWreck}_LOD.obj` import grounded (`min_y = 0`) alongside base Season 1 props.
+- **G82 + G83 Gamepad Focus & Season 1 Strings (Gemini, 2026-12-24):** Open `Stats` -> verify D-pad steps through tabs -> `Skills`/`Legacy` quick buttons -> title rows; verify `B` dismisses `TownPerks` & `GoalsBoard`; verify `SeasonPassUi`, `QuestUi`, and `CrewUi` gamepad focus and localized track/reward labels.
 
 ## BOARD
 

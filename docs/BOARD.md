@@ -816,3 +816,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G75-colorblind-live-restyle (UiSkin retintGui semantic text & UIStroke live updates + UiKit.onPaletteChanged; a4b442b9)
 - 2026-12-24 [gemini-app] DONE: G76-pass-rig-tire-mesh-preview (Blender Part_PassRigTire 1188 tris OBJ + 800x500 preview & MESH_MANIFEST; d7b83abf)
 - [gemini] RUN SUMMARY 2026-12-24T08:31Z: 6 done (595fb351, 3d4351eb, edf4aadf, 857a07bd, a4b442b9, d7b83abf), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G74-mobile-season1-menu-quick-access (MenuToggle 5 Season 1 >=44px tiles gated by active flags + test_ui_contracts; 550cf6f9)
+- 2026-12-24 [gemini-app] DONE: G77-preview-store-completeness-audit (Verified 109/109 discover_models previews in manifest.json + 8/8 store pack PNGs present)
+- 2026-12-24 [gemini-app] DONE: G80-legacy-stars-nameplates-signs (LegacyStars [★N] badge on TitleTag nameplates, "'s Yard" signs, and WeeklyBoard; 41d481d0)
+- 2026-12-24 [gemini-app] DONE: G81-season1-prop-lods (35% Blender LODs for CrewShed, HydraulicShear, PressWreck + MESH_MANIFEST; 1994847d)
+- 2026-12-24 [gemini-app] DONE: G82-controller-focus-hud-audit (StatsUi Season 1 D-pad focus chain + TownPerks/GoalsBoard B-close + test_ui_contracts; 107181e6)
+- 2026-12-24 [gemini-app] DONE: G83-season1-strings-focus-links (SeasonPassUi/QuestUi/CrewUi Strings sweep + NextSelection links + test_string_keys; 028582e0)
+- [gemini] RUN SUMMARY 2026-12-24T09:26Z: 6 done (550cf6f9, 1994847d, 028582e0, 107181e6, 41d481d0, G77 verified), 0 blocked, see tickets/gemini/LATEST.md
