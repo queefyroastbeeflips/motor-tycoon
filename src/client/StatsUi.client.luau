@@ -77,16 +77,30 @@ local function addStroke(
 	return stroke
 end
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = P.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(480, 440)
 frame.BackgroundColor3 = P.INK
 frame.Visible = false
+frame.ZIndex = 5
 -- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
 -- Stats button never sits on top of the Yard panel.
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
+	backdrop.Visible = frame.Visible
 end)
 frame.Parent = gui
 round(frame, 10)
@@ -184,10 +198,15 @@ local statsTabStroke = addStroke(statsTabBtn, P.GOLD, 1.5, 0.2)
 local badgesTabBtn = makeTabButton("BadgesTab", "Badges", UDim2.new(0.5, 4, 0, 0))
 local badgesTabStroke = addStroke(badgesTabBtn, P.ROW, 1, 0.4)
 
+statsTabBtn.NextSelectionLeft = statsTabBtn
 statsTabBtn.NextSelectionRight = badgesTabBtn
+statsTabBtn.NextSelectionUp = close
 badgesTabBtn.NextSelectionLeft = statsTabBtn
 badgesTabBtn.NextSelectionRight = close
+badgesTabBtn.NextSelectionUp = close
 close.NextSelectionLeft = badgesTabBtn
+close.NextSelectionRight = close
+close.NextSelectionUp = close
 close.NextSelectionDown = badgesTabBtn
 
 local activeTab: "Stats" | "Badges" = "Stats"
@@ -349,7 +368,9 @@ local legacyQuickBtn = makeSeasonQuickBtn(
 	"ToggleLegacy"
 )
 skillsQuickBtn.NextSelectionRight = legacyQuickBtn
+skillsQuickBtn.NextSelectionLeft = skillsQuickBtn
 legacyQuickBtn.NextSelectionLeft = skillsQuickBtn
+legacyQuickBtn.NextSelectionRight = legacyQuickBtn
 skillsQuickBtn.NextSelectionUp = statsTabBtn
 legacyQuickBtn.NextSelectionUp = badgesTabBtn
 
@@ -627,6 +648,7 @@ local isLoading = false
 local errorText: string? = nil
 local pendingToken = 0
 local primaryControl: GuiObject? = nil
+local retryControl: TextButton? = nil
 
 local knownEarned: { [string]: boolean } = {}
 local hasBaseline = false
@@ -901,6 +923,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 			requestOpen()
 			render(lastState)
 		end)
+		retryControl = retry
 		primaryControl = retry
 	end
 end
@@ -953,6 +976,7 @@ local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
 			requestOpen()
 			render(lastState)
 		end)
+		retryControl = retry
 		primaryControl = retry
 	end
 end
@@ -965,6 +989,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	card.Name = "Badge_" .. meta.key
 	card.LayoutOrder = meta.order
 	card.BackgroundColor3 = vis.cardColor
+	card.Selectable = false
 	card.Parent = badgeGridHost
 	round(card, 8)
 	addStroke(card, vis.frameColor, vis.borderThickness, vis.borderTransparency)
@@ -1115,10 +1140,22 @@ local function updateTabChrome(badgeStats: { [string]: any }?)
 end
 
 render = function(state: any)
+	local prevSelectedTitleId: string? = nil
+	local currentSelection = GuiService.SelectedObject
+	if currentSelection and currentSelection:IsDescendantOf(list) then
+		local tid = currentSelection:GetAttribute("TitleId")
+		if typeof(tid) == "string" then
+			prevSelectedTitleId = tid
+		end
+	end
+
 	clearContainer(list)
 	clearContainer(badgeGridHost)
 	clearContainer(badgeStateHost)
 	primaryControl = nil
+	retryControl = nil
+	local titleRows: { TextButton } = {}
+	local restoredRow: TextButton? = nil
 
 	local badgeStats = if state then currentBadgeStats() else nil
 	updateTabChrome(badgeStats)
@@ -1183,6 +1220,7 @@ render = function(state: any)
 							elseif title.earned then "Tap to wear"
 							else title.how
 					)
+					row:SetAttribute("TitleId", title.id)
 					row.Parent = list
 					local rowLimit = Instance.new("UITextSizeConstraint")
 					rowLimit.MaxTextSize = 15
@@ -1194,6 +1232,10 @@ render = function(state: any)
 							Remotes.get("TitleAction"):FireServer("select", title.id)
 						end
 					end)
+					table.insert(titleRows, row)
+					if prevSelectedTitleId and title.id == prevSelectedTitleId then
+						restoredRow = row
+					end
 					if not primaryControl and title.earned then
 						primaryControl = row
 					end
@@ -1240,30 +1282,51 @@ render = function(state: any)
 	end
 
 	local activeTabBtn: GuiObject = if activeTab == "Badges" then badgesTabBtn else statsTabBtn
+	close.NextSelectionDown = activeTabBtn
 	local hasSeasonBtns = activeTab == "Stats" and seasonSection.Visible
+	local firstListControl: GuiObject? = if #titleRows > 0 then titleRows[1] else retryControl
+	local firstTarget: GuiObject? = primaryControl or firstListControl
+
+	if #titleRows > 0 then
+		local topLink: GuiObject = if hasSeasonBtns then skillsQuickBtn else activeTabBtn
+		for i, rowBtn in titleRows do
+			rowBtn.NextSelectionLeft = rowBtn
+			rowBtn.NextSelectionRight = rowBtn
+			rowBtn.NextSelectionUp = if i > 1 then titleRows[i - 1] else topLink
+			rowBtn.NextSelectionDown = if i < #titleRows then titleRows[i + 1] else rowBtn
+		end
+	elseif retryControl then
+		local topLink: GuiObject = if hasSeasonBtns then skillsQuickBtn else activeTabBtn
+		retryControl.NextSelectionUp = topLink
+		retryControl.NextSelectionDown = retryControl
+		retryControl.NextSelectionLeft = retryControl
+		retryControl.NextSelectionRight = retryControl
+	end
+
 	if hasSeasonBtns then
 		statsTabBtn.NextSelectionDown = skillsQuickBtn
 		badgesTabBtn.NextSelectionDown = legacyQuickBtn
-		skillsQuickBtn.NextSelectionDown = primaryControl :: any
-		legacyQuickBtn.NextSelectionDown = primaryControl :: any
-		if primaryControl then
-			primaryControl.NextSelectionUp = skillsQuickBtn
-		end
-	elseif primaryControl then
-		statsTabBtn.NextSelectionDown = primaryControl
-		badgesTabBtn.NextSelectionDown = primaryControl
-		primaryControl.NextSelectionUp = activeTabBtn
+		skillsQuickBtn.NextSelectionDown = (firstListControl or skillsQuickBtn) :: GuiObject
+		legacyQuickBtn.NextSelectionDown = (firstListControl or legacyQuickBtn) :: GuiObject
+	elseif firstListControl then
+		statsTabBtn.NextSelectionDown = firstListControl
+		badgesTabBtn.NextSelectionDown = firstListControl
 	else
-		statsTabBtn.NextSelectionDown = nil :: any
-		badgesTabBtn.NextSelectionDown = nil :: any
+		statsTabBtn.NextSelectionDown = statsTabBtn
+		badgesTabBtn.NextSelectionDown = badgesTabBtn
 	end
 
+	local inputName = UserInputService:GetLastInputType().Name
+	local isNav = UserInputService.GamepadEnabled
+		or string.sub(inputName, 1, 7) == "Gamepad"
+		or inputName == "Keyboard"
 	if
 		frame.Visible
-		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and isNav
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = primaryControl
+		GuiService.SelectedObject = restoredRow
+			or firstTarget
 			or (if hasSeasonBtns then skillsQuickBtn else nil)
 			or activeTabBtn
 			or close

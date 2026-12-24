@@ -882,4 +882,79 @@ if type(CLIENT_SOURCES) == "table" then
 			"CrewUi hire button >= 44 px and wraps with MaxTextSize = 16"
 		)
 	end
+
+	-- 11. HUD modal backdrop & gamepad focus-trap contracts across ConvoyUi, StatsUi, and WeeklyBoard (G93).
+	local convoySrc = CLIENT_SOURCES["ConvoyUi.client.luau"]
+	check(convoySrc ~= nil, "ConvoyUi.client.luau present for G93 audit")
+	if convoySrc then
+		check(
+			string.find(convoySrc, "UiKit.closeOnB(panel)", 1, true) ~= nil
+				and string.find(convoySrc, "UiKit.focusOnOpen(panel", 1, true) ~= nil,
+			"ConvoyUi wires UiKit.closeOnB and UiKit.focusOnOpen on panel"
+		)
+		check(
+			string.find(convoySrc, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(convoySrc, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(convoySrc, "backdrop.Visible = panel.Visible", 1, true) ~= nil,
+			"ConvoyUi mounts non-selectable ModalBackdrop synced with panel.Visible"
+		)
+		check(
+			string.find(convoySrc, "scrollList.Selectable = false", 1, true) ~= nil,
+			"ConvoyUi disables ScrollingFrame focus trap on scrollList"
+		)
+		check(
+			string.find(convoySrc, "closeButton.NextSelectionDown = doneButton", 1, true) ~= nil
+				and string.find(convoySrc, "doneButton.NextSelectionUp = closeButton", 1, true)
+					~= nil,
+			"ConvoyUi wires deterministic D-pad NextSelection links between closeButton and doneButton"
+		)
+	end
+
+	local statsFocusSrc = CLIENT_SOURCES["StatsUi.client.luau"]
+	check(statsFocusSrc ~= nil, "StatsUi.client.luau present for G93 audit")
+	if statsFocusSrc then
+		check(
+			string.find(statsFocusSrc, "UiKit.closeOnB(frame)", 1, true) ~= nil
+				and string.find(statsFocusSrc, "UiKit.focusOnOpen(frame", 1, true) ~= nil,
+			"StatsUi wires UiKit.closeOnB and UiKit.focusOnOpen on frame"
+		)
+		check(
+			string.find(statsFocusSrc, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(statsFocusSrc, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(statsFocusSrc, "backdrop.Visible = frame.Visible", 1, true)
+					~= nil,
+			"StatsUi mounts non-selectable ModalBackdrop synced with frame.Visible"
+		)
+		check(
+			string.find(statsFocusSrc, "bodyScroll.Selectable = false", 1, true) ~= nil
+				and string.find(statsFocusSrc, "badgeScroll.Selectable = false", 1, true) ~= nil
+				and string.find(statsFocusSrc, "card.Selectable = false", 1, true) ~= nil,
+			"StatsUi keeps ScrollingFrames and Badge cards non-selectable"
+		)
+		check(
+			string.find(statsFocusSrc, "badgesTabBtn.NextSelectionRight = close", 1, true) ~= nil
+				and string.find(statsFocusSrc, "close.NextSelectionDown = activeTabBtn", 1, true) ~= nil
+				and string.find(statsFocusSrc, "rowBtn.NextSelectionUp =", 1, true) ~= nil
+				and string.find(statsFocusSrc, "retryControl.NextSelectionUp =", 1, true) ~= nil,
+			"StatsUi traps D-pad NextSelection links across tabs, close, titles, and retry"
+		)
+	end
+
+	local weeklySrc = CLIENT_SOURCES["WeeklyBoard.client.luau"]
+	check(weeklySrc ~= nil, "WeeklyBoard.client.luau present for G93 audit")
+	if weeklySrc then
+		check(
+			string.find(weeklySrc, "label.Selectable = false", 1, true) ~= nil
+				and string.find(weeklySrc, "label.Active = false", 1, true) ~= nil,
+			"WeeklyBoard marks display-only HUD label non-selectable and non-active"
+		)
+		check(
+			string.find(weeklySrc, "SelectionGroup", 1, true) == nil
+				and string.find(weeklySrc, "UiKit.focusOnOpen", 1, true) == nil,
+			"WeeklyBoard does not steal gamepad focus as a modal"
+		)
+		local wbSizeStr = string.match(weeklySrc, "label%.TextSize%s*=%s*(%d+)")
+		local wbSize = tonumber(wbSizeStr)
+		check(wbSize ~= nil and wbSize >= 14, "WeeklyBoard label.TextSize >= 14 px")
+	end
 end

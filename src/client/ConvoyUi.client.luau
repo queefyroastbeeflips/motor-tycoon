@@ -1,9 +1,11 @@
 --!strict
 -- Convoy screen (Convoys v2 UI, flag convoyV2). Display only: listens to ConvoyState (server -> client) and stays
 -- completely hidden when no order is open and no receipt is pending.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -211,7 +213,19 @@ chipFill.Size = UDim2.fromScale(0, 1)
 chipFill.Parent = chipTrack
 round(chipFill, 2)
 
--- ---- Main Convoy Panel ----
+-- ---- Main Convoy Panel & Modal Backdrop ----
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = DARK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local panel = Instance.new("Frame")
 panel.Name = "ConvoyPanel"
 panel.BackgroundColor3 = DARK
@@ -285,6 +299,7 @@ scrollList.Size = UDim2.new(1, -20, 1, -172)
 scrollList.CanvasSize = UDim2.new()
 scrollList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scrollList.ScrollBarThickness = 6
+scrollList.Selectable = false
 scrollList.Parent = panel
 
 local listLayout = Instance.new("UIListLayout")
@@ -321,10 +336,27 @@ local doneButton = makeButton(
 doneButton.Visible = false
 
 -- ---- Responsive Phone & Panel Layout ----
-local isPhoneChip = game:GetService("UserInputService").TouchEnabled
-	and not game:GetService("UserInputService").KeyboardEnabled
+local isPhoneChip = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local currentViewMode: ConvoyHelper.ViewMode = "order"
 local currentRowCount = 0
+
+local function updateModalFocusLinks()
+	closeButton.NextSelectionUp = closeButton
+	closeButton.NextSelectionLeft = closeButton
+	closeButton.NextSelectionRight = closeButton
+	doneButton.NextSelectionUp = closeButton
+	doneButton.NextSelectionDown = doneButton
+	doneButton.NextSelectionLeft = doneButton
+	doneButton.NextSelectionRight = doneButton
+	if currentViewMode == "receipt" and doneButton.Visible then
+		closeButton.NextSelectionDown = doneButton
+	else
+		closeButton.NextSelectionDown = closeButton
+		if panel.Visible and GuiService.SelectedObject == doneButton then
+			GuiService.SelectedObject = closeButton
+		end
+	end
+end
 
 local function applyPanelLayout(mode: ConvoyHelper.ViewMode, rowCount: number?)
 	currentViewMode = mode
@@ -375,6 +407,7 @@ local function applyPanelLayout(mode: ConvoyHelper.ViewMode, rowCount: number?)
 		receiptFooter.Visible = false
 		doneButton.Visible = false
 	end
+	updateModalFocusLinks()
 end
 
 panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -832,9 +865,11 @@ end)
 
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
+	backdrop.Visible = panel.Visible
 	if not panel.Visible and pendingReceipt then
 		pendingReceipt = nil
 	end
+	updateModalFocusLinks()
 	updateHudChip()
 end)
 
@@ -892,3 +927,4 @@ UiKit.closeOnB(panel)
 UiKit.focusOnOpen(panel, function()
 	return if pendingReceipt then doneButton else closeButton
 end)
+updateModalFocusLinks()
