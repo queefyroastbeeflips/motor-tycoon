@@ -230,3 +230,13 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C140 TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.
 - [x] C141 TEST: YardCrew tick table: wage unpaid means crew wait, no debt, no scrap, for every tier.
 - [x] C142 DOCS: list Studio-only checks still owed for Season 1 (one line each, exact steps) under ## Studio QA in MANAGER_READY.md.
+
+## Queued 2026-12-23 by claude (BUILD, player-visible, from IDEAS / MAP_FUN_PLAN)
+- [ ] C156 BUILD: Rival scavenger truck (IDEAS #7) at Cargo Spill: server-driven NPC target that wins the event pile if no player arrives in 90 s; pure timing rules in Config/Events, test.
+- [ ] C157 BUILD: Night-only glowing wrecks (IDEAS #3): spawn weights by LightingService time, +40% yield, pure weight table + test, flag nightWrecks.
+- [ ] C158 BUILD: Weather grows mud (IDEAS #2): mud radius multiplier by Weather state, pure curve + test, no new remotes.
+- [ ] C159 BUILD: Weekly haul top-3 trophy reward through Ledger (extends C58), once per week per player, save-compatible field.
+- [ ] C160 BUILD: Contract board streak bonus: 3 contracts in a row pays +10% (cap checked against ECONOMY_SIM), pure rule + test.
+- [ ] C161 BUILD: Tow rescue thank-you tip: rescued player can tip the winch driver from a fixed menu (server validates amount via Ledger.transfer rules).
+- [ ] C162 BUILD: Barn-find restoration stage 2 display pad in yard: pad unlock rule and trophy slot (config + test).
+- [ ] C163 BUILD: License plate text filter for garage customization: pure sanitizer (length, charset, banned words) + test.
