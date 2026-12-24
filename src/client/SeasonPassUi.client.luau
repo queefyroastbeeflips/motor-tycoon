@@ -84,9 +84,10 @@ closeCorner.CornerRadius = UDim.new(0, 8)
 closeCorner.Parent = close
 UiKit.wireFeedback(close, "click")
 
-local levelText = label(frame, 40, 20, 15, P.TEXT)
+local levelText = label(frame, 40, 22, 15, P.TEXT)
+levelText.Size = UDim2.new(1, -72, 0, 22)
 local bar = Instance.new("Frame")
-bar.Position = UDim2.fromOffset(12, 64)
+bar.Position = UDim2.fromOffset(12, 66)
 bar.Size = UDim2.new(1, -24, 0, 10)
 bar.BackgroundColor3 = P.TRACK
 bar.BorderSizePixel = 0
@@ -103,14 +104,14 @@ fill.Parent = bar
 local fillCorner = Instance.new("UICorner")
 fillCorner.CornerRadius = UDim.new(1, 0)
 fillCorner.Parent = fill
-local countdown = label(frame, 78, 18, 13, P.MUTED)
+local countdown = label(frame, 80, 20, 14, P.MUTED)
 
 local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.Selectable = false
-list.Position = UDim2.fromOffset(12, 102)
-list.Size = UDim2.new(1, -24, 1, -110)
+list.Position = UDim2.fromOffset(12, 106)
+list.Size = UDim2.new(1, -24, 1, -114)
 list.CanvasSize = UDim2.fromOffset(0, 0)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
@@ -144,7 +145,8 @@ local function cell(
 		else P.CARD
 	b.BorderSizePixel = 0
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = 13
+	b.TextSize = 14
+	b.TextScaled = true
 	b.TextWrapped = true
 	b.TextColor3 = if c.state == "ready"
 		then P.GOLD
@@ -159,6 +161,16 @@ local function cell(
 	b.Active = c.state == "ready"
 	b.Selectable = c.state == "ready"
 	b.Parent = parent
+	local bTextConstraint = Instance.new("UITextSizeConstraint")
+	bTextConstraint.MinTextSize = 12
+	bTextConstraint.MaxTextSize = 14
+	bTextConstraint.Parent = b
+	local bPad = Instance.new("UIPadding")
+	bPad.PaddingTop = UDim.new(0, 4)
+	bPad.PaddingBottom = UDim.new(0, 4)
+	bPad.PaddingLeft = UDim.new(0, 4)
+	bPad.PaddingRight = UDim.new(0, 4)
+	bPad.Parent = b
 	local bCorner = Instance.new("UICorner")
 	bCorner.CornerRadius = UDim.new(0, 6)
 	bCorner.Parent = b
@@ -225,7 +237,7 @@ local function render()
 	for _, row in rows do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
-		item.Size = UDim2.new(1, -8, 0, 44)
+		item.Size = UDim2.new(1, -8, 0, 56)
 		item.BackgroundTransparency = 1
 		item.Parent = list
 		cell(item, 0, "free", Strings.t("PASS_TRACK_FREE"), row.level, row.free)

@@ -775,4 +775,111 @@ if type(CLIENT_SOURCES) == "table" then
 			hudCloseName .. " binds ButtonB dismiss on HUD popup panel"
 		)
 	end
+
+	-- 10. Season 1 mobile layout & touch-target contracts (G90).
+	local function checkNoSub14Text(filename: string, src: string)
+		for numStr in string.gmatch(src, "%.TextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			if n then
+				check(n >= 14, string.format("%s .TextSize %d >= 14", filename, n))
+			end
+		end
+		for numStr in string.gmatch(src, "MaxTextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			if n then
+				check(n >= 14, string.format("%s MaxTextSize %d >= 14", filename, n))
+			end
+		end
+		for numStr in string.gmatch(src, "label%(%s*[^,]+,%s*%d+%s*,%s*%d+%s*,%s*(%d+)%s*,") do
+			local n = tonumber(numStr)
+			if n then
+				check(n >= 14, string.format("%s label(..., %d) >= 14", filename, n))
+			end
+		end
+		for numStr in string.gmatch(src, "label%(%s*%d+%s*,%s*%d+%s*,%s*(%d+)%s*,") do
+			local n = tonumber(numStr)
+			if n then
+				check(n >= 14, string.format("%s label(..., %d) >= 14", filename, n))
+			end
+		end
+	end
+
+	local seasonPassSrc = CLIENT_SOURCES["SeasonPassUi.client.luau"]
+	local questSrc = CLIENT_SOURCES["QuestUi.client.luau"]
+	local crewUiSrc = CLIENT_SOURCES["CrewUi.client.luau"]
+	check(seasonPassSrc ~= nil, "SeasonPassUi.client.luau present for G90")
+	check(questSrc ~= nil, "QuestUi.client.luau present for G90")
+	check(crewUiSrc ~= nil, "CrewUi.client.luau present for G90")
+
+	if seasonPassSrc then
+		checkNoSub14Text("SeasonPassUi.client.luau", seasonPassSrc)
+		check(
+			string.find(seasonPassSrc, "title.Size = UDim2.new(1, -72, 0, 28)", 1, true) ~= nil,
+			"SeasonPassUi title clears 44x44 close button"
+		)
+		check(
+			string.find(seasonPassSrc, "levelText.Size = UDim2.new(1, -72, 0, 22)", 1, true) ~= nil,
+			"SeasonPassUi levelText clears 44x44 close button"
+		)
+		local rowHStr = string.match(
+			seasonPassSrc,
+			"item%.Size%s*=%s*UDim2%.new%(%s*1%s*,%s*%-8%s*,%s*0%s*,%s*(%d+)%s*%)"
+		)
+		local rowH = tonumber(rowHStr)
+		check(
+			rowH ~= nil and rowH >= 44 and rowH >= 54,
+			"SeasonPassUi reward row height >= 54 px (>= 44 px touch target)"
+		)
+		check(
+			string.find(seasonPassSrc, "b.TextScaled = true", 1, true) ~= nil
+				and string.find(seasonPassSrc, "b.TextWrapped = true", 1, true) ~= nil
+				and string.find(seasonPassSrc, "UITextSizeConstraint", 1, true) ~= nil
+				and string.find(seasonPassSrc, "UIPadding", 1, true) ~= nil,
+			"SeasonPassUi reward cells wrap with UITextSizeConstraint and UIPadding"
+		)
+	end
+
+	if questSrc then
+		checkNoSub14Text("QuestUi.client.luau", questSrc)
+		check(
+			string.find(questSrc, "title.Size = UDim2.new(1, -72, 0, 28)", 1, true) ~= nil,
+			"QuestUi title clears 44x44 close button"
+		)
+		check(
+			string.find(questSrc, "hud.Size = UDim2.fromOffset(360", 1, true) == nil
+				and string.find(questSrc, "hud.Size = UDim2.new(0.92, 0, 0, 24)", 1, true) ~= nil
+				and string.find(questSrc, "hud.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil
+				and string.find(questSrc, "hud.TextWrapped = true", 1, true) ~= nil
+				and string.find(questSrc, "MaxSize = Vector2.new(420, 48)", 1, true) ~= nil,
+			"QuestUi HUD line is scale-constrained on 360px phones with AutomaticSize.Y"
+		)
+		check(
+			string.find(questSrc, "track.Size = UDim2.new(1, -24, 0, 44)", 1, true) ~= nil
+				and string.find(questSrc, "track.TextWrapped = true", 1, true) ~= nil
+				and string.find(questSrc, "UITextSizeConstraint", 1, true) ~= nil,
+			"QuestUi track button >= 44 px and wraps with UITextSizeConstraint"
+		)
+	end
+
+	if crewUiSrc then
+		checkNoSub14Text("CrewUi.client.luau", crewUiSrc)
+		check(
+			string.find(crewUiSrc, "title.Size = UDim2.new(1, -72, 0, 28)", 1, true) ~= nil
+				and string.find(crewUiSrc, "summary.Size = UDim2.new(1, -72, 0, 22)", 1, true)
+					~= nil,
+			"CrewUi title and summary clear 44x44 close button"
+		)
+		check(
+			string.find(crewUiSrc, "hint.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil
+				and string.find(crewUiSrc, "hint.TextWrapped = true", 1, true) ~= nil,
+			"CrewUi hint uses AutomaticSize.Y and TextWrapped"
+		)
+		check(
+			string.find(crewUiSrc, "hire.Size = UDim2.new(1, -24, 0, 44)", 1, true) ~= nil
+				and string.find(crewUiSrc, "hire.TextWrapped = true", 1, true) ~= nil
+				and string.find(crewUiSrc, "hireTextConstraint.MaxTextSize = 16", 1, true)
+					~= nil,
+			"CrewUi hire button >= 44 px and wraps with MaxTextSize = 16"
+		)
+	end
 end
