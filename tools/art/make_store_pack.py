@@ -496,17 +496,17 @@ def build_banner_1920(out_dir: Path) -> Path:
         paste_icon(canvas, icon_path, (cx0 + card_w // 2, start_y + 72), 92)
         draw_shadow_text(canvas, (cx0 + card_w // 2, start_y + 144), label, f_feat, fill=GOLD, anchor="mm")
 
-    # Right inset spotlight: Hero Tow Truck + Badges (top-right, open sky area of yard_scene)
+    # Right inset spotlight: New Heavy Wrecker hero render
     paste_framed_photo(
         canvas,
-        "docs/CONTENT/art/car_TowTruck_front.jpg",
+        "assets/previews/HeavyWrecker.png",
         (1340, 58, W - 76, 368),
         outline=GOLD,
         radius=18,
-        focus_x=0.5,
-        focus_y=0.52,
-        caption="TOW RIG READY",
-        caption_sub="5 REGIONS  •  SOLO & CO-OP",
+        focus_x=0.52,
+        focus_y=0.56,
+        caption="NEW RECOVERY FLEET",
+        caption_sub="WRECKERS, BUGGIES & DUMP TRUCKS",
     )
 
     # Outer border
@@ -528,41 +528,41 @@ def build_frame_1_haul(out_dir: Path) -> Path:
         "CREW HAULING",
     )
 
-    # Primary TowTruck card
+    # Primary TowTruck hero card (studio Blender render) + New Recovery Fleet cards
     paste_framed_photo(
         canvas,
-        "docs/CONTENT/art/car_TowTruck_front.jpg",
+        "assets/previews/HeavyWrecker.png",
         (64, 184, 1216, 732),
         outline=GOLD,
         radius=20,
-        focus_x=0.5,
-        focus_y=0.55,
-        caption="HEAVY TOW TRUCK  •  BOOM & WINCH",
-        caption_sub="HOOK WRECKS DIRECTLY TO YOUR DISMANTLE BAY",
+        focus_x=0.52,
+        focus_y=0.56,
+        caption="HEAVY WRECKER  •  CRANE & WINCH",
+        caption_sub="HOOK STRANDED TRUCKS & HAUL WRECKS TO YOUR YARD",
     )
 
-    # Bottom twin hauler cards
+    # Bottom twin recovery & flatbed cards
     paste_framed_photo(
         canvas,
-        "docs/CONTENT/art/car_Flatbed_front.jpg",
+        "assets/previews/RollbackWrecker.png",
         (64, 758, 626, 1024),
         outline=AMBER,
         radius=18,
-        focus_x=0.5,
-        focus_y=0.52,
-        caption="FLATBED HAULER",
-        caption_sub="HIGH-CAPACITY BED",
+        focus_x=0.52,
+        focus_y=0.58,
+        caption="ROLLBACK WRECKER",
+        caption_sub="TILTED DECK & CLASS 4 TOW",
     )
     paste_framed_photo(
         canvas,
-        "docs/CONTENT/art/real_CrewCab_front.jpg",
+        "assets/previews/RecoveryBuggy.png",
         (652, 758, 1216, 1024),
         outline=AMBER,
         radius=18,
-        focus_x=0.5,
-        focus_y=0.52,
-        caption="HEAVY CREW PICKUP",
-        caption_sub="ALL-TERRAIN TORQUE",
+        focus_x=0.52,
+        focus_y=0.58,
+        caption="RECOVERY BUGGY",
+        caption_sub="OFF-ROAD TRAIL RESCUE",
     )
 
     # Right contract telemetry panel
@@ -933,6 +933,99 @@ def build_frame_5_rare_finds(out_dir: Path) -> Path:
     return out_path
 
 
+def build_frame_6_recovery_fleet(out_dir: Path) -> Path:
+    canvas = draw_backdrop(
+        top_col=(16, 20, 28),
+        bot_col=(28, 32, 42),
+        glow_col=AMBER,
+        glow_xy=(0.50, 0.34),
+    )
+    draw_header(
+        canvas,
+        "06  •  RECOVERY FLEET",
+        "WRECKERS, BUGGIES & HAULERS",
+        "assets/ui/badges/badge_rescuer.png",
+        "5 NEW RIGS",
+        accent=GOLD,
+    )
+
+    # Top row: 2 featured wrecker studio renders side-by-side
+    top_cards = [
+        (
+            "assets/previews/HeavyWrecker.png",
+            "assets/ui/icons/icon_HeavyWrecker.png",
+            (64, 184, 944, 608),
+            "HEAVY WRECKER",
+            "TIER 3 CRANE BOOM  •  700 LB BED  •  RESCUE & TOW",
+        ),
+        (
+            "assets/previews/RollbackWrecker.png",
+            "assets/ui/icons/icon_RollbackWrecker.png",
+            (976, 184, W - 64, 608),
+            "ROLLBACK WRECKER",
+            "TIER 2 TILT DECK  •  FAST LOADING  •  HIGHWAY RECOVERY",
+        ),
+    ]
+    for preview, icon_p, box, title, sub in top_cards:
+        paste_framed_photo(
+            canvas,
+            preview,
+            box,
+            outline=GOLD,
+            radius=20,
+            focus_x=0.52,
+            focus_y=0.58,
+            caption=title,
+            caption_sub=sub,
+        )
+        paste_icon(canvas, icon_p, (box[2] - 62, box[1] + 58), 86)
+
+    # Bottom row: 3 specialist vehicles
+    bot_cards = [
+        (
+            "assets/previews/RecoveryBuggy.png",
+            "assets/ui/icons/icon_RecoveryBuggy.png",
+            AMBER,
+            "RECOVERY BUGGY",
+            "70% OFF-ROAD  •  AGILE WINCH",
+        ),
+        (
+            "assets/previews/DumpTruck.png",
+            "assets/ui/icons/icon_DumpTruck.png",
+            BLUE,
+            "QUARRY DUMP TRUCK",
+            "12 SLOTS  •  2,600 LB PAYLOAD",
+        ),
+        (
+            "assets/previews/DuneBuggy.png",
+            "assets/ui/icons/icon_DuneBuggy.png",
+            CYAN,
+            "DUNE BUGGY",
+            "100% OFF-ROAD  •  55 STUDS/S",
+        ),
+    ]
+    cw = (W - 128 - 48) // 3
+    for idx, (preview, icon_p, accent_col, title, sub) in enumerate(bot_cards):
+        bx0 = 64 + idx * (cw + 24)
+        bbox = (bx0, 636, bx0 + cw, 1024)
+        paste_framed_photo(
+            canvas,
+            preview,
+            bbox,
+            outline=accent_col,
+            radius=18,
+            focus_x=0.52,
+            focus_y=0.56,
+            caption=title,
+            caption_sub=sub,
+        )
+        paste_icon(canvas, icon_p, (bx0 + cw - 54, 690), 74)
+
+    out_path = out_dir / "frame_6_recovery_fleet.png"
+    canvas.convert("RGB").save(out_path, format="PNG")
+    return out_path
+
+
 def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     builders = (
@@ -943,6 +1036,7 @@ def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
         build_frame_3_yard,
         build_frame_4_upgrades,
         build_frame_5_rare_finds,
+        build_frame_6_recovery_fleet,
     )
     generated: list[Path] = []
     for builder in builders:

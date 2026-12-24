@@ -17,6 +17,7 @@ Studio, File, Experience Settings is not it. In the Creator Hub open Motor Tycoo
    - [ ] `assets/store/frame_3_yard.png` (`1920x1080`) -> **Thumbnail Gallery Slot 4** (Scrapyard build & machine chain)
    - [ ] `assets/store/frame_4_upgrades.png` (`1920x1080`) -> **Thumbnail Gallery Slot 5** (Garage, fleet & paint skins)
    - [ ] `assets/store/frame_5_rare_finds.png` (`1920x1080`) -> **Thumbnail Gallery Slot 6** (Salvage Codex, mythic & secret wrecks)
+   - [ ] `assets/store/frame_6_recovery_fleet.png` (`1920x1080`) -> **Thumbnail Gallery Slot 7** (New GameLite recovery & tow fleet showcase)
 3. Name and description: use `docs/LAUNCH_KIT/STORE_PAGE.md`. Search Roblox for the name first so it is not taken.
 4. Devices: leave Console off until a controller test (QA 53) passes.
 
@@ -24,19 +25,19 @@ Studio, File, Experience Settings is not it. In the Creator Hub open Motor Tycoo
 These assets exist in the repo and await your Roblox account upload & ID paste:
 
 ### 1. UI Icons & Minimap Markers (`icons_sheet.png` / `meshy/` / `minimap/`)
-- [ ] Review `assets/ui/icons/icons_sheet.png` (28 vector icons: `assets/ui/icons/icon_*.png`, indexed in `assets/ui/icons/manifest.json`) and `assets/ui/icons/meshy/*.png` (21 Meshy 3D icons for parts, crates, paint cans, and `gold-bolt.png`).
+- [ ] Review `assets/ui/icons/icons_sheet.png` (33 vector icons in `7x5` layout: `assets/ui/icons/icon_*.png`, indexed in `assets/ui/icons/manifest.json`, incl. `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy`) and `assets/ui/icons/meshy/*.png` (21 Meshy 3D icons for parts, crates, paint cans, and `gold-bolt.png`).
 - [ ] Upload the desired individual icon PNGs (`assets/ui/icons/meshy/*.png` and `assets/ui/icons/icon_*.png`) and the 8 minimap markers (`assets/ui/minimap/minimap_*.png`, previewed in `assets/ui/minimap/minimap_sheet.png`) via **Roblox Studio -> Asset Manager** (upload individual PNGs, not the contact sheet).
 - [ ] Record the resulting `rbxassetid://...` IDs in `docs/ICONS_STATUS.md` (or hand them to the UI lane) so client screens can replace placeholder labels with real `ImageLabel` icons.
 
 ### 2. Vehicle & Work Meshes (`CarMeshes`)
-- [ ] In **Roblox Studio -> Asset Manager -> Bulk Import**, import the `.obj` sets under `assets/meshes/` mapped in `src/shared/Config/CarMeshes.luau` (`CarMeshes.SET_OF`: `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler`, `TowTruck`, `Flatbed`, `Forklift`, `UtilityTrailer`; see `docs/CONTENT/CAR_MESHES.md` for pre-import checks).
+- [ ] In **Roblox Studio -> Asset Manager -> Bulk Import**, import the `.obj` sets under `assets/meshes/` mapped in `src/shared/Config/CarMeshes.luau` (`CarMeshes.SET_OF`: `StarterPickup`, `HeavyPickup`, `Offroad4x4`, `MudCrawler`, `TowTruck`, `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy`, `Flatbed`, `Forklift`, `UtilityTrailer`; see `docs/CONTENT/CAR_MESHES.md` for pre-import checks).
 - [ ] Paste each part's `rbxassetid://...` string into `CarMeshes.IDS[vehicleId][partName]` in `src/shared/Config/CarMeshes.luau` (currently `{}`).
 - [ ] Flip `Flags.carMeshes` on in `TEST` and inspect avatar headroom, wheel clearance, and moderation in Studio.
 
 ### 3. Badges (`Badges`)
-- [ ] In **Creator Hub -> Engagement -> Badges**, create all 28 badges using `assets/ui/badges/badge_<key>.png` (contact sheet preview: `assets/ui/badges/badges_sheet.png`).
-- [ ] Paste each numeric badge ID into `Badges.IDS` in `src/shared/Config/Badges.luau` (all 28 keys are currently `0`):
-  `welcome`, `first_paycheck`, `wheels`, `tool_time`, `open_for_business`, `tier_1`, `tier_2`, `tier_3`, `tier_4`, `tier_5`, `lucky_find`, `purple_haze`, `gold_rush`, `tow_pro`, `night_shift`, `storm_chaser`, `i_believe`, `tuned_in`, `grave_digger`, `barn_finder`, `team_player`, `week_warrior`, `rush_hour`, `bookworm`, `full_load`, `combo_king`, `sky_high`, `last_hauler`.
+- [ ] In **Creator Hub -> Engagement -> Badges**, create all 33 badges using `assets/ui/badges/badge_<key>.png` (contact sheet preview: `assets/ui/badges/badges_sheet.png`).
+- [ ] Paste each numeric badge ID into `Badges.IDS` / `Badges.FEATURE_IDS` in `src/shared/Config/Badges.luau` (currently `0`):
+  `welcome`, `first_paycheck`, `wheels`, `tool_time`, `open_for_business`, `tier_1`, `tier_2`, `tier_3`, `tier_4`, `tier_5`, `lucky_find`, `purple_haze`, `gold_rush`, `tow_pro`, `night_shift`, `storm_chaser`, `i_believe`, `tuned_in`, `grave_digger`, `barn_finder`, `team_player`, `week_warrior`, `rush_hour`, `bookworm`, `full_load`, `combo_king`, `sky_high`, `last_hauler`, plus Season 1 `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`.
 
 ### 4. Audio (`Audio`)
 Already uploaded in `src/shared/Config/Audio.luau`: `uiClick`, `toggle`, `celebrate`, `impact`. Remaining placeholders to upload via **Studio Asset Manager -> Audio** (CC0 / licensed):
