@@ -295,12 +295,37 @@
       "assets/meshes/props/prop_Crate_Planks.obj"
     ]
   },
+  "Prop_CrewShed.png": {
+    "hash": "59602c95230b5d42bf1e46382be8325ffebd6f8a2ca71ad582f82c53b74a3589",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_CrewShed_Doors.obj",
+      "assets/meshes/props/prop_CrewShed_Roof.obj",
+      "assets/meshes/props/prop_CrewShed_Walls.obj"
+    ]
+  },
+  "Prop_CrewTrophy.png": {
+    "hash": "00e905b6f28353f3a24334f0bd09f68122639d461bfd1190e42370cdff8086cc",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_CrewTrophy_Base.obj",
+      "assets/meshes/props/prop_CrewTrophy_Trophy.obj"
+    ]
+  },
   "Prop_CrushedCube.png": {
     "hash": "3ad073a071f3cec700d0463ef7b18d5fb8ba834052be17c03662a2f7ddc86875",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_CrushedCube_Bands.obj",
       "assets/meshes/props/prop_CrushedCube_Cube.obj"
+    ]
+  },
+  "Prop_DustBeacon.png": {
+    "hash": "fb9ed8a2796beff6d7472b0054bb9434a488adfa436e9eea2a5f5bfccc0cfcb1",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_DustBeacon_Dome.obj",
+      "assets/meshes/props/prop_DustBeacon_Mast.obj"
     ]
   },
   "Prop_EngineHoist.png": {
@@ -361,6 +386,15 @@
       "assets/meshes/props/prop_FuelPump_Pump.obj"
     ]
   },
+  "Prop_HydraulicShear.png": {
+    "hash": "1b406a6f8886bb468934cdae3c9ed031a576d483af120fe755104b0bcb7ffcb9",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_HydraulicShear_Frame.obj",
+      "assets/meshes/props/prop_HydraulicShear_Jaw.obj",
+      "assets/meshes/props/prop_HydraulicShear_Piston.obj"
+    ]
+  },
   "Prop_JerryCan.png": {
     "hash": "a4239be333ce3c6cd984952c5fa79dd057963f0e1b134038e65b4191e38d6f55",
     "kind": "prop",
@@ -388,6 +422,15 @@
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_PipeStack_Pipes.obj"
+    ]
+  },
+  "Prop_PressWreck.png": {
+    "hash": "d0bd4a21657f638a51fa28f845336baaf216eb1a8c34cccdbffc46fc33cbb79c",
+    "kind": "prop",
+    "sources": [
+      "assets/meshes/props/prop_PressWreck_Bands.obj",
+      "assets/meshes/props/prop_PressWreck_Shell.obj",
+      "assets/meshes/props/prop_PressWreck_Trim.obj"
     ]
   },
   "Prop_ScrapBin.png": {

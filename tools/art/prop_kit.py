@@ -578,9 +578,262 @@ def fence_steel():
     return {"Posts": posts, "Rail": obj_of("Rail", bm2, (0.76, 0.78, 0.82), 0.35, 0.8, 0.03)}
 
 
+def sloped_box(bm, x0, x1, z0, z1, y0_f, y1_f, y0_b, y1_b):
+    """Box in game frame with distinct front (z0) and back (z1) Y bounds."""
+    vs = [
+        bm.verts.new(ck.B(x, y, z))
+        for z, ya, yb in ((z0, y0_f, y1_f), (z1, y0_b, y1_b))
+        for y in (ya, yb)
+        for x in (x0, x1)
+    ]
+    for idx in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+        bm.faces.new([vs[i] for i in idx])
+
+
+def cyl_between(bm, a, b, r0, r1=None, n=10):
+    """Cylinder/frustum between two game-frame 3-tuples a -> b."""
+    if r1 is None:
+        r1 = r0
+    pa, pb = Vector(ck.B(*a)), Vector(ck.B(*b))
+    axis = pb - pa
+    d = axis.normalized()
+    up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+    u = d.cross(up).normalized()
+    v = d.cross(u).normalized()
+    lo = [bm.verts.new(pa + (u * math.cos(i * 6.2832 / n) + v * math.sin(i * 6.2832 / n)) * r0) for i in range(n)]
+    hi = [bm.verts.new(pb + (u * math.cos(i * 6.2832 / n) + v * math.sin(i * 6.2832 / n)) * r1) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    bm.faces.new(lo[::-1])
+    bm.faces.new(hi)
+
+
+def tilted_box(bm, cx, cy, cz, sx, sy, sz, rx=0.0, ry=0.0, rz=0.0):
+    """Game-frame box centered at (cx, cy, cz) with half-extents (sx, sy, sz) and Euler tilt (rx, ry, rz)."""
+    crx, srx = math.cos(rx), math.sin(rx)
+    cry, sry = math.cos(ry), math.sin(ry)
+    crz, srz = math.cos(rz), math.sin(rz)
+
+    def xform(lx, ly, lz):
+        y1, z1 = ly * crx - lz * srx, ly * srx + lz * crx
+        x2, z2 = lx * cry + z1 * sry, -lx * sry + z1 * cry
+        x3, y3 = x2 * crz - y1 * srz, x2 * srz + y1 * crz
+        return ck.B(cx + x3, cy + y3, cz + z2)
+
+    vs = [bm.verts.new(xform(x, y, z)) for z in (-sz, sz) for y in (-sy, sy) for x in (-sx, sx)]
+    for idx in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+        bm.faces.new([vs[i] for i in idx])
+
+
+def crew_shed():
+    """Season 1 compact corrugated yard-crew storage shed/locker with sloped roof, double doors, louvers & shelf."""
+    bm_walls = bmesh.new()
+    box(bm_walls, -4.3, 4.3, 0.0, 0.30, -3.3, 3.3)  # base sill
+    sloped_box(bm_walls, -4.1, 4.1, -3.1, 3.1, 0.30, 5.85, 0.30, 4.95)  # sloped locker shell
+    for z in (-2.2, -1.1, 0.0, 1.1, 2.2):  # side corrugation ribs
+        box(bm_walls, -4.24, -4.10, 0.45, 4.75, z - 0.16, z + 0.16)
+        box(bm_walls, 4.10, 4.24, 0.45, 4.75, z - 0.16, z + 0.16)
+    for x in (-3.0, -1.5, 0.0, 1.5, 3.0):  # back corrugation ribs
+        box(bm_walls, x - 0.16, x + 0.16, 0.45, 4.75, 3.10, 3.24)
+    walls = obj_of("Walls", bm_walls, (0.36, 0.44, 0.48), 0.72, 0.35, 0.0)
+
+    bm_roof = bmesh.new()
+    sloped_box(bm_roof, -4.6, 4.6, -3.65, 3.65, 5.85, 6.20, 4.95, 5.30)
+    for x in (-3.6, -1.8, 0.0, 1.8, 3.6):  # standing-seam roof ridges
+        sloped_box(bm_roof, x - 0.10, x + 0.10, -3.55, 3.55, 6.20, 6.34, 5.30, 5.44)
+    box(bm_roof, -4.6, 4.6, 5.70, 5.85, -3.68, -3.48)  # front fascia drip edge
+    roof = obj_of("Roof", bm_roof, (0.78, 0.34, 0.14), 0.60, 0.35, 0.0)
+
+    bm_doors = bmesh.new()
+    box(bm_doors, -2.18, -1.94, 0.30, 4.55, -3.30, -3.10)  # left jamb
+    box(bm_doors, 1.94, 2.18, 0.30, 4.55, -3.30, -3.10)  # right jamb
+    box(bm_doors, -2.18, 2.18, 4.46, 4.74, -3.34, -3.10)  # header
+    box(bm_doors, -1.90, -0.05, 0.32, 4.42, -3.22, -3.10)  # left metal door
+    box(bm_doors, 0.05, 1.90, 0.32, 4.42, -3.22, -3.10)  # right metal door
+    box(bm_doors, -0.30, -0.14, 1.95, 2.65, -3.34, -3.22)  # left handle
+    box(bm_doors, 0.14, 0.30, 1.95, 2.65, -3.34, -3.22)  # right handle
+    for sx in (-1, 1):  # front vent louvers
+        cx = sx * 3.05
+        box(bm_doors, cx - 0.58, cx + 0.58, 3.40, 4.55, -3.20, -3.10)
+        for ly in (3.55, 3.92, 4.28):
+            box(bm_doors, cx - 0.48, cx + 0.48, ly, ly + 0.14, -3.30, -3.20)
+    box(bm_doors, -2.35, 2.35, 4.95, 5.42, -3.26, -3.10)  # nameplate bar
+    box(bm_doors, 4.24, 4.92, 2.15, 2.35, -1.85, 1.85)  # exterior tool shelf
+    for z in (-1.35, 1.35):
+        ck.beam(bm_doors, (4.24, 1.45, z), (4.82, 2.15, z), 0.10)
+    doors = obj_of("Doors", bm_doors, (0.18, 0.21, 0.25), 0.50, 0.55, 0.0)
+    return {"Walls": walls, "Roof": roof, "Doors": doors}
+
+
+def hydraulic_shear():
+    """Season 1 Ironworks hydraulic scrap shear stand with H-frame base, angled upper jaw & hydraulic piston."""
+    bm_frame = bmesh.new()
+    for z0, z1 in ((-2.5, -1.6), (1.4, 2.3)):  # H-frame skids
+        box(bm_frame, -3.0, 3.0, 0.0, 0.45, z0, z1)
+    box(bm_frame, -1.15, 1.15, 0.0, 0.45, -1.6, 1.4)  # H-frame spine
+    for sx in (-2.5, 2.5):
+        for sz in (-2.05, 1.85):
+            box(bm_frame, sx - 0.30, sx + 0.30, 0.45, 0.62, sz - 0.30, sz + 0.30)  # anchor pads
+    for sx in (-1.50, 1.50):  # gantry columns
+        box(bm_frame, sx - 0.35, sx + 0.35, 0.45, 6.40, -0.55, 1.15)
+    box(bm_frame, -2.05, 2.05, 5.95, 6.65, -0.70, 1.25)  # top crosshead
+    box(bm_frame, -0.95, 0.95, 0.45, 2.20, -2.55, 0.25)  # lower anvil pedestal
+    box(bm_frame, -0.88, 0.88, 2.20, 2.50, -2.45, -0.15)  # fixed lower shear bed
+    box(bm_frame, -1.15, 1.15, 1.20, 3.55, 1.15, 2.05)  # rear hazard shroud
+    box(bm_frame, 1.85, 2.45, 2.10, 3.45, -0.35, 0.65)  # side control cabinet
+    frame = obj_of("Frame", bm_frame, (0.90, 0.50, 0.08), 0.48, 0.35, 0.0)
+
+    bm_jaw = bmesh.new()
+    # Angled upper shear jaw beam pivoting at (z=0.75, y=3.20) and extending forward to sharp open blade nose (z=-2.65)
+    pts = [(-0.72, 3.25, 1.45), (-0.72, 4.45, 1.45), (-0.72, 3.65, -2.65), (-0.72, 4.85, -2.45)]
+    for x0, x1 in ((-0.72, 0.72),):
+        vs_l = [bm_jaw.verts.new(ck.B(x0, y, z)) for _, y, z in pts]
+        vs_r = [bm_jaw.verts.new(ck.B(x1, y, z)) for _, y, z in pts]
+        bm_jaw.faces.new([vs_l[0], vs_l[2], vs_l[3], vs_l[1]])
+        bm_jaw.faces.new([vs_r[0], vs_r[1], vs_r[3], vs_r[2]])
+        bm_jaw.faces.new([vs_l[0], vs_r[0], vs_r[2], vs_l[2]])
+        bm_jaw.faces.new([vs_l[1], vs_l[3], vs_r[3], vs_r[1]])
+        bm_jaw.faces.new([vs_l[0], vs_l[1], vs_r[1], vs_r[0]])
+        bm_jaw.faces.new([vs_l[2], vs_r[2], vs_r[3], vs_l[3]])
+    bmesh.ops.recalc_face_normals(bm_jaw, faces=bm_jaw.faces)
+    wheel_x(bm_jaw, 0.0, 3.20, 0.75, 0.42, 4.0, 10)  # main pivot pin through gantry columns
+    for tz in (-2.05, -1.25, -0.45):  # hardened shear blade teeth along lower jaw edge
+        ty = 3.56 - (tz + 2.05) * 0.10
+        box(bm_jaw, -0.82, -0.72, ty - 0.12, ty + 0.18, tz - 0.16, tz + 0.16)
+        box(bm_jaw, 0.72, 0.82, ty - 0.12, ty + 0.18, tz - 0.16, tz + 0.16)
+    jaw = obj_of("Jaw", bm_jaw, (0.16, 0.17, 0.20), 0.45, 0.70, 0.0)
+
+    bm_piston = bmesh.new()
+    box(bm_piston, -0.55, 0.55, 5.65, 5.95, -0.65, 0.15)  # top clevis mount under crosshead
+    cyl_between(bm_piston, (0.0, 5.80, -0.35), (0.0, 5.05, -1.10), 0.44, 0.44, 10)  # cylinder barrel
+    cyl_between(bm_piston, (0.0, 5.10, -1.05), (0.0, 4.25, -1.85), 0.21, 0.21, 10)  # chrome piston rod
+    box(bm_piston, -0.45, 0.45, 4.05, 4.45, -2.05, -1.55)  # jaw clevis bracket
+    bmesh.ops.recalc_face_normals(bm_piston, faces=bm_piston.faces)
+    piston = obj_of("Piston", bm_piston, (0.82, 0.85, 0.90), 0.22, 0.88, 0.0, True)
+    return {"Frame": frame, "Jaw": jaw, "Piston": piston}
+
+
+def press_wreck():
+    """Season 1 Ironworks compacted crushed-chassis press wreck bundle with buckled slabs & axle stub."""
+    bm_shell = bmesh.new()
+    box(bm_shell, -3.15, 3.15, 0.0, 0.72, -2.75, 2.75)  # flat grounded chassis pan
+    tilted_box(bm_shell, 0.04, 1.08, 0.02, 3.20, 0.40, 2.82, rx=0.03, ry=0.04, rz=-0.03)
+    tilted_box(bm_shell, -0.08, 1.78, -0.06, 3.05, 0.38, 2.58, rx=-0.04, ry=-0.05, rz=0.04)
+    tilted_box(bm_shell, 0.02, 2.40, 0.08, 2.88, 0.32, 2.25, rx=0.05, ry=0.04, rz=-0.03)
+    tilted_box(bm_shell, -0.85, 1.28, -2.25, 1.55, 0.48, 0.65, rx=0.14, ry=-0.10, rz=0.08)
+    bmesh.ops.recalc_face_normals(bm_shell, faces=bm_shell.faces)
+    shell = obj_of("Shell", bm_shell, (0.24, 0.42, 0.46), 0.72, 0.35, 0.06)
+
+    bm_bands = bmesh.new()
+    for z in (-1.65, 0.0, 1.65):  # baler compression straps hugging shell tightly with non-coplanar corners
+        box(bm_bands, -3.38, 3.38, 2.72, 2.90, z - 0.14, z + 0.14)
+        for sx in (-1, 1):
+            x0, x1 = (3.20, 3.38) if sx > 0 else (-3.38, -3.20)
+            box(bm_bands, x0, x1, 0.08, 2.72, z - 0.14, z + 0.14)
+    ck.beam(bm_bands, (-2.55, 0.42, -2.96), (2.35, 2.10, -2.86), 0.14)  # twisted front bumper strap
+    bands = obj_of("Bands", bm_bands, (0.14, 0.15, 0.17), 0.55, 0.65, 0.0)
+
+    bm_trim = bmesh.new()
+    cyl_between(bm_trim, (2.20, 1.18, -0.95), (3.85, 1.26, -1.05), 0.22, 0.20, 10)  # protruding axle stub
+    wheel_x(bm_trim, 3.72, 1.26, -1.05, 0.92, 0.38, 12)  # protruding crushed wheel rim
+    wheel_x(bm_trim, 3.88, 1.26, -1.05, 0.52, 0.16, 10)  # hub cap
+    cyl_between(bm_trim, (-2.40, 0.85, 1.05), (-3.65, 0.98, 1.15), 0.18, 0.15, 8)  # opposite suspension stub
+    box(bm_trim, -0.90, 0.85, 0.35, 0.68, -3.38, -2.65)  # crushed bumper bracket / exhaust stub
+    bmesh.ops.recalc_face_normals(bm_trim, faces=bm_trim.faces)
+    trim = obj_of("Trim", bm_trim, (0.64, 0.66, 0.70), 0.42, 0.75, 0.0, True)
+    return {"Shell": shell, "Bands": bands, "Trim": trim}
+
+
+def crew_trophy():
+    """Season 1 stepped timber/steel yard plinth topped with a golden wrench/wheel emblem."""
+    bm_base = bmesh.new()
+    box(bm_base, -2.20, 2.20, 0.0, 0.75, -2.20, 2.20)  # bottom timber plinth
+    box(bm_base, -1.65, 1.65, 0.75, 2.15, -1.65, 1.65)  # mid pedestal tier
+    box(bm_base, -1.25, 1.25, 2.15, 2.75, -1.25, 1.25)  # top pedestal cap
+    for sx in (-1.62, 1.62):  # corner pilasters (stop below y=2.15 to avoid coplanar z-fighting)
+        for sz in (-1.62, 1.62):
+            box(bm_base, sx - 0.12, sx + 0.12, 0.75, 2.10, sz - 0.12, sz + 0.12)
+    box(bm_base, -1.05, 1.05, 1.02, 1.88, -1.80, -1.65)  # front plaque backing
+    base = obj_of("Base", bm_base, (0.28, 0.21, 0.15), 0.82, 0.15, 0.0)
+
+    bm_trophy = bmesh.new()
+    cyl(bm_trophy, 0, 0, 0.76, 2.75, 3.05, 12)  # collar
+    cyl(bm_trophy, 0, 0, 0.40, 3.05, 3.45, 10)  # stem
+    box(bm_trophy, -0.84, 0.84, 1.16, 1.74, -1.88, -1.80)  # front gold plaque plate
+    # Golden wheel ring centered at (0, 4.75, 0), facing -Z
+    n_seg = 12
+    r_in, r_out, cy, hz = 0.96, 1.36, 4.75, 0.22
+    for i in range(n_seg):
+        a0, a1 = i * 6.2832 / n_seg, (i + 1) * 6.2832 / n_seg
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        pts_f = [
+            bm_trophy.verts.new(ck.B(r_in * c0, cy + r_in * s0, -hz)),
+            bm_trophy.verts.new(ck.B(r_out * c0, cy + r_out * s0, -hz)),
+            bm_trophy.verts.new(ck.B(r_out * c1, cy + r_out * s1, -hz)),
+            bm_trophy.verts.new(ck.B(r_in * c1, cy + r_in * s1, -hz)),
+        ]
+        pts_b = [
+            bm_trophy.verts.new(ck.B(r_in * c0, cy + r_in * s0, hz)),
+            bm_trophy.verts.new(ck.B(r_out * c0, cy + r_out * s0, hz)),
+            bm_trophy.verts.new(ck.B(r_out * c1, cy + r_out * s1, hz)),
+            bm_trophy.verts.new(ck.B(r_in * c1, cy + r_in * s1, hz)),
+        ]
+        bm_trophy.faces.new(pts_f)
+        bm_trophy.faces.new(pts_b[::-1])
+        bm_trophy.faces.new([pts_f[1], pts_b[1], pts_b[2], pts_f[2]])
+        bm_trophy.faces.new([pts_f[0], pts_f[3], pts_b[3], pts_b[0]])
+    ck.cyl_z(bm_trophy, 0.0, cy, 0.34, -0.26, 0.26, 10)  # wheel hub
+    for ang in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):  # 4 wheel spokes
+        ck.beam(bm_trophy, (0.0, cy, 0.0), (1.02 * math.cos(ang), cy + 1.02 * math.sin(ang), 0.0), 0.10)
+    # Crossed golden open-end mechanic wrench proudly in front (-Z) with C-jaw prongs
+    ck.beam(bm_trophy, (-1.05, 3.70, -0.36), (1.05, 5.80, -0.36), 0.13)
+    for cx, cy_w, sgn in ((1.15, 5.90, 1.0), (-1.15, 3.60, -1.0)):
+        tilted_box(bm_trophy, cx - 0.08 * sgn, cy_w - 0.08 * sgn, -0.36, 0.34, 0.16, 0.14, rz=0.785)  # jaw neck
+        tilted_box(bm_trophy, cx + 0.06 * sgn, cy_w + 0.32 * sgn, -0.36, 0.24, 0.10, 0.14, rz=0.785)  # upper jaw prong
+        tilted_box(bm_trophy, cx + 0.32 * sgn, cy_w + 0.06 * sgn, -0.36, 0.24, 0.10, 0.14, rz=0.785)  # lower jaw prong
+    bmesh.ops.recalc_face_normals(bm_trophy, faces=bm_trophy.faces)
+    trophy = obj_of("Trophy", bm_trophy, (0.96, 0.76, 0.18), 0.24, 0.88, 0.0, True)
+    return {"Base": base, "Trophy": trophy}
+
+
+def dust_beacon():
+    """Season 1 Dustbowl desert storm warning tripod mast with solar battery box & glowing amber beacon."""
+    bm_mast = bmesh.new()
+    rad = 2.35
+    angles = (math.radians(-150), math.radians(-30), math.radians(90))
+    feet = [(rad * math.cos(a), 0.15, rad * math.sin(a)) for a in angles]
+    tops = [(0.28 * math.cos(a), 4.35, 0.28 * math.sin(a)) for a in angles]
+    for fx, _, fz in feet:
+        box(bm_mast, fx - 0.32, fx + 0.32, 0.0, 0.24, fz - 0.32, fz + 0.32)  # tripod footpads
+    for f_pt, t_pt in zip(feet, tops):
+        ck.beam(bm_mast, f_pt, t_pt, 0.14)
+    # Cross-brace ring at mid height
+    braces = [(1.45 * math.cos(a), 1.80, 1.45 * math.sin(a)) for a in angles]
+    for i in range(3):
+        ck.beam(bm_mast, braces[i], braces[(i + 1) % 3], 0.09)
+    cyl(bm_mast, 0, 0, 0.52, 4.15, 4.55, 10)  # tripod collar hub
+    cyl(bm_mast, 0, 0, 0.24, 1.85, 9.20, 10, 0.72)  # central pole
+    for y in (5.6, 6.9, 8.2):  # lattice cross-arms
+        box(bm_mast, -0.85, 0.85, y, y + 0.14, -0.10, 0.10)
+    box(bm_mast, -0.78, 0.78, 2.00, 3.05, -0.95, 0.15)  # solar battery box
+    box(bm_mast, -0.14, 0.14, 3.05, 3.55, -0.58, -0.28)  # solar mount post
+    tilted_box(bm_mast, 0.0, 3.60, -0.45, 0.95, 0.08, 0.65, rx=0.35)  # angled solar panel facing -Z/+Y
+    cyl(bm_mast, 0, 0, 0.68, 9.15, 9.45, 12)  # top beacon mount flange
+    bmesh.ops.recalc_face_normals(bm_mast, faces=bm_mast.faces)
+    mast = obj_of("Mast", bm_mast, (0.48, 0.45, 0.40), 0.62, 0.55, 0.0)
+
+    bm_dome = bmesh.new()
+    cyl(bm_dome, 0, 0, 0.52, 9.45, 10.05, 12, 0.92)  # amber lens drum
+    cyl(bm_dome, 0, 0, 0.48, 10.05, 10.45, 12, 0.42)  # rounded dome top
+    dome = obj_of("Dome", bm_dome, (1.0, 0.48, 0.04), 0.20, 0.0, 0.0, True)
+    return {"Mast": mast, "Dome": dome}
+
+
 PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crate, Pallet=pallet, Cone=cone, JerryCan=jerrycan, ScrapHeap=scrap_heap, CrushedCube=crushed_cube,
              ScrapBin=scrap_bin, Container=container, Crane=crane, FenceSection=fence, Shack=shack, FuelPump=fuel_pump, WorkBench=workbench, SignPost=sign_post, Wreck=wreck, Forklift=forklift, StreetLamp=street_lamp, JerseyBarrier=jersey_barrier, CableDrum=cable_drum, EngineHoist=engine_hoist, ToolChest=tool_chest, PipeStack=pipe_stack, WaterTank=water_tank, Billboard=billboard,
-             BarrelRust=barrel_rust, BarrelHazard=barrel_hazard, TyreWall=tyre_wall, TyreBig=tyre_big, FenceWood=fence_wood, FenceRust=fence_rust, FenceSteel=fence_steel)
+             BarrelRust=barrel_rust, BarrelHazard=barrel_hazard, TyreWall=tyre_wall, TyreBig=tyre_big, FenceWood=fence_wood, FenceRust=fence_rust, FenceSteel=fence_steel,
+             CrewShed=crew_shed, HydraulicShear=hydraulic_shear, PressWreck=press_wreck, CrewTrophy=crew_trophy, DustBeacon=dust_beacon)
 
 
 
@@ -602,7 +855,7 @@ def main(out, only=None):
     for i, name in enumerate(names):
         col, row = i % 7, i // 7
         for o in PROPS[name]().values():
-            o.location = Vector(ck.B(-48 + col * 16, 0, -36 + row * 20))
+            o.location = Vector(ck.B(-48 + col * 16, 0, -40 + row * 16))
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.72, 0.76, 0.82, 1)
@@ -614,7 +867,7 @@ def main(out, only=None):
     bpy.context.scene.collection.objects.link(sun)
     bpy.ops.mesh.primitive_plane_add(size=400, location=ck.B(0, 0, 0))
     bpy.context.object.data.materials.append(ck.material("floor", (0.55, 0.48, 0.4), 0.9))
-    sk.render(os.path.join(out, "props_sheet.png"), 1800, 1000, ck.B(0, 80, 85), ck.B(0, 2.0, -8), lens=30, samples=48)
+    sk.render(os.path.join(out, "props_sheet.png"), 1800, 1000, ck.B(0, 105, 115), ck.B(0, 2.0, 0), lens=28, samples=48)
 
 
 if __name__ == "__main__":

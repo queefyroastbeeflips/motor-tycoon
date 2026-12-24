@@ -74,7 +74,8 @@ PROP_COLORS = {
     "EngineHoist_Chain": (0.38, 0.40, 0.44, 0.4, 0.8),
     "FenceSection_Posts": (0.46, 0.48, 0.52, 0.5, 0.7),
     "FenceSection_Mesh": (0.62, 0.64, 0.68, 0.5, 0.8),
-    "Forklift_Body": (0.92, 0.68, 0.08, 0.45, 0.2),
+    "Forklift_Body": (0.95, 0.68, 0.06, 0.42, 0.20),
+    "Forklift_Trim": (0.14, 0.15, 0.18, 0.52, 0.55),
     "Forklift_Mast": (0.18, 0.19, 0.22, 0.55, 0.5),
     "Forklift_Forks": (0.35, 0.37, 0.40, 0.45, 0.75),
     "Forklift_Wheels": (0.04, 0.04, 0.045, 0.9, 0.0),
@@ -105,9 +106,22 @@ PROP_COLORS = {
     "Wreck_Shell": (0.46, 0.22, 0.14, 0.88, 0.25),
     "Wreck_Rust": (0.14, 0.06, 0.03, 0.95, 0.1),
     "Wreck_Blocks": (0.46, 0.46, 0.45, 0.9, 0.0),
-    "UtilityTrailer_Body": (0.34, 0.38, 0.42, 0.55, 0.4),
-    "UtilityTrailer_Trim": (0.10, 0.11, 0.13, 0.7, 0.3),
-    "UtilityTrailer_LampR": (0.85, 0.08, 0.08, 0.3, 0.0),
+    "UtilityTrailer_Body": (0.24, 0.38, 0.50, 0.42, 0.45),
+    "UtilityTrailer_Trim": (0.09, 0.10, 0.12, 0.65, 0.45),
+    "UtilityTrailer_LampR": (0.92, 0.10, 0.08, 0.25, 0.0),
+    "CrewShed_Walls": (0.36, 0.44, 0.48, 0.72, 0.35),
+    "CrewShed_Roof": (0.78, 0.34, 0.14, 0.60, 0.35),
+    "CrewShed_Doors": (0.18, 0.21, 0.25, 0.50, 0.55),
+    "HydraulicShear_Frame": (0.90, 0.50, 0.08, 0.48, 0.35),
+    "HydraulicShear_Jaw": (0.16, 0.17, 0.20, 0.45, 0.70),
+    "HydraulicShear_Piston": (0.82, 0.85, 0.90, 0.22, 0.88),
+    "PressWreck_Shell": (0.24, 0.42, 0.46, 0.72, 0.35),
+    "PressWreck_Bands": (0.14, 0.15, 0.17, 0.55, 0.65),
+    "PressWreck_Trim": (0.64, 0.66, 0.70, 0.42, 0.75),
+    "CrewTrophy_Base": (0.28, 0.21, 0.15, 0.82, 0.15),
+    "CrewTrophy_Trophy": (0.96, 0.76, 0.18, 0.24, 0.88),
+    "DustBeacon_Mast": (0.44, 0.41, 0.36, 0.62, 0.55),
+    "DustBeacon_Dome": (1.00, 0.46, 0.03, 0.20, 0.00),
 }
 
 RUST_PALETTE = [
@@ -351,7 +365,7 @@ def material_for_obj(filename, target):
         clean = re.sub(r"^(prop_|part_)", "", stem)
         if clean in PROP_COLORS:
             r, g, b, rough, metal = PROP_COLORS[clean]
-            emit = 1.6 if "Glow" in clean or "Lamp" in clean else 0.0
+            emit = 1.1 if "Dome" in clean else (1.6 if "Glow" in clean or "Lamp" in clean else 0.0)
             return make_mat(stem, (r, g, b), rough, metal, emit)
     return make_mat(stem, (0.62, 0.64, 0.68), 0.55, 0.2)
 
