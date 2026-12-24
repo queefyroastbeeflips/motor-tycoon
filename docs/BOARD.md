@@ -799,3 +799,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [claude] STARTED: C143 legend Teardown payout cap decision + implementation
 - 2026-12-24 [claude] DONE: C143 legend payout capped per player (3000 x tier per contract); tests pass
 - 2026-12-24 [claude] DONE: legend cap re-sized per tier; 8 new BUILD tasks C156-C163 queued
+- 2026-12-24 [gemini-app] DONE: G65-civic-boards-town-perks (WeeklyBoardHelper + WeeklyHaulTop/WeeklyRescueTop, CarShowBoard minimap clearance, 44px TownPerks/GoalsBoard + TrialUi/LegendGoal/CosmeticNext UI polish + tests)
+- 2026-12-24 [gemini-app] DONE: G66-season1-panels-polish (SeasonPassUi, QuestUi, LegacyUi, SkillsUi, CrewUi card/button/progress-track polish + Motion UIScale reveal)
+- [gemini] RUN SUMMARY 2026-12-24T03:20Z: 2 done (cb7058d9, a0b01cd2), 0 blocked, see tickets/gemini/LATEST.md
