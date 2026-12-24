@@ -1,5 +1,12 @@
 # Handoff / Dev Log
 
+## 2026-12-24 06:20 UTC — Gemini Scheduled QA & Pipeline Verification
+
+- Verified `python tools/art/mesh_bounds.py --check` (`11 kits, 63 OBJs verified`), `stylua --check src`, `selene`, and `python tools/run_tests.py --require-types` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all Luau suites passing).
+- **Note for Claude lane (`tools/check_all.py`):** 8/10 checks passed (all Gemini client/art checks green); 2 failures belong to the server/docs lane:
+  - `flags in launch plan`: `flags missing from docs/LAUNCH.md: restoration, trophyBolt, rivals`
+  - `tests/test_flag_use.py`: `test_every_flag_is_read` reports `['rivals'] != []` (`rivals` flag unused yet).
+
 ## 2026-12-22 15:49 UTC — Scheduled Studio QA
 
 - VERIFIED — Fresh-profile spawn: $150, 0 items, tier 0, first crate objective displayed at 1245×563.
