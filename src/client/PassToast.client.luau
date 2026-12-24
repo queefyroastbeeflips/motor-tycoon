@@ -4,7 +4,9 @@
 -- into one toast. No tween or movement, so reduced motion is respected by construction.
 local Players = game:GetService("Players")
 
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Helper = require(script.Parent:WaitForChild("PassHelper"))
+local P = UiKit.PALETTE
 
 local MERGE = 1.2
 local SHOW = 2.5
@@ -20,17 +22,26 @@ gui.Parent = playerGui
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 96)
-label.Size = UDim2.fromOffset(180, 26)
-label.BackgroundTransparency = 0.35
-label.BackgroundColor3 = Color3.fromRGB(20, 24, 30)
-label.TextColor3 = Color3.fromRGB(255, 214, 90)
-label.Font = Enum.Font.GothamBold
-label.TextSize = 16
+label.Size = UDim2.fromOffset(200, 28)
+label.BackgroundTransparency = 0.2
+label.BackgroundColor3 = P.CARD
+label.TextColor3 = P.GOLD
+label.Font = UiKit.FONTS.BOLD
+label.TextSize = 15
 label.Visible = false
 label.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
+local stroke = Instance.new("UIStroke")
+stroke.Color = P.GOLD
+stroke.Thickness = 1
+stroke.Transparency = 0.45
+stroke.Parent = label
+local pad = Instance.new("UIPadding")
+pad.PaddingLeft = UDim.new(0, 8)
+pad.PaddingRight = UDim.new(0, 8)
+pad.Parent = label
 
 local last: number? = nil
 local pending = 0

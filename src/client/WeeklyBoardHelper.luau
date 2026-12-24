@@ -122,4 +122,23 @@ function WeeklyBoardHelper.rightDockTopY(viewportY: number, isPhone: boolean): n
 	return 14 + minimapSize + 42
 end
 
+-- Responsive slot positioning for compact right-side status chips (slot 1 = WeatherChip, slot 2 = NightWreckMarker).
+-- Places chips left of MinimapRing on >= 520 px screens and stacks cleanly below MinimapRing on narrow phones.
+function WeeklyBoardHelper.rightChipOffset(
+	viewportX: number,
+	viewportY: number,
+	isPhone: boolean,
+	slot: number
+): (number, number)
+	local minimapSize = if viewportY > 0 and viewportY < 500
+		then 100
+		elseif isPhone then Minimap.SIZE_PHONE
+		else Minimap.SIZE_PC
+	local safeSlot = math.max(1, math.floor(slot))
+	if viewportX >= 520 then
+		return -(14 + minimapSize + 10), 14 + (safeSlot - 1) * 32
+	end
+	return -14, WeeklyBoardHelper.rightDockTopY(viewportY, isPhone) + (safeSlot - 1) * 32
+end
+
 return WeeklyBoardHelper

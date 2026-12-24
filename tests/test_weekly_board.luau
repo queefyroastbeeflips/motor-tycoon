@@ -52,6 +52,25 @@ check(
 check(Helper.rightDockTopY(640, true) >= 14 + 120 + 30, "phone portrait docks below 120 px minimap")
 check(Helper.rightDockTopY(1080, false) >= 14 + 170 + 30, "desktop docks below 170 px minimap")
 
+-- 4b. Compact right-chip clearance (left of minimap on >= 520 px, stacked below on 360x640 phone).
+local pxOff, pyOff1 = Helper.rightChipOffset(360, 640, true, 1)
+local pxOff2, pyOff2 = Helper.rightChipOffset(360, 640, true, 2)
+check(
+	pxOff == -14 and pxOff2 == -14 and pyOff1 >= 14 + 120 + 30 and pyOff2 > pyOff1,
+	"360x640 phone stacks right chips safely below minimap"
+)
+local lxOff, lyOff1 = Helper.rightChipOffset(640, 360, true, 1)
+local _, lyOff2 = Helper.rightChipOffset(640, 360, true, 2)
+check(
+	lxOff <= -(14 + 100 + 8) and lyOff1 == 14 and lyOff2 > lyOff1,
+	"640x360 landscape places right chips clearly left of 100 px minimap"
+)
+local dxOff, dyOff1 = Helper.rightChipOffset(1920, 1080, false, 1)
+check(
+	dxOff <= -(14 + 170 + 8) and dyOff1 == 14,
+	"1920x1080 desktop places right chips clearly left of 170 px minimap"
+)
+
 -- 5. Client script wiring checks (UI contracts, zero direct TweenService).
 local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
 	or _G.CLIENT_UI_SOURCES
@@ -65,6 +84,9 @@ if type(CLIENT_SOURCES) == "table" then
 			"TownPerks.client.luau",
 			"GoalsBoard.client.luau",
 			"TrialUi.client.luau",
+			"WeatherChip.client.luau",
+			"NightWreckMarker.client.luau",
+			"EventResult.client.luau",
 		}
 	do
 		local src = CLIENT_SOURCES[fname]

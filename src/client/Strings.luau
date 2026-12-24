@@ -271,6 +271,7 @@ Strings.TEXT = {
 	CAR_SHOW_TITLE = "Car Show Top Garages",
 	TOWN_BUTTON = "Town",
 	TOWN_PERKS_TITLE = "Town Reputation",
+	NIGHT_WRECK_GLOWING = "GLOWING",
 } :: { [string]: string }
 
 Strings.TIPS = {

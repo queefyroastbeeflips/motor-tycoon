@@ -28,6 +28,12 @@ card.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = card
+local stroke = Instance.new("UIStroke")
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.Color = P.GOLD
+stroke.Thickness = 1.5
+stroke.Transparency = 0.35
+stroke.Parent = card
 UiKit.fit(card, 340, 170)
 UiKit.enforce(gui)
 
