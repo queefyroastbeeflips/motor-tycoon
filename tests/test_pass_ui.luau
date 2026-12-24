@@ -40,3 +40,43 @@ check(
 )
 check(H.claimToast(P, 1, "f1", "f1,f2,p2") == "Claimed 2 rewards", "two new")
 check(H.claimToast(P, 1, "", "f99,x1,p0") == nil, "junk keys ignored")
+
+-- G71: static wiring assertions for PassUi visual parity & StatsUi Season 1 integration
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+
+if type(CLIENT_SOURCES) == "table" then
+	local passSrc = CLIENT_SOURCES["PassUi.client.luau"]
+	check(type(passSrc) == "string", "PassUi.client.luau source available")
+	if type(passSrc) == "string" then
+		check(string.find(passSrc, "P.RED", 1, true) ~= nil, "PassUi styles close with P.RED")
+		check(string.find(passSrc, "P.TRACK", 1, true) ~= nil, "PassUi styles bar with P.TRACK")
+		check(string.find(passSrc, "wireFeedback", 1, true) ~= nil, "PassUi wires feedback")
+		check(
+			string.find(passSrc, "PanelScale", 1, true) ~= nil
+				and string.find(passSrc, "Motion.isReduced", 1, true) ~= nil
+				and string.find(passSrc, "Motion.tween", 1, true) ~= nil,
+			"PassUi uses PanelScale + Motion.isReduced + Motion.tween reveal"
+		)
+	end
+
+	local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"]
+	check(type(statsSrc) == "string", "StatsUi.client.luau source available")
+	if type(statsSrc) == "string" then
+		check(
+			string.find(statsSrc, "LegacyStars", 1, true) ~= nil,
+			"StatsUi reads LegacyStars attribute"
+		)
+		check(
+			string.find(statsSrc, "SkillRank_", 1, true) ~= nil,
+			"StatsUi reads SkillRank_ attributes"
+		)
+		check(string.find(statsSrc, "ToggleSkills", 1, true) ~= nil, "StatsUi fires ToggleSkills")
+		check(string.find(statsSrc, "ToggleLegacy", 1, true) ~= nil, "StatsUi fires ToggleLegacy")
+		check(
+			string.find(statsSrc, "TITLES_EMPTY", 1, true) ~= nil,
+			"StatsUi uses Strings.t('TITLES_EMPTY')"
+		)
+	end
+end

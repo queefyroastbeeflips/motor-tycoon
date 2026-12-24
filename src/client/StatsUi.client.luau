@@ -8,9 +8,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
-local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
-local LapRun =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local LapRun = require(Config:WaitForChild("LapRun"))
+local SkillRanks = require(Config:WaitForChild("SkillRanks"))
+local Legacy = require(Config:WaitForChild("Legacy"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 
 local player = Players.LocalPlayer
@@ -87,7 +90,7 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 frame.Parent = gui
 round(frame, 10)
-addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+addStroke(frame, P.GOLD, 1.5, 0.35)
 UiKit.fit(frame, 480, 440)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -125,12 +128,16 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundTransparency = 1
+close.BackgroundColor3 = P.RED
+close.BackgroundTransparency = 0
+close.BorderSizePixel = 0
 close.TextColor3 = P.TEXT
 close.Font = Enum.Font.GothamBold
 close.TextSize = 22
 close.Text = Strings.t("CLOSE")
 close.Parent = frame
+round(close, 8)
+UiKit.wireFeedback(close, "click")
 
 -- This session's time sits in the title row; cards and titles scroll together so short phone screens keep both usable.
 local stats = text(frame, UDim2.new(0.45, -54, 0, 24), UDim2.new(0.55, 0, 0, 13), 14, false)
@@ -262,8 +269,227 @@ do
 	table.insert(cardValues, value)
 end
 
+local seasonSection = Instance.new("Frame")
+seasonSection.Name = "SeasonSection"
+seasonSection.LayoutOrder = 2
+seasonSection.Size = UDim2.new(1, -8, 0, 0)
+seasonSection.AutomaticSize = Enum.AutomaticSize.Y
+seasonSection.BackgroundTransparency = 1
+seasonSection.Visible = false
+seasonSection.Parent = bodyScroll
+local seasonLayout = Instance.new("UIListLayout")
+seasonLayout.Padding = UDim.new(0, 6)
+seasonLayout.SortOrder = Enum.SortOrder.LayoutOrder
+seasonLayout.Parent = seasonSection
+
+local seasonHeader = Instance.new("Frame")
+seasonHeader.Name = "SeasonHeader"
+seasonHeader.LayoutOrder = 0
+seasonHeader.Size = UDim2.new(1, 0, 0, 50)
+seasonHeader.BackgroundColor3 = P.CARD
+seasonHeader.BorderSizePixel = 0
+seasonHeader.Parent = seasonSection
+round(seasonHeader, 8)
+addStroke(seasonHeader, P.GOLD, 1, 0.35)
+
+local seasonHeaderLabel =
+	text(seasonHeader, UDim2.new(1, -166, 0, 42), UDim2.fromOffset(10, 4), 14, true)
+seasonHeaderLabel.TextColor3 = P.GOLD
+seasonHeaderLabel.TextWrapped = true
+seasonHeaderLabel.TextScaled = true
+do
+	local hdrLimit = Instance.new("UITextSizeConstraint")
+	hdrLimit.MaxTextSize = 14
+	hdrLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	hdrLimit.Parent = seasonHeaderLabel
+end
+
+local function makeSeasonQuickBtn(
+	name: string,
+	labelText: string,
+	pos: UDim2,
+	guiName: string,
+	eventName: string
+): TextButton
+	local btn = Instance.new("TextButton")
+	btn.Name = name
+	btn.Position = pos
+	btn.Size = UDim2.fromOffset(72, 44)
+	btn.BackgroundColor3 = P.BLUE
+	btn.BorderSizePixel = 0
+	btn.TextColor3 = P.TEXT
+	btn.Font = F.BOLD
+	btn.TextSize = 14
+	btn.Text = labelText
+	btn.Parent = seasonHeader
+	round(btn, 8)
+	UiKit.wireFeedback(btn, "click")
+	btn.Activated:Connect(function()
+		local targetGui = playerGui:FindFirstChild(guiName)
+		local ev = if targetGui then targetGui:FindFirstChild(eventName) else nil
+		if ev and ev:IsA("BindableEvent") then
+			ev:Fire()
+		end
+	end)
+	return btn
+end
+
+local skillsQuickBtn = makeSeasonQuickBtn(
+	"SkillsQuickBtn",
+	"Skills",
+	UDim2.new(1, -150, 0, 3),
+	"SkillsUi",
+	"ToggleSkills"
+)
+local legacyQuickBtn = makeSeasonQuickBtn(
+	"LegacyQuickBtn",
+	"Legacy",
+	UDim2.new(1, -74, 0, 3),
+	"LegacyUi",
+	"ToggleLegacy"
+)
+skillsQuickBtn.NextSelectionRight = legacyQuickBtn
+legacyQuickBtn.NextSelectionLeft = skillsQuickBtn
+
+type SkillRowRefs = {
+	skill: SkillRanks.Skill,
+	row: Frame,
+	stroke: UIStroke,
+	titleLabel: TextLabel,
+	countLabel: TextLabel,
+	fill: Frame,
+}
+local skillRows: { SkillRowRefs } = {}
+for idx, skill in SkillRanks.SKILLS do
+	local row = Instance.new("Frame")
+	row.Name = "SkillRow_" .. skill.id
+	row.LayoutOrder = idx
+	row.Size = UDim2.new(1, 0, 0, 44)
+	row.BackgroundColor3 = P.CARD
+	row.BorderSizePixel = 0
+	row.Parent = seasonSection
+	round(row, 8)
+	local rowStroke = addStroke(row, P.ROW, 1, 0.35)
+
+	local sTitle = text(row, UDim2.new(0.55, -12, 0, 20), UDim2.fromOffset(10, 4), 14, true)
+	sTitle.TextTruncate = Enum.TextTruncate.AtEnd
+	sTitle.Text = skill.name
+
+	local sCount = text(row, UDim2.new(0.45, -12, 0, 20), UDim2.new(0.55, 2, 0, 4), 13, false)
+	sCount.TextXAlignment = Enum.TextXAlignment.Right
+	sCount.TextColor3 = P.MUTED
+	sCount.TextTruncate = Enum.TextTruncate.AtEnd
+	sCount.Text = "0"
+
+	local track = Instance.new("Frame")
+	track.Position = UDim2.fromOffset(10, 28)
+	track.Size = UDim2.new(1, -20, 0, 8)
+	track.BackgroundColor3 = P.TRACK
+	track.BorderSizePixel = 0
+	track.ClipsDescendants = true
+	track.Parent = row
+	round(track, 4)
+
+	local sFill = Instance.new("Frame")
+	sFill.Size = UDim2.fromScale(0, 1)
+	sFill.BackgroundColor3 = P.GOLD
+	sFill.BorderSizePixel = 0
+	sFill.Parent = track
+	round(sFill, 4)
+
+	table.insert(skillRows, {
+		skill = skill,
+		row = row,
+		stroke = rowStroke,
+		titleLabel = sTitle,
+		countLabel = sCount,
+		fill = sFill,
+	})
+end
+
+local function formatCount(n: number): string
+	local s = tostring(math.floor(n))
+	local out = ""
+	for i = 1, #s do
+		out ..= string.sub(s, i, i)
+		local left = #s - i
+		if left > 0 and left % 3 == 0 then
+			out ..= ","
+		end
+	end
+	return out
+end
+
+local function hasSeason1Attributes(): boolean
+	if typeof(player:GetAttribute("LegacyStars")) == "number" then
+		return true
+	end
+	for _, skill in SkillRanks.SKILLS do
+		if
+			typeof(player:GetAttribute("SkillRank_" .. skill.id)) == "number"
+			or typeof(player:GetAttribute("SkillCount_" .. skill.id)) == "number"
+		then
+			return true
+		end
+	end
+	return false
+end
+
+local function refreshSeasonSection()
+	local visible = hasSeason1Attributes()
+	seasonSection.Visible = visible
+	if not visible then
+		return
+	end
+	local starsRaw = player:GetAttribute("LegacyStars")
+	local starsCount = if typeof(starsRaw) == "number"
+			and starsRaw == starsRaw
+			and starsRaw > 0
+		then math.floor(starsRaw)
+		else 0
+	local milestone = Legacy.milestone(starsCount)
+	seasonHeaderLabel.Text = if milestone > 0
+		then string.format("Season 1 Progress  |  Legacy Stars: %d (M%d)", starsCount, milestone)
+		else string.format("Season 1 Progress  |  Legacy Stars: %d", starsCount)
+
+	for _, entry in skillRows do
+		local rawCount = player:GetAttribute("SkillCount_" .. entry.skill.id)
+		local count = if typeof(rawCount) == "number"
+				and rawCount == rawCount
+				and rawCount >= 0
+			then math.floor(rawCount)
+			else 0
+		local rawRank = player:GetAttribute("SkillRank_" .. entry.skill.id)
+		local rank = if typeof(rawRank) == "number"
+				and rawRank == rawRank
+				and rawRank >= 0
+			then math.floor(rawRank)
+			else SkillRanks.rank(entry.skill, count)
+		local prog = SkillRanks.progress(entry.skill, count)
+		local maxed = entry.skill.thresholds[rank + 1] == nil
+		entry.titleLabel.Text = SkillRanks.title(entry.skill, rank)
+		entry.titleLabel.TextColor3 = if maxed then P.GOLD else P.TEXT
+		entry.countLabel.Text = if maxed
+			then string.format("%s (Max)", formatCount(count))
+			else string.format(
+				"%s / %s",
+				formatCount(count),
+				formatCount(entry.skill.thresholds[rank + 1])
+			)
+		entry.fill.Size = UDim2.fromScale(prog, 1)
+		entry.stroke.Color = if maxed then P.GOLD else P.ROW
+	end
+end
+
+player:GetAttributeChangedSignal("LegacyStars"):Connect(refreshSeasonSection)
+for _, skill in SkillRanks.SKILLS do
+	player:GetAttributeChangedSignal("SkillCount_" .. skill.id):Connect(refreshSeasonSection)
+	player:GetAttributeChangedSignal("SkillRank_" .. skill.id):Connect(refreshSeasonSection)
+end
+refreshSeasonSection()
+
 local list = Instance.new("Frame")
-list.LayoutOrder = 2
+list.LayoutOrder = 3
 list.Size = UDim2.new(1, -8, 0, 0)
 list.AutomaticSize = Enum.AutomaticSize.Y
 list.BackgroundTransparency = 1
@@ -894,6 +1120,7 @@ render = function(state: any)
 
 	local badgeStats = if state then currentBadgeStats() else nil
 	updateTabChrome(badgeStats)
+	refreshSeasonSection()
 
 	if activeTab == "Stats" then
 		if errorText then
@@ -925,11 +1152,7 @@ render = function(state: any)
 			end
 			local titles = if typeof(state.titles) == "table" then state.titles else {}
 			if #titles == 0 then
-				addMessageRow(
-					"No titles unlocked yet. Keep playing to earn titles!",
-					P.MUTED,
-					false
-				)
+				addMessageRow(Strings.t("TITLES_EMPTY"), P.MUTED, false)
 			else
 				for i, title in titles do
 					local row = Instance.new("TextButton")

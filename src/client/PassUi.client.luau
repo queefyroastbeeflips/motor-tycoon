@@ -32,13 +32,24 @@ frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(460, 400)
 frame.BackgroundColor3 = P.INK
-frame.BackgroundTransparency = 0.1
+frame.BackgroundTransparency = 0.06
+frame.BorderSizePixel = 0
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 460, 400)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
+local panelScale = Instance.new("UIScale")
+panelScale.Name = "PanelScale"
+panelScale.Scale = 1
+panelScale.Parent = frame
 
 local function label(y: number, h: number, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
@@ -55,39 +66,54 @@ end
 
 local title = label(8, 28, 20, P.GOLD)
 local levelText = label(40, 20, 15, P.TEXT)
-local countdown = label(60, 18, 13, P.TEXT)
+local countdown = label(60, 18, 13, P.MUTED)
 
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 84)
 bar.Size = UDim2.new(1, -24, 0, 10)
-bar.BackgroundColor3 = P.INK
+bar.BackgroundColor3 = P.TRACK
 bar.BorderSizePixel = 0
+bar.ClipsDescendants = true
 bar.Parent = frame
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = bar
 local fill = Instance.new("Frame")
 fill.BackgroundColor3 = P.GOLD
 fill.BorderSizePixel = 0
 fill.Size = UDim2.fromScale(0, 1)
 fill.Parent = bar
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = fill
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = P.RED
+close.TextColor3 = P.TEXT
+close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
 close.TextSize = 18
 close.Parent = frame
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
 
 local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(12, 104)
 list.Size = UDim2.new(1, -24, 1, -116)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
+list.Selectable = false
 list.ScrollBarThickness = 6
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
 local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 4)
+layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
 -- Text and a symbol carry the state, never colour alone.
@@ -97,30 +123,63 @@ local function attr(name: string): any
 	return player:GetAttribute(name)
 end
 
-local function cellButton(parent: Instance, x: number, level: number, track: string, c: Helper.Cell)
+local firstReady: GuiButton? = nil
+
+local function cellButton(
+	parent: Instance,
+	pos: UDim2,
+	level: number,
+	track: string,
+	c: Helper.Cell
+)
 	local b = Instance.new("TextButton")
-	b.Position = UDim2.fromScale(x, 0)
-	b.Size = UDim2.new(0.5, -2, 1, 0)
+	b.Position = pos
+	b.Size = UDim2.new(0.5, -3, 1, 0)
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = 12
+	b.TextSize = 13
 	b.TextWrapped = true
-	b.BackgroundColor3 = P.INK
-	b.TextColor3 = if c.state == "ready" then P.GOLD else P.TEXT
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = if c.state == "ready"
+		then P.ROW_ACTIVE
+		elseif c.state == "claimed" then P.ROW
+		else P.INK
+	b.TextColor3 = if c.state == "ready"
+		then P.GOLD
+		elseif c.state == "claimed" then P.TEXT
+		else P.MUTED
 	local tag = STATE_TEXT[c.state]
 	b.Text = (if track == "free" then "Free " else "Pass ")
 		.. c.text
 		.. (if tag ~= "" then " [" .. tag .. "]" else " [Claim]")
 	b.Active = c.state == "ready"
+	b.Selectable = c.state == "ready"
 	b.AutoButtonColor = c.state == "ready"
 	b.Parent = parent
-	b.Activated:Connect(function()
-		if b.Active then
-			Remotes.get("PassAction"):FireServer("claim", level, track)
+	local bCorner = Instance.new("UICorner")
+	bCorner.CornerRadius = UDim.new(0, 6)
+	bCorner.Parent = b
+	local bStroke = Instance.new("UIStroke")
+	bStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	bStroke.Thickness = 1.5
+	bStroke.Color = if c.state == "ready"
+		then P.GOLD
+		elseif c.state == "claimed" then P.GREEN
+		else P.ROW
+	bStroke.Transparency = if c.state == "ready" then 0.1 else 0.3
+	bStroke.Parent = b
+	if c.state == "ready" then
+		if not firstReady then
+			firstReady = b
 		end
-	end)
+		UiKit.wireFeedback(b, "click")
+		b.Activated:Connect(function()
+			Remotes.get("PassAction"):FireServer("claim", level, track)
+		end)
+	end
 end
 
 local function render()
+	firstReady = nil
 	for _, c in list:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -144,25 +203,43 @@ local function render()
 	if Motion.isReduced(player) then
 		fill.Size = size
 	else
-		Motion.tween(fill, TweenInfo.new(0.3), { Size = size })
+		Motion.tween(fill, TweenInfo.new(0.3), { Size = size }, { player = player })
 	end
 	for _, row in Helper.rows(SeasonPass, xp, tier, attr("PassPremium") == true, attr("PassClaims")) do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
-		item.Size = UDim2.new(1, -8, 0, 44)
-		item.BackgroundTransparency = 1
+		item.Size = UDim2.new(1, -8, 0, 52)
+		item.BackgroundColor3 = P.CARD
+		item.BorderSizePixel = 0
 		item.Parent = list
-		cellButton(item, 0, row.level, "free", row.free)
-		cellButton(item, 0.5, row.level, "premium", row.premium)
+		local itemCorner = Instance.new("UICorner")
+		itemCorner.CornerRadius = UDim.new(0, 8)
+		itemCorner.Parent = item
+		local itemStroke = Instance.new("UIStroke")
+		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		itemStroke.Color = P.ROW
+		itemStroke.Thickness = 1
+		itemStroke.Transparency = 0.35
+		itemStroke.Parent = item
+
 		local num = Instance.new("TextLabel")
 		num.BackgroundTransparency = 1
-		num.Size = UDim2.fromOffset(24, 12)
-		num.Font = UiKit.FONTS.BODY
-		num.TextSize = 11
-		num.TextColor3 = P.TEXT
+		num.Position = UDim2.fromOffset(4, 4)
+		num.Size = UDim2.new(0, 24, 1, -8)
+		num.Font = UiKit.FONTS.BOLD
+		num.TextSize = 12
+		num.TextColor3 = P.GOLD
 		num.Text = tostring(row.level)
 		num.ZIndex = 5
 		num.Parent = item
+
+		local cells = Instance.new("Frame")
+		cells.Position = UDim2.fromOffset(30, 4)
+		cells.Size = UDim2.new(1, -36, 1, -8)
+		cells.BackgroundTransparency = 1
+		cells.Parent = item
+		cellButton(cells, UDim2.fromScale(0, 0), row.level, "free", row.free)
+		cellButton(cells, UDim2.new(0.5, 3, 0, 0), row.level, "premium", row.premium)
 	end
 end
 
@@ -170,6 +247,19 @@ local function setOpen(open: boolean)
 	frame.Visible = open
 	if open then
 		render()
+		if not Motion.isReduced(player) then
+			panelScale.Scale = 0.96
+			Motion.tween(
+				panelScale,
+				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Scale = 1 },
+				{ player = player }
+			)
+		else
+			panelScale.Scale = 1
+		end
+	else
+		panelScale.Scale = 1
 	end
 end
 
@@ -184,7 +274,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		setOpen(not frame.Visible)
 	end
 end)
-for _, k in { "PassOn", "PassXp", "PassClaims", "PassPremium" } do
+for _, k in { "PassOn", "PassXp", "PassClaims", "PassPremium", "PassWeekEnds" } do
 	player:GetAttributeChangedSignal(k):Connect(function()
 		if frame.Visible then
 			render()
@@ -193,6 +283,6 @@ for _, k in { "PassOn", "PassXp", "PassClaims", "PassPremium" } do
 end
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
-	return close
+	return if firstReady and firstReady.Parent and firstReady.Visible then firstReady else close
 end)
 UiKit.enforce(gui)
