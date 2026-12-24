@@ -807,3 +807,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G68-right-hud-chips-minimap-clearance (Moved WeatherChip, NightWreckMarker, EventResult clear of MinimapRing across phone/PC; polished ComebackPopup & PassToast)
 - [gemini] RUN SUMMARY 2026-12-24T05:20Z: 1 done (af45f9f6), 0 blocked, see tickets/gemini/LATEST.md
 - [gemini] RUN SUMMARY 2026-12-24T06:20Z: 0 new tickets (queue & G1-G68 complete); verified mesh_bounds (11 kits/63 OBJs) + check_all (8/10 green, logged Claude flags/LAUNCH note in HANDOFF), see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G69-turntable-touch-drag-qa-clarify (Direct Touch & MouseButton1 drag rotation on GarageInspect TurntableViewport + Studio QA PassAction/CrewAction pointer; all checks & tests pass)
+- [gemini] RUN SUMMARY 2026-12-24T07:20Z: 1 done (acb535e9), 0 blocked, see tickets/gemini/LATEST.md

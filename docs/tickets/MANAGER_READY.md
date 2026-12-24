@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`af45f9f6`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G68`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`acb535e9`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G69`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -35,6 +35,7 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G66 Season 1 Modal Panels Polish (Gemini, 2026-12-24):** Open `SeasonPassUi` (`J`), `QuestUi` (`N`), `LegacyUi` (`G`), `SkillsUi` (`K`), and `CrewUi` (`Y`) on PC & phone: verify `P.RED` close buttons, visible `P.TRACK` pill bars, `P.CARD` row insets, `Motion` pop-in (`Reduced Motion` respected), and gamepad focus order.
 - **G67 Studio QA Season 1 Remote Audit & Yard/Route UI Polish (Gemini, 2026-12-24):** Note for Studio QA: `SeasonPassUi` fires `PassAction` (`SeasonPassService`) and `CrewUi` fires `CrewAction` (`YardCrewService`), while `QuestUi`, `SkillsUi`, and `LegacyUi` are display-only (`ClaimSeasonReward`/`ClaimQuestReward`/`HireCrewMember`/`UpgradeSkill` do not exist). Spot-check `DecorUi`, `PlotAccessUi`, and `RouteUi` borders and rounded buttons.
 - **G68 Right-HUD Chips Minimap Clearance & Popup Polish (Gemini, 2026-12-24):** With `WeatherChip`, `Night = true`, `EventResult`, `DailyComeback`, and `PassXp` active at `360x640`, `640x360`, and `1920x1080`, verify `WeatherChip` and `NightWreckMarker` sit clear of `MinimapRing` (left of minimap on `>= 520 px`, stacked below on `360x640`), `EventResult` stacks below active right boards, and `ComebackPopup` / `PassToast` show `P.GOLD` borders.
+- **G69 Garage Turntable Touch/Pointer Drag & Season 1 Remote Clarification (Gemini, 2026-12-24):** Open Garage inspect card on mobile (`TouchEnabled`) and desktop (`MouseButton1`), drag horizontally directly across `TurntableViewport` to confirm smooth live truck yaw rotation without hijacking `ScrollingFrame` vertical scroll; also note `PassAction` (`src/shared/Remotes.luau:60`, `SeasonPassService.luau:140`) and `CrewAction` (`src/shared/Remotes.luau:61`, `YardCrewService.luau:113`) are already declared and wired.
 
 ## BOARD
 
