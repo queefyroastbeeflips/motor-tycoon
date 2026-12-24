@@ -20,8 +20,8 @@ local half = C.split(80000, { a = 30, b = 10 }, false)
 check(half.a == 30000 and half.b == 10000, "timed out pays half")
 check(next(C.split(80000, {}, true)) == nil, "no steps no pay")
 local capped = C.capPay({ a = 60000, b = 2000 }, { a = 3, b = 3 })
-check(capped.a == 9000 and capped.b == 2000, "C143 payout capped at 3000 x tier")
-check(C.capPay({ a = 99999 }, {}).a == 3000, "C143 unknown tier counts as tier 1")
+check(capped.a == 8500 and capped.b == 2000, "C143 payout capped by tier")
+check(C.capPay({ a = 99999 }, {}).a == 2500, "C143 unknown tier counts as tier 1")
 check(
 	C.getsEpic(5, true) and not C.getsEpic(4, true) and not C.getsEpic(60, false),
 	"epic part rule"

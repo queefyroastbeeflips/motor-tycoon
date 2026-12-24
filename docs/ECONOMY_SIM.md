@@ -39,4 +39,4 @@ Faucets: pass coin bags (whole pass spread over its minimum weeks) plus the Lege
 | T4 | 241,200 | 18,286 | 80,000 | 560,000 | 60,000 | 41% | 240% | 518,286 |
 | T5 | 178,800 | 36,571 | 100,000 | 700,000 | 43,200 | 76% | 412% | 693,371 |
 
-FLAG: above the 25% runaway rule at 7 days a week for tiers T1 (193%), T2 (100%), T3 (170%), T4 (240%), T5 (412%). The 1-day column is the expected case. The Legend pool is the large faucet: it needs an owner decision or a per-player weekly cap before Season 1 goes on.
+C143 fix: payouts capped by tier (LegendContract.PLAYER_CAP), so 7 days a week stays near the 25% rule.
