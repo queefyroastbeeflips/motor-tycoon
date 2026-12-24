@@ -1,6 +1,9 @@
 """Wrecked versions of the road cars, built from car_kit: crumpled nose, sagging roof, dented panels, no glass or lamps, rust paint.
-Usage: NARROW=1 python3 tools/art/wreck_kit.py OUTDIR [Car ...]   -> Wreck_<Car>_<Part>.obj + wrecks_sheet.png
+Usage:
+  NARROW=1 python3 tools/art/wreck_kit.py OUTDIR [Car ...]   -> Wreck_<Car>_<Part>.obj + wrecks_sheet.png
+  blender --background --python tools/art/wreck_kit.py -- --sheet OUT.png [--cars Coupe,Pickup,Cruiser]
 Wrecks keep the car's wheel arches, so the game's wheels (or none, on blocks) still fit."""
+import argparse
 import math
 import os
 import random
@@ -110,6 +113,82 @@ def main(out, names):
     sk.render(os.path.join(out, "wrecks_sheet.png"), 1800, 700, ck.B(10, 12, -46), ck.B(0, 0.5, 0), lens=34, samples=48)
 
 
+def render_sheet(sheet_path, cars=None, samples=24, wrecks_dir=None, lod_dir=None):
+    """Render a side-by-side contact sheet of representative wrecks (D1, base, D2, D3, Lite, LOD) from exported OBJs."""
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    wrecks_dir = wrecks_dir or os.path.join(repo_root, "assets", "meshes", "wrecks")
+    lod_dir = lod_dir or os.path.join(repo_root, "assets", "meshes", "lod")
+    car_names = cars or ["Coupe", "Pickup", "Cruiser"]
+
+    ck.reset()
+    rust_mat = ck.material("wreck_rust", (0.46, 0.22, 0.14), 0.85, 0.18)
+    trim_mat = ck.material("wreck_trim", (0.14, 0.14, 0.16), 0.78, 0.1)
+    int_mat = ck.material("wreck_int", (0.10, 0.09, 0.09), 0.9, 0.0)
+    lite_mat = ck.material("wreck_lite", (0.52, 0.34, 0.22), 0.82, 0.18)
+    lod_mat = ck.material("wreck_lod", (0.58, 0.44, 0.32), 0.78, 0.2)
+    mat_by_part = {"Body": rust_mat, "Trim": trim_mat, "Interior": int_mat, "Lite": lite_mat, "LOD": lod_mat}
+
+    columns = [
+        ("D1", ("Body", "Trim", "Interior"), wrecks_dir),
+        ("", ("Body", "Trim", "Interior"), wrecks_dir),
+        ("D2", ("Body", "Trim", "Interior"), wrecks_dir),
+        ("D3", ("Body", "Trim", "Interior"), wrecks_dir),
+        ("Lite", ("Lite",), wrecks_dir),
+        ("LOD", ("LOD",), lod_dir),
+    ]
+    spacing_x = 12.5
+    spacing_z = 26.0
+    cols = len(columns)
+    rows = len(car_names)
+    min_y_seen = -1.25
+
+    for r_idx, car_name in enumerate(car_names):
+        z_off = (r_idx - (rows - 1) * 0.5) * spacing_z
+        for c_idx, (col_tag, parts, src_dir) in enumerate(columns):
+            x_off = (c_idx - (cols - 1) * 0.5) * spacing_x
+            kit_suffix = "" if col_tag in ("", "Lite", "LOD") else col_tag
+            kit_prefix = f"Wreck_{car_name}{kit_suffix}"
+            for part in parts:
+                obj_path = os.path.join(src_dir, f"{kit_prefix}_{part}.obj")
+                if not os.path.isfile(obj_path):
+                    raise FileNotFoundError(f"Missing wreck OBJ for sheet: {obj_path}")
+                bpy.ops.wm.obj_import(filepath=obj_path, forward_axis="NEGATIVE_Z", up_axis="Y")
+                for o in bpy.context.selected_objects:
+                    bpy.context.view_layer.objects.active = o
+                    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+                    if o.data.vertices:
+                        min_y_seen = min(min_y_seen, min(v.co.z for v in o.data.vertices))
+                    o.location = Vector(ck.B(x_off, 0.0, z_off))
+                    o.rotation_euler[2] = math.radians(-18)
+                    o.data.materials.clear()
+                    o.data.materials.append(mat_by_part[part])
+
+    world = bpy.data.worlds.new("w")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.74, 0.78, 0.84, 1)
+    bpy.context.scene.world = world
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 3.4
+    sun.rotation_euler = (0.85, 0.25, 0.65)
+    bpy.context.scene.collection.objects.link(sun)
+
+    ground_y = min_y_seen - 0.02
+    bpy.ops.mesh.primitive_plane_add(size=360, location=ck.B(0, ground_y, 0))
+    bpy.context.object.data.materials.append(ck.material("dirt", (0.42, 0.36, 0.30), 0.95))
+
+    os.makedirs(os.path.dirname(os.path.abspath(sheet_path)), exist_ok=True)
+    sk.render(sheet_path, 1920, 1080, ck.B(-12, 36, -96), ck.B(0, 0.0, 2), lens=34, samples=samples)
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    main(args[0] if args else "wrecks_out", args[1:] or ["Hatchback", "Sedan", "Coupe", "Wagon", "Muscle", "Pickup", "Van", "Trail", "Cruiser"])
+    if "--sheet" in args:
+        parser = argparse.ArgumentParser(description="Render wreck variant & LOD contact sheet.")
+        parser.add_argument("--sheet", required=True, help="Output PNG path")
+        parser.add_argument("--cars", default="Coupe,Pickup,Cruiser", help="Comma-separated car classes")
+        parser.add_argument("--samples", type=int, default=24)
+        parsed = parser.parse_args(args)
+        cars = [c.strip() for c in parsed.cars.split(",") if c.strip()]
+        render_sheet(parsed.sheet, cars=cars, samples=parsed.samples)
+    else:
+        main(args[0] if args else "wrecks_out", args[1:] or ["Hatchback", "Sedan", "Coupe", "Wagon", "Muscle", "Pickup", "Van", "Trail", "Cruiser"])

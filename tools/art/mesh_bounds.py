@@ -3,6 +3,7 @@ A Roblox MeshPart pivots at its bounding-box centre, so the game places each par
 Usage:
   python tools/art/mesh_bounds.py [assets/meshes/cars] [--check]
   python tools/art/mesh_bounds.py --audit-clearance [folder ...]
+  python tools/art/mesh_bounds.py --audit-wrecks
   python tools/art/mesh_bounds.py --compare-lite
 """
 import argparse
@@ -38,6 +39,21 @@ AXLE_ZS = (-4.0, 4.0)
 MIN_Y_TOL = 0.02
 MAX_ABS_COORD = 100.0
 LUAU_TOL = 0.02
+
+WRECK_REQUIRED_PARTS = ("Body", "Interior", "Lite", "Trim")
+WRECK_BODY_MIN_Y_RANGE = {
+    "base": (-1.65, -1.25),
+    "D1": (-1.50, -1.25),
+    "D2": (-1.65, -1.25),
+    "D3": (-1.90, -1.25),
+}
+WRECK_TRIM_MIN_Y_RANGE = (-1.55, -1.20)
+WRECK_INTERIOR_MIN_Y_RANGE = (-0.35, -0.25)
+WRECK_LITE_MIN_Y_TOL = 0.10
+WRECK_LITE_CENTER_TOL = 0.05
+WRECK_CENTER_X_TOL = 0.15
+WRECK_CENTER_Z_RANGE = (-0.25, 1.00)
+WRECK_LOD_TOL = 0.02
 
 
 def _read_obj_vertices(path):
@@ -282,20 +298,152 @@ def compare_lite():
     return errors
 
 
+def _wreck_variant(kit_name):
+    m = re.search(r"(D[123])$", kit_name)
+    return m.group(1) if m else "base"
+
+
+def _combine_part_bounds(parts_dict, part_names):
+    selected = [parts_dict[p] for p in part_names if p in parts_dict]
+    mn = [min(p["min"][i] for p in selected) for i in range(3)]
+    mx = [max(p["max"][i] for p in selected) for i in range(3)]
+    return mn, mx, [b - a for a, b in zip(mn, mx)], [(a + b) / 2 for a, b in zip(mn, mx)]
+
+
+def audit_wrecks(wrecks_dir="assets/meshes/wrecks", lod_dir="assets/meshes/lod"):
+    abs_wrecks = wrecks_dir if os.path.isabs(wrecks_dir) else os.path.join(REPO_ROOT, wrecks_dir)
+    abs_lod = lod_dir if os.path.isabs(lod_dir) else os.path.join(REPO_ROOT, lod_dir)
+    kits = inspect_folder(abs_wrecks)
+    lod_kits = inspect_folder(abs_lod) if os.path.isdir(abs_lod) else {}
+
+    errors = []
+    tier_stats = collections.defaultdict(list)
+    lod_checked = 0
+    max_lod_dy = 0.0
+    max_lite_dy = 0.0
+
+    print("=== Wreck & Damaged-Variant Grounding & Bounds Audit ===")
+    print(f"Folder: {os.path.relpath(abs_wrecks, REPO_ROOT)} ({len(kits)} kits, {sum(len(p) for p in kits.values())} OBJs)")
+    print(
+        f"  {'Kit':18s} {'Tier':4s} {'BodyMinY':>9s} {'TrimMinY':>9s} {'IntMinY':>8s} "
+        f"{'LiteMinY':>9s} {'dLiteY':>7s} {'CtrX':>7s} {'CtrZ':>7s} {'LOD_dY':>8s}"
+    )
+
+    for kit, parts in sorted(kits.items()):
+        tier = _wreck_variant(kit)
+        missing_parts = [p for p in WRECK_REQUIRED_PARTS if p not in parts]
+        if missing_parts:
+            errors.append(f"{kit}: missing required part(s): {missing_parts}")
+            continue
+
+        body = parts["Body"]
+        trim = parts["Trim"]
+        intr = parts["Interior"]
+        lite = parts["Lite"]
+
+        b_miny = body["min"][1]
+        t_miny = trim["min"][1]
+        i_miny = intr["min"][1]
+        l_miny = lite["min"][1]
+        d_lite_y = l_miny - b_miny
+        d_lite_cx = lite["center"][0] - body["center"][0]
+        d_lite_cz = lite["center"][2] - body["center"][2]
+        ctr_x, ctr_z = body["center"][0], body["center"][2]
+
+        max_lite_dy = max(max_lite_dy, abs(d_lite_y))
+        tier_stats[tier].append((kit, body, trim, intr, lite))
+
+        lo_b, hi_b = WRECK_BODY_MIN_Y_RANGE[tier]
+        if not (lo_b <= b_miny <= hi_b):
+            errors.append(f"{kit} ({tier}): Body min_y={b_miny:+.3f} outside [{lo_b:+.2f}, {hi_b:+.2f}]")
+        if not (WRECK_TRIM_MIN_Y_RANGE[0] <= t_miny <= WRECK_TRIM_MIN_Y_RANGE[1]):
+            errors.append(f"{kit}: Trim min_y={t_miny:+.3f} outside {WRECK_TRIM_MIN_Y_RANGE}")
+        if not (WRECK_INTERIOR_MIN_Y_RANGE[0] <= i_miny <= WRECK_INTERIOR_MIN_Y_RANGE[1]):
+            errors.append(f"{kit}: Interior min_y={i_miny:+.3f} outside {WRECK_INTERIOR_MIN_Y_RANGE}")
+        if abs(d_lite_y) > WRECK_LITE_MIN_Y_TOL:
+            errors.append(f"{kit}: Lite min_y drift vs Body dMinY={d_lite_y:+.4f} (> {WRECK_LITE_MIN_Y_TOL:.2f})")
+        if abs(d_lite_cx) > WRECK_LITE_CENTER_TOL or abs(d_lite_cz) > WRECK_LITE_CENTER_TOL:
+            errors.append(f"{kit}: Lite center drift vs Body dCtr=({d_lite_cx:+.4f}, {d_lite_cz:+.4f})")
+        if abs(ctr_x) > WRECK_CENTER_X_TOL:
+            errors.append(f"{kit}: Body center_x={ctr_x:+.3f} exceeds |{WRECK_CENTER_X_TOL:.2f}|")
+        if abs(trim["center"][0]) > WRECK_CENTER_X_TOL or abs(intr["center"][0]) > WRECK_CENTER_X_TOL:
+            errors.append(f"{kit}: Trim/Interior center_x drift ({trim['center'][0]:+.3f}, {intr['center'][0]:+.3f})")
+        if not (WRECK_CENTER_Z_RANGE[0] <= ctr_z <= WRECK_CENTER_Z_RANGE[1]):
+            errors.append(f"{kit}: Body center_z={ctr_z:+.3f} outside {WRECK_CENTER_Z_RANGE}")
+
+        lod_str = "N/A"
+        if tier == "base":
+            for suffix in ("D1", "D2", "D3"):
+                if f"{kit}{suffix}" not in kits:
+                    errors.append(f"{kit}: missing damage variant {kit}{suffix}")
+            if all(f"{kit}{s}" in kits and "Body" in kits[f"{kit}{s}"] for s in ("D1", "D2", "D3")):
+                z1 = kits[f"{kit}D1"]["Body"]["size"][2]
+                z2 = kits[f"{kit}D2"]["Body"]["size"][2]
+                z3 = kits[f"{kit}D3"]["Body"]["size"][2]
+                if not (z1 >= z2 >= z3):
+                    errors.append(f"{kit}: non-monotonic crush length D1={z1:.2f}, D2={z2:.2f}, D3={z3:.2f}")
+
+            lod_entry = lod_kits.get(kit, {}).get("LOD")
+            if not lod_entry:
+                errors.append(f"{kit}: missing {kit}_LOD.obj in {os.path.relpath(abs_lod, REPO_ROOT)}")
+                lod_str = "MISS"
+            else:
+                lod_checked += 1
+                orig_mn, _, _, orig_ctr = _combine_part_bounds(parts, ("Body", "Interior", "Trim"))
+                lod_dy = lod_entry["min"][1] - orig_mn[1]
+                lod_dx = lod_entry["center"][0] - orig_ctr[0]
+                lod_dz = lod_entry["center"][2] - orig_ctr[2]
+                max_lod_dy = max(max_lod_dy, abs(lod_dy))
+                lod_str = f"{lod_dy:+.5f}"
+                if abs(lod_dy) > WRECK_LOD_TOL or abs(lod_dx) > WRECK_LOD_TOL or abs(lod_dz) > WRECK_LOD_TOL:
+                    errors.append(
+                        f"{kit}_LOD: drift vs kit dMinY={lod_dy:+.5f}, dCtr=({lod_dx:+.5f}, {lod_dz:+.5f})"
+                    )
+
+        print(
+            f"  {kit:18s} {tier:4s} {b_miny:+9.3f} {t_miny:+9.3f} {i_miny:+8.3f} "
+            f"{l_miny:+9.3f} {d_lite_y:+7.4f} {ctr_x:+7.3f} {ctr_z:+7.3f} {lod_str:>8s}"
+        )
+
+    print("\n  Per-tier summary:")
+    for tier in ("D1", "base", "D2", "D3"):
+        rows = tier_stats.get(tier, [])
+        if not rows:
+            continue
+        b_ys = [b["min"][1] for _, b, _, _, _ in rows]
+        t_ys = [t["min"][1] for _, _, t, _, _ in rows]
+        l_ys = [l["min"][1] for _, _, _, _, l in rows]
+        c_xs = [b["center"][0] for _, b, _, _, _ in rows]
+        c_zs = [b["center"][2] for _, b, _, _, _ in rows]
+        print(
+            f"    {tier:4s} ({len(rows):2d} kits): Body min_y=[{min(b_ys):+.3f}, {max(b_ys):+.3f}], "
+            f"Trim=[{min(t_ys):+.3f}, {max(t_ys):+.3f}], Lite=[{min(l_ys):+.3f}, {max(l_ys):+.3f}], "
+            f"CtrX=[{min(c_xs):+.3f}, {max(c_xs):+.3f}], CtrZ=[{min(c_zs):+.3f}, {max(c_zs):+.3f}]"
+        )
+    print(f"  LODs verified: {lod_checked} | Max |Lite - Body min_y|: {max_lite_dy:.4f} | Max |LOD - Kit min_y|: {max_lod_dy:.5f}")
+    print(f"\nWreck audit result: {'OK (0 errors)' if not errors else f'FAILED ({len(errors)} error(s))'}")
+    for err in errors:
+        print(f"  ERROR: {err}")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Measure CarMeshes bounds and audit vehicle clearance / lite parity.")
     parser.add_argument("paths", nargs="*", help="Optional mesh folder(s) (defaults to assets/meshes/cars)")
     parser.add_argument("--check", action="store_true", help="Verify non-empty, finite vertices and bounds")
     parser.add_argument("--audit-clearance", action="store_true", help="Audit ground clearance, wheel arches, and CarMeshes.luau parity")
+    parser.add_argument("--audit-wrecks", action="store_true", help="Audit wreck kits, D1/D2/D3 variants, Lite shells, and Wreck_*_LOD bounds")
     parser.add_argument("--compare-lite", action="store_true", help="Compare full vs lite vehicle kits for vertical/bounds drift")
     args = parser.parse_args(argv)
 
-    if args.audit_clearance or args.compare_lite:
+    if args.audit_clearance or args.audit_wrecks or args.compare_lite:
         errors = []
         if args.audit_clearance:
             folders = args.paths if args.paths else list(DEFAULT_VEHICLE_FOLDERS)
             luau_path = os.path.join(REPO_ROOT, "src", "shared", "Config", "CarMeshes.luau")
             errors.extend(audit_clearance(folders, luau_path=luau_path))
+        if args.audit_wrecks:
+            errors.extend(audit_wrecks())
         if args.compare_lite:
             errors.extend(compare_lite())
         if errors:
