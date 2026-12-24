@@ -20,6 +20,7 @@ local P = UiKit.PALETTE
 local ShopCardHelper = {}
 
 ShopCardHelper.MIN_TOUCH_TARGET = 44
+ShopCardHelper.MIN_TEXT_SIZE = UiKit.MIN_BODY_TEXT
 ShopCardHelper.CONFIRM_LABEL = "Confirm?"
 ShopCardHelper.ROW_OWNED_BG = Color3.fromRGB(36, 44, 42)
 ShopCardHelper.ROW_LOCKED_BG = Color3.fromRGB(36, 38, 48)
@@ -65,6 +66,31 @@ export type FilterSummary = {
 	filterKey: FilterKey,
 	countText: string,
 	emptyText: string?,
+	canReset: boolean,
+	resetText: string?,
+}
+
+export type CardDescription = {
+	detailText: string,
+	requirementText: string?,
+	blurbText: string?,
+	statusNote: string,
+}
+
+export type MobileLayoutMetrics = {
+	compact: boolean,
+	touchTarget: number,
+	minTextSize: number,
+	panelMaxW: number,
+	panelMaxH: number,
+	filterBarHeight: number,
+	filterChipHeight: number,
+	resetButtonWidth: number,
+	resetButtonHeight: number,
+	pinButtonSize: number,
+	buyButtonWidth: number,
+	buyButtonHeight: number,
+	emptyCardHeight: number,
 }
 
 export type ShopCardState = {
@@ -74,6 +100,8 @@ export type ShopCardState = {
 	owned: boolean,
 	ownedCount: number,
 	ownedText: string,
+	detailText: string,
+	statusNote: string,
 	locked: boolean,
 	needTier: number,
 	unlockRequirement: string?,
@@ -220,11 +248,17 @@ function ShopCardHelper.computeCardState(item: ShopItemInput, ctx: ShopContext?)
 	local strokeTransparency = if owned then 0.35 elseif locked then 0.45 else 0.25
 	local iconAccent = if owned then P.GREEN elseif locked then P.AMBER else rarity.color
 	local detailColor = if owned
-		then P.GREEN
+		then P.SUCCESS_TEXT
 		elseif locked then P.MUTED
-		elseif short > 0 then P.AMBER
+		elseif short > 0 then P.WARN_TEXT
 		else P.GOLD
 	local layoutOffset = if owned then 1000 elseif locked then 500 else 0
+	local detailText = string.format("%s  \u{00B7}  %s", priceText, ownedText)
+	local statusNote = if owned
+		then Strings.t("OWNED")
+		elseif locked then (unlockRequirement or Strings.t("LOCKED"))
+		elseif shortText ~= nil then shortText
+		else Strings.t("BUY")
 
 	return {
 		itemId = item.itemId,
@@ -233,6 +267,8 @@ function ShopCardHelper.computeCardState(item: ShopItemInput, ctx: ShopContext?)
 		owned = owned,
 		ownedCount = ownedCount,
 		ownedText = ownedText,
+		detailText = detailText,
+		statusNote = statusNote,
 		locked = locked,
 		needTier = needTier,
 		unlockRequirement = unlockRequirement,
@@ -439,27 +475,87 @@ function ShopCardHelper.matchesFilter(
 	return item.kind == filterKey
 end
 
--- Summarizes visible vs total catalog items and supplies an empty-state message when 0 match.
+-- Summarizes visible vs total catalog items and supplies an empty-state message and reset CTA when 0 match.
 function ShopCardHelper.summarizeVisible(
 	totalCount: number,
 	shownCount: number,
 	filterKey: FilterKey?
 ): FilterSummary
 	local activeFilter: FilterKey = if filterKey then filterKey else "all"
-	local safeTotal = math.max(0, math.floor(totalCount))
-	local safeShown = math.max(0, math.floor(shownCount))
+	local safeTotal = if isFiniteNumber(totalCount) then math.max(0, math.floor(totalCount)) else 0
+	local safeShown = if isFiniteNumber(shownCount) then math.max(0, math.floor(shownCount)) else 0
 	local emptyText: string? = nil
 	if safeShown == 0 then
 		emptyText = if safeTotal == 0 or activeFilter == "all"
 			then Strings.t("SHOP_EMPTY")
 			else Strings.t("SHOP_FILTER_EMPTY")
 	end
+	local canReset = safeShown == 0 and safeTotal > 0 and activeFilter ~= "all"
 	return {
 		total = safeTotal,
 		shown = safeShown,
 		filterKey = activeFilter,
 		countText = Strings.fmt("SHOP_COUNT_FMT", safeShown, safeTotal),
 		emptyText = emptyText,
+		canReset = canReset,
+		resetText = if canReset then Strings.t("SHOP_FILTER_RESET") else nil,
+	}
+end
+
+-- Normalizes card description lines (price/owned detail, unlock requirement, and trimmed tool blurb).
+function ShopCardHelper.describeCard(cardState: ShopCardState, blurb: string?): CardDescription
+	local cleanBlurb: string? = nil
+	if typeof(blurb) == "string" then
+		local trimmed = string.gsub(blurb, "^%s+", "")
+		trimmed = string.gsub(trimmed, "%s+$", "")
+		if trimmed ~= "" then
+			cleanBlurb = trimmed
+		end
+	end
+	return {
+		detailText = cardState.detailText,
+		requirementText = cardState.unlockRequirement,
+		blurbText = cleanBlurb,
+		statusNote = cardState.statusNote,
+	}
+end
+
+-- Returns touch-safe (>= 44 px) chip width for a given shop filter tab across phone and desktop widths.
+function ShopCardHelper.filterChipWidth(filterKey: FilterKey, compact: boolean?): number
+	local isCompact = compact == true
+	local width = if filterKey == "all"
+		then (if isCompact then 58 else 64)
+		elseif filterKey == "affordable" then (if isCompact then 104 else 112)
+		else (if isCompact then 88 else 96)
+	return math.max(ShopCardHelper.MIN_TOUCH_TARGET, width)
+end
+
+-- Computes responsive 360x640 / 640x360 / desktop metrics with >= 44 px touch targets and >= 14 px text.
+function ShopCardHelper.mobileMetrics(viewportW: number?, viewportH: number?): MobileLayoutMetrics
+	local safeW = if isFiniteNumber(viewportW) and (viewportW :: number) > 100
+		then viewportW :: number
+		else 1280
+	local safeH = if isFiniteNumber(viewportH) and (viewportH :: number) > 100
+		then viewportH :: number
+		else 720
+	local compact = IconSheet.isCompactCard(safeW)
+	local touch = math.max(44, ShopCardHelper.MIN_TOUCH_TARGET)
+	local minText = math.max(14, ShopCardHelper.MIN_TEXT_SIZE)
+
+	return {
+		compact = compact,
+		touchTarget = touch,
+		minTextSize = minText,
+		panelMaxW = if safeW < 420 then 340 else 460,
+		panelMaxH = if safeH < 420 then 280 elseif compact then 380 else 420,
+		filterBarHeight = touch,
+		filterChipHeight = touch,
+		resetButtonWidth = if compact then 132 else 140,
+		resetButtonHeight = touch,
+		pinButtonSize = touch,
+		buyButtonWidth = if compact then 96 else 102,
+		buyButtonHeight = touch,
+		emptyCardHeight = if compact then 124 else 116,
 	}
 end
 

@@ -957,4 +957,136 @@ if type(CLIENT_SOURCES) == "table" then
 		local wbSize = tonumber(wbSizeStr)
 		check(wbSize ~= nil and wbSize >= 14, "WeeklyBoard label.TextSize >= 14 px")
 	end
+
+	-- 12. Starter, Shop & Garage 360x640 mobile layout, >= 44 px filter/empty reset controls, >= 14 px text, and live palette (G96).
+	local starterSrc = CLIENT_SOURCES["Starter.client.luau"]
+	check(starterSrc ~= nil, "Starter.client.luau present for G96 mobile & touch audit")
+	if starterSrc then
+		checkNoSub14Text("Starter.client.luau", starterSrc)
+		check(
+			string.find(starterSrc, "local P = UiKit.PALETTE", 1, true) == nil,
+			"Starter.client.luau removes stale static local P = UiKit.PALETTE cache"
+		)
+		check(
+			string.find(starterSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+			"Starter.client.luau subscribes to UiKit.onPaletteChanged for live palette refresh"
+		)
+		check(
+			string.find(starterSrc, "UiKit.enforceMinBodyText(initialLayout.bodySize)", 1, true)
+					~= nil
+				and string.find(
+					starterSrc,
+					"UiKit.enforceMinBodyText(initialLayout.hintSize)",
+					1,
+					true
+				) ~= nil
+				and string.find(starterSrc, "UiKit.enforceMinBodyText(layout.bodySize)", 1, true) ~= nil
+				and string.find(
+						starterSrc,
+						"UiKit.enforceMinBodyText(layout.hintSize)",
+						1,
+						true
+					)
+					~= nil,
+			"Starter.client.luau clamps Welcome body and hint text >= 14 px via UiKit.enforceMinBodyText"
+		)
+		check(
+			string.find(starterSrc, "titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(starterSrc, "UiKit.MIN_BODY_TEXT, 19", 1, true) ~= nil,
+			"Starter.client.luau enforces >= 14 px minimum on Welcome title and DriveHint"
+		)
+		check(
+			string.find(starterSrc, "goLimit.MinSize = Vector2.new(140, 44)", 1, true) ~= nil
+				and string.find(starterSrc, "helpLimit.MinSize = Vector2.new(44, 44)", 1, true)
+					~= nil,
+			"Starter.client.luau enforces >= 44 px UISizeConstraint on Go and HelpButton"
+		)
+		check(
+			string.find(starterSrc, "go.TextWrapped = true", 1, true) ~= nil
+				and string.find(starterSrc, "label.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil
+				and string.find(starterSrc, "label.TextWrapped = true", 1, true) ~= nil,
+			"Starter.client.luau wraps Welcome Go button and auto-sizes wrapped DriveHint"
+		)
+
+		local LoadingHelperMod = load("LoadingHelper")
+		local starterPhoneLayout = LoadingHelperMod.welcomeLayout(360, 640, 1)
+		local starterPhoneFit =
+			UiKit.fitRect(360, 640, starterPhoneLayout.maxW, starterPhoneLayout.maxH)
+		check(
+			starterPhoneFit.fitsSafeArea == true
+				and starterPhoneLayout.buttonHeight >= 44
+				and UiKit.enforceMinBodyText(starterPhoneLayout.bodySize) >= 14
+				and UiKit.enforceMinBodyText(starterPhoneLayout.hintSize) >= 14,
+			"Starter Welcome card fits 360x640 safe area with >= 44 px button and >= 14 px text"
+		)
+	end
+
+	local ShopCardHelperMod = load("ShopCardHelper")
+	local shopPhone = ShopCardHelperMod.mobileMetrics(360, 640)
+	local shopPhoneFit = UiKit.fitRect(360, 640, shopPhone.panelMaxW, shopPhone.panelMaxH)
+	check(
+		shopPhoneFit.fitsSafeArea == true
+			and shopPhone.minTextSize >= 14
+			and shopPhone.filterBarHeight >= 44
+			and shopPhone.filterChipHeight >= 44
+			and shopPhone.resetButtonWidth >= 44
+			and shopPhone.resetButtonHeight >= 44
+			and shopPhone.pinButtonSize >= 44
+			and shopPhone.buyButtonWidth >= 44
+			and shopPhone.buyButtonHeight >= 44,
+		"ShopCardHelper 360x640 metrics keep filter bar, reset CTA, pin, and buy >= 44 px inside safe area"
+	)
+
+	local shopInitSrc = CLIENT_SOURCES["init.client.luau"]
+	check(shopInitSrc ~= nil, "init.client.luau present for G96 shop audit")
+	if shopInitSrc then
+		check(
+			string.find(shopInitSrc, "filterBar.Size = UDim2.new(1, -16, 0, 44)", 1, true) ~= nil
+				and string.find(shopInitSrc, "resetBtn.Size = UDim2.fromOffset(120, 44)", 1, true) ~= nil
+				and string.find(shopInitSrc, "rLimit.MaxTextSize = 14", 1, true) ~= nil
+				and string.find(shopInitSrc, "ecLimit.MaxTextSize = 15", 1, true) ~= nil,
+			"Shop filter bar, ResetFilter CTA (>= 44 px, >= 14 px), and EmptyShopCard copy verified"
+		)
+		check(
+			string.find(shopInitSrc, "pin.Size = UDim2.fromOffset(44, 44)", 1, true) ~= nil
+				and string.find(
+						shopInitSrc,
+						"closeButton.Size = UDim2.fromOffset(44, 44)",
+						1,
+						true
+					)
+					~= nil,
+			"Shop card Pin and Close buttons enforce >= 44x44 px touch targets"
+		)
+	end
+
+	local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+		or _G.ALL_CLIENT_SOURCES
+		or ALL_CLIENT_SOURCES
+	if type(ALL_SOURCES) == "table" and type(ALL_SOURCES["GarageInspect.luau"]) == "string" then
+		local garageSrc = ALL_SOURCES["GarageInspect.luau"]
+		local garagePhoneFit = UiKit.fitRect(360, 640, 480, 420)
+		check(
+			garagePhoneFit.fitsSafeArea == true,
+			"GarageInspect panel (480x420) fits 360x640 mobile safe area"
+		)
+		check(
+			string.find(garageSrc, "UiKit.fit(panel, 480, 420)", 1, true) ~= nil
+				and string.find(garageSrc, "UiKit.enforce(panel)", 1, true) ~= nil
+				and string.find(garageSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+			"GarageInspect wires UiKit.fit, UiKit.enforce, and UiKit.onPaletteChanged"
+		)
+		check(
+			string.find(garageSrc, "UDim2.new(1, -24, 0, GarageInspect.MIN_TOUCH_TARGET)", 1, true)
+					~= nil
+				and string.find(
+						garageSrc,
+						"UDim2.fromOffset(GarageInspect.MIN_TOUCH_TARGET, GarageInspect.MIN_TOUCH_TARGET)",
+						1,
+						true
+					)
+					~= nil,
+			"GarageInspect empty/error state action button and Close button enforce >= 44 px targets"
+		)
+	end
 end

@@ -452,3 +452,120 @@ check(
 	sumNonEmpty.countText == "4/10 shown" and sumNonEmpty.emptyText == nil,
 	"non-empty summary clears emptyText"
 )
+
+-- 7. Mobile 360x640 metrics, >= 44 px filter/reset targets, >= 14 px text, card descriptions, and live palette (G96).
+check(ShopCardHelper.MIN_TOUCH_TARGET >= 44, "ShopCardHelper.MIN_TOUCH_TARGET >= 44 px")
+check(ShopCardHelper.MIN_TEXT_SIZE >= 14, "ShopCardHelper.MIN_TEXT_SIZE >= 14 px")
+
+for _, vp in { { 360, 640, true }, { 640, 360, false }, { 1920, 1080, false } } do
+	local m = ShopCardHelper.mobileMetrics(vp[1], vp[2])
+	check(
+		m.compact == vp[3],
+		string.format("mobileMetrics(%dx%d).compact == %s", vp[1], vp[2], tostring(vp[3]))
+	)
+	check(
+		m.touchTarget >= 44
+			and m.filterBarHeight >= 44
+			and m.filterChipHeight >= 44
+			and m.resetButtonWidth >= 44
+			and m.resetButtonHeight >= 44
+			and m.pinButtonSize >= 44
+			and m.buyButtonWidth >= 44
+			and m.buyButtonHeight >= 44,
+		string.format("mobileMetrics(%dx%d) keeps all touch targets >= 44 px", vp[1], vp[2])
+	)
+	check(
+		m.minTextSize >= 14,
+		string.format("mobileMetrics(%dx%d) minTextSize >= 14 px", vp[1], vp[2])
+	)
+	local fit = UiKit.fitRect(vp[1], vp[2], m.panelMaxW, m.panelMaxH)
+	check(
+		fit.fitsSafeArea == true,
+		string.format("mobileMetrics(%dx%d) panel fits safe area", vp[1], vp[2])
+	)
+end
+
+for _, def in ShopCardHelper.FILTERS do
+	check(
+		ShopCardHelper.filterChipWidth(def.key, true) >= 44
+			and ShopCardHelper.filterChipWidth(def.key, false) >= 44,
+		"filterChipWidth >= 44 px for " .. def.key
+	)
+end
+
+check(
+	sumFilteredEmpty.canReset == true
+		and sumFilteredEmpty.resetText == Strings.t("SHOP_FILTER_RESET"),
+	"filtered empty summary exposes Show All reset action"
+)
+check(
+	sumShopEmpty.canReset == false and sumShopEmpty.resetText == nil,
+	"unfiltered empty shop omits redundant reset action"
+)
+check(
+	sumNonEmpty.canReset == false and sumNonEmpty.resetText == nil,
+	"non-empty summary omits reset action"
+)
+local sumNan = ShopCardHelper.summarizeVisible(0 / 0, 0 / 0, "all")
+check(
+	sumNan.total == 0 and sumNan.shown == 0 and sumNan.emptyText == Strings.t("SHOP_EMPTY"),
+	"summarizeVisible guards NaN counts safely"
+)
+
+check(
+	availableState.detailText == "$150  \u{00B7}  Owned: 0"
+		and availableState.statusNote == Strings.t("BUY"),
+	"available card exposes consistent detailText and statusNote"
+)
+check(
+	lockedState.statusNote == lockedState.unlockRequirement
+		and shortState.statusNote == shortState.shortText
+		and ownedState.statusNote == Strings.t("OWNED"),
+	"locked/short/owned cards expose consistent statusNote"
+)
+local descWithBlurb = ShopCardHelper.describeCard(availableState, "  Cuts wrecks faster  ")
+local descBlankBlurb = ShopCardHelper.describeCard(lockedState, "   ")
+check(
+	descWithBlurb.detailText == availableState.detailText
+		and descWithBlurb.blurbText == "Cuts wrecks faster"
+		and descBlankBlurb.requirementText == lockedState.unlockRequirement
+		and descBlankBlurb.blurbText == nil,
+	"describeCard normalizes detailText, requirementText, and trimmed blurbText"
+)
+
+UiKit.setColorblindSafe(true)
+local cbOwned =
+	ShopCardHelper.computeCardState(plasmaItem, { tier = 1, money = 10000, ownedOnce = true })
+local cbShort =
+	ShopCardHelper.computeCardState(pickupItem, { tier = 1, money = 2500, ownedOnce = false })
+local cbAvailBtn = ShopCardHelper.buttonState(availableState, false)
+check(
+	cbOwned.detailColor == UiKit.COLORBLIND_PALETTE.SUCCESS_TEXT
+		and cbShort.detailColor == UiKit.COLORBLIND_PALETTE.WARN_TEXT
+		and cbAvailBtn.backgroundColor == UiKit.COLORBLIND_PALETTE.GREEN,
+	"ShopCardHelper reflects live colorblind palette tokens"
+)
+UiKit.setColorblindSafe(false)
+
+if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) == "string" then
+	local initSrc = CLIENT_SOURCES["init.client.luau"]
+	check(
+		string.find(initSrc, "filterBar.Size = UDim2.new(1, -16, 0, 44)", 1, true) ~= nil,
+		"init.client.luau ShopFilterBar is >= 44 px tall"
+	)
+	check(
+		string.find(initSrc, "resetBtn.Size = UDim2.fromOffset(120, 44)", 1, true) ~= nil
+			and string.find(initSrc, "rLimit.MaxTextSize = 14", 1, true) ~= nil,
+		"init.client.luau ResetFilter button is >= 44 px tall with >= 14 px text"
+	)
+	check(
+		string.find(initSrc, "ecLimit.MaxTextSize = 15", 1, true) ~= nil,
+		"init.client.luau EmptyShopCard message MaxTextSize >= 14 px"
+	)
+	check(
+		string.find(initSrc, "pin.Size = UDim2.fromOffset(44, 44)", 1, true) ~= nil
+			and string.find(initSrc, "closeButton.Size = UDim2.fromOffset(44, 44)", 1, true)
+				~= nil,
+		"init.client.luau Pin and Close buttons are >= 44x44 px"
+	)
+end

@@ -10,7 +10,6 @@ local LoadingHelper = require(script.Parent:WaitForChild("LoadingHelper"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -22,6 +21,25 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 20
 gui.Parent = playerGui
 UiKit.enforce(gui)
+
+local activeWelcomePalette: (() -> ())? = nil
+local activeDriveHintPalette: (() -> ())? = nil
+local applyHelpPalette: (() -> ())? = nil
+
+UiKit.onPaletteChanged(function()
+	local helpFn = applyHelpPalette
+	if helpFn then
+		helpFn()
+	end
+	local welcomeFn = activeWelcomePalette
+	if welcomeFn then
+		welcomeFn()
+	end
+	local hintFn = activeDriveHintPalette
+	if hintFn then
+		hintFn()
+	end
+end)
 
 local function currentViewport(): (number, number)
 	local camera = Workspace.CurrentCamera
@@ -44,7 +62,6 @@ local function welcome(again: boolean?)
 	local card = Instance.new("Frame")
 	card.Name = "Welcome"
 	card.Visible = false
-	card.BackgroundColor3 = P.INK
 	card.BackgroundTransparency = 0.04
 	card.BorderSizePixel = 0
 	card.Parent = gui
@@ -54,7 +71,6 @@ local function welcome(again: boolean?)
 	corner.Parent = card
 
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = P.GOLD
 	stroke.Thickness = 2
 	stroke.Parent = card
 
@@ -76,11 +92,9 @@ local function welcome(again: boolean?)
 	emblem.Name = "Badge"
 	emblem.AnchorPoint = Vector2.new(0, 0.5)
 	emblem.Position = UDim2.fromScale(0, 0.5)
-	emblem.Size = UDim2.fromOffset(30, 24)
-	emblem.BackgroundColor3 = P.GOLD
+	emblem.Size = UDim2.fromOffset(32, 26)
 	emblem.Font = F.TITLE
-	emblem.TextSize = 12
-	emblem.TextColor3 = P.ON_GOLD
+	emblem.TextSize = UiKit.MIN_BODY_TEXT
 	emblem.Text = "MT"
 	emblem.Parent = header
 	local emblemCorner = Instance.new("UICorner")
@@ -89,30 +103,30 @@ local function welcome(again: boolean?)
 
 	local title = Instance.new("TextLabel")
 	title.Name = "Title"
-	title.Position = UDim2.fromOffset(38, 0)
-	title.Size = UDim2.new(1, -38, 1, 0)
+	title.Position = UDim2.fromOffset(40, 0)
+	title.Size = UDim2.new(1, -40, 1, 0)
 	title.BackgroundTransparency = 1
 	title.Font = F.TITLE
-	title.TextColor3 = P.GOLD
 	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.TextScaled = true
 	title.Text = if again then Strings.t("STARTER_HOW_TO_PLAY") else Strings.t("STARTER_WELCOME")
 	title.Parent = header
 	local titleLimit = Instance.new("UITextSizeConstraint")
-	titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	titleLimit.MaxTextSize = initialLayout.titleSize
+	titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	titleLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, initialLayout.titleSize)
 	titleLimit.Parent = title
 
 	-- Scrollable body keeps all 3 steps + controls hint readable across 360x640, 640x360, and 1920x1080.
+	local initialBtnHeight = math.max(44, initialLayout.buttonHeight)
 	local body = Instance.new("ScrollingFrame")
 	body.Name = "Body"
 	body.Selectable = false
 	body.Position = UDim2.fromOffset(0, 38)
-	body.Size = UDim2.new(1, 0, 1, -(38 + initialLayout.buttonHeight + 10))
+	body.Size = UDim2.new(1, 0, 1, -(38 + initialBtnHeight + 10))
 	body.BackgroundTransparency = 1
 	body.BorderSizePixel = 0
 	body.ScrollBarThickness = 4
-	body.ScrollBarImageColor3 = P.GOLD
 	body.CanvasSize = UDim2.new()
 	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	body.Parent = card
@@ -125,12 +139,11 @@ local function welcome(again: boolean?)
 
 	local tagline = Instance.new("TextLabel")
 	tagline.LayoutOrder = 1
-	tagline.Size = UDim2.new(1, -6, 0, 0)
+	tagline.Size = UDim2.new(1, -8, 0, 0)
 	tagline.AutomaticSize = Enum.AutomaticSize.Y
 	tagline.BackgroundTransparency = 1
 	tagline.Font = F.BODY
-	tagline.TextSize = initialLayout.bodySize
-	tagline.TextColor3 = P.TEXT
+	tagline.TextSize = UiKit.enforceMinBodyText(initialLayout.bodySize)
 	tagline.TextXAlignment = Enum.TextXAlignment.Left
 	tagline.TextWrapped = true
 	tagline.Text = Strings.t("STARTER_TAGLINE")
@@ -148,13 +161,14 @@ local function welcome(again: boolean?)
 			"Buy machines and put them in your yard",
 		}
 
+	local stepRows: { Frame } = {}
+	local stepNums: { TextLabel } = {}
 	local stepLabels: { TextLabel } = {}
 	for index, stepText in steps do
 		local row = Instance.new("Frame")
 		row.LayoutOrder = 1 + index
-		row.Size = UDim2.new(1, -6, 0, 0)
+		row.Size = UDim2.new(1, -8, 0, 0)
 		row.AutomaticSize = Enum.AutomaticSize.Y
-		row.BackgroundColor3 = P.CARD
 		row.BorderSizePixel = 0
 		row.Parent = body
 		local rowCorner = Instance.new("UICorner")
@@ -168,11 +182,9 @@ local function welcome(again: boolean?)
 		rowPad.Parent = row
 
 		local num = Instance.new("TextLabel")
-		num.Size = UDim2.fromOffset(22, 22)
-		num.BackgroundColor3 = P.GOLD
+		num.Size = UDim2.fromOffset(24, 24)
 		num.Font = F.TITLE
-		num.TextSize = 12
-		num.TextColor3 = P.ON_GOLD
+		num.TextSize = UiKit.MIN_BODY_TEXT
 		num.Text = tostring(index)
 		num.Parent = row
 		local numCorner = Instance.new("UICorner")
@@ -180,28 +192,28 @@ local function welcome(again: boolean?)
 		numCorner.Parent = num
 
 		local line = Instance.new("TextLabel")
-		line.Position = UDim2.fromOffset(30, 1)
-		line.Size = UDim2.new(1, -30, 0, 0)
+		line.Position = UDim2.fromOffset(32, 1)
+		line.Size = UDim2.new(1, -32, 0, 0)
 		line.AutomaticSize = Enum.AutomaticSize.Y
 		line.BackgroundTransparency = 1
 		line.Font = F.BODY
-		line.TextSize = initialLayout.bodySize
-		line.TextColor3 = P.TEXT
+		line.TextSize = UiKit.enforceMinBodyText(initialLayout.bodySize)
 		line.TextXAlignment = Enum.TextXAlignment.Left
 		line.TextWrapped = true
 		line.Text = stepText
 		line.Parent = row
+		table.insert(stepRows, row)
+		table.insert(stepNums, num)
 		table.insert(stepLabels, line)
 	end
 
 	local hint = Instance.new("TextLabel")
 	hint.LayoutOrder = 6
-	hint.Size = UDim2.new(1, -6, 0, 0)
+	hint.Size = UDim2.new(1, -8, 0, 0)
 	hint.AutomaticSize = Enum.AutomaticSize.Y
 	hint.BackgroundTransparency = 1
 	hint.Font = F.REGULAR
-	hint.TextSize = initialLayout.hintSize
-	hint.TextColor3 = P.MUTED
+	hint.TextSize = UiKit.enforceMinBodyText(initialLayout.hintSize)
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	hint.TextWrapped = true
 	hint.Text = if touch
@@ -214,35 +226,65 @@ local function welcome(again: boolean?)
 	go.Name = "Go"
 	go.AnchorPoint = Vector2.new(0.5, 1)
 	go.Position = UDim2.fromScale(0.5, 1)
-	go.Size = UDim2.new(1, 0, 0, initialLayout.buttonHeight)
-	go.BackgroundColor3 = P.GREEN
+	go.Size = UDim2.new(1, 0, 0, initialBtnHeight)
 	go.Font = F.TITLE
-	go.TextSize = math.clamp(UiKit.fontSize(18), 14, 22)
-	go.TextColor3 = P.TEXT
+	go.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_BODY_TEXT, 22)
+	go.TextWrapped = true
 	go.Text = if again then Strings.t("STARTER_GOT_IT") else Strings.t("STARTER_LETS_GO")
 	go.Parent = card
 	local goCorner = Instance.new("UICorner")
 	goCorner.CornerRadius = UDim.new(0, 10)
 	goCorner.Parent = go
+	local goPad = Instance.new("UIPadding")
+	goPad.PaddingLeft = UDim.new(0, 8)
+	goPad.PaddingRight = UDim.new(0, 8)
+	goPad.Parent = go
 	local goLimit = Instance.new("UISizeConstraint")
 	goLimit.MaxSize = Vector2.new(240, 60)
 	goLimit.MinSize = Vector2.new(140, 44)
 	goLimit.Parent = go
 	UiKit.wireFeedback(go, "click")
 
+	local function applyWelcomePalette()
+		local pal = UiKit.PALETTE
+		card.BackgroundColor3 = pal.INK
+		stroke.Color = pal.GOLD
+		emblem.BackgroundColor3 = pal.GOLD
+		emblem.TextColor3 = pal.ON_GOLD
+		title.TextColor3 = pal.GOLD
+		body.ScrollBarImageColor3 = pal.GOLD
+		tagline.TextColor3 = pal.TEXT
+		for _, row in stepRows do
+			row.BackgroundColor3 = pal.CARD
+		end
+		for _, num in stepNums do
+			num.BackgroundColor3 = pal.GOLD
+			num.TextColor3 = pal.ON_GOLD
+		end
+		for _, label in stepLabels do
+			label.TextColor3 = pal.TEXT
+		end
+		hint.TextColor3 = pal.MUTED
+		go.BackgroundColor3 = pal.GREEN
+		go.TextColor3 = pal.TEXT
+	end
+	applyWelcomePalette()
+	activeWelcomePalette = applyWelcomePalette
+
 	local function refreshLayout()
 		local w, h = currentViewport()
 		local layout = LoadingHelper.welcomeLayout(w, h, UiKit.textScale())
+		local btnHeight = math.max(44, layout.buttonHeight)
 		UiKit.fit(card, layout.maxW, layout.maxH)
-		titleLimit.MaxTextSize = layout.titleSize
-		tagline.TextSize = layout.bodySize
+		titleLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, layout.titleSize)
+		tagline.TextSize = UiKit.enforceMinBodyText(layout.bodySize)
 		for _, label in stepLabels do
-			label.TextSize = layout.bodySize
+			label.TextSize = UiKit.enforceMinBodyText(layout.bodySize)
 		end
-		hint.TextSize = layout.hintSize
-		go.Size = UDim2.new(1, 0, 0, layout.buttonHeight)
-		go.TextSize = math.clamp(UiKit.fontSize(18), 14, 22)
-		body.Size = UDim2.new(1, 0, 1, -(38 + layout.buttonHeight + 10))
+		hint.TextSize = UiKit.enforceMinBodyText(layout.hintSize)
+		go.Size = UDim2.new(1, 0, 0, btnHeight)
+		go.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_BODY_TEXT, 22)
+		body.Size = UDim2.new(1, 0, 1, -(38 + btnHeight + 10))
 	end
 
 	refreshLayout()
@@ -289,6 +331,9 @@ local function welcome(again: boolean?)
 	end)
 
 	card.Destroying:Connect(function()
+		if activeWelcomePalette == applyWelcomePalette then
+			activeWelcomePalette = nil
+		end
 		goalConn:Disconnect()
 		prefConn:Disconnect()
 		camWatchConn:Disconnect()
@@ -322,7 +367,7 @@ local function pop(amount: number)
 	label.BackgroundTransparency = 1
 	label.Font = F.TITLE
 	label.TextSize = 30
-	label.TextColor3 = Color3.fromRGB(120, 235, 130)
+	label.TextColor3 = UiKit.PALETTE.SUCCESS_TEXT
 	label.TextStrokeTransparency = 0.3
 	label.Text = "+$" .. amount
 	label.Parent = gui
@@ -421,22 +466,40 @@ local function driveHint()
 	label.Name = "DriveHint"
 	label.AnchorPoint = Vector2.new(0.5, 0)
 	label.Position = UDim2.new(0.5, 0, 0, 100)
-	label.Size = UDim2.new(0.9, 0, 0, 34)
-	label.BackgroundColor3 = P.INK
+	label.Size = UDim2.new(0.9, 0, 0, 36)
+	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.BackgroundTransparency = 0.15
 	label.Font = F.BOLD
-	label.TextSize = math.clamp(UiKit.fontSize(15), 12, 19)
-	label.TextColor3 = P.GOLD
+	label.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
 	label.TextWrapped = true
 	label.Text = if touch
 		then "Thumbstick drives and steers. Jump button gets you out."
 		elseif pad then "Triggers drive, left stick steers. A gets you out."
 		else "W / S drive    A / D steer    Space gets you out"
 	label.Parent = gui
+	local hintPad = Instance.new("UIPadding")
+	hintPad.PaddingLeft = UDim.new(0, 10)
+	hintPad.PaddingRight = UDim.new(0, 10)
+	hintPad.PaddingTop = UDim.new(0, 6)
+	hintPad.PaddingBottom = UDim.new(0, 6)
+	hintPad.Parent = label
 	local hintLimit = Instance.new("UISizeConstraint")
-	hintLimit.MaxSize = Vector2.new(440, 48)
+	hintLimit.MinSize = Vector2.new(200, 36)
+	hintLimit.MaxSize = Vector2.new(440, 80)
 	hintLimit.Parent = label
 	Instance.new("UICorner").Parent = label
+	local function applyHintPalette()
+		local pal = UiKit.PALETTE
+		label.BackgroundColor3 = pal.INK
+		label.TextColor3 = pal.GOLD
+	end
+	applyHintPalette()
+	activeDriveHintPalette = applyHintPalette
+	label.Destroying:Connect(function()
+		if activeDriveHintPalette == applyHintPalette then
+			activeDriveHintPalette = nil
+		end
+	end)
 	task.delay(9, function()
 		label:Destroy()
 	end)
@@ -468,10 +531,17 @@ help.Size = UDim2.fromOffset(44, 44)
 help.BackgroundColor3 = Color3.fromRGB(45, 60, 95)
 help.Font = F.TITLE
 help.TextSize = 24
-help.TextColor3 = P.TEXT
 help.Text = "?"
 help.Parent = gui
+local helpLimit = Instance.new("UISizeConstraint")
+helpLimit.MinSize = Vector2.new(44, 44)
+helpLimit.Parent = help
 Instance.new("UICorner").Parent = help
+local function refreshHelpPalette()
+	help.TextColor3 = UiKit.PALETTE.TEXT
+end
+applyHelpPalette = refreshHelpPalette
+refreshHelpPalette()
 UiKit.wireFeedback(help, "click")
 help.Activated:Connect(function()
 	local open = gui:FindFirstChild("Welcome")
