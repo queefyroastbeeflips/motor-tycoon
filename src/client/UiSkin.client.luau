@@ -174,50 +174,105 @@ for _, gui in playerGui:GetChildren() do
 	watch(gui)
 end
 
-local function closeColorSq(a: Color3, b: Color3): boolean
-	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.05
+local BG_KEYS = {
+	"INK",
+	"CARD",
+	"ROW",
+	"ROW_ALT",
+	"ROW_ACTIVE",
+	"TRACK",
+	"GOLD",
+	"GREEN",
+	"BLUE",
+	"AMBER",
+	"RED",
+}
+
+local FG_KEYS = {
+	"TEXT",
+	"MUTED",
+	"GOLD",
+	"ERROR",
+	"SUCCESS_TEXT",
+	"INFO_TEXT",
+	"WARN_TEXT",
+}
+
+local STROKE_KEYS = {
+	"GOLD",
+	"GREEN",
+	"RED",
+	"BLUE",
+	"AMBER",
+	"SUCCESS_TEXT",
+	"INFO_TEXT",
+	"WARN_TEXT",
+	"ROW",
+	"ROW_ACTIVE",
+}
+
+local MAX_COLOR_DIST = 0.03
+
+local function colorDist(a: Color3, b: Color3): number
+	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B)
 end
 
+local function matchPaletteColor(
+	color: Color3,
+	keys: { string },
+	fromPal: { [string]: Color3 },
+	toPal: { [string]: Color3 }
+): Color3?
+	local bestKey: string? = nil
+	local bestDist = MAX_COLOR_DIST
+	for _, key in keys do
+		local dist = colorDist(color, fromPal[key])
+		if dist < bestDist then
+			bestDist = dist
+			bestKey = key
+		end
+	end
+	return if bestKey then toPal[bestKey] else nil
+end
+
+local lastColorblind: boolean = false
+
 local function retintGui(colorblind: boolean)
-	local fromPal = if colorblind then UiKit.STANDARD_PALETTE else UiKit.COLORBLIND_PALETTE
-	local toPal = if colorblind then UiKit.COLORBLIND_PALETTE else UiKit.STANDARD_PALETTE
-	local swapKeys = {
-		"INK",
-		"CARD",
-		"ROW",
-		"ROW_ALT",
-		"ROW_ACTIVE",
-		"TRACK",
-		"GOLD",
-		"GREEN",
-		"BLUE",
-		"AMBER",
-		"RED",
-	}
+	local nextState = colorblind == true
+	if nextState == lastColorblind then
+		return
+	end
+	lastColorblind = nextState
+	local fromPal = if nextState then UiKit.STANDARD_PALETTE else UiKit.COLORBLIND_PALETTE
+	local toPal = if nextState then UiKit.COLORBLIND_PALETTE else UiKit.STANDARD_PALETTE
 	for _, gui in playerGui:GetChildren() do
 		if gui:IsA("ScreenGui") and not SKIP_GUIS[gui.Name] then
 			for _, obj in gui:GetDescendants() do
 				if obj:IsA("GuiObject") then
-					for _, key in swapKeys do
-						if closeColorSq(obj.BackgroundColor3, fromPal[key]) then
-							obj.BackgroundColor3 = toPal[key]
-							break
-						end
+					local nextBg = matchPaletteColor(obj.BackgroundColor3, BG_KEYS, fromPal, toPal)
+					if nextBg then
+						obj.BackgroundColor3 = nextBg
 					end
 					if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
-						if closeColorSq((obj :: TextLabel).TextColor3, fromPal.ERROR) then
-							(obj :: TextLabel).TextColor3 = toPal.ERROR
-						elseif closeColorSq((obj :: TextLabel).TextColor3, fromPal.GOLD) then
-							(obj :: TextLabel).TextColor3 = toPal.GOLD
+						local textObj = obj :: TextLabel
+						local nextFg =
+							matchPaletteColor(textObj.TextColor3, FG_KEYS, fromPal, toPal)
+						if nextFg then
+							textObj.TextColor3 = nextFg
 						end
 					end
-				elseif obj:IsA("UIStroke") and closeColorSq(obj.Color, fromPal.GOLD) then
-					obj.Color = toPal.GOLD
+				elseif obj:IsA("UIStroke") then
+					local nextStroke = matchPaletteColor(obj.Color, STROKE_KEYS, fromPal, toPal)
+					if nextStroke then
+						obj.Color = nextStroke
+					end
 				end
 			end
 		end
 	end
 end
+
+UiKit.onPaletteChanged(retintGui)
 
 player:GetAttributeChangedSignal("Client_ColorblindSafe"):Connect(function()
 	local enabled = player:GetAttribute("Client_ColorblindSafe") == true

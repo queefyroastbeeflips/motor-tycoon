@@ -77,3 +77,106 @@ local exploreHudSrc = CLIENT_SOURCES["ExploreHud.client.luau"]
 check(typeof(exploreHudSrc) == "string", "ExploreHud.client.luau present in CLIENT_UI_SOURCES")
 check(string.find(exploreHudSrc, "UiKit.PALETTE", 1, true) ~= nil, "ExploreHud uses UiKit.PALETTE")
 check(string.find(exploreHudSrc, "Strings", 1, true) ~= nil, "ExploreHud uses Strings")
+
+-- Verify UiSkin live colorblind retint coverage & closest-match distinguishability (G75)
+local uiSkinSrc = CLIENT_SOURCES["UiSkin.client.luau"]
+check(typeof(uiSkinSrc) == "string", "UiSkin.client.luau present in CLIENT_UI_SOURCES")
+check(
+	string.find(uiSkinSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+	"UiSkin hooks UiKit.onPaletteChanged for programmatic live restyle"
+)
+for _, token in { "TEXT", "MUTED", "ERROR", "GOLD", "SUCCESS_TEXT", "INFO_TEXT", "WARN_TEXT" } do
+	check(
+		string.find(uiSkinSrc, '"' .. token .. '"', 1, true) ~= nil,
+		"UiSkin retints foreground/semantic token " .. token
+	)
+end
+for _, strokeToken in
+	{
+		"GOLD",
+		"GREEN",
+		"RED",
+		"BLUE",
+		"AMBER",
+		"SUCCESS_TEXT",
+		"INFO_TEXT",
+		"WARN_TEXT",
+		"ROW",
+		"ROW_ACTIVE",
+	}
+do
+	check(
+		string.find(uiSkinSrc, '"' .. strokeToken .. '"', 1, true) ~= nil,
+		"UiSkin includes UIStroke semantic token " .. strokeToken
+	)
+end
+check(
+	string.find(uiSkinSrc, "STROKE_KEYS", 1, true) ~= nil
+		and string.find(uiSkinSrc, 'obj:IsA("UIStroke")', 1, true) ~= nil,
+	"UiSkin retints UIStroke instances via STROKE_KEYS"
+)
+check(
+	string.find(uiSkinSrc, "< 0.05", 1, true) == nil,
+	"UiSkin does not use loose < 0.05 color match threshold"
+)
+
+local function rgbManhattanDist(a: { number }, b: { number }): number
+	return (math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) + math.abs(a[3] - b[3])) / 255
+end
+
+local function assertNonOverlappingGroup(
+	label: string,
+	rgbMap: { [string]: { number } },
+	keys: { string }
+)
+	for i = 1, #keys do
+		for j = i + 1, #keys do
+			local k1, k2 = keys[i], keys[j]
+			local dist = rgbManhattanDist(rgbMap[k1], rgbMap[k2])
+			check(dist > 0, string.format("%s: %s and %s must not overlap (dist=0)", label, k1, k2))
+		end
+	end
+end
+
+local ROW_DIST_STD = rgbManhattanDist(UiKit.PALETTE_RGB.ROW, UiKit.PALETTE_RGB.ROW_ALT)
+local ROW_DIST_CB = rgbManhattanDist(UiKit.COLORBLIND_RGB.ROW, UiKit.COLORBLIND_RGB.ROW_ALT)
+check(
+	ROW_DIST_STD > 0 and ROW_DIST_STD < 0.03,
+	"STANDARD ROW vs ROW_ALT distinct but closer than 0.03"
+)
+check(
+	ROW_DIST_CB > 0 and ROW_DIST_CB < 0.03,
+	"COLORBLIND ROW vs ROW_ALT distinct but closer than 0.03"
+)
+
+local SKIN_BG_KEYS = {
+	"INK",
+	"CARD",
+	"ROW",
+	"ROW_ALT",
+	"ROW_ACTIVE",
+	"TRACK",
+	"GOLD",
+	"GREEN",
+	"BLUE",
+	"AMBER",
+	"RED",
+}
+local SKIN_STROKE_KEYS = {
+	"GOLD",
+	"GREEN",
+	"RED",
+	"BLUE",
+	"AMBER",
+	"SUCCESS_TEXT",
+	"INFO_TEXT",
+	"WARN_TEXT",
+	"ROW",
+	"ROW_ACTIVE",
+}
+assertNonOverlappingGroup("STANDARD_BG", UiKit.PALETTE_RGB, SKIN_BG_KEYS)
+assertNonOverlappingGroup("COLORBLIND_BG", UiKit.COLORBLIND_RGB, SKIN_BG_KEYS)
+assertNonOverlappingGroup("STANDARD_FG", UiKit.PALETTE_RGB, FOREGROUNDS)
+assertNonOverlappingGroup("COLORBLIND_FG", UiKit.COLORBLIND_RGB, FOREGROUNDS)
+assertNonOverlappingGroup("STANDARD_STROKE", UiKit.PALETTE_RGB, SKIN_STROKE_KEYS)
+assertNonOverlappingGroup("COLORBLIND_STROKE", UiKit.COLORBLIND_RGB, SKIN_STROKE_KEYS)
