@@ -133,7 +133,7 @@ RUST_PALETTE = [
 ]
 
 
-def discover_models(meshes_root):
+def discover_models(meshes_root, prefer_game_lite=False):
     """Return ordered list of preview targets covering every unique car, part kit, wreck, and prop."""
     targets = []
 
@@ -146,12 +146,37 @@ def discover_models(meshes_root):
             out = [f for f in out if prefix_filter(f)]
         return [os.path.join(folder, f) for f in out]
 
-    # 1. Default-track full cars in assets/meshes/cars/
     seen_cars = set()
+    if prefer_game_lite:
+        for subdir, label in (("cars_game_lite", "cars_game_lite"), ("cars_lite", "cars_lite")):
+            sub_dir = os.path.join(meshes_root, subdir)
+            if os.path.isdir(sub_dir):
+                for name in sorted({f.split("_")[0] for f in os.listdir(sub_dir) if f.endswith(".obj")}):
+                    if name in seen_cars:
+                        continue
+                    seen_cars.add(name)
+                    spec = ck.CARS.get(name, {})
+                    targets.append(
+                        {
+                            "name": name,
+                            "kind": "car",
+                            "car_key": name,
+                            "source_dir": label,
+                            "track": 3.9,
+                            "add_wheels": True,
+                            "files": files_for(subdir, lambda f, n=name: f.startswith(n + "_")),
+                            "color": spec.get("color", (0.7, 0.25, 0.2)),
+                            "stripe": spec.get("stripe", (0.96, 0.96, 0.96)),
+                        }
+                    )
+
+    # 1. Default-track full cars in assets/meshes/cars/
     cars_dir = os.path.join(meshes_root, "cars")
     if os.path.isdir(cars_dir):
         car_names = sorted({f.split("_")[0] for f in os.listdir(cars_dir) if f.endswith(".obj")})
         for name in car_names:
+            if name in seen_cars:
+                continue
             seen_cars.add(name)
             spec = ck.CARS.get(name, {})
             targets.append(
@@ -159,6 +184,7 @@ def discover_models(meshes_root):
                     "name": name,
                     "kind": "car",
                     "car_key": name,
+                    "source_dir": "cars",
                     "track": 3.9,
                     "add_wheels": True,
                     "files": files_for("cars", lambda f, n=name: f.startswith(n + "_")),
@@ -524,7 +550,7 @@ def frame_target(ground, cam_obj, lights, objs, name=""):
         lobj.data.energy = power
 
 
-def render_one(target, scene, ground, cam_obj, lights, out_png):
+def _spawn_target(target):
     created = []
     for path in target["files"]:
         before = set(bpy.data.objects)
@@ -539,6 +565,11 @@ def render_one(target, scene, ground, cam_obj, lights, out_png):
 
     if target.get("add_wheels"):
         add_wheels(target.get("track", 3.9), created)
+    return created
+
+
+def render_one(target, scene, ground, cam_obj, lights, out_png):
+    created = _spawn_target(target)
 
     frame_target(ground, cam_obj, lights, created, target["name"])
     scene.render.filepath = out_png
@@ -554,6 +585,77 @@ def render_one(target, scene, ground, cam_obj, lights, out_png):
             bpy.data.materials.remove(m)
 
 
+def render_clearance_sheet(targets, sheet_path, samples):
+    scene, ground, cam_obj, lights = setup_studio(samples)
+    scene.render.resolution_x = 1920
+    scene.render.resolution_y = 1080
+    # Keep studio ground fixed at tyre bottom (-2.50) so all vehicles are tested at true axle height.
+    ground.location.z = -2.505
+
+    cols = min(4, max(1, len(targets)))
+    rows = math.ceil(len(targets) / cols)
+    spacing_x = 18.0
+    spacing_y = 26.0
+    all_objs = []
+    for idx, t in enumerate(targets):
+        objs = _spawn_target(t)
+        col = idx % cols
+        row = idx // cols
+        dx = (col - (cols - 1) * 0.5) * spacing_x
+        dy = ((rows - 1) * 0.5 - row) * spacing_y
+        for obj in objs:
+            obj.location.x += dx
+            obj.location.y += dy
+        all_objs.extend(objs)
+
+    bb_min, bb_max = bounds_of(all_objs)
+    center = (bb_min + bb_max) * 0.5
+    size = bb_max - bb_min
+    radius = max(size.length * 0.5, 4.0)
+
+    # Low-3/4 camera angle to inspect wheel-arch clearance and belly-to-ground gap clearly.
+    view_dir = Vector((0.68, 0.70, 0.22)).normalized()
+    fwd = -view_dir
+    right = fwd.cross(Vector((0.0, 0.0, 1.0))).normalized()
+    cam_up = right.cross(fwd).normalized()
+    corners = [
+        Vector(
+            (
+                bb_min.x if (i & 1) == 0 else bb_max.x,
+                bb_min.y if (i & 2) == 0 else bb_max.y,
+                bb_min.z if (i & 4) == 0 else bb_max.z,
+            )
+        )
+        for i in range(8)
+    ]
+    half_u = max(abs((c - center).dot(right)) for c in corners)
+    half_v = max(abs((c - center).dot(cam_up)) for c in corners)
+    half_d = max(abs((c - center).dot(view_dir)) for c in corners)
+    aspect = 1920 / 1080
+    hfov = 2.0 * math.atan((cam_obj.data.sensor_width * 0.5) / cam_obj.data.lens)
+    vfov = 2.0 * math.atan(math.tan(hfov * 0.5) / aspect)
+    dist = max(half_u / math.tan(hfov * 0.5), half_v / math.tan(vfov * 0.5)) * 1.12 + half_d * 0.55
+
+    cam_obj.location = center + view_dir * dist
+    cam_obj.rotation_euler = (center - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
+
+    d = max(radius * 2.5, 20.0)
+    specs = [
+        (center + Vector((0.9, 1.1, 1.4)).normalized() * d, radius * 1.8, 28.0 * radius * radius),
+        (center + Vector((-1.1, 0.7, 0.8)).normalized() * d, radius * 2.2, 14.0 * radius * radius),
+        (center + Vector((-0.4, -1.2, 1.0)).normalized() * d, radius * 1.8, 16.0 * radius * radius),
+    ]
+    for lobj, (pos, lsize, power) in zip(lights, specs):
+        lobj.location = pos
+        lobj.rotation_euler = (center - pos).to_track_quat("-Z", "Y").to_euler()
+        lobj.data.size = lsize
+        lobj.data.energy = power
+
+    os.makedirs(os.path.dirname(os.path.abspath(sheet_path)), exist_ok=True)
+    scene.render.filepath = sheet_path
+    bpy.ops.render.render(write_still=True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Render 800x500 model previews into assets/previews/.")
     parser.add_argument("--meshes", default=os.path.join(REPO_ROOT, "assets", "meshes"))
@@ -561,7 +663,26 @@ def main(argv=None):
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--only", default="", help="Comma-separated model names or prefixes (e.g. Coupe,Prop_Crane)")
+    parser.add_argument("--sheet", default="", help="Optional PNG path to render a multi-vehicle wheel-arch/clearance sheet")
+    parser.add_argument("--prefer-game-lite", action="store_true", help="Prefer cars_game_lite / cars_lite over cars/")
     args = parser.parse_args(argv)
+
+    filters = [s.strip() for s in args.only.split(",") if s.strip()]
+    targets = discover_models(args.meshes, prefer_game_lite=args.prefer_game_lite or bool(args.sheet))
+    if filters:
+        targets = [t for t in targets if any(t["name"].startswith(f) or t["name"] == f for f in filters)]
+
+    if args.sheet:
+        if not filters:
+            default_names = [
+                "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck",
+                "DuneBuggy", "Pickup", "TowTruck", "Flatbed",
+            ]
+            by_name = {t["name"]: t for t in targets}
+            targets = [by_name[n] for n in default_names if n in by_name]
+        print(f"Rendering clearance sheet ({len(targets)} vehicles) -> {args.sheet}")
+        render_clearance_sheet(targets, args.sheet, args.samples)
+        return
 
     os.makedirs(args.out, exist_ok=True)
     manifest_path = os.path.join(args.out, "manifest.json")
@@ -572,11 +693,6 @@ def main(argv=None):
                 manifest = json.load(fh)
         except Exception:
             manifest = {}
-
-    filters = [s.strip() for s in args.only.split(",") if s.strip()]
-    targets = discover_models(args.meshes)
-    if filters:
-        targets = [t for t in targets if any(t["name"].startswith(f) or t["name"] == f for f in filters)]
 
     todo = []
     for t in targets:
