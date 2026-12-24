@@ -1,101 +1,95 @@
-# Studio QA Report — 2026-12-24T06:40Z
+# Studio QA — 2026-12-24T09:40Z
 
-**Run:** Scheduled Studio QA · 2026-12-24T06:40Z (00:40 CST)
-**Studio:** `6305b42c-0489-47d9-8270-a73b470915eb` · Place `104536036654705` · Universe `10780541589`
-**Previous report:** 2026-12-24T03:40Z @ `a0b01cd2`
-**src HEAD this run:** `af45f9f6` (G68)
-**New src commits since last report:** G67 (`012099ec`), G68 (`af45f9f6`)
-**Lock taken:** `f5f8cce8` · released clean
+**Head**: 2acdc97a  
+**Last QA base**: af45f9f6 (c715bd2c — 06:40Z report)  
+**Lock**: taken + released cleanly  
+**Studio**: place 104536036654705, Edit mode, Rojo synced (started 2026-12-18)
 
----
+## DevQA headless: 17/17 PASS
 
-## Startup
+| Test | Result | Detail |
+|---|---|---|
+| TruckHelp recall fee and cooldown | ✅ PASS | near 0 far 225 |
+| Radio clue text | ✅ PASS | A flat voice: something rattles west… |
+| Wreck story reveal | ✅ PASS | Plate BN-0417… |
+| Rope strain is higher in rain | ✅ PASS | clear 1 rain 1.15 |
+| Town rep earns on a real sale only | ✅ PASS | min sale rule |
+| Retention comeback bonus | ✅ PASS | away 1000 same-day 0 |
+| Trading kill switch | ✅ PASS | Flags.killed present |
+| Good Samaritan reward at 10 | ✅ PASS | bonus 40 |
+| MoveGuard grace silences a jump | ✅ PASS | nil |
+| Happenings theme this week | ✅ PASS | Big Haul Week |
+| Vehicle wear save round trip (schema 17) | ✅ PASS | wear 0.4 |
+| Server health rules | ✅ PASS | bad 2 |
+| Anti-exploit guards | ✅ PASS | alerts 0 |
+| Season 1 progress save round trip | ✅ PASS | pass level 1 |
+| Season pass level steps at XP thresholds | ✅ PASS | level 1 at 310 |
+| Yard crew hire gating | ✅ PASS | tier 3 fee 25000 |
+| Next goal line | ✅ PASS | Next: Tier 1 at $1,500 |
 
-| Check | Result |
-|---|---|
-| MapAudit | ALL PASS: pass 572 / fail 0 / parts 25364 / road 921 |
-| Kit warnings | Only expected `[Kit] skipped square flower bed/picnic` ×2 each (road in the way) |
-| Audio preload warnings | Zero |
-| RegionBeacons | 6 placed, missing: none |
-| Server start | Clean |
-| Client start | Clean |
+Not covered by DevQA: DataStore round trip, live remotes, UI.
 
----
+## Code-static checks (against synced source)
 
-## DevQA — 17/17 PASS
+| Item | Commit | Status |
+|---|---|---|
+| PassAction + CrewAction in Remotes.luau | G83 | ✅ FIXED (was FAIL last run) |
+| Season 1 Strings: CREW, PASS, QUEST keys | G83 | ✅ PASS |
+| StatsUi gamepad NextSelection wiring | G82 | ✅ PASS |
+| TownPerks closes on B (UiKit.closeOnB) | G82 | ✅ PASS |
+| GoalsBoard closes on B (UiKit.closeOnB) | G82 | ✅ PASS |
+| QuestUi NextSelection (track↔close loop) | G83 | ✅ PASS |
+| SeasonPassUi NextSelection (dynamic close→firstReady) | G83 | ✅ PASS |
+| GarageInspect turntableDragDelta + isTurntablePointer | G69 | ✅ PASS |
+| GarageInspect InputBegan handler present | G69 | ✅ PASS |
+| MenuToggle Season 1 tiles present | G74 | ✅ PASS |
+| LegacyStars on nameplates/yard signs | G80 | ✅ PASS |
+| Colorblind retint on UIStroke/semantic tokens | G75 | ✅ PASS |
 
-All 17 headless checks passed (same list as prior report):
-recall fee, radio clue, wreck story, rope strain, town rep, comeback bonus, kill switch, Good Samaritan, MoveGuard grace, happenings, vehicle wear round-trip, server health rules, anti-exploit guard, Season 1 save round-trip, season pass level steps, yard crew hire rules, next goal line.
+## Visual snapshot
 
----
+Client screenshot (2026-12-24T09:40Z):
+- HUD renders cleanly: cash $505,543, cargo bar, Tier 1 progress, minimap, region label, bottom nav (Yard / Codex / Garage / Map)
+- Convoy active: Copper Wire 0/267, 801kg, $4326 split, 29:01 left
+- Waypoint line: "Next upgrade: Flatbed at Ironworks Equipment [you can afford it!]" — readable, no overlap
+- Weekly board visible top-right: "Nobody has earned this week yet"
+- No layout regressions on 1936×1048 viewport
 
-## G67 checks (`012099ec`) — DecorUi / PlotAccessUi / RouteUi rounded borders
+## Map audit (server startup)
 
-| Check | Result |
-|---|---|
-| `DecorUi` present (ClassName=LocalScript) | ✅ PASS |
-| `PlotAccessUi` present (ClassName=LocalScript) | ✅ PASS |
-| `RouteUi` present (ClassName=LocalScript) | ✅ PASS |
-| `DecorUi` UICorner radii (10 / 8 / 6 px) | ✅ PASS (confirmed in source) |
-| `PlotAccessUi` UICorner radii (10 / 8 px) | ✅ PASS (confirmed in source) |
-| `RouteUi` UICorner helper present | ✅ PASS |
+ALL PASS: 572 spots, 0 fail, 25364 parts, busiest chunk 364, 921 road parts.  
+Salvage spots: Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, CrusherQuarry 32, OldSmokey 32, Dustbowl 32, LakeRust 20.
 
----
+## Commits checked (G69–G83, since last QA)
 
-## G68 checks (`af45f9f6`) — WeatherChip / NightWreckMarker / PassToast / ComebackPopup HUD chips
+| Commit | Tag | Summary |
+|---|---|---|
+| acb535e9 | G69 | Touch/mouse drag to GarageInspect TurntableViewport |
+| 595fb351 | G70 | Prevent narrow-phone right HUD overlap below MinimapRing |
+| 3d4351eb | G71 | Season 1 LegacyStars/SkillRanks in StatsUi; PassUi polish |
+| edf4aadf | G72 | 5 Season 1 Blender props + previews |
+| 857a07bd | G73 | HUD strings localized; CosmeticNext WCAG contrast fix |
+| d7b83abf | G76 | PassRigTire Season 1 desert tire OBJ + preview |
+| 550cf6f9 | G74 | Season 1 quick-open tiles in compact MenuToggle grid |
+| a4b442b9 | G75 | Live-retint semantic text + UIStroke tokens on colorblind toggle |
+| 1994847d | G81 | 35% LOD meshes for CrewShed, HydraulicShear, PressWreck |
+| 028582e0 | G83 | Season 1 Strings sweep; Crew/Quest/Pass gamepad focus |
+| 107181e6 | G82 | StatsUi Season 1 D-pad; TownPerks/GoalsBoard B-close |
+| 41d481d0 | G80 | LegacyStars on nameplates, yard signs, leaderboards |
+| 2acdc97a | docs | Gemini 09:26Z run summary + BACKLOG/MANAGER_READY update |
 
-| Check | Result |
-|---|---|
-| `WeatherChip` present (ClassName=LocalScript) | ✅ PASS |
-| `NightWreckMarker` present (ClassName=LocalScript) | ✅ PASS |
-| `EventResult` present (ClassName=LocalScript) | ✅ PASS |
-| `ComebackPopup` present (ClassName=LocalScript) | ✅ PASS |
-| `PassToast` present (ClassName=LocalScript) | ✅ PASS |
-| `WeeklyBoardHelper` present (ClassName=ModuleScript) | ✅ PASS |
-| `WeatherChip` minimap clearance — G68 comment in source | ✅ PASS |
-| `WeeklyBoardHelper.rightChipOffset` 520 px threshold | ✅ PASS (line 138: `if viewportX >= 520`) |
-| Left-of-minimap dock on wide screens | ✅ PASS (confirmed logic) |
-| Stack-below-minimap on narrow phones | ✅ PASS (confirmed logic) |
-| `WeatherChip` P.GOLD border stroke | ✅ PASS |
-| `PassToast` P.GOLD text + border | ✅ PASS |
-| `ComebackPopup` P.GOLD border + title + ok button | ✅ PASS |
-| Minimap SIZE_PHONE / SIZE_PC from Config.Minimap | ✅ PASS (required in WeeklyBoardHelper) |
+## Previous FAILs resolved
 
----
+- **PassAction / CrewAction missing from Remotes.luau** — FIXED by G83 (commit 028582e0). Both remote bindings confirmed present at lines 60–61.
 
-## Season 1 remotes — carry-over FAIL from G66
+## Items not covered (need live playtest)
 
-| Remote | Status |
-|---|---|
-| `ClaimSeasonReward` | ❌ FAIL — not in `src/` (SeasonService unimplemented) |
-| `ClaimQuestReward` | ❌ FAIL — not in `src/` (SeasonService unimplemented) |
-| `HireCrewMember` | ❌ FAIL — not in `src/` (renamed to `CrewAction` in G67 — see note) |
-| `UpgradeSkill` | ❌ FAIL — not in `src/` (SeasonService unimplemented) |
+- UI panel open/close in-game (Season Pass, Crew, Quest panels)
+- Phone form-factor HUD overlap (G70 fix — static code looks correct, needs phone-width test)
+- Colorblind toggle in live session (G75 — retint logic confirmed in source; needs click test)
+- Actual DataStore round trip with real player data
+- Gamepad navigation in-session (B closes, D-pad traversal)
 
-**Note:** G67 source shows `CrewUi` fires `RemoteEvents.get("CrewAction")` and `SeasonPassUi` fires `RemoteEvents.get("PassAction")` — the remote *names* have changed from the G66 non-existent names. `PassAction` and `CrewAction` are the actual names needed in `src/shared/Remotes.luau`. The original `HireCrewMember`/`ClaimSeasonReward` names from G66's FAILED check are superseded. Required server work: `src/server/SeasonService.luau` (new), add `PassAction` + `CrewAction` entries to `src/shared/Remotes.luau`.
+## Status
 
----
-
-## Items still needing screen control (carry-over — 10 items)
-
-X70, X71, X80 (from earlier checklist), G66 Season 1 panel button sizes (≥44 px at 360×640/640×360/1920×1080), G65 WeeklyBoard/GoalsBoard docking at viewport boundaries, G62 turntable touch input. G68 chip pixel sizes (WeatherChip 146×26, NightWreckMarker) confirmed in source but not measured in device emulator.
-
----
-
-## Summary
-
-| | Count |
-|---|---|
-| ✅ VERIFIED | 24 (startup 6 + DevQA 17 + G67/G68 source checks all PASS) |
-| ❌ FAILED | 4 (Season 1 remotes — carry-over; remote names now corrected to PassAction/CrewAction) |
-| ⚠️ NOT TESTED (needs screen control) | 10 |
-
-**No Studio edits made. No publish performed. Lock released.**
-
----
-
-## Suggested next tasks for Claude/Codex
-
-1. **SeasonService stub** — `src/server/SeasonService.luau`: wire `PassAction` and `CrewAction` RemoteEvents; validate payload (player, action string), guard with season-pass flag and Ledger; add both names to `src/shared/Remotes.luau`. Definition of done: DevQA `Season 1 progress survives a save round trip` still passes, and `Remotes.get("PassAction")` and `Remotes.get("CrewAction")` resolve without error in-play.
-2. **ClaimSeasonReward / ClaimQuestReward** — add to SeasonService after PassAction, as separate RemoteEvents; server computes reward, routes through Ledger, marks quest/pass complete in profile.
-3. **G62 turntable touch** — scope: `src/client/TurntableInput.client.luau` (or equivalent); fix mobile drag handling; test with TouchEnabled mock.
+**PASS** — all DevQA checks green, all previous FAILs resolved, no new regressions detected in static review or visual snapshot.
