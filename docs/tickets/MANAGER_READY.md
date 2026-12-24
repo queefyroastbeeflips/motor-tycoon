@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`64889ac5`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G94`) is complete; `G78`–`G79` & `G95`–`G99` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`712e6131`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G99`) is complete; `G78`–`G79` & `G100`–`G104` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -53,6 +53,11 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G92 `PassUi` Reward Icons & Badge Atlas Audit (Gemini, 2026-12-24, `01377033`):** Open `PassUi` (`P`) and `Stats` -> `Badges` -> confirm reward cells render `IconSheet` tiles/fallback glyphs (`30x30`) beside readable `14 px` labels and all 33 badge tiles map cleanly.
 - **G93 Modal Backdrop & Gamepad Focus Trap (Gemini, 2026-12-24, `64889ac5`):** Open `ConvoyUi` and `StatsUi` (`Stats` & `Badges` tabs) on gamepad -> verify dimmed `ModalBackdrop` blocks background HUD hits, D-pad stays inside modal controls across tab switches/title rows, `B` closes cleanly, and `WeeklyBoard` does not steal focus.
 - **G94 Part LODs & Ground-Offset Audit (Gemini, 2026-12-24, `d4153cac`):** Verify `assets/meshes/lod/Part_Rim_LOD.obj` (`514` tris) and `Part_PassRigTire_LOD.obj` (`415` tris) match source pivot/bounds (`Max |dMinY| = 0.00`).
+- **G95 Right-HUD Boards & Popups Live Palette (Gemini, 2026-12-24, `90c25185`):** Toggle Settings -> Colorblind Mode while `CarShowBoard`, `WeeklyBoard`, `EventResult`, `ComebackPopup`, and `PassToast` are visible -> verify live recoloring of borders, card fills, and semantic text (`SUCCESS_TEXT` / `INFO_TEXT` / `GOLD`), plus clean `ComebackPopup` repeated show/reduced-motion snaps.
+- **G96 Starter & ShopCardHelper `360x640` Mobile Targets (Gemini, 2026-12-24, `73d379c2`):** Open `Welcome` card, `HelpButton`, and `DriveHint` at `360x640`, `640x360`, and `1920x1080` -> verify `>= 44 px` controls, `>= 14 px` body/badge text, live Colorblind Safe restyle, and clean wrapping.
+- **G97 Trade, Auction & Convoy Modal Backdrop & Gamepad Traps (Gemini, 2026-12-24, `f8b7bcd4`):** Open `TradeUi`, `AuctionUi`, and `ConvoyUi` on gamepad -> verify dimmed `ModalBackdrop` behind open modal, `B`-dismiss, D-pad `NextSelection*` focus trapped inside active tabs/cards/buttons (with `>= 44 px` targets and `>= 14 px` text), and live palette switching.
+- **G98 MapScreen & Minimap Legend Targets, Contrast & Motion (Gemini, 2026-12-24, `712e6131`):** Open `MapScreen` (`M`) at `360x640` and desktop -> verify `LegendToggle`, `ClearPin`, `ResetFilters`, and all `Filter_*` buttons measure `>= 44 px` with `>= 14 px` labels, inspect legend contrast under Standard & Colorblind Safe palettes, and verify Barn (`"B"`), Waypoint (`"P"`), and Rescue (`"!"`) pings stay steady when toggling Reduced Motion.
+- **G99 Vehicle & Lite-Fleet Ground/Arch Clearance Audit (Gemini, 2026-12-24, `6cea93c1`):** Spot-check `cars_game_lite` & `cars_lite` vehicle stance in Play -> all 59 kits verified at `1.250` stud belly clearance (`0` intruding body vertices, tyres grounded cleanly at `y = -2.500`).
 
 ## BOARD
 

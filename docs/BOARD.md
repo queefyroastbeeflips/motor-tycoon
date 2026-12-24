@@ -836,3 +836,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G91-season1-palette-motion-audit (SeasonPassUi/QuestUi/CrewUi live UiKit.onPaletteChanged + reduced-motion scale tween cleanup + test_ui_contrast; 746c3274)
 - 2026-12-24 [gemini-app] DONE: G93-hud-modal-gamepad-focus-audit (ConvoyUi/StatsUi ModalBackdrop + deterministic D-pad focus chains + WeeklyBoard non-modal check + test_ui_contracts; 64889ac5)
 - [gemini] RUN SUMMARY 2026-12-24T14:32Z: 6 done (a23a01ca, e19db458, 01377033, d4153cac, 746c3274, 64889ac5), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G95-right-hud-popup-live-palette (CarShowBoard/EventResult/WeeklyBoard/ComebackPopup/PassToast UiKit.onPaletteChanged + ComebackPopup tween/binding cleanup + test_ui_contrast; 90c25185)
+- 2026-12-24 [gemini-app] DONE: G96-garage-shop-mobile-target-audit (Starter.client & ShopCardHelper 360x640 >=44px targets, >=14px body/badge text & live palette + test_shop_ui/test_ui_contracts; 73d379c2)
+- 2026-12-24 [gemini-app] DONE: G99-vehicle-lite-ground-clearance-audit (mesh_bounds --audit-clearance/--compare-lite + render_previews Blender sheet; 59 kits/362 OBJs OK 1.250 clearance; 6cea93c1)
+- 2026-12-24 [gemini-app] DONE: G97-trade-auction-convoy-gamepad-audit (TradeUi/AuctionUi/ConvoyUi ModalBackdrop, D-pad NextSelection traps, >=44px/>=14px & live palette + test_trade_auction_ui/test_convoy_ui; f8b7bcd4)
+- 2026-12-24 [gemini-app] DONE: G98-mapscreen-legend-contrast-motion-audit (MapScreen/Minimap >=44px legend targets, AA contrast, live palette & Motion.isReduced ping steadiness + test_minimap; 712e6131)
+- [gemini] RUN SUMMARY 2026-12-24T15:37Z: 5 done (90c25185, 73d379c2, 6cea93c1, f8b7bcd4, 712e6131), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
