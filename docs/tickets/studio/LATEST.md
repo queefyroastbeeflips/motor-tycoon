@@ -1,63 +1,76 @@
-# Studio QA Run — 2026-12-24T15:40Z
+# Studio QA — 2026-12-24T21:42Z
 
-**Head:** 3d17d3f1 (after lock commit; last substantive: 712e6131)
-**Previous QA head:** 44c76737
-**New commits since last run:** 18 (G97 ModalBackdrop + accessibility, G98 MapScreen legend/contrast, Manager queues, Gemini LATEST/BACKLOG, lock)
+**Commit verified:** `b8c3a446` (G101 — harden LegacyUi & SkillsUi mobile 360×640, live palette, reduced motion, gamepad traps)
+**Previous report base:** 2026-12-24T15:40Z (pre-G101)
+**Place:** 104536036654705 / universe 10780541589
+**Studio:** afbf3422 (Edit + Play)
 
-## Static checks
+## DevQA — Play server context
 
-| Check | Result |
-|-------|--------|
-| `stylua --check src` | ✅ PASS (exit 0) |
-| `selene src` | ✅ PASS (0 errors, 0 warnings, 0 parse errors) |
-| `python tools/run_tests.py --require-types` | ✅ PASS |
+```
+[DevQA] 17 of 17 passed. NOT covered: DataStore round trip, live remotes, UI.
+```
 
-## Studio sync
-
-- Rojo serving (pid 16416), Studio open: place `104536036654705`, universe `10780541589`
-- G97: `ModalBackdrop` confirmed live in ConvoyUi (line 206), TradeUi, AuctionUi, StatsUi ✅
-- G98: `LegendToggle` with >=44px targets confirmed live in MapScreen ✅
-
-## DevQA headless (17/17)
-
-| # | Name | Result | Detail |
-|---|------|--------|--------|
-| 1 | TruckHelp recall fee and cooldown | ✅ PASS | near 0 far 225 |
-| 2 | Radio clue text | ✅ PASS | correct string |
-| 3 | Wreck story reveal | ✅ PASS | correct narrative |
-| 4 | Rope strain is higher in rain | ✅ PASS | clear 1 rain 1.15 |
-| 5 | Town rep earns on a real sale only | ✅ PASS | min sale rule |
-| 6 | Retention comeback bonus | ✅ PASS | away 1000 same-day 0 |
-| 7 | Trading kill switch covers trade and auction | ✅ PASS | Flags.killed present |
-| 8 | Good Samaritan reward and title at 10 | ✅ PASS | bonus 40 |
-| 9 | MoveGuard grace silences a jump | ✅ PASS | nil |
-| 10 | Happenings theme this week | ✅ PASS | Big Haul Week |
-| 11 | Vehicle wear survives a save round trip (schema 17) | ✅ PASS | wear 0.4 |
-| 12 | Server health rules fix bad cash and inventory | ✅ PASS | bad 2 |
-| 13 | Anti-exploit guards: zero false alerts in 10 min | ✅ PASS | alerts 0 |
-| 14 | Season 1 progress survives a save round trip | ✅ PASS | pass level 1 |
-| 15 | Season pass level steps at XP thresholds | ✅ PASS | level 1 at 310 |
-| 16 | Yard crew hire needs tier 3, free slot and fee | ✅ PASS | tier 3 fee 25000 |
-| 17 | Next goal line | ✅ PASS | Next: Tier 1 at $1,500 |
+All 17 headless checks PASS:
+- TruckHelp recall fee and cooldown (near 0 far 225) ✅
+- Radio clue text ✅
+- Wreck story reveal ✅
+- Rope strain higher in rain (clear 1 rain 1.15) ✅
+- Town rep earns on a real sale only ✅
+- Retention comeback bonus (away 1000 same-day 0) ✅
+- Trading kill switch covers trade and auction ✅
+- Good Samaritan reward and title at 10 (bonus 40) ✅
+- MoveGuard grace silences a jump ✅
+- Happenings theme this week (Big Haul Week) ✅
+- Vehicle wear survives a save round trip (schema 17, wear 0.4) ✅
+- Server health rules fix bad cash and inventory (bad 2) ✅
+- Anti-exploit guards: zero false alerts in normal 10-min session ✅
+- Season 1 progress survives a save round trip (pass level 1) ✅
+- Season pass level steps at XP thresholds (level 1 at 310) ✅
+- Yard crew hire needs tier 3, free slot and fee ($25,000) ✅
+- Next goal line (Next: Tier 1 at $1,500) ✅
 
 ## MapAudit
 
-SUMMARY ALL PASS: pass 572, fail 0, parts 25364, busiest chunk 364, road parts 921
+```
+[MapAudit] SUMMARY ALL PASS: pass 572, fail 0, parts 25364, busiest chunk 364, road parts 921
+```
 
-## Console errors / warnings
+✅ 572 pass, 0 fail.
 
-**None.** Console clean on startup and play.
+## G101 script verification (LegacyUi + SkillsUi)
 
-## Not covered (headless limitations)
+Checked via `.Source` grep in Edit-mode Studio and confirmed in Play:
 
-- DataStore round trip (live published only)
-- Live remotes / exploit edge cases
-- UI render (phone/controller touch targets need playtest)
+| Feature | LegacyUi | SkillsUi |
+|---|---|---|
+| ModalBackdrop (syncs to frame.Visible) | ✅ line 31 | ✅ line 30 |
+| Close button 44×44 (UDim2.fromOffset(44,44)) | ✅ | ✅ |
+| D-pad focus trap (NextSelection* self-loop) | ✅ | ✅ |
+| Live palette (onPaletteChanged) | ✅ | ✅ |
+| Reduced motion snap (isReduced / Setting_reducedMotion) | ✅ | ✅ |
 
-## Verdict
+## Money-rule grep
 
-🟢 **ALL CLEAR** — no blockers. G97 and G98 accessibility changes are live and do not regress any existing check.
+```
+grep -rn '\.money = ' src/ (outside Ledger/DataService/WorldService) → 0 hits ✅
+```
 
-## Studio lock released
+## DataStore access
 
-owner: none (released after play stop)
+DataStore access in Play: `true` (PlayerData_v1_TEST reachable, AutomaticRetry=true) ✅
+Players in session: 1 ✅
+No DataStore errors in console ✅
+
+## NOT COVERED this run (needs Parker's screen)
+
+- Real 360×640 viewport resize (mobile layout)
+- Live UI panel open/close at 360px
+- Phone/controller input walkthrough
+- DataStore rejoin round trip with real player data
+
+## Next suggested QA items
+
+- C98: Run offline test suite `python tools/run_tests.py --require-types` after any shared-system change
+- G102 (if Gemini queues it): verify live palette swap visible in-game with `GuiService.PreferredTextSize`
+- Mobile 360×640 panel check when Parker is on screen
