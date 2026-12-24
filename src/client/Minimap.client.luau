@@ -222,6 +222,11 @@ local dots: { GuiObject } = {}
 for i = 1, Minimap.MAX_DOTS do
 	dots[i] = marker("Wreck" .. i, 6, Color3.fromRGB(170, 170, 175), nil, 3)
 end
+local MAX_RESCUES = 8
+local rescueIcons: { GuiObject } = {}
+for i = 1, MAX_RESCUES do
+	rescueIcons[i] = marker("Rescue_" .. i, 13, Color3.fromRGB(255, 165, 50), "!", 7)
+end
 
 local function put(icon: GuiObject, from: Vector3, at: Vector3?)
 	if not at then
@@ -245,19 +250,6 @@ local function positionOf(inst: Instance?): Vector3?
 		end
 	end
 	return nil
-end
-
-local function isBarnPingReady(barnReady: unknown, barn: Instance?): boolean
-	return barnReady == true and barn ~= nil
-end
-
-local function resolveBarnPosition(barn: Instance?): Vector3?
-	if not barn then
-		return nil
-	end
-	return positionOf(
-		barn:FindFirstChild("LockedGarage") or barn:FindFirstChild("ClassicChassis") or barn
-	)
 end
 
 local function ownTruck(): Model?
@@ -414,15 +406,25 @@ while true do
 	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
 
 	-- Hidden barn garage-key ping (C67): visible and pulsing while BarnReady == true and HiddenBarn exists.
-	local barn = Workspace:FindFirstChild("HiddenBarn")
-	local barnPos = if isBarnPingReady(player:GetAttribute("BarnReady"), barn)
-		then resolveBarnPosition(barn)
-		else nil
+	local barnPos = MapZones.barnPinPosition(
+		player:GetAttribute("BarnReady"),
+		Workspace:FindFirstChild("HiddenBarn")
+	)
 	put(barnIcon, from, barnPos)
 	if barnPos then
 		barnScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
 	else
 		barnScale.Scale = 1
+	end
+
+	-- Active winch rescue targets (G63): up to 8 stranded trucks in Workspace.Winching while WinchActive == true.
+	local rescues = MapZones.rescuePositions(
+		Workspace:FindFirstChild("Winching"),
+		ReplicatedStorage:GetAttribute("WinchActive"),
+		MAX_RESCUES
+	)
+	for i, icon in rescueIcons do
+		put(icon, from, rescues[i])
 	end
 
 	-- Waypoint pin indicator (clamped to rim edge when outside range) + distance readout (G31).

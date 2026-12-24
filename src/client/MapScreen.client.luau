@@ -447,8 +447,11 @@ local builtOpen = false
 local function isPersistentCanvasChild(name: string): boolean
 	return name == "YouDot"
 		or name == "WaypointPin"
+		or name == "RouteLine"
+		or name == "BarnMarker"
 		or name == "PinTapSurface"
 		or string.sub(name, 1, 12) == "WreckMarker_"
+		or string.sub(name, 1, 10) == "RescuePin_"
 end
 
 local function build()
@@ -620,6 +623,35 @@ routeLine.Visible = false
 routeLine.ZIndex = 8
 routeLine.Parent = canvas
 
+-- G63: HiddenBarn ready marker ("B") with reduced-motion-safe pulse scale.
+local barnMarker = Instance.new("Frame")
+barnMarker.Name = "BarnMarker"
+barnMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+barnMarker.Size = UDim2.fromOffset(18, 18)
+barnMarker.BackgroundColor3 = Color3.fromRGB(255, 190, 50)
+barnMarker.Visible = false
+barnMarker.ZIndex = 8
+barnMarker.Parent = canvas
+Instance.new("UICorner", barnMarker).CornerRadius = UDim.new(1, 0)
+local barnScale = Instance.new("UIScale")
+barnScale.Name = "BarnScale"
+barnScale.Parent = barnMarker
+do
+	local bStroke = Instance.new("UIStroke")
+	bStroke.Color = UiKit.PALETTE.INK
+	bStroke.Thickness = 2
+	bStroke.Parent = barnMarker
+	local bInner = Instance.new("TextLabel")
+	bInner.BackgroundTransparency = 1
+	bInner.Size = UDim2.fromScale(1, 1)
+	bInner.Font = UiKit.FONTS.TITLE
+	bInner.TextSize = UiKit.MIN_READABLE_TEXT
+	bInner.TextColor3 = UiKit.PALETTE.INK
+	bInner.Text = "B"
+	bInner.ZIndex = 9
+	bInner.Parent = barnMarker
+end
+
 local pinReadout = Instance.new("TextLabel")
 pinReadout.Name = "PinReadout"
 pinReadout.BackgroundColor3 = UiKit.PALETTE.INK
@@ -695,6 +727,35 @@ for i = 1, MAX_WRECK_PINS do
 	wreckDots[i] = wd
 end
 
+local MAX_RESCUE_PINS = 8
+local rescueMarkers: { Frame } = {}
+for i = 1, MAX_RESCUE_PINS do
+	local rm = Instance.new("Frame")
+	rm.Name = "RescuePin_" .. i
+	rm.AnchorPoint = Vector2.new(0.5, 0.5)
+	rm.Size = UDim2.fromOffset(16, 16)
+	rm.BackgroundColor3 = Color3.fromRGB(255, 165, 50)
+	rm.BorderSizePixel = 0
+	rm.Visible = false
+	rm.ZIndex = 7
+	rm.Parent = canvas
+	Instance.new("UICorner", rm).CornerRadius = UDim.new(1, 0)
+	local rs = Instance.new("UIStroke")
+	rs.Color = UiKit.PALETTE.INK
+	rs.Thickness = 1.5
+	rs.Parent = rm
+	local rInner = Instance.new("TextLabel")
+	rInner.BackgroundTransparency = 1
+	rInner.Size = UDim2.fromScale(1, 1)
+	rInner.Font = UiKit.FONTS.TITLE
+	rInner.TextSize = UiKit.MIN_READABLE_TEXT
+	rInner.TextColor3 = UiKit.PALETTE.INK
+	rInner.Text = "!"
+	rInner.ZIndex = 8
+	rInner.Parent = rm
+	rescueMarkers[i] = rm
+end
+
 local legendFrame = Instance.new("Frame")
 legendFrame.Name = "MapLegend"
 legendFrame.BackgroundColor3 = UiKit.PALETTE.INK
@@ -744,7 +805,8 @@ legendScroll.Position = UDim2.fromOffset(8, 48)
 legendScroll.Size = UDim2.new(1, -16, 1, -54)
 legendScroll.BackgroundTransparency = 1
 legendScroll.BorderSizePixel = 0
-legendScroll.ScrollBarThickness = 4
+legendScroll.ScrollBarThickness = 6
+legendScroll.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 legendScroll.ScrollBarImageColor3 = UiKit.PALETTE.MUTED
 legendScroll.ClipsDescendants = true
 legendScroll.Selectable = false
@@ -1020,7 +1082,7 @@ local function layoutPanel()
 
 		legendFrame.AnchorPoint = Vector2.new(0, 0)
 		legendFrame.Position = UDim2.fromOffset(MAP_SIZE + 20, 54)
-		legendFrame.Size = UDim2.fromOffset(LEGEND_WIDTH - 12, math.max(176, MAP_SIZE - 42))
+		legendFrame.Size = UDim2.fromOffset(LEGEND_WIDTH - 12, math.max(158, MAP_SIZE - 42))
 
 		for _, entry in filterRows do
 			entry.button.Size = UDim2.new(1, 0, 0, 44)
@@ -1040,7 +1102,7 @@ local function layoutPanel()
 
 		legendFrame.AnchorPoint = Vector2.new(0.5, 1)
 		legendFrame.Position = UDim2.new(0.5, 0, 1, -16)
-		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, math.max(180, MAP_SIZE - 54))
+		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, math.max(156, MAP_SIZE - 54))
 
 		local filterGridRows = math.ceil(filterCount / 2)
 		filterH = filterGridRows * 44 + math.max(0, filterGridRows - 1) * 4
@@ -1050,8 +1112,11 @@ local function layoutPanel()
 
 	filterContainer.Size = UDim2.new(1, 0, 0, filterH)
 	legendList.Size = UDim2.new(1, 0, 0, legendH)
-	legendScroll.CanvasSize = UDim2.fromOffset(0, filterH + 6 + 16 + 6 + legendH + 6)
+	local storyH = if storyRow.Visible then storyRow.Size.Y.Offset + 6 else 0
+	legendScroll.CanvasSize = UDim2.fromOffset(0, filterH + 6 + 16 + 6 + legendH + storyH + 6)
 end
+
+player:GetAttributeChangedSignal("WreckStoryLast"):Connect(layoutPanel)
 
 legendToggle.Activated:Connect(function()
 	userToggledLegend = true
@@ -1086,7 +1151,48 @@ panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
 end)
 
+local function updateRescuePins()
+	if not MapZones.isPinVisible(pinFilters, "rescue") then
+		for _, rm in rescueMarkers do
+			rm.Visible = false
+		end
+		return
+	end
+	local positions = MapZones.rescuePositions(
+		Workspace:FindFirstChild("Winching"),
+		ReplicatedStorage:GetAttribute("WinchActive"),
+		MAX_RESCUE_PINS
+	)
+	for i = 1, MAX_RESCUE_PINS do
+		local rm = rescueMarkers[i]
+		local pos = positions[i]
+		if pos then
+			local at = toCanvas(pos.X, pos.Z)
+			rm.Position =
+				UDim2.fromOffset(math.clamp(at.X, 0, MAP_SIZE), math.clamp(at.Y, 0, MAP_SIZE))
+			rm.Visible = true
+		else
+			rm.Visible = false
+		end
+	end
+end
+
 local function updatePinVisuals()
+	local barnReady = player:GetAttribute("BarnReady")
+	local barnPos = MapZones.barnPinPosition(barnReady, Workspace:FindFirstChild("HiddenBarn"))
+	if barnPos and (barnReady == true or MapZones.isPinVisible(pinFilters, "waypoint")) then
+		local bAt = toCanvas(barnPos.X, barnPos.Z)
+		barnMarker.Position =
+			UDim2.fromOffset(math.clamp(bAt.X, 0, MAP_SIZE), math.clamp(bAt.Y, 0, MAP_SIZE))
+		barnMarker.Visible = true
+		barnScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
+	else
+		barnMarker.Visible = false
+		barnScale.Scale = 1
+	end
+
+	updateRescuePins()
+
 	local pinVal = player:GetAttribute("MapPinPos")
 	if typeof(pinVal) ~= "Vector3" then
 		pinMarker.Visible = false
@@ -1349,6 +1455,8 @@ clearPinBtn.Activated:Connect(function()
 end)
 
 player:GetAttributeChangedSignal("MapPinPos"):Connect(updatePinVisuals)
+player:GetAttributeChangedSignal("BarnReady"):Connect(updatePinVisuals)
+ReplicatedStorage:GetAttributeChangedSignal("WinchActive"):Connect(updatePinVisuals)
 player:GetAttributeChangedSignal(MapZones.FILTER_ATTR):Connect(function()
 	pinFilters = MapZones.getSessionFilters(player)
 	updateFilterButtons()

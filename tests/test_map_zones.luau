@@ -116,8 +116,8 @@ check(MapZones.pinPulseScale(0.4, false) >= 0.9, "normal mode computes valid pin
 -- 6. Canonical PIN_TYPES & pure pin filter helpers (G50)
 local pinTypes = MapZones.PIN_TYPES
 check(
-	typeof(pinTypes) == "table" and #pinTypes == 5,
-	"PIN_TYPES defines 5 canonical pin categories"
+	typeof(pinTypes) == "table" and #pinTypes == 6,
+	"PIN_TYPES defines 6 canonical pin categories"
 )
 check(MapZones.pinTypes() == pinTypes, "pinTypes() returns PIN_TYPES")
 
@@ -127,6 +127,7 @@ local expectedPinIds: { [string]: boolean } = {
 	wreck = true,
 	landmark = true,
 	waypoint = true,
+	rescue = true,
 }
 local seenPinIds: { [string]: boolean } = {}
 for i, pt in pinTypes do
@@ -250,6 +251,10 @@ if type(CLIENT_SOURCES) == "table" then
 				"MapZones.togglePinFilter",
 				"MapZones.resetPinFilters",
 				"MapZones.isPinVisible",
+				"MapZones.barnPinPosition",
+				"MapZones.rescuePositions",
+				'"BarnMarker"',
+				'"RescuePin_"',
 				'"Filter_"',
 				'"ResetFilters"',
 				'"ON"',
@@ -283,4 +288,142 @@ do
 	check(MapZones.routeLine(5, 5, 5, 5) == nil, "same point has no line")
 	local w = MapZones.routeLine(10, 0, 0, 0) :: any
 	check(math.abs(w.angle - 180) < 0.01, "pointing west is 180 degrees")
+end
+
+-- G63: barnPinPosition and rescuePositions helpers
+do
+	local function makeFakeInst(
+		className: string,
+		name: string,
+		opts: {
+			pos: Vector3?,
+			pivot: Vector3?,
+			primaryPos: Vector3?,
+			children: { any }?,
+		}?
+	): any
+		local o = opts or {}
+		local children = o.children or {}
+		local primary = if o.primaryPos
+			then {
+				Name = "Primary",
+				Position = o.primaryPos,
+				IsA = function(_s: any, cls: string)
+					return cls == "BasePart"
+				end,
+			}
+			else nil
+		return {
+			Name = name,
+			Position = o.pos,
+			PrimaryPart = primary,
+			IsA = function(_s: any, cls: string)
+				return cls == className
+			end,
+			GetPivot = function()
+				return { Position = o.pivot or o.pos or Vector3.zero }
+			end,
+			GetChildren = function()
+				return children
+			end,
+			FindFirstChild = function(_s: any, target: string)
+				for _, child in children do
+					if child.Name == target then
+						return child
+					end
+				end
+				return nil
+			end,
+			FindFirstChildWhichIsA = function(_s: any, cls: string)
+				for _, child in children do
+					if child:IsA(cls) then
+						return child
+					end
+				end
+				return nil
+			end,
+		}
+	end
+
+	local part = makeFakeInst("BasePart", "BarnPart", { pos = Vector3.new(10, 2, 30) })
+	check(MapZones.barnPinPosition(false, part) == nil, "barnPinPosition nil when BarnReady=false")
+	check(MapZones.barnPinPosition(nil, part) == nil, "barnPinPosition nil when BarnReady=nil")
+	check(MapZones.barnPinPosition(true, nil) == nil, "barnPinPosition nil when barn=nil")
+	check(
+		MapZones.barnPinPosition(true, part) == Vector3.new(10, 2, 30),
+		"barnPinPosition resolves BasePart.Position"
+	)
+
+	local modelBarn = makeFakeInst("Model", "HiddenBarn", { pivot = Vector3.new(40, 0, -20) })
+	check(
+		MapZones.barnPinPosition(true, modelBarn) == Vector3.new(40, 0, -20),
+		"barnPinPosition resolves Model:GetPivot().Position"
+	)
+
+	local garage = makeFakeInst("Model", "LockedGarage", { pivot = Vector3.new(100, 0, 200) })
+	local chassis = makeFakeInst("Model", "ClassicChassis", { pivot = Vector3.new(110, 0, 210) })
+	local folderWithGarage =
+		makeFakeInst("Folder", "HiddenBarn", { children = { chassis, garage } })
+	check(
+		MapZones.barnPinPosition(true, folderWithGarage) == Vector3.new(100, 0, 200),
+		"barnPinPosition prefers LockedGarage inside HiddenBarn"
+	)
+
+	local folderWithChassis = makeFakeInst("Folder", "HiddenBarn", { children = { chassis } })
+	check(
+		MapZones.barnPinPosition(true, folderWithChassis) == Vector3.new(110, 0, 210),
+		"barnPinPosition falls back to ClassicChassis inside HiddenBarn"
+	)
+
+	local folderPart = makeFakeInst("BasePart", "Floor", { pos = Vector3.new(55, 1, 66) })
+	local folderFallback = makeFakeInst("Folder", "HiddenBarn", { children = { folderPart } })
+	check(
+		MapZones.barnPinPosition(true, folderFallback) == Vector3.new(55, 1, 66),
+		"barnPinPosition resolves Folder via BasePart child"
+	)
+
+	local strandedChildren: { any } = {
+		makeFakeInst("BasePart", "Stranded_NotAModel", { pos = Vector3.new(1, 0, 1) }),
+		makeFakeInst("Model", "TowTruck_1", { pivot = Vector3.new(2, 0, 2) }),
+		makeFakeInst("Model", "Stranded_Alpha", {
+			primaryPos = Vector3.new(120, 4, -80),
+			pivot = Vector3.new(999, 0, 999),
+		}),
+		makeFakeInst("Model", "Stranded_Beta", { pivot = Vector3.new(-300, 5, 450) }),
+	}
+	for i = 3, 10 do
+		table.insert(
+			strandedChildren,
+			makeFakeInst("Model", "Stranded_" .. i, { pivot = Vector3.new(i * 10, 0, i * 20) })
+		)
+	end
+	local winching = makeFakeInst("Folder", "Winching", { children = strandedChildren })
+
+	check(
+		#MapZones.rescuePositions(winching, false, 8) == 0,
+		"rescuePositions empty when WinchActive=false"
+	)
+	check(
+		#MapZones.rescuePositions(winching, nil, 8) == 0,
+		"rescuePositions empty when WinchActive=nil"
+	)
+	check(
+		#MapZones.rescuePositions(nil, true, 8) == 0,
+		"rescuePositions empty when Winching folder=nil"
+	)
+
+	local defaultRescues = MapZones.rescuePositions(winching, true, nil)
+	check(#defaultRescues == 8, "rescuePositions caps at default maxCount 8")
+	check(
+		defaultRescues[1] == Vector3.new(120, 4, -80),
+		"rescuePositions uses PrimaryPart.Position when present"
+	)
+	check(
+		defaultRescues[2] == Vector3.new(-300, 5, 450),
+		"rescuePositions falls back to GetPivot().Position without PrimaryPart"
+	)
+
+	local cappedRescues = MapZones.rescuePositions(winching, true, 3)
+	check(#cappedRescues == 3, "rescuePositions honors explicit maxCount=3")
+	check(#MapZones.rescuePositions(winching, true, 0) == 0, "rescuePositions handles maxCount=0")
 end

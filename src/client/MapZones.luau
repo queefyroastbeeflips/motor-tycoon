@@ -183,6 +183,7 @@ MapZones.PIN_TYPES = {
 	makePinType("wreck", "Wrecks", "Wrk", 170, 170, 175),
 	makePinType("landmark", "Landmarks", "Lmk", 96, 200, 255),
 	makePinType("waypoint", "Waypoint", "Pin", 255, 205, 60),
+	makePinType("rescue", "Rescues", "Rescue", 255, 165, 50),
 } :: { PinType }
 
 local validPinTypes: { [string]: boolean } = {}
@@ -438,6 +439,74 @@ function MapZones.routeLine(
 		length = length,
 		angle = math.deg(math.atan2(dy, dx)),
 	}
+end
+
+local function instancePosition(inst: Instance?): Vector3?
+	if inst == nil then
+		return nil
+	end
+	if inst:IsA("BasePart") then
+		return inst.Position
+	elseif inst:IsA("Model") then
+		return inst:GetPivot().Position
+	elseif inst:IsA("Folder") then
+		if typeof((inst :: any).FindFirstChildWhichIsA) == "function" then
+			local part = inst:FindFirstChildWhichIsA("BasePart")
+			if part then
+				return part.Position
+			end
+			local model = inst:FindFirstChildWhichIsA("Model")
+			if model then
+				return model:GetPivot().Position
+			end
+		end
+		for _, child in inst:GetChildren() do
+			if child:IsA("BasePart") then
+				return child.Position
+			elseif child:IsA("Model") then
+				return child:GetPivot().Position
+			end
+		end
+	end
+	return nil
+end
+
+-- G63: resolve HiddenBarn pin position only when BarnReady == true and HiddenBarn exists.
+function MapZones.barnPinPosition(barnReady: unknown, barn: Instance?): Vector3?
+	if barnReady ~= true or barn == nil then
+		return nil
+	end
+	local target = barn:FindFirstChild("LockedGarage")
+		or barn:FindFirstChild("ClassicChassis")
+		or barn
+	return instancePosition(target)
+end
+
+-- G63: collect active Stranded_* truck positions in Workspace.Winching while WinchActive == true.
+function MapZones.rescuePositions(
+	winchingFolder: Instance?,
+	winchActive: unknown,
+	maxCount: number?
+): { Vector3 }
+	local out: { Vector3 } = {}
+	if winchActive ~= true or winchingFolder == nil then
+		return out
+	end
+	local limit = if typeof(maxCount) == "number" then math.max(0, math.floor(maxCount)) else 8
+	if limit <= 0 then
+		return out
+	end
+	for _, child in winchingFolder:GetChildren() do
+		if #out >= limit then
+			break
+		end
+		if child:IsA("Model") and string.sub(child.Name, 1, 9) == "Stranded_" then
+			local primary = child.PrimaryPart
+			local pos = if primary then primary.Position else child:GetPivot().Position
+			table.insert(out, pos)
+		end
+	end
+	return out
 end
 
 return MapZones

@@ -75,12 +75,21 @@ if type(CLIENT_SOURCES) == "table" then
 		"Minimap resolves position for Folder-based HiddenBarn"
 	)
 	check(
-		string.find(src, "isBarnPingReady", 1, true) ~= nil
-			and string.find(src, "barnReady == true and barn ~= nil", 1, true) ~= nil,
-		"Minimap requires BarnReady == true and HiddenBarn present"
+		string.find(src, "MapZones.barnPinPosition", 1, true) ~= nil,
+		"Minimap delegates Barn ping gating and resolution to MapZones.barnPinPosition"
 	)
 	check(
 		string.find(src, "MapZones.pinPulseScale(os.clock(), isReducedMotion())", 1, true) ~= nil,
 		"Minimap pulses Barn marker respecting isReducedMotion()"
+	)
+	check(
+		string.find(src, 'marker("Rescue_"', 1, true) ~= nil
+			and string.find(src, "MapZones.rescuePositions", 1, true) ~= nil,
+		"Minimap wires Rescue_ markers via MapZones.rescuePositions"
+	)
+	check(
+		string.find(src, 'FindFirstChild("Winching")', 1, true) ~= nil
+			and string.find(src, 'GetAttribute("WinchActive")', 1, true) ~= nil,
+		"Minimap reads Workspace.Winching and ReplicatedStorage WinchActive"
 	)
 end
