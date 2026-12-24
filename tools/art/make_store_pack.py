@@ -700,6 +700,63 @@ def build_frame_2_wrecks(out_dir: Path) -> Path:
     return out_path
 
 
+def paste_studio_card(
+    canvas: Image.Image,
+    rel_path: str,
+    box: tuple[int, int, int, int],
+    title: str,
+    subtitle: str,
+    badge_text: str | None = None,
+    outline: tuple[int, int, int] = AMBER,
+    radius: int = 18,
+    border_width: int = 3,
+    footer_h: int = 76,
+    y_bias: float = 0.50,
+) -> None:
+    """Render a studio prop preview above a dedicated dark-slate caption bar (zero text overlap)."""
+    x0, y0, x1, y1 = box
+    bw, bh = x1 - x0, y1 - y0
+    draw_rounded_box(canvas, box, fill=(*CARD, 255), outline=(*outline, 255), radius=radius, width=border_width)
+
+    pad = 4
+    inner_w = bw - pad * 2
+    photo_h = max(40, bh - pad * 2 - footer_h)
+
+    src = Image.open(asset(rel_path)).convert("RGBA")
+    padded = fit_studio_pad(src, inner_w, photo_h, y_bias=y_bias)
+
+    # Round only top corners of the photo area so it meets the footer bar cleanly
+    inner_r = max(4, radius - 3)
+    mask = Image.new("L", (inner_w, photo_h), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle([0, 0, inner_w, photo_h + inner_r], radius=inner_r, fill=255)
+    canvas.paste(padded, (x0 + pad, y0 + pad), mask)
+
+    # Subtle separator + dedicated caption footer
+    footer_y0 = y0 + pad + photo_h
+    d = ImageDraw.Draw(canvas)
+    d.line([(x0 + pad, footer_y0), (x1 - pad, footer_y0)], fill=(*ROW_BORDER, 255), width=2)
+
+    if badge_text:
+        draw_pill(
+            canvas,
+            (x0 + 18, y0 + 16),
+            badge_text,
+            fill=INK_DEEP,
+            text_col=GOLD,
+            outline=outline,
+            font_size=15,
+            pad_x=13,
+            pad_y=6,
+        )
+
+    draw_shadow_text(canvas, (x0 + 22, footer_y0 + 11), title, load_font(24, "black"), fill=GOLD)
+    draw_shadow_text(canvas, (x0 + 22, footer_y0 + 42), subtitle, load_font(18, "semi"), fill=TEXT)
+
+    # Re-stroke outer border crisp on top
+    d.rounded_rectangle(box, radius=radius, outline=(*outline, 255), width=border_width)
+
+
 def build_frame_3_yard(out_dir: Path) -> Path:
     canvas = draw_backdrop(glow_col=GREEN, glow_xy=(0.35, 0.30))
     draw_header(
@@ -707,20 +764,40 @@ def build_frame_3_yard(out_dir: Path) -> Path:
         "03  •  YARD AUTOMATION",
         "BUILD A SCRAPYARD THAT RUNS ITSELF",
         "assets/ui/badges/badge_open_for_business.png",
-        "CHAIN BONUS",
+        "SEASON 1 PROPS",
     )
 
-    # Left full-height yard scene (focus slightly left so yellow crane + all 5 cars remain visible)
+    # Top-left yard scene (focus_y=0.78 trims empty top sky while keeping crane, containers, wrecks & fleet visible)
     paste_framed_photo(
         canvas,
         "docs/CONTENT/art/yard_scene.jpg",
-        (64, 184, 1216, 1024),
+        (64, 184, 1216, 714),
         outline=GOLD,
         radius=20,
         focus_x=0.35,
-        focus_y=0.58,
+        focus_y=0.78,
         caption="YOUR EXPANDABLE SCRAPYARD",
         caption_sub="CRANES, STORAGE CONTAINERS, WORKBENCHES & FLEET PARKING",
+    )
+
+    # Bottom-left Season 1 gallery highlight: Crew Shed & Hydraulic Shear studio cards
+    paste_studio_card(
+        canvas,
+        "assets/previews/Prop_CrewShed.png",
+        (64, 738, 626, 1024),
+        title="CREW SHED",
+        subtitle="YARD CREW QUARTERS & UPGRADE HUB",
+        badge_text="SEASON 1",
+        outline=AMBER,
+    )
+    paste_studio_card(
+        canvas,
+        "assets/previews/Prop_HydraulicShear.png",
+        (652, 738, 1216, 1024),
+        title="HYDRAULIC SHEAR",
+        subtitle="HEAVY CUTTER FOR AUTOMATED SCRAP",
+        badge_text="SEASON 1",
+        outline=AMBER,
     )
 
     # Top-right: Forklift & Props spotlight

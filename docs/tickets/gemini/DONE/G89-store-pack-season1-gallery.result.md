@@ -1,0 +1,27 @@
+# Result: G89 — Store Pack Season 1 Gallery Highlight (`frame_3_yard.png`)
+
+- **Status:** DONE
+- **Modified / Generated Files:**
+  - [tools/art/make_store_pack.py](../../../tools/art/make_store_pack.py)
+  - `assets/store/` (regenerated all 8 PNGs via `python tools/art/make_store_pack.py`):
+    - [assets/store/icon_512.png](../../../assets/store/icon_512.png) (`512x512`)
+    - [assets/store/banner_1920x1080.png](../../../assets/store/banner_1920x1080.png) (`1920x1080`)
+    - [assets/store/frame_1_haul.png](../../../assets/store/frame_1_haul.png) (`1920x1080`)
+    - [assets/store/frame_2_wrecks.png](../../../assets/store/frame_2_wrecks.png) (`1920x1080`)
+    - [assets/store/frame_3_yard.png](../../../assets/store/frame_3_yard.png) (`1920x1080`)
+    - [assets/store/frame_4_upgrades.png](../../../assets/store/frame_4_upgrades.png) (`1920x1080`)
+    - [assets/store/frame_5_rare_finds.png](../../../assets/store/frame_5_rare_finds.png) (`1920x1080`)
+    - [assets/store/frame_6_recovery_fleet.png](../../../assets/store/frame_6_recovery_fleet.png) (`1920x1080`)
+  - [docs/tickets/gemini/DONE/G89-store-pack-season1-gallery.result.md](G89-store-pack-season1-gallery.result.md)
+- **Changes in `tools/art/make_store_pack.py`:**
+  - Added `paste_studio_card(...)` helper using `fit_studio_pad(...)`, `draw_rounded_box(...)`, `draw_pill(...)`, and `draw_shadow_text(...)` to render studio prop previews inside a rounded photo area above a dedicated dark-slate caption bar (`footer_h=76`) separated by a crisp divider line, preventing any text overlap or aspect-ratio distortion.
+  - Updated `build_frame_3_yard(...)`:
+    - Updated header right label to `"SEASON 1 PROPS"`.
+    - Adjusted `docs/CONTENT/art/yard_scene.jpg` card to `(64, 184, 1216, 714)` with `focus_y=0.78` so excess empty top sky is trimmed while keeping the crane, containers, wrecks, parked vehicles, and cones visible.
+    - Added side-by-side Season 1 gallery cards at `(64, 738, 626, 1024)` and `(652, 738, 1216, 1024)` showcasing `assets/previews/Prop_CrewShed.png` (`CREW SHED` — `YARD CREW QUARTERS & UPGRADE HUB`) and `assets/previews/Prop_HydraulicShear.png` (`HYDRAULIC SHEAR` — `HEAVY CUTTER FOR AUTOMATED SCRAP`), each tagged with a `"SEASON 1"` pill.
+    - Preserved the right-column `docs/CONTENT/art/work_Forklift.png` spotlight and `SIDE-BY-SIDE MACHINE CHAIN` panel.
+- **Generator Verification (`python tools/art/make_store_pack.py`):**
+  - Exited with code `0`; generated all 8 PNGs with verified dimensions (`512x512` for `icon_512.png`, `1920x1080` for `banner_1920x1080.png` and `frame_1_haul.png`..`frame_6_recovery_fleet.png`).
+- **Visual Inspection Notes:**
+  - `assets/store/frame_3_yard.png`: Verified crisp layout, legible typography, clean `"SEASON 1"` pills in the upper-left corners of the studio frames, seamless studio backdrop extension around `Prop_CrewShed` and `Prop_HydraulicShear` with zero clipping or aspect-ratio distortion, zero text overlap with models, and balanced alignment with `yard_scene.jpg`, `work_Forklift.png`, and `SIDE-BY-SIDE MACHINE CHAIN`.
+  - Spot-checked `assets/store/banner_1920x1080.png` and `assets/store/icon_512.png`: both remain crisp, properly framed, and free of regressions.
