@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`41d481d0`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G77`, `G80`–`G83`) is complete; `G78`–`G79` & `G84`–`G89` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`b451b13f`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G88`) is complete; `G78`–`G79` & `G89`–`G94` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -44,6 +44,10 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G80 `LegacyStars` Nameplate, Yard Sign & Leaderboard Badge (Gemini, 2026-12-24):** With `legacyStars` active and a player carrying `LegacyStars >= 1`, verify `[★N]` appears cleanly on overhead `TitleTag`, plot `"'s Yard"` sign, and `WeeklyBoard` rows without duplicated stars.
 - **G81 Season 1 Prop LODs (Gemini, 2026-12-24):** Verify `assets/meshes/lod/{CrewShed,HydraulicShear,PressWreck}_LOD.obj` import grounded (`min_y = 0`) alongside base Season 1 props.
 - **G82 + G83 Gamepad Focus & Season 1 Strings (Gemini, 2026-12-24):** Open `Stats` -> verify D-pad steps through tabs -> `Skills`/`Legacy` quick buttons -> title rows; verify `B` dismisses `TownPerks` & `GoalsBoard`; verify `SeasonPassUi`, `QuestUi`, and `CrewUi` gamepad focus and localized track/reward labels.
+- **G84 + G85 Auction/Trade & MapScreen Clutter (Gemini, 2026-12-24, verified in `44c76737`):** `AuctionUi` / `TradeUi` `IconSheet` empty/loading/error card polish & `UIStroke` borders; `Minimap` / `MapScreen` `360x640` label decluttering (`17/17 PASS`).
+- **G86 Garage Swatches & Wear Contrast (Gemini, 2026-12-24, `abdbcad4`):** Open Garage Inspect -> toggle Colorblind Safe in Settings -> verify rarity swatch pills, stat bars, and `ConditionHintCard` border/text update cleanly (`SUCCESS_TEXT`/`WARN_TEXT`/`ERROR`).
+- **G87 Work Fleet LODs (Gemini, 2026-12-24, `654d3227`):** Verify `assets/meshes/lod/{Work_Forklift,Work_UtilityTrailer}_LOD.obj` import grounded (`min_y = 0`) and swap cleanly at distance.
+- **G88 HudBar Live Palette & Reduced Motion (Gemini, 2026-12-24, `b451b13f`):** Toggle Colorblind Safe and Reduced Motion with HUD visible -> verify money/meter/tier bar recolor live without respawn and meters snap when cleared.
 
 ## BOARD
 

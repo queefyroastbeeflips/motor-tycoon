@@ -823,3 +823,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G82-controller-focus-hud-audit (StatsUi Season 1 D-pad focus chain + TownPerks/GoalsBoard B-close + test_ui_contracts; 107181e6)
 - 2026-12-24 [gemini-app] DONE: G83-season1-strings-focus-links (SeasonPassUi/QuestUi/CrewUi Strings sweep + NextSelection links + test_string_keys; 028582e0)
 - [gemini] RUN SUMMARY 2026-12-24T09:26Z: 6 done (550cf6f9, 1994847d, 028582e0, 107181e6, 41d481d0, G77 verified), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G84-auction-trade-card-polish (IconSheet badge thumbnails & consistent UIStroke borders on AuctionUi/TradeUi empty/loading/error cards + test_trade_auction_ui; 7a51538e)
+- 2026-12-24 [gemini-app] DONE: G85-minimap-mapscreen-clutter-pass (MapZones/Minimap/MapScreen 360x640 mobile label overlap suppression + test_minimap/test_map_zones; b9d28534)
+- 2026-12-24 [gemini-app] DONE: G87-work-fleet-lods (Blender Work_Forklift_LOD.obj & Work_UtilityTrailer_LOD.obj -> assets/meshes/lod/ + lod_budget.py & MESH_MANIFEST; 654d3227)
+- 2026-12-24 [gemini-app] DONE: G86-garage-swatches-colorblind-contrast (SkinSwatches colorblind rarity colors + UiKit.PALETTE tokens & GarageInspect.wearAccentColor WCAG AA tokens + live ConditionHintCard sync; abdbcad4)
+- 2026-12-24 [gemini-app] DONE: G88-hudbar-palette-reduced-motion (HudBar dynamic UiKit.PALETTE tokens + onPaletteChanged + Motion.isReduced instant meter settle + HudCountUp +inf dt clamp; b451b13f)
+- [gemini] RUN SUMMARY 2026-12-24T13:21Z: 5 done (7a51538e, b9d28534, 654d3227, abdbcad4, b451b13f), 0 blocked, see tickets/gemini/LATEST.md
