@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`b451b13f`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G88`) is complete; `G78`–`G79` & `G89`–`G94` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`64889ac5`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G94`) is complete; `G78`–`G79` & `G95`–`G99` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -48,6 +48,11 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G86 Garage Swatches & Wear Contrast (Gemini, 2026-12-24, `abdbcad4`):** Open Garage Inspect -> toggle Colorblind Safe in Settings -> verify rarity swatch pills, stat bars, and `ConditionHintCard` border/text update cleanly (`SUCCESS_TEXT`/`WARN_TEXT`/`ERROR`).
 - **G87 Work Fleet LODs (Gemini, 2026-12-24, `654d3227`):** Verify `assets/meshes/lod/{Work_Forklift,Work_UtilityTrailer}_LOD.obj` import grounded (`min_y = 0`) and swap cleanly at distance.
 - **G88 HudBar Live Palette & Reduced Motion (Gemini, 2026-12-24, `b451b13f`):** Toggle Colorblind Safe and Reduced Motion with HUD visible -> verify money/meter/tier bar recolor live without respawn and meters snap when cleared.
+- **G89 Store Pack Season 1 Gallery (Gemini, 2026-12-24, `a23a01ca`):** Review `assets/store/frame_3_yard.png` showcasing `Prop_CrewShed` & `Prop_HydraulicShear` alongside the expandable yard & forklift for Creator Hub slot 4.
+- **G90 + G91 Season 1 Mobile `360x640` & Live Palette/Reduced-Motion (Gemini, 2026-12-24, `e19db458`, `746c3274`):** Open `SeasonPassUi` (`J`), `QuestUi` (`N`), and `CrewUi` (`Y`) at `360x640`, `640x360`, and `1920x1080` -> verify zero overlap with close button, zero clipped hints/rows, `>= 14 px` readable text, `>= 44 px` touch targets, and live recolor + clean reduced-motion snap when toggling Settings -> Colorblind Safe / Reduced Motion.
+- **G92 `PassUi` Reward Icons & Badge Atlas Audit (Gemini, 2026-12-24, `01377033`):** Open `PassUi` (`P`) and `Stats` -> `Badges` -> confirm reward cells render `IconSheet` tiles/fallback glyphs (`30x30`) beside readable `14 px` labels and all 33 badge tiles map cleanly.
+- **G93 Modal Backdrop & Gamepad Focus Trap (Gemini, 2026-12-24, `64889ac5`):** Open `ConvoyUi` and `StatsUi` (`Stats` & `Badges` tabs) on gamepad -> verify dimmed `ModalBackdrop` blocks background HUD hits, D-pad stays inside modal controls across tab switches/title rows, `B` closes cleanly, and `WeeklyBoard` does not steal focus.
+- **G94 Part LODs & Ground-Offset Audit (Gemini, 2026-12-24, `d4153cac`):** Verify `assets/meshes/lod/Part_Rim_LOD.obj` (`514` tris) and `Part_PassRigTire_LOD.obj` (`415` tris) match source pivot/bounds (`Max |dMinY| = 0.00`).
 
 ## BOARD
 

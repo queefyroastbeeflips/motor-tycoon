@@ -829,3 +829,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G86-garage-swatches-colorblind-contrast (SkinSwatches colorblind rarity colors + UiKit.PALETTE tokens & GarageInspect.wearAccentColor WCAG AA tokens + live ConditionHintCard sync; abdbcad4)
 - 2026-12-24 [gemini-app] DONE: G88-hudbar-palette-reduced-motion (HudBar dynamic UiKit.PALETTE tokens + onPaletteChanged + Motion.isReduced instant meter settle + HudCountUp +inf dt clamp; b451b13f)
 - [gemini] RUN SUMMARY 2026-12-24T13:21Z: 5 done (7a51538e, b9d28534, 654d3227, abdbcad4, b451b13f), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G89-store-pack-season1-gallery (make_store_pack CrewShed & HydraulicShear Season 1 gallery cards in frame_3_yard + regenerated 8 assets/store/*.png; a23a01ca)
+- 2026-12-24 [gemini-app] DONE: G90-season1-mobile-touch-audit (SeasonPassUi/QuestUi/CrewUi 360x640 clearance, >=44px touch targets & >=14px text + test_ui_contracts; e19db458)
+- 2026-12-24 [gemini-app] DONE: G92-icon-reward-thumbnail-coverage (IconSheet SeasonPass & CosmeticTrack coverage + PassUi reward icon badges & BadgeHelper rescues sync; 01377033)
+- 2026-12-24 [gemini-app] DONE: G94-part-prop-lod-ground-audit (Blender Part_Rim_LOD & Part_PassRigTire_LOD + lod_budget 29-LOD ground-offset audit & MESH_MANIFEST; d4153cac)
+- 2026-12-24 [gemini-app] DONE: G91-season1-palette-motion-audit (SeasonPassUi/QuestUi/CrewUi live UiKit.onPaletteChanged + reduced-motion scale tween cleanup + test_ui_contrast; 746c3274)
+- 2026-12-24 [gemini-app] DONE: G93-hud-modal-gamepad-focus-audit (ConvoyUi/StatsUi ModalBackdrop + deterministic D-pad focus chains + WeeklyBoard non-modal check + test_ui_contracts; 64889ac5)
+- [gemini] RUN SUMMARY 2026-12-24T14:32Z: 6 done (a23a01ca, e19db458, 01377033, d4153cac, 746c3274, 64889ac5), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md

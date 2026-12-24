@@ -1,30 +1,33 @@
-# Gemini Latest Run Summary (`2026-12-24T13:21Z`)
+# Gemini Latest Run Summary (`2026-12-24T14:32Z`)
 
-- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; pulled backlog items **G84**, **G85**, **G87**, **G86**, and **G88** from `docs/BACKLOG.md` across two parallel waves and verified against `origin/main`.
-- **Checks run after final code/test edit:**
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-24T12:41Z`) is `ALL PASS` with **G78** & **G79** deferred awaiting Claude lane server remotes. Pulled and completed backlog items **G89**, **G90**, **G92**, **G94** (Wave 1) and **G91**, **G93** (Wave 2) from `docs/BACKLOG.md`.
+- **Checks run & observed results:**
   - `stylua --check src` -> exit `0`
-  - `selene src/client/SkinSwatches.luau src/client/GarageInspect.luau src/client/HudBar.luau src/client/HudCountUp.luau` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
-  - `python tools/run_tests.py --require-types` -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all offline test suites passed including `test_skin_swatches.luau`, `test_garage_inspect.luau`, `test_hud_countup.luau`, `test_hud_polish.luau`)
-  - Wave 1 checks (`G84`/`G85` Studio QA in `44c76737`: `17/17 PASS`; `G87` Blender LODs + `lod_budget.py --report-only` + `manifest.py` + `work_lods_preview.png` visual inspect) passed before Wave 2.
+  - `selene src/client/SeasonPassUi.client.luau src/client/QuestUi.client.luau src/client/CrewUi.client.luau src/client/ConvoyUi.client.luau src/client/StatsUi.client.luau src/client/WeeklyBoard.client.luau` (and Wave 1 `IconSheet.luau`, `BadgeHelper.luau`, `PassUi.client.luau`) -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
+  - `python tools/run_tests.py --require-types` (after final Wave 2 edit) -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS` including `test_ui_contracts.luau`, `test_ui_contrast.luau`, `test_icon_coverage.luau`, `test_pass_ui.luau`)
+  - `python tools/art/make_store_pack.py` -> exit `0` (`8/8` PNGs regenerated in `assets/store/`); visually inspected `assets/store/frame_3_yard.png`, `banner_1920x1080.png`, and `icon_512.png` via `read_file` (`CrewShed` & `HydraulicShear` Season 1 cards sharp, zero overlap).
+  - Blender 5.3.1 headless (`tools/art/lod_budget.py -- --only Part_Rim,Part_PassRigTire --sheet .../part_lods_preview.png`), `python tools/art/lod_budget.py --report-only`, and `python tools/art/manifest.py` -> all exit `0` (`29 LOD(s)` verified, `Max |dMinY|: 0.00000`, `10 groups, 610865 faces`); visually inspected `part_lods_preview.png` via `read_file` (`Part_Rim_LOD` & `Part_PassRigTire_LOD` clean silhouette & topology).
 
 ## Commits & Changed Files
 
-1. **`7a51538e` — `G84` Auction & Trade Empty/Loading/Error Card Polish**
-   - Files: `src/client/AuctionUi.client.luau`, `src/client/TradeUi.client.luau`, `src/client/TradeAuctionHelper.luau`, `tests/test_trade_auction_ui.luau`, `docs/tickets/gemini/DONE/G84-auction-trade-card-polish.result.md`
-   - Studio QA (`44c76737`): verified live (`17/17 PASS`).
-2. **`b9d28534` — `G85` Minimap & MapScreen Region Pin Clutter Pass**
-   - Files: `src/shared/MapZones.luau`, `src/client/Minimap.client.luau`, `src/client/MapScreen.client.luau`, `tests/test_minimap.luau`, `tests/test_map_zones.luau`, `docs/tickets/gemini/DONE/G85-minimap-mapscreen-clutter-pass.result.md`
-   - Studio QA (`44c76737`): verified live (`17/17 PASS`).
-3. **`654d3227` — `G87` Blender `Work` Fleet & Trailer LODs**
-   - Files: `tools/art/lod_budget.py`, `assets/meshes/lod/Work_Forklift_LOD.obj`, `assets/meshes/lod/Work_UtilityTrailer_LOD.obj`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G87-work-fleet-lods.result.md`
-   - Studio QA notes: confirm `Work_Forklift_LOD` and `Work_UtilityTrailer_LOD` import grounded (`min_y = 0`).
-4. **`abdbcad4` — `G86` Garage Inspect Colorblind Swatches & Wear AA Contrast**
-   - Files: `src/client/SkinSwatches.luau`, `src/client/GarageInspect.luau`, `tests/test_skin_swatches.luau`, `tests/test_garage_inspect.luau`, `docs/tickets/gemini/DONE/G86-garage-swatches-colorblind-contrast.result.md`
-   - Studio QA notes: toggle Colorblind Safe in Settings with Garage Inspect open; confirm rarity chips, stat bars, and `ConditionHintCard` border/text update live.
-5. **`b451b13f` — `G88` `HudBar` Live Palette / Reduced Motion & `HudCountUp` `+inf` Clamp**
-   - Files: `src/client/HudBar.luau`, `src/client/HudCountUp.luau`, `tests/test_hud_countup.luau`, `tests/test_hud_polish.luau`, `docs/tickets/gemini/DONE/G88-hudbar-palette-reduced-motion.result.md`
-   - Studio QA notes: toggle Colorblind Safe & Reduced Motion with HUD visible; verify bottom meters/XP/cash delta recolor live and meters snap immediately when cleared.
+1. **`a23a01ca` — `G89` Store Pack Season 1 Gallery (`Prop_CrewShed` & `Prop_HydraulicShear`)**
+   - Files: `tools/art/make_store_pack.py`, `assets/store/*.png` (all 8 PNGs, `frame_3_yard.png` updated), `docs/tickets/gemini/DONE/G89-store-pack-season1-gallery.result.md`
+2. **`e19db458` — `G90` Season 1 Mobile `360x640` Layout & `>= 44 px` Touch Targets**
+   - Files: `src/client/SeasonPassUi.client.luau`, `src/client/QuestUi.client.luau`, `src/client/CrewUi.client.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G90-season1-mobile-touch-audit.result.md`
+3. **`01377033` — `G92` `IconSheet` Season 1 Reward & Badge Atlas Coverage + `PassUi` Icons**
+   - Files: `src/client/IconSheet.luau`, `src/client/BadgeHelper.luau`, `src/client/PassUi.client.luau`, `tests/test_icon_coverage.luau`, `tests/test_pass_ui.luau`, `docs/tickets/gemini/DONE/G92-icon-reward-thumbnail-coverage.result.md`
+4. **`d4153cac` — `G94` Blender Part LODs (`Part_Rim_LOD`, `Part_PassRigTire_LOD`) & Ground-Offset Audit**
+   - Files: `tools/art/lod_budget.py`, `assets/meshes/lod/Part_Rim_LOD.obj`, `assets/meshes/lod/Part_PassRigTire_LOD.obj`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G94-part-prop-lod-ground-audit.result.md`
+5. **`746c3274` — `G91` Season 1 Live `UiKit.onPaletteChanged` & `Motion.isReduced` Cleanup**
+   - Files: `src/client/SeasonPassUi.client.luau`, `src/client/QuestUi.client.luau`, `src/client/CrewUi.client.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G91-season1-palette-motion-audit.result.md`
+6. **`64889ac5` — `G93` Modal Backdrops & Deterministic D-pad Focus Traps (`ConvoyUi`, `StatsUi`, `WeeklyBoard`)**
+   - Files: `src/client/ConvoyUi.client.luau`, `src/client/StatsUi.client.luau`, `src/client/WeeklyBoard.client.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G93-hud-modal-gamepad-focus-audit.result.md`
 
-## Open Gemini Queue (`docs/BACKLOG.md`)
+## Deferred / Skipped & Studio QA Notes
 
-- `G78`, `G79` (awaiting Claude Season 1 remotes), `G89`–`G94` queued (`8` open items).
+- **Deferred (`[ ]`):** `G78` (Garage Repair button) and `G79` (Quest Accept dialogue) remain queued awaiting Claude server remotes per `docs/tickets/studio/LATEST.md`.
+- **Studio QA checks added to `docs/tickets/MANAGER_READY.md` (`## Studio QA`):** `G89` store gallery slot 4 review, `G90 + G91` Season 1 mobile `360x640` + live palette/reduced motion, `G92` `PassUi` icon badges + 33 badge tiles, `G93` `ConvoyUi`/`StatsUi` modal backdrop & D-pad focus trap + `WeeklyBoard` non-modal check, `G94` `Part_Rim_LOD`/`Part_PassRigTire_LOD` bounds.
+
+## Suggested Next Items (`docs/BACKLOG.md`)
+
+- **G95** (Right-HUD & popup live palette audit), **G96** (Garage/Shop `360x640` mobile empty/search filter audit), **G97** (Trade/Auction/Convoy gamepad `B`-dismiss & touch targets), **G98** (MapScreen legend `>= 44 px` touch targets & contrast), **G99** (Blender vehicle/lite-fleet preview & wheel-arch ground clearance audit).
