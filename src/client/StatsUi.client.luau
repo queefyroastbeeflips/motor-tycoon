@@ -350,6 +350,8 @@ local legacyQuickBtn = makeSeasonQuickBtn(
 )
 skillsQuickBtn.NextSelectionRight = legacyQuickBtn
 legacyQuickBtn.NextSelectionLeft = skillsQuickBtn
+skillsQuickBtn.NextSelectionUp = statsTabBtn
+legacyQuickBtn.NextSelectionUp = badgesTabBtn
 
 type SkillRowRefs = {
 	skill: SkillRanks.Skill,
@@ -1238,7 +1240,16 @@ render = function(state: any)
 	end
 
 	local activeTabBtn: GuiObject = if activeTab == "Badges" then badgesTabBtn else statsTabBtn
-	if primaryControl then
+	local hasSeasonBtns = activeTab == "Stats" and seasonSection.Visible
+	if hasSeasonBtns then
+		statsTabBtn.NextSelectionDown = skillsQuickBtn
+		badgesTabBtn.NextSelectionDown = legacyQuickBtn
+		skillsQuickBtn.NextSelectionDown = primaryControl :: any
+		legacyQuickBtn.NextSelectionDown = primaryControl :: any
+		if primaryControl then
+			primaryControl.NextSelectionUp = skillsQuickBtn
+		end
+	elseif primaryControl then
 		statsTabBtn.NextSelectionDown = primaryControl
 		badgesTabBtn.NextSelectionDown = primaryControl
 		primaryControl.NextSelectionUp = activeTabBtn
@@ -1252,7 +1263,10 @@ render = function(state: any)
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = primaryControl or activeTabBtn or close
+		GuiService.SelectedObject = primaryControl
+			or (if hasSeasonBtns then skillsQuickBtn else nil)
+			or activeTabBtn
+			or close
 	end
 end
 

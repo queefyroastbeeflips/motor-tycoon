@@ -63,6 +63,7 @@ pad.PaddingRight = UDim.new(0, 10)
 pad.PaddingBottom = UDim.new(0, 8)
 pad.Parent = panel
 UiKit.enforce(gui)
+UiKit.closeOnB(panel)
 
 local function refresh()
 	local daily = player:GetAttribute("GoalsDaily")

@@ -760,4 +760,19 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
+
+	-- 9. Season 1 StatsUi quick-open focus chain & HUD popup B-close bindings (G82).
+	local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"] or ""
+	check(
+		string.find(statsSrc, "skillsQuickBtn.NextSelectionDown", 1, true) ~= nil
+			and string.find(statsSrc, "legacyQuickBtn.NextSelectionUp", 1, true) ~= nil,
+		"StatsUi wires D-pad NextSelection links across Season 1 quick-open buttons"
+	)
+	for _, hudCloseName in { "TownPerks.client.luau", "GoalsBoard.client.luau" } do
+		local hudSrc = CLIENT_SOURCES[hudCloseName] or ""
+		check(
+			string.find(hudSrc, "UiKit.closeOnB(panel)", 1, true) ~= nil,
+			hudCloseName .. " binds ButtonB dismiss on HUD popup panel"
+		)
+	end
 end
