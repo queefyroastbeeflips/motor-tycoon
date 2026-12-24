@@ -161,6 +161,11 @@ def select_lod_targets(summary):
     for kit, data in sorted(wreck_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
         if is_base_wreck(kit):
             targets.append(data)
+
+    work_kits = summary.get("work", {})
+    for kit, data in sorted(work_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
+        # Prefix work vehicle LODs with Work_ so Work_Forklift never overwrites props/Forklift_LOD.obj.
+        targets.append({**data, "kit": f"Work_{kit}"})
     return targets
 
 
@@ -168,35 +173,74 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
     import bpy
     from mathutils import Vector
 
+    def apply_decimate(target_obj, target_ratio, use_symmetry=False):
+        bpy.context.view_layer.objects.active = target_obj
+        mod = target_obj.modifiers.new("Decimate", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = target_ratio
+        mod.use_collapse_triangulate = True
+        if use_symmetry:
+            mod.use_symmetry = True
+            mod.symmetry_axis = "X"
+        bpy.ops.object.modifier_apply(modifier="Decimate")
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    imported = []
+    part_objs = []
     for item in kit_data["full_items"]:
         bpy.ops.wm.obj_import(filepath=item["path"], forward_axis="NEGATIVE_Z", up_axis="Y")
-        imported.extend(bpy.context.selected_objects)
-    if not imported:
+        for o in bpy.context.selected_objects:
+            part_objs.append((o, item["part"], item["tris"]))
+    if not part_objs:
         raise RuntimeError(f"No objects imported for {kit_data['kit']}")
 
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in imported:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = imported[0]
-    if len(imported) > 1:
-        bpy.ops.object.join()
-    obj = bpy.context.view_layer.objects.active
-    obj.name = f"{kit_data['kit']}_LOD"
+    for o, _, _ in part_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = part_objs[0][0]
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    pts = [v.co for v in obj.data.vertices]
+    pts = [v.co.copy() for o, _, _ in part_objs for v in o.data.vertices]
     if not pts:
         raise RuntimeError(f"Empty geometry before decimate for {kit_data['kit']}")
     omin = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     omax = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 
-    mod = obj.modifiers.new("Decimate", "DECIMATE")
-    mod.decimate_type = "COLLAPSE"
-    mod.ratio = ratio
-    mod.use_collapse_triangulate = True
-    bpy.ops.object.modifier_apply(modifier="Decimate")
+    if kit_data["group"] == "work" and len(part_objs) > 1:
+        # Preserve thin symmetrical Trim beams (mast/forks/drawbar/jack) while letting beveled Body absorb more collapse.
+        body_ratio = min(1.0, ratio * 0.86)
+        for o, part, _ in part_objs:
+            if part == "Trim":
+                continue
+            apply_decimate(o, body_ratio if part == "Body" else ratio, use_symmetry=True)
+        used_tris = sum(
+            max(1, len(p.vertices) - 2)
+            for o, part, _ in part_objs
+            if part != "Trim"
+            for p in o.data.polygons
+        )
+        trim_tris = sum(t for _, part, t in part_objs if part == "Trim")
+        if trim_tris > 0:
+            target_tris = round(kit_data["tris"] * ratio)
+            trim_ratio = min(1.0, max(ratio, (target_tris - used_tris) / trim_tris))
+            if trim_tris < 120:
+                trim_ratio = min(1.0, max(trim_ratio, 0.70))
+            for o, part, _ in part_objs:
+                if part == "Trim":
+                    apply_decimate(o, trim_ratio, use_symmetry=True)
+
+        bpy.ops.object.select_all(action="DESELECT")
+        for o, _, _ in part_objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = part_objs[0][0]
+        bpy.ops.object.join()
+        obj = bpy.context.view_layer.objects.active
+        obj.name = f"{kit_data['kit']}_LOD"
+    else:
+        if len(part_objs) > 1:
+            bpy.ops.object.join()
+        obj = bpy.context.view_layer.objects.active
+        obj.name = f"{kit_data['kit']}_LOD"
+        apply_decimate(obj, ratio)
 
     pts2 = [v.co for v in obj.data.vertices]
     if not pts2 or not obj.data.polygons:
