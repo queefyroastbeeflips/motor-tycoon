@@ -13,7 +13,6 @@ local Helper = require(script.Parent:WaitForChild("LegacyHelper"))
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Legacy = require(Config:WaitForChild("Legacy"))
 local LC = require(Config:WaitForChild("LegendContract"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -21,20 +20,34 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "LegacyUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local toggle = Instance.new("BindableEvent")
 toggle.Name = "ToggleLegacy"
 toggle.Parent = gui
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(420, 280)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 UiKit.fit(frame, 420, 280)
 local corner = Instance.new("UICorner")
@@ -42,7 +55,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -51,11 +64,11 @@ panelScale.Name = "PanelScale"
 panelScale.Scale = 1
 panelScale.Parent = frame
 
-local function text(parent: Instance, y: number, h: number, size: number, color: Color3): TextLabel
+local function text(parent: Instance, size: number, color: Color3): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Position = UDim2.fromOffset(12, y)
-	l.Size = UDim2.new(1, -24, 0, h)
+	l.Size = UDim2.fromScale(1, 0)
+	l.AutomaticSize = Enum.AutomaticSize.Y
 	l.Font = UiKit.FONTS.BODY
 	l.TextSize = size
 	l.TextWrapped = true
@@ -66,13 +79,73 @@ local function text(parent: Instance, y: number, h: number, size: number, color:
 	return l
 end
 
-local function card(y: number, h: number, strokeColor: Color3, strokeAlpha: number): Frame
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.fromOffset(12, 8)
+title.Size = UDim2.new(1, -72, 0, 44)
+title.Font = UiKit.FONTS.BODY
+title.TextSize = 20
+title.TextScaled = true
+title.TextWrapped = true
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextYAlignment = Enum.TextYAlignment.Center
+title.TextColor3 = UiKit.PALETTE.GOLD
+title.Text = Strings.t("LEGACY_TITLE")
+title.Parent = frame
+local titleConstraint = Instance.new("UITextSizeConstraint")
+titleConstraint.MinTextSize = 14
+titleConstraint.MaxTextSize = 20
+titleConstraint.Parent = title
+
+local close = Instance.new("TextButton")
+close.Position = UDim2.new(1, -52, 0, 8)
+close.Size = UDim2.fromOffset(44, 44)
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
+close.BorderSizePixel = 0
+close.Text = Strings.t("CLOSE")
+close.Font = UiKit.FONTS.BODY
+close.TextSize = 18
+close.Parent = frame
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
+
+close.NextSelectionUp = close
+close.NextSelectionDown = close
+close.NextSelectionLeft = close
+close.NextSelectionRight = close
+
+local bodyScroll = Instance.new("ScrollingFrame")
+bodyScroll.BackgroundTransparency = 1
+bodyScroll.BorderSizePixel = 0
+bodyScroll.Selectable = false
+bodyScroll.ClipsDescendants = true
+bodyScroll.Position = UDim2.fromOffset(12, 56)
+bodyScroll.Size = UDim2.new(1, -24, 1, -64)
+bodyScroll.CanvasSize = UDim2.fromOffset(0, 0)
+bodyScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+bodyScroll.ScrollBarThickness = 6
+bodyScroll.Parent = frame
+local bodyLayout = Instance.new("UIListLayout")
+bodyLayout.Padding = UDim.new(0, 8)
+bodyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+bodyLayout.Parent = bodyScroll
+
+local stars = text(bodyScroll, 15, UiKit.PALETTE.TEXT)
+stars.LayoutOrder = 1
+stars.Size = UDim2.new(1, -8, 0, 22)
+
+local function card(order: number, strokeColor: Color3, strokeAlpha: number): (Frame, UIStroke)
 	local box = Instance.new("Frame")
-	box.Position = UDim2.fromOffset(12, y)
-	box.Size = UDim2.new(1, -24, 0, h)
-	box.BackgroundColor3 = P.CARD
+	box.LayoutOrder = order
+	box.Size = UDim2.new(1, -8, 0, 56)
+	box.AutomaticSize = Enum.AutomaticSize.Y
+	box.BackgroundColor3 = UiKit.PALETTE.CARD
 	box.BorderSizePixel = 0
-	box.Parent = frame
+	box.Selectable = false
+	box.Parent = bodyScroll
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, 8)
 	c.Parent = box
@@ -88,45 +161,21 @@ local function card(y: number, h: number, strokeColor: Color3, strokeAlpha: numb
 	pad.PaddingLeft = UDim.new(0, 10)
 	pad.PaddingRight = UDim.new(0, 10)
 	pad.Parent = box
-	return box
+	return box, s
 end
 
-local title = text(frame, 8, 28, 20, P.GOLD)
-title.Size = UDim2.new(1, -72, 0, 28)
-title.TextTruncate = Enum.TextTruncate.AtEnd
-title.Text = Strings.t("LEGACY_TITLE")
-local stars = text(frame, 44, 40, 15, P.TEXT)
+local briefingCard, briefingStroke = card(2, UiKit.PALETTE.ROW, 0.35)
+local briefing = text(briefingCard, 14, UiKit.PALETTE.MUTED)
 
-local briefingCard = card(92, 78, P.ROW, 0.35)
-local briefing = text(briefingCard, 0, 0, 14, P.MUTED)
-briefing.Position = UDim2.new()
-briefing.Size = UDim2.fromScale(1, 1)
-
-local resultCard = card(178, 58, P.GOLD, 0.45)
+local resultCard, resultStroke = card(3, UiKit.PALETTE.GOLD, 0.45)
 resultCard.Visible = false
-local result = text(resultCard, 0, 0, 14, P.GOLD)
-result.Position = UDim2.new()
-result.Size = UDim2.fromScale(1, 1)
-
-local close = Instance.new("TextButton")
-close.Position = UDim2.new(1, -52, 0, 8)
-close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
-close.BorderSizePixel = 0
-close.Text = Strings.t("CLOSE")
-close.Font = UiKit.FONTS.BODY
-close.TextSize = 18
-close.Parent = frame
-local closeCorner = Instance.new("UICorner")
-closeCorner.CornerRadius = UDim.new(0, 8)
-closeCorner.Parent = close
-UiKit.wireFeedback(close, "click")
+local result = text(resultCard, 14, UiKit.PALETTE.GOLD)
 
 local function render()
+	local pal = UiKit.PALETTE
 	local active = ReplicatedStorage:GetAttribute("LegendContractActive")
 	stars.Text = Helper.starsLine(Legacy, player:GetAttribute("LegacyStars"))
-	briefing.TextColor3 = if active == true then P.TEXT else P.MUTED
+	briefing.TextColor3 = if active == true then pal.TEXT else pal.MUTED
 	briefing.Text = Helper.briefing(
 		LC,
 		active,
@@ -139,17 +188,61 @@ local function render()
 	resultCard.Visible = resultText ~= ""
 end
 
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	stars.TextColor3 = pal.TEXT
+	briefingCard.BackgroundColor3 = pal.CARD
+	briefingStroke.Color = pal.ROW
+	resultCard.BackgroundColor3 = pal.CARD
+	resultStroke.Color = pal.GOLD
+	result.TextColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render()
+	else
+		local active = ReplicatedStorage:GetAttribute("LegendContractActive")
+		briefing.TextColor3 = if active == true then pal.TEXT else pal.MUTED
+	end
+end
+
+local activeScaleTween: Tween? = nil
+local tweenToken = 0
+
+local function cancelScaleTween()
+	tweenToken += 1
+	if activeScaleTween then
+		activeScaleTween:Cancel()
+		activeScaleTween = nil
+	end
+end
+
 local function setOpen(open: boolean)
+	cancelScaleTween()
 	frame.Visible = open
 	if open then
+		bodyScroll.CanvasPosition = Vector2.zero
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
-			Motion.tween(
+			tweenToken += 1
+			local myToken = tweenToken
+			activeScaleTween = Motion.tween(
 				panelScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 },
-				{ player = player }
+				{
+					player = player,
+					onComplete = function()
+						if tweenToken == myToken then
+							activeScaleTween = nil
+						end
+					end,
+				}
 			)
 		else
 			panelScale.Scale = 1
@@ -158,6 +251,25 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
+	if not frame.Visible then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
+	if Motion.isReduced(player) then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)

@@ -13,7 +13,6 @@ local Helper = require(script.Parent:WaitForChild("SkillsHelper"))
 local SkillRanks = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("SkillRanks")
 )
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -21,20 +20,34 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "SkillsUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local toggle = Instance.new("BindableEvent")
 toggle.Name = "ToggleSkills"
 toggle.Parent = gui
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(420, 330)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 UiKit.fit(frame, 420, 330)
 local corner = Instance.new("UICorner")
@@ -42,7 +55,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -54,20 +67,26 @@ panelScale.Parent = frame
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 8)
-title.Size = UDim2.new(1, -72, 0, 28)
+title.Size = UDim2.new(1, -72, 0, 44)
 title.Font = UiKit.FONTS.BODY
 title.TextSize = 20
+title.TextScaled = true
+title.TextWrapped = true
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextTruncate = Enum.TextTruncate.AtEnd
-title.TextColor3 = P.GOLD
+title.TextYAlignment = Enum.TextYAlignment.Center
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.Text = Strings.t("SKILLS_TITLE")
 title.Parent = frame
+local titleConstraint = Instance.new("UITextSizeConstraint")
+titleConstraint.MinTextSize = 14
+titleConstraint.MaxTextSize = 20
+titleConstraint.Parent = title
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
@@ -78,10 +97,16 @@ closeCorner.CornerRadius = UDim.new(0, 8)
 closeCorner.Parent = close
 UiKit.wireFeedback(close, "click")
 
+close.NextSelectionUp = close
+close.NextSelectionDown = close
+close.NextSelectionLeft = close
+close.NextSelectionRight = close
+
 local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.Selectable = false
+list.ClipsDescendants = true
 list.Position = UDim2.fromOffset(12, 56)
 list.Size = UDim2.new(1, -24, 1, -64)
 list.CanvasSize = UDim2.fromOffset(0, 0)
@@ -90,6 +115,7 @@ list.ScrollBarThickness = 6
 list.Parent = frame
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
 local function read(): ({ [string]: number }, boolean)
@@ -106,6 +132,7 @@ local function read(): ({ [string]: number }, boolean)
 end
 
 local function render()
+	local pal = UiKit.PALETTE
 	for _, c in list:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -123,16 +150,20 @@ local function render()
 		local topItem = Instance.new("Frame")
 		topItem.LayoutOrder = 99
 		topItem.Size = UDim2.new(1, -8, 0, 22)
+		topItem.AutomaticSize = Enum.AutomaticSize.Y
 		topItem.BackgroundTransparency = 1
+		topItem.Selectable = false
 		topItem.Parent = list
 		local topLabel = Instance.new("TextLabel")
 		topLabel.BackgroundTransparency = 1
-		topLabel.Size = UDim2.fromScale(1, 1)
+		topLabel.Size = UDim2.new(1, 0, 0, 22)
+		topLabel.AutomaticSize = Enum.AutomaticSize.Y
 		topLabel.Font = UiKit.FONTS.BODY
 		topLabel.TextSize = 14
+		topLabel.TextWrapped = true
 		topLabel.TextXAlignment = Enum.TextXAlignment.Left
-		topLabel.TextTruncate = Enum.TextTruncate.AtEnd
-		topLabel.TextColor3 = P.GOLD
+		topLabel.TextYAlignment = Enum.TextYAlignment.Top
+		topLabel.TextColor3 = pal.GOLD
 		topLabel.Text = topText
 		topLabel.Parent = topItem
 	end
@@ -140,39 +171,48 @@ local function render()
 		local item = Instance.new("Frame")
 		item.LayoutOrder = i
 		item.Size = UDim2.new(1, -8, 0, 68)
-		item.BackgroundColor3 = P.CARD
+		item.AutomaticSize = Enum.AutomaticSize.Y
+		item.BackgroundColor3 = pal.CARD
 		item.BorderSizePixel = 0
+		item.Selectable = false
 		item.Parent = list
 		local itemCorner = Instance.new("UICorner")
 		itemCorner.CornerRadius = UDim.new(0, 8)
 		itemCorner.Parent = item
 		local itemStroke = Instance.new("UIStroke")
 		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		itemStroke.Color = if row.maxed then P.GOLD else P.ROW
+		itemStroke.Color = if row.maxed then pal.GOLD else pal.ROW
 		itemStroke.Thickness = 1
 		itemStroke.Transparency = 0.35
 		itemStroke.Parent = item
 		local itemPad = Instance.new("UIPadding")
-		itemPad.PaddingTop = UDim.new(0, 6)
-		itemPad.PaddingBottom = UDim.new(0, 6)
+		itemPad.PaddingTop = UDim.new(0, 8)
+		itemPad.PaddingBottom = UDim.new(0, 8)
 		itemPad.PaddingLeft = UDim.new(0, 10)
 		itemPad.PaddingRight = UDim.new(0, 10)
 		itemPad.Parent = item
+		local itemLayout = Instance.new("UIListLayout")
+		itemLayout.Padding = UDim.new(0, 5)
+		itemLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		itemLayout.Parent = item
 		local name = Instance.new("TextLabel")
+		name.LayoutOrder = 1
 		name.BackgroundTransparency = 1
 		name.Size = UDim2.new(1, 0, 0, 20)
+		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
 		name.TextSize = 15
+		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.TextTruncate = Enum.TextTruncate.AtEnd
+		name.TextYAlignment = Enum.TextYAlignment.Top
 		-- text and a number, never colour alone (colorblind-safe)
-		name.TextColor3 = P.TEXT
+		name.TextColor3 = pal.TEXT
 		name.Text = row.title .. "  -  " .. row.nextText
 		name.Parent = item
 		local bar = Instance.new("Frame")
-		bar.Position = UDim2.fromOffset(0, 23)
+		bar.LayoutOrder = 2
 		bar.Size = UDim2.new(1, 0, 0, 10)
-		bar.BackgroundColor3 = P.TRACK
+		bar.BackgroundColor3 = pal.TRACK
 		bar.BorderSizePixel = 0
 		bar.ClipsDescendants = true
 		bar.Parent = item
@@ -181,37 +221,74 @@ local function render()
 		barCorner.Parent = bar
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.fromScale(row.progress, 1)
-		fill.BackgroundColor3 = if row.maxed then P.GOLD else P.TEXT
+		fill.BackgroundColor3 = if row.maxed then pal.GOLD else pal.TEXT
 		fill.BorderSizePixel = 0
 		fill.Parent = bar
 		local fillCorner = Instance.new("UICorner")
 		fillCorner.CornerRadius = UDim.new(1, 0)
 		fillCorner.Parent = fill
 		local perk = Instance.new("TextLabel")
+		perk.LayoutOrder = 3
 		perk.BackgroundTransparency = 1
-		perk.Position = UDim2.fromOffset(0, 36)
 		perk.Size = UDim2.new(1, 0, 0, 18)
+		perk.AutomaticSize = Enum.AutomaticSize.Y
 		perk.Font = UiKit.FONTS.BODY
-		perk.TextSize = 13
+		perk.TextSize = 14
+		perk.TextWrapped = true
 		perk.TextXAlignment = Enum.TextXAlignment.Left
-		perk.TextTruncate = Enum.TextTruncate.AtEnd
-		perk.TextColor3 = P.GOLD
+		perk.TextYAlignment = Enum.TextYAlignment.Top
+		perk.TextColor3 = pal.GOLD
 		perk.Text = row.perkText
 		perk.Parent = item
 	end
 end
 
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render()
+	end
+end
+
+local activeScaleTween: Tween? = nil
+local tweenToken = 0
+
+local function cancelScaleTween()
+	tweenToken += 1
+	if activeScaleTween then
+		activeScaleTween:Cancel()
+		activeScaleTween = nil
+	end
+end
+
 local function setOpen(open: boolean)
+	cancelScaleTween()
 	frame.Visible = open
 	if open then
+		list.CanvasPosition = Vector2.zero
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
-			Motion.tween(
+			tweenToken += 1
+			local myToken = tweenToken
+			activeScaleTween = Motion.tween(
 				panelScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 },
-				{ player = player }
+				{
+					player = player,
+					onComplete = function()
+						if tweenToken == myToken then
+							activeScaleTween = nil
+						end
+					end,
+				}
 			)
 		else
 			panelScale.Scale = 1
@@ -220,6 +297,25 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
+	if not frame.Visible then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
+	if Motion.isReduced(player) then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)

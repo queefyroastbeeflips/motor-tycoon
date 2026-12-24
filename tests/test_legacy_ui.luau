@@ -43,3 +43,96 @@ check(
 	H.formatYardSign("Parker's Yard", 5) == "Parker's Yard [\u{2605}5]",
 	"5-star yard sign appends LegacyStars badge"
 )
+
+-- G101: Static UI contract assertions for LegacyUi.client.luau (mobile 360x640, live palette, reduced motion, gamepad trap)
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+
+if type(CLIENT_SOURCES) == "table" then
+	local src = CLIENT_SOURCES["LegacyUi.client.luau"]
+	check(src ~= nil, "LegacyUi.client.luau source present")
+	if src then
+		check(
+			string.sub(src, 1, 10) == "--!strict\n" or string.sub(src, 1, 11) == "--!strict\r\n",
+			"LegacyUi preserves --!strict"
+		)
+		check(
+			string.find(src, 'Strings.t("LEGACY_TITLE")', 1, true) ~= nil
+				and string.find(src, 'Strings.t("CLOSE")', 1, true) ~= nil,
+			"LegacyUi preserves G83 Strings keys"
+		)
+		check(
+			string.find(src, "UiKit.fit(frame, 420, 280)", 1, true) ~= nil
+				and string.find(src, "UiKit.enforce(gui)", 1, true) ~= nil,
+			"LegacyUi wires UiKit.fit and UiKit.enforce"
+		)
+		check(
+			string.find(src, "close.Size = UDim2.fromOffset(44, 44)", 1, true) ~= nil,
+			"LegacyUi close button meets >= 44x44 px touch target"
+		)
+		check(
+			string.find(src, "title.Size = UDim2.new(1, -72, 0, 44)", 1, true) ~= nil
+				and string.find(src, "title.TextWrapped = true", 1, true) ~= nil
+				and string.find(src, "UITextSizeConstraint", 1, true) ~= nil
+				and string.find(src, "AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil,
+			"LegacyUi clears close button and wraps/auto-sizes long copy on 360x640"
+		)
+		for numStr in string.gmatch(src, "%.TextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			check(n ~= nil and n >= 14, "LegacyUi .TextSize " .. numStr .. " >= 14")
+		end
+		for numStr in string.gmatch(src, "text%(%s*[^,]+,%s*(%d+)%s*,") do
+			local n = tonumber(numStr)
+			check(n ~= nil and n >= 14, "LegacyUi text(..., " .. numStr .. ") >= 14")
+		end
+		for numStr in string.gmatch(src, "MinTextSize%s*=%s*(%d+)") do
+			local n = tonumber(numStr)
+			check(n ~= nil and n >= 14, "LegacyUi MinTextSize " .. numStr .. " >= 14")
+		end
+		check(
+			string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
+				and string.find(src, "local function applyPalette()", 1, true) ~= nil
+				and string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
+				and string.find(src, "local pal = UiKit.PALETTE", 1, true) ~= nil,
+			"LegacyUi uses live applyPalette + UiKit.onPaletteChanged without static P cache"
+		)
+		for _, tok in
+			{ "pal.INK", "pal.CARD", "pal.ROW", "pal.GOLD", "pal.RED", "pal.TEXT", "pal.MUTED" }
+		do
+			check(string.find(src, tok, 1, true) ~= nil, "LegacyUi reads dynamic token " .. tok)
+		end
+		check(
+			string.find(src, "Motion.isReduced(player)", 1, true) ~= nil
+				and string.find(src, "cancelScaleTween", 1, true) ~= nil
+				and string.find(src, "activeScaleTween:Cancel()", 1, true) ~= nil
+				and string.find(
+						src,
+						'GetAttributeChangedSignal("Setting_reducedMotion")',
+						1,
+						true
+					)
+					~= nil,
+			"LegacyUi honors Motion.isReduced and cancels in-flight scale tweens cleanly"
+		)
+		check(
+			string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(src, "backdrop.Active = true", 1, true) ~= nil
+				and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(src, "backdrop.ZIndex = 4", 1, true) ~= nil
+				and string.find(src, "frame.ZIndex = 5", 1, true) ~= nil
+				and string.find(src, "backdrop.Visible = frame.Visible", 1, true) ~= nil,
+			"LegacyUi mounts non-selectable ModalBackdrop synced to frame.Visible"
+		)
+		check(
+			string.find(src, "bodyScroll.Selectable = false", 1, true) ~= nil
+				and string.find(src, "UiKit.closeOnB(frame)", 1, true) ~= nil
+				and string.find(src, "UiKit.focusOnOpen(frame", 1, true) ~= nil
+				and string.find(src, "close.NextSelectionUp = close", 1, true) ~= nil
+				and string.find(src, "close.NextSelectionDown = close", 1, true) ~= nil
+				and string.find(src, "close.NextSelectionLeft = close", 1, true) ~= nil
+				and string.find(src, "close.NextSelectionRight = close", 1, true) ~= nil,
+			"LegacyUi disables ScrollingFrame focus trap and traps D-pad focus inside modal"
+		)
+	end
+end
