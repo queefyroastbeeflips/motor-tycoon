@@ -23,6 +23,9 @@ Strings.TEXT = {
 	PASS_LOCKED = "Season pass (not open yet)",
 	PASS_CLAIM = "Claim",
 	PASS_CLAIMED = "Claimed",
+	PASS_NEEDS_PASS = "Needs pass",
+	PASS_TRACK_FREE = "Free",
+	PASS_TRACK_COSMETIC = "Cosmetic",
 	PASS_LEVEL = "Level",
 
 	-- Legacy and Teardown (C114)
@@ -33,6 +36,10 @@ Strings.TEXT = {
 	QUEST_LOCKED = "Quests (not open yet)",
 	QUEST_EMPTY = "No quests yet - talk to people around the map",
 	QUEST_TRACK = "Show quest hint on screen",
+	QUEST_TAG_ON = "[On]",
+	QUEST_TAG_OFF = "[Off]",
+	QUEST_DONE_SUFFIX = "- Done",
+	QUEST_REWARD_PREFIX = "Reward",
 
 	-- Common controls & states
 	CLOSE = "X",

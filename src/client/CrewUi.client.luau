@@ -64,6 +64,7 @@ end
 local title = label(8, 28, 20, P.GOLD)
 title.Size = UDim2.new(1, -72, 0, 28)
 title.TextTruncate = Enum.TextTruncate.AtEnd
+title.Text = Strings.t("CREW_TITLE")
 local summary = label(48, 22, 16, P.TEXT)
 local wages = label(72, 20, 14, P.TEXT)
 local store = label(100, 20, 14, P.TEXT)
@@ -122,6 +123,9 @@ hireStroke.Thickness = 1
 hireStroke.Transparency = 0.45
 hireStroke.Parent = hire
 UiKit.wireFeedback(hire, "click")
+
+hire.NextSelectionUp = close
+close.NextSelectionDown = hire
 
 local function render()
 	if player:GetAttribute("CrewOn") ~= true then

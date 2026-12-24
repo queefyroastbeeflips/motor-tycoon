@@ -127,7 +127,14 @@ end
 local firstReady: GuiButton? = nil
 
 -- One reward cell: reward text plus a state word, never colour alone (colorblind-safe).
-local function cell(parent: Instance, x: number, track: string, level: number, c: Helper.Cell)
+local function cell(
+	parent: Instance,
+	x: number,
+	track: string,
+	trackLabel: string,
+	level: number,
+	c: Helper.Cell
+)
 	local b = Instance.new("TextButton")
 	b.Position = UDim2.fromScale(x, 0)
 	b.Size = UDim2.new(0.5, -3, 1, 0)
@@ -146,9 +153,9 @@ local function cell(parent: Instance, x: number, track: string, level: number, c
 	local word = if c.state == "ready"
 		then Strings.t("PASS_CLAIM")
 		elseif c.state == "claimed" then Strings.t("PASS_CLAIMED")
-		elseif c.state == "premium" then "Needs pass"
-		else "Locked"
-	b.Text = track .. ": " .. c.text .. "  [" .. word .. "]"
+		elseif c.state == "premium" then Strings.t("PASS_NEEDS_PASS")
+		else Strings.t("LOCKED")
+	b.Text = trackLabel .. ": " .. c.text .. "  [" .. word .. "]"
 	b.Active = c.state == "ready"
 	b.Selectable = c.state == "ready"
 	b.Parent = parent
@@ -170,8 +177,7 @@ local function cell(parent: Instance, x: number, track: string, level: number, c
 		end
 		UiKit.wireFeedback(b, "click")
 		b.Activated:Connect(function()
-			Remotes.get("PassAction")
-				:FireServer("claim", level, if track == "Free" then "free" else "premium")
+			Remotes.get("PassAction"):FireServer("claim", level, track)
 		end)
 	else
 		b.AutoButtonColor = false
@@ -190,6 +196,7 @@ local function render()
 		levelText.Text = ""
 		countdown.Text = ""
 		fill.Size = UDim2.fromScale(0, 1)
+		close.NextSelectionDown = nil :: any
 		return
 	end
 	title.Text = Strings.t("PASS_TITLE")
@@ -221,9 +228,10 @@ local function render()
 		item.Size = UDim2.new(1, -8, 0, 44)
 		item.BackgroundTransparency = 1
 		item.Parent = list
-		cell(item, 0, "Free", row.level, row.free)
-		cell(item, 0.5, "Cosmetic", row.level, row.premium)
+		cell(item, 0, "free", Strings.t("PASS_TRACK_FREE"), row.level, row.free)
+		cell(item, 0.5, "premium", Strings.t("PASS_TRACK_COSMETIC"), row.level, row.premium)
 	end
+	close.NextSelectionDown = firstReady :: any
 end
 
 local function setOpen(open: boolean)

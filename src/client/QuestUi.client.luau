@@ -110,6 +110,15 @@ trackStroke.Transparency = 0.35
 trackStroke.Parent = track
 UiKit.wireFeedback(track, "toggle")
 
+close.NextSelectionLeft = track
+close.NextSelectionDown = track
+close.NextSelectionRight = close
+close.NextSelectionUp = close
+track.NextSelectionUp = close
+track.NextSelectionRight = close
+track.NextSelectionLeft = close
+track.NextSelectionDown = track
+
 local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
@@ -144,7 +153,8 @@ local function render()
 			c:Destroy()
 		end
 	end
-	track.Text = (if showHint then "[On] " else "[Off] ") .. Strings.t("QUEST_TRACK")
+	local tag = if showHint then Strings.t("QUEST_TAG_ON") else Strings.t("QUEST_TAG_OFF")
+	track.Text = tag .. " " .. Strings.t("QUEST_TRACK")
 	trackStroke.Color = if showHint then P.GOLD else P.BLUE
 	if player:GetAttribute("QuestOn") ~= true then
 		title.Text = Strings.t("QUEST_LOCKED")
@@ -193,7 +203,7 @@ local function render()
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextColor3 = if row.done then P.GOLD else P.TEXT
 		-- words as well as colour: "Done" or the step text (colorblind-safe)
-		name.Text = row.title .. (if row.done then "  -  Done" else "")
+		name.Text = row.title .. (if row.done then "  " .. Strings.t("QUEST_DONE_SUFFIX") else "")
 		name.Parent = item
 		local step = Instance.new("TextLabel")
 		step.LayoutOrder = 2
@@ -208,7 +218,11 @@ local function render()
 		step.TextColor3 = P.MUTED
 		local extra = if row.progress ~= "" then " (" .. row.progress .. ")" else ""
 		step.Text = (if row.done then "" else row.stepText .. extra .. "  ")
-			.. (if row.rewardText ~= "" then "Reward " .. row.rewardText else "")
+			.. (
+				if row.rewardText ~= ""
+					then Strings.t("QUEST_REWARD_PREFIX") .. " " .. row.rewardText
+					else ""
+			)
 		step.Parent = item
 	end
 end

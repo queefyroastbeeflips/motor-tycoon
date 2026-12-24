@@ -153,3 +153,23 @@ do
 	)
 	check(Strings.t(key) == resolved, "Strings.t(" .. key .. ") returns exact entry")
 end
+
+-- Verify Season 1 localization keys added by G83 resolve non-empty in Strings.TEXT.
+for _, key in
+	{
+		"PASS_NEEDS_PASS",
+		"PASS_TRACK_FREE",
+		"PASS_TRACK_COSMETIC",
+		"QUEST_TAG_ON",
+		"QUEST_TAG_OFF",
+		"QUEST_DONE_SUFFIX",
+		"QUEST_REWARD_PREFIX",
+	}
+do
+	local resolved = Strings.TEXT[key]
+	check(
+		typeof(resolved) == "string" and #resolved > 0,
+		"G83 key " .. key .. " resolves non-empty in Strings.TEXT"
+	)
+	check(Strings.t(key) == resolved, "Strings.t(" .. key .. ") returns exact entry")
+end
