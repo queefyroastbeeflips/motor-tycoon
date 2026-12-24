@@ -127,17 +127,28 @@ function HudCountUp.step(state: CountUpState, dt: number, reducedMotion: boolean
 	local dur = if isFinite(state.duration) and state.duration > 0
 		then math.min(HudCountUp.MAX_DURATION, state.duration)
 		else 0
+	state.duration = dur
 	if dur <= 0 then
 		state.currentValue = target
 		state.elapsed = 0
-		state.duration = 0
 		state.active = false
 		return state.currentValue
 	end
 
-	local safeDt = if isFinite(dt) and dt > 0 then dt else 0
-	local prevElapsed = if isFinite(state.elapsed) and state.elapsed > 0 then state.elapsed else 0
-	state.elapsed = math.min(dur, prevElapsed + safeDt)
+	if not isFinite(state.elapsed) or state.elapsed < 0 then
+		state.elapsed = 0
+	end
+	if typeof(dt) ~= "number" or dt ~= dt or dt <= 0 then
+		return state.currentValue
+	end
+	if dt == math.huge then
+		state.elapsed = dur
+		state.currentValue = target
+		state.active = false
+		return state.currentValue
+	end
+
+	state.elapsed = math.min(dur, state.elapsed + dt)
 	if state.elapsed >= dur - 1e-6 then
 		state.elapsed = dur
 		state.currentValue = target

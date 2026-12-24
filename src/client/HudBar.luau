@@ -2,6 +2,7 @@
 -- HudBar: the bottom bar. Money in its own chip with smoothly stepped counter, fill meters for what you carry and
 -- what the truck holds, and an animated XP/Tier progress indicator. Supports compact vs large HUD sizing. Display only.
 
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local HudCountUp = require(script.Parent:WaitForChild("HudCountUp"))
@@ -12,14 +13,7 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local HudBar = {}
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
-local INK = P.INK
-local TRACK = P.ROW
-local GOLD = P.GOLD
-local ROOM = P.GREEN
-local NEARLY = P.AMBER
-local FULL = P.RED
 
 export type Load = { used: number, limit: number, note: string? }
 export type State = {
@@ -54,48 +48,89 @@ local function words(parent: Instance, font: Enum.Font, colour: Color3): TextLab
 	return label
 end
 
+local function meterColour(pal: { [string]: Color3 }, load: Load): Color3
+	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
+	return if share >= 0.98 then pal.RED elseif share >= 0.75 then pal.AMBER else pal.GREEN
+end
+
 local function cell(parent: Instance): (Frame, Frame, TextLabel)
+	local pal = UiKit.PALETTE
 	local box = Instance.new("Frame")
-	box.BackgroundColor3 = TRACK
+	box.BackgroundColor3 = pal.ROW
 	box.BorderSizePixel = 0
 	box.ClipsDescendants = true
 	box.Parent = parent
 	round(box, 7)
 	local fill = Instance.new("Frame")
 	fill.BorderSizePixel = 0
+	fill.BackgroundColor3 = pal.GREEN
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.Parent = box
 	round(fill, 7)
-	return box, fill, words(box, F.BOLD, P.TEXT)
+	return box, fill, words(box, F.BOLD, pal.TEXT)
 end
 
 local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
-local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
-	local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
-	local colour = if share >= 0.98 then FULL elseif share >= 0.75 then NEARLY else ROOM
-	if share > 0 then
-		fill.Visible = true
-	end
-	-- Ease to the new level and colour instead of snapping, so loading a crate reads as a filling bar.
-	Motion.tween(fill, SMOOTH, { Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour })
-	if share <= 0 then
-		task.delay(0.36, function()
-			if fill.Size.X.Scale <= 0.001 then
-				fill.Visible = false
-			end
-		end)
-	end
-	label.Text = string.format("%s %d/%d%s", name, load.used, load.limit, load.note or "")
-end
-
 -- Fills `frame` (sized and placed by the caller) and returns the function that refreshes it.
 function HudBar.build(frame: Frame): (State) -> ()
-	frame.BackgroundColor3 = INK
+	local pal = UiKit.PALETTE
+	local destroyed = false
+	local lastState: State? = nil
+	local activeTweens: { [Instance]: Tween } = {}
+
+	local function cancelTween(inst: Instance)
+		local tw = activeTweens[inst]
+		if tw then
+			tw:Cancel()
+			activeTweens[inst] = nil
+		end
+	end
+
+	local function trackTween(inst: Instance, tw: Tween?)
+		if tw then
+			activeTweens[inst] = tw
+		else
+			activeTweens[inst] = nil
+		end
+	end
+
+	local function meter(fill: Frame, label: TextLabel, name: string, load: Load)
+		local currentPal = UiKit.PALETTE
+		local share = if load.limit > 0 then math.clamp(load.used / load.limit, 0, 1) else 0
+		local colour = meterColour(currentPal, load)
+		local reduced = Motion.isReduced(Players.LocalPlayer)
+		if share > 0 then
+			fill.Visible = true
+		end
+		cancelTween(fill)
+		-- Ease to the new level and colour instead of snapping, so loading a crate reads as a filling bar.
+		local tw = Motion.tween(
+			fill,
+			SMOOTH,
+			{ Size = UDim2.fromScale(share, 1), BackgroundColor3 = colour },
+			{ player = Players.LocalPlayer }
+		)
+		trackTween(fill, tw)
+		if share <= 0 then
+			if reduced then
+				fill.Visible = false
+			else
+				task.delay(0.36, function()
+					if not destroyed and fill.Size.X.Scale <= 0.001 then
+						fill.Visible = false
+					end
+				end)
+			end
+		end
+		label.Text = string.format("%s %d/%d%s", name, load.used, load.limit, load.note or "")
+	end
+
+	frame.BackgroundColor3 = pal.INK
 	frame.BackgroundTransparency = 0.1
 	round(frame, 10)
 	local edge = Instance.new("UIStroke")
-	edge.Color = GOLD
+	edge.Color = pal.GOLD
 	edge.Transparency = 0.35
 	edge.Thickness = 1.5
 	edge.Parent = frame
@@ -113,11 +148,12 @@ function HudBar.build(frame: Frame): (State) -> ()
 	money.Position = UDim2.fromOffset(4, 4)
 	money.Size = UDim2.new(0.24, -4, 1, -8)
 	money.Parent = mainRow
-	local moneyText = words(money, F.TITLE, GOLD)
+	local moneyText = words(money, F.TITLE, pal.GOLD)
 
 	local moneyCount: HudCountUp.CountUpState? = nil
 
 	local function floatDelta(change: number)
+		local currentPal = UiKit.PALETTE
 		local note = Instance.new("TextLabel")
 		note.BackgroundTransparency = 1
 		note.AnchorPoint = Vector2.new(0, 1)
@@ -126,7 +162,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 		note.Font = F.TITLE
 		note.TextSize = UiKit.fontSize(16)
 		note.TextXAlignment = Enum.TextXAlignment.Left
-		note.TextColor3 = if change > 0 then ROOM else P.ERROR
+		note.TextColor3 = if change > 0 then currentPal.SUCCESS_TEXT else currentPal.ERROR
 		note.TextStrokeTransparency = 0.5
 		note.Text = (if change > 0 then "+" else "-") .. UiKit.money(math.abs(change))
 		note.ZIndex = 3
@@ -136,7 +172,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 			Position = UDim2.fromOffset(8, -22),
 			TextTransparency = 1,
 			TextStrokeTransparency = 1,
-		}, { snapOnReduced = false })
+		}, { player = Players.LocalPlayer, snapOnReduced = false })
 		task.delay(1.2, function()
 			note:Destroy()
 		end)
@@ -152,11 +188,19 @@ function HudBar.build(frame: Frame): (State) -> ()
 		if target == count.targetValue then
 			return
 		end
+		local currentPal = UiKit.PALETTE
 		local change = target - count.targetValue
 		HudCountUp.setTarget(count, target, Motion.isReduced())
 		moneyText.Text = UiKit.money(math.floor(count.currentValue + 0.5))
-		moneyText.TextColor3 = if change > 0 then P.GREEN else P.ERROR
-		Motion.tween(moneyText, TweenInfo.new(0.8), { TextColor3 = GOLD })
+		cancelTween(moneyText)
+		moneyText.TextColor3 = if change > 0 then currentPal.SUCCESS_TEXT else currentPal.ERROR
+		local tw = Motion.tween(
+			moneyText,
+			TweenInfo.new(0.8),
+			{ TextColor3 = currentPal.GOLD },
+			{ player = Players.LocalPlayer }
+		)
+		trackTween(moneyText, tw)
 		-- Tiny changes (a coin or two) only tint the chip.
 		if math.abs(change) >= 5 then
 			floatDelta(change)
@@ -169,7 +213,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	-- XP / Tier progress bar along the bottom of the HUD bar.
 	local xpBox = Instance.new("Frame")
 	xpBox.Name = "TierProgress"
-	xpBox.BackgroundColor3 = P.TRACK
+	xpBox.BackgroundColor3 = pal.TRACK
 	xpBox.BorderSizePixel = 0
 	xpBox.ClipsDescendants = true
 	xpBox.Position = UDim2.new(0, 4, 1, -5)
@@ -180,7 +224,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	local xpFill = Instance.new("Frame")
 	xpFill.Name = "Fill"
 	xpFill.BorderSizePixel = 0
-	xpFill.BackgroundColor3 = P.BLUE
+	xpFill.BackgroundColor3 = pal.BLUE
 	xpFill.Size = UDim2.fromScale(0, 1)
 	xpFill.Visible = false
 	xpFill.Parent = xpBox
@@ -192,7 +236,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	xpLabel.Size = UDim2.new(1, -12, 1, 0)
 	xpLabel.Position = UDim2.fromOffset(6, 0)
 	xpLabel.Font = F.BOLD
-	xpLabel.TextColor3 = P.TEXT
+	xpLabel.TextColor3 = pal.TEXT
 	xpLabel.TextStrokeTransparency = 0.55
 	xpLabel.TextScaled = true
 	xpLabel.ZIndex = 2
@@ -206,7 +250,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	local xpCount = HudCountUp.new(0)
 
 	local stepper = RunService.Heartbeat:Connect(function(dt: number)
-		if not frame.Parent then
+		if destroyed or not frame.Parent then
 			return
 		end
 		local activeMoney = moneyCount
@@ -220,25 +264,77 @@ function HudBar.build(frame: Frame): (State) -> ()
 			xpFill.Visible = steppedXp > 0.001
 		end
 	end)
-	frame.Destroying:Connect(function()
-		stepper:Disconnect()
-	end)
 
 	local extra = Instance.new("TextLabel")
 	extra.Name = "Extra"
 	extra.AnchorPoint = Vector2.new(0.5, 1)
 	extra.Position = UDim2.new(0.5, 0, 0, -4)
 	extra.Size = UDim2.new(1, 0, 0, 22)
-	extra.BackgroundColor3 = INK
+	extra.BackgroundColor3 = pal.INK
 	extra.BackgroundTransparency = 0.2
 	extra.Font = F.BODY
-	extra.TextColor3 = P.TEXT
+	extra.TextColor3 = pal.TEXT
 	extra.TextScaled = true
 	extra.Visible = false
 	extra.Parent = frame
 	round(extra, 7)
 
+	local function applyPalette()
+		local currentPal = UiKit.PALETTE
+		frame.BackgroundColor3 = currentPal.INK
+		edge.Color = currentPal.GOLD
+		cancelTween(moneyText)
+		moneyText.TextColor3 = currentPal.GOLD
+		carry.BackgroundColor3 = currentPal.ROW
+		carryText.TextColor3 = currentPal.TEXT
+		truck.BackgroundColor3 = currentPal.ROW
+		truckText.TextColor3 = currentPal.TEXT
+		xpBox.BackgroundColor3 = currentPal.TRACK
+		xpLabel.TextColor3 = currentPal.TEXT
+		extra.BackgroundColor3 = currentPal.INK
+		extra.TextColor3 = currentPal.TEXT
+
+		if lastState ~= nil then
+			cancelTween(carryFill)
+			carryFill.BackgroundColor3 = meterColour(currentPal, lastState.carry)
+			cancelTween(truckFill)
+			if lastState.truck ~= nil then
+				truckFill.BackgroundColor3 = meterColour(currentPal, lastState.truck)
+			else
+				truckFill.BackgroundColor3 = currentPal.GREEN
+			end
+			local tp = HudPolish.tierProgress(lastState.totalEarned or 0)
+			xpFill.BackgroundColor3 = if tp.isMax or tp.ratio >= 0.85
+				then currentPal.GOLD
+				else currentPal.BLUE
+		else
+			cancelTween(carryFill)
+			carryFill.BackgroundColor3 = currentPal.GREEN
+			cancelTween(truckFill)
+			truckFill.BackgroundColor3 = currentPal.GREEN
+			xpFill.BackgroundColor3 = currentPal.BLUE
+		end
+	end
+
+	UiKit.onPaletteChanged(function()
+		if destroyed then
+			return
+		end
+		applyPalette()
+	end)
+
+	frame.Destroying:Connect(function()
+		destroyed = true
+		stepper:Disconnect()
+		for _, tw in activeTweens do
+			tw:Cancel()
+		end
+		table.clear(activeTweens)
+	end)
+
 	return function(state: State)
+		lastState = state
+		local palNow = UiKit.PALETTE
 		local isCompact = if state.compact ~= nil
 			then state.compact
 			else (frame.Size.Y.Offset > 0 and frame.Size.Y.Offset < 50)
@@ -280,7 +376,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 		HudCountUp.setTarget(xpCount, tp.ratio, snapXp)
 		local shownXp = math.clamp(xpCount.currentValue, 0, 1)
 		xpFill.Size = UDim2.fromScale(shownXp, 1)
-		xpFill.BackgroundColor3 = if tp.isMax or tp.ratio >= 0.85 then GOLD else P.BLUE
+		xpFill.BackgroundColor3 = if tp.isMax or tp.ratio >= 0.85 then palNow.GOLD else palNow.BLUE
 		if tp.isMax then
 			xpLabel.Text = Strings.fmt("HUD_XP_MAX_FMT", tp.tier)
 		else

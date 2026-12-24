@@ -171,3 +171,17 @@ do
 		"Strings key " .. key .. " defined and non-empty"
 	)
 end
+
+-- 6. G88: HudBar uses dynamic UiKit.PALETTE semantic tokens instead of stale load-time color locals
+local ALL_CLIENT_SRCS = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if type(ALL_CLIENT_SRCS) == "table" and type(ALL_CLIENT_SRCS["HudBar.luau"]) == "string" then
+	local hbSrc = ALL_CLIENT_SRCS["HudBar.luau"]
+	check(
+		string.find(hbSrc, "SUCCESS_TEXT", 1, true) ~= nil
+			and string.find(hbSrc, "currentPal.ERROR", 1, true) ~= nil
+			and string.find(hbSrc, "local ROOM", 1, true) == nil,
+		"HudBar uses live UiKit.PALETTE tokens (SUCCESS_TEXT, ERROR) without load-time ROOM cache"
+	)
+end

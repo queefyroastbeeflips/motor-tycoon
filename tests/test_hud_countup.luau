@@ -199,3 +199,22 @@ check(
 	string.find(hudBarSrc, "TweenService", 1, true) == nil,
 	"HudBar.luau contains no direct TweenService reference"
 )
+
+-- G88: +inf dt & reduced-motion / live palette HudBar wiring
+local infState = HudCountUp.new(10)
+HudCountUp.setTarget(infState, 500)
+local infEnd = HudCountUp.step(infState, math.huge)
+check(
+	not infState.active and infEnd == 500 and infState.currentValue == 500,
+	"step with +inf dt finishes cleanly at targetValue without NaN"
+)
+check(
+	string.find(hudBarSrc, "onPaletteChanged", 1, true) ~= nil
+		and string.find(hudBarSrc, "applyPalette", 1, true) ~= nil,
+	"HudBar.luau hooks UiKit.onPaletteChanged for live colorblind palette updates"
+)
+check(
+	string.find(hudBarSrc, "Motion.isReduced", 1, true) ~= nil
+		and string.find(hudBarSrc, "if reduced then", 1, true) ~= nil,
+	"HudBar.luau settles zeroed meters immediately under reduced motion"
+)
