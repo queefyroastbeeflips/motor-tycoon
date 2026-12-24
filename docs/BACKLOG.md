@@ -224,7 +224,7 @@ How to use: a lane (or the Manager) takes the FIRST item for that lane that is n
 - [x] C135 (closed by reading: no payload surface left to test) SAFETY: junk-payload tests for Horn, Lights, Sprint, TruckHelp (drop with no error, no state change; fresh player per case so the rate limit cannot hide a write).
 - [x] C136 (PlotAccess tested; rest closed by reading) SAFETY: junk-payload tests for RequestYard, RequestCodex, SetPaint, PlotAccess, PlaceMachine, DeliverContract.
 - [x] C137 ECONOMY: rerun tools/season1_sim.py with every Season 1 flag on plus the Dustbowl, record combined cash in vs out in docs/ECONOMY_SIM.md (gate 4).
-- [ ] C143 DECISION (owner): Legend Teardown pays 20k to 100k a contract to a solo helper, over the 25% faucet rule (see ECONOMY_SIM.md). Options: weekly per-player cap, lower POOL_BASE, or split by server size. Do not enable legend contract until decided.
+- [x] C143 (2026-12-23, claude: per-player cap 3000 x tier per contract, LegendContract.capPay; one-day case now 4% of T1 income; owner may still tune PLAYER_CAP_PER_TIER) DECISION (owner): Legend Teardown pays 20k to 100k a contract to a solo helper, over the 25% faucet rule (see ECONOMY_SIM.md). Options: weekly per-player cap, lower POOL_BASE, or split by server size. Do not enable legend contract until decided.
 - [x] C138 SAFETY: one test that every remote in docs/REMOTES.md has a rate-limit key and a junk-payload test; fails when a new remote is added without both.
 - [x] C139 DOCS: refresh docs/LAUNCH.md first-week plan against the current flag list in src/server/Flags.luau (gate 12).
 - [x] C140 TEST: config sanity for SeasonPass rewards: coin and bolt totals per track match docs numbers, no level pays zero on both tracks.

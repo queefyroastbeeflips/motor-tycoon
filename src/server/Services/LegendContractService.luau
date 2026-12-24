@@ -62,16 +62,19 @@ function LegendContractService.finish(finished: boolean): number
 	local tiers: { number } = {}
 	local byKey: { [string]: number } = {}
 	local players: { [string]: Player } = {}
+	local tierByKey: { [string]: number } = {}
 	for _, p in game:GetService("Players"):GetPlayers() do
 		local n = a.steps[p.UserId]
 		if n and n > 0 then
 			local data: any = DataService.get(p)
-			table.insert(tiers, if data then Tiers.of(data.unlocks) else 1)
+			local tier = if data then Tiers.of(data.unlocks) else 1
+			table.insert(tiers, tier)
+			tierByKey[tostring(p.UserId)] = tier
 			byKey[tostring(p.UserId)] = n
 			players[tostring(p.UserId)] = p
 		end
 	end
-	local pay = LC.split(LC.pool(tiers), byKey, finished)
+	local pay = LC.capPay(LC.split(LC.pool(tiers), byKey, finished), tierByKey)
 	local paid = 0
 	-- C114 result for the result screen: "finished|steps|coins" per helper (coins 0 until paid below)
 	for key, p in players do

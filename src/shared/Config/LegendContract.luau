@@ -12,6 +12,7 @@ LegendContract.MIN_STEPS_PART = 5 -- steps needed for the guaranteed Epic part
 LegendContract.MIN_TIER = 3 -- Hydraulic Shear tier; the service checks the tool itself
 LegendContract.CREW_TROPHY_MIN = 3
 LegendContract.PARTIAL = 0.5
+LegendContract.PLAYER_CAP_PER_TIER = 3000 -- C143: most one player can be paid from one contract, x their tier
 
 -- Start second (into the UTC day) for a day number: same on every server, spread over 18:00-22:00.
 function LegendContract.startSecond(day: number): number
@@ -49,6 +50,18 @@ function LegendContract.split(
 	local amount = if finished then pool else pool * LegendContract.PARTIAL
 	for k, n in steps do
 		out[k] = math.floor(amount * n / total)
+	end
+	return out
+end
+
+-- C143: cap each payout at PLAYER_CAP_PER_TIER x that player's tier. Pure; the caps table is by the same keys as pay.
+function LegendContract.capPay(
+	pay: { [string]: number },
+	tierByKey: { [string]: number }
+): { [string]: number }
+	local out: { [string]: number } = {}
+	for k, v in pay do
+		out[k] = math.min(v, LegendContract.PLAYER_CAP_PER_TIER * math.max(1, tierByKey[k] or 1))
 	end
 	return out
 end

@@ -2438,3 +2438,6 @@ Studio build stale: Rojo plugin disconnected since 09:12 CST (server restart) an
 DevQA: 17/17 passed. Sampled Studio source matched `8ef2c34` via Rojo `34880`; parked modules were absent. The prior `STOCK_CARGO_SLOWDOWN` startup error did not recur. FreshProfile was in-memory in the authorized development window (place `104536036654705`, universe `10780541589`); returned to Edit and restored the attribute to unset. No publishing, live data access, device QA, or persistence QA. No separate private universe was verified.
 
 Queue totals: 1 verified, 0 failed, 5 not tested.
+
+## 2026-12-24 claude C143
+Legend Teardown now caps each helper at 3000 x tier per contract (LegendContract.capPay, used in LegendContractService.finish). VERIFIED offline: full suite with --require-types, money-rule grep clean. Not Studio-tested. Owner may tune PLAYER_CAP_PER_TIER.

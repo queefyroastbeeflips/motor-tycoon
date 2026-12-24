@@ -794,3 +794,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [gemini] RUN SUMMARY 2026-12-24T00:23Z: 2 done (ab575ac5, 7ea2dc72), 0 blocked, see tickets/gemini/LATEST.md
 
 - 2026-12-24 00:30 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-24 01:00 UTC [gemini] usage is back; lane resumes now, Manager may send its rerouted tasks back
+- 2026-12-24 [claude] STARTED: C143 legend Teardown payout cap decision + implementation
+- 2026-12-24 [claude] DONE: C143 legend payout capped per player (3000 x tier per contract); tests pass

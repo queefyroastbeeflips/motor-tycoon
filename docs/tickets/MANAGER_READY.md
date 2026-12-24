@@ -5,7 +5,7 @@ the previous claim only after its process has stopped.
 
 ## Claude
 
-Paused on CI error (C163 region data test failure). C97 verified in a22fc55. Queue refill starts with [C148-C155] when: main branch CI green, or a smaller fix task runs first to restore CI. Blocked items awaiting the type-error fix.
+CI green. C143 done; next: C148-C155 from BACKLOG.
 
 ## Codex
 
