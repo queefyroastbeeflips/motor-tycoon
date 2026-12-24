@@ -113,3 +113,7 @@ Reroute order for a blocked ticket: Claude, Codex, Gemini (the lane that owns th
 - 2026-12-23 19:15 UTC claude: RESTORED (cooldown time passed, no new 429)
 
 - 2026-12-23 23:45 UTC claude: COOLDOWN until 18:11 local local (measured from HTTP 429 in the Hermes log)
+
+- 2026-12-24 00:30 UTC claude: RESTORED (cooldown time passed, no new 429)
+
+- 2026-12-24 00:30 UTC gemini: COOLDOWN until 18:47 local local (measured from HTTP 429 in the Hermes log)

@@ -792,3 +792,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G64-store-tow-fleet-art (Gate 11 store art pack refreshed with GameLite HeavyWrecker/RollbackWrecker/RecoveryBuggy/DumpTruck/DuneBuggy + frame_6_recovery_fleet.png + OWNER_TODO)
 - 2026-12-24 [gemini-app] DONE: G63-map-winch-barn-pins (MapZones rescue filter + barnPinPosition/rescuePositions, MapScreen BarnMarker + 8 RescuePin markers, Minimap Rescue pins + tests)
 - [gemini] RUN SUMMARY 2026-12-24T00:23Z: 2 done (ab575ac5, 7ea2dc72), 0 blocked, see tickets/gemini/LATEST.md
+
+- 2026-12-24 00:30 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
