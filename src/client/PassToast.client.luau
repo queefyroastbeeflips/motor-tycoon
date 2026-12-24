@@ -6,7 +6,8 @@ local Players = game:GetService("Players")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Helper = require(script.Parent:WaitForChild("PassHelper"))
-local P = UiKit.PALETTE
+
+type ToastTone = "GOLD" | "SUCCESS_TEXT" | "INFO_TEXT"
 
 local MERGE = 1.2
 local SHOW = 2.5
@@ -24,17 +25,16 @@ label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 96)
 label.Size = UDim2.fromOffset(200, 28)
 label.BackgroundTransparency = 0.2
-label.BackgroundColor3 = P.CARD
-label.TextColor3 = P.GOLD
 label.Font = UiKit.FONTS.BOLD
 label.TextSize = 15
+label.Active = false
+label.Selectable = false
 label.Visible = false
 label.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
 local stroke = Instance.new("UIStroke")
-stroke.Color = P.GOLD
 stroke.Thickness = 1
 stroke.Transparency = 0.45
 stroke.Parent = label
@@ -43,9 +43,42 @@ pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
 
+local currentTone: ToastTone = "GOLD"
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	local accent = pal[currentTone] or pal.GOLD
+	label.BackgroundColor3 = pal.CARD
+	label.TextColor3 = accent
+	stroke.Color = accent
+end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
 local last: number? = nil
 local pending = 0
 local token = 0
+local claimToken = 0
+
+local function showBannerToast(text: string, tone: ToastTone)
+	claimToken += 1
+	local mine = claimToken
+	token += 1 -- cancels a pending XP toast so the two never fight over the label
+	currentTone = tone
+	applyPalette()
+	label.Size = UDim2.fromOffset(280, 26)
+	label.Text = text
+	label.Visible = true
+	task.delay(SHOW, function()
+		if mine == claimToken then
+			label.Visible = false
+			label.Size = UDim2.fromOffset(200, 28)
+		end
+	end)
+end
 
 player:GetAttributeChangedSignal("PassXp"):Connect(function()
 	local v = player:GetAttribute("PassXp")
@@ -69,6 +102,10 @@ player:GetAttributeChangedSignal("PassXp"):Connect(function()
 		if not text then
 			return
 		end
+		claimToken += 1
+		currentTone = "GOLD"
+		applyPalette()
+		label.Size = UDim2.fromOffset(200, 28)
 		label.Text = text
 		label.Visible = true
 		task.delay(SHOW, function()
@@ -87,7 +124,6 @@ local SeasonPass = require(
 		:WaitForChild("SeasonPass")
 )
 local lastClaims = player:GetAttribute("PassClaims")
-local claimToken = 0
 player:GetAttributeChangedSignal("PassClaims"):Connect(function()
 	local now = player:GetAttribute("PassClaims")
 	local before = lastClaims
@@ -102,18 +138,7 @@ player:GetAttributeChangedSignal("PassClaims"):Connect(function()
 	if not text then
 		return
 	end
-	claimToken += 1
-	local mine = claimToken
-	token += 1 -- cancels a pending XP toast so the two never fight over the label
-	label.Size = UDim2.fromOffset(280, 26)
-	label.Text = text
-	label.Visible = true
-	task.delay(SHOW, function()
-		if mine == claimToken then
-			label.Visible = false
-			label.Size = UDim2.fromOffset(180, 26)
-		end
-	end)
+	showBannerToast(text, "SUCCESS_TEXT")
 end)
 
 -- C149: skill rank-up toast. Ranks present at join are only remembered, never shown.
@@ -146,18 +171,7 @@ player.AttributeChanged:Connect(function(name)
 	if not text then
 		return
 	end
-	claimToken += 1
-	local mine = claimToken
-	token += 1
-	label.Size = UDim2.fromOffset(280, 26)
-	label.Text = text
-	label.Visible = true
-	task.delay(SHOW, function()
-		if mine == claimToken then
-			label.Visible = false
-			label.Size = UDim2.fromOffset(180, 26)
-		end
-	end)
+	showBannerToast(text, "INFO_TEXT")
 end)
 
 -- C150 (manager): crew paid toast, driven by the CrewPaidSeq counter; the value at join is ignored.
@@ -179,18 +193,7 @@ player:GetAttributeChangedSignal("CrewPaidSeq"):Connect(function()
 	if not text then
 		return
 	end
-	claimToken += 1
-	local mine = claimToken
-	token += 1
-	label.Size = UDim2.fromOffset(280, 26)
-	label.Text = text
-	label.Visible = true
-	task.delay(SHOW, function()
-		if mine == claimToken then
-			label.Visible = false
-			label.Size = UDim2.fromOffset(180, 26)
-		end
-	end)
+	showBannerToast(text, "SUCCESS_TEXT")
 end)
 
 -- C151: quest step toast; the log present at join is only remembered.
@@ -209,18 +212,7 @@ player:GetAttributeChangedSignal("QuestLog"):Connect(function()
 	if not text then
 		return
 	end
-	claimToken += 1
-	local mine = claimToken
-	token += 1
-	label.Size = UDim2.fromOffset(280, 26)
-	label.Text = text
-	label.Visible = true
-	task.delay(SHOW, function()
-		if mine == claimToken then
-			label.Visible = false
-			label.Size = UDim2.fromOffset(180, 26)
-		end
-	end)
+	showBannerToast(text, "INFO_TEXT")
 end)
 
 local initial = player:GetAttribute("PassXp")

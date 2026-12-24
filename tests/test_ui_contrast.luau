@@ -394,3 +394,103 @@ for _, spec in SEASON1_UI_SPECS do
 		spec.file .. " resets scale tween on Visible=false and Setting_reducedMotion changes"
 	)
 end
+
+-- G95: Static audit for right-HUD / popup live palette sync, ComebackPopup connection/tween cleanup, and WeeklyBoard G93 contracts
+local G95_HUD_SPECS: { { file: string, tokens: { string } } } = {
+	{
+		file = "CarShowBoard.client.luau",
+		tokens = { "pal.CARD", "pal.TEXT", "pal.GOLD" },
+	},
+	{
+		file = "EventResult.client.luau",
+		tokens = { "pal.CARD", "pal.TEXT", "pal.GOLD" },
+	},
+	{
+		file = "WeeklyBoard.client.luau",
+		tokens = { "pal.CARD", "pal.TEXT", "pal.GOLD" },
+	},
+	{
+		file = "ComebackPopup.client.luau",
+		tokens = { "pal.INK", "pal.GOLD", "pal.TEXT", "pal.ON_GOLD" },
+	},
+	{
+		file = "PassToast.client.luau",
+		tokens = { "pal.CARD", "pal.GOLD", "SUCCESS_TEXT", "INFO_TEXT" },
+	},
+}
+
+for _, spec in G95_HUD_SPECS do
+	local src = CLIENT_SOURCES[spec.file]
+	check(typeof(src) == "string", spec.file .. " present in CLIENT_UI_SOURCES for G95")
+	check(
+		string.find(src, "local P = UiKit.PALETTE", 1, true) == nil,
+		spec.file .. " removes stale load-time local P = UiKit.PALETTE cache"
+	)
+	check(
+		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+		spec.file .. " subscribes to UiKit.onPaletteChanged"
+	)
+	check(
+		string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "applyPalette()", 1, true) ~= nil,
+		spec.file .. " defines and invokes applyPalette()"
+	)
+	check(
+		string.find(src, "local pal = UiKit.PALETTE", 1, true) ~= nil,
+		spec.file .. " reads live UiKit.PALETTE via local pal"
+	)
+	for _, tokenExpr in spec.tokens do
+		check(
+			string.find(src, tokenExpr, 1, true) ~= nil,
+			spec.file .. " uses live palette token " .. tokenExpr
+		)
+	end
+end
+
+do
+	local comebackSrc = CLIENT_SOURCES["ComebackPopup.client.luau"]
+	local showIdx = string.find(comebackSrc, "local function show()", 1, true)
+	local focusIdx = string.find(comebackSrc, "UiKit.focusOnOpen(card", 1, true)
+	local closeIdx = string.find(comebackSrc, "UiKit.closeOnB(card)", 1, true)
+	check(
+		showIdx ~= nil
+			and focusIdx ~= nil
+			and closeIdx ~= nil
+			and focusIdx < showIdx
+			and closeIdx < showIdx,
+		"ComebackPopup wires UiKit.focusOnOpen and UiKit.closeOnB once outside show()"
+	)
+	local _, focusCount = string.gsub(comebackSrc, "UiKit%.focusOnOpen", "")
+	local _, closeCount = string.gsub(comebackSrc, "UiKit%.closeOnB", "")
+	check(
+		focusCount == 1 and closeCount == 1,
+		"ComebackPopup does not duplicate focusOnOpen or closeOnB calls"
+	)
+	check(
+		string.find(comebackSrc, "Motion.isReduced(player)", 1, true) ~= nil
+			and string.find(comebackSrc, "cancelSlideTween()", 1, true) ~= nil
+			and string.find(comebackSrc, "activeSlideTween:Cancel()", 1, true) ~= nil,
+		"ComebackPopup cancels in-flight slide tween cleanly and honors Motion.isReduced(player)"
+	)
+	check(
+		string.find(comebackSrc, 'GetPropertyChangedSignal("Visible")', 1, true) ~= nil
+			and string.find(
+					comebackSrc,
+					'GetAttributeChangedSignal("Setting_reducedMotion")',
+					1,
+					true
+				)
+				~= nil,
+		"ComebackPopup syncs gui.Enabled and cleans up slide tween on Visible/reducedMotion changes"
+	)
+
+	local weeklySrc = CLIENT_SOURCES["WeeklyBoard.client.luau"]
+	check(
+		string.find(weeklySrc, "label.Selectable = false", 1, true) ~= nil
+			and string.find(weeklySrc, "label.Active = false", 1, true) ~= nil,
+		"WeeklyBoard preserves G93 non-modal Selectable=false and Active=false"
+	)
+	local wbSizeStr = string.match(weeklySrc, "label%.TextSize%s*=%s*(%d+)")
+	local wbSize = tonumber(wbSizeStr)
+	check(wbSize ~= nil and wbSize >= 14, "WeeklyBoard preserves G93 TextSize >= 14")
+end

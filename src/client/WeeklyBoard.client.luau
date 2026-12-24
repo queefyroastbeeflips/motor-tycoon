@@ -8,7 +8,6 @@ local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Helper = require(script.Parent:WaitForChild("WeeklyBoardHelper"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
@@ -23,8 +22,6 @@ label.AnchorPoint = Vector2.new(1, 0)
 label.Position = UDim2.new(1, -14, 0, Helper.rightBoardOffsetY(1280, 720, isPhone, false, false))
 label.Size = UDim2.fromOffset(200, 108)
 label.BackgroundTransparency = 0.18
-label.BackgroundColor3 = P.CARD
-label.TextColor3 = P.TEXT
 label.Font = UiKit.FONTS.BODY
 label.TextSize = 14
 label.TextWrapped = true
@@ -37,7 +34,6 @@ label.Visible = false
 label.Parent = gui
 Instance.new("UICorner", label).CornerRadius = UDim.new(0, 8)
 local stroke = Instance.new("UIStroke")
-stroke.Color = P.GOLD
 stroke.Thickness = 1
 stroke.Transparency = 0.45
 stroke.Parent = label
@@ -47,6 +43,18 @@ pad.PaddingBottom = UDim.new(0, 6)
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.CARD
+	label.TextColor3 = pal.TEXT
+	stroke.Color = pal.GOLD
+end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function updatePosition()
 	local cam = Workspace.CurrentCamera
