@@ -93,9 +93,12 @@ local HUD_WIDGETS: { [string]: boolean } = {
 -- Interactive HUD widgets that contain tappable buttons must enforce 44 px minimum touch targets.
 local ENFORCED_HUD_WIDGETS: { string } = {
 	"BuildUi.client.luau",
+	"GoalsBoard.client.luau",
 	"Guide.client.luau",
 	"MapScreen.client.luau",
 	"MenuToggle.client.luau",
+	"TownPerks.client.luau",
+	"TrialUi.client.luau",
 	"WinchUi.client.luau",
 }
 

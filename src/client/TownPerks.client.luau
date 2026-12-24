@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local TownRep =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("TownRep"))
 local P = UiKit.PALETTE
@@ -20,23 +21,29 @@ gui.Parent = playerGui
 local button = Instance.new("TextButton")
 button.Name = "TownButton"
 button.Position = UDim2.fromOffset(104, 236)
-button.Size = UDim2.fromOffset(84, 28)
+button.Size = UDim2.fromOffset(88, 44)
 button.BackgroundColor3 = P.INK
-button.BackgroundTransparency = 0.25
+button.BackgroundTransparency = 0.2
 button.TextColor3 = P.GOLD
-button.Font = UiKit.FONTS.BODY
+button.Font = UiKit.FONTS.BOLD
 button.TextSize = 14
-button.Text = "Town"
+button.Text = Strings.t("TOWN_BUTTON")
 button.Visible = false
 button.Parent = gui
-Instance.new("UICorner").Parent = button
+Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Color = P.GOLD
+btnStroke.Thickness = 1
+btnStroke.Transparency = 0.45
+btnStroke.Parent = button
+UiKit.wireFeedback(button, "click")
 
 local panel = Instance.new("TextLabel")
 panel.Name = "TownPerksPanel"
-panel.Position = UDim2.fromOffset(12, 268)
-panel.Size = UDim2.fromOffset(300, 150)
+panel.Position = UDim2.fromOffset(12, 286)
+panel.Size = UDim2.fromOffset(300, 156)
 panel.BackgroundColor3 = P.INK
-panel.BackgroundTransparency = 0.15
+panel.BackgroundTransparency = 0.1
 panel.TextColor3 = P.GOLD
 panel.Font = UiKit.FONTS.BODY
 panel.TextSize = 14
@@ -45,12 +52,19 @@ panel.TextXAlignment = Enum.TextXAlignment.Left
 panel.TextYAlignment = Enum.TextYAlignment.Top
 panel.Visible = false
 panel.Parent = gui
-Instance.new("UICorner").Parent = panel
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 8)
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = P.GOLD
+panelStroke.Thickness = 1.5
+panelStroke.Transparency = 0.35
+panelStroke.Parent = panel
 local pad = Instance.new("UIPadding")
-pad.PaddingLeft = UDim.new(0, 8)
+pad.PaddingLeft = UDim.new(0, 10)
 pad.PaddingTop = UDim.new(0, 8)
-pad.PaddingRight = UDim.new(0, 8)
+pad.PaddingRight = UDim.new(0, 10)
+pad.PaddingBottom = UDim.new(0, 8)
 pad.Parent = panel
+UiKit.enforce(gui)
 
 local function refresh()
 	local levels: { [string]: number } = {}
@@ -67,7 +81,9 @@ local function refresh()
 		panel.Visible = false
 		return
 	end
-	panel.Text = "TOWN REPUTATION\n" .. table.concat(TownRep.perkLines(levels), "\n\n")
+	panel.Text = Strings.t("TOWN_PERKS_TITLE")
+		.. "\n"
+		.. table.concat(TownRep.perkLines(levels), "\n\n")
 end
 
 button.Activated:Connect(function()

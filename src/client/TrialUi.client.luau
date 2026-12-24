@@ -7,6 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TrialRuns = require(ReplicatedStorage.Shared.Config.TrialRuns)
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
+local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local action = Remotes.get("TrialAction")
@@ -20,27 +23,39 @@ local button = Instance.new("TextButton")
 button.AnchorPoint = Vector2.new(0.5, 1)
 button.Position = UDim2.new(0.5, 0, 1, -150)
 button.Size = UDim2.fromOffset(220, 48)
-button.BackgroundColor3 = Color3.fromRGB(40, 90, 60)
-button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.Font = Enum.Font.GothamBold
+button.BackgroundColor3 = P.GREEN
+button.TextColor3 = P.TEXT
+button.Font = F.BOLD
 button.TextSize = 16
 button.Visible = false
 button.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Color = P.GOLD
+btnStroke.Thickness = 1.5
+btnStroke.Transparency = 0.3
+btnStroke.Parent = button
+UiKit.wireFeedback(button, "click")
 
 local result = Instance.new("TextLabel")
 result.AnchorPoint = Vector2.new(0.5, 1)
 result.Position = UDim2.new(0.5, 0, 1, -206)
 result.Size = UDim2.fromOffset(260, 28)
-result.BackgroundTransparency = 0.4
-result.BackgroundColor3 = Color3.fromRGB(20, 24, 30)
-result.TextColor3 = Color3.fromRGB(235, 235, 235)
-result.Font = Enum.Font.Gotham
+result.BackgroundTransparency = 0.2
+result.BackgroundColor3 = P.CARD
+result.TextColor3 = P.TEXT
+result.Font = F.BODY
 result.TextSize = 14
 result.Visible = false
 result.Parent = gui
+Instance.new("UICorner", result).CornerRadius = UDim.new(0, 8)
+local rPad = Instance.new("UIPadding")
+rPad.PaddingLeft = UDim.new(0, 8)
+rPad.PaddingRight = UDim.new(0, 8)
+rPad.Parent = result
+UiKit.enforce(gui)
 
 local running: string? = nil
 local current: string? = nil

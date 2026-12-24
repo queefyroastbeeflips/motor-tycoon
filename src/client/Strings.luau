@@ -265,6 +265,12 @@ Strings.TEXT = {
 	STARTER_TAGLINE = "Turn junk into money, then into a bigger yard and better trucks.",
 	STARTER_GOT_IT = "GOT IT",
 	STARTER_LETS_GO = "LET'S GO",
+	WEEKLY_BOARD_TITLE = "Weekly Leaders",
+	WEEKLY_HAUL_HEADER = "Top Haulers",
+	WEEKLY_RESCUE_HEADER = "Top Rescuers",
+	CAR_SHOW_TITLE = "Car Show Top Garages",
+	TOWN_BUTTON = "Town",
+	TOWN_PERKS_TITLE = "Town Reputation",
 } :: { [string]: string }
 
 Strings.TIPS = {

@@ -1,0 +1,125 @@
+--!strict
+-- Pure formatting & layout helper for WeeklyBoard, CarShowBoard, and right-side HUD clearance (G65 / C58 / C68).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Minimap = require(Config:WaitForChild("Minimap"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+
+local WeeklyBoardHelper = {}
+
+export type EncodedRow = {
+	rank: number,
+	name: string,
+	value: string,
+}
+
+local function trim(s: string): string
+	local a = string.gsub(s, "^%s+", "")
+	return (string.gsub(a, "%s+$", ""))
+end
+
+-- Parses "Name:value|Name:value" attributes into ordered ranked entries (default cap 10).
+function WeeklyBoardHelper.parseEncodedRows(raw: unknown, maxRows: number?): { EncodedRow }
+	if typeof(raw) ~= "string" or raw == "" then
+		return {}
+	end
+	local limit = if typeof(maxRows) == "number" and maxRows > 0 then math.floor(maxRows) else 10
+	local out: { EncodedRow } = {}
+	for chunk in string.gmatch(raw, "[^|]+") do
+		local name, value = string.match(chunk, "^(.-):([^:]+)$")
+		if name and value then
+			local cleanName = trim(name)
+			local cleanValue = trim(value)
+			if cleanName ~= "" and cleanValue ~= "" then
+				table.insert(out, {
+					rank = #out + 1,
+					name = cleanName,
+					value = cleanValue,
+				})
+				if #out >= limit then
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- Trophy tag for top 3 places ([1], [2], [3]) and clean numbered lines afterwards.
+function WeeklyBoardHelper.trophyPrefix(rank: number): string
+	if rank == 1 then
+		return "[1] "
+	elseif rank == 2 then
+		return "[2] "
+	elseif rank == 3 then
+		return "[3] "
+	end
+	return string.format("%d. ", math.max(1, math.floor(rank)))
+end
+
+function WeeklyBoardHelper.formatSection(
+	header: string,
+	raw: unknown,
+	unitSuffix: string?,
+	maxRows: number?
+): string
+	local rows = WeeklyBoardHelper.parseEncodedRows(raw, maxRows)
+	if #rows == 0 then
+		return ""
+	end
+	local suffix = if typeof(unitSuffix) == "string" then unitSuffix else ""
+	local lines: { string } = { header }
+	for _, row in rows do
+		table.insert(
+			lines,
+			string.format(
+				"%s%s - %s%s",
+				WeeklyBoardHelper.trophyPrefix(row.rank),
+				row.name,
+				row.value,
+				suffix
+			)
+		)
+	end
+	return table.concat(lines, "\n")
+end
+
+-- Builds combined WeeklyBoard text from WeeklyBoard, WeeklyHaulTop, and WeeklyRescueTop attributes.
+function WeeklyBoardHelper.buildWeeklyText(
+	weeklyBoard: unknown,
+	weeklyHaulTop: unknown,
+	weeklyRescueTop: unknown
+): string
+	local sections: { string } = {}
+	if typeof(weeklyBoard) == "string" and trim(weeklyBoard) ~= "" then
+		table.insert(sections, Strings.t("WEEKLY_BOARD_TITLE") .. "\n" .. trim(weeklyBoard))
+	end
+	local haul =
+		WeeklyBoardHelper.formatSection(Strings.t("WEEKLY_HAUL_HEADER"), weeklyHaulTop, " kg", 5)
+	if haul ~= "" then
+		table.insert(sections, haul)
+	end
+	local rescue = WeeklyBoardHelper.formatSection(
+		Strings.t("WEEKLY_RESCUE_HEADER"),
+		weeklyRescueTop,
+		" rescues",
+		5
+	)
+	if rescue ~= "" then
+		table.insert(sections, rescue)
+	end
+	return table.concat(sections, "\n\n")
+end
+
+-- Safe right-edge Y below MinimapRing + ExploredLabel chip so boards never overlap the minimap.
+function WeeklyBoardHelper.rightDockTopY(viewportY: number, isPhone: boolean): number
+	local minimapSize = if viewportY > 0 and viewportY < 500
+		then 100
+		elseif isPhone then Minimap.SIZE_PHONE
+		else Minimap.SIZE_PC
+	return 14 + minimapSize + 42
+end
+
+return WeeklyBoardHelper
