@@ -395,3 +395,141 @@ for _, pair in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
 	)
 	check(string.find(src, "UIStroke", 1, true) ~= nil, name .. " creates UIStroke borders")
 end
+
+-- ---- G97: Gamepad focus-trap, ModalBackdrop, B-dismiss, >= 44 px touch targets, >= 14 px text, & live palette ----
+for _, pair in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
+	local name, src = pair[1], pair[2]
+
+	check(
+		string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+			and string.find(src, "backdrop.Active = true", 1, true) ~= nil
+			and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+			and string.find(src, "backdrop.ZIndex = 4", 1, true) ~= nil
+			and string.find(src, "frame.ZIndex = 5", 1, true) ~= nil
+			and string.find(src, "backdrop.Visible = frame.Visible", 1, true) ~= nil,
+		name .. " mounts non-selectable ModalBackdrop synced with frame.Visible behind panel"
+	)
+
+	check(
+		string.find(src, "UiKit.closeOnB(frame)", 1, true) ~= nil
+			and string.find(src, "UiKit.focusOnOpen(frame", 1, true) ~= nil
+			and string.find(src, "UiKit.enforce(gui)", 1, true) ~= nil,
+		name .. " wires UiKit.closeOnB, UiKit.focusOnOpen, and UiKit.enforce"
+	)
+
+	check(
+		string.find(src, "NextSelectionUp =", 1, true) ~= nil
+			and string.find(src, "NextSelectionDown =", 1, true) ~= nil
+			and string.find(src, "NextSelectionLeft =", 1, true) ~= nil
+			and string.find(src, "NextSelectionRight =", 1, true) ~= nil,
+		name .. " wires all four D-pad NextSelection* directions for focus trapping"
+	)
+
+	check(
+		string.find(src, "retryBtn", 1, true) ~= nil
+			and string.find(src, "activeRetryBtn", 1, true) ~= nil,
+		name .. " wires error retry button into gamepad focus trap and focusOnOpen"
+	)
+
+	check(
+		string.find(src, "Selectable = false", 1, true) ~= nil
+			and string.find(src, "ClipsDescendants = true", 1, true) ~= nil,
+		name .. " marks scrolling containers/cards Selectable = false and clips descendants"
+	)
+
+	-- Every button(...) helper call's size argument (4th arg) must have height >= 44 px.
+	local buttonCalls = 0
+	local searchPos = 1
+	while true do
+		local bStart, bEnd = string.find(src, "button(", searchPos, true)
+		if not bStart then
+			break
+		end
+		local callBody = string.match(src, "^(%b())", bEnd)
+		if callBody then
+			local args: { string } = {}
+			local depth = 0
+			local argStart = 2
+			for i = 2, #callBody - 1 do
+				local ch = string.sub(callBody, i, i)
+				if ch == "(" then
+					depth += 1
+				elseif ch == ")" then
+					depth -= 1
+				elseif ch == "," and depth == 0 then
+					table.insert(args, string.sub(callBody, argStart, i - 1))
+					argStart = i + 1
+				end
+			end
+			table.insert(args, string.sub(callBody, argStart, #callBody - 1))
+			local sizeArg = args[4]
+			if sizeArg and string.find(sizeArg, "UDim2.", 1, true) ~= nil then
+				buttonCalls += 1
+				local hStr = string.match(sizeArg, "UDim2%.fromOffset%(%s*[^,]+,%s*(%d+)%s*%)")
+					or string.match(sizeArg, "UDim2%.new%(%s*[^,]+,%s*[^,]+,%s*0,%s*(%d+)%s*%)")
+				local h = if hStr then tonumber(hStr) else nil
+				check(
+					h ~= nil and h >= 44,
+					string.format("%s button() sizeArg '%s' height >= 44 px", name, sizeArg)
+				)
+			end
+		end
+		searchPos = bEnd + 1
+	end
+	check(buttonCalls >= 3, name .. " audited >= 3 button() calls for >= 44 px height")
+
+	-- No primary body/button UITextSizeConstraint MaxTextSize < 14 px (ignoring small pill/meta captions <= 12).
+	for maxStr in string.gmatch(src, "MaxTextSize%s*=%s*(%d+)") do
+		local n = tonumber(maxStr)
+		check(
+			n ~= nil and (n >= 14 or n <= 12),
+			string.format(
+				"%s MaxTextSize %s is >= 14 px for body/buttons (or <= 12 caption)",
+				name,
+				tostring(maxStr)
+			)
+		)
+	end
+	check(
+		string.find(src, "MaxTextSize = 13", 1, true) == nil,
+		name .. " removes sub-14 MaxTextSize = 13 caps from status banner / buttons / headings"
+	)
+
+	check(
+		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "local WHITE = P.TEXT", 1, true) == nil
+			and string.find(src, "local DARK = P.INK", 1, true) == nil,
+		name .. " removes stale color caches and hooks UiKit.onPaletteChanged"
+	)
+end
+
+-- TradeUi-specific focus-trap checks (tabs, cancel, yours/inventory cards, lock/confirm, invite accept/decline)
+check(
+	string.find(tradeSrc, "cancelButton.NextSelectionUp = cancelButton", 1, true) ~= nil
+		and string.find(tradeSrc, "lockButton.NextSelectionRight = confirmButton", 1, true) ~= nil
+		and string.find(tradeSrc, "confirmButton.NextSelectionLeft = lockButton", 1, true) ~= nil
+		and string.find(tradeSrc, "accept.NextSelectionUp = accept", 1, true) ~= nil
+		and string.find(tradeSrc, "decline.NextSelectionDown = decline", 1, true) ~= nil,
+	"TradeUi traps D-pad navigation across cancel, lock/confirm, and invite buttons"
+)
+check(
+	string.find(tradeSrc, "card.Selectable = false", 1, true) ~= nil
+		and string.find(tradeSrc, "box.Selectable = false", 1, true) ~= nil,
+	"TradeUi marks status cards and non-interactive offer rows Selectable = false"
+)
+
+-- AuctionUi-specific focus-trap checks (tabs, close, row box/go, retry, collect)
+check(
+	string.find(auctionSrc, "close.NextSelectionUp = close", 1, true) ~= nil
+		and string.find(auctionSrc, "ctrl.box.NextSelectionRight = ctrl.go", 1, true) ~= nil
+		and string.find(auctionSrc, "ctrl.go.NextSelectionLeft = ctrl.box", 1, true) ~= nil
+		and string.find(auctionSrc, "retryBtn.NextSelectionUp = activeTab", 1, true) ~= nil
+		and string.find(auctionSrc, "collect.NextSelectionDown = collect", 1, true) ~= nil,
+	"AuctionUi traps D-pad navigation across close, tabs, sell price box, row action, retry, and collect"
+)
+check(
+	string.find(auctionSrc, "box.Selectable = false", 1, true) ~= nil
+		and string.find(auctionSrc, "holder.Selectable = false", 1, true) ~= nil,
+	"AuctionUi marks status cards and row frames Selectable = false"
+)

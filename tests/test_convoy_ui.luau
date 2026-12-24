@@ -243,4 +243,62 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(src, 'GetPropertyChangedSignal("AbsoluteSize")', 1, true) ~= nil,
 		"ConvoyUi.client.luau updates layout on ViewportSize and panel AbsoluteSize changes"
 	)
+
+	-- 6. G97: Gamepad focus-trap, ModalBackdrop, B-dismiss, >= 44 px touch targets, >= 14 px body text, & live palette.
+	check(
+		string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+			and string.find(src, "backdrop.Active = true", 1, true) ~= nil
+			and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+			and string.find(src, "backdrop.ZIndex = 4", 1, true) ~= nil
+			and string.find(src, "panel.ZIndex = 5", 1, true) ~= nil
+			and string.find(src, "backdrop.Visible = panel.Visible", 1, true) ~= nil,
+		"ConvoyUi mounts non-selectable ModalBackdrop synced with panel.Visible behind panel"
+	)
+	check(
+		string.find(src, "UiKit.closeOnB(panel)", 1, true) ~= nil
+			and string.find(src, "UiKit.focusOnOpen(panel", 1, true) ~= nil
+			and string.find(src, "UiKit.enforce(gui)", 1, true) ~= nil,
+		"ConvoyUi wires UiKit.closeOnB, UiKit.focusOnOpen, and UiKit.enforce"
+	)
+	check(
+		string.find(src, "updateModalFocusLinks", 1, true) ~= nil
+			and string.find(src, "closeButton.NextSelectionUp = closeButton", 1, true) ~= nil
+			and string.find(src, "closeButton.NextSelectionDown = doneButton", 1, true) ~= nil
+			and string.find(src, "doneButton.NextSelectionUp = closeButton", 1, true) ~= nil
+			and string.find(src, "doneButton.NextSelectionDown = doneButton", 1, true) ~= nil,
+		"ConvoyUi traps D-pad navigation between closeButton and doneButton"
+	)
+	check(
+		string.find(src, "scrollList.Selectable = false", 1, true) ~= nil
+			and string.find(src, "summaryCard.Selectable = false", 1, true) ~= nil
+			and string.find(src, "row.Selectable = false", 1, true) ~= nil
+			and string.find(src, "header.Selectable = false", 1, true) ~= nil,
+		"ConvoyUi marks scrollList, summaryCard, header, and rows Selectable = false"
+	)
+	check(
+		string.find(src, "hudChip.Size = UDim2.fromOffset(148, 46)", 1, true) ~= nil
+			and string.find(src, "hudChip.Size = UDim2.fromOffset(172, 48)", 1, true) ~= nil
+			and string.find(src, "UDim2.fromOffset(44, 44)", 1, true) ~= nil
+			and string.find(src, "UDim2.fromOffset(180, 44)", 1, true) ~= nil,
+		"ConvoyUi interactive buttons meet >= 44 px touch targets"
+	)
+	check(
+		string.find(src, "scaledSize(15)", 1, true) ~= nil
+			and string.find(src, "14,\n\tEnum.Font.GothamMedium,\n\tP.MUTED", 1, true) ~= nil
+			and string.find(
+					src,
+					"14,\n\t\tif isYou then Enum.Font.GothamBold else Enum.Font.GothamMedium",
+					1,
+					true
+				)
+				~= nil,
+		"ConvoyUi primary body, summary, footer, and receipt row text >= 14 px"
+	)
+	check(
+		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "local WHITE = P.TEXT", 1, true) == nil
+			and string.find(src, "local DARK = P.INK", 1, true) == nil,
+		"ConvoyUi removes stale color caches and hooks UiKit.onPaletteChanged"
+	)
 end

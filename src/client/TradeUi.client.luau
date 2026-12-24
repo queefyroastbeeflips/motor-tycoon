@@ -21,14 +21,6 @@ local player = Players.LocalPlayer
 
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
-local WHITE = P.TEXT
-local DARK = P.INK
-local CARD = P.CARD
-local ROW = P.ROW
-local GREEN = P.GREEN
-local BLUE = P.BLUE
-local RED = P.RED
-local YELLOW = P.GOLD
 
 local TABS =
 	{ { "vehicle", "Vehicles" }, { "skin", "Skins" }, { "part", "Parts" }, { "item", "Items" } }
@@ -71,7 +63,7 @@ local function button(
 	made.Size = size
 	made.Position = pos
 	made.BackgroundColor3 = color
-	made.TextColor3 = WHITE
+	made.TextColor3 = P.TEXT
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	made.Text = labelText
@@ -85,7 +77,7 @@ local function label(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.BackgroundTransparency = 1
 	made.Size = size
 	made.Position = pos
-	made.TextColor3 = WHITE
+	made.TextColor3 = P.TEXT
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
 	made.Font = F.BODY
@@ -102,6 +94,7 @@ local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	list.Position = pos
 	list.Size = size
 	list.Selectable = false
+	list.ClipsDescendants = true
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
@@ -119,14 +112,27 @@ local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	return list
 end
 
--- ---- the window ----
+-- ---- the window & modal backdrop ----
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = P.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = DARK
+frame.BackgroundColor3 = P.INK
+frame.Selectable = false
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
 round(frame, 10)
-addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+local frameStroke = addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
 UiKit.fit(frame, 580, 480)
 
 local title = label(frame, UDim2.new(1, -108, 0, 40), UDim2.fromOffset(12, 4))
@@ -138,7 +144,8 @@ do
 	limit.MinTextSize = 12
 	limit.Parent = title
 end
-local cancelButton = button(frame, "Cancel", RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
+local cancelButton =
+	button(frame, "Cancel", P.RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
 cancelButton.TextScaled = true
 UiKit.wireFeedback(cancelButton, "click")
 do
@@ -169,7 +176,7 @@ for index, tabDef in TABS do
 	local tabBtn = button(
 		frame,
 		tabDef[2],
-		ROW,
+		P.ROW,
 		UDim2.new(0.25, -8, 0, 44),
 		UDim2.new((index - 1) / 4, 8, 0, 190)
 	)
@@ -185,7 +192,8 @@ end
 local inventory = listIn(frame, UDim2.fromOffset(8, 240), UDim2.new(1, -16, 1, -338))
 
 local statusBanner = Instance.new("Frame")
-statusBanner.BackgroundColor3 = CARD
+statusBanner.BackgroundColor3 = P.CARD
+statusBanner.Selectable = false
 statusBanner.Size = UDim2.new(1, -16, 0, 40)
 statusBanner.Position = UDim2.new(0, 8, 1, -94)
 statusBanner.Parent = frame
@@ -196,16 +204,16 @@ local note = label(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2
 note.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 13
-	limit.MinTextSize = 10
+	limit.MaxTextSize = 14
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = note
 end
 
 local lockButton =
-	button(frame, "Lock Offer", BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
+	button(frame, "Lock Offer", P.BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
 lockButton.TextScaled = true
 local confirmButton =
-	button(frame, "Lock First", ROW, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
+	button(frame, "Lock First", P.ROW, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
 confirmButton.TextScaled = true
 for _, btn in { lockButton, confirmButton } do
 	UiKit.wireFeedback(btn, "click")
@@ -288,6 +296,7 @@ local cancelArmed = false
 local partnerFlashUntil = 0
 local lastFocusZone = "lock"
 local lastFocusIndex = 1
+local activeRetryBtn: TextButton? = nil
 
 local render: () -> ()
 
@@ -324,11 +333,11 @@ local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 	end
 	statusBanner.BackgroundColor3 = P.CARD
 	if serverMessage ~= "" then
-		statusStroke.Color = BLUE
-		note.TextColor3 = WHITE
+		statusStroke.Color = P.BLUE
+		note.TextColor3 = P.TEXT
 		note.Text = serverMessage
 	elseif confirmInfo then
-		statusStroke.Color = if confirmInfo.ready then GREEN else P.ROW
+		statusStroke.Color = if confirmInfo.ready then P.GREEN else P.ROW
 		note.TextColor3 = if confirmInfo.ready then P.SUCCESS_TEXT else P.MUTED
 		note.Text = confirmInfo.sublabel
 	else
@@ -381,6 +390,7 @@ local function addStatusCard(
 	local short = isShortViewport()
 	local showIcon = (list == inventory) or not isCompactViewport()
 	local card = Instance.new("Frame")
+	card.Selectable = false
 	card.Size = UDim2.new(
 		1,
 		-4,
@@ -409,8 +419,8 @@ local function addStatusCard(
 	heading.TextScaled = true
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
-	hLimit.MaxTextSize = 13
-	hLimit.MinTextSize = 10
+	hLimit.MaxTextSize = 14
+	hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	hLimit.Parent = heading
 
 	local detail = label(
@@ -423,13 +433,13 @@ local function addStatusCard(
 	detail.TextScaled = true
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
-	dLimit.MaxTextSize = 11
-	dLimit.MinTextSize = 9
+	dLimit.MaxTextSize = 14
+	dLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	dLimit.Parent = detail
 
 	if retryLabel and onRetry then
 		local retryBtn =
-			button(card, retryLabel, BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
+			button(card, retryLabel, P.BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
 		retryBtn.TextScaled = true
 		local rLimit = Instance.new("UITextSizeConstraint")
 		rLimit.MaxTextSize = 14
@@ -517,10 +527,10 @@ local function addItemCard(
 		pill.AnchorPoint = Vector2.new(1, 0.5)
 		pill.Position = UDim2.new(1, -8, 0.5, 0)
 		pill.Size = UDim2.fromOffset(60, 24)
-		pill.BackgroundColor3 = DARK
+		pill.BackgroundColor3 = P.INK
 		pill.BackgroundTransparency = 0.25
 		pill.Font = F.BOLD
-		pill.TextColor3 = WHITE
+		pill.TextColor3 = P.TEXT
 		pill.TextScaled = true
 		pill.Text = actionTag
 		pill.Parent = card
@@ -592,19 +602,19 @@ local function updateConfirmControls()
 	)
 	confirmButton.Text = state.label
 	if state.ready then
-		confirmButton.BackgroundColor3 = GREEN
-		confirmButton.TextColor3 = WHITE
+		confirmButton.BackgroundColor3 = P.GREEN
+		confirmButton.TextColor3 = P.TEXT
 		confirmButton.AutoButtonColor = true
 	elseif state.tone == "countdown" then
 		confirmButton.BackgroundColor3 = P.AMBER
 		confirmButton.TextColor3 = P.ON_GOLD
 		confirmButton.AutoButtonColor = false
 	elseif state.tone == "waiting" then
-		confirmButton.BackgroundColor3 = BLUE
-		confirmButton.TextColor3 = WHITE
+		confirmButton.BackgroundColor3 = P.BLUE
+		confirmButton.TextColor3 = P.TEXT
 		confirmButton.AutoButtonColor = false
 	else
-		confirmButton.BackgroundColor3 = ROW
+		confirmButton.BackgroundColor3 = P.ROW
 		confirmButton.TextColor3 = P.MUTED
 		confirmButton.AutoButtonColor = false
 	end
@@ -641,11 +651,12 @@ render = function()
 	clear(yours)
 	clear(theirs)
 	clear(inventory)
+	activeRetryBtn = nil
 
 	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
 	cancelButton.Text = cancelState.label
-	cancelButton.BackgroundColor3 = if cancelState.armed then P.AMBER else RED
-	cancelButton.TextColor3 = if cancelState.armed then P.ON_GOLD else WHITE
+	cancelButton.BackgroundColor3 = if cancelState.armed then P.AMBER else P.RED
+	cancelButton.TextColor3 = if cancelState.armed then P.ON_GOLD else P.TEXT
 
 	local yourBtns: { TextButton } = {}
 	local invBtns: { TextButton } = {}
@@ -669,13 +680,16 @@ render = function()
 			Strings.t("RETRY"),
 			retryTrade
 		)
+		activeRetryBtn = retryBtn
 		if retryBtn then
 			table.insert(invBtns, retryBtn)
 		end
 		lockButton.Text = "Lock Offer"
 		lockButton.BackgroundColor3 = P.DISABLED
+		lockButton.TextColor3 = P.MUTED
 		confirmButton.Text = Strings.t("UNAVAILABLE")
 		confirmButton.BackgroundColor3 = P.DISABLED
+		confirmButton.TextColor3 = P.MUTED
 		updateStatusBanner(nil)
 		wireFocusOrder(yourBtns, invBtns)
 		if
@@ -691,6 +705,10 @@ render = function()
 
 	if not session then
 		title.Text = "Trade"
+		for name, made in tabButtons do
+			made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
+			made.TextColor3 = P.TEXT
+		end
 		if isLoading then
 			addStatusCard(
 				yours,
@@ -723,20 +741,29 @@ render = function()
 		end
 		lockButton.Text = "Lock Offer"
 		lockButton.BackgroundColor3 = P.DISABLED
+		lockButton.TextColor3 = P.MUTED
 		confirmButton.Text = "Wait..."
 		confirmButton.BackgroundColor3 = P.DISABLED
+		confirmButton.TextColor3 = P.MUTED
 		updateStatusBanner(nil)
 		wireFocusOrder(yourBtns, invBtns)
+		if
+			frame.Visible
+			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
+		then
+			GuiService.SelectedObject = tabButtons[tab] or cancelButton
+		end
 		return
 	end
 
 	title.Text = "Trade with " .. tostring(session.them.name)
 	yoursTitle.Text = "You offer" .. (if session.you.locked then " [Locked]" else "")
-	yoursTitle.TextColor3 = if session.you.locked then YELLOW else WHITE
+	yoursTitle.TextColor3 = if session.you.locked then P.GOLD else P.TEXT
 	theirsTitle.Text = tostring(session.them.name)
 		.. " offers"
 		.. (if session.them.locked then " [Locked]" else "")
-	theirsTitle.TextColor3 = if session.them.locked then YELLOW else WHITE
+	theirsTitle.TextColor3 = if session.them.locked then P.GOLD else P.TEXT
 
 	for idx, row in session.you.offer do
 		local btn = addItemCard(yours, row, "Remove", P.ROW_ACTIVE, function()
@@ -756,7 +783,7 @@ render = function()
 	end
 
 	for _, row in session.them.offer do
-		addItemCard(theirs, row, nil, ROW, nil)
+		addItemCard(theirs, row, nil, P.ROW, nil)
 	end
 
 	if #session.you.offer == 0 then
@@ -773,7 +800,8 @@ render = function()
 		offered[row.kind .. ":" .. row.id] = true
 	end
 	for name, made in tabButtons do
-		made.BackgroundColor3 = if name == tab then BLUE else ROW
+		made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
+		made.TextColor3 = P.TEXT
 	end
 
 	local shown = 0
@@ -781,7 +809,7 @@ render = function()
 		if row.kind == tab and not offered[row.kind .. ":" .. row.id] then
 			shown += 1
 			local cardIndex = shown
-			local btn = addItemCard(inventory, row, "Offer", ROW, function()
+			local btn = addItemCard(inventory, row, "Offer", P.ROW, function()
 				lastFocusZone = "inv"
 				lastFocusIndex = cardIndex
 				local more = {}
@@ -802,8 +830,8 @@ render = function()
 	end
 
 	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
-	lockButton.BackgroundColor3 = if session.you.locked then YELLOW else BLUE
-	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else WHITE
+	lockButton.BackgroundColor3 = if session.you.locked then P.GOLD else P.BLUE
+	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else P.TEXT
 
 	-- A changed offer from the other player flashes yellow and posts a clear text cue.
 	local sig = kindOf(session.them.offer)
@@ -813,7 +841,7 @@ render = function()
 		if hadPrev then
 			partnerFlashUntil = os.clock() + 1.4
 			theirs.BackgroundColor3 = P.ROW_ACTIVE
-			theirsStroke.Color = YELLOW
+			theirsStroke.Color = P.GOLD
 			theirsStroke.Transparency = 0
 			task.delay(1.0, function()
 				theirs.BackgroundColor3 = P.TRACK
@@ -1017,7 +1045,8 @@ end)
 
 -- ---- an invite ----
 local invite = Instance.new("Frame")
-invite.BackgroundColor3 = DARK
+invite.BackgroundColor3 = P.INK
+invite.Selectable = false
 invite.Size = UDim2.fromOffset(296, 98)
 invite.AnchorPoint = Vector2.new(0.5, 0)
 invite.Position = UDim2.new(0.5, 0, 0, 70)
@@ -1030,7 +1059,7 @@ invite.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 invite.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 invite.Parent = gui
 round(invite, 10)
-addStroke(invite, BLUE, 1.5, 0.25)
+local inviteStroke = addStroke(invite, P.BLUE, 1.5, 0.25)
 
 local inviteText = label(invite, UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 4))
 inviteText.Font = F.BOLD
@@ -1038,17 +1067,31 @@ inviteText.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = 11
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = inviteText
 end
-local accept =
-	button(invite, Strings.t("ACCEPT"), GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 48))
-local decline =
-	button(invite, Strings.t("DECLINE"), RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 48))
+local accept = button(
+	invite,
+	Strings.t("ACCEPT"),
+	P.GREEN,
+	UDim2.new(0.5, -12, 0, 44),
+	UDim2.fromOffset(8, 48)
+)
+local decline = button(
+	invite,
+	Strings.t("DECLINE"),
+	P.RED,
+	UDim2.new(0.5, -12, 0, 44),
+	UDim2.new(0.5, 4, 0, 48)
+)
 UiKit.wireFeedback(accept, "click")
 UiKit.wireFeedback(decline, "click")
+accept.NextSelectionUp = accept
+accept.NextSelectionDown = accept
 accept.NextSelectionRight = decline
 accept.NextSelectionLeft = decline
+decline.NextSelectionUp = decline
+decline.NextSelectionDown = decline
 decline.NextSelectionLeft = accept
 decline.NextSelectionRight = accept
 local inviteId: string? = nil
@@ -1149,8 +1192,35 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("TradingEnabled"):Connect(start)
 start()
 
+local function applyPalette()
+	P = UiKit.PALETTE
+	backdrop.BackgroundColor3 = P.INK
+	frame.BackgroundColor3 = P.INK
+	frameStroke.Color = P.ROW_ACTIVE
+	title.TextColor3 = P.TEXT
+	yours.BackgroundColor3 = P.TRACK
+	theirs.BackgroundColor3 = if os.clock() < partnerFlashUntil then P.ROW_ACTIVE else P.TRACK
+	theirsStroke.Color = if os.clock() < partnerFlashUntil then P.GOLD else P.ROW
+	inventory.BackgroundColor3 = P.TRACK
+	statusBanner.BackgroundColor3 = P.CARD
+	invite.BackgroundColor3 = P.INK
+	inviteStroke.Color = P.BLUE
+	inviteText.TextColor3 = P.TEXT
+	accept.BackgroundColor3 = P.GREEN
+	accept.TextColor3 = P.TEXT
+	decline.BackgroundColor3 = P.RED
+	decline.TextColor3 = P.TEXT
+	render()
+end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
 local function syncDisplayOrder()
 	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
+	backdrop.Visible = frame.Visible
 	if not frame.Visible then
 		cancelArmed = false
 		if not session then
@@ -1164,6 +1234,6 @@ invite:GetPropertyChangedSignal("Visible"):Connect(syncDisplayOrder)
 
 UiKit.enforce(gui)
 UiKit.focusOnOpen(frame, function()
-	return tabButtons[tab] or lockButton
+	return activeRetryBtn or tabButtons[tab] or lockButton
 end)
 UiKit.closeOnB(frame)

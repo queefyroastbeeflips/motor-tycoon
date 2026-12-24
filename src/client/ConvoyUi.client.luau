@@ -57,19 +57,6 @@ type Receipt = {
 
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
-local WHITE = P.TEXT
-local MUTED = P.MUTED
-local DARK = P.INK
-local CARD = P.CARD
-local ROW_ALT = P.ROW_ALT
-local ROW_YOU = P.ROW_ACTIVE
-local TRACK = P.TRACK
-local GOLD = P.GOLD
-local GREEN = P.GREEN
-local BLUE = P.BLUE
-local AMBER = P.AMBER
-local RED = P.RED
-local CLOSE_RED = P.RED
 
 local function scaledSize(base: number): number
 	return UiKit.fontSize(base)
@@ -96,11 +83,11 @@ end
 
 local function timerColor(seconds: number): Color3
 	if seconds <= 0 then
-		return RED
+		return P.RED
 	elseif seconds < 60 then
-		return AMBER
+		return P.AMBER
 	end
-	return WHITE
+	return P.TEXT
 end
 
 local function round(parent: Instance, radius: number)
@@ -109,13 +96,14 @@ local function round(parent: Instance, radius: number)
 	corner.Parent = parent
 end
 
-local function goldEdge(parent: Instance, transparency: number)
+local function goldEdge(parent: Instance, transparency: number): UIStroke
 	local stroke = Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Color = GOLD
+	stroke.Color = P.GOLD
 	stroke.Transparency = transparency
 	stroke.Thickness = 1.5
 	stroke.Parent = parent
+	return stroke
 end
 
 local function makeLabel(
@@ -152,7 +140,7 @@ local function makeButton(
 	btn.Size = size
 	btn.Position = pos
 	btn.BackgroundColor3 = color
-	btn.TextColor3 = WHITE
+	btn.TextColor3 = P.TEXT
 	btn.Font = F.BOLD
 	btn.TextSize = scaledSize(15)
 	btn.Text = labelText
@@ -170,7 +158,7 @@ gui.Parent = playerGui
 
 local hudChip = Instance.new("TextButton")
 hudChip.Name = "ConvoyChip"
-hudChip.BackgroundColor3 = DARK
+hudChip.BackgroundColor3 = P.INK
 hudChip.BackgroundTransparency = 0.08
 hudChip.AutoButtonColor = true
 hudChip.Text = ""
@@ -180,15 +168,15 @@ hudChip.Position = UDim2.new(1, -14, 0, 56)
 hudChip.Size = UDim2.fromOffset(172, 48)
 hudChip.Parent = gui
 round(hudChip, 10)
-goldEdge(hudChip, 0.4)
+local chipStroke = goldEdge(hudChip, 0.4)
 
 local chipTop = makeLabel(
 	hudChip,
 	UDim2.new(1, -16, 0, 20),
 	UDim2.fromOffset(8, 4),
-	13,
+	14,
 	Enum.Font.GothamBold,
-	WHITE
+	P.TEXT
 )
 local chipBottom = makeLabel(
 	hudChip,
@@ -196,10 +184,10 @@ local chipBottom = makeLabel(
 	UDim2.fromOffset(8, 23),
 	11,
 	Enum.Font.GothamMedium,
-	GOLD
+	P.GOLD
 )
 local chipTrack = Instance.new("Frame")
-chipTrack.BackgroundColor3 = TRACK
+chipTrack.BackgroundColor3 = P.TRACK
 chipTrack.BorderSizePixel = 0
 chipTrack.Position = UDim2.new(0, 8, 1, -7)
 chipTrack.Size = UDim2.new(1, -16, 0, 4)
@@ -207,7 +195,7 @@ chipTrack.Parent = hudChip
 round(chipTrack, 2)
 
 local chipFill = Instance.new("Frame")
-chipFill.BackgroundColor3 = BLUE
+chipFill.BackgroundColor3 = P.BLUE
 chipFill.BorderSizePixel = 0
 chipFill.Size = UDim2.fromScale(0, 1)
 chipFill.Parent = chipTrack
@@ -217,7 +205,7 @@ round(chipFill, 2)
 local backdrop = Instance.new("Frame")
 backdrop.Name = "ModalBackdrop"
 backdrop.Size = UDim2.fromScale(1, 1)
-backdrop.BackgroundColor3 = DARK
+backdrop.BackgroundColor3 = P.INK
 backdrop.BackgroundTransparency = 0.45
 backdrop.BorderSizePixel = 0
 backdrop.Active = true
@@ -228,12 +216,13 @@ backdrop.Parent = gui
 
 local panel = Instance.new("Frame")
 panel.Name = "ConvoyPanel"
-panel.BackgroundColor3 = DARK
+panel.BackgroundColor3 = P.INK
+panel.Selectable = false
 panel.Visible = false
 panel.ZIndex = 5
 panel.Parent = gui
 round(panel, 12)
-goldEdge(panel, 0.45)
+local panelStroke = goldEdge(panel, 0.45)
 UiKit.fit(panel, ConvoyHelper.PANEL_MAX_W, ConvoyHelper.PANEL_MAX_H)
 
 local titleLabel = makeLabel(
@@ -242,14 +231,14 @@ local titleLabel = makeLabel(
 	UDim2.fromOffset(14, 4),
 	19,
 	Enum.Font.GothamBold,
-	WHITE
+	P.TEXT
 )
-local closeButton =
-	makeButton(panel, "X", CLOSE_RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
+local closeButton = makeButton(panel, "X", P.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
 
 local summaryCard = Instance.new("Frame")
-summaryCard.BackgroundColor3 = CARD
+summaryCard.BackgroundColor3 = P.CARD
 summaryCard.BorderSizePixel = 0
+summaryCard.Selectable = false
 summaryCard.Position = UDim2.fromOffset(10, 50)
 summaryCard.Size = UDim2.new(1, -20, 0, 76)
 summaryCard.Parent = panel
@@ -261,7 +250,7 @@ local sumTopLeft = makeLabel(
 	UDim2.fromOffset(10, 6),
 	14,
 	Enum.Font.GothamBold,
-	WHITE
+	P.TEXT
 )
 local sumTopRight = makeLabel(
 	summaryCard,
@@ -269,24 +258,24 @@ local sumTopRight = makeLabel(
 	UDim2.new(0.56, 0, 0, 6),
 	14,
 	Enum.Font.GothamBold,
-	GOLD,
+	P.GOLD,
 	Enum.TextXAlignment.Right
 )
 local sumBottomLeft = makeLabel(
 	summaryCard,
 	UDim2.new(0.5, -10, 0, 26),
 	UDim2.fromOffset(10, 40),
-	13,
+	14,
 	Enum.Font.GothamMedium,
-	MUTED
+	P.MUTED
 )
 local sumBottomRight = makeLabel(
 	summaryCard,
 	UDim2.new(0.5, -10, 0, 26),
 	UDim2.new(0.5, 0, 0, 40),
-	13,
+	14,
 	Enum.Font.GothamMedium,
-	WHITE,
+	P.TEXT,
 	Enum.TextXAlignment.Right
 )
 
@@ -311,9 +300,9 @@ local footerLabel = makeLabel(
 	panel,
 	UDim2.new(1, -20, 0, 28),
 	UDim2.new(0, 10, 1, -34),
-	12,
+	14,
 	Enum.Font.GothamMedium,
-	MUTED,
+	P.MUTED,
 	Enum.TextXAlignment.Center
 )
 
@@ -321,6 +310,7 @@ local receiptFooter = Instance.new("Frame")
 receiptFooter.Name = "ReceiptFooter"
 receiptFooter.BackgroundTransparency = 1
 receiptFooter.BorderSizePixel = 0
+receiptFooter.Selectable = false
 receiptFooter.Position = UDim2.new(0, 10, 1, -56)
 receiptFooter.Size = UDim2.new(1, -20, 0, 48)
 receiptFooter.Visible = false
@@ -329,7 +319,7 @@ receiptFooter.Parent = panel
 local doneButton = makeButton(
 	receiptFooter,
 	"Done",
-	GREEN,
+	P.GREEN,
 	UDim2.fromOffset(180, 44),
 	UDim2.new(0.5, -90, 0.5, -22)
 )
@@ -535,25 +525,26 @@ local function updateHudChip()
 	local yourPct = math.floor(openOrder.yourPercent + 0.5)
 	if bonusPct > 0 then
 		chipBottom.Text = Strings.fmt("CONVOY_WEIGHT_FMT", yourPct, bonusPct)
-		chipBottom.TextColor3 = GREEN
+		chipBottom.TextColor3 = P.GREEN
 	else
 		chipBottom.Text = Strings.fmt("CONVOY_REWARD_FMT", yourPct, UiKit.money(openOrder.reward))
-		chipBottom.TextColor3 = GOLD
+		chipBottom.TextColor3 = P.GOLD
 	end
 
 	local ratio = if openOrder.orderWeight > 0
 		then math.clamp(openOrder.deliveredWeight / openOrder.orderWeight, 0, 1)
 		else 0
 	chipFill.Size = UDim2.fromScale(ratio, 1)
-	chipFill.BackgroundColor3 = if ratio >= 1 then GREEN else BLUE
+	chipFill.BackgroundColor3 = if ratio >= 1 then P.GREEN else P.BLUE
 end
 
 local function addOrderLineRow(line: OrderLine, index: number)
 	local row = Instance.new("Frame")
 	row.Name = "Line" .. index
 	row.LayoutOrder = index
-	row.BackgroundColor3 = CARD
+	row.BackgroundColor3 = P.CARD
 	row.BorderSizePixel = 0
+	row.Selectable = false
 	row.Size = UDim2.new(1, 0, 0, 62)
 	row.Parent = scrollList
 	round(row, 8)
@@ -567,7 +558,7 @@ local function addOrderLineRow(line: OrderLine, index: number)
 		UDim2.fromOffset(10, 6),
 		14,
 		Enum.Font.GothamBold,
-		WHITE
+		P.TEXT
 	).Text =
 		nameText
 
@@ -578,14 +569,14 @@ local function addOrderLineRow(line: OrderLine, index: number)
 		UDim2.new(0.62, 0, 0, 6),
 		14,
 		Enum.Font.GothamBold,
-		if done then GREEN else WHITE,
+		if done then P.GREEN else P.TEXT,
 		Enum.TextXAlignment.Right
 	)
 	countLabel.Text = string.format("%d / %d", math.floor(line.delivered), math.floor(line.qty))
 
 	local ratio = if line.qty > 0 then math.clamp(line.delivered / line.qty, 0, 1) else 0
 	local track = Instance.new("Frame")
-	track.BackgroundColor3 = TRACK
+	track.BackgroundColor3 = P.TRACK
 	track.BorderSizePixel = 0
 	track.Position = UDim2.fromOffset(10, 34)
 	track.Size = UDim2.new(1, -20, 0, 18)
@@ -593,7 +584,7 @@ local function addOrderLineRow(line: OrderLine, index: number)
 	round(track, 6)
 
 	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = if done then GREEN else BLUE
+	fill.BackgroundColor3 = if done then P.GREEN else P.BLUE
 	fill.BorderSizePixel = 0
 	fill.Size = UDim2.fromScale(ratio, 1)
 	fill.Parent = track
@@ -605,7 +596,7 @@ local function addOrderLineRow(line: OrderLine, index: number)
 		UDim2.new(),
 		11,
 		Enum.Font.GothamBold,
-		WHITE,
+		P.TEXT,
 		Enum.TextXAlignment.Center
 	)
 	pctLabel.ZIndex = 2
@@ -617,6 +608,7 @@ local function addReceiptHeader()
 	header.Name = "Header"
 	header.LayoutOrder = 0
 	header.BackgroundTransparency = 1
+	header.Selectable = false
 	header.Size = UDim2.new(1, 0, 0, 24)
 	header.Parent = scrollList
 
@@ -626,7 +618,7 @@ local function addReceiptHeader()
 		UDim2.fromOffset(8, 0),
 		12,
 		Enum.Font.GothamBold,
-		MUTED
+		P.MUTED
 	).Text =
 		"Contributor"
 	makeLabel(
@@ -635,7 +627,7 @@ local function addReceiptHeader()
 		UDim2.fromScale(0.44, 0),
 		12,
 		Enum.Font.GothamBold,
-		MUTED,
+		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
 		"Weight"
@@ -645,7 +637,7 @@ local function addReceiptHeader()
 		UDim2.fromScale(0.62, 0),
 		12,
 		Enum.Font.GothamBold,
-		MUTED,
+		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
 		"Share"
@@ -655,7 +647,7 @@ local function addReceiptHeader()
 		UDim2.fromScale(0.76, 0),
 		12,
 		Enum.Font.GothamBold,
-		MUTED,
+		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
 		"Payout"
@@ -666,8 +658,12 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 	local row = Instance.new("Frame")
 	row.Name = "Row" .. index
 	row.LayoutOrder = index
-	row.BackgroundColor3 = if isYou then ROW_YOU elseif index % 2 == 0 then ROW_ALT else CARD
+	row.BackgroundColor3 = if isYou
+		then P.ROW_ACTIVE
+		elseif index % 2 == 0 then P.ROW_ALT
+		else P.CARD
 	row.BorderSizePixel = 0
+	row.Selectable = false
 	row.Size = UDim2.new(1, 0, 0, 38)
 	row.Parent = scrollList
 	round(row, 8)
@@ -685,9 +681,9 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		row,
 		UDim2.new(0.44, -6, 1, 0),
 		UDim2.fromOffset(8, 0),
-		13,
+		14,
 		if isYou then Enum.Font.GothamBold else Enum.Font.GothamMedium,
-		if entry.leftEarly then AMBER else WHITE
+		if entry.leftEarly then P.AMBER else P.TEXT
 	).Text =
 		displayName
 
@@ -695,9 +691,9 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		row,
 		UDim2.fromScale(0.18, 1),
 		UDim2.fromScale(0.44, 0),
-		13,
+		14,
 		Enum.Font.GothamMedium,
-		MUTED,
+		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
 		string.format("%d kg", math.floor(entry.weight + 0.5))
@@ -706,9 +702,9 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		row,
 		UDim2.fromScale(0.14, 1),
 		UDim2.fromScale(0.62, 0),
-		13,
+		14,
 		Enum.Font.GothamMedium,
-		WHITE,
+		P.TEXT,
 		Enum.TextXAlignment.Right
 	).Text =
 		string.format("%d%%", math.floor(entry.percent + 0.5))
@@ -716,12 +712,12 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 	local payoutText = if entry.leftEarly and entry.amount <= 0
 		then "Settled"
 		else UiKit.money(entry.amount)
-	local payoutColor = if entry.leftEarly and entry.amount <= 0 then MUTED else GREEN
+	local payoutColor = if entry.leftEarly and entry.amount <= 0 then P.MUTED else P.GREEN
 	makeLabel(
 		row,
 		UDim2.new(0.24, -8, 1, 0),
 		UDim2.fromScale(0.76, 0),
-		13,
+		14,
 		Enum.Font.GothamBold,
 		payoutColor,
 		Enum.TextXAlignment.Right
@@ -732,7 +728,7 @@ end
 local function renderOrderView(order: OpenOrder)
 	clearList()
 	titleLabel.Text = "Convoy Order"
-	titleLabel.TextColor3 = WHITE
+	titleLabel.TextColor3 = P.TEXT
 
 	applyPanelLayout("order", #order.lines)
 	sumBottomLeft.Visible = true
@@ -748,21 +744,21 @@ local function renderOrderView(order: OpenOrder)
 	)
 	sumTopLeft.TextColor3 = timerColor(secs)
 	sumTopRight.Text = "Base: " .. UiKit.money(order.reward)
-	sumTopRight.TextColor3 = GOLD
+	sumTopRight.TextColor3 = P.GOLD
 
 	local nowPct = math.floor(order.bonusNow * 100 + 0.5)
 	local maxPct = math.floor(order.bonusMax * 100 + 0.5)
 	sumBottomLeft.Text = if order.bonusMax > 0
 		then string.format("Team Bonus: +%d%% / +%d%%", nowPct, maxPct)
 		else string.format("Team Bonus: +%d%%", nowPct)
-	sumBottomLeft.TextColor3 = if nowPct > 0 then GREEN else MUTED
+	sumBottomLeft.TextColor3 = if nowPct > 0 then P.GREEN else P.MUTED
 
 	sumBottomRight.Text = string.format(
 		"Your Share: %d%% (%d kg)",
 		math.floor(order.yourPercent + 0.5),
 		math.floor(order.yourWeight + 0.5)
 	)
-	sumBottomRight.TextColor3 = WHITE
+	sumBottomRight.TextColor3 = P.TEXT
 
 	if #order.lines == 0 then
 		local empty = makeLabel(
@@ -771,7 +767,7 @@ local function renderOrderView(order: OpenOrder)
 			UDim2.new(),
 			14,
 			Enum.Font.GothamMedium,
-			MUTED,
+			P.MUTED,
 			Enum.TextXAlignment.Center
 		)
 		empty.Text = "No order items."
@@ -791,20 +787,20 @@ end
 local function renderReceiptView(receipt: Receipt)
 	clearList()
 	titleLabel.Text = if receipt.complete then "Convoy Complete!" else "Convoy Expired"
-	titleLabel.TextColor3 = if receipt.complete then GREEN else AMBER
+	titleLabel.TextColor3 = if receipt.complete then P.GREEN else P.AMBER
 
 	applyPanelLayout("receipt", #receipt.rows)
 	sumBottomLeft.Visible = false
 	sumBottomRight.Visible = false
 
 	sumTopLeft.Text = "Total Payout: " .. UiKit.money(receipt.total)
-	sumTopLeft.TextColor3 = GOLD
+	sumTopLeft.TextColor3 = P.GOLD
 
 	local bonusPct = math.floor(receipt.bonus * 100 + 0.5)
 	sumTopRight.Text = if bonusPct > 0
 		then string.format("Bonus: +%d%%", bonusPct)
 		else "Bonus: None"
-	sumTopRight.TextColor3 = if bonusPct > 0 then GREEN else MUTED
+	sumTopRight.TextColor3 = if bonusPct > 0 then P.GREEN else P.MUTED
 
 	if #receipt.rows == 0 then
 		local empty = makeLabel(
@@ -813,7 +809,7 @@ local function renderReceiptView(receipt: Receipt)
 			UDim2.new(),
 			14,
 			Enum.Font.GothamMedium,
-			MUTED,
+			P.MUTED,
 			Enum.TextXAlignment.Center
 		)
 		empty.Text = "No deliveries recorded."
@@ -920,6 +916,31 @@ RunService.Heartbeat:Connect(function(dt: number)
 		)
 		sumTopLeft.TextColor3 = timerColor(secs)
 	end
+end)
+
+local function applyPalette()
+	P = UiKit.PALETTE
+	hudChip.BackgroundColor3 = P.INK
+	chipStroke.Color = P.GOLD
+	chipTrack.BackgroundColor3 = P.TRACK
+	backdrop.BackgroundColor3 = P.INK
+	panel.BackgroundColor3 = P.INK
+	panelStroke.Color = P.GOLD
+	closeButton.BackgroundColor3 = P.RED
+	closeButton.TextColor3 = P.TEXT
+	summaryCard.BackgroundColor3 = P.CARD
+	footerLabel.TextColor3 = P.MUTED
+	doneButton.BackgroundColor3 = P.GREEN
+	doneButton.TextColor3 = P.TEXT
+	updateHudChip()
+	if panel.Visible then
+		renderPanel()
+	end
+end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
 end)
 
 UiKit.enforce(gui)

@@ -1,0 +1,26 @@
+# Result: G97 — TradeUi, AuctionUi & ConvoyUi Gamepad Focus-Trap, Touch-Target, Mobile & Live-Palette Audit
+
+- **Status:** DONE
+- **Changes:**
+  - [src/client/TradeUi.client.luau](../../../src/client/TradeUi.client.luau):
+    - Added non-selectable dimmed `ModalBackdrop` (`Name = "ModalBackdrop"`, `Active = true`, `Selectable = false`, `ZIndex = 4` behind `frame.ZIndex = 5`) synced with `frame.Visible` in `syncDisplayOrder()`.
+    - Preserved `UiKit.closeOnB(frame)`, `UiKit.focusOnOpen(frame, ...)` (prioritizing `activeRetryBtn or tabButtons[tab] or lockButton`), and `UiKit.enforce(gui)`.
+    - Marked `frame`, `statusBanner`, `invite`, `addStatusCard` (`card`), `addItemCard` (`box`), and `ScrollingFrame` containers (`Selectable = false`, `ClipsDescendants = true`) non-selectable; wired deterministic D-pad `NextSelection*` trapping across `cancelButton`, `yourBtns`, `tabOrder`, `invBtns` / `retryBtn`, `lockButton`, `confirmButton`, and `invite` (`accept`/`decline` `NextSelectionUp`/`Down`/`Left`/`Right`), plus gamepad focus restoration in empty/loading states.
+    - Raised primary status banner (`note`) and status card (`heading`, `detail`) `UITextSizeConstraint.MaxTextSize` from `13`/`11` to `14` (`MinTextSize = UiKit.MIN_READABLE_TEXT`) while keeping all buttons `>= 44 px`.
+    - Removed stale load-time color caches (`WHITE`, `DARK`, `CARD`, `ROW`, `GREEN`, `BLUE`, `RED`, `YELLOW`) and added `applyPalette()` + `UiKit.onPaletteChanged` live refresh while preserving G84 `IconSheet` badges and `UIStroke` borders.
+  - [src/client/AuctionUi.client.luau](../../../src/client/AuctionUi.client.luau):
+    - Added non-selectable dimmed `ModalBackdrop` (`Name = "ModalBackdrop"`, `Active = true`, `Selectable = false`, `ZIndex = 4` behind `frame.ZIndex = 5`) synced with `frame.Visible`.
+    - Preserved `UiKit.closeOnB(frame)`, `UiKit.focusOnOpen(frame, ...)` (prioritizing `activeRetryBtn or tabs[tab]`), and `UiKit.enforce(gui)`.
+    - Marked `frame`, `statusBanner`, `list` (`Selectable = false`, `ClipsDescendants = true`), `addStatusCard` (`box.Selectable = false`), and `addRow` (`holder.Selectable = false`) non-selectable; trapped `collect.NextSelectionLeft`/`Right` inside `frame` alongside `close`, `tabOrder`, `retryBtn`, `ctrl.box`, and `ctrl.go`.
+    - Raised `note`, `addStatusCard` `detail`, `addRow` `subLbl`, and `go` button `UITextSizeConstraint.MaxTextSize` to `14` (`MinTextSize = UiKit.MIN_READABLE_TEXT`) and `TextBox` (`made`) `TextSize` to `UiKit.fontSize(UiKit.TYPE_SCALE.BODY)` while keeping all buttons and sell inputs `>= 44 px`.
+    - Removed stale load-time color caches (`WHITE`, `DARK`, `CARD`, `ROW`, `GREEN`, `BLUE`) and added `applyPalette()` + `UiKit.onPaletteChanged` live refresh while preserving G84 `IconSheet` badges and `UIStroke` borders.
+  - [src/client/ConvoyUi.client.luau](../../../src/client/ConvoyUi.client.luau):
+    - Preserved all G93 `ModalBackdrop`, `UiKit.closeOnB(panel)`, `UiKit.focusOnOpen(panel, ...)`, `scrollList.Selectable = false`, and `updateModalFocusLinks()` invariants, and explicitly marked `panel`, `summaryCard`, `receiptFooter`, `addOrderLineRow` (`row`), `addReceiptHeader` (`header`), and `addReceiptRow` (`row`) `Selectable = false`.
+    - Raised `chipTop`, `sumBottomLeft`, `sumBottomRight`, `footerLabel`, and `addReceiptRow` text sizes to `14` (`scaledSize(14)`) while keeping `hudChip` (`148x46` / `172x48`), `closeButton` (`44x44`), and `doneButton` (`180x44`) `>= 44 px`.
+    - Removed stale load-time color caches (`WHITE`, `MUTED`, `DARK`, `CARD`, `ROW_ALT`, `ROW_YOU`, `TRACK`, `GOLD`, `GREEN`, `BLUE`, `AMBER`, `RED`, `CLOSE_RED`) and added `applyPalette()` + `UiKit.onPaletteChanged` live refresh across HUD chip, backdrop, panel, strokes, summary card, footer, and active rows.
+  - [tests/test_trade_auction_ui.luau](../../../tests/test_trade_auction_ui.luau) & [tests/test_convoy_ui.luau](../../../tests/test_convoy_ui.luau):
+    - Extended with static contract checks verifying `ModalBackdrop`, `UiKit.closeOnB`, `UiKit.focusOnOpen`, `UiKit.enforce`, D-pad `NextSelection*` trapping, `Selectable = false` on scrolling containers and cards, `>= 44 px` button heights, `>= 14 px` body/button text sizes, and `UiKit.onPaletteChanged` live palette refresh.
+- **Checks:**
+  - `stylua src/client/TradeUi.client.luau src/client/AuctionUi.client.luau src/client/ConvoyUi.client.luau tests/test_trade_auction_ui.luau tests/test_convoy_ui.luau` + `stylua --check src`: PASS
+  - `selene src/client/TradeUi.client.luau src/client/AuctionUi.client.luau src/client/ConvoyUi.client.luau`: PASS (`0 errors`, `0 warnings`, `0 parse errors`)
+  - `python tools/run_tests.py --require-types`: PASS (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all test suites `PASS` including `test_trade_auction_ui.luau`, `test_convoy_ui.luau`, `test_ui_contracts.luau`, and `test_ui_contrast.luau`).
