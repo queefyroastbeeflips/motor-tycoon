@@ -140,6 +140,7 @@ do
 end
 local cancelButton = button(frame, "Cancel", RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
 cancelButton.TextScaled = true
+UiKit.wireFeedback(cancelButton, "click")
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
@@ -177,6 +178,7 @@ for index, tabDef in TABS do
 	limit.MaxTextSize = 14
 	limit.MinTextSize = 10
 	limit.Parent = tabBtn
+	UiKit.wireFeedback(tabBtn, "click")
 	tabButtons[tabDef[1]] = tabBtn
 	table.insert(tabOrder, tabBtn)
 end
@@ -206,6 +208,7 @@ local confirmButton =
 	button(frame, "Lock First", ROW, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
 confirmButton.TextScaled = true
 for _, btn in { lockButton, confirmButton } do
+	UiKit.wireFeedback(btn, "click")
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
 	limit.MinTextSize = 11
@@ -298,7 +301,7 @@ end
 
 local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 	if tradeError then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusBanner.BackgroundColor3 = P.CARD
 		statusStroke.Color = P.ERROR
 		note.TextColor3 = P.ERROR
 		note.Text = TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE"))
@@ -306,27 +309,27 @@ local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 	end
 	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
 	if cancelState.armed then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(66, 46, 24)
-		statusStroke.Color = P.AMBER
-		note.TextColor3 = P.GOLD
+		statusBanner.BackgroundColor3 = P.CARD
+		statusStroke.Color = P.WARN_TEXT
+		note.TextColor3 = P.WARN_TEXT
 		note.Text = cancelState.hint
 		return
 	end
 	if os.clock() < partnerFlashUntil then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 54, 24)
-		statusStroke.Color = YELLOW
-		note.TextColor3 = YELLOW
+		statusBanner.BackgroundColor3 = P.CARD
+		statusStroke.Color = P.WARN_TEXT
+		note.TextColor3 = P.WARN_TEXT
 		note.Text = "[!] Partner changed their offer. Review before locking."
 		return
 	end
-	statusBanner.BackgroundColor3 = CARD
+	statusBanner.BackgroundColor3 = P.CARD
 	if serverMessage ~= "" then
 		statusStroke.Color = BLUE
 		note.TextColor3 = WHITE
 		note.Text = serverMessage
 	elseif confirmInfo then
 		statusStroke.Color = if confirmInfo.ready then GREEN else P.ROW
-		note.TextColor3 = if confirmInfo.ready then Color3.fromRGB(165, 245, 190) else P.MUTED
+		note.TextColor3 = if confirmInfo.ready then P.SUCCESS_TEXT else P.MUTED
 		note.Text = confirmInfo.sublabel
 	else
 		statusStroke.Color = P.ROW
@@ -370,30 +373,39 @@ local function addStatusCard(
 	titleText: string,
 	detailText: string,
 	accentColor: Color3,
+	tone: string?,
 	retryLabel: string?,
 	onRetry: (() -> ())?
 ): TextButton?
 	local hasRetry = retryLabel ~= nil and onRetry ~= nil
+	local short = isShortViewport()
+	local showIcon = (list == inventory) or not isCompactViewport()
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(
 		1,
 		-4,
 		0,
-		if hasRetry
-			then (if isShortViewport() then 96 else 106)
-			else (if isShortViewport() then 48 else 56)
+		if hasRetry then (if short then 104 else 110) else (if short then 52 else 60)
 	)
-	card.BackgroundColor3 = CARD
+	card.BackgroundColor3 = P.CARD
 	card.Parent = list
 	round(card, 6)
-	addStroke(card, accentColor, 1, 0.45)
+	addStroke(card, accentColor, 1.5, if hasRetry then 0.25 else 0.4)
 
-	local heading = label(card, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 6))
+	if showIcon then
+		local badgeKey = TradeAuctionHelper.statusCardIcon(tone)
+		local badgePos = if hasRetry then UDim2.fromOffset(8, 10) else UDim2.new(0, 8, 0.5, -18)
+		IconSheet.createIconBadge(card, badgeKey, 36, badgePos, accentColor, false)
+	end
+
+	local textX = if showIcon then 52 else 8
+	local textW = if showIcon then -60 else -16
+
+	local heading = label(card, UDim2.new(1, textW, 0, 20), UDim2.fromOffset(textX, 6))
 	heading.Font = F.BOLD
 	heading.TextColor3 = accentColor
-	if hasRetry then
-		heading.TextXAlignment = Enum.TextXAlignment.Center
-	end
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.TextTruncate = Enum.TextTruncate.AtEnd
 	heading.TextScaled = true
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
@@ -401,12 +413,13 @@ local function addStatusCard(
 	hLimit.MinTextSize = 10
 	hLimit.Parent = heading
 
-	local detail =
-		label(card, UDim2.new(1, -16, 0, if hasRetry then 26 else 22), UDim2.fromOffset(8, 25))
+	local detail = label(
+		card,
+		UDim2.new(1, textW, 0, if hasRetry then 28 else 26),
+		UDim2.fromOffset(textX, 26)
+	)
 	detail.TextColor3 = P.MUTED
-	if hasRetry then
-		detail.TextXAlignment = Enum.TextXAlignment.Center
-	end
+	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextScaled = true
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
@@ -422,6 +435,7 @@ local function addStatusCard(
 		rLimit.MaxTextSize = 14
 		rLimit.MinTextSize = 11
 		rLimit.Parent = retryBtn
+		UiKit.wireFeedback(retryBtn, "click")
 		retryBtn.Activated:Connect(onRetry)
 		return retryBtn
 	end
@@ -448,6 +462,7 @@ local function addItemCard(
 		btn.Text = ""
 		btn.AutoButtonColor = true
 		btn.Selectable = true
+		UiKit.wireFeedback(btn, "click")
 		btn.Activated:Connect(onTap)
 		card = btn
 		tapButton = btn
@@ -461,7 +476,7 @@ local function addItemCard(
 	card.BackgroundColor3 = bgColor
 	card.Parent = list
 	round(card, 6)
-	addStroke(card, info.borderColor, 1.5, 0.2)
+	addStroke(card, info.borderColor, TradeAuctionHelper.rowStrokeWidth(false), 0.2)
 
 	IconSheet.createIconBadge(
 		card,
@@ -641,14 +656,16 @@ render = function()
 			yours,
 			"Offer unavailable",
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
-			P.ERROR
+			P.ERROR,
+			"error"
 		)
-		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR)
+		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR, "error")
 		local retryBtn = addStatusCard(
 			inventory,
 			"Trade Error",
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
 			P.ERROR,
+			"error",
 			Strings.t("RETRY"),
 			retryTrade
 		)
@@ -675,16 +692,34 @@ render = function()
 	if not session then
 		title.Text = "Trade"
 		if isLoading then
-			addStatusCard(yours, Strings.t("LOADING"), "Waiting for trade session.", BLUE)
-			addStatusCard(theirs, Strings.t("LOADING"), "Waiting for partner data.", BLUE)
-			addStatusCard(inventory, Strings.t("LOADING"), "Fetching tradable items.", BLUE)
+			addStatusCard(
+				yours,
+				Strings.t("LOADING"),
+				"Waiting for trade session.",
+				P.INFO_TEXT,
+				"loading"
+			)
+			addStatusCard(
+				theirs,
+				Strings.t("LOADING"),
+				"Waiting for partner data.",
+				P.INFO_TEXT,
+				"loading"
+			)
+			addStatusCard(
+				inventory,
+				Strings.t("LOADING"),
+				"Fetching tradable items.",
+				P.INFO_TEXT,
+				"loading"
+			)
 		else
 			local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
-			addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED)
+			addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED, "empty")
 			local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
-			addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED)
+			addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED, "empty")
 			local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
-			addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED)
+			addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
 		end
 		lockButton.Text = "Lock Offer"
 		lockButton.BackgroundColor3 = P.DISABLED
@@ -726,11 +761,11 @@ render = function()
 
 	if #session.you.offer == 0 then
 		local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
-		addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED)
+		addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED, "empty")
 	end
 	if #session.them.offer == 0 then
 		local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
-		addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED)
+		addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED, "empty")
 	end
 
 	local offered: { [string]: boolean } = {}
@@ -763,7 +798,7 @@ render = function()
 	end
 	if shown == 0 then
 		local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
-		addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED)
+		addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
 	end
 
 	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
@@ -777,7 +812,7 @@ render = function()
 		lastTheirs = sig
 		if hadPrev then
 			partnerFlashUntil = os.clock() + 1.4
-			theirs.BackgroundColor3 = Color3.fromRGB(70, 58, 22)
+			theirs.BackgroundColor3 = P.ROW_ACTIVE
 			theirsStroke.Color = YELLOW
 			theirsStroke.Transparency = 0
 			task.delay(1.0, function()
@@ -1010,6 +1045,8 @@ local accept =
 	button(invite, Strings.t("ACCEPT"), GREEN, UDim2.new(0.5, -12, 0, 44), UDim2.fromOffset(8, 48))
 local decline =
 	button(invite, Strings.t("DECLINE"), RED, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 0, 48))
+UiKit.wireFeedback(accept, "click")
+UiKit.wireFeedback(decline, "click")
 accept.NextSelectionRight = decline
 accept.NextSelectionLeft = decline
 decline.NextSelectionLeft = accept

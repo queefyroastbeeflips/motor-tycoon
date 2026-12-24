@@ -92,14 +92,11 @@ local function text(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 end
 
 -- Beside the Sound button; on short phone screens it goes to the right edge under Rolls.
-local openButton = button(
-	gui,
-	"Auction",
-	Color3.fromRGB(110, 70, 150),
-	UDim2.fromOffset(100, 44),
-	UDim2.fromOffset(130, 290)
-)
+local openButton =
+	button(gui, "Auction", P.CARD, UDim2.fromOffset(100, 44), UDim2.fromOffset(130, 290))
 openButton.Visible = false
+addStroke(openButton, P.GOLD, 1.5, 0.35)
+UiKit.wireFeedback(openButton, "click")
 
 local frame = Instance.new("Frame")
 frame.BackgroundColor3 = DARK
@@ -125,6 +122,7 @@ do
 end
 local close =
 	button(frame, Strings.t("CLOSE"), P.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 4))
+UiKit.wireFeedback(close, "click")
 
 local tabs: { [string]: TextButton } = {}
 local tabOrder: { TextButton } = {}
@@ -136,6 +134,7 @@ for index, name in TAB_NAMES do
 	limit.MaxTextSize = 15
 	limit.MinTextSize = 11
 	limit.Parent = tabBtn
+	UiKit.wireFeedback(tabBtn, "click")
 	tabs[name] = tabBtn
 	table.insert(tabOrder, tabBtn)
 end
@@ -188,6 +187,7 @@ local collect = button(
 	UDim2.new(0, 8, 1, -48)
 )
 collect.TextScaled = true
+UiKit.wireFeedback(collect, "click")
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
@@ -253,23 +253,23 @@ end
 
 local function updateBanner(armedHint: string?)
 	if errorText then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusBanner.BackgroundColor3 = P.CARD
 		statusStroke.Color = P.ERROR
 		note.TextColor3 = P.ERROR
 		note.Text = TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR"))
 		return
 	end
 	if localError then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(64, 30, 34)
+		statusBanner.BackgroundColor3 = P.CARD
 		statusStroke.Color = P.ERROR
 		note.TextColor3 = P.ERROR
 		note.Text = localError
 		return
 	end
 	if armedHint then
-		statusBanner.BackgroundColor3 = Color3.fromRGB(66, 46, 24)
-		statusStroke.Color = P.AMBER
-		note.TextColor3 = P.GOLD
+		statusBanner.BackgroundColor3 = P.CARD
+		statusStroke.Color = P.WARN_TEXT
+		note.TextColor3 = P.WARN_TEXT
 		note.Text = armedHint
 		return
 	end
@@ -331,18 +331,37 @@ end
 
 type RowControls = { box: TextBox?, go: TextButton }
 
-local function addStatusCard(titleText: string, detailText: string, accentColor: Color3)
+local function addStatusCard(
+	titleText: string,
+	detailText: string,
+	accentColor: Color3,
+	tone: string?,
+	retryLabel: string?,
+	onRetry: (() -> ())?
+): TextButton?
+	local hasRetry = retryLabel ~= nil and onRetry ~= nil
+	local short = isShortViewport()
 	local box = Instance.new("Frame")
-	box.Size = UDim2.new(1, -4, 0, if isShortViewport() then 56 else 68)
-	box.BackgroundColor3 = CARD
+	box.Size = UDim2.new(
+		1,
+		-4,
+		0,
+		if hasRetry then (if short then 110 else 114) else (if short then 56 else 68)
+	)
+	box.BackgroundColor3 = P.CARD
 	box.Parent = list
 	round(box, 8)
-	addStroke(box, accentColor, 1.5, 0.4)
+	addStroke(box, accentColor, 1.5, if hasRetry then 0.25 else 0.4)
 
-	local heading = text(box, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8))
+	local badgeKey = TradeAuctionHelper.statusCardIcon(tone)
+	local badgePos = if hasRetry then UDim2.fromOffset(8, 10) else UDim2.new(0, 8, 0.5, -18)
+	IconSheet.createIconBadge(box, badgeKey, 36, badgePos, accentColor, false)
+
+	local heading = text(box, UDim2.new(1, -60, 0, 22), UDim2.fromOffset(52, 8))
 	heading.Font = F.BOLD
 	heading.TextColor3 = accentColor
-	heading.TextXAlignment = Enum.TextXAlignment.Center
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.TextTruncate = Enum.TextTruncate.AtEnd
 	heading.TextScaled = true
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
@@ -350,15 +369,28 @@ local function addStatusCard(titleText: string, detailText: string, accentColor:
 	hLimit.MinTextSize = 11
 	hLimit.Parent = heading
 
-	local detail = text(box, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 30))
+	local detail = text(
+		box,
+		UDim2.new(1, -60, 0, if short and not hasRetry then 22 else 28),
+		UDim2.fromOffset(52, 30)
+	)
 	detail.TextColor3 = P.MUTED
-	detail.TextXAlignment = Enum.TextXAlignment.Center
+	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextScaled = true
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
 	dLimit.MaxTextSize = 12
 	dLimit.MinTextSize = 10
 	dLimit.Parent = detail
+
+	if retryLabel and onRetry then
+		local retry =
+			button(box, retryLabel, BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
+		UiKit.wireFeedback(retry, "click")
+		retry.Activated:Connect(onRetry)
+		return retry
+	end
+	return nil
 end
 
 local function addRow(data: any, rowIndex: number): (RowControls, string?)
@@ -367,17 +399,17 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		TradeAuctionHelper.formatAuctionRow(tab, data, armed, state and state.fee or 0.1)
 	local selling = tab == "Sell"
 	local compact = isCompactViewport()
-	local rowHeight = if compact then (if selling then 104 else 98) else 68
+	local rowHeight = if compact then (if selling then 112 else 108) else 68
 
 	local holder = Instance.new("Frame")
 	holder.Size = UDim2.new(1, -4, 0, rowHeight)
-	holder.BackgroundColor3 = if rowMeta.armed then Color3.fromRGB(54, 48, 34) else ROW
+	holder.BackgroundColor3 = if rowMeta.armed then P.ROW_ACTIVE else ROW
 	holder.Parent = list
 	round(holder, 8)
-	addStroke(
+	local rowStroke = addStroke(
 		holder,
-		if rowMeta.armed then P.AMBER else info.borderColor,
-		1.5,
+		if rowMeta.armed then P.GOLD else info.borderColor,
+		TradeAuctionHelper.rowStrokeWidth(rowMeta.armed),
 		if rowMeta.armed then 0 else 0.25
 	)
 
@@ -425,6 +457,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	local goPos = if compact then UDim2.new(1, -128, 1, -48) else UDim2.new(1, -112, 0.5, -22)
 	local go = button(holder, rowMeta.actionLabel, goColor, goSize, goPos)
 	go.TextScaled = true
+	UiKit.wireFeedback(go, "click")
 	if rowMeta.armed then
 		go.TextColor3 = P.ON_GOLD
 	end
@@ -455,6 +488,12 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 			boxStroke.Color = P.ROW_ACTIVE
 			if armed == data.id then
 				armed = nil
+				holder.BackgroundColor3 = ROW
+				rowStroke.Color = info.borderColor
+				rowStroke.Thickness = TradeAuctionHelper.rowStrokeWidth(false)
+				rowStroke.Transparency = 0.25
+				metaLbl.TextColor3 = info.borderColor
+				metaLbl.Text = string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
 				go.Text = "Sell"
 				go.BackgroundColor3 = GREEN
 				go.TextColor3 = WHITE
@@ -573,46 +612,27 @@ render = function()
 	local activeArmedHint: string? = nil
 
 	if errorText then
-		local box = Instance.new("Frame")
-		box.Size = UDim2.new(1, -4, 0, 114)
-		box.BackgroundColor3 = CARD
-		box.Parent = list
-		round(box, 8)
-		addStroke(box, P.ERROR, 1.5, 0.25)
-
-		local heading = text(box, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8))
-		heading.Font = F.BOLD
-		heading.TextXAlignment = Enum.TextXAlignment.Center
-		heading.TextColor3 = P.ERROR
-		heading.Text = "Could not load auction"
-
-		local msg = text(box, UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 30))
-		msg.TextXAlignment = Enum.TextXAlignment.Center
-		msg.TextColor3 = P.MUTED
-		msg.TextScaled = true
-		msg.Text = TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR"))
-		local mLimit = Instance.new("UITextSizeConstraint")
-		mLimit.MaxTextSize = 12
-		mLimit.MinTextSize = 10
-		mLimit.Parent = msg
-
-		local retry = button(
-			box,
+		retryBtn = addStatusCard(
+			"Could not load auction",
+			TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR")),
+			P.ERROR,
+			"error",
 			Strings.t("RETRY"),
-			BLUE,
-			UDim2.fromOffset(140, 44),
-			UDim2.new(0.5, -70, 0, 64)
+			function()
+				requestOpen()
+				render()
+			end
 		)
-		retry.Activated:Connect(function()
-			requestOpen()
-			render()
-		end)
-		retryBtn = retry
 	elseif isLoading and not state then
-		addStatusCard(Strings.t("LOADING"), "Fetching listings from this server.", BLUE)
+		addStatusCard(
+			Strings.t("LOADING"),
+			"Fetching listings from this server.",
+			P.INFO_TEXT,
+			"loading"
+		)
 	elseif not state then
 		local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
-		addStatusCard(emptyState.title, emptyState.detail, P.MUTED)
+		addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
 	else
 		local rows = if tab == "Buy"
 			then state.buy
@@ -627,7 +647,7 @@ render = function()
 		end
 		if #rows == 0 then
 			local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
-			addStatusCard(emptyState.title, emptyState.detail, P.MUTED)
+			addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
 		end
 		local due = state.due or 0
 		collect.Text = if due > 0 then "Collect " .. UiKit.money(due) else "Collect $0 (None)"

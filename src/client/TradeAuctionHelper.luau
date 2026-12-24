@@ -453,4 +453,24 @@ function TradeAuctionHelper.emptyStateText(screen: string, tab: string?): EmptyT
 	}
 end
 
+local STATUS_CARD_ICONS: { [string]: string } = {
+	error = "Electrical",
+	loading = "Gear",
+	empty = "Bundle",
+}
+
+function TradeAuctionHelper.statusCardIcon(tone: string?): string
+	if typeof(tone) == "string" then
+		local key = STATUS_CARD_ICONS[string.lower(tone)]
+		if key then
+			return key
+		end
+	end
+	return STATUS_CARD_ICONS.empty
+end
+
+function TradeAuctionHelper.rowStrokeWidth(armed: boolean?): number
+	return if armed == true then 2 else 1.5
+end
+
 return TradeAuctionHelper

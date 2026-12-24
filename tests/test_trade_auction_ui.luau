@@ -295,3 +295,103 @@ do
 		"empty state text non-empty for " .. pair[1] .. "/" .. pair[2]
 	)
 end
+
+-- ---- status card icon & row stroke helpers (G84) ----
+local errIcon = TradeAuctionHelper.statusCardIcon("error")
+local loadIcon = TradeAuctionHelper.statusCardIcon("loading")
+local emptyIcon = TradeAuctionHelper.statusCardIcon("empty")
+for _, pair in { { "error", errIcon }, { "loading", loadIcon }, { "empty", emptyIcon } } do
+	check(
+		IconSheet.hasTile(pair[2]) and IconSheet.hasTag(pair[2]),
+		"statusCardIcon(" .. pair[1] .. ") maps to valid IconSheet tile & tag: " .. pair[2]
+	)
+end
+check(errIcon ~= loadIcon and loadIcon ~= emptyIcon, "statusCardIcon tones are distinct")
+check(TradeAuctionHelper.statusCardIcon("ERROR") == errIcon, "statusCardIcon is case-insensitive")
+check(
+	TradeAuctionHelper.statusCardIcon(nil) == emptyIcon,
+	"statusCardIcon(nil) falls back to empty"
+)
+check(
+	TradeAuctionHelper.statusCardIcon("unknown") == emptyIcon,
+	"statusCardIcon(unknown) falls back to empty"
+)
+
+check(TradeAuctionHelper.rowStrokeWidth(true) == 2, "armed row stroke width is 2")
+check(TradeAuctionHelper.rowStrokeWidth(false) == 1.5, "unarmed row stroke width is 1.5")
+check(TradeAuctionHelper.rowStrokeWidth(nil) == 1.5, "nil armed row stroke width is 1.5")
+
+-- ---- AuctionUi & TradeUi palette, IconSheet status card, UIStroke, and wireFeedback wiring (G84) ----
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+check(typeof(CLIENT_SOURCES) == "table", "CLIENT_UI_SOURCES injected by run_tests")
+
+local auctionSrc = CLIENT_SOURCES["AuctionUi.client.luau"]
+local tradeSrc = CLIENT_SOURCES["TradeUi.client.luau"]
+check(typeof(auctionSrc) == "string", "AuctionUi.client.luau present in CLIENT_UI_SOURCES")
+check(typeof(tradeSrc) == "string", "TradeUi.client.luau present in CLIENT_UI_SOURCES")
+
+for _, badRgb in
+	{
+		"Color3.fromRGB(110, 70, 150)",
+		"Color3.fromRGB(64, 30, 34)",
+		"Color3.fromRGB(66, 46, 24)",
+		"Color3.fromRGB(64, 54, 24)",
+		"Color3.fromRGB(165, 245, 190)",
+		"Color3.fromRGB",
+	}
+do
+	check(string.find(auctionSrc, badRgb, 1, true) == nil, "AuctionUi avoids raw RGB: " .. badRgb)
+	check(string.find(tradeSrc, badRgb, 1, true) == nil, "TradeUi avoids raw RGB: " .. badRgb)
+end
+
+for _, token in { "P.CARD", "P.ERROR", "P.WARN_TEXT", "P.GOLD", "P.ROW_ACTIVE" } do
+	check(string.find(auctionSrc, token, 1, true) ~= nil, "AuctionUi uses palette token " .. token)
+end
+for _, token in { "P.CARD", "P.ERROR", "P.WARN_TEXT", "P.SUCCESS_TEXT", "P.ROW_ACTIVE" } do
+	check(string.find(tradeSrc, token, 1, true) ~= nil, "TradeUi uses palette token " .. token)
+end
+
+check(
+	string.find(auctionSrc, "addStroke(openButton, P.GOLD, 1.5, 0.35)", 1, true) ~= nil,
+	"AuctionUi openButton has P.GOLD UIStroke"
+)
+check(
+	string.find(auctionSrc, 'UiKit.wireFeedback(openButton, "click")', 1, true) ~= nil,
+	"AuctionUi openButton wires click feedback"
+)
+check(
+	string.find(auctionSrc, 'UiKit.wireFeedback(close, "click")', 1, true) ~= nil
+		and string.find(auctionSrc, 'UiKit.wireFeedback(collect, "click")', 1, true) ~= nil
+		and string.find(auctionSrc, 'UiKit.wireFeedback(tabBtn, "click")', 1, true) ~= nil,
+	"AuctionUi primary buttons wire click feedback"
+)
+check(
+	string.find(tradeSrc, 'UiKit.wireFeedback(cancelButton, "click")', 1, true) ~= nil
+		and string.find(tradeSrc, 'UiKit.wireFeedback(tabBtn, "click")', 1, true) ~= nil
+		and string.find(tradeSrc, 'UiKit.wireFeedback(btn, "click")', 1, true) ~= nil,
+	"TradeUi primary buttons wire click feedback"
+)
+check(
+	string.find(auctionSrc, "TweenService", 1, true) == nil
+		and string.find(tradeSrc, "TweenService", 1, true) == nil,
+	"AuctionUi and TradeUi do not use TweenService"
+)
+
+for _, pair in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
+	local name, src = pair[1], pair[2]
+	check(
+		string.find(src, "TradeAuctionHelper.statusCardIcon", 1, true) ~= nil,
+		name .. " status cards resolve IconSheet tile via TradeAuctionHelper.statusCardIcon"
+	)
+	check(
+		string.find(src, "TradeAuctionHelper.rowStrokeWidth", 1, true) ~= nil,
+		name .. " rows use TradeAuctionHelper.rowStrokeWidth"
+	)
+	check(
+		string.find(src, "IconSheet.createIconBadge", 1, true) ~= nil,
+		name .. " renders IconSheet.createIconBadge on rows and status cards"
+	)
+	check(string.find(src, "UIStroke", 1, true) ~= nil, name .. " creates UIStroke borders")
+end
