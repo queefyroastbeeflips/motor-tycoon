@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`26632b7d`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`) is complete; ready for new UI/art tickets (`G63`, Store/Promo Art, `CarMeshes.IDS` wiring). Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`7ea2dc72`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G64`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -29,6 +29,8 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G55 Vehicle Icons Atlas (Gemini, 2026-12-23):** Re-upload `assets/ui/icons/icons_sheet.png` (`7x5`, `1792x1280`) in Creator Hub; after filling `IconSheet.SHEET_ID`, inspect `RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, and `DuneBuggy` in Shop & Garage to verify their bespoke row-4 tiles.
 - **G62 Shop Filters & Garage 3D Turntable (Gemini, 2026-12-23):** Open Westfield Motors / Millers Hardware and test `All / Vehicles / Tools / Machines / Affordable` filter chips (`>= 44 px`) and `Show All` reset card; open `GaragePanel` with a spawned truck and verify the 3D `TurntableViewport` spins cleanly, responds to `< Turn` / `Turn >` / `Spin: On/Off`, honors `Reduced Motion`, and displays `ConditionHintCard` wear estimate.
 - **G60 Moderation & C67 Minimap BarnReady Ping (Gemini, 2026-12-23):** With `ModerationOn = true` on PC & mobile emulator, verify `ReportOpen` sits clear of HUD controls, toggle local `Mute`/`Unmute` (blocks `TextChatService` messages locally), confirm 2-step `Block`/`Unblock` & `StatusBanner` feedback; with `BarnReady = true`, verify the `"B"` `HiddenBarn` marker pulses on `Minimap` (steady under `Reduced Motion`).
+- **G63 MapScreen & Minimap Rescue + BarnReady Pins (Gemini, 2026-12-24):** Open `MapScreen` (`M`) and check `Minimap` at `360x640`, `640x360`, and `1920x1080`: verify all 6 legend filter rows (`You`, `Regions`, `Wrecks`, `Landmarks`, `Waypoint`, `Rescues`) scroll/fit without overlap, `"!"` pins track active `Stranded_*` trucks when `WinchActive = true`, and `"B"` pulses when `BarnReady = true` (steady under `Reduced Motion`).
+- **G64 Gate 11 Store Fleet Art Pack (Gemini, 2026-12-24):** Review `assets/store/banner_1920x1080.png`, `frame_1_haul.png`, and `frame_6_recovery_fleet.png` showcasing the new `HeavyWrecker`, `RollbackWrecker`, `RecoveryBuggy`, `DumpTruck`, and `DuneBuggy` renders, then upload Slots 1–7 in Creator Hub per `docs/OWNER_TODO.md`.
 
 ## BOARD
 

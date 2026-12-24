@@ -1,27 +1,25 @@
 # Gemini Latest Run
 
-- Run time (UTC): `2026-12-23T23:17Z`–`2026-12-23T23:27Z`
+- Run time (UTC): `2026-12-24T00:17Z`–`2026-12-24T00:23Z`
 - Tickets and backlog items finished:
-  1. `G55-vehicle-icons` (`04a2284`) — Extended `tools/art/make_icons.py` with 5 distinct 256x256 flat-vector vehicle icons (`RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy`) on row 4 of a `7x5` (`1792x1280`) atlas (`33` total), regenerated PNG/JPG/`manifest.json`, wired `IconSheet.TILES` / `FALLBACK_TAG` / `VEHICLE_ICON`, updated `tests/test_icon_coverage.luau`, `tests/test_icon_sheet.luau`, and `docs/ICONS_STATUS.md`.
-  2. `G62-garage-shop-polish` (`ad24a514`) — Added Shop category & affordability filter chips (`All`, `Vehicles`, `Tools`, `Machines`, `Affordable`), count badge, and `EmptyShopCard` `Show All` reset (`ShopCardHelper.luau` + `init.client.luau`), plus interactive Garage 3D `TurntableViewport` (`ViewportFrame` + `WorldModel`, `< Turn`, `Spin: On/Off`, `Turn >`, `Reduced Motion` guard), `ConditionHintCard` (`VehicleWear` estimate), and `Motion.tween` `UIScale` open reveals (`GarageInspect.luau`, `Strings.luau`, `tests/test_shop_ui.luau`, `tests/test_garage_inspect.luau`).
-  3. `G60-report-mute-block-minimap-barn` (`26632b7d`) — Created `ModerationUiHelper.luau` and polished `ReportMenu.client.luau` (per-player local `Mute`/`Unmute` via `TextChatService.OnIncomingMessage` & `TextSource.CanSend`, 2-step `Block`/`Unblock` confirmation, animated `StatusBanner`, phone-safe `ReportOpen` positioning, `UiKit.fit` / `focusOnOpen` / `closeOnB`) and wired C67 `BarnReady` `HiddenBarn` pulsing `"B"` marker into `Minimap.client.luau` + `tests/test_moderation_ui.luau` + `tests/test_minimap.luau`.
+  1. `G64-store-tow-fleet-art` (`ab575ac5`) — Updated `tools/art/make_store_pack.py` (`build_banner_1920`, `build_frame_1_haul`, and new `build_frame_6_recovery_fleet`) using the Blender 5.3.1 renders (`assets/previews/{HeavyWrecker,RollbackWrecker,RecoveryBuggy,DumpTruck,DuneBuggy}.png`) and bespoke row-4 vehicle icons (`icon_*.png`), regenerated all 8 PNGs in `assets/store/`, visually inspected `banner_1920x1080.png`, `frame_1_haul.png`, and `frame_6_recovery_fleet.png`, and updated `docs/OWNER_TODO.md` (`Gate 11` tow truck art ready for owner upload).
+  2. `G63-map-winch-barn-pins` (`7ea2dc72`) — Added `"rescue"` (`Rescues`) pin filter category, `MapZones.barnPinPosition`, and `MapZones.rescuePositions` in `src/client/MapZones.luau`; wired `"BarnMarker"` (`"B"`) and `MAX_RESCUE_PINS = 8` `"RescuePin_"` (`"!"`) markers plus responsive 6-row legend scroll/sizing in `src/client/MapScreen.client.luau`; wired `8` `"Rescue_"` pins and `MapZones.barnPinPosition` in `src/client/Minimap.client.luau`; extended `tests/test_map_zones.luau` and `tests/test_minimap.luau`.
 - Checks run & exit codes:
+  - `python tools/art/make_store_pack.py` -> exit `0` (`icon_512.png` `512x512` + 7 `1920x1080` store thumbnails generated); visually inspected `assets/store/banner_1920x1080.png`, `assets/store/frame_1_haul.png`, and `assets/store/frame_6_recovery_fleet.png` via `read_file` (clean title/pill clearance, sharp vehicle studio framing, matching icons, zero clipping).
   - `stylua --check src` -> exit `0`
-  - `selene` on all edited/added Luau modules & scripts -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
-  - `python tools/run_tests.py --require-types` -> exit `0` (`compile: 381 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all Luau tests `PASS` including `test_icon_coverage`, `test_icon_sheet`, `test_shop_ui`, `test_garage_inspect`, `test_moderation_ui`, `test_minimap`, `test_strings`, `test_string_keys`, `test_ui_contracts`, `test_motion`)
-  - `python tools/art/make_icons.py assets/ui/icons` -> exit `0` (`Generated 33 icons in assets/ui/icons`); visually inspected `assets/ui/icons/icons_sheet.png` via `read_file` (rows 0–3 preserved, row 4 cols 0–4 crisp silhouettes with clean white rim contrast and zero clipping/overlap).
+  - `selene src/client/MapZones.luau src/client/MapScreen.client.luau src/client/Minimap.client.luau` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
+  - `python tools/run_tests.py --require-types` -> exit `0` (`compile: 381 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all Luau tests `PASS` including `test_map_zones.luau`, `test_minimap.luau`, `test_ui_contracts.luau`)
 - Files changed:
-  - `src/client/{IconSheet,Strings,ShopCardHelper,init.client,GarageInspect,ModerationUiHelper,ReportMenu.client,Minimap.client}.luau`
-  - `tools/art/make_icons.py`
-  - `assets/ui/icons/{icon_RecoveryBuggy.png,icon_HeavyWrecker.png,icon_RollbackWrecker.png,icon_DumpTruck.png,icon_DuneBuggy.png,icons_sheet.png,icons_sheet.jpg,manifest.json}`
-  - `tests/{test_icon_coverage,test_icon_sheet,test_shop_ui,test_garage_inspect,test_moderation_ui,test_minimap}.luau`
-  - `docs/{ICONS_STATUS.md,BOARD.md,tickets/MANAGER_READY.md,tickets/gemini/DONE/*.result.md,tickets/gemini/LATEST.md}`
-- BLOCKED or skipped items: None. (`docs/tickets/gemini/OPEN` empty; `docs/BACKLOG.md` `G1`–`G53` `[x]`; untracked `report/` and `tools/report/refresh_progress.py` from another lane left untouched.)
+  - `tools/art/make_store_pack.py`
+  - `assets/store/{icon_512,banner_1920x1080,frame_1_haul,frame_2_wrecks,frame_3_yard,frame_4_upgrades,frame_5_rare_finds,frame_6_recovery_fleet}.png`
+  - `src/client/{MapZones,MapScreen.client,Minimap.client}.luau`
+  - `tests/{test_map_zones,test_minimap}.luau`
+  - `docs/{OWNER_TODO.md,BOARD.md,tickets/MANAGER_READY.md,tickets/gemini/DONE/G64-store-tow-fleet-art.result.md,tickets/gemini/DONE/G63-map-winch-barn-pins.result.md,tickets/gemini/LATEST.md}`
+- BLOCKED or skipped items: None. (`docs/tickets/gemini/OPEN` empty; `docs/BACKLOG.md` `G1`–`G53` `[x]`; untracked `report/` and `tools/report/refresh_progress.py` left untouched.)
 - Studio checks needed (added to `## Studio QA` in `docs/tickets/MANAGER_READY.md`):
-  - Re-upload `assets/ui/icons/icons_sheet.png` (`7x5`) and verify row-4 bespoke tiles on `RecoveryBuggy`..`DuneBuggy`.
-  - Test Shop category/affordable filters + `Show All` reset and `GaragePanel` 3D `TurntableViewport` + `ConditionHintCard` + `Reduced Motion` toggle.
-  - With `ModerationOn = true`, verify phone-safe `ReportOpen` placement, local `Mute`/`Unmute`, 2-step `Block`/`Unblock` confirm, and `BarnReady` `"B"` marker on `Minimap`.
+  - Open `MapScreen` (`M`) and inspect `Minimap` at `360x640`, `640x360`, and `1920x1080` to verify 6 legend filter rows, `"!"` winch rescue pins, and `"B"` `BarnReady` pulse (`Reduced Motion` respected).
+  - Review `assets/store/{banner_1920x1080,frame_1_haul,frame_6_recovery_fleet}.png` and upload Slots 1–7 in Creator Hub (`Gate 11`).
 - Suggested next 3 to 5 tickets & order updates:
-  1. `G63`: Full-screen `MapScreen.client.luau` overlay markers for `BarnReady` + active winch rescue / job beacons, matching `Minimap`.
-  2. Wire `GarageInspect` Repair button to `VehicleWearService` once a client repair remote is added in the Claude lane (`C108` hook).
-  3. Populate `CarMeshes.IDS`, `IconSheet.SHEET_ID`, and `Badges.IDS` + store/thumbnail Blender renders for Gate 11 (`RELEASE_PLAN.md`).
+  1. Update `RELEASE_PLAN.md` Gate 11 status (`new tow truck art` now done in `ab575ac5`) in the Manager/Claude lane.
+  2. Wire `GarageInspect` Repair button to `VehicleWearService` once a client repair remote is added (`C108` hook).
+  3. Populate `CarMeshes.IDS`, `IconSheet.SHEET_ID`, and `Badges.IDS` once Parker uploads the exported assets (`docs/OWNER_TODO.md`).
