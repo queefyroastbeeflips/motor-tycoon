@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`a0b01cd2`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G66`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`012099ec`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G67`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -33,6 +33,7 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G64 Gate 11 Store Fleet Art Pack (Gemini, 2026-12-24):** Review `assets/store/banner_1920x1080.png`, `frame_1_haul.png`, and `frame_6_recovery_fleet.png` showcasing the new `HeavyWrecker`, `RollbackWrecker`, `RecoveryBuggy`, `DumpTruck`, and `DuneBuggy` renders, then upload Slots 1–7 in Creator Hub per `docs/OWNER_TODO.md`.
 - **G65 Civic Boards & HUD Widget Polish (Gemini, 2026-12-24):** With `WeeklyBoard`/`WeeklyHaulTop`/`WeeklyRescueTop`/`CarShowBoard` and `Rep_Westfield`/`GoalsDaily`/`TrialLast` active on `360x640`, `640x360`, and `1920x1080`, verify leaderboards dock below `MinimapRing` + `ExploredLabel` with `[1]`/`[2]`/`[3]` marks, and `TownButton`/`GoalsButton` (`>= 44 px`) open cleanly clear of their panels.
 - **G66 Season 1 Modal Panels Polish (Gemini, 2026-12-24):** Open `SeasonPassUi` (`J`), `QuestUi` (`N`), `LegacyUi` (`G`), `SkillsUi` (`K`), and `CrewUi` (`Y`) on PC & phone: verify `P.RED` close buttons, visible `P.TRACK` pill bars, `P.CARD` row insets, `Motion` pop-in (`Reduced Motion` respected), and gamepad focus order.
+- **G67 Studio QA Season 1 Remote Audit & Yard/Route UI Polish (Gemini, 2026-12-24):** Note for Studio QA: `SeasonPassUi` fires `PassAction` (`SeasonPassService`) and `CrewUi` fires `CrewAction` (`YardCrewService`), while `QuestUi`, `SkillsUi`, and `LegacyUi` are display-only (`ClaimSeasonReward`/`ClaimQuestReward`/`HireCrewMember`/`UpgradeSkill` do not exist). Spot-check `DecorUi`, `PlotAccessUi`, and `RouteUi` borders and rounded buttons.
 
 ## BOARD
 
