@@ -661,3 +661,38 @@ if type(CLIENT_SOURCES) == "table" then
 		end
 	end
 end
+
+-- 4. Client remote contract integrity across every src/client/*.client.luau (Studio QA response).
+if type(CLIENT_SOURCES) == "table" then
+	local Remotes = load("Remotes")
+	local declaredRemotes: { [string]: boolean } = {}
+	for _, rName in Remotes.NAMES do
+		declaredRemotes[rName] = true
+	end
+	for filename, source in CLIENT_SOURCES do
+		for remoteName in string.gmatch(source, 'Remotes%.get%(%s*"([^"]+)"%s*%)') do
+			check(
+				declaredRemotes[remoteName] == true,
+				filename .. " uses declared remote in Remotes.NAMES: " .. remoteName
+			)
+		end
+	end
+	local seasonSrc = CLIENT_SOURCES["SeasonPassUi.client.luau"] or ""
+	local crewSrc = CLIENT_SOURCES["CrewUi.client.luau"] or ""
+	check(
+		string.find(seasonSrc, 'Remotes.get("PassAction")', 1, true) ~= nil,
+		"SeasonPassUi fires documented PassAction remote"
+	)
+	check(
+		string.find(crewSrc, 'Remotes.get("CrewAction")', 1, true) ~= nil,
+		"CrewUi fires documented CrewAction remote"
+	)
+	for _, phantom in { "ClaimSeasonReward", "ClaimQuestReward", "HireCrewMember", "UpgradeSkill" } do
+		for filename, source in CLIENT_SOURCES do
+			check(
+				string.find(source, phantom, 1, true) == nil,
+				filename .. " never references phantom remote " .. phantom
+			)
+		end
+	end
+end

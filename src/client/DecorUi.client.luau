@@ -46,6 +46,12 @@ end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
 
 local function text(
 	parent: Instance,
@@ -86,6 +92,8 @@ close.TextColor3 = P.TEXT
 close.TextScaled = true
 close.Text = "X"
 close.Parent = frame
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+UiKit.wireFeedback(close, "click")
 close.Activated:Connect(function()
 	frame.Visible = false
 end)

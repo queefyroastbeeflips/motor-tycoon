@@ -88,6 +88,12 @@ local frame = make("Frame", {
 	Visible = false,
 }, gui)
 round(frame, 10)
+make("UIStroke", {
+	ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	Color = P.GOLD,
+	Thickness = 1.5,
+	Transparency = 0.35,
+}, frame)
 UiKit.fit(frame, 520, 420)
 
 make("TextLabel", {
@@ -120,6 +126,8 @@ local close = make("TextButton", {
 	TextScaled = true,
 	Text = "X",
 }, frame)
+round(close, 8)
+UiKit.wireFeedback(close, "click")
 
 local list = make("ScrollingFrame", {
 	Size = UDim2.new(1, -20, 1, -68),

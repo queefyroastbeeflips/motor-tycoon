@@ -27,7 +27,13 @@ frame.Parent = gui
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
-Instance.new("UICorner").Parent = frame
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = P.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
 
 local function text(parent: Instance, value: string, size: UDim2, position: UDim2): TextLabel
 	local label = Instance.new("TextLabel")
@@ -53,6 +59,8 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
+	Instance.new("UICorner", made).CornerRadius = UDim.new(0, 8)
+	UiKit.wireFeedback(made, "click")
 	return made
 end
 
@@ -103,6 +111,7 @@ local function render(rows)
 		line.Size = UDim2.new(1, -8, 0, 48)
 		line.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
 		line.Parent = list
+		Instance.new("UICorner", line).CornerRadius = UDim.new(0, 8)
 		text(line, row.name, UDim2.new(1, -200, 0, 26), UDim2.fromOffset(8, 11))
 		for i, choice in
 			{ { "trusted", Strings.t("PLOT_TRUST") }, { "blocked", Strings.t("PLOT_BLOCK") } }
