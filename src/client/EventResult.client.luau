@@ -19,7 +19,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(1, 0)
-label.Position = UDim2.new(1, -14, 0, Helper.rightDockTopY(720, isPhone))
+label.Position = UDim2.new(1, -14, 0, Helper.rightBoardOffsetY(1280, 720, isPhone, false, false))
 label.Size = UDim2.fromOffset(200, 72)
 label.BackgroundTransparency = 0.18
 label.BackgroundColor3 = P.CARD
@@ -47,8 +47,12 @@ pad.Parent = label
 
 local function updatePosition()
 	local cam = Workspace.CurrentCamera
+	local vx = if cam then cam.ViewportSize.X else 1280
 	local vy = if cam then cam.ViewportSize.Y else 720
-	local topY = Helper.rightDockTopY(vy, isPhone)
+	local weather = Workspace:GetAttribute("WeatherChip")
+	local hasWeatherChip = typeof(weather) == "string" and weather ~= ""
+	local hasNightChip = Workspace:GetAttribute("Night") == true
+	local topY = Helper.rightBoardOffsetY(vx, vy, isPhone, hasWeatherChip, hasNightChip)
 	local playerGui = player:FindFirstChild("PlayerGui")
 	if playerGui then
 		for _, boardName in { "CarShowBoard", "WeeklyBoard" } do
@@ -83,6 +87,11 @@ end
 
 refresh()
 ReplicatedStorage:GetAttributeChangedSignal("EventResult"):Connect(refresh)
+Workspace:GetAttributeChangedSignal("WeatherChip"):Connect(updatePosition)
+Workspace:GetAttributeChangedSignal("Night"):Connect(updatePosition)
+for _, attr in { "CarShowBoard", "WeeklyBoard", "WeeklyHaulTop", "WeeklyRescueTop" } do
+	ReplicatedStorage:GetAttributeChangedSignal(attr):Connect(updatePosition)
+end
 
 do
 	local cam = Workspace.CurrentCamera

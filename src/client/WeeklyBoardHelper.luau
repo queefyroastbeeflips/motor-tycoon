@@ -141,4 +141,23 @@ function WeeklyBoardHelper.rightChipOffset(
 	return -14, WeeklyBoardHelper.rightDockTopY(viewportY, isPhone) + (safeSlot - 1) * 32
 end
 
+-- Safe right-edge Y for right-side boards (CarShowBoard, WeeklyBoard, EventResult),
+-- stacking cleanly below active WeatherChip / NightWreckMarker chips on < 520 px screens.
+function WeeklyBoardHelper.rightBoardOffsetY(
+	viewportX: number,
+	viewportY: number,
+	isPhone: boolean,
+	hasWeatherChip: boolean,
+	hasNightChip: boolean
+): number
+	local topY = WeeklyBoardHelper.rightDockTopY(viewportY, isPhone)
+	if viewportX < 520 then
+		local chipCount = (if hasWeatherChip then 1 else 0) + (if hasNightChip then 1 else 0)
+		if chipCount > 0 then
+			topY += chipCount * 32 + 4
+		end
+	end
+	return topY
+end
+
 return WeeklyBoardHelper

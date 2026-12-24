@@ -71,6 +71,23 @@ check(
 	"1920x1080 desktop places right chips clearly left of 170 px minimap"
 )
 
+-- 4c. Right-side board clearance on narrow phones when WeatherChip / NightWreckMarker are active (G70).
+local phoneDockY = Helper.rightDockTopY(640, true)
+local board0 = Helper.rightBoardOffsetY(360, 640, true, false, false)
+local board1 = Helper.rightBoardOffsetY(360, 640, true, true, false)
+local board2 = Helper.rightBoardOffsetY(360, 640, true, true, true)
+check(board0 == phoneDockY, "360x640 with 0 chips uses standard rightDockTopY")
+check(board1 >= pyOff1 + 28, "360x640 with 1 chip clears stacked slot 1 chip")
+check(board2 >= pyOff2 + 28 and board2 > board1, "360x640 with 2 chips clears stacked slot 2 chip")
+check(
+	Helper.rightBoardOffsetY(640, 360, true, true, true) == Helper.rightDockTopY(360, true),
+	"640x360 landscape keeps standard rightDockTopY when chips sit left of minimap"
+)
+check(
+	Helper.rightBoardOffsetY(1920, 1080, false, true, true) == Helper.rightDockTopY(1080, false),
+	"1920x1080 desktop keeps standard rightDockTopY when chips sit left of minimap"
+)
+
 -- 5. Client script wiring checks (UI contracts, zero direct TweenService).
 local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
 	or _G.CLIENT_UI_SOURCES
@@ -103,9 +120,21 @@ if type(CLIENT_SOURCES) == "table" then
 	check(
 		string.find(wb, "WeeklyHaulTop", 1, true) ~= nil
 			and string.find(wb, "WeeklyRescueTop", 1, true) ~= nil
-			and string.find(wb, "rightDockTopY", 1, true) ~= nil,
-		"WeeklyBoard wires WeeklyHaulTop, WeeklyRescueTop, and minimap dock offset"
+			and string.find(wb, "rightBoardOffsetY", 1, true) ~= nil,
+		"WeeklyBoard wires WeeklyHaulTop, WeeklyRescueTop, and rightBoardOffsetY"
 	)
+
+	for _, boardFile in
+		{ "CarShowBoard.client.luau", "WeeklyBoard.client.luau", "EventResult.client.luau" }
+	do
+		local bsrc = CLIENT_SOURCES[boardFile] or ""
+		check(
+			string.find(bsrc, "rightBoardOffsetY", 1, true) ~= nil
+				and string.find(bsrc, "WeatherChip", 1, true) ~= nil
+				and string.find(bsrc, "Night", 1, true) ~= nil,
+			boardFile .. " wires rightBoardOffsetY, WeatherChip, and Night"
+		)
+	end
 
 	local tp = CLIENT_SOURCES["TownPerks.client.luau"] or ""
 	check(string.find(tp, "UiKit.enforce", 1, true) ~= nil, "TownPerks calls UiKit.enforce")
