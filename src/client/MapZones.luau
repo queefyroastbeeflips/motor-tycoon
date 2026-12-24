@@ -50,6 +50,49 @@ export type PinType = {
 	swatchColor: Color3,
 }
 
+export type PlaceLabelInput = {
+	name: string,
+	x: number,
+	y: number,
+	priority: number?,
+	size: number?,
+	width: number?,
+	height: number?,
+	fixed: boolean?,
+}
+
+export type PlaceLabelObstacle = {
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+}
+
+export type PlaceLabelLayoutOpts = {
+	canvasWidth: number?,
+	canvasHeight: number?,
+	defaultSize: number?,
+	obstacles: { PlaceLabelObstacle }?,
+	maxNudgeLines: number?,
+}
+
+export type PlacedPlaceLabel = {
+	name: string,
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	size: number,
+	priority: number,
+}
+
+export type MinimapClearanceOpts = {
+	showFrontierDot: boolean?,
+	zoneBadgeWidth: number?,
+	zoneBadgeHeight: number?,
+	padding: number?,
+}
+
 local MapZones = {}
 
 local function rgb(r: number, g: number, b: number): ({ number }, Color3)
@@ -507,6 +550,317 @@ function MapZones.rescuePositions(
 		end
 	end
 	return out
+end
+
+local function boxesOverlap(
+	ax: number,
+	ay: number,
+	aw: number,
+	ah: number,
+	bx: number,
+	by: number,
+	bw: number,
+	bh: number,
+	gapX: number,
+	gapY: number
+): boolean
+	return math.abs(ax - bx) < (aw + bw) * 0.5 + gapX and math.abs(ay - by) < (ah + bh) * 0.5 + gapY
+end
+
+-- G85: pure deterministic place-label de-overlapping and collision culling for MapScreen.
+-- Places highest-priority labels first, nudging slightly when nearby space exists and culling
+-- lower-priority colliding labels cleanly on compact phone viewports.
+function MapZones.layoutPlaceLabels(
+	items: { PlaceLabelInput },
+	minGapX: number?,
+	minGapY: number?,
+	opts: PlaceLabelLayoutOpts?
+): { PlacedPlaceLabel }
+	local gapX = if typeof(minGapX) == "number" and minGapX >= 0 then minGapX else 6
+	local gapY = if typeof(minGapY) == "number" and minGapY >= 0 then minGapY else 4
+	local defaultSize = if opts and typeof(opts.defaultSize) == "number"
+		then math.max(10, opts.defaultSize)
+		else 10
+	local canvasW = if opts and typeof(opts.canvasWidth) == "number" then opts.canvasWidth else nil
+	local canvasH = if opts and typeof(opts.canvasHeight) == "number"
+		then opts.canvasHeight
+		else nil
+	local obstacles: { PlaceLabelObstacle } = if opts and typeof(opts.obstacles) == "table"
+		then opts.obstacles
+		else {}
+	local maxNudgeLines = if opts and typeof(opts.maxNudgeLines) == "number"
+		then math.max(0, math.floor(opts.maxNudgeLines))
+		else 1
+
+	local order: { number } = {}
+	for i = 1, #items do
+		order[i] = i
+	end
+	table.sort(order, function(a, b)
+		local pa = items[a].priority or 0
+		local pb = items[b].priority or 0
+		if pa ~= pb then
+			return pa > pb
+		end
+		return a < b
+	end)
+
+	local obsGapX = math.max(2, gapX * 0.5)
+	local obsGapY = math.max(2, gapY * 0.5)
+	local placed: { PlacedPlaceLabel } = {}
+
+	for _, idx in order do
+		local item = items[idx]
+		local size = item.size or defaultSize
+		local width = item.width or math.max(18, #item.name * size * 0.62 + 8)
+		local height = item.height or (size + 4)
+		local priority = item.priority or 0
+
+		local tries: { { number } } = { { 0, 0 } }
+		if not item.fixed and maxNudgeLines >= 1 then
+			local stepY = height + gapY
+			local stepX = math.max(12, math.floor(width * 0.35 + gapX))
+			local halfStepY = math.floor(stepY * 1.5 + 0.5)
+			table.insert(tries, { 0, -stepY })
+			table.insert(tries, { 0, stepY })
+			table.insert(tries, { stepX, 0 })
+			table.insert(tries, { -stepX, 0 })
+			table.insert(tries, { stepX, -stepY })
+			table.insert(tries, { -stepX, -stepY })
+			table.insert(tries, { stepX, stepY })
+			table.insert(tries, { -stepX, stepY })
+			table.insert(tries, { 0, -halfStepY })
+			table.insert(tries, { 0, halfStepY })
+			if maxNudgeLines >= 2 then
+				local wideX = width * 0.5 + gapX
+				local halfStepX = math.max(8, math.floor(stepX * 0.5 + 0.5))
+				table.insert(tries, { 0, -2 * stepY })
+				table.insert(tries, { 0, 2 * stepY })
+				table.insert(tries, { wideX, 0 })
+				table.insert(tries, { -wideX, 0 })
+				table.insert(tries, { -halfStepX, -2 * stepY })
+				table.insert(tries, { halfStepX, -2 * stepY })
+				table.insert(tries, { -stepX, -2 * stepY })
+				table.insert(tries, { stepX, -2 * stepY })
+				table.insert(tries, { -stepX, 2 * stepY })
+				table.insert(tries, { stepX, 2 * stepY })
+				table.insert(tries, { 0, -3 * stepY })
+				table.insert(tries, { 0, 3 * stepY })
+			end
+		end
+
+		for _, offset in tries do
+			local cx = item.x + offset[1]
+			local cy = item.y + offset[2]
+			if canvasW then
+				local halfW = width * 0.5
+				local pad = 2
+				cx = math.clamp(cx, halfW + pad, math.max(halfW + pad, canvasW - halfW - pad))
+			end
+			if canvasH then
+				local halfH = height * 0.5
+				local pad = 2
+				cy = math.clamp(cy, halfH + pad, math.max(halfH + pad, canvasH - halfH - pad))
+			end
+
+			local free = true
+			for _, other in placed do
+				if
+					boxesOverlap(
+						cx,
+						cy,
+						width,
+						height,
+						other.x,
+						other.y,
+						other.width,
+						other.height,
+						gapX,
+						gapY
+					)
+				then
+					free = false
+					break
+				end
+			end
+			if free and not item.fixed then
+				for _, obs in obstacles do
+					if
+						boxesOverlap(
+							cx,
+							cy,
+							width,
+							height,
+							obs.x,
+							obs.y,
+							obs.width,
+							obs.height,
+							obsGapX,
+							obsGapY
+						)
+					then
+						free = false
+						break
+					end
+				end
+			end
+
+			if free then
+				table.insert(placed, {
+					name = item.name,
+					x = cx,
+					y = cy,
+					width = width,
+					height = height,
+					size = size,
+					priority = priority,
+				})
+				break
+			end
+		end
+	end
+
+	return placed
+end
+
+-- G85: compute minimap HUD chrome geometry (ZoneBadge, FrontierAlertDot, PinDistanceBadge) for any diameter.
+function MapZones.minimapClearance(size: number, opts: MinimapClearanceOpts?)
+	local safeSize = math.max(80, size)
+	local badgeW = if opts and typeof(opts.zoneBadgeWidth) == "number"
+		then opts.zoneBadgeWidth
+		else if safeSize <= 105 then 56 elseif safeSize <= 130 then 74 else 96
+	local badgeH = if opts and typeof(opts.zoneBadgeHeight) == "number"
+		then opts.zoneBadgeHeight
+		else if safeSize <= 130 then 16 else 17
+	local rimOffset = math.floor(safeSize * 0.146)
+	local showFrontier = if opts and opts.showFrontierDot ~= nil then opts.showFrontierDot else true
+	return {
+		size = safeSize,
+		zoneBadge = {
+			x = 0,
+			y = safeSize * 0.5 - 8 - badgeH * 0.5,
+			width = badgeW,
+			height = badgeH,
+		},
+		frontierDot = {
+			x = -safeSize * 0.5 + rimOffset,
+			y = -safeSize * 0.5 + rimOffset,
+			radius = 7,
+			visible = showFrontier,
+		},
+		frontierDotOffset = {
+			x = -14 - safeSize + rimOffset,
+			y = 14 + rimOffset,
+		},
+		pinBadgeSize = {
+			width = if safeSize <= 105 then 66 elseif safeSize <= 130 then 72 else 78,
+			height = 18,
+		},
+		pinBadgeOffset = {
+			x = -14 - safeSize - 6,
+			y = 14 + safeSize - 4,
+		},
+		markerScale = if safeSize <= 105 then 0.85 elseif safeSize <= 130 then 0.92 else 1,
+	}
+end
+
+local function clampToRadius(x: number, y: number, maxR: number): (number, number)
+	local dist = math.sqrt(x * x + y * y)
+	if dist > maxR and dist > 0 then
+		local k = maxR / dist
+		return x * k, y * k
+	end
+	return x, y
+end
+
+-- G85: nudge minimap marker offset (x, y) clear of ZoneBadge and FrontierAlertDot while staying within rim.
+function MapZones.clampedMinimapOffset(
+	x: number,
+	y: number,
+	size: number,
+	markerRadius: number?,
+	opts: MinimapClearanceOpts?
+): (number, number)
+	local r = if typeof(markerRadius) == "number" and markerRadius >= 0 then markerRadius else 7
+	local pad = if opts
+			and typeof(opts.padding) == "number"
+			and opts.padding >= 0
+		then opts.padding
+		else 2
+	local clearance = MapZones.minimapClearance(size, opts)
+	local maxR = math.max(0, clearance.size * 0.5 - math.max(7, r + 1))
+
+	local ax, ay = clampToRadius(x, y, maxR)
+	local zb = clearance.zoneBadge
+	local fd = clearance.frontierDot
+
+	local function hitsZone(px: number, py: number): boolean
+		return math.abs(px - zb.x) < zb.width * 0.5 + r + pad
+			and math.abs(py - zb.y) < zb.height * 0.5 + r + pad
+	end
+
+	local function hitsFrontier(px: number, py: number): boolean
+		if not fd.visible then
+			return false
+		end
+		local dx = px - fd.x
+		local dy = py - fd.y
+		local minD = fd.radius + r + pad
+		return dx * dx + dy * dy < minD * minD
+	end
+
+	local function isClear(px: number, py: number): boolean
+		return not hitsZone(px, py) and not hitsFrontier(px, py)
+	end
+
+	if isClear(ax, ay) then
+		return ax, ay
+	end
+
+	local candidates: { { number } } = {}
+	if hitsZone(ax, ay) then
+		local aboveY = zb.y - zb.height * 0.5 - r - pad
+		table.insert(candidates, { ax, aboveY })
+		local sideX = zb.width * 0.5 + r + pad
+		if sideX <= maxR then
+			local sideY = math.sqrt(math.max(0, maxR * maxR - sideX * sideX))
+			table.insert(candidates, { sideX, sideY })
+			table.insert(candidates, { -sideX, sideY })
+		end
+		table.insert(candidates, { 0, math.min(aboveY, maxR) })
+	end
+
+	if hitsFrontier(ax, ay) then
+		local baseR = math.max(1, math.sqrt(ax * ax + ay * ay))
+		local baseAng = math.atan2(ay, ax)
+		for _, deg in { 26, -26, 38, -38, 52, -52 } do
+			local ang = baseAng + math.rad(deg)
+			table.insert(candidates, { math.cos(ang) * baseR, math.sin(ang) * baseR })
+		end
+		local fx, fy = ax - fd.x, ay - fd.y
+		local fDist = math.sqrt(fx * fx + fy * fy)
+		local pushD = fd.radius + r + pad + 1
+		if fDist > 0.01 then
+			table.insert(candidates, { fd.x + (fx / fDist) * pushD, fd.y + (fy / fDist) * pushD })
+		else
+			table.insert(candidates, { fd.x + pushD * 0.707, fd.y + pushD * 0.707 })
+		end
+	end
+
+	local bestX, bestY = ax, ay
+	local bestDistSq = math.huge
+	for _, cand in candidates do
+		local cx, cy = clampToRadius(cand[1], cand[2], maxR)
+		if isClear(cx, cy) then
+			local dSq = (cx - ax) * (cx - ax) + (cy - ay) * (cy - ay)
+			if dSq < bestDistSq then
+				bestDistSq = dSq
+				bestX, bestY = cx, cy
+			end
+		end
+	end
+
+	return bestX, bestY
 end
 
 return MapZones

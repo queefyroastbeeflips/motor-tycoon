@@ -92,4 +92,69 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(src, 'GetAttribute("WinchActive")', 1, true) ~= nil,
 		"Minimap reads Workspace.Winching and ReplicatedStorage WinchActive"
 	)
+	check(
+		string.find(src, 'GetPropertyChangedSignal("ViewportSize")', 1, true) ~= nil
+			and string.find(src, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil,
+		"Minimap watches CurrentCamera and ViewportSize changes"
+	)
+	check(
+		string.find(src, "MapZones.minimapClearance", 1, true) ~= nil
+			and string.find(src, "MapZones.clampedMinimapOffset", 1, true) ~= nil,
+		"Minimap uses MapZones.minimapClearance and clampedMinimapOffset"
+	)
+	check(
+		string.find(src, "positionPinDistBadge", 1, true) ~= nil
+			and string.find(src, "applyMarkerScale", 1, true) ~= nil,
+		"Minimap repositions PinDistanceBadge and scales markers on size change"
+	)
+	check(
+		string.find(src, "zoneLabel.TextSize = 10", 1, true) ~= nil,
+		"Minimap ZoneLabel uses >= 10 px legible text"
+	)
+	check(
+		string.find(src, "TweenService", 1, true) == nil,
+		"Minimap.client.luau does not directly reference TweenService"
+	)
+end
+
+-- G85: pure minimap chrome clearance across 100 / 120 / 170 sizes
+for _, sizePx in { 100, 120, 170 } do
+	local clearance = MapZones.minimapClearance(sizePx)
+	check(clearance.size == sizePx, "minimapClearance preserves size " .. sizePx)
+	local radius = 7
+
+	-- South-rim marker must stay clear of ZoneBadge
+	local sx, sy = MapZones.clampedMinimapOffset(0, sizePx * 0.5 - 7, sizePx, radius, {
+		showFrontierDot = true,
+	})
+	local zb = clearance.zoneBadge
+	local hitsZone = math.abs(sx - zb.x) < zb.width * 0.5 + radius
+		and math.abs(sy - zb.y) < zb.height * 0.5 + radius
+	check(not hitsZone, "south-rim marker cleared away from ZoneBadge at size " .. sizePx)
+	check(
+		math.sqrt(sx * sx + sy * sy) <= sizePx * 0.5 - 7 + 0.01,
+		"adjusted south marker stays inside rim at size " .. sizePx
+	)
+
+	-- North-west rim marker must stay clear of FrontierAlertDot when visible
+	local rimOffset = math.floor(sizePx * 0.146)
+	local fx = -sizePx * 0.5 + rimOffset
+	local fy = -sizePx * 0.5 + rimOffset
+	local nx, ny = MapZones.clampedMinimapOffset(fx, fy, sizePx, radius, {
+		showFrontierDot = true,
+	})
+	local distFrontier = math.sqrt((nx - fx) * (nx - fx) + (ny - fy) * (ny - fy))
+	check(
+		distFrontier >= clearance.frontierDot.radius + radius + 1.5,
+		"north-west marker avoids FrontierAlertDot at size " .. sizePx
+	)
+
+	-- Clear east marker keeps exact offset
+	local ex, ey = MapZones.clampedMinimapOffset(sizePx * 0.25, 0, sizePx, radius, {
+		showFrontierDot = true,
+	})
+	check(
+		math.abs(ex - sizePx * 0.25) < 1e-6 and math.abs(ey) < 1e-6,
+		"unobstructed marker keeps exact position at size " .. sizePx
+	)
 end

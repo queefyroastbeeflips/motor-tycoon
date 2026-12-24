@@ -16,7 +16,6 @@ local Landmarks = require(config:WaitForChild("Landmarks") :: ModuleScript) :: a
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
 local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local Settings = require(config:WaitForChild("Settings") :: ModuleScript) :: any
-local MapLabels = require(shared:WaitForChild("MapLabels") :: ModuleScript) :: any
 
 local client = script.Parent
 local MapZones = require(client:WaitForChild("MapZones"))
@@ -44,11 +43,15 @@ local function computeMapSize(viewport: Vector2): number
 	return math.clamp(math.floor(math.min(viewport.X * 0.92 - 24, maxHeight)), 200, 560)
 end
 
+local function computeTextSize(mapSize: number): number
+	return math.clamp(math.floor(mapSize / 40), 10, 13)
+end
+
 local activeCamera = Workspace.CurrentCamera
 local initialViewport = if activeCamera then activeCamera.ViewportSize else Vector2.new(1280, 720)
 local MAP_SIZE = computeMapSize(initialViewport)
 local LEGEND_WIDTH = 200
-local TEXT_SIZE = math.clamp(math.floor(MAP_SIZE / 40), 9, 13)
+local TEXT_SIZE = computeTextSize(MAP_SIZE)
 
 local PLACES = {
 	{ name = "Westfield", x = 0, z = -170 },
@@ -221,14 +224,23 @@ local function createLockGlyph(
 	return holder
 end
 
-local function label(text: string, position: Vector2, size: number, color: Color3): TextLabel
+local function label(
+	text: string,
+	position: Vector2,
+	size: number,
+	color: Color3,
+	width: number?,
+	height: number?
+): TextLabel
+	local w = math.ceil(width or math.max(18, #text * size * 0.62 + 8))
+	local h = math.ceil(height or (size + 4))
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.AnchorPoint = Vector2.new(0.5, 0.5)
 	l.Position = UDim2.fromOffset(position.X, position.Y)
-	l.Size = UDim2.fromOffset(MapLabels.width(text, size), MapLabels.height(size))
+	l.Size = UDim2.fromOffset(w, h)
 	l.Font = Enum.Font.GothamBold
-	l.TextSize = size
+	l.TextSize = math.max(10, size)
 	l.TextColor3 = color
 	l.TextStrokeTransparency = 0.5
 	l.Text = text
@@ -257,7 +269,11 @@ end
 local regionTiles: { Frame } = {}
 local landmarkMarkers: { GuiObject } = {}
 
-local function renderRegionTile(region: any, open: boolean)
+local function renderRegionTile(
+	region: any,
+	open: boolean,
+	obstacles: { MapZones.PlaceLabelObstacle }
+)
 	local state = MapZones.regionState(region.id, open)
 	local zone = state.zone
 	local bandColor = if zone then zone.bandColor else region.accent
@@ -299,13 +315,15 @@ local function renderRegionTile(region: any, open: boolean)
 		band.BackgroundTransparency = 0.08
 
 		if zone and tileW >= 28 and tileH >= 28 then
-			local badgeH = if MAP_SIZE >= 340 then 16 else 13
+			local badgeH = if MAP_SIZE >= 340 then 16 else 15
 			local badgeW = if zone.assetId ~= ""
-				then badgeH + 22
-				else if MAP_SIZE >= 340 then 32 else 26
+				then badgeH + 24
+				else if MAP_SIZE >= 340 then 36 else math.clamp(tileW - 2, 26, 34)
+			local badgeX = if tileW < 36 then 1 else 4
+			local badgeY = if MAP_SIZE >= 340 then 6 else 5
 			local badge = Instance.new("Frame")
 			badge.Name = "ZoneBadge"
-			badge.Position = UDim2.fromOffset(4, 6)
+			badge.Position = UDim2.fromOffset(badgeX, badgeY)
 			badge.Size = UDim2.fromOffset(badgeW, badgeH)
 			badge.BackgroundColor3 = UiKit.PALETTE.INK
 			badge.BackgroundTransparency = 0.16
@@ -330,7 +348,7 @@ local function renderRegionTile(region: any, open: boolean)
 			else
 				local swatch = Instance.new("Frame")
 				swatch.AnchorPoint = Vector2.new(0, 0.5)
-				swatch.Position = UDim2.new(0, 3, 0.5, 0)
+				swatch.Position = UDim2.new(0, 4, 0.5, 0)
 				swatch.Size = UDim2.fromOffset(6, 6)
 				swatch.BackgroundColor3 = bandColor
 				swatch.BorderSizePixel = 0
@@ -341,15 +359,22 @@ local function renderRegionTile(region: any, open: boolean)
 
 			local tag = Instance.new("TextLabel")
 			tag.BackgroundTransparency = 1
-			tag.Position = UDim2.fromOffset(if zone.assetId ~= "" then badgeH + 1 else 10, 0)
-			tag.Size = UDim2.new(1, -(if zone.assetId ~= "" then badgeH + 2 else 11), 1, 0)
+			tag.Position = UDim2.fromOffset(if zone.assetId ~= "" then badgeH + 2 else 12, 0)
+			tag.Size = UDim2.new(1, -(if zone.assetId ~= "" then badgeH + 4 else 14), 1, 0)
 			tag.Font = UiKit.FONTS.BOLD
-			tag.TextSize = if MAP_SIZE >= 340 then 10 else 8
+			tag.TextSize = 10
 			tag.TextColor3 = UiKit.PALETTE.TEXT
 			tag.TextXAlignment = Enum.TextXAlignment.Center
 			tag.Text = zone.shortTag
 			tag.ZIndex = 5
 			tag.Parent = badge
+
+			table.insert(obstacles, {
+				x = centre.X - tileW * 0.5 + badgeX + badgeW * 0.5,
+				y = centre.Y - tileH * 0.5 + badgeY + badgeH * 0.5,
+				width = badgeW,
+				height = badgeH,
+			})
 		end
 	else
 		local overlay = MapZones.LOCKED_OVERLAY
@@ -385,8 +410,8 @@ local function renderRegionTile(region: any, open: boolean)
 			end
 		end
 
-		local lockPillW = math.clamp(tileW - 8, 36, 86)
-		local lockPillH = if MAP_SIZE >= 340 then 22 else 18
+		local lockPillW = math.clamp(tileW - 4, 26, 88)
+		local lockPillH = if MAP_SIZE >= 340 then 22 else 20
 		local lockPill = Instance.new("Frame")
 		lockPill.Name = "LockBadge"
 		lockPill.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -406,14 +431,14 @@ local function renderRegionTile(region: any, open: boolean)
 		local glyphSize = if MAP_SIZE >= 340 then 12 else 10
 		local glyph = createLockGlyph(lockPill, glyphSize, overlay.borderColor, 5)
 		glyph.AnchorPoint = Vector2.new(0, 0.5)
-		glyph.Position = UDim2.new(0, 5, 0.5, 0)
+		glyph.Position = UDim2.new(0, 4, 0.5, 0)
 
 		local lockText = Instance.new("TextLabel")
 		lockText.BackgroundTransparency = 1
-		lockText.Position = UDim2.fromOffset(glyphSize + 7, 0)
+		lockText.Position = UDim2.fromOffset(glyphSize + 6, 0)
 		lockText.Size = UDim2.new(1, -(glyphSize + 9), 1, 0)
 		lockText.Font = UiKit.FONTS.BOLD
-		lockText.TextSize = if MAP_SIZE >= 340 then 10 else 8
+		lockText.TextSize = 10
 		lockText.TextColor3 = overlay.borderColor
 		lockText.TextXAlignment = Enum.TextXAlignment.Left
 		lockText.TextTruncate = Enum.TextTruncate.AtEnd
@@ -423,20 +448,34 @@ local function renderRegionTile(region: any, open: boolean)
 		lockText.ZIndex = 5
 		lockText.Parent = lockPill
 
+		table.insert(obstacles, {
+			x = centre.X,
+			y = centre.Y,
+			width = lockPillW,
+			height = lockPillH,
+		})
+
 		if tileH >= 58 and MAP_SIZE >= 300 then
 			local sub = Instance.new("TextLabel")
 			sub.BackgroundTransparency = 1
 			sub.AnchorPoint = Vector2.new(0.5, 0)
 			sub.Position = UDim2.new(0.5, 0, 0.5, math.floor(lockPillH / 2) + 3)
-			sub.Size = UDim2.new(1, -8, 0, 12)
+			sub.Size = UDim2.new(1, -8, 0, 14)
 			sub.Font = UiKit.FONTS.BODY
-			sub.TextSize = if MAP_SIZE >= 380 then 10 else 9
+			sub.TextSize = 10
 			sub.TextColor3 = UiKit.PALETTE.MUTED
 			sub.TextStrokeTransparency = 0.45
 			sub.TextTruncate = Enum.TextTruncate.AtEnd
 			sub.Text = region.name
 			sub.ZIndex = 4
 			sub.Parent = tile
+
+			table.insert(obstacles, {
+				x = centre.X,
+				y = centre.Y + math.floor(lockPillH / 2) + 10,
+				width = math.max(24, tileW - 8),
+				height = 14,
+			})
 		end
 	end
 end
@@ -466,8 +505,11 @@ local function build()
 		end
 	end
 
+	local badgeObstacles: { MapZones.PlaceLabelObstacle } = {
+		{ x = MAP_SIZE - 100, y = 18, width = 200, height = 36 },
+	}
 	for _, region in MapZones.visibleRegions() do
-		renderRegionTile(region, open)
+		renderRegionTile(region, open, badgeObstacles)
 	end
 
 	for _, road in Roads.list do
@@ -510,7 +552,7 @@ local function build()
 		end
 	end
 
-	local items = {}
+	local items: { MapZones.PlaceLabelInput } = {}
 	for _, place in PLACES do
 		if not hidden(FRONTIER_PLACES[place.name], open) then
 			local at = toCanvas(place.x, place.z)
@@ -523,13 +565,31 @@ local function build()
 		end
 	end
 	local blank = toCanvas(BLANK_SQUARE.x, BLANK_SQUARE.z)
-	table.insert(items, { name = "?", x = blank.X, y = blank.Y, priority = 100, size = 26 })
-	for _, placed in MapLabels.layout(items, TEXT_SIZE, MAP_SIZE, MAP_SIZE) do
+	table.insert(items, {
+		name = "?",
+		x = blank.X,
+		y = blank.Y,
+		priority = 100,
+		size = if MAP_SIZE >= 380 then 26 else 22,
+		fixed = true,
+	})
+	local minGapX = if MAP_SIZE < 360 then 8 else 6
+	local minGapY = if MAP_SIZE < 360 then 6 else 4
+	local placedLabels = MapZones.layoutPlaceLabels(items, minGapX, minGapY, {
+		canvasWidth = MAP_SIZE,
+		canvasHeight = MAP_SIZE,
+		defaultSize = TEXT_SIZE,
+		obstacles = badgeObstacles,
+		maxNudgeLines = if MAP_SIZE >= 420 then 2 else 1,
+	})
+	for _, placed in placedLabels do
 		local lbl = label(
 			placed.name,
 			Vector2.new(placed.x, placed.y),
 			placed.size,
-			Color3.fromRGB(255, 255, 255)
+			Color3.fromRGB(255, 255, 255),
+			placed.width,
+			placed.height
 		)
 		table.insert(landmarkMarkers, lbl)
 	end
@@ -667,6 +727,12 @@ pinReadout.Text = "Tap map to set pin"
 pinReadout.ZIndex = 12
 pinReadout.Parent = panel
 Instance.new("UICorner", pinReadout).CornerRadius = UDim.new(0, 6)
+do
+	local pinReadoutPad = Instance.new("UIPadding")
+	pinReadoutPad.PaddingLeft = UDim.new(0, 6)
+	pinReadoutPad.PaddingRight = UDim.new(0, 6)
+	pinReadoutPad.Parent = pinReadout
+end
 
 local clearPinBtn = Instance.new("TextButton")
 clearPinBtn.Name = "ClearPin"
@@ -1035,10 +1101,42 @@ player:GetAttributeChangedSignal("WreckStoryLast"):Connect(refreshStory)
 
 local legendOpen = initialViewport.X >= 540
 local userToggledLegend = false
+local refreshAfterResize: (() -> ())? = nil
+
+local function resizeCanvasMarkers()
+	local compact = MAP_SIZE < 340
+	local pinPx = if compact then 16 else 18
+	local rescuePx = if compact then 14 else 16
+	local dotPx = if compact then 10 else 12
+	pinMarker.Size = UDim2.fromOffset(pinPx, pinPx)
+	barnMarker.Size = UDim2.fromOffset(pinPx, pinPx)
+	dot.Size = UDim2.fromOffset(dotPx, dotPx)
+	for _, rm in rescueMarkers do
+		rm.Size = UDim2.fromOffset(rescuePx, rescuePx)
+	end
+end
+resizeCanvasMarkers()
+
+local function clampToCanvas(v: Vector2, halfPx: number): Vector2
+	local pad = math.min(math.floor(MAP_SIZE * 0.25), halfPx + 2)
+	return Vector2.new(
+		math.clamp(v.X, pad, math.max(pad, MAP_SIZE - pad)),
+		math.clamp(v.Y, pad, math.max(pad, MAP_SIZE - pad))
+	)
+end
 
 local function layoutPanel()
 	local cam = Workspace.CurrentCamera
 	local viewport = if cam then cam.ViewportSize else initialViewport
+	local nextMapSize = computeMapSize(viewport)
+	local sizeChanged = nextMapSize ~= MAP_SIZE
+	if sizeChanged then
+		MAP_SIZE = nextMapSize
+		TEXT_SIZE = computeTextSize(MAP_SIZE)
+		scale = MAP_SIZE / math.max(worldWidth, worldDepth)
+		canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
+		resizeCanvasMarkers()
+	end
 	local wideMode = viewport.X >= 540
 	if not userToggledLegend then
 		legendOpen = wideMode
@@ -1114,6 +1212,9 @@ local function layoutPanel()
 	legendList.Size = UDim2.new(1, 0, 0, legendH)
 	local storyH = if storyRow.Visible then storyRow.Size.Y.Offset + 6 else 0
 	legendScroll.CanvasSize = UDim2.fromOffset(0, filterH + 6 + 16 + 6 + legendH + storyH + 6)
+	if sizeChanged and built and refreshAfterResize then
+		refreshAfterResize()
+	end
 end
 
 player:GetAttributeChangedSignal("WreckStoryLast"):Connect(layoutPanel)
@@ -1163,13 +1264,13 @@ local function updateRescuePins()
 		ReplicatedStorage:GetAttribute("WinchActive"),
 		MAX_RESCUE_PINS
 	)
+	local rescueHalf = math.ceil(if MAP_SIZE < 340 then 7 else 8)
 	for i = 1, MAX_RESCUE_PINS do
 		local rm = rescueMarkers[i]
 		local pos = positions[i]
 		if pos then
-			local at = toCanvas(pos.X, pos.Z)
-			rm.Position =
-				UDim2.fromOffset(math.clamp(at.X, 0, MAP_SIZE), math.clamp(at.Y, 0, MAP_SIZE))
+			local at = clampToCanvas(toCanvas(pos.X, pos.Z), rescueHalf)
+			rm.Position = UDim2.fromOffset(at.X, at.Y)
 			rm.Visible = true
 		else
 			rm.Visible = false
@@ -1178,12 +1279,12 @@ local function updateRescuePins()
 end
 
 local function updatePinVisuals()
+	local pinHalf = math.ceil(if MAP_SIZE < 340 then 8 else 9)
 	local barnReady = player:GetAttribute("BarnReady")
 	local barnPos = MapZones.barnPinPosition(barnReady, Workspace:FindFirstChild("HiddenBarn"))
 	if barnPos and (barnReady == true or MapZones.isPinVisible(pinFilters, "waypoint")) then
-		local bAt = toCanvas(barnPos.X, barnPos.Z)
-		barnMarker.Position =
-			UDim2.fromOffset(math.clamp(bAt.X, 0, MAP_SIZE), math.clamp(bAt.Y, 0, MAP_SIZE))
+		local bAt = clampToCanvas(toCanvas(barnPos.X, barnPos.Z), pinHalf)
+		barnMarker.Position = UDim2.fromOffset(bAt.X, bAt.Y)
 		barnMarker.Visible = true
 		barnScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
 	else
@@ -1202,9 +1303,8 @@ local function updatePinVisuals()
 		return
 	end
 	local pin = pinVal :: Vector3
-	local cPos = toCanvas(pin.X, pin.Z)
-	pinMarker.Position =
-		UDim2.fromOffset(math.clamp(cPos.X, 0, MAP_SIZE), math.clamp(cPos.Y, 0, MAP_SIZE))
+	local cPos = clampToCanvas(toCanvas(pin.X, pin.Z), pinHalf)
+	pinMarker.Position = UDim2.fromOffset(cPos.X, cPos.Y)
 	local waypointVisible = MapZones.isPinVisible(pinFilters, "waypoint")
 	pinMarker.Visible = waypointVisible
 	clearPinBtn.Visible = true
@@ -1469,14 +1569,18 @@ local function updateDot()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		local position = toCanvas(root.Position.X, root.Position.Z)
-		dot.Position = UDim2.fromOffset(
-			math.clamp(position.X, 0, MAP_SIZE),
-			math.clamp(position.Y, 0, MAP_SIZE)
-		)
+		local dotHalf = math.ceil(if MAP_SIZE < 340 then 5 else 6)
+		local position = clampToCanvas(toCanvas(root.Position.X, root.Position.Z), dotHalf)
+		dot.Position = UDim2.fromOffset(position.X, position.Y)
 	end
 	updateWreckDots()
 	updatePinVisuals()
+end
+
+refreshAfterResize = function()
+	build()
+	applyPinFilters()
+	updateDot()
 end
 
 local function toggle()

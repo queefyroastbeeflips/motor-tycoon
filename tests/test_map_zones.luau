@@ -427,3 +427,173 @@ do
 	check(#cappedRescues == 3, "rescuePositions honors explicit maxCount=3")
 	check(#MapZones.rescuePositions(winching, true, 0) == 0, "rescuePositions handles maxCount=0")
 end
+
+-- G85: layoutPlaceLabels priority culling/nudging at compact 307 px (360x640) vs spacious 560 px (1920x1080)
+do
+	local function hasOverlap(placed: { any }, gx: number, gy: number): (boolean, string)
+		for i = 1, #placed do
+			for j = i + 1, #placed do
+				local a, b = placed[i], placed[j]
+				if
+					math.abs(a.x - b.x) < (a.width + b.width) * 0.5 + gx
+					and math.abs(a.y - b.y) < (a.height + b.height) * 0.5 + gy
+				then
+					return true, a.name .. " vs " .. b.name
+				end
+			end
+		end
+		return false, ""
+	end
+
+	local function hasNamed(placed: { any }, name: string): boolean
+		for _, p in placed do
+			if p.name == name then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function insideCanvas(placed: { any }, w: number, h: number): boolean
+		for _, p in placed do
+			if p.x - p.width * 0.5 < -0.01 or p.x + p.width * 0.5 > w + 0.01 then
+				return false
+			end
+			if p.y - p.height * 0.5 < -0.01 or p.y + p.height * 0.5 > h + 0.01 then
+				return false
+			end
+		end
+		return true
+	end
+
+	-- Priority ordering & tie-break determinism
+	local stacked = MapZones.layoutPlaceLabels({
+		{ name = "MinorSpot", x = 100, y = 100, priority = 2 },
+		{ name = "MajorHub", x = 100, y = 100, priority = 10 },
+	}, 6, 4, { canvasWidth = 307, canvasHeight = 307, defaultSize = 10, maxNudgeLines = 0 })
+	check(
+		#stacked == 1 and stacked[1].name == "MajorHub",
+		"layoutPlaceLabels keeps higher-priority label when nudging is disabled"
+	)
+
+	local tied = MapZones.layoutPlaceLabels({
+		{ name = "Alpha", x = 80, y = 80, priority = 5 },
+		{ name = "Beta", x = 80, y = 80, priority = 5 },
+	}, 6, 4, { canvasWidth = 307, canvasHeight = 307, defaultSize = 10, maxNudgeLines = 0 })
+	check(
+		#tied == 1 and tied[1].name == "Alpha",
+		"layoutPlaceLabels breaks equal-priority ties deterministically"
+	)
+
+	local MAP = Regions.MAP
+	local allPlaces = {
+		{ name = "Westfield", x = 0, z = -170, priority = 10 },
+		{ name = "Town Square", x = 170, z = 80, priority = 8 },
+		{ name = "Speedway", x = 560, z = -310, priority = 6 },
+		{ name = "Stunt Park", x = 860, z = -340, priority = 6 },
+		{ name = "Salvage Junction", x = -120, z = 560, priority = 7 },
+		{ name = "Wind Farm", x = 210, z = 1010, priority = 5 },
+		{ name = "Fire Lookout", x = -1180, z = 1640, priority = 5 },
+		{ name = "Ridge Sawmill", x = -640, z = 1110, priority = 5 },
+		{ name = "Iron Crane", x = 1330, z = 1560, priority = 5 },
+		{ name = "Crusher Quarry", x = 250, z = 700, priority = 6 },
+		{ name = "Lake Rust", x = -260, z = 780, priority = 6 },
+		{ name = "Ironworks", x = 900, z = 1300, priority = 9 },
+		{ name = "Pine Ridge", x = -850, z = 1350, priority = 9 },
+	}
+
+	local function buildItems(mapSize: number, qSize: number)
+		local sc = mapSize / math.max(MAP.maxX - MAP.minX, MAP.maxZ - MAP.minZ)
+		local items: { any } = {}
+		for _, p in allPlaces do
+			table.insert(items, {
+				name = p.name,
+				x = (p.x - MAP.minX) * sc,
+				y = (MAP.maxZ - p.z) * sc,
+				priority = p.priority,
+			})
+		end
+		table.insert(items, {
+			name = "?",
+			x = (1250 - MAP.minX) * sc,
+			y = (MAP.maxZ + 250) * sc,
+			priority = 100,
+			size = qSize,
+			fixed = true,
+		})
+		return items, sc
+	end
+
+	-- Compact phone canvas (360x640 -> MAP_SIZE = 307)
+	local items307, scale307 = buildItems(307, 22)
+	local wfCenterX = (0 - MAP.minX) * scale307
+	local wfCenterY = (MAP.maxZ + 20) * scale307
+	local obstacles307 = {
+		{ x = 307 - 100, y = 18, width = 200, height = 36 },
+		{ x = wfCenterX - 10, y = wfCenterY - 10, width = 30, height = 15 },
+	}
+	local placed307 = MapZones.layoutPlaceLabels(items307, 8, 6, {
+		canvasWidth = 307,
+		canvasHeight = 307,
+		defaultSize = 10,
+		obstacles = obstacles307,
+		maxNudgeLines = 1,
+	})
+	local hit307, pair307 = hasOverlap(placed307, 8, 6)
+	check(not hit307, "307 px phone layout has zero label overlaps: " .. pair307)
+	check(insideCanvas(placed307, 307, 307), "307 px phone layout stays inside canvas")
+	for _, p in placed307 do
+		check(p.size >= 10, "307 px phone label >= 10 px: " .. p.name)
+		for _, obs in obstacles307 do
+			local obsHit = math.abs(p.x - obs.x) < (p.width + obs.width) * 0.5 + 4
+				and math.abs(p.y - obs.y) < (p.height + obs.height) * 0.5 + 3
+			if not (p.name == "?") then
+				check(not obsHit, "307 px label avoids badge/header obstacle: " .. p.name)
+			end
+		end
+	end
+	for _, hub in { "?", "Westfield", "Ironworks", "Pine Ridge", "Town Square", "Salvage Junction" } do
+		check(hasNamed(placed307, hub), "307 px phone layout preserves key hub label: " .. hub)
+	end
+
+	-- Spacious desktop canvas (1920x1080 -> MAP_SIZE = 560)
+	local items560 = buildItems(560, 26)
+	local placed560 = MapZones.layoutPlaceLabels(items560, 6, 4, {
+		canvasWidth = 560,
+		canvasHeight = 560,
+		defaultSize = 13,
+		maxNudgeLines = 2,
+	})
+	local hit560, pair560 = hasOverlap(placed560, 6, 4)
+	check(not hit560, "560 px desktop layout has zero label overlaps: " .. pair560)
+	check(insideCanvas(placed560, 560, 560), "560 px desktop layout stays inside canvas")
+	check(
+		#placed560 == #items560,
+		"560 px desktop layout fits all " .. tostring(#items560) .. " open labels cleanly"
+	)
+	check(#placed307 <= #placed560, "compact 307 px layout culls or matches spacious 560 px count")
+end
+
+-- G85: MapScreen.client.luau static wiring checks for label de-overlap and >= 10 px legible labels
+if type(CLIENT_SOURCES) == "table" then
+	local mapSrc = CLIENT_SOURCES["MapScreen.client.luau"]
+	if mapSrc then
+		check(
+			string.find(mapSrc, "MapZones.layoutPlaceLabels", 1, true) ~= nil,
+			"MapScreen.client.luau wires MapZones.layoutPlaceLabels"
+		)
+		check(
+			string.find(mapSrc, "math.clamp(math.floor(mapSize / 40), 10, 13)", 1, true) ~= nil,
+			"MapScreen.client.luau enforces >= 10 px minimum map place label size"
+		)
+		check(
+			string.find(mapSrc, "tag.TextSize = 10", 1, true) ~= nil
+				and string.find(mapSrc, "lockText.TextSize = 10", 1, true) ~= nil,
+			"MapScreen.client.luau enforces >= 10 px region and lock badge labels"
+		)
+		check(
+			string.find(mapSrc, "refreshAfterResize", 1, true) ~= nil,
+			"MapScreen.client.luau rebuilds layout cleanly when ViewportSize changes"
+		)
+	end
+end

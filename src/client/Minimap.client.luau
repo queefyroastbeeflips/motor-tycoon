@@ -30,9 +30,18 @@ end
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local cameraAtStart = Workspace.CurrentCamera
-local shortAtStart = cameraAtStart ~= nil and cameraAtStart.ViewportSize.Y < 500
-local SIZE = if shortAtStart then 100 elseif isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+
+local function currentSize(): number
+	local camera = Workspace.CurrentCamera
+	if camera and camera.ViewportSize.Y < 500 then
+		return 100
+	end
+	local narrow = camera ~= nil and camera.ViewportSize.X < 500
+	return if isPhone or narrow then Minimap.SIZE_PHONE else Minimap.SIZE_PC
+end
+
+local SIZE = currentSize()
+local initialClearance = MapZones.minimapClearance(SIZE)
 local GOLD = Color3.fromRGB(255, 205, 60)
 local WILD_COLOR = Color3.fromRGB(140, 156, 108)
 
@@ -79,7 +88,8 @@ local zoneBadge = Instance.new("Frame")
 zoneBadge.Name = "ZoneBadge"
 zoneBadge.AnchorPoint = Vector2.new(0.5, 1)
 zoneBadge.Position = UDim2.new(0.5, 0, 1, -8)
-zoneBadge.Size = UDim2.fromOffset(if SIZE <= 105 then 54 elseif SIZE <= 130 then 70 else 94, 15)
+zoneBadge.Size =
+	UDim2.fromOffset(initialClearance.zoneBadge.width, initialClearance.zoneBadge.height)
 zoneBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
 zoneBadge.BackgroundTransparency = 0.22
 zoneBadge.ZIndex = 5
@@ -94,7 +104,7 @@ zoneStroke.Parent = zoneBadge
 local zoneDot = Instance.new("Frame")
 zoneDot.Name = "ZoneDot"
 zoneDot.AnchorPoint = Vector2.new(0, 0.5)
-zoneDot.Position = UDim2.new(0, 4, 0.5, 0)
+zoneDot.Position = UDim2.new(0, 5, 0.5, 0)
 zoneDot.Size = UDim2.fromOffset(6, 6)
 zoneDot.BackgroundColor3 = WILD_COLOR
 zoneDot.BorderSizePixel = 0
@@ -105,10 +115,10 @@ Instance.new("UICorner", zoneDot).CornerRadius = UDim.new(1, 0)
 local zoneLabel = Instance.new("TextLabel")
 zoneLabel.Name = "ZoneLabel"
 zoneLabel.BackgroundTransparency = 1
-zoneLabel.Position = UDim2.fromOffset(12, 0)
-zoneLabel.Size = UDim2.new(1, -15, 1, 0)
+zoneLabel.Position = UDim2.fromOffset(13, 0)
+zoneLabel.Size = UDim2.new(1, -16, 1, 0)
 zoneLabel.Font = Enum.Font.GothamBold
-zoneLabel.TextSize = if SIZE <= 105 then 8 else 9
+zoneLabel.TextSize = 10
 zoneLabel.TextColor3 = Color3.fromRGB(238, 242, 246)
 zoneLabel.TextXAlignment = Enum.TextXAlignment.Left
 zoneLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -143,8 +153,9 @@ frontierBang.ZIndex = 11
 frontierBang.Parent = frontierDot
 
 local function positionFrontierDot()
-	local rimOffset = math.floor(SIZE * 0.146)
-	frontierDot.Position = UDim2.new(1, -14 - SIZE + rimOffset, 0, 14 + rimOffset)
+	local clearance = MapZones.minimapClearance(SIZE)
+	frontierDot.Position =
+		UDim2.new(1, clearance.frontierDotOffset.x, 0, clearance.frontierDotOffset.y)
 end
 positionFrontierDot()
 
@@ -152,12 +163,11 @@ positionFrontierDot()
 local pinDistBadge = Instance.new("TextLabel")
 pinDistBadge.Name = "PinDistanceBadge"
 pinDistBadge.AnchorPoint = Vector2.new(1, 1)
-pinDistBadge.Position = UDim2.new(1, -14 - SIZE - 6, 0, 14 + SIZE - 4)
-pinDistBadge.Size = UDim2.fromOffset(72, 18)
 pinDistBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
 pinDistBadge.BackgroundTransparency = 0.18
 pinDistBadge.Font = Enum.Font.GothamBold
 pinDistBadge.TextSize = 10
+pinDistBadge.TextTruncate = Enum.TextTruncate.AtEnd
 pinDistBadge.TextColor3 = GOLD
 pinDistBadge.Text = ""
 pinDistBadge.Visible = false
@@ -165,12 +175,24 @@ pinDistBadge.ZIndex = 10
 pinDistBadge.Parent = gui
 Instance.new("UICorner", pinDistBadge).CornerRadius = UDim.new(0, 6)
 do
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 5)
+	pad.PaddingRight = UDim.new(0, 5)
+	pad.Parent = pinDistBadge
 	local ps = Instance.new("UIStroke")
 	ps.Color = GOLD
 	ps.Thickness = 1
 	ps.Transparency = 0.4
 	ps.Parent = pinDistBadge
 end
+
+local function positionPinDistBadge()
+	local clearance = MapZones.minimapClearance(SIZE)
+	pinDistBadge.Position = UDim2.new(1, clearance.pinBadgeOffset.x, 0, clearance.pinBadgeOffset.y)
+	pinDistBadge.Size =
+		UDim2.fromOffset(clearance.pinBadgeSize.width, clearance.pinBadgeSize.height)
+end
+positionPinDistBadge()
 
 local function marker(
 	name: string,
@@ -207,14 +229,38 @@ local function marker(
 	return m
 end
 
+local scaledMarkers: { { icon: GuiObject, baseSize: number } } = {}
+
+local function registerScaledMarker(icon: GuiObject, baseSize: number)
+	table.insert(scaledMarkers, { icon = icon, baseSize = baseSize })
+end
+
+local function scaledMarkerPx(baseSize: number): number
+	local s = MapZones.minimapClearance(SIZE).markerScale
+	return math.max(10, math.floor(baseSize * s + 0.5))
+end
+
+local function applyMarkerScale()
+	for _, entry in scaledMarkers do
+		local px = scaledMarkerPx(entry.baseSize)
+		entry.icon.Size = UDim2.fromOffset(px, px)
+	end
+end
+
 local you = marker("You", 18, Color3.new(1, 1, 1), "^", 9)
 you.Position = UDim2.fromScale(0.5, 0.5)
 you.Visible = true
+registerScaledMarker(you, 18)
 local truckIcon = marker("Truck", 12, Color3.fromRGB(90, 170, 255), nil, 6)
+registerScaledMarker(truckIcon, 12)
 local dealerIcon = marker("Dealer", 16, Color3.fromRGB(110, 210, 120), "$", 6)
+registerScaledMarker(dealerIcon, 16)
 local yardIcon = marker("Yard", 16, Color3.fromRGB(240, 240, 240), "Y", 6)
+registerScaledMarker(yardIcon, 16)
 local goalIcon = marker("Goal", 18, GOLD, "*", 8)
+registerScaledMarker(goalIcon, 18)
 local barnIcon = marker("Barn", 16, Color3.fromRGB(255, 190, 50), "B", 7)
+registerScaledMarker(barnIcon, 16)
 local barnScale = Instance.new("UIScale")
 barnScale.Name = "BarnScale"
 barnScale.Parent = barnIcon
@@ -226,14 +272,32 @@ local MAX_RESCUES = 8
 local rescueIcons: { GuiObject } = {}
 for i = 1, MAX_RESCUES do
 	rescueIcons[i] = marker("Rescue_" .. i, 13, Color3.fromRGB(255, 165, 50), "!", 7)
+	registerScaledMarker(rescueIcons[i], 13)
 end
+local pinIcon = marker("WaypointPin", 13, Color3.fromRGB(255, 205, 60), "P", 7)
+registerScaledMarker(pinIcon, 13)
+do
+	local sc = Instance.new("UIScale")
+	sc.Name = "PinScale"
+	sc.Parent = pinIcon
+end
+applyMarkerScale()
 
-local function put(icon: GuiObject, from: Vector3, at: Vector3?)
+local function put(icon: GuiObject, from: Vector3, at: Vector3?, avoidChrome: boolean?)
 	if not at then
 		icon.Visible = false
 		return
 	end
 	local x, y = Minimap.place(at.X - from.X, at.Z - from.Z, SIZE)
+	if avoidChrome then
+		local markerRadius = math.max(5, icon.Size.X.Offset * 0.5)
+		local clearance = MapZones.minimapClearance(SIZE, { showFrontierDot = frontierDot.Visible })
+		x, y = MapZones.clampedMinimapOffset(x, y, SIZE, markerRadius, {
+			showFrontierDot = frontierDot.Visible,
+			zoneBadgeWidth = clearance.zoneBadge.width,
+			zoneBadgeHeight = clearance.zoneBadge.height,
+		})
+	end
 	icon.Position = UDim2.new(0.5, x, 0.5, y)
 	icon.Visible = true
 end
@@ -288,23 +352,37 @@ local function bigPanelOpen(): boolean
 	return false
 end
 
-local function currentSize(): number
-	local camera = Workspace.CurrentCamera
-	if camera and camera.ViewportSize.Y < 500 then
-		return 100
+-- The Explored chip (HudDock puts it top right) moves under the map.
+local function moveChip()
+	for _, screen in playerGui:GetChildren() do
+		local chip = screen:IsA("ScreenGui") and screen:FindFirstChild("ExploredLabel")
+		if chip and chip:IsA("GuiObject") then
+			local want = UDim2.new(1, -14, 0, 14 + SIZE + 6)
+			if chip.Position ~= want then
+				chip.Position = want
+			end
+		end
 	end
-	return if isPhone then Minimap.SIZE_PHONE else Minimap.SIZE_PC
 end
+
+local lastFrom: Vector3? = nil
+local refreshMarkers: ((Vector3) -> ())? = nil
 
 local function updateRingSize()
 	local target = currentSize()
 	if target ~= SIZE then
 		SIZE = target
+		local clearance = MapZones.minimapClearance(SIZE)
 		ring.Size = UDim2.fromOffset(SIZE, SIZE)
-		zoneBadge.Size =
-			UDim2.fromOffset(if SIZE <= 105 then 54 elseif SIZE <= 130 then 70 else 94, 15)
-		zoneLabel.TextSize = if SIZE <= 105 then 8 else 9
+		zoneBadge.Size = UDim2.fromOffset(clearance.zoneBadge.width, clearance.zoneBadge.height)
+		zoneLabel.TextSize = 10
 		positionFrontierDot()
+		positionPinDistBadge()
+		applyMarkerScale()
+		moveChip()
+		if ring.Visible and lastFrom and refreshMarkers then
+			refreshMarkers(lastFrom)
+		end
 	end
 end
 
@@ -324,19 +402,6 @@ do
 	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 		bindCamera(Workspace.CurrentCamera)
 	end)
-end
-
--- The Explored chip (HudDock puts it top right) moves under the map.
-local function moveChip()
-	for _, screen in playerGui:GetChildren() do
-		local chip = screen:IsA("ScreenGui") and screen:FindFirstChild("ExploredLabel")
-		if chip and chip:IsA("GuiObject") then
-			local want = UDim2.new(1, -14, 0, 14 + SIZE + 6)
-			if chip.Position ~= want then
-				chip.Position = want
-			end
-		end
-	end
 end
 
 local function updateZoneAccent(from: Vector3)
@@ -377,40 +442,26 @@ ring.Activated:Connect(function()
 	end
 end)
 
-local steps = 0
-while true do
-	task.wait(Minimap.STEP)
-	steps += 1
-	if steps % 5 == 0 then
-		moveChip()
-	end
-	ring.Visible = not bigPanelOpen()
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not ring.Visible or not root or not root:IsA("BasePart") then
-		frontierDot.Visible = false
-		continue
-	end
-	local from = root.Position
+refreshMarkers = function(from: Vector3)
 	updateZoneAccent(from)
 	local camera = Workspace.CurrentCamera
 	if camera then
 		local look = camera.CFrame.LookVector
 		you.Rotation = Minimap.heading(look.X, look.Z)
 	end
-	put(truckIcon, from, positionOf(ownTruck()))
+	put(truckIcon, from, positionOf(ownTruck()), true)
 	local field = Workspace:FindFirstChild("WestfieldStarterField")
-	put(dealerIcon, from, positionOf(field and field:FindFirstChild("LocalScrapDealer")))
-	put(yardIcon, from, positionOf(Workspace:FindFirstChild("Yard_" .. player.UserId)))
+	put(dealerIcon, from, positionOf(field and field:FindFirstChild("LocalScrapDealer")), true)
+	put(yardIcon, from, positionOf(Workspace:FindFirstChild("Yard_" .. player.UserId)), true)
 	local goal = player:GetAttribute("GuideTarget")
-	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil)
+	put(goalIcon, from, if typeof(goal) == "Vector3" then goal else nil, true)
 
 	-- Hidden barn garage-key ping (C67): visible and pulsing while BarnReady == true and HiddenBarn exists.
 	local barnPos = MapZones.barnPinPosition(
 		player:GetAttribute("BarnReady"),
 		Workspace:FindFirstChild("HiddenBarn")
 	)
-	put(barnIcon, from, barnPos)
+	put(barnIcon, from, barnPos, true)
 	if barnPos then
 		barnScale.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
 	else
@@ -424,37 +475,47 @@ while true do
 		MAX_RESCUES
 	)
 	for i, icon in rescueIcons do
-		put(icon, from, rescues[i])
+		put(icon, from, rescues[i], true)
 	end
 
-	-- Waypoint pin indicator (clamped to rim edge when outside range) + distance readout (G31).
+	-- Waypoint pin indicator (clamped clear of rim/ZoneBadge/FrontierAlertDot) + distance readout (G31).
 	local pinAttr = player:GetAttribute("MapPinPos")
-	local pinIcon = ring:FindFirstChild("WaypointPin") :: GuiObject?
-	if not pinIcon then
-		pinIcon = marker("WaypointPin", 13, Color3.fromRGB(255, 205, 60), "P", 7)
-		local sc = Instance.new("UIScale")
-		sc.Name = "PinScale"
-		sc.Parent = pinIcon
-	end
-	if typeof(pinAttr) == "Vector3" and pinIcon then
+	if typeof(pinAttr) == "Vector3" then
 		local pv = pinAttr :: Vector3
-		local px, py = Minimap.place(pv.X - from.X, pv.Z - from.Z, SIZE)
-		local half = SIZE * 0.5
-		pinIcon.Position = UDim2.fromOffset(half + px, half + py)
-		pinIcon.Visible = true
+		put(pinIcon, from, pv, true)
 		local sc = pinIcon:FindFirstChild("PinScale")
 		if sc and sc:IsA("UIScale") then
 			sc.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
 		end
-		pinDistBadge.Position = UDim2.new(1, -14 - SIZE - 6, 0, 14 + SIZE - 4)
+		positionPinDistBadge()
 		pinDistBadge.Text =
 			string.format("%d m", MapZones.distanceMeters(pv.X - from.X, pv.Z - from.Z))
 		pinDistBadge.Visible = true
 	else
-		if pinIcon then
-			pinIcon.Visible = false
-		end
+		pinIcon.Visible = false
 		pinDistBadge.Visible = false
+	end
+end
+
+local steps = 0
+while true do
+	task.wait(Minimap.STEP)
+	steps += 1
+	if steps % 5 == 0 then
+		moveChip()
+	end
+	ring.Visible = not bigPanelOpen()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not ring.Visible or not root or not root:IsA("BasePart") then
+		frontierDot.Visible = false
+		pinDistBadge.Visible = false
+		continue
+	end
+	local from = root.Position
+	lastFrom = from
+	if refreshMarkers then
+		refreshMarkers(from)
 	end
 	-- Wrecks: tagged salvage whose type is a wreck, nearest 30 within range.
 	local wrecks: { { p: Vector3, rare: boolean } } = {}
