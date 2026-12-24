@@ -695,4 +695,69 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
+
+	-- 8. Mobile HUD Season 1 quick-access contracts in MenuToggle (G74).
+	local menuSrc = CLIENT_SOURCES["MenuToggle.client.luau"]
+	check(menuSrc ~= nil, "MenuToggle.client.luau present for G74 Season 1 quick-access audit")
+	if menuSrc then
+		check(string.find(menuSrc, "Strings", 1, true) ~= nil, "MenuToggle uses Strings")
+		check(
+			string.find(menuSrc, "UiKit.enforce", 1, true) ~= nil,
+			"MenuToggle uses UiKit.enforce"
+		)
+		check(
+			string.find(menuSrc, "AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil,
+			"MenuToggle sets MenuGrid AutomaticSize = Y for dynamic Season 1 rows"
+		)
+		local cellWStr, cellHStr =
+			string.match(menuSrc, "CellSize%s*=%s*UDim2%.fromOffset%(%s*(%d+)%s*,%s*(%d+)%s*%)")
+		local cellW, cellH = tonumber(cellWStr), tonumber(cellHStr)
+		check(
+			cellW ~= nil and cellH ~= nil and cellW >= 44 and cellH >= 44,
+			"MenuToggle UIGridLayout CellSize >= 44 px"
+		)
+		check(
+			string.find(menuSrc, "TextWrapped = true", 1, true) ~= nil
+				and string.find(menuSrc, "UITextSizeConstraint", 1, true) ~= nil,
+			"MenuToggle wraps and constrains Season 1 tile labels"
+		)
+		for _, spec in
+			{
+				{
+					gui = "SeasonPassUi",
+					ev = "ToggleSeasonPass",
+					key = "PASS_TITLE",
+					attr = "PassOn",
+				},
+				{ gui = "CrewUi", ev = "ToggleCrew", key = "CREW_TITLE", attr = "CrewOn" },
+				{ gui = "QuestUi", ev = "ToggleQuests", key = "QUEST_TITLE", attr = "QuestOn" },
+				{
+					gui = "SkillsUi",
+					ev = "ToggleSkills",
+					key = "SKILLS_TITLE",
+					attr = "SkillCount_",
+				},
+				{
+					gui = "LegacyUi",
+					ev = "ToggleLegacy",
+					key = "LEGACY_TITLE",
+					attr = "LegacyStars",
+				},
+			}
+		do
+			check(
+				string.find(menuSrc, spec.gui, 1, true) ~= nil
+					and string.find(menuSrc, spec.ev, 1, true) ~= nil,
+				"MenuToggle wires Season 1 tile to " .. spec.gui .. "." .. spec.ev
+			)
+			check(
+				string.find(menuSrc, spec.key, 1, true) ~= nil,
+				"MenuToggle uses Strings key " .. spec.key
+			)
+			check(
+				string.find(menuSrc, spec.attr, 1, true) ~= nil,
+				"MenuToggle gates Season 1 tile by " .. spec.attr
+			)
+		end
+	end
 end

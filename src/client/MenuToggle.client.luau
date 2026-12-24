@@ -7,6 +7,8 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -72,14 +74,15 @@ local function compact(): boolean
 	return camera.ViewportSize.Y < 500 or camera.ViewportSize.X < 500
 end
 
--- Open menu: the six buttons sit in one tidy grid under the Menu button. A UIGridLayout sets their cell size and place, so
--- their own Position and Size (which other scripts keep setting for the desktop layout) are left alone and come back
--- untouched when the buttons go home.
+-- Open menu: the corner buttons and active Season 1 quick-open tiles sit in one tidy grid under the Menu button.
+-- A UIGridLayout sets their cell size and place, so corner buttons' own Position and Size (which other scripts keep
+-- setting for the desktop layout) are left alone and come back untouched when they go home.
 local grid = Instance.new("Frame")
 grid.Name = "MenuGrid"
 grid.BackgroundTransparency = 1
 grid.Position = UDim2.fromOffset(70, 104)
-grid.Size = UDim2.fromOffset(276, 150) -- three rows: six buttons plus Settings
+grid.Size = UDim2.fromOffset(276, 0)
+grid.AutomaticSize = Enum.AutomaticSize.Y
 grid.Visible = false
 grid.Parent = gui
 local gridLayout = Instance.new("UIGridLayout")
@@ -88,7 +91,85 @@ gridLayout.CellPadding = UDim2.fromOffset(6, 6)
 gridLayout.SortOrder = Enum.SortOrder.Name
 gridLayout.Parent = grid
 
+type SeasonTileSpec = {
+	name: string,
+	order: number,
+	labelKey: string,
+	guiName: string,
+	eventName: string,
+	isEnabled: () -> boolean,
+}
+
+local function hasSkillCountAttribute(): boolean
+	for attrName, value in player:GetAttributes() do
+		if string.sub(attrName, 1, 11) == "SkillCount_" and typeof(value) == "number" then
+			return true
+		end
+	end
+	return false
+end
+
+local SEASON_TILES: { SeasonTileSpec } = {
+	{
+		name = "Z_Season_Pass",
+		order = 101,
+		labelKey = "PASS_TITLE",
+		guiName = "SeasonPassUi",
+		eventName = "ToggleSeasonPass",
+		isEnabled = function(): boolean
+			return player:GetAttribute("PassOn") == true
+		end,
+	},
+	{
+		name = "Z_Season_Crew",
+		order = 102,
+		labelKey = "CREW_TITLE",
+		guiName = "CrewUi",
+		eventName = "ToggleCrew",
+		isEnabled = function(): boolean
+			return player:GetAttribute("CrewOn") == true
+		end,
+	},
+	{
+		name = "Z_Season_Quests",
+		order = 103,
+		labelKey = "QUEST_TITLE",
+		guiName = "QuestUi",
+		eventName = "ToggleQuests",
+		isEnabled = function(): boolean
+			return player:GetAttribute("QuestOn") == true
+		end,
+	},
+	{
+		name = "Z_Season_Skills",
+		order = 104,
+		labelKey = "SKILLS_TITLE",
+		guiName = "SkillsUi",
+		eventName = "ToggleSkills",
+		isEnabled = hasSkillCountAttribute,
+	},
+	{
+		name = "Z_Season_Legacy",
+		order = 105,
+		labelKey = "LEGACY_TITLE",
+		guiName = "LegacyUi",
+		eventName = "ToggleLegacy",
+		isEnabled = function(): boolean
+			return typeof(player:GetAttribute("LegacyStars")) == "number"
+		end,
+	},
+}
+
+local seasonButtons: { { button: TextButton, isEnabled: () -> boolean } } = {}
+
+local function refreshSeasonButtons()
+	for _, entry in seasonButtons do
+		entry.button.Visible = entry.isEnabled()
+	end
+end
+
 local function apply()
+	refreshSeasonButtons()
 	local isCompact = compact()
 	menu.Visible = isCompact
 	menu.Text = if collapsed then "Menu" else "Close"
@@ -131,6 +212,75 @@ local function apply()
 		end
 	end
 end
+
+for _, spec in SEASON_TILES do
+	local btn = Instance.new("TextButton")
+	btn.Name = spec.name
+	btn.LayoutOrder = spec.order
+	btn.Size = UDim2.fromOffset(88, 44)
+	btn.BackgroundColor3 = P.CARD
+	btn.BorderSizePixel = 0
+	btn.TextColor3 = P.GOLD
+	btn.Font = UiKit.FONTS.BOLD
+	btn.TextSize = 14
+	btn.TextScaled = true
+	btn.TextWrapped = true
+	btn.Text = Strings.t(spec.labelKey)
+	btn.Visible = false
+	btn.Parent = grid
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 8)
+	btnCorner.Parent = btn
+
+	local btnStroke = Instance.new("UIStroke")
+	btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	btnStroke.Color = P.GOLD
+	btnStroke.Thickness = 1
+	btnStroke.Transparency = 0.35
+	btnStroke.Parent = btn
+
+	local btnPad = Instance.new("UIPadding")
+	btnPad.PaddingLeft = UDim.new(0, 4)
+	btnPad.PaddingRight = UDim.new(0, 4)
+	btnPad.PaddingTop = UDim.new(0, 2)
+	btnPad.PaddingBottom = UDim.new(0, 2)
+	btnPad.Parent = btn
+
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MinTextSize = 11
+	textLimit.MaxTextSize = 14
+	textLimit.Parent = btn
+
+	UiKit.wireFeedback(btn, "click")
+	btn.Activated:Connect(function()
+		if not collapsed then
+			collapsed = true
+			apply()
+		end
+		local targetGui = playerGui:FindFirstChild(spec.guiName)
+		local ev = if targetGui then targetGui:FindFirstChild(spec.eventName) else nil
+		if ev and ev:IsA("BindableEvent") then
+			ev:Fire()
+		end
+	end)
+
+	table.insert(seasonButtons, {
+		button = btn,
+		isEnabled = spec.isEnabled,
+	})
+end
+
+for _, attrName in { "PassOn", "CrewOn", "QuestOn", "LegacyStars" } do
+	player:GetAttributeChangedSignal(attrName):Connect(refreshSeasonButtons)
+end
+player.AttributeChanged:Connect(function(attrName: string)
+	if string.sub(attrName, 1, 11) == "SkillCount_" then
+		refreshSeasonButtons()
+	end
+end)
+refreshSeasonButtons()
+
 menu.Activated:Connect(function()
 	collapsed = not collapsed
 	apply()
