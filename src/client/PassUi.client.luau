@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Helper = require(script.Parent:WaitForChild("PassHelper"))
@@ -66,7 +67,7 @@ end
 
 local title = label(8, 28, 20, P.GOLD)
 local levelText = label(40, 20, 15, P.TEXT)
-local countdown = label(60, 18, 13, P.MUTED)
+local countdown = label(60, 20, 14, P.MUTED)
 
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 84)
@@ -132,25 +133,28 @@ local function cellButton(
 	track: string,
 	c: Helper.Cell
 )
+	local isPremium = track == "premium"
+	local hasReward = IconSheet.hasSeasonReward(level, isPremium, c.bolts, c.coins)
+	local iconKey = IconSheet.keyForSeasonReward(level, isPremium, c.bolts, c.coins)
+	local locked = c.state == "locked" or c.state == "premium"
+
 	local b = Instance.new("TextButton")
 	b.Position = pos
 	b.Size = UDim2.new(0.5, -3, 1, 0)
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = 13
-	b.TextWrapped = true
+	b.TextSize = 14
+	b.Text = ""
 	b.BorderSizePixel = 0
 	b.BackgroundColor3 = if c.state == "ready"
 		then P.ROW_ACTIVE
 		elseif c.state == "claimed" then P.ROW
 		else P.INK
-	b.TextColor3 = if c.state == "ready"
+	local textColor = if c.state == "ready"
 		then P.GOLD
 		elseif c.state == "claimed" then P.TEXT
 		else P.MUTED
-	local tag = STATE_TEXT[c.state]
-	b.Text = (if track == "free" then "Free " else "Pass ")
-		.. c.text
-		.. (if tag ~= "" then " [" .. tag .. "]" else " [Claim]")
+	b.TextColor3 = textColor
+	b:SetAttribute("RewardIcon", if hasReward then iconKey else "")
 	b.Active = c.state == "ready"
 	b.Selectable = c.state == "ready"
 	b.AutoButtonColor = c.state == "ready"
@@ -167,6 +171,33 @@ local function cellButton(
 		else P.ROW
 	bStroke.Transparency = if c.state == "ready" then 0.1 else 0.3
 	bStroke.Parent = b
+
+	if hasReward then
+		local iconAccent = if c.state == "ready"
+			then P.GOLD
+			elseif c.state == "claimed" then P.GREEN
+			else P.MUTED
+		IconSheet.createIconBadge(b, iconKey, 30, UDim2.new(0, 5, 0.5, -15), iconAccent, locked)
+	end
+
+	local tag = STATE_TEXT[c.state]
+	local textX = if hasReward then 40 else 8
+	local rewardLabel = Instance.new("TextLabel")
+	rewardLabel.Name = "RewardLabel"
+	rewardLabel.BackgroundTransparency = 1
+	rewardLabel.Position = UDim2.fromOffset(textX, 2)
+	rewardLabel.Size = UDim2.new(1, -(textX + 4), 1, -4)
+	rewardLabel.Font = UiKit.FONTS.BODY
+	rewardLabel.TextSize = 14
+	rewardLabel.TextWrapped = true
+	rewardLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	rewardLabel.TextXAlignment = Enum.TextXAlignment.Left
+	rewardLabel.TextColor3 = textColor
+	rewardLabel.Text = (if track == "free" then "Free " else "Pass ")
+		.. c.text
+		.. (if tag ~= "" then " [" .. tag .. "]" else " [Claim]")
+	rewardLabel.Parent = b
+
 	if c.state == "ready" then
 		if not firstReady then
 			firstReady = b
@@ -208,7 +239,7 @@ local function render()
 	for _, row in Helper.rows(SeasonPass, xp, tier, attr("PassPremium") == true, attr("PassClaims")) do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
-		item.Size = UDim2.new(1, -8, 0, 52)
+		item.Size = UDim2.new(1, -8, 0, 58)
 		item.BackgroundColor3 = P.CARD
 		item.BorderSizePixel = 0
 		item.Parent = list
@@ -225,17 +256,17 @@ local function render()
 		local num = Instance.new("TextLabel")
 		num.BackgroundTransparency = 1
 		num.Position = UDim2.fromOffset(4, 4)
-		num.Size = UDim2.new(0, 24, 1, -8)
+		num.Size = UDim2.new(0, 26, 1, -8)
 		num.Font = UiKit.FONTS.BOLD
-		num.TextSize = 12
+		num.TextSize = 14
 		num.TextColor3 = P.GOLD
 		num.Text = tostring(row.level)
 		num.ZIndex = 5
 		num.Parent = item
 
 		local cells = Instance.new("Frame")
-		cells.Position = UDim2.fromOffset(30, 4)
-		cells.Size = UDim2.new(1, -36, 1, -8)
+		cells.Position = UDim2.fromOffset(32, 4)
+		cells.Size = UDim2.new(1, -38, 1, -8)
 		cells.BackgroundTransparency = 1
 		cells.Parent = item
 		cellButton(cells, UDim2.fromScale(0, 0), row.level, "free", row.free)

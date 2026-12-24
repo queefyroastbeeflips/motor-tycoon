@@ -158,6 +158,15 @@ local PASS_KIND_ICON: { [string]: string } = {
 	vehicle = "Winch",
 }
 
+local COSMETIC_TRACK_ICON: { [string]: string } = {
+	r1 = "ChromeTrim",
+	r2 = "Winch",
+	r3 = "SpectralChrome",
+	track_slate = "ChromeTrim",
+	track_ember = "Winch",
+	track_royal = "SpectralChrome",
+}
+
 local SECRET_REGION_FALLBACK = { tile = "SpectralChrome", tag = "???" }
 
 local REGION_ICON: { [string]: { tile: string, tag: string, secret: boolean? } } = {
@@ -358,6 +367,56 @@ function IconSheet.keyForPassReward(iconKey: string?, kind: string?): string
 	return "Bolts"
 end
 
+function IconSheet.hasSeasonReward(
+	level: number,
+	_premium: boolean?,
+	bolts: number?,
+	coins: number?
+): boolean
+	if typeof(bolts) == "number" and bolts > 0 then
+		return true
+	end
+	if typeof(coins) == "number" and coins > 0 then
+		return true
+	end
+	if typeof(level) == "number" and level >= 1 and level % 5 == 0 then
+		return true
+	end
+	return false
+end
+
+function IconSheet.keyForSeasonReward(
+	level: number,
+	premium: boolean?,
+	bolts: number?,
+	coins: number?
+): string
+	if typeof(bolts) == "number" and bolts > 0 then
+		return "Bolts"
+	end
+	if typeof(coins) == "number" and coins > 0 then
+		return "Coins"
+	end
+	if typeof(level) == "number" and level >= 1 and level % 5 == 0 then
+		if level == 40 then
+			return "Winch"
+		end
+		return if premium then "SpectralChrome" else "VintageBadge"
+	end
+	return "Bolts"
+end
+
+function IconSheet.hasCosmeticRung(rungOrDiscovery: string): boolean
+	return typeof(rungOrDiscovery) == "string" and COSMETIC_TRACK_ICON[rungOrDiscovery] ~= nil
+end
+
+function IconSheet.keyForCosmeticRung(rungOrDiscovery: string): string
+	if typeof(rungOrDiscovery) == "string" and COSMETIC_TRACK_ICON[rungOrDiscovery] ~= nil then
+		return COSMETIC_TRACK_ICON[rungOrDiscovery]
+	end
+	return "ChromeTrim"
+end
+
 function IconSheet.hasRegion(regionId: string, isSecret: boolean?): boolean
 	if isSecret then
 		return IconSheet.TILES[SECRET_REGION_FALLBACK.tile] ~= nil
@@ -419,6 +478,8 @@ function IconSheet.fallbackGlyph(key: string): string
 		or TOOL_ICON[key]
 		or MACHINE_ICON[key]
 		or VEHICLE_ICON[key]
+		or COSMETIC_TRACK_ICON[key]
+		or COSMETIC_TRACK_ICON[lower]
 		or INVENTORY_KIND_ICON[lower]
 		or PASS_KIND_ICON[lower]
 	if resolvedTile and FALLBACK_TAG[resolvedTile] and FALLBACK_TAG[resolvedTile] ~= "" then

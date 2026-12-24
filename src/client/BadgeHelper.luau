@@ -710,6 +710,7 @@ function BadgeHelper.buildStats(
 		out.bestJump = titleState.bestJump or 0
 		out.bestSale = titleState.bestSale or 0
 		out.bestCombo = titleState.bestCombo or 0
+		out.rescues = titleState.rescues or 0
 		out.welcome = true
 
 		if typeof(titleState.badges) == "table" then

@@ -2,7 +2,11 @@
 local load = newServer({}, nil)
 local IconSheet = load("IconSheet")
 local Badges = load("Badges")
+local BadgeHelper = load("BadgeHelper")
 local Pass = load("Pass")
+local SeasonPass = load("SeasonPass")
+local PassHelper = load("PassHelper")
+local CosmeticTrack = load("CosmeticTrack")
 local Shops = load("Shops")
 local Regions = load("Regions")
 local Parts = load("Parts")
@@ -74,14 +78,56 @@ for wreckId, badgeKey in Badges.WRECK do
 end
 
 if typeof(Badges.FEATURE_IDS) == "table" then
+	local featureCount = 0
 	for featureKey in Badges.FEATURE_IDS do
+		featureCount += 1
 		check(
 			IconSheet.hasBadge(featureKey),
 			"Badges.FEATURE_IDS." .. featureKey .. " has IconSheet mapping"
 		)
 		local tile = IconSheet.keyForBadge(featureKey)
 		checkTileValid(tile, "FeatureBadge:" .. featureKey)
+		local badgeTag = IconSheet.tagForBadge(featureKey)
+		check(
+			typeof(badgeTag) == "string" and #badgeTag > 0,
+			"FeatureBadge:" .. featureKey .. " has non-empty fallback code"
+		)
 	end
+	check(featureCount == 5, "covered all 5 Season 1 Badges.FEATURE_IDS entries")
+end
+
+-- 2b. BadgeHelper metadata & assetFile parity across all Badges.IDS + Badges.FEATURE_IDS (G92).
+local fullBadgeOk, badgeMissing = BadgeHelper.hasFullCoverage()
+check(
+	fullBadgeOk and badgeMissing == nil,
+	"BadgeHelper covers all Badges.IDS + FEATURE_IDS: " .. tostring(badgeMissing)
+)
+for _, meta in BadgeHelper.list() do
+	check(IconSheet.hasBadge(meta.key), "BadgeHelper key mapped in IconSheet: " .. meta.key)
+	check(
+		IconSheet.tagForBadge(meta.key) == meta.tag,
+		"BadgeHelper tag matches IconSheet.tagForBadge for " .. meta.key
+	)
+	check(
+		meta.assetFile == ("assets/ui/badges/badge_" .. meta.key .. ".png"),
+		"BadgeHelper assetFile matches convention for " .. meta.key
+	)
+end
+for _, s1Spec in
+	{
+		{ key = "rescuer", tile = "Winch", tag = "RES" },
+		{ key = "good_neighbour", tile = "Door", tag = "NBR" },
+		{ key = "story_start", tile = "MixedScrap", tag = "QST" },
+		{ key = "skilled", tile = "Gear", tag = "SKL" },
+		{ key = "crew_boss", tile = "Frame", tag = "CRW" },
+	}
+do
+	check(
+		IconSheet.keyForBadge(s1Spec.key) == s1Spec.tile
+			and IconSheet.tagForBadge(s1Spec.key) == s1Spec.tag
+			and BadgeHelper.get(s1Spec.key) ~= nil,
+		"Season 1 badge " .. s1Spec.key .. " matches expected tile, tag, and BadgeHelper entry"
+	)
 end
 
 -- 3. Season Pass: every tier reward (free + premium) must resolve via tile or documented kind fallback.
@@ -343,3 +389,81 @@ for _, badKey in { "__unknown_key", "NotARealTile", "", nil :: any } do
 			.. tostring(badKey)
 	)
 end
+
+-- 10. Season 1 SeasonPass rewards & CosmeticTrack rungs resolve via IconSheet helpers (G92).
+local seasonRows =
+	PassHelper.rows(SeasonPass, SeasonPass.xpToReach(SeasonPass.MAX_LEVEL), 2, true, "")
+check(#seasonRows == SeasonPass.MAX_LEVEL, "PassHelper produces 40 Season 1 rows")
+local freeSeasonRewards = 0
+local premiumSeasonRewards = 0
+for _, row in seasonRows do
+	check(
+		IconSheet.hasSeasonReward(row.level, false, row.free.bolts, row.free.coins),
+		"SeasonPass free L" .. tostring(row.level) .. " has SeasonReward icon"
+	)
+	local freeTile = IconSheet.keyForSeasonReward(row.level, false, row.free.bolts, row.free.coins)
+	checkTileValid(freeTile, "SeasonPass.L" .. tostring(row.level) .. ".free")
+	freeSeasonRewards += 1
+
+	local hasPrem = IconSheet.hasSeasonReward(row.level, true, row.premium.bolts, row.premium.coins)
+	if row.premium.text ~= "-" then
+		check(hasPrem, "SeasonPass premium L" .. tostring(row.level) .. " has SeasonReward icon")
+		local premTile =
+			IconSheet.keyForSeasonReward(row.level, true, row.premium.bolts, row.premium.coins)
+		checkTileValid(premTile, "SeasonPass.L" .. tostring(row.level) .. ".premium")
+		premiumSeasonRewards += 1
+	else
+		check(not hasPrem, "Empty SeasonPass premium cell reports hasSeasonReward == false")
+	end
+end
+check(freeSeasonRewards == 40, "covered all 40 Season 1 free pass rewards")
+check(premiumSeasonRewards >= 12, "covered all non-empty Season 1 premium pass rewards")
+check(
+	IconSheet.keyForSeasonReward(1, false, 0, SeasonPass.coinReward(1, 1)) == "Coins",
+	"Season 1 coin level resolves to Coins"
+)
+check(
+	IconSheet.keyForSeasonReward(
+		4,
+		false,
+		SeasonPass.boltReward(4, false),
+		SeasonPass.coinReward(4, 1)
+	) == "Bolts",
+	"Season 1 free bolt level resolves to Bolts"
+)
+check(
+	IconSheet.keyForSeasonReward(4, true, SeasonPass.boltReward(4, true), 0) == "Bolts",
+	"Season 1 premium bolt level resolves to Bolts"
+)
+check(
+	IconSheet.keyForSeasonReward(5, false, 0, 0) == "VintageBadge",
+	"Season 1 free milestone keepsake resolves to VintageBadge"
+)
+check(
+	IconSheet.keyForSeasonReward(5, true, 0, 0) == "SpectralChrome",
+	"Season 1 premium milestone keepsake resolves to SpectralChrome"
+)
+check(
+	IconSheet.keyForSeasonReward(40, false, 0, 0) == "Winch"
+		and IconSheet.keyForSeasonReward(40, true, 0, 0) == "Winch",
+	"Season 1 level 40 capstone keepsake resolves to Winch"
+)
+
+local rungCount = 0
+for _, rung in CosmeticTrack.RUNGS do
+	rungCount += 1
+	local ctx = "CosmeticTrack:" .. rung.id .. "/" .. rung.discovery
+	check(IconSheet.hasCosmeticRung(rung.id), ctx .. " id mapped in IconSheet")
+	check(IconSheet.hasCosmeticRung(rung.discovery), ctx .. " discovery mapped in IconSheet")
+	local idTile = IconSheet.keyForCosmeticRung(rung.id)
+	local discTile = IconSheet.keyForCosmeticRung(rung.discovery)
+	check(idTile == discTile, ctx .. " id and discovery map to matching tile")
+	checkTileValid(discTile, ctx)
+	local glyph = IconSheet.fallbackGlyph(rung.discovery)
+	check(glyph == IconSheet.tagFor(discTile), ctx .. " fallbackGlyph matches tile tag")
+end
+check(rungCount == 3, "covered all 3 CosmeticTrack.RUNGS")
+check(
+	not IconSheet.hasCosmeticRung("__missing_rung"),
+	"unknown CosmeticTrack rung fails hasCosmeticRung"
+)

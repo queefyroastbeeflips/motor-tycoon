@@ -2,6 +2,7 @@
 local load = newServer({}, nil)
 local P = load("SeasonPass")
 local H = load("PassHelper")
+local IconSheet = load("IconSheet")
 local xp = P.xpToReach(6)
 local rows = H.rows(P, xp, 2, false, "f1,f2")
 check(#rows == P.MAX_LEVEL, "one row per level")
@@ -12,6 +13,36 @@ check(H.rows(P, xp, 2, true, "")[3].premium.state == "ready", "owner can claim p
 check(H.rows(P, xp, 2, true, "p3")[3].premium.state == "claimed", "premium claimed")
 check(rows[1].free.coins == P.coinReward(1, 2) and rows[1].free.text:find("%$") ~= nil, "coin text")
 check(rows[5].free.coins == 0, "milestone level has no coin bag")
+check(
+	IconSheet.keyForSeasonReward(1, false, rows[1].free.bolts, rows[1].free.coins) == "Coins",
+	"row 1 free resolves Coins tile"
+)
+check(
+	IconSheet.keyForSeasonReward(4, false, rows[4].free.bolts, rows[4].free.coins) == "Bolts",
+	"row 4 free resolves Bolts tile"
+)
+check(
+	IconSheet.keyForSeasonReward(4, true, rows[4].premium.bolts, rows[4].premium.coins) == "Bolts",
+	"row 4 premium resolves Bolts tile"
+)
+check(
+	IconSheet.keyForSeasonReward(5, false, rows[5].free.bolts, rows[5].free.coins) == "VintageBadge",
+	"row 5 free keepsake resolves VintageBadge tile"
+)
+check(
+	IconSheet.keyForSeasonReward(5, true, rows[5].premium.bolts, rows[5].premium.coins)
+		== "SpectralChrome",
+	"row 5 premium keepsake resolves SpectralChrome tile"
+)
+check(
+	IconSheet.keyForSeasonReward(40, true, rows[40].premium.bolts, rows[40].premium.coins)
+		== "Winch",
+	"row 40 capstone keepsake resolves Winch tile"
+)
+check(
+	not IconSheet.hasSeasonReward(2, true, rows[2].premium.bolts, rows[2].premium.coins),
+	"row 2 empty premium cell has no reward badge"
+)
 check(
 	H.progress(P, 0) == 0 and H.progress(P, P.xpToReach(P.MAX_LEVEL) + 99999) == 1,
 	"progress ends"
@@ -59,6 +90,22 @@ if type(CLIENT_SOURCES) == "table" then
 				and string.find(passSrc, "Motion.tween", 1, true) ~= nil,
 			"PassUi uses PanelScale + Motion.isReduced + Motion.tween reveal"
 		)
+		-- G92: PassUi IconSheet reward badge integration & consistent >= 14 px text sizing
+		check(
+			string.find(passSrc, "IconSheet", 1, true) ~= nil
+				and string.find(passSrc, "IconSheet.hasSeasonReward", 1, true) ~= nil
+				and string.find(passSrc, "IconSheet.keyForSeasonReward", 1, true) ~= nil
+				and string.find(passSrc, "IconSheet.createIconBadge", 1, true) ~= nil,
+			"PassUi renders SeasonPass reward tiles via IconSheet"
+		)
+		for numStr in string.gmatch(passSrc, "TextSize%s*=%s*(%d+)") do
+			local size = tonumber(numStr)
+			check(size ~= nil and size >= 14, "PassUi TextSize " .. numStr .. " >= 14 px")
+		end
+		for sizeStr in string.gmatch(passSrc, "label%(%s*%d+%s*,%s*%d+%s*,%s*(%d+)%s*,") do
+			local size = tonumber(sizeStr)
+			check(size ~= nil and size >= 14, "PassUi header label size " .. sizeStr .. " >= 14 px")
+		end
 	end
 
 	local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"]
