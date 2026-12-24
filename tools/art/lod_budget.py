@@ -4,7 +4,7 @@ Usage:
   Blender headless:
     "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --python tools/art/lod_budget.py
   Optional flags (after `--` under Blender):
-    --root assets/meshes --lod-dir assets/meshes/lod --ratio 0.35 --report-only --sheet <png_path>
+    --root assets/meshes --lod-dir assets/meshes/lod --ratio 0.35 --only KitA,KitB --report-only --sheet <png_path>
 """
 import argparse
 import collections
@@ -27,7 +27,7 @@ KIT_TRI_BUDGET = {
 }
 
 PROP_HEAVY_MIN_TRIS = 1100
-ALWAYS_INCLUDE_PROPS = ("Billboard",)
+ALWAYS_INCLUDE_PROPS = ("Billboard", "CrewShed", "HydraulicShear", "PressWreck")
 DEFAULT_RATIO = 0.35
 
 
@@ -328,7 +328,7 @@ def print_summary(limits, summary, lod_records):
         print("-" * 120)
         tot_saved = 1.0 - (tot_lod_tris / max(1, tot_orig_tris))
         print(
-            f"{'TOTAL':18s} {'22':7s} {tot_orig_parts:>2d} -> {tot_lod_parts:<2d} "
+            f"{'TOTAL':18s} {str(len(lod_records)):7s} {tot_orig_parts:>2d} -> {tot_lod_parts:<2d} "
             f"{tot_orig_tris:9d} {tot_lod_tris:8d} {tot_saved * 100:6.1f}%"
         )
 
@@ -340,6 +340,7 @@ def main(argv=None):
     parser.add_argument("--lod-dir", default=os.path.join(root, "assets", "meshes", "lod"))
     parser.add_argument("--budget", default=os.path.join(root, "src", "shared", "Config", "MapBudget.luau"))
     parser.add_argument("--ratio", type=float, default=DEFAULT_RATIO)
+    parser.add_argument("--only", default="", help="Optional comma-separated kit names to process")
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--sheet", default="", help="Optional PNG path for visual contact sheet render")
     args = parser.parse_args(argv)
@@ -347,6 +348,12 @@ def main(argv=None):
     limits = load_map_budget(args.budget)
     summary = scan_meshes(args.root)
     targets = select_lod_targets(summary)
+    if args.only:
+        only_kits = {k.strip() for k in args.only.split(",") if k.strip()}
+        targets = [t for t in targets if t["kit"] in only_kits]
+        missing = sorted(only_kits - {t["kit"] for t in targets})
+        if missing:
+            raise SystemExit(f"Unknown or non-target kit(s) in --only: {', '.join(missing)}")
 
     lod_records = []
     if not args.report_only:
