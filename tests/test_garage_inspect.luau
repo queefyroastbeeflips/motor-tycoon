@@ -484,6 +484,40 @@ check(
 	"20% condition reports worn estimate and speed loss"
 )
 
+-- G69 Touch & mouse drag turntable math & pointer type checks.
+check(
+	math.abs(UiGarage.turntableDragDelta(150, 300) - 120) < 1e-6,
+	"half-width right swipe rotates +120 deg"
+)
+check(
+	math.abs(UiGarage.turntableDragDelta(-75, 300) + 60) < 1e-6,
+	"quarter-width left swipe rotates -60 deg"
+)
+check(
+	UiGarage.turntableDragDelta(5000, 300) == 180
+		and UiGarage.turntableDragDelta(-5000, 300) == -180,
+	"drag delta clamped to [-180, 180]"
+)
+check(UiGarage.turntableDragDelta(0 / 0, 300) == 0, "NaN drag delta safely returns 0")
+check(
+	UiGarage.isTurntablePointer(Enum.UserInputType.Touch) == true
+		and UiGarage.isTurntablePointer(Enum.UserInputType.MouseButton1) == true
+		and UiGarage.isTurntablePointer(Enum.UserInputType.Keyboard) == false,
+	"isTurntablePointer accepts Touch and MouseButton1 only"
+)
+local CLIENT_UI_SRCS = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]) == "string" then
+	local giSrc = CLIENT_UI_SRCS["GarageInspect.luau"]
+	check(
+		string.find(giSrc, "TurntableViewport", 1, true) ~= nil
+			and string.find(giSrc, "isTurntablePointer", 1, true) ~= nil
+			and string.find(giSrc, "turntableDragDelta", 1, true) ~= nil,
+		"GarageInspect wires touch/pointer drag rotation on TurntableViewport"
+	)
+end
+
 local targets = UiGarage.seasonMenuTargets()
 check(#targets == 5, "5 Season 1 quick-open menu buttons registered in GarageInspect")
 local firedEvents: { [string]: number } = {}

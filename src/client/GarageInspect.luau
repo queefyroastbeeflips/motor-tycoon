@@ -241,6 +241,22 @@ function GarageInspect.turntableAngle(
 	return ((base % 360) + 360) % 360
 end
 
+function GarageInspect.turntableDragDelta(dxPx: number, widthPx: number): number
+	if typeof(dxPx) ~= "number" or dxPx ~= dxPx or dxPx == math.huge or dxPx == -math.huge then
+		return 0
+	end
+	local safeW = if typeof(widthPx) == "number"
+			and widthPx == widthPx
+			and widthPx > 120
+		then widthPx
+		else 300
+	return math.clamp((dxPx / safeW) * 240, -180, 180)
+end
+
+function GarageInspect.isTurntablePointer(inputType: unknown): boolean
+	return inputType == Enum.UserInputType.Touch or inputType == Enum.UserInputType.MouseButton1
+end
+
 function GarageInspect.turntableCameraCFrame(
 	center: Vector3,
 	radius: number,
@@ -966,6 +982,7 @@ local function renderTurntableSection(
 
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "TurntableViewport"
+	viewport.Active = true
 	viewport.Position = UDim2.fromOffset(8, 6)
 	viewport.Size = UDim2.new(1, -16, 1, -58)
 	viewport.BackgroundColor3 = Color3.fromRGB(22, 26, 36)
@@ -1095,6 +1112,43 @@ local function renderTurntableSection(
 		spinBtn.TextColor3 = if state.autoSpin then P.ON_GOLD else P.TEXT
 	end)
 
+	local dragging = false
+	local dragInput: InputObject? = nil
+	local lastX = 0
+	local dragChangedConn: RBXScriptConnection? = nil
+	local dragEndedConn: RBXScriptConnection? = nil
+	pcall(function()
+		viewport.InputBegan:Connect(function(input: InputObject)
+			if GarageInspect.isTurntablePointer(input.UserInputType) then
+				dragging = true
+				dragInput = input
+				lastX = input.Position.X
+			end
+		end)
+		dragChangedConn = UserInputService.InputChanged:Connect(function(input: InputObject)
+			if not dragging or not panel.Visible then
+				return
+			end
+			if input == dragInput or input.UserInputType == Enum.UserInputType.MouseMovement then
+				local dx = input.Position.X - lastX
+				lastX = input.Position.X
+				if dx ~= 0 then
+					local vpWidth = if viewport.AbsoluteSize then viewport.AbsoluteSize.X else 320
+					local deltaDeg = GarageInspect.turntableDragDelta(dx, vpWidth)
+					state.yawDeg =
+						GarageInspect.turntableAngle(state.yawDeg + deltaDeg, 0, false, false)
+					syncTurntable()
+				end
+			end
+		end)
+		dragEndedConn = UserInputService.InputEnded:Connect(function(input: InputObject)
+			if input == dragInput or GarageInspect.isTurntablePointer(input.UserInputType) then
+				dragging = false
+				dragInput = nil
+			end
+		end)
+	end)
+
 	if clonedParts > 0 and RunService and RunService.RenderStepped then
 		local spinConn: RBXScriptConnection? = nil
 		spinConn = RunService.RenderStepped:Connect(function(dt: number)
@@ -1116,8 +1170,27 @@ local function renderTurntableSection(
 					spinConn:Disconnect()
 					spinConn = nil
 				end
+				if dragChangedConn then
+					dragChangedConn:Disconnect()
+					dragChangedConn = nil
+				end
+				if dragEndedConn then
+					dragEndedConn:Disconnect()
+					dragEndedConn = nil
+				end
 			end)
 		end
+	elseif (card :: any).Destroying then
+		card.Destroying:Connect(function()
+			if dragChangedConn then
+				dragChangedConn:Disconnect()
+				dragChangedConn = nil
+			end
+			if dragEndedConn then
+				dragEndedConn:Disconnect()
+				dragEndedConn = nil
+			end
+		end)
 	end
 end
 
