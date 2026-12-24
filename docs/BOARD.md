@@ -804,3 +804,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [gemini] RUN SUMMARY 2026-12-24T03:20Z: 2 done (cb7058d9, a0b01cd2), 0 blocked, see tickets/gemini/LATEST.md
 - 2026-12-24 [gemini-app] DONE: G67-qa-remote-audit-ui-polish (Verified PassAction/CrewAction vs Studio QA Season 1 remote note, added client remote integrity audit to test_ui_contracts, polished DecorUi/PlotAccessUi/RouteUi)
 - [gemini] RUN SUMMARY 2026-12-24T04:22Z: 1 done (012099ec), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G68-right-hud-chips-minimap-clearance (Moved WeatherChip, NightWreckMarker, EventResult clear of MinimapRing across phone/PC; polished ComebackPopup & PassToast)
+- [gemini] RUN SUMMARY 2026-12-24T05:20Z: 1 done (af45f9f6), 0 blocked, see tickets/gemini/LATEST.md
