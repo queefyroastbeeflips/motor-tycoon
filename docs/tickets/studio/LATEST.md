@@ -1,95 +1,93 @@
-# Studio QA — 2026-12-24T09:40Z
+# Studio QA — 2026-12-24T12:41Z
 
-**Head**: 2acdc97a  
-**Last QA base**: af45f9f6 (c715bd2c — 06:40Z report)  
-**Lock**: taken + released cleanly  
-**Studio**: place 104536036654705, Edit mode, Rojo synced (started 2026-12-18)
+**Head:** `654d3227` (G87 — Work fleet LODs; last Gemini commit before this run)
+**Last QA base (prior run):** `2acdc97a`
+**Lock:** taken 12:41Z, released 12:50Z (clean)
+**New commits since last QA:** G84 (`7a51538e`), G85 (`b9d28534`), G87 (`654d3227`)
 
-## DevQA headless: 17/17 PASS
+---
 
-| Test | Result | Detail |
+## Code-static checks (new files)
+
+| Check | Result |
+|---|---|
+| `stylua --check` AuctionUi / TradeUi / TradeAuctionHelper / MapScreen / MapZones / Minimap | ✅ PASS |
+| `selene` same files | ✅ 0 errors, 0 warnings |
+| `run_tests --require-types` | ✅ compile 382 ok, 0 failed; require cycles 0; types 0 new |
+| Targeted tests (test_trade_auction_ui, test_map_zones, test_minimap) | ✅ PASS |
+
+---
+
+## Studio sync verification
+
+| Item | Result |
+|---|---|
+| Rojo process alive (since 12/18) | ✅ pid 16416 |
+| AuctionUi present in StarterPlayerScripts.Client | ✅ |
+| MapZones present in StarterPlayerScripts.Client | ✅ |
+| TradeAuctionHelper script content (rarity/borderColor type) | ✅ G84 live |
+| MapZones script content (G85 zone metadata) | ✅ G85 live |
+| DataService.STORE_NAME | ✅ `PlayerData_v1_TEST` (studio store, not live) |
+| DataService schema | ✅ 17 |
+
+---
+
+## DevQA — 17/17 PASS
+
+| # | Test | Detail |
 |---|---|---|
-| TruckHelp recall fee and cooldown | ✅ PASS | near 0 far 225 |
-| Radio clue text | ✅ PASS | A flat voice: something rattles west… |
-| Wreck story reveal | ✅ PASS | Plate BN-0417… |
-| Rope strain is higher in rain | ✅ PASS | clear 1 rain 1.15 |
-| Town rep earns on a real sale only | ✅ PASS | min sale rule |
-| Retention comeback bonus | ✅ PASS | away 1000 same-day 0 |
-| Trading kill switch | ✅ PASS | Flags.killed present |
-| Good Samaritan reward at 10 | ✅ PASS | bonus 40 |
-| MoveGuard grace silences a jump | ✅ PASS | nil |
-| Happenings theme this week | ✅ PASS | Big Haul Week |
-| Vehicle wear save round trip (schema 17) | ✅ PASS | wear 0.4 |
-| Server health rules | ✅ PASS | bad 2 |
-| Anti-exploit guards | ✅ PASS | alerts 0 |
-| Season 1 progress save round trip | ✅ PASS | pass level 1 |
-| Season pass level steps at XP thresholds | ✅ PASS | level 1 at 310 |
-| Yard crew hire gating | ✅ PASS | tier 3 fee 25000 |
-| Next goal line | ✅ PASS | Next: Tier 1 at $1,500 |
+| 1 | TruckHelp recall fee and cooldown | near 0 far 225 |
+| 2 | Radio clue text | A flat voice: something rattles west… |
+| 3 | Wreck story reveal | Plate BN-0417… |
+| 4 | Rope strain is higher in rain | clear 1 rain 1.15 |
+| 5 | Town rep earns on a real sale only | min sale rule |
+| 6 | Retention comeback bonus | away 1000 same-day 0 |
+| 7 | Trading kill switch covers trade and auction | Flags.killed present |
+| 8 | Good Samaritan reward and title at 10 | bonus 40 |
+| 9 | MoveGuard grace silences a jump | nil |
+| 10 | Happenings theme this week | Big Haul Week |
+| 11 | Vehicle wear survives a save round trip (schema 17) | wear 0.4 |
+| 12 | Server health rules fix bad cash and inventory | bad 2 |
+| 13 | Anti-exploit guards: zero false alerts | alerts 0 |
+| 14 | Season 1 progress survives a save round trip | pass level 1 |
+| 15 | Season pass level steps at XP thresholds | level 1 at 310 |
+| 16 | Yard crew hire gating | tier 3 fee 25000 |
+| 17 | Next goal line | Next: Tier 1 at $1,500 |
 
-Not covered by DevQA: DataStore round trip, live remotes, UI.
-
-## Code-static checks (against synced source)
-
-| Item | Commit | Status |
-|---|---|---|
-| PassAction + CrewAction in Remotes.luau | G83 | ✅ FIXED (was FAIL last run) |
-| Season 1 Strings: CREW, PASS, QUEST keys | G83 | ✅ PASS |
-| StatsUi gamepad NextSelection wiring | G82 | ✅ PASS |
-| TownPerks closes on B (UiKit.closeOnB) | G82 | ✅ PASS |
-| GoalsBoard closes on B (UiKit.closeOnB) | G82 | ✅ PASS |
-| QuestUi NextSelection (track↔close loop) | G83 | ✅ PASS |
-| SeasonPassUi NextSelection (dynamic close→firstReady) | G83 | ✅ PASS |
-| GarageInspect turntableDragDelta + isTurntablePointer | G69 | ✅ PASS |
-| GarageInspect InputBegan handler present | G69 | ✅ PASS |
-| MenuToggle Season 1 tiles present | G74 | ✅ PASS |
-| LegacyStars on nameplates/yard signs | G80 | ✅ PASS |
-| Colorblind retint on UIStroke/semantic tokens | G75 | ✅ PASS |
-
-## Visual snapshot
-
-Client screenshot (2026-12-24T09:40Z):
-- HUD renders cleanly: cash $505,543, cargo bar, Tier 1 progress, minimap, region label, bottom nav (Yard / Codex / Garage / Map)
-- Convoy active: Copper Wire 0/267, 801kg, $4326 split, 29:01 left
-- Waypoint line: "Next upgrade: Flatbed at Ironworks Equipment [you can afford it!]" — readable, no overlap
-- Weekly board visible top-right: "Nobody has earned this week yet"
-- No layout regressions on 1936×1048 viewport
+---
 
 ## Map audit (server startup)
 
-ALL PASS: 572 spots, 0 fail, 25364 parts, busiest chunk 364, 921 road parts.  
-Salvage spots: Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, CrusherQuarry 32, OldSmokey 32, Dustbowl 32, LakeRust 20.
+ALL PASS: 572 spots, 0 fail, 25364 parts, busiest chunk 364, 921 road parts
+Salvage: Westfield 27, OpenCountry 30, Ironworks 35, PineRidge 30, CrusherQuarry 32, OldSmokey 32, Dustbowl 32, LakeRust 20
 
-## Commits checked (G69–G83, since last QA)
+---
 
-| Commit | Tag | Summary |
-|---|---|---|
-| acb535e9 | G69 | Touch/mouse drag to GarageInspect TurntableViewport |
-| 595fb351 | G70 | Prevent narrow-phone right HUD overlap below MinimapRing |
-| 3d4351eb | G71 | Season 1 LegacyStars/SkillRanks in StatsUi; PassUi polish |
-| edf4aadf | G72 | 5 Season 1 Blender props + previews |
-| 857a07bd | G73 | HUD strings localized; CosmeticNext WCAG contrast fix |
-| d7b83abf | G76 | PassRigTire Season 1 desert tire OBJ + preview |
-| 550cf6f9 | G74 | Season 1 quick-open tiles in compact MenuToggle grid |
-| a4b442b9 | G75 | Live-retint semantic text + UIStroke tokens on colorblind toggle |
-| 1994847d | G81 | 35% LOD meshes for CrewShed, HydraulicShear, PressWreck |
-| 028582e0 | G83 | Season 1 Strings sweep; Crew/Quest/Pass gamepad focus |
-| 107181e6 | G82 | StatsUi Season 1 D-pad; TownPerks/GoalsBoard B-close |
-| 41d481d0 | G80 | LegacyStars on nameplates, yard signs, leaderboards |
-| 2acdc97a | docs | Gemini 09:26Z run summary + BACKLOG/MANAGER_READY update |
+## Visual snapshot (1256×628 Client viewport, 2026-12-24T12:48Z)
 
-## Previous FAILs resolved
+- HUD: $505,543, Carry 593/100, Tier 1 ($10,140/$60,000), minimap with N compass, Westfield region label
+- Convoy: Steel Sheet 0/172, 860kg, $1548 split by weight, 27:53 left
+- Waypoint: "Next upgrade: Flatbed at Ironworks Equipment [you can afford it!]" — readable, no overlap
+- Weekly leaders top-right: "Nobody has earned this week yet"
+- Bottom nav: Yard / Codex / Garage / Map (M) — no layout regressions
+- Output log: no errors from G84/G85 scripts
 
-- **PassAction / CrewAction missing from Remotes.luau** — FIXED by G83 (commit 028582e0). Both remote bindings confirmed present at lines 60–61.
+---
 
-## Items not covered (need live playtest)
+## Console errors
 
-- UI panel open/close in-game (Season Pass, Crew, Quest panels)
-- Phone form-factor HUD overlap (G70 fix — static code looks correct, needs phone-width test)
-- Colorblind toggle in live session (G75 — retint logic confirmed in source; needs click test)
-- Actual DataStore round trip with real player data
-- Gamepad navigation in-session (B closes, D-pad traversal)
+None. G84 AuctionUi / TradeUi scripts loaded cleanly. G85 MapZones / MapScreen scripts loaded cleanly.
 
-## Status
+---
 
-**PASS** — all DevQA checks green, all previous FAILs resolved, no new regressions detected in static review or visual snapshot.
+## Deferred
+
+- G78 (Garage Repair remote) — awaiting Claude lane server remote
+- G79 (Quest Accept remote) — awaiting Claude lane server remote
+- DataStore round trip, live remotes, UI: not covered by headless DevQA (by design)
+
+---
+
+## Summary
+
+**ALL PASS.** G84 and G85 Gemini commits are live and clean in Studio. 17/17 DevQA, all code-static checks, all map spots pass. No regressions. G87 (Work fleet LODs — art only, no Luau changes) requires no QA beyond the existing build checks.
