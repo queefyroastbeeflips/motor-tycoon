@@ -211,3 +211,23 @@ if not ok then
 	error(err)
 end
 check(#created > 0, "spy captured UI instances")
+
+-- G86: Colorblind-safe rarity colors remain distinct from red/green & use UiKit.PALETTE tokens in decorateSwatch
+local cbUncommon = SkinSwatches.rarityColor(2, true)
+local cbMythic = SkinSwatches.rarityColor(6, true)
+check(
+	cbUncommon == SkinSwatches.COLORBLIND_RARITY_COLORS[2],
+	"colorblind Uncommon uses teal-cyan swatch"
+)
+check(
+	cbMythic == SkinSwatches.COLORBLIND_RARITY_COLORS[6],
+	"colorblind Mythic uses vermilion swatch"
+)
+check(
+	cbUncommon ~= SkinSwatches.RARITY_COLORS[2],
+	"colorblind Uncommon separates from standard green"
+)
+check(
+	SkinSwatches.rarityColor(3, false) == SkinSwatches.RARITY_COLORS[3],
+	"standard palette rarityColor(3, false) stays unchanged"
+)

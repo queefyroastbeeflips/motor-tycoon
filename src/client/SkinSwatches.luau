@@ -16,6 +16,16 @@ SkinSwatches.RARITY_COLORS = {
 	[6] = Color3.fromRGB(255, 80, 120), -- Mythic
 } :: { [number]: Color3 }
 
+SkinSwatches.COLORBLIND_RARITY_COLORS = {
+	[0] = BASE_COLOR,
+	[1] = Color3.fromRGB(145, 155, 170), -- Common
+	[2] = Color3.fromRGB(0, 168, 150), -- Uncommon (teal-cyan distinct from red/orange)
+	[3] = Color3.fromRGB(70, 150, 240), -- Rare (high-luminance cerulean)
+	[4] = Color3.fromRGB(185, 130, 245), -- Epic
+	[5] = Color3.fromRGB(245, 200, 55), -- Legendary (gold)
+	[6] = Color3.fromRGB(230, 95, 45), -- Mythic (vermilion distinct from teal-cyan)
+} :: { [number]: Color3 }
+
 SkinSwatches.RARITY_LABELS = {
 	[0] = "Standard",
 	[1] = "Common",
@@ -126,9 +136,13 @@ SkinSwatches.PLATES = {
 	},
 } :: { PlatePreset }
 
-function SkinSwatches.rarityColor(rarity: number?): Color3
-	if typeof(rarity) == "number" and SkinSwatches.RARITY_COLORS[rarity] then
-		return SkinSwatches.RARITY_COLORS[rarity]
+function SkinSwatches.rarityColor(rarity: number?, colorblindSafe: boolean?): Color3
+	local useCb = if typeof(colorblindSafe) == "boolean"
+		then colorblindSafe
+		else UiKit.isColorblindSafe()
+	local map = if useCb then SkinSwatches.COLORBLIND_RARITY_COLORS else SkinSwatches.RARITY_COLORS
+	if typeof(rarity) == "number" and map[rarity] then
+		return map[rarity]
 	end
 	return BASE_COLOR
 end
@@ -174,12 +188,11 @@ function SkinSwatches.decorateSwatch(
 	glowColor: Color3?,
 	selected: boolean?
 )
+	local P = UiKit.PALETTE
 	local stroke = button:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Thickness = if selected then 2.5 else 1.5
-	stroke.Color = if selected
-		then Color3.fromRGB(255, 255, 255)
-		else (glowColor or SkinSwatches.rarityColor(rarity))
+	stroke.Color = if selected then P.GOLD else (glowColor or SkinSwatches.rarityColor(rarity))
 	stroke.Transparency = if selected then 0 else 0.15
 	stroke.Parent = button
 
@@ -199,10 +212,10 @@ function SkinSwatches.decorateSwatch(
 	badge.AnchorPoint = Vector2.new(1, 1)
 	badge.Position = UDim2.new(1, -2, 1, -2)
 	badge.Size = UDim2.fromOffset(44, 14)
-	badge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+	badge.BackgroundColor3 = P.TRACK
 	badge.BackgroundTransparency = 0.2
-	badge.Font = Enum.Font.GothamBold
-	badge.TextColor3 = Color3.fromRGB(246, 246, 240)
+	badge.Font = UiKit.FONTS.BOLD
+	badge.TextColor3 = P.TEXT
 	badge.TextScaled = true
 	badge.Text = SkinSwatches.finishLabel(finish)
 	badge.ZIndex = button.ZIndex + 2

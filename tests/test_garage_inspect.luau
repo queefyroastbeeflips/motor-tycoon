@@ -516,7 +516,26 @@ if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]
 			and string.find(giSrc, "turntableDragDelta", 1, true) ~= nil,
 		"GarageInspect wires touch/pointer drag rotation on TurntableViewport"
 	)
+	check(
+		string.find(giSrc, "wearAccentColor", 1, true) ~= nil
+			and string.find(giSrc, "onPaletteChanged", 1, true) ~= nil,
+		"GarageInspect uses wearAccentColor and live UiKit.onPaletteChanged refresh"
+	)
 end
+
+-- G86: wearAccentColor uses WCAG AA semantic palette tokens across standard & colorblind palettes
+check(
+	UiGarage.wearAccentColor(95, false) == UiKitUi.STANDARD_PALETTE.SUCCESS_TEXT
+		and UiGarage.wearAccentColor(55, false) == UiKitUi.STANDARD_PALETTE.WARN_TEXT
+		and UiGarage.wearAccentColor(15, false) == UiKitUi.STANDARD_PALETTE.ERROR,
+	"wearAccentColor returns standard SUCCESS_TEXT / WARN_TEXT / ERROR across thresholds"
+)
+check(
+	UiGarage.wearAccentColor(95, true) == UiKitUi.COLORBLIND_PALETTE.SUCCESS_TEXT
+		and UiGarage.wearAccentColor(55, true) == UiKitUi.COLORBLIND_PALETTE.WARN_TEXT
+		and UiGarage.wearAccentColor(15, true) == UiKitUi.COLORBLIND_PALETTE.ERROR,
+	"wearAccentColor returns colorblind SUCCESS_TEXT / WARN_TEXT / ERROR across thresholds"
+)
 
 local targets = UiGarage.seasonMenuTargets()
 check(#targets == 5, "5 Season 1 quick-open menu buttons registered in GarageInspect")

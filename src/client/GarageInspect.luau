@@ -398,6 +398,24 @@ function GarageInspect.statBarColor(ratio: number, colorblindSafe: boolean?): Co
 	return pal.ERROR
 end
 
+-- WCAG AA (>= 4.5:1) foreground token for ConditionHintCard text & wear indicator borders on dark P.CARD/P.ROW surfaces.
+function GarageInspect.wearAccentColor(conditionPct: number?, colorblindSafe: boolean?): Color3
+	local cond = math.clamp(
+		if typeof(conditionPct) == "number" and conditionPct == conditionPct
+			then conditionPct
+			else 100,
+		0,
+		100
+	)
+	local pal = UiKit.activePalette(colorblindSafe)
+	if cond >= 75 then
+		return pal.SUCCESS_TEXT
+	elseif cond >= 40 then
+		return pal.WARN_TEXT
+	end
+	return pal.ERROR
+end
+
 local function extractStatValues(
 	statsOrDetail: any
 ): (number, number, number, number, number, number)
@@ -1306,6 +1324,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 	towVal.AnchorPoint = Vector2.new(1, 0)
 
 	local wear = GarageInspect.wearSummary(detail.conditionPct, detail.vehiclePrice)
+	local wearColor = GarageInspect.wearAccentColor(wear.conditionPct)
 	local wearCard = Instance.new("Frame")
 	wearCard.Name = "ConditionHintCard"
 	wearCard.LayoutOrder = 26
@@ -1315,13 +1334,19 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 	local wcCorner = Instance.new("UICorner")
 	wcCorner.CornerRadius = UDim.new(0, 8)
 	wcCorner.Parent = wearCard
+	local wcStroke = Instance.new("UIStroke")
+	wcStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	wcStroke.Color = wearColor
+	wcStroke.Thickness = 1
+	wcStroke.Transparency = 0.35
+	wcStroke.Parent = wearCard
 	makeText(
 		wearCard,
 		wear.message,
 		UDim2.new(1, -20, 1, 0),
 		UDim2.fromOffset(10, 0),
 		F.BODY,
-		if wear.isWorn then pal.AMBER else pal.SUCCESS_TEXT,
+		wearColor,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
 		12
