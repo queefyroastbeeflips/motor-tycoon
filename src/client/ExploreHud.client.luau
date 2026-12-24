@@ -8,6 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local LandmarkConfig = require(config:WaitForChild("Landmarks") :: ModuleScript) :: any
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -22,10 +25,10 @@ label.Name = "ExploredLabel"
 label.AnchorPoint = Vector2.new(1, 0)
 label.Position = UDim2.new(1, -14, 0, 190)
 label.Size = UDim2.fromOffset(150, 26)
-label.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+label.BackgroundColor3 = P.INK
 label.BackgroundTransparency = 0.3
-label.TextColor3 = Color3.fromRGB(240, 240, 240)
-label.Font = Enum.Font.GothamBold
+label.TextColor3 = P.TEXT
+label.Font = UiKit.FONTS.BOLD
 label.TextSize = 16
 label.Parent = gui
 Instance.new("UICorner").Parent = label
@@ -35,7 +38,7 @@ local total = LandmarkConfig.count()
 local function refresh()
 	local found = player:GetAttribute("LandmarksFound")
 	label.Text =
-		string.format("Explored %d/%d", if typeof(found) == "number" then found else 0, total)
+		Strings.fmt("EXPLORED_HUD_FMT", if typeof(found) == "number" then found else 0, total)
 end
 
 refresh()

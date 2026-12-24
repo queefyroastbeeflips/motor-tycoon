@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TrialRuns = require(ReplicatedStorage.Shared.Config.TrialRuns)
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -87,10 +88,10 @@ local function refresh()
 	local t = near()
 	current = if t then t.id else nil
 	if running then
-		button.Text = "Finish trial"
+		button.Text = Strings.t("TRIAL_FINISH")
 		button.Visible = true
 	elseif t then
-		button.Text = "Start: " .. t.name
+		button.Text = Strings.fmt("TRIAL_START_FMT", t.name)
 		button.Visible = true
 	else
 		button.Visible = false

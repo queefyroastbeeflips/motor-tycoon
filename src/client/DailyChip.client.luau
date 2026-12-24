@@ -3,6 +3,7 @@
 -- sets the DailyStreak / DailyBest / DailyNext player attributes and pays the reward.
 local Players = game:GetService("Players")
 
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 
@@ -71,8 +72,8 @@ local function update()
 	end
 	local best = player:GetAttribute("DailyBest")
 	local nextCash = player:GetAttribute("DailyNext")
-	label.Text = string.format(
-		"Daily streak %d (best %d) - next +$%d",
+	label.Text = Strings.fmt(
+		"DAILY_CHIP_FMT",
 		streak,
 		if typeof(best) == "number" then best else streak,
 		if typeof(nextCash) == "number" then nextCash else 0

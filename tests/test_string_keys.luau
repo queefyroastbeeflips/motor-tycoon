@@ -133,3 +133,23 @@ do
 		"canonical empty/error key " .. key .. " resolves non-empty and <= 80 chars"
 	)
 end
+
+-- Verify HUD & board localization keys added by G73 resolve non-empty in Strings.TEXT.
+for _, key in
+	{
+		"EXPLORED_HUD_FMT",
+		"DAILY_CHIP_FMT",
+		"TRIAL_FINISH",
+		"TRIAL_START_FMT",
+		"GOALS_BUTTON",
+		"GOALS_DAILY_HEADER_FMT",
+		"GOALS_WEEKLY_HEADER",
+	}
+do
+	local resolved = Strings.TEXT[key]
+	check(
+		typeof(resolved) == "string" and #resolved > 0,
+		"G73 key " .. key .. " resolves non-empty in Strings.TEXT"
+	)
+	check(Strings.t(key) == resolved, "Strings.t(" .. key .. ") returns exact entry")
+end

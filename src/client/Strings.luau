@@ -272,6 +272,15 @@ Strings.TEXT = {
 	TOWN_BUTTON = "Town",
 	TOWN_PERKS_TITLE = "Town Reputation",
 	NIGHT_WRECK_GLOWING = "GLOWING",
+
+	-- HUD & board strings (G73)
+	EXPLORED_HUD_FMT = "Explored %d/%d",
+	DAILY_CHIP_FMT = "Daily streak %d (best %d) - next +$%d",
+	TRIAL_FINISH = "Finish trial",
+	TRIAL_START_FMT = "Start: %s",
+	GOALS_BUTTON = "Goals",
+	GOALS_DAILY_HEADER_FMT = "DAILY (streak %d)",
+	GOALS_WEEKLY_HEADER = "WEEKLY",
 } :: { [string]: string }
 
 Strings.TIPS = {

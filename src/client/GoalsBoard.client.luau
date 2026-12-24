@@ -4,6 +4,7 @@
 -- No tweens (reduced motion safe).
 local Players = game:GetService("Players")
 
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local P = UiKit.PALETTE
 
@@ -24,7 +25,7 @@ button.BackgroundTransparency = 0.2
 button.TextColor3 = P.GOLD
 button.Font = UiKit.FONTS.BOLD
 button.TextSize = 14
-button.Text = "Goals"
+button.Text = Strings.t("GOALS_BUTTON")
 button.Visible = false
 button.Parent = gui
 Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
@@ -73,12 +74,15 @@ local function refresh()
 	end
 	button.Visible = true
 	local streak = player:GetAttribute("GoalsStreak")
-	panel.Text = string.format(
-		"DAILY (streak %d)\n%s\n\nWEEKLY\n%s",
-		if typeof(streak) == "number" then streak else 0,
-		daily,
-		weekly
-	)
+	local dailyHeader =
+		Strings.fmt("GOALS_DAILY_HEADER_FMT", if typeof(streak) == "number" then streak else 0)
+	panel.Text = dailyHeader
+		.. "\n"
+		.. daily
+		.. "\n\n"
+		.. Strings.t("GOALS_WEEKLY_HEADER")
+		.. "\n"
+		.. weekly
 end
 
 button.Activated:Connect(function()

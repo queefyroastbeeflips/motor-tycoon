@@ -55,3 +55,25 @@ check(
 	UiKit.activePalette(false) == UiKit.STANDARD_PALETTE,
 	"activePalette(false) returns STANDARD_PALETTE"
 )
+
+-- Verify HUD contrast & localization compliance in CLIENT_UI_SOURCES (G73)
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+check(typeof(CLIENT_SOURCES) == "table", "CLIENT_UI_SOURCES injected by run_tests")
+
+local cosmeticNextSrc = CLIENT_SOURCES["CosmeticNext.client.luau"]
+check(typeof(cosmeticNextSrc) == "string", "CosmeticNext.client.luau present in CLIENT_UI_SOURCES")
+check(
+	string.find(cosmeticNextSrc, "P.INFO_TEXT", 1, true) ~= nil,
+	"CosmeticNext uses P.INFO_TEXT for WCAG AA contrast"
+)
+check(
+	string.find(cosmeticNextSrc, "TextColor3 = P.BLUE", 1, true) == nil,
+	"CosmeticNext does not assign low-contrast TextColor3 = P.BLUE"
+)
+
+local exploreHudSrc = CLIENT_SOURCES["ExploreHud.client.luau"]
+check(typeof(exploreHudSrc) == "string", "ExploreHud.client.luau present in CLIENT_UI_SOURCES")
+check(string.find(exploreHudSrc, "UiKit.PALETTE", 1, true) ~= nil, "ExploreHud uses UiKit.PALETTE")
+check(string.find(exploreHudSrc, "Strings", 1, true) ~= nil, "ExploreHud uses Strings")
