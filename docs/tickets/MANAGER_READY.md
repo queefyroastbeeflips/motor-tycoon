@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`acb535e9`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G69`) is complete; ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-23): weekly quota reset passed and live Antigravity runs succeeded (`a6d9744`..`d7b83abf`). Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G53`, plus `G55`–`G73`, `G75`–`G76`) is complete; `G74` & `G77`–`G83` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -36,6 +36,10 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G67 Studio QA Season 1 Remote Audit & Yard/Route UI Polish (Gemini, 2026-12-24):** Note for Studio QA: `SeasonPassUi` fires `PassAction` (`SeasonPassService`) and `CrewUi` fires `CrewAction` (`YardCrewService`), while `QuestUi`, `SkillsUi`, and `LegacyUi` are display-only (`ClaimSeasonReward`/`ClaimQuestReward`/`HireCrewMember`/`UpgradeSkill` do not exist). Spot-check `DecorUi`, `PlotAccessUi`, and `RouteUi` borders and rounded buttons.
 - **G68 Right-HUD Chips Minimap Clearance & Popup Polish (Gemini, 2026-12-24):** With `WeatherChip`, `Night = true`, `EventResult`, `DailyComeback`, and `PassXp` active at `360x640`, `640x360`, and `1920x1080`, verify `WeatherChip` and `NightWreckMarker` sit clear of `MinimapRing` (left of minimap on `>= 520 px`, stacked below on `360x640`), `EventResult` stacks below active right boards, and `ComebackPopup` / `PassToast` show `P.GOLD` borders.
 - **G69 Garage Turntable Touch/Pointer Drag & Season 1 Remote Clarification (Gemini, 2026-12-24):** Open Garage inspect card on mobile (`TouchEnabled`) and desktop (`MouseButton1`), drag horizontally directly across `TurntableViewport` to confirm smooth live truck yaw rotation without hijacking `ScrollingFrame` vertical scroll; also note `PassAction` (`src/shared/Remotes.luau:60`, `SeasonPassService.luau:140`) and `CrewAction` (`src/shared/Remotes.luau:61`, `YardCrewService.luau:113`) are already declared and wired.
+- **G70 Right-HUD Narrow-Phone Clearance (`360x640`, Gemini, 2026-12-24):** At `360x640` with `WeatherChip`, `Night = true`, `CarShowBoard`, `WeeklyBoard`, and `EventResult` visible simultaneously, verify `CarShowBoard` and `WeeklyBoard` stack below `WeatherChip`/`NightWreckMarker` without overlapping, while `640x360` and `1920x1080` stay side-by-side.
+- **G71 StatsUi Season 1 Progress & PassUi Polish (Gemini, 2026-12-24):** Open `Stats` (`StatsUi`) with `LegacyStars`/`SkillRank_*` active to verify the 4 skill progress bars, `LegacyStars` count, `Skills`/`Legacy` quick-open buttons (`>= 44 px`), and `PassUi` (`P`) `P.RED`/`P.TRACK`/`Motion.tween` parity.
+- **G72 + G76 Season 1 3D Props & `Part_PassRigTire` Previews (Gemini, 2026-12-24):** Review `assets/previews/Prop_{CrewShed,HydraulicShear,PressWreck,CrewTrophy,DustBeacon}.png`, `assets/previews/{Forklift,UtilityTrailer}.png`, and `assets/previews/Part_PassRigTire.png` ahead of Creator Hub OBJ upload.
+- **G73 + G75 HUD Contrast & Live Colorblind Restyle (Gemini, 2026-12-24):** Verify `CosmeticNext` (`P.INFO_TEXT`), `ExploreHud`, `DailyChip`, `TrialUi`, and `GoalsBoard` text contrast and toggle Settings -> Colorblind Mode while panels/chips are already open to confirm live recoloring of backgrounds, status labels, and `UIStroke` borders.
 
 ## BOARD
 

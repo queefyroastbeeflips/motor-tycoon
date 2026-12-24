@@ -809,3 +809,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [gemini] RUN SUMMARY 2026-12-24T06:20Z: 0 new tickets (queue & G1-G68 complete); verified mesh_bounds (11 kits/63 OBJs) + check_all (8/10 green, logged Claude flags/LAUNCH note in HANDOFF), see tickets/gemini/LATEST.md
 - 2026-12-24 [gemini-app] DONE: G69-turntable-touch-drag-qa-clarify (Direct Touch & MouseButton1 drag rotation on GarageInspect TurntableViewport + Studio QA PassAction/CrewAction pointer; all checks & tests pass)
 - [gemini] RUN SUMMARY 2026-12-24T07:20Z: 1 done (acb535e9), 0 blocked, see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G70-right-hud-narrow-phone-clearance (WeeklyBoardHelper.rightBoardOffsetY + CarShowBoard/WeeklyBoard/EventResult 360x640 clearance; 595fb351)
+- 2026-12-24 [gemini-app] DONE: G71-stats-season1-pass-ui-polish (StatsUi LegacyStars + SkillRank_* progress & Skills/Legacy links + PassUi polish; 3d4351eb)
+- 2026-12-24 [gemini-app] DONE: G72-season1-props-work-previews (Blender CrewShed, HydraulicShear, PressWreck, CrewTrophy, DustBeacon + Forklift/UtilityTrailer previews & MESH_MANIFEST; edf4aadf)
+- 2026-12-24 [gemini-app] DONE: G73-hud-strings-contrast-cleanup (ExploreHud/DailyChip/TrialUi/GoalsBoard Strings + CosmeticNext P.INFO_TEXT AA contrast; 857a07bd)
+- 2026-12-24 [gemini-app] DONE: G75-colorblind-live-restyle (UiSkin retintGui semantic text & UIStroke live updates + UiKit.onPaletteChanged; a4b442b9)
+- 2026-12-24 [gemini-app] DONE: G76-pass-rig-tire-mesh-preview (Blender Part_PassRigTire 1188 tris OBJ + 800x500 preview & MESH_MANIFEST; d7b83abf)
+- [gemini] RUN SUMMARY 2026-12-24T08:31Z: 6 done (595fb351, 3d4351eb, edf4aadf, 857a07bd, a4b442b9, d7b83abf), 0 blocked, see tickets/gemini/LATEST.md
