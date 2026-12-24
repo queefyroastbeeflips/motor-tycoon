@@ -115,6 +115,282 @@ if type(CLIENT_SOURCES) == "table" then
 		string.find(src, "TweenService", 1, true) == nil,
 		"Minimap.client.luau does not directly reference TweenService"
 	)
+
+	-- G98: Minimap live UiKit.onPaletteChanged sync & Motion.isReduced ping steadiness
+	check(
+		string.find(src, "Motion.isReduced(player)", 1, true) ~= nil,
+		"Minimap.client.luau delegates reduced-motion checks to Motion.isReduced(player)"
+	)
+	check(
+		string.find(src, "RescueScale", 1, true) ~= nil
+			and string.find(src, "resetPulseScales", 1, true) ~= nil,
+		"Minimap.client.luau attaches RescueScale and snaps Barn/Pin/Rescue pulse scales cleanly"
+	)
+	check(
+		string.find(src, 'GetAttributeChangedSignal("Setting_reducedMotion")', 1, true) ~= nil
+			and string.find(src, 'GetPropertyChangedSignal("ReducedMotionEnabled")', 1, true) ~= nil
+			and string.find(src, 'ring:GetPropertyChangedSignal("Visible")', 1, true) ~= nil,
+		"Minimap.client.luau snaps pulses immediately on Setting_reducedMotion, ReducedMotionEnabled, or hide"
+	)
+	check(
+		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "applyPalette()", 1, true) ~= nil,
+		"Minimap.client.luau subscribes to UiKit.onPaletteChanged and runs applyPalette()"
+	)
+	check(
+		string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
+			and string.find(src, "local GOLD = Color3.fromRGB", 1, true) == nil,
+		"Minimap.client.luau has no stale load-time palette or GOLD cache"
+	)
+	for _, tokenExpr in
+		{
+			"pal.INK",
+			"pal.TEXT",
+			"pal.GOLD",
+			"pal.INFO_TEXT",
+			"pal.SUCCESS_TEXT",
+			"pal.WARN_TEXT",
+		}
+	do
+		check(
+			string.find(src, tokenExpr, 1, true) ~= nil,
+			"Minimap.client.luau updates ring/labels/chips/markers with live " .. tokenExpr
+		)
+	end
+
+	-- G98: MapScreen >= 44 px touch targets, >= 14 px text, contrast, live palette & reduced-motion audit
+	local mapSrc = CLIENT_SOURCES["MapScreen.client.luau"]
+	check(typeof(mapSrc) == "string" and #mapSrc > 0, "MapScreen.client.luau present for G98 audit")
+	if mapSrc then
+		-- Interactive button touch targets >= 44 px
+		for _, spec in
+			{
+				{ name = "MapButton normal", pat = "UDim2%.fromOffset%(110,%s*48%)" },
+				{ name = "MapButton compact", pat = "UDim2%.fromOffset%(76,%s*44%)" },
+				{ name = "Close", pat = "close%.Size%s*=%s*UDim2%.fromOffset%(44,%s*44%)" },
+				{
+					name = "LegendToggle",
+					pat = "legendToggle%.Size%s*=%s*UDim2%.fromOffset%(72,%s*44%)",
+				},
+				{
+					name = "ClearPin",
+					pat = "clearPinBtn%.Size%s*=%s*UDim2%.fromOffset%(82,%s*44%)",
+				},
+				{
+					name = "ResetFilters",
+					pat = "resetFiltersBtn%.Size%s*=%s*UDim2%.fromOffset%(64,%s*44%)",
+				},
+				{
+					name = "Filter row initial",
+					pat = "btn%.Size%s*=%s*UDim2%.fromOffset%(160,%s*44%)",
+				},
+				{
+					name = "Filter row wide",
+					pat = "entry%.button%.Size%s*=%s*UDim2%.new%(1,%s*0,%s*0,%s*44%)",
+				},
+				{
+					name = "Filter grid narrow",
+					pat = "filterGridLayout%.CellSize%s*=%s*UDim2%.new%(0%.5,%s*%-4,%s*0,%s*44%)",
+				},
+			}
+		do
+			check(
+				string.match(mapSrc, spec.pat) ~= nil,
+				"MapScreen " .. spec.name .. " touch target >= 44 px"
+			)
+		end
+
+		-- Interactive button & legend text sizes >= 14 px
+		for _, tSpec in
+			{
+				{ name = "MapButton", pat = "button%.TextSize%s*=%s*(%d+)" },
+				{ name = "Close", pat = "close%.TextSize%s*=%s*(%d+)" },
+				{ name = "LegendToggle", pat = "legendToggle%.TextSize%s*=%s*(%d+)" },
+				{ name = "ClearPin", pat = "clearPinBtn%.TextSize%s*=%s*(%d+)" },
+				{ name = "ResetFilters", pat = "resetFiltersBtn%.TextSize%s*=%s*(%d+)" },
+				{ name = "PinReadout", pat = "pinReadout%.TextSize%s*=%s*(%d+)" },
+				{ name = "LegendTitle", pat = "legendHeader%.TextSize%s*=%s*(%d+)" },
+				{ name = "MapKeyTitle", pat = "keyHeader%.TextSize%s*=%s*(%d+)" },
+				{
+					name = "Filter label",
+					pat = 'lbl%.Name%s*=%s*"PinLabel".-lbl%.TextSize%s*=%s*(%d+)',
+				},
+				{ name = "Filter state badge", pat = "stateLbl%.TextSize%s*=%s*(%d+)" },
+				{ name = "LastStory row", pat = "storyRow%.TextSize%s*=%s*(%d+)" },
+			}
+		do
+			local szStr = string.match(mapSrc, tSpec.pat)
+			local sz = tonumber(szStr)
+			check(
+				sz ~= nil and sz >= 14,
+				string.format("MapScreen %s TextSize (%s) >= 14 px", tSpec.name, tostring(szStr))
+			)
+		end
+
+		-- Contrast tokens & UIStroke borders on legend filter rows / header chrome
+		for _, tokenExpr in
+			{
+				"pal.TEXT",
+				"pal.INFO_TEXT",
+				"pal.SUCCESS_TEXT",
+				"pal.WARN_TEXT",
+				"pal.MUTED",
+				"pal.ROW_ACTIVE",
+				"pal.CARD",
+				"pal.GREEN",
+				"pal.TRACK",
+			}
+		do
+			check(
+				string.find(mapSrc, tokenExpr, 1, true) ~= nil,
+				"MapScreen uses high-contrast live token " .. tokenExpr
+			)
+		end
+		check(
+			string.find(mapSrc, "stateStroke", 1, true) ~= nil
+				and string.find(mapSrc, "clearPinStroke", 1, true) ~= nil
+				and string.find(mapSrc, "resetFiltersStroke", 1, true) ~= nil
+				and string.find(mapSrc, "pinReadoutStroke", 1, true) ~= nil,
+			"MapScreen adds crisp UIStroke borders across filter pills and map header buttons"
+		)
+
+		-- Live UiKit.onPaletteChanged refresh without load-time cache drift
+		check(
+			string.find(mapSrc, "local P = UiKit.PALETTE", 1, true) == nil,
+			"MapScreen removes any stale load-time local P = UiKit.PALETTE cache"
+		)
+		check(
+			string.find(mapSrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+				and string.find(mapSrc, "local function applyPalette()", 1, true) ~= nil
+				and string.find(mapSrc, "applyPalette()", 1, true) ~= nil,
+			"MapScreen subscribes to UiKit.onPaletteChanged and runs applyPalette()"
+		)
+
+		-- Reduced-motion ping steadiness across pin/barn/rescue markers
+		check(
+			string.find(mapSrc, "Motion.isReduced(player)", 1, true) ~= nil
+				and string.find(mapSrc, "RescueScale", 1, true) ~= nil
+				and string.find(mapSrc, "resetPulseScales", 1, true) ~= nil,
+			"MapScreen routes reduced motion through Motion.isReduced(player) and snaps Barn/Pin/Rescue scales"
+		)
+		check(
+			string.find(mapSrc, 'GetAttributeChangedSignal("Setting_reducedMotion")', 1, true)
+					~= nil
+				and string.find(mapSrc, 'GetPropertyChangedSignal("ReducedMotionEnabled")', 1, true) ~= nil
+				and string.find(mapSrc, 'panel:GetPropertyChangedSignal("Visible")', 1, true)
+					~= nil,
+			"MapScreen stops/snaps pin, barn, and rescue pulse scales on open/close and reduced-motion toggle"
+		)
+	end
+end
+
+-- G98: Pure-helper & runtime checks for Motion.isReduced ping steadiness and UiKit legend contrast / palette sync
+do
+	local attrs: { [string]: any } = {}
+	local mockPlayer: any = {
+		GetAttribute = function(_, key: string)
+			return attrs[key]
+		end,
+	}
+	local mockGuiService: any = { ReducedMotionEnabled = false }
+	local mockLoad = newServer({}, {
+		Players = { LocalPlayer = mockPlayer },
+		GuiService = mockGuiService,
+	})
+	local Motion = mockLoad("Motion")
+	local Settings = mockLoad("Settings")
+	local UiKit = mockLoad("UiKit")
+	local reducedKey = Settings.ATTR .. "reducedMotion"
+
+	attrs[reducedKey] = false
+	check(Motion.isReduced(mockPlayer) == false, "Motion.isReduced false when setting and OS off")
+	local activeMin, activeMax = math.huge, -math.huge
+	for i = 0, 15 do
+		local sc = MapZones.pinPulseScale(i * 0.1, Motion.isReduced(mockPlayer))
+		activeMin = math.min(activeMin, sc)
+		activeMax = math.max(activeMax, sc)
+	end
+	check(activeMax > activeMin, "pin/barn/rescue pulse animates while Motion.isReduced is false")
+
+	-- Live toggle via Setting_reducedMotion freezes every timestamp to scale 1
+	attrs[reducedKey] = true
+	check(
+		Motion.isReduced(mockPlayer) == true,
+		"Motion.isReduced flips true on Setting_reducedMotion"
+	)
+	for i = 0, 15 do
+		check(
+			MapZones.pinPulseScale(i * 0.1, Motion.isReduced(mockPlayer)) == 1,
+			"ping pulse stays steady at 1 when Setting_reducedMotion is enabled"
+		)
+	end
+
+	-- OS-level ReducedMotionEnabled also holds scale steady at 1
+	attrs[reducedKey] = false
+	mockGuiService.ReducedMotionEnabled = true
+	check(
+		Motion.isReduced(mockPlayer) == true
+			and MapZones.pinPulseScale(0.37, Motion.isReduced(mockPlayer)) == 1,
+		"OS ReducedMotionEnabled freezes ping pulse at 1"
+	)
+
+	-- Legend filter contrast pairs meet WCAG AA (>= 4.5:1) in both Standard and Colorblind palettes
+	local legendContrastPairs = {
+		{ "TEXT", "ROW_ACTIVE" },
+		{ "MUTED", "CARD" },
+		{ "TEXT", "GREEN" },
+		{ "MUTED", "TRACK" },
+		{ "TEXT", "AMBER" },
+		{ "MUTED", "ROW" },
+		{ "GOLD", "INK" },
+		{ "INFO_TEXT", "INK" },
+		{ "WARN_TEXT", "INK" },
+		{ "SUCCESS_TEXT", "INK" },
+		{ "ON_GOLD", "GOLD" },
+	}
+	for _, mode in
+		{
+			{ label = "STANDARD", rgb = UiKit.PALETTE_RGB },
+			{ label = "COLORBLIND", rgb = UiKit.COLORBLIND_RGB },
+		}
+	do
+		for _, pair in legendContrastPairs do
+			local ratio = UiKit.contrastRatioRgb(mode.rgb[pair[1]], mode.rgb[pair[2]])
+			check(
+				ratio >= 4.5,
+				string.format(
+					"%s legend contrast %s on %s = %.2f >= 4.5",
+					mode.label,
+					pair[1],
+					pair[2],
+					ratio
+				)
+			)
+		end
+	end
+
+	-- Live UiKit.onPaletteChanged callback toggles palette cleanly
+	local cbEvents: { boolean } = {}
+	UiKit.onPaletteChanged(function(enabled: boolean)
+		table.insert(cbEvents, enabled)
+	end)
+	UiKit.setColorblindSafe(true)
+	check(
+		#cbEvents == 1
+			and cbEvents[1] == true
+			and UiKit.PALETTE.GREEN == UiKit.COLORBLIND_PALETTE.GREEN
+			and UiKit.PALETTE.SUCCESS_TEXT == UiKit.COLORBLIND_PALETTE.SUCCESS_TEXT,
+		"UiKit.onPaletteChanged notifies listeners and updates GREEN/SUCCESS_TEXT for colorblind mode"
+	)
+	UiKit.setColorblindSafe(false)
+	check(
+		#cbEvents == 2
+			and cbEvents[2] == false
+			and UiKit.PALETTE.GREEN == UiKit.STANDARD_PALETTE.GREEN
+			and UiKit.PALETTE.SUCCESS_TEXT == UiKit.STANDARD_PALETTE.SUCCESS_TEXT,
+		"UiKit.onPaletteChanged restores standard palette tokens cleanly"
+	)
 end
 
 -- G85: pure minimap chrome clearance across 100 / 120 / 170 sizes

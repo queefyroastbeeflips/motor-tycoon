@@ -14,20 +14,16 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Minimap = require(config:WaitForChild("Minimap"))
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
-local Settings = require(config:WaitForChild("Settings") :: ModuleScript) :: any
-local MapZones = require(script.Parent:WaitForChild("MapZones"))
-
-local function isReducedMotion(): boolean
-	if Settings.get(Players.LocalPlayer, "reducedMotion") == true then
-		return true
-	end
-	local ok, val = pcall(function()
-		return GuiService.ReducedMotionEnabled
-	end)
-	return ok and val == true
-end
+local client = script.Parent
+local MapZones = require(client:WaitForChild("MapZones"))
+local Motion = require(client:WaitForChild("Motion"))
+local UiKit = require(client:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
+
+local function isReducedMotion(): boolean
+	return Motion.isReduced(player)
+end
 local playerGui = player:WaitForChild("PlayerGui")
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
@@ -42,7 +38,6 @@ end
 
 local SIZE = currentSize()
 local initialClearance = MapZones.minimapClearance(SIZE)
-local GOLD = Color3.fromRGB(255, 205, 60)
 local WILD_COLOR = Color3.fromRGB(140, 156, 108)
 
 local gui = Instance.new("ScreenGui")
@@ -65,7 +60,7 @@ local roundAll = Instance.new("UICorner")
 roundAll.CornerRadius = UDim.new(0.5, 0)
 roundAll.Parent = ring
 local edge = Instance.new("UIStroke")
-edge.Color = GOLD
+edge.Color = UiKit.PALETTE.GOLD
 edge.Thickness = 2
 edge.Transparency = 0.2
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -78,7 +73,7 @@ north.Size = UDim2.fromOffset(16, 14)
 north.BackgroundTransparency = 1
 north.Font = Enum.Font.GothamBold
 north.TextSize = 12
-north.TextColor3 = GOLD
+north.TextColor3 = UiKit.PALETTE.GOLD
 north.Text = "N"
 north.ZIndex = 5
 north.Parent = ring
@@ -136,18 +131,16 @@ frontierDot.ZIndex = 10
 frontierDot.Visible = false
 frontierDot.Parent = gui
 Instance.new("UICorner", frontierDot).CornerRadius = UDim.new(1, 0)
-do
-	local fdStroke = Instance.new("UIStroke")
-	fdStroke.Color = Color3.fromRGB(20, 24, 32)
-	fdStroke.Thickness = 1.5
-	fdStroke.Parent = frontierDot
-end
+local fdStroke = Instance.new("UIStroke")
+fdStroke.Color = UiKit.PALETTE.INK
+fdStroke.Thickness = 1.5
+fdStroke.Parent = frontierDot
 local frontierBang = Instance.new("TextLabel")
 frontierBang.BackgroundTransparency = 1
 frontierBang.Size = UDim2.fromScale(1, 1)
 frontierBang.Font = Enum.Font.GothamBlack
 frontierBang.TextSize = 10
-frontierBang.TextColor3 = Color3.fromRGB(24, 28, 36)
+frontierBang.TextColor3 = UiKit.PALETTE.INK
 frontierBang.Text = "!"
 frontierBang.ZIndex = 11
 frontierBang.Parent = frontierDot
@@ -163,27 +156,27 @@ positionFrontierDot()
 local pinDistBadge = Instance.new("TextLabel")
 pinDistBadge.Name = "PinDistanceBadge"
 pinDistBadge.AnchorPoint = Vector2.new(1, 1)
-pinDistBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+pinDistBadge.BackgroundColor3 = UiKit.PALETTE.INK
 pinDistBadge.BackgroundTransparency = 0.18
 pinDistBadge.Font = Enum.Font.GothamBold
 pinDistBadge.TextSize = 10
 pinDistBadge.TextTruncate = Enum.TextTruncate.AtEnd
-pinDistBadge.TextColor3 = GOLD
+pinDistBadge.TextColor3 = UiKit.PALETTE.GOLD
 pinDistBadge.Text = ""
 pinDistBadge.Visible = false
 pinDistBadge.ZIndex = 10
 pinDistBadge.Parent = gui
 Instance.new("UICorner", pinDistBadge).CornerRadius = UDim.new(0, 6)
+local pinDistStroke = Instance.new("UIStroke")
+pinDistStroke.Color = UiKit.PALETTE.GOLD
+pinDistStroke.Thickness = 1
+pinDistStroke.Transparency = 0.4
+pinDistStroke.Parent = pinDistBadge
 do
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 5)
 	pad.PaddingRight = UDim.new(0, 5)
 	pad.Parent = pinDistBadge
-	local ps = Instance.new("UIStroke")
-	ps.Color = GOLD
-	ps.Thickness = 1
-	ps.Transparency = 0.4
-	ps.Parent = pinDistBadge
 end
 
 local function positionPinDistBadge()
@@ -247,19 +240,19 @@ local function applyMarkerScale()
 	end
 end
 
-local you = marker("You", 18, Color3.new(1, 1, 1), "^", 9)
+local you = marker("You", 18, UiKit.PALETTE.TEXT, "^", 9)
 you.Position = UDim2.fromScale(0.5, 0.5)
 you.Visible = true
 registerScaledMarker(you, 18)
-local truckIcon = marker("Truck", 12, Color3.fromRGB(90, 170, 255), nil, 6)
+local truckIcon = marker("Truck", 12, UiKit.PALETTE.INFO_TEXT, nil, 6)
 registerScaledMarker(truckIcon, 12)
-local dealerIcon = marker("Dealer", 16, Color3.fromRGB(110, 210, 120), "$", 6)
+local dealerIcon = marker("Dealer", 16, UiKit.PALETTE.SUCCESS_TEXT, "$", 6)
 registerScaledMarker(dealerIcon, 16)
-local yardIcon = marker("Yard", 16, Color3.fromRGB(240, 240, 240), "Y", 6)
+local yardIcon = marker("Yard", 16, UiKit.PALETTE.TEXT, "Y", 6)
 registerScaledMarker(yardIcon, 16)
-local goalIcon = marker("Goal", 18, GOLD, "*", 8)
+local goalIcon = marker("Goal", 18, UiKit.PALETTE.GOLD, "*", 8)
 registerScaledMarker(goalIcon, 18)
-local barnIcon = marker("Barn", 16, Color3.fromRGB(255, 190, 50), "B", 7)
+local barnIcon = marker("Barn", 16, UiKit.PALETTE.WARN_TEXT, "B", 7)
 registerScaledMarker(barnIcon, 16)
 local barnScale = Instance.new("UIScale")
 barnScale.Name = "BarnScale"
@@ -270,17 +263,21 @@ for i = 1, Minimap.MAX_DOTS do
 end
 local MAX_RESCUES = 8
 local rescueIcons: { GuiObject } = {}
+local rescueScales: { UIScale } = {}
 for i = 1, MAX_RESCUES do
-	rescueIcons[i] = marker("Rescue_" .. i, 13, Color3.fromRGB(255, 165, 50), "!", 7)
-	registerScaledMarker(rescueIcons[i], 13)
+	local rIcon = marker("Rescue_" .. i, 13, UiKit.PALETTE.WARN_TEXT, "!", 7)
+	rescueIcons[i] = rIcon
+	registerScaledMarker(rIcon, 13)
+	local rScale = Instance.new("UIScale")
+	rScale.Name = "RescueScale"
+	rScale.Parent = rIcon
+	rescueScales[i] = rScale
 end
-local pinIcon = marker("WaypointPin", 13, Color3.fromRGB(255, 205, 60), "P", 7)
+local pinIcon = marker("WaypointPin", 13, UiKit.PALETTE.GOLD, "P", 7)
 registerScaledMarker(pinIcon, 13)
-do
-	local sc = Instance.new("UIScale")
-	sc.Name = "PinScale"
-	sc.Parent = pinIcon
-end
+local pinScale = Instance.new("UIScale")
+pinScale.Name = "PinScale"
+pinScale.Parent = pinIcon
 applyMarkerScale()
 
 local function put(icon: GuiObject, from: Vector3, at: Vector3?, avoidChrome: boolean?)
@@ -405,6 +402,7 @@ do
 end
 
 local function updateZoneAccent(from: Vector3)
+	local pal = UiKit.PALETTE
 	local frontierOpen = Workspace:GetAttribute("FrontierOpen") == true
 	local region = Regions.at(from.X, from.Z)
 	local zone = if region and not region.secret then MapZones.get(region.id) else nil
@@ -416,7 +414,7 @@ local function updateZoneAccent(from: Vector3)
 		zoneDot.BackgroundColor3 = accent
 		zoneLabel.Text = if SIZE <= 105 then zone.shortTag else region.name
 	else
-		edge.Color = GOLD
+		edge.Color = pal.GOLD
 		zoneStroke.Color = WILD_COLOR
 		zoneDot.BackgroundColor3 = WILD_COLOR
 		zoneLabel.Text = if SIZE <= 105 then "Wild" else "Open Country"
@@ -429,10 +427,70 @@ local function updateZoneAccent(from: Vector3)
 			and not region.secret
 			and MapZones.isLocked(region.id, frontierOpen)
 		frontierDot.BackgroundColor3 = if inLocked
-			then Color3.fromRGB(255, 165, 45)
+			then pal.WARN_TEXT
 			else MapZones.LOCKED_OVERLAY.borderColor
 	end
 end
+
+local function styleTextMarker(icon: GuiObject, color: Color3, strokeColor: Color3)
+	if icon:IsA("TextLabel") then
+		icon.TextColor3 = color
+		icon.TextStrokeColor3 = strokeColor
+		icon.TextStrokeTransparency = 0.2
+		icon.TextTransparency = 0
+	end
+end
+
+local function resetPulseScales()
+	barnScale.Scale = 1
+	pinScale.Scale = 1
+	if barnIcon:IsA("TextLabel") then
+		barnIcon.TextTransparency = 0
+	end
+	if pinIcon:IsA("TextLabel") then
+		pinIcon.TextTransparency = 0
+	end
+	for i, rs in rescueScales do
+		rs.Scale = 1
+		local rIcon = rescueIcons[i]
+		if rIcon:IsA("TextLabel") then
+			rIcon.TextTransparency = 0
+		end
+	end
+end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	ring.BackgroundColor3 = pal.INK
+	north.TextColor3 = pal.GOLD
+	zoneBadge.BackgroundColor3 = pal.INK
+	zoneLabel.TextColor3 = pal.TEXT
+	fdStroke.Color = pal.INK
+	frontierBang.TextColor3 = pal.INK
+	pinDistBadge.BackgroundColor3 = pal.INK
+	pinDistBadge.TextColor3 = pal.GOLD
+	pinDistStroke.Color = pal.GOLD
+	styleTextMarker(you, pal.TEXT, pal.INK)
+	truckIcon.BackgroundColor3 = pal.INFO_TEXT
+	styleTextMarker(dealerIcon, pal.SUCCESS_TEXT, pal.INK)
+	styleTextMarker(yardIcon, pal.TEXT, pal.INK)
+	styleTextMarker(goalIcon, pal.GOLD, pal.INK)
+	styleTextMarker(barnIcon, pal.WARN_TEXT, pal.INK)
+	styleTextMarker(pinIcon, pal.GOLD, pal.INK)
+	for _, icon in rescueIcons do
+		styleTextMarker(icon, pal.WARN_TEXT, pal.INK)
+	end
+	if lastFrom then
+		updateZoneAccent(lastFrom)
+	else
+		edge.Color = pal.GOLD
+	end
+end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 ring.Activated:Connect(function()
 	local map = playerGui:FindFirstChild("MapScreen")
@@ -444,6 +502,7 @@ end)
 
 refreshMarkers = function(from: Vector3)
 	updateZoneAccent(from)
+	local reduced = isReducedMotion()
 	local camera = Workspace.CurrentCamera
 	if camera then
 		local look = camera.CFrame.LookVector
@@ -476,6 +535,9 @@ refreshMarkers = function(from: Vector3)
 	)
 	for i, icon in rescueIcons do
 		put(icon, from, rescues[i], true)
+		rescueScales[i].Scale = if rescues[i]
+			then MapZones.pinPulseScale(os.clock(), reduced)
+			else 1
 	end
 
 	-- Waypoint pin indicator (clamped clear of rim/ZoneBadge/FrontierAlertDot) + distance readout (G31).
@@ -483,19 +545,35 @@ refreshMarkers = function(from: Vector3)
 	if typeof(pinAttr) == "Vector3" then
 		local pv = pinAttr :: Vector3
 		put(pinIcon, from, pv, true)
-		local sc = pinIcon:FindFirstChild("PinScale")
-		if sc and sc:IsA("UIScale") then
-			sc.Scale = MapZones.pinPulseScale(os.clock(), isReducedMotion())
-		end
+		pinScale.Scale = MapZones.pinPulseScale(os.clock(), reduced)
 		positionPinDistBadge()
 		pinDistBadge.Text =
 			string.format("%d m", MapZones.distanceMeters(pv.X - from.X, pv.Z - from.Z))
 		pinDistBadge.Visible = true
 	else
 		pinIcon.Visible = false
+		pinScale.Scale = 1
 		pinDistBadge.Visible = false
 	end
 end
+
+local function syncReducedMotion()
+	if isReducedMotion() or not ring.Visible then
+		resetPulseScales()
+	elseif lastFrom and refreshMarkers then
+		refreshMarkers(lastFrom)
+	end
+end
+
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(syncReducedMotion)
+pcall(function()
+	(GuiService :: any):GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(syncReducedMotion)
+end)
+ring:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not ring.Visible then
+		resetPulseScales()
+	end
+end)
 
 local steps = 0
 while true do
@@ -510,6 +588,7 @@ while true do
 	if not ring.Visible or not root or not root:IsA("BasePart") then
 		frontierDot.Visible = false
 		pinDistBadge.Visible = false
+		resetPulseScales()
 		continue
 	end
 	local from = root.Position
@@ -534,11 +613,12 @@ while true do
 	local near = Minimap.nearest(wrecks, function(w)
 		return Vector3.new(w.p.X - from.X, 0, w.p.Z - from.Z).Magnitude
 	end)
+	local goldColor = UiKit.PALETTE.GOLD
 	for i, icon in dots do
 		local w = near[i]
 		put(icon, from, if w then w.p else nil)
 		if w then
-			icon.BackgroundColor3 = if w.rare then GOLD else Color3.fromRGB(170, 170, 175)
+			icon.BackgroundColor3 = if w.rare then goldColor else Color3.fromRGB(170, 170, 175)
 			icon.Size = if w.rare then UDim2.fromOffset(9, 9) else UDim2.fromOffset(6, 6)
 		end
 	end
