@@ -39,6 +39,7 @@ PROP_COLORS = {
     "Engine": (0.45, 0.48, 0.52, 0.42, 0.75),
     "Seat": (0.32, 0.26, 0.22, 0.85, 0.0),
     "GlassPane": (0.25, 0.52, 0.68, 0.08, 0.5),
+    "PassRigTire": (0.06, 0.06, 0.07, 0.85, 0.05),
     "Barrel_Drum": (0.76, 0.22, 0.10, 0.5, 0.35),
     "Barrel_Rings": (0.40, 0.42, 0.45, 0.45, 0.65),
     "BarrelRust_Drum": (0.44, 0.21, 0.12, 0.85, 0.35),
@@ -479,8 +480,8 @@ def frame_target(ground, cam_obj, lights, objs, name=""):
     # Sit studio floor right beneath lowest point
     ground.location.z = bb_min.z - 0.01
 
-    # Front-3/4 direction in Blender frame (+Y is game front -Z). Flip X for parts whose hero face is -X (Wheel spokes, Door).
-    x_sign = -1.0 if name in ("Part_Wheel", "Part_Door") else 1.0
+    # Front-3/4 direction in Blender frame (+Y is game front -Z). Flip X for parts whose hero face is -X (Wheel spokes, Door, PassRigTire).
+    x_sign = -1.0 if name in ("Part_Wheel", "Part_Door", "Part_PassRigTire") else 1.0
     view_dir = Vector((0.72 * x_sign, 0.62, 0.32)).normalized()
     fwd = -view_dir
     world_up = Vector((0.0, 0.0, 1.0))

@@ -125,6 +125,114 @@ def wheel():
     return tyre, rim, disc
 
 
+def pass_rig_tire():
+    """Heavy-duty Season 1 Dustbowl Pass Rig desert/all-terrain tire (radius ~1.75, width ~1.25).
+    Alternating deep sidewall/crown desert tread blocks, inset 6-lug beadlock ring, hub bolts, and valve boss.
+    Axis X (outer hero face at -X, matching wheel()), centered on (0, 0, 0).
+    """
+    bm = bmesh.new()
+    n = 24
+
+    # Tire carcass: rounded sidewall bulge (width 1.25: x in [-0.625, +0.625]) and crowned off-road profile
+    carcass_prof = [
+        (-0.54, 0.94),
+        (-0.625, 1.22),
+        (-0.48, 1.56),
+        (0.48, 1.56),
+        (0.625, 1.22),
+        (0.54, 0.94),
+    ]
+    loft(bm, [ring_x(bm, x, r, n) for x, r in carcass_prof], close_ends=False)
+
+    # 24 chunky alternating deep sidewall/crown desert tread blocks (12 outer -X, 12 staggered inner +X)
+    da_base = math.radians(7.2)
+    da_top = math.radians(5.6)
+    for side in (-1, 1):
+        phase = 0.0 if side < 0 else math.radians(15.0)
+        for k in range(12):
+            a0 = k * (2.0 * math.pi / 12.0) + phase
+            # 3 stations along the lug: sidewall bite -> shoulder corner -> interlocking crown tip
+            stations = [
+                (side * 0.59, 1.32, 1.48, a0),
+                (side * 0.48, 1.49, 1.72, a0 + side * 0.07),
+                (-side * 0.06, 1.52, 1.75, a0 - side * 0.05),
+            ]
+            sec_verts = []
+            for x_st, r_in, r_out, ang in stations:
+                pts = (
+                    (r_in, ang - da_base),
+                    (r_in, ang + da_base),
+                    (r_out, ang + da_top),
+                    (r_out, ang - da_top),
+                )
+                sec_verts.append([bm.verts.new(ck.B(x_st, r * math.cos(t), r * math.sin(t))) for r, t in pts])
+            # Side & outer faces along the 2 lug segments (inner face buried inside carcass)
+            for s0, s1 in zip(sec_verts, sec_verts[1:]):
+                for idx in ((1, 2), (2, 3), (3, 0)):
+                    i0, i1 = idx
+                    bm.faces.new([s0[i0], s0[i1], s1[i1], s1[i0]])
+            # End caps
+            bm.faces.new(sec_verts[0][::-1])
+            bm.faces.new(sec_verts[-1])
+
+    # Inset 6-lug beadlock ring & deep-dish barrel (-X outer face to +X inner bead)
+    rim_prof = [
+        (-0.48, 0.96),
+        (-0.58, 0.96),
+        (-0.58, 0.78),
+        (-0.34, 0.74),
+        (0.54, 0.78),
+        (0.54, 0.94),
+    ]
+    loft(bm, [ring_x(bm, x, r, n) for x, r in rim_prof], close_ends=False)
+
+    # 6 heavy inset spokes connecting the hub (-0.34..-0.42) to the barrel wall
+    for k in range(6):
+        a = k * (2.0 * math.pi / 6.0)
+        cx, cy = math.cos(a), math.sin(a)
+        px, py = -math.sin(a), math.cos(a)
+        pts = [(0.31, 0.13), (0.76, 0.16), (0.76, -0.16), (0.31, -0.13)]
+        back = [bm.verts.new(ck.B(-0.30, r * cx + w * px, r * cy + w * py)) for r, w in pts]
+        front = [bm.verts.new(ck.B(-0.41, r * cx + w * px * 0.86, r * cy + w * py * 0.86)) for r, w in pts]
+        for idx in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            i0, i1 = idx
+            bm.faces.new([back[i0], back[i1], front[i1], front[i0]])
+        bm.faces.new(front)
+
+    # Backing web plate closing the wheel center (-X and +X faces)
+    bm.faces.new(ring_x(bm, -0.30, 0.75, 12))
+    bm.faces.new(ring_x(bm, 0.24, 0.76, 12)[::-1])
+
+    # Center hub boss & dust cap
+    hub_lo = ring_x(bm, -0.30, 0.37, 12)
+    hub_hi = ring_x(bm, -0.43, 0.33, 12)
+    loft(bm, [hub_lo, hub_hi], close_ends=False)
+    bm.faces.new(hub_hi)
+    cap_lo = ring_x(bm, -0.43, 0.16, 8)
+    cap_hi = ring_x(bm, -0.50, 0.13, 8)
+    loft(bm, [cap_lo, cap_hi], close_ends=False)
+    bm.faces.new(cap_hi)
+
+    # 6 hex hub lug bolts around the center hub
+    for k in range(6):
+        a = k * (2.0 * math.pi / 6.0)
+        cyl_x(bm, -0.41, 0.25 * math.cos(a), 0.25 * math.sin(a), 0.045, 0.075, n=6)
+
+    # 6 beadlock lug bosses/bolts on the beadlock ring face (aligned between spokes)
+    for k in range(6):
+        a = k * (2.0 * math.pi / 6.0) + math.radians(30.0)
+        cyl_x(bm, -0.575, 0.87 * math.cos(a), 0.87 * math.sin(a), 0.042, 0.04, n=4)
+
+    # Valve boss & stem tucked inside the beadlock lip at 30 deg
+    va = math.radians(30.0)
+    vy, vz = 0.68 * math.cos(va), 0.68 * math.sin(va)
+    cyl_x(bm, -0.33, vy, vz, 0.055, 0.08, n=6)
+    cyl_x(bm, -0.41, vy, vz, 0.030, 0.12, n=6)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return part("PassRigTire", bm, 0.0, (0.06, 0.06, 0.07), 0.85, 0.05, smooth=True)
+
+
 def cyl_x(bm, x, y, z, r, h, n=6):
     lo = [bm.verts.new(ck.B(x, y + r * math.cos(i * 6.2832 / n), z + r * math.sin(i * 6.2832 / n))) for i in range(n)]
     hi = [bm.verts.new(ck.B(x - h, y + r * math.cos(i * 6.2832 / n), z + r * math.sin(i * 6.2832 / n))) for i in range(n)]
@@ -134,19 +242,53 @@ def cyl_x(bm, x, y, z, r, h, n=6):
     bm.faces.new(hi)
 
 
-def main(out):
+def main(out, only=None):
     os.makedirs(out, exist_ok=True)
+    only_set = {only} if isinstance(only, str) else (set(only) if only else None)
     total = 0
-    for name, fn in (("Door", door), ("Hood", hood), ("Engine", engine), ("Seat", seat), ("GlassPane", pane)):
+    for name, fn in (
+        ("Door", door),
+        ("Hood", hood),
+        ("Engine", engine),
+        ("Seat", seat),
+        ("GlassPane", pane),
+        ("PassRigTire", pass_rig_tire),
+    ):
+        if only_set is not None and name not in only_set:
+            continue
         ck.reset()
         obj = fn()
         total += ck.export({name: obj}, out, "part")
-    ck.reset()
-    tyre, rim, disc = wheel()
-    total += ck.export({"Tyre": tyre, "Rim": rim, "Brake": disc}, out, "part")
+    wheel_parts = ("Tyre", "Rim", "Brake")
+    if only_set is None or "Wheel" in only_set or any(p in only_set for p in wheel_parts):
+        ck.reset()
+        tyre, rim, disc = wheel()
+        export_map = {
+            k: v
+            for k, v in (("Tyre", tyre), ("Rim", rim), ("Brake", disc))
+            if only_set is None or "Wheel" in only_set or k in only_set
+        }
+        total += ck.export(export_map, out, "part")
     print("part triangles", total)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    main(args[0] if args else "parts_out")
+    out = None
+    only = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--only" and i + 1 < len(args):
+            only.extend(s.strip() for s in args[i + 1].split(",") if s.strip())
+            i += 2
+        elif a.startswith("--only="):
+            only.extend(s.strip() for s in a.split("=", 1)[1].split(",") if s.strip())
+            i += 1
+        elif out is None and not a.startswith("-"):
+            out = a
+            i += 1
+        else:
+            only.extend(s.strip() for s in a.split(",") if s.strip())
+            i += 1
+    main(out or "parts_out", only or None)

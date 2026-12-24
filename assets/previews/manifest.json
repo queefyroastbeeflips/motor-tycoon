@@ -194,6 +194,13 @@
       "assets/meshes/parts/part_Hood.obj"
     ]
   },
+  "Part_PassRigTire.png": {
+    "hash": "0b42685dbc091f5ae6463b9e68e9ba832e04210a2a621628d988a38033abb4a1",
+    "kind": "part",
+    "sources": [
+      "assets/meshes/parts/part_PassRigTire.obj"
+    ]
+  },
   "Part_Seat.png": {
     "hash": "8c93704ec8006c5ec51f5aa35451691388759d7fd092ab1aa89bad46460aa185",
     "kind": "part",
