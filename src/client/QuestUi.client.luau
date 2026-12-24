@@ -13,7 +13,6 @@ local Helper = require(script.Parent:WaitForChild("QuestHelper"))
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Story = require(Config:WaitForChild("Story"))
 local QuestRewards = require(Config:WaitForChild("QuestRewards"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -36,7 +35,7 @@ hud.AutomaticSize = Enum.AutomaticSize.Y
 hud.Font = UiKit.FONTS.BODY
 hud.TextSize = 14
 hud.TextWrapped = true
-hud.TextColor3 = P.TEXT
+hud.TextColor3 = UiKit.PALETTE.TEXT
 hud.TextStrokeTransparency = 0.5
 hud.Visible = false
 hud.Parent = gui
@@ -48,7 +47,7 @@ local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(420, 360)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
@@ -59,7 +58,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -76,15 +75,15 @@ title.Font = UiKit.FONTS.BODY
 title.TextSize = 20
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextTruncate = Enum.TextTruncate.AtEnd
-title.TextColor3 = P.GOLD
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.Text = Strings.t("QUEST_TITLE")
 title.Parent = frame
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
@@ -98,8 +97,8 @@ UiKit.wireFeedback(close, "click")
 local track = Instance.new("TextButton")
 track.Position = UDim2.fromOffset(12, 56)
 track.Size = UDim2.new(1, -24, 0, 44)
-track.BackgroundColor3 = P.ROW_ACTIVE
-track.TextColor3 = P.TEXT
+track.BackgroundColor3 = UiKit.PALETTE.ROW_ACTIVE
+track.TextColor3 = UiKit.PALETTE.TEXT
 track.BorderSizePixel = 0
 track.Font = UiKit.FONTS.BODY
 track.TextSize = 14
@@ -121,7 +120,7 @@ trackCorner.CornerRadius = UDim.new(0, 8)
 trackCorner.Parent = track
 local trackStroke = Instance.new("UIStroke")
 trackStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-trackStroke.Color = P.BLUE
+trackStroke.Color = UiKit.PALETTE.BLUE
 trackStroke.Thickness = 1.5
 trackStroke.Transparency = 0.35
 trackStroke.Parent = track
@@ -165,6 +164,7 @@ local function refreshHud()
 end
 
 local function render()
+	local pal = UiKit.PALETTE
 	for _, c in list:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -172,7 +172,7 @@ local function render()
 	end
 	local tag = if showHint then Strings.t("QUEST_TAG_ON") else Strings.t("QUEST_TAG_OFF")
 	track.Text = tag .. " " .. Strings.t("QUEST_TRACK")
-	trackStroke.Color = if showHint then P.GOLD else P.BLUE
+	trackStroke.Color = if showHint then pal.GOLD else pal.BLUE
 	if player:GetAttribute("QuestOn") ~= true then
 		title.Text = Strings.t("QUEST_LOCKED")
 		return
@@ -187,7 +187,7 @@ local function render()
 		item.LayoutOrder = i
 		item.Size = UDim2.new(1, -8, 0, 64)
 		item.AutomaticSize = Enum.AutomaticSize.Y
-		item.BackgroundColor3 = P.CARD
+		item.BackgroundColor3 = pal.CARD
 		item.BorderSizePixel = 0
 		item.Parent = list
 		local itemCorner = Instance.new("UICorner")
@@ -195,7 +195,7 @@ local function render()
 		itemCorner.Parent = item
 		local itemStroke = Instance.new("UIStroke")
 		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		itemStroke.Color = if row.done then P.GREEN else P.ROW
+		itemStroke.Color = if row.done then pal.GREEN else pal.ROW
 		itemStroke.Thickness = 1
 		itemStroke.Transparency = 0.35
 		itemStroke.Parent = item
@@ -218,7 +218,7 @@ local function render()
 		name.TextSize = 16
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.TextColor3 = if row.done then P.GOLD else P.TEXT
+		name.TextColor3 = if row.done then pal.GOLD else pal.TEXT
 		-- words as well as colour: "Done" or the step text (colorblind-safe)
 		name.Text = row.title .. (if row.done then "  " .. Strings.t("QUEST_DONE_SUFFIX") else "")
 		name.Parent = item
@@ -232,7 +232,7 @@ local function render()
 		step.TextWrapped = true
 		step.TextXAlignment = Enum.TextXAlignment.Left
 		step.TextYAlignment = Enum.TextYAlignment.Top
-		step.TextColor3 = P.MUTED
+		step.TextColor3 = pal.MUTED
 		local extra = if row.progress ~= "" then " (" .. row.progress .. ")" else ""
 		step.Text = (if row.done then "" else row.stepText .. extra .. "  ")
 			.. (
@@ -244,17 +244,54 @@ local function render()
 	end
 end
 
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	hud.TextColor3 = pal.TEXT
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	track.BackgroundColor3 = pal.ROW_ACTIVE
+	track.TextColor3 = pal.TEXT
+	trackStroke.Color = if showHint then pal.GOLD else pal.BLUE
+	if frame.Visible then
+		render()
+	end
+end
+
+local activeScaleTween: Tween? = nil
+local tweenToken = 0
+
+local function cancelScaleTween()
+	tweenToken += 1
+	if activeScaleTween then
+		activeScaleTween:Cancel()
+		activeScaleTween = nil
+	end
+end
+
 local function setOpen(open: boolean)
+	cancelScaleTween()
 	frame.Visible = open
 	if open then
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
-			Motion.tween(
+			tweenToken += 1
+			local myToken = tweenToken
+			activeScaleTween = Motion.tween(
 				panelScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 },
-				{ player = player }
+				{
+					player = player,
+					onComplete = function()
+						if tweenToken == myToken then
+							activeScaleTween = nil
+						end
+					end,
+				}
 			)
 		else
 			panelScale.Scale = 1
@@ -263,6 +300,24 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not frame.Visible then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
+	if Motion.isReduced(player) then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)

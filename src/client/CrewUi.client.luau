@@ -10,7 +10,6 @@ local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Helper = require(script.Parent:WaitForChild("CrewHelper"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -28,7 +27,7 @@ local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(380, 280)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
@@ -39,7 +38,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -61,15 +60,15 @@ local function label(y: number, h: number, size: number, color: Color3): TextLab
 	return l
 end
 
-local title = label(8, 28, 20, P.GOLD)
+local title = label(8, 28, 20, UiKit.PALETTE.GOLD)
 title.Size = UDim2.new(1, -72, 0, 28)
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Text = Strings.t("CREW_TITLE")
-local summary = label(54, 22, 16, P.TEXT)
+local summary = label(54, 22, 16, UiKit.PALETTE.TEXT)
 summary.Size = UDim2.new(1, -72, 0, 22)
-local wages = label(78, 20, 14, P.TEXT)
-local store = label(102, 20, 14, P.TEXT)
-local hint = label(194, 36, 14, P.GOLD)
+local wages = label(78, 20, 14, UiKit.PALETTE.TEXT)
+local store = label(102, 20, 14, UiKit.PALETTE.TEXT)
+local hint = label(194, 36, 14, UiKit.PALETTE.GOLD)
 hint.AutomaticSize = Enum.AutomaticSize.Y
 hint.TextWrapped = true
 hint.TextYAlignment = Enum.TextYAlignment.Top
@@ -77,7 +76,7 @@ hint.TextYAlignment = Enum.TextYAlignment.Top
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 126)
 bar.Size = UDim2.new(1, -24, 0, 10)
-bar.BackgroundColor3 = P.TRACK
+bar.BackgroundColor3 = UiKit.PALETTE.TRACK
 bar.BorderSizePixel = 0
 bar.ClipsDescendants = true
 bar.Parent = frame
@@ -85,7 +84,7 @@ local barCorner = Instance.new("UICorner")
 barCorner.CornerRadius = UDim.new(1, 0)
 barCorner.Parent = bar
 local fill = Instance.new("Frame")
-fill.BackgroundColor3 = P.GOLD
+fill.BackgroundColor3 = UiKit.PALETTE.GOLD
 fill.BorderSizePixel = 0
 fill.Parent = bar
 local fillCorner = Instance.new("UICorner")
@@ -95,8 +94,8 @@ fillCorner.Parent = fill
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
@@ -110,8 +109,8 @@ UiKit.wireFeedback(close, "click")
 local hire = Instance.new("TextButton")
 hire.Position = UDim2.fromOffset(12, 142)
 hire.Size = UDim2.new(1, -24, 0, 44)
-hire.BackgroundColor3 = P.GREEN
-hire.TextColor3 = P.TEXT
+hire.BackgroundColor3 = UiKit.PALETTE.GREEN
+hire.TextColor3 = UiKit.PALETTE.TEXT
 hire.BorderSizePixel = 0
 hire.Font = UiKit.FONTS.BOLD
 hire.TextSize = 16
@@ -133,7 +132,7 @@ hireCorner.CornerRadius = UDim.new(0, 8)
 hireCorner.Parent = hire
 local hireStroke = Instance.new("UIStroke")
 hireStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-hireStroke.Color = P.GOLD
+hireStroke.Color = UiKit.PALETTE.GOLD
 hireStroke.Thickness = 1
 hireStroke.Transparency = 0.45
 hireStroke.Parent = hire
@@ -143,9 +142,11 @@ hire.NextSelectionUp = close
 close.NextSelectionDown = hire
 
 local function render()
+	local pal = UiKit.PALETTE
 	if player:GetAttribute("CrewOn") ~= true then
 		title.Text = Strings.t("CREW_LOCKED")
 		summary.Text, wages.Text, store.Text, hint.Text = "", "", "", ""
+		hint.TextColor3 = pal.GOLD
 		hire.Visible = false
 		fill.Size = UDim2.fromScale(0, 1)
 		return
@@ -174,26 +175,71 @@ local function render()
 	wages.Text = view.wageText
 	store.Text = view.storeText
 	hint.Text = if view.hint ~= "" then view.hint else view.waitText
+	hint.TextColor3 = if view.hint == "" and view.waitText ~= "" then pal.ERROR else pal.GOLD
 	fill.Size = UDim2.fromScale(view.storeRatio, 1)
 	hire.Visible = true
 	hire.Text = view.hireText
 	hire.Active = view.canHire
 	hire.AutoButtonColor = view.canHire
-	hire.BackgroundColor3 = if view.canHire then P.GREEN else P.DISABLED
-	hire.TextTransparency = if view.canHire then 0 else 0.5
+	hire.BackgroundColor3 = if view.canHire then pal.GREEN else pal.DISABLED
+	hire.TextColor3 = pal.TEXT
+	hireStroke.Color = if view.canHire then pal.GOLD else pal.ROW
+	hire.TextTransparency = 0
+end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	summary.TextColor3 = pal.TEXT
+	wages.TextColor3 = pal.TEXT
+	store.TextColor3 = pal.TEXT
+	hint.TextColor3 = pal.GOLD
+	bar.BackgroundColor3 = pal.TRACK
+	fill.BackgroundColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	hire.BackgroundColor3 = pal.GREEN
+	hire.TextColor3 = pal.TEXT
+	hireStroke.Color = pal.GOLD
+	if frame.Visible then
+		render()
+	end
+end
+
+local activeScaleTween: Tween? = nil
+local tweenToken = 0
+
+local function cancelScaleTween()
+	tweenToken += 1
+	if activeScaleTween then
+		activeScaleTween:Cancel()
+		activeScaleTween = nil
+	end
 end
 
 local function setOpen(open: boolean)
+	cancelScaleTween()
 	frame.Visible = open
 	if open then
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
-			Motion.tween(
+			tweenToken += 1
+			local myToken = tweenToken
+			activeScaleTween = Motion.tween(
 				panelScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 },
-				{ player = player }
+				{
+					player = player,
+					onComplete = function()
+						if tweenToken == myToken then
+							activeScaleTween = nil
+						end
+					end,
+				}
 			)
 		else
 			panelScale.Scale = 1
@@ -202,6 +248,24 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not frame.Visible then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
+	if Motion.isReduced(player) then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)

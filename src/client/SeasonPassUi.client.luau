@@ -13,7 +13,6 @@ local Helper = require(script.Parent:WaitForChild("PassHelper"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SeasonPass = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPass"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -31,7 +30,7 @@ local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(440, 420)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
@@ -42,7 +41,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -64,7 +63,7 @@ local function label(parent: Instance, y: number, h: number, size: number, color
 	return l
 end
 
-local title = label(frame, 8, 28, 20, P.GOLD)
+local title = label(frame, 8, 28, 20, UiKit.PALETTE.GOLD)
 title.Size = UDim2.new(1, -72, 0, 28)
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Text = Strings.t("PASS_TITLE")
@@ -72,8 +71,8 @@ title.Text = Strings.t("PASS_TITLE")
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
@@ -84,12 +83,12 @@ closeCorner.CornerRadius = UDim.new(0, 8)
 closeCorner.Parent = close
 UiKit.wireFeedback(close, "click")
 
-local levelText = label(frame, 40, 22, 15, P.TEXT)
+local levelText = label(frame, 40, 22, 15, UiKit.PALETTE.TEXT)
 levelText.Size = UDim2.new(1, -72, 0, 22)
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 66)
 bar.Size = UDim2.new(1, -24, 0, 10)
-bar.BackgroundColor3 = P.TRACK
+bar.BackgroundColor3 = UiKit.PALETTE.TRACK
 bar.BorderSizePixel = 0
 bar.ClipsDescendants = true
 bar.Parent = frame
@@ -98,13 +97,13 @@ barCorner.CornerRadius = UDim.new(1, 0)
 barCorner.Parent = bar
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = P.GOLD
+fill.BackgroundColor3 = UiKit.PALETTE.GOLD
 fill.BorderSizePixel = 0
 fill.Parent = bar
 local fillCorner = Instance.new("UICorner")
 fillCorner.CornerRadius = UDim.new(1, 0)
 fillCorner.Parent = fill
-local countdown = label(frame, 80, 20, 14, P.MUTED)
+local countdown = label(frame, 80, 20, 14, UiKit.PALETTE.MUTED)
 
 local list = Instance.new("ScrollingFrame")
 list.BackgroundTransparency = 1
@@ -136,22 +135,23 @@ local function cell(
 	level: number,
 	c: Helper.Cell
 )
+	local pal = UiKit.PALETTE
 	local b = Instance.new("TextButton")
 	b.Position = UDim2.fromScale(x, 0)
 	b.Size = UDim2.new(0.5, -3, 1, 0)
 	b.BackgroundColor3 = if c.state == "ready"
-		then P.ROW_ACTIVE
-		elseif c.state == "claimed" then P.ROW
-		else P.CARD
+		then pal.ROW_ACTIVE
+		elseif c.state == "claimed" then pal.ROW
+		else pal.CARD
 	b.BorderSizePixel = 0
 	b.Font = UiKit.FONTS.BODY
 	b.TextSize = 14
 	b.TextScaled = true
 	b.TextWrapped = true
 	b.TextColor3 = if c.state == "ready"
-		then P.GOLD
-		elseif c.state == "claimed" then P.TEXT
-		else P.MUTED
+		then pal.GOLD
+		elseif c.state == "claimed" then pal.TEXT
+		else pal.MUTED
 	local word = if c.state == "ready"
 		then Strings.t("PASS_CLAIM")
 		elseif c.state == "claimed" then Strings.t("PASS_CLAIMED")
@@ -178,9 +178,9 @@ local function cell(
 	bStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	bStroke.Thickness = 1.5
 	bStroke.Color = if c.state == "ready"
-		then P.GOLD
-		elseif c.state == "claimed" then P.GREEN
-		else P.ROW
+		then pal.GOLD
+		elseif c.state == "claimed" then pal.GREEN
+		else pal.ROW
 	bStroke.Transparency = if c.state == "ready" then 0.1 else 0.3
 	bStroke.Parent = b
 	if c.state == "ready" then
@@ -246,17 +246,54 @@ local function render()
 	close.NextSelectionDown = firstReady :: any
 end
 
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	levelText.TextColor3 = pal.TEXT
+	bar.BackgroundColor3 = pal.TRACK
+	fill.BackgroundColor3 = pal.GOLD
+	countdown.TextColor3 = pal.MUTED
+	if frame.Visible then
+		render()
+	end
+end
+
+local activeScaleTween: Tween? = nil
+local tweenToken = 0
+
+local function cancelScaleTween()
+	tweenToken += 1
+	if activeScaleTween then
+		activeScaleTween:Cancel()
+		activeScaleTween = nil
+	end
+end
+
 local function setOpen(open: boolean)
+	cancelScaleTween()
 	frame.Visible = open
 	if open then
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
-			Motion.tween(
+			tweenToken += 1
+			local myToken = tweenToken
+			activeScaleTween = Motion.tween(
 				panelScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 },
-				{ player = player }
+				{
+					player = player,
+					onComplete = function()
+						if tweenToken == myToken then
+							activeScaleTween = nil
+						end
+					end,
+				}
 			)
 		else
 			panelScale.Scale = 1
@@ -265,6 +302,24 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+applyPalette()
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not frame.Visible then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
+	if Motion.isReduced(player) then
+		cancelScaleTween()
+		panelScale.Scale = 1
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)

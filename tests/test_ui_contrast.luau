@@ -180,3 +180,217 @@ assertNonOverlappingGroup("STANDARD_FG", UiKit.PALETTE_RGB, FOREGROUNDS)
 assertNonOverlappingGroup("COLORBLIND_FG", UiKit.COLORBLIND_RGB, FOREGROUNDS)
 assertNonOverlappingGroup("STANDARD_STROKE", UiKit.PALETTE_RGB, SKIN_STROKE_KEYS)
 assertNonOverlappingGroup("COLORBLIND_STROKE", UiKit.COLORBLIND_RGB, SKIN_STROKE_KEYS)
+
+-- G91: Runtime live palette notification & in-place UiKit.PALETTE token sync
+local paletteRef = UiKit.PALETTE
+local observedStates: { boolean } = {}
+UiKit.onPaletteChanged(function(enabled: boolean)
+	table.insert(observedStates, enabled)
+end)
+
+local SEASON1_TOKENS = {
+	"INK",
+	"CARD",
+	"ROW",
+	"ROW_ACTIVE",
+	"TRACK",
+	"TEXT",
+	"MUTED",
+	"GOLD",
+	"GREEN",
+	"RED",
+	"BLUE",
+	"DISABLED",
+	"ERROR",
+	"SUCCESS_TEXT",
+}
+
+UiKit.setColorblindSafe(true)
+check(UiKit.PALETTE == paletteRef, "UiKit.PALETTE mutates in-place when enabling colorblind mode")
+check(
+	#observedStates == 1 and observedStates[1] == true,
+	"UiKit.onPaletteChanged notifies listeners with true on colorblind enable"
+)
+for _, token in SEASON1_TOKENS do
+	check(
+		UiKit.PALETTE[token] == UiKit.COLORBLIND_PALETTE[token],
+		"UiKit.PALETTE." .. token .. " switches live to COLORBLIND_PALETTE"
+	)
+end
+
+UiKit.setColorblindSafe(false)
+check(
+	#observedStates == 2 and observedStates[2] == false,
+	"UiKit.onPaletteChanged notifies listeners with false on standard restore"
+)
+for _, token in SEASON1_TOKENS do
+	check(
+		UiKit.PALETTE[token] == UiKit.STANDARD_PALETTE[token],
+		"UiKit.PALETTE." .. token .. " restores live to STANDARD_PALETTE"
+	)
+end
+
+-- G91: Runtime Motion.isReduced + scale tween cancellation / snap verification
+do
+	local attrs: { [string]: any } = {}
+	local mockPlayer: any = {
+		GetAttribute = function(_, key: string)
+			return attrs[key]
+		end,
+	}
+	local cancelCount = 0
+	local createdTweens = 0
+	local mockTweenService: any = {
+		Create = function()
+			createdTweens += 1
+			return {
+				Play = function() end,
+				Cancel = function()
+					cancelCount += 1
+				end,
+				Completed = {
+					Once = function() end,
+				},
+			}
+		end,
+	}
+	local mockGuiService: any = { ReducedMotionEnabled = false }
+	local mockPlayers: any = { LocalPlayer = mockPlayer }
+	local motionLoad = newServer({}, {
+		Players = mockPlayers,
+		TweenService = mockTweenService,
+		GuiService = mockGuiService,
+	})
+	local Motion = motionLoad("Motion")
+	local Settings = motionLoad("Settings")
+	local reducedKey = Settings.ATTR .. "reducedMotion"
+
+	attrs[reducedKey] = false
+	local panelScale: any = { Scale = 0.96 }
+	local tw = Motion.tween(panelScale, ({ Time = 0.16 } :: any) :: TweenInfo, { Scale = 1 }, {
+		player = mockPlayer,
+	})
+	check(
+		Motion.isReduced(mockPlayer) == false and tw ~= nil and createdTweens == 1,
+		"Motion.tween creates scale tween when reduced motion is off"
+	)
+	if tw then
+		tw:Cancel()
+	end
+	check(cancelCount == 1, "in-flight scale tween cancels cleanly when panel closes or resets")
+
+	attrs[reducedKey] = true
+	panelScale.Scale = 0.96
+	local reducedTw = Motion.tween(
+		panelScale,
+		({ Time = 0.16 } :: any) :: TweenInfo,
+		{ Scale = 1 },
+		{
+			player = mockPlayer,
+		}
+	)
+	check(
+		Motion.isReduced(mockPlayer) == true
+			and reducedTw == nil
+			and createdTweens == 1
+			and panelScale.Scale == 1,
+		"Motion.isReduced snaps panelScale.Scale to 1 without creating a tween"
+	)
+end
+
+-- G91: Static audit for SeasonPassUi, QuestUi, and CrewUi live palette + reduced motion contracts
+local SEASON1_UI_SPECS: { { file: string, tokens: { string } } } = {
+	{
+		file = "SeasonPassUi.client.luau",
+		tokens = {
+			"pal.INK",
+			"pal.GOLD",
+			"pal.RED",
+			"pal.TEXT",
+			"pal.TRACK",
+			"pal.MUTED",
+			"pal.ROW_ACTIVE",
+			"pal.ROW",
+			"pal.CARD",
+			"pal.GREEN",
+		},
+	},
+	{
+		file = "QuestUi.client.luau",
+		tokens = {
+			"pal.TEXT",
+			"pal.INK",
+			"pal.GOLD",
+			"pal.RED",
+			"pal.ROW_ACTIVE",
+			"pal.BLUE",
+			"pal.CARD",
+			"pal.GREEN",
+			"pal.ROW",
+			"pal.MUTED",
+		},
+	},
+	{
+		file = "CrewUi.client.luau",
+		tokens = {
+			"pal.INK",
+			"pal.GOLD",
+			"pal.TEXT",
+			"pal.TRACK",
+			"pal.RED",
+			"pal.GREEN",
+			"pal.DISABLED",
+			"pal.ERROR",
+			"pal.ROW",
+		},
+	},
+}
+
+for _, spec in SEASON1_UI_SPECS do
+	local src = CLIENT_SOURCES[spec.file]
+	check(typeof(src) == "string", spec.file .. " present in CLIENT_UI_SOURCES for G91")
+	check(
+		string.find(src, "local P = UiKit.PALETTE", 1, true) == nil,
+		spec.file .. " removes stale load-time local P = UiKit.PALETTE cache"
+	)
+	check(
+		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+		spec.file .. " subscribes to UiKit.onPaletteChanged"
+	)
+	check(
+		string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "applyPalette()", 1, true) ~= nil,
+		spec.file .. " defines and invokes applyPalette()"
+	)
+	check(
+		string.find(src, "local pal = UiKit.PALETTE", 1, true) ~= nil,
+		spec.file .. " reads UiKit.PALETTE dynamically via local pal"
+	)
+	local _, palReads = string.gsub(src, "local pal = UiKit%.PALETTE", "")
+	check(
+		palReads >= 2,
+		spec.file .. " reads live UiKit.PALETTE in both applyPalette and dynamic render"
+	)
+	check(
+		string.find(src, "if frame.Visible then\n\t\trender()", 1, true) ~= nil,
+		spec.file .. " re-renders visible rows when applyPalette runs"
+	)
+	for _, tokenExpr in spec.tokens do
+		check(
+			string.find(src, tokenExpr, 1, true) ~= nil,
+			spec.file .. " uses live palette token " .. tokenExpr
+		)
+	end
+	check(
+		string.find(src, "Motion.isReduced(player)", 1, true) ~= nil
+			and string.find(src, "cancelScaleTween()", 1, true) ~= nil
+			and string.find(src, "activeScaleTween:Cancel()", 1, true) ~= nil,
+		spec.file .. " cancels in-flight scale tween cleanly and honors Motion.isReduced(player)"
+	)
+	check(
+		string.find(src, 'GetPropertyChangedSignal("Visible")', 1, true) ~= nil
+			and string.find(src, 'GetAttributeChangedSignal("Setting_reducedMotion")', 1, true)
+				~= nil,
+		spec.file .. " resets scale tween on Visible=false and Setting_reducedMotion changes"
+	)
+end
