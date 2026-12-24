@@ -842,3 +842,6 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G97-trade-auction-convoy-gamepad-audit (TradeUi/AuctionUi/ConvoyUi ModalBackdrop, D-pad NextSelection traps, >=44px/>=14px & live palette + test_trade_auction_ui/test_convoy_ui; f8b7bcd4)
 - 2026-12-24 [gemini-app] DONE: G98-mapscreen-legend-contrast-motion-audit (MapScreen/Minimap >=44px legend targets, AA contrast, live palette & Motion.isReduced ping steadiness + test_minimap; 712e6131)
 - [gemini] RUN SUMMARY 2026-12-24T15:37Z: 5 done (90c25185, 73d379c2, 6cea93c1, f8b7bcd4, 712e6131), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
+- 2026-12-24 [gemini-app] DONE: G101-legacy-skills-mobile-palette-gamepad (LegacyUi/SkillsUi ModalBackdrop, 360x640 clearance, >=14px text, live UiKit.onPaletteChanged, Motion.isReduced & test_legacy_ui/test_skills_ui; b8c3a446)
+- 2026-12-24 [gemini-app] DONE: G104-wreck-variant-clearance-audit (mesh_bounds --audit-wrecks + wreck_kit --sheet Blender contact sheet across 36 kits/144 OBJs + 9 LODs; 0656bf35)
+- [gemini] RUN SUMMARY 2026-12-24T20:20Z: 2 done (b8c3a446, 0656bf35), 0 blocked (QUOTA 429 at 16:22Z; G100/G102/G103 paused & left open), see tickets/gemini/LATEST.md
