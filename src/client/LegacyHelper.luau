@@ -63,4 +63,27 @@ function LegacyHelper.result(raw: unknown): string
 		.. coins
 end
 
+function LegacyHelper.starCount(stars: unknown): number
+	if type(stars) ~= "number" or stars ~= stars or stars <= 0 then
+		return 0
+	end
+	return math.floor(stars)
+end
+
+-- Compact badge appended to player nameplates, yard signs, and leaderboard rows when LegacyStars >= 1.
+function LegacyHelper.starBadge(stars: unknown): string
+	local n = LegacyHelper.starCount(stars)
+	return if n > 0 then string.format("[\u{2605}%d]", n) else ""
+end
+
+function LegacyHelper.formatNameplate(displayName: string, stars: unknown): string
+	local badge = LegacyHelper.starBadge(stars)
+	return if badge ~= "" then displayName .. " " .. badge else displayName
+end
+
+function LegacyHelper.formatYardSign(baseTitle: string, stars: unknown): string
+	local badge = LegacyHelper.starBadge(stars)
+	return if badge ~= "" then baseTitle .. " " .. badge else baseTitle
+end
+
 return LegacyHelper

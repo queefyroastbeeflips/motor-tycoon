@@ -26,3 +26,20 @@ check(
 check(H.result("1|8|1200") == "Teardown finished: your steps 8, paid $1200", H.result("1|8|1200"))
 check(string.find(H.result("0|3|50"), "timed out", 1, true) ~= nil, "timed out wording")
 check(H.result(nil) == "" and H.result("junk") == "", "bad result is empty")
+
+-- G80: LegacyStars badge formatting for nameplates, yard signs, and leaderboards
+check(
+	H.starBadge(0) == "" and H.starBadge(nil) == "" and H.starBadge(-2) == "",
+	"zero/bad stars omit badge"
+)
+check(H.starBadge(4.9) == "[\u{2605}4]", "positive stars format compact star badge")
+check(H.formatNameplate("Parker", 0) == "Parker", "0-star nameplate keeps base display name")
+check(
+	H.formatNameplate("Parker", 3) == "Parker [\u{2605}3]",
+	"3-star nameplate appends LegacyStars badge"
+)
+check(H.formatYardSign("Parker's Yard", 0) == "Parker's Yard", "0-star yard sign keeps base text")
+check(
+	H.formatYardSign("Parker's Yard", 5) == "Parker's Yard [\u{2605}5]",
+	"5-star yard sign appends LegacyStars badge"
+)

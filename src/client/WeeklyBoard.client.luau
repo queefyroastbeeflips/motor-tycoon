@@ -63,11 +63,25 @@ local function updatePosition()
 	label.Position = UDim2.new(1, -14, 0, topY)
 end
 
+local function buildStarMap(): { [string]: number }
+	local map: { [string]: number } = {}
+	for _, p in Players:GetPlayers() do
+		local s = p:GetAttribute("LegacyStars")
+		if typeof(s) == "number" and s >= 1 then
+			local stars = math.floor(s)
+			map[p.Name] = stars
+			map[p.DisplayName] = stars
+		end
+	end
+	return map
+end
+
 local function refresh()
 	local text = Helper.buildWeeklyText(
 		ReplicatedStorage:GetAttribute("WeeklyBoard"),
 		ReplicatedStorage:GetAttribute("WeeklyHaulTop"),
-		ReplicatedStorage:GetAttribute("WeeklyRescueTop")
+		ReplicatedStorage:GetAttribute("WeeklyRescueTop"),
+		buildStarMap()
 	)
 	if text ~= "" then
 		label.Text = text
@@ -81,6 +95,13 @@ end
 refresh()
 for _, attr in { "WeeklyBoard", "WeeklyHaulTop", "WeeklyRescueTop", "CarShowBoard" } do
 	ReplicatedStorage:GetAttributeChangedSignal(attr):Connect(refresh)
+end
+local function watchLegacyStars(p: Player)
+	p:GetAttributeChangedSignal("LegacyStars"):Connect(refresh)
+end
+Players.PlayerAdded:Connect(watchLegacyStars)
+for _, p in Players:GetPlayers() do
+	watchLegacyStars(p)
 end
 Workspace:GetAttributeChangedSignal("WeatherChip"):Connect(updatePosition)
 Workspace:GetAttributeChangedSignal("Night"):Connect(updatePosition)

@@ -138,4 +138,19 @@ if type(CLIENT_SOURCES) == "table" then
 
 	local tp = CLIENT_SOURCES["TownPerks.client.luau"] or ""
 	check(string.find(tp, "UiKit.enforce", 1, true) ~= nil, "TownPerks calls UiKit.enforce")
+
+	-- G80: Leaderboard & LabelStyle LegacyStars display
+	local starred = Helper.buildWeeklyText(nil, "Bob:900|Carl:500", nil, { Bob = 4, Carl = 0 })
+	check(
+		string.find(starred, "[1] Bob [\u{2605}4] - 900 kg", 1, true) ~= nil
+			and string.find(starred, "[2] Carl - 500 kg", 1, true) ~= nil,
+		"buildWeeklyText appends LegacyStars badge only for >= 1 stars"
+	)
+	local ls = CLIENT_SOURCES["LabelStyle.client.luau"] or ""
+	check(
+		string.find(ls, "LegacyStars", 1, true) ~= nil
+			and string.find(ls, "TitleTag", 1, true) ~= nil
+			and string.find(ls, "BaseLabelText", 1, true) ~= nil,
+		"LabelStyle watches LegacyStars for TitleTag nameplates and yard signs"
+	)
 end

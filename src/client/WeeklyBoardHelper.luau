@@ -59,11 +59,23 @@ function WeeklyBoardHelper.trophyPrefix(rank: number): string
 	return string.format("%d. ", math.max(1, math.floor(rank)))
 end
 
+local function formatDisplayName(name: string, starMap: { [string]: number }?): string
+	if typeof(starMap) ~= "table" then
+		return name
+	end
+	local stars = starMap[name]
+	if typeof(stars) == "number" and stars == stars and stars >= 1 then
+		return string.format("%s [\u{2605}%d]", name, math.floor(stars))
+	end
+	return name
+end
+
 function WeeklyBoardHelper.formatSection(
 	header: string,
 	raw: unknown,
 	unitSuffix: string?,
-	maxRows: number?
+	maxRows: number?,
+	starMap: { [string]: number }?
 ): string
 	local rows = WeeklyBoardHelper.parseEncodedRows(raw, maxRows)
 	if #rows == 0 then
@@ -77,7 +89,7 @@ function WeeklyBoardHelper.formatSection(
 			string.format(
 				"%s%s - %s%s",
 				WeeklyBoardHelper.trophyPrefix(row.rank),
-				row.name,
+				formatDisplayName(row.name, starMap),
 				row.value,
 				suffix
 			)
@@ -90,14 +102,20 @@ end
 function WeeklyBoardHelper.buildWeeklyText(
 	weeklyBoard: unknown,
 	weeklyHaulTop: unknown,
-	weeklyRescueTop: unknown
+	weeklyRescueTop: unknown,
+	starMap: { [string]: number }?
 ): string
 	local sections: { string } = {}
 	if typeof(weeklyBoard) == "string" and trim(weeklyBoard) ~= "" then
 		table.insert(sections, Strings.t("WEEKLY_BOARD_TITLE") .. "\n" .. trim(weeklyBoard))
 	end
-	local haul =
-		WeeklyBoardHelper.formatSection(Strings.t("WEEKLY_HAUL_HEADER"), weeklyHaulTop, " kg", 5)
+	local haul = WeeklyBoardHelper.formatSection(
+		Strings.t("WEEKLY_HAUL_HEADER"),
+		weeklyHaulTop,
+		" kg",
+		5,
+		starMap
+	)
 	if haul ~= "" then
 		table.insert(sections, haul)
 	end
@@ -105,7 +123,8 @@ function WeeklyBoardHelper.buildWeeklyText(
 		Strings.t("WEEKLY_RESCUE_HEADER"),
 		weeklyRescueTop,
 		" rescues",
-		5
+		5,
+		starMap
 	)
 	if rescue ~= "" then
 		table.insert(sections, rescue)

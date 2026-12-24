@@ -3,8 +3,11 @@
 -- dozen different scripts, so some still had Roblox's default font on a bare black box. This gives every world label
 -- the same type and shape as the HUD: Gotham Bold, rounded corners, a little padding, a soft text outline.
 -- It only fixes what is still plain, so labels that already chose a font or a colour (titles, rarity tags) keep theirs.
--- Display only: nothing moves and no text changes.
+-- Display only: nothing moves and no text changes (except appending LegacyStars badge when LegacyStars >= 1, G80).
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
+
+local LegacyHelper = require(script.Parent:WaitForChild("LegacyHelper"))
 
 local INK = Color3.fromRGB(24, 28, 36)
 local STYLED = "LabelStyled"
@@ -49,6 +52,102 @@ local function polish(label: TextLabel)
 	end
 end
 
+local function baseTextOf(label: TextLabel): string
+	local stored = label:GetAttribute("BaseLabelText")
+	if typeof(stored) == "string" then
+		return stored
+	end
+	label:SetAttribute("BaseLabelText", label.Text)
+	return label.Text
+end
+
+local function findPlayerByDisplayName(displayName: string): Player?
+	for _, p in Players:GetPlayers() do
+		if p.DisplayName == displayName or p.Name == displayName then
+			return p
+		end
+	end
+	return nil
+end
+
+local function findOwnerUserId(inst: Instance): number?
+	local cur: Instance? = inst
+	while cur and cur ~= Workspace do
+		local uid = cur:GetAttribute("OwnerUserId")
+		if typeof(uid) == "number" then
+			return uid
+		end
+		cur = cur.Parent
+	end
+	return nil
+end
+
+local function refreshLegacyLabelsForPlayer(target: Player)
+	local stars = target:GetAttribute("LegacyStars")
+	-- 1. Character overhead TitleTag nameplate
+	local char = target.Character
+	local head = if char then char:FindFirstChild("Head") else nil
+	local tag = if head then head:FindFirstChild("TitleTag") else nil
+	if tag and tag:IsA("BillboardGui") then
+		for _, d in tag:GetChildren() do
+			if d:IsA("TextLabel") then
+				local base = baseTextOf(d)
+				if base == target.DisplayName or base == target.Name then
+					d.Text = LegacyHelper.formatNameplate(base, stars)
+					break
+				end
+			end
+		end
+	end
+	-- 2. Yard owner sign inside any owned plot in Workspace
+	local yardSuffix = "'s Yard"
+	for _, d in Workspace:GetDescendants() do
+		if d:IsA("BillboardGui") and d.Name ~= "TitleTag" then
+			local uid = findOwnerUserId(d)
+			if uid == target.UserId then
+				local lbl = d:FindFirstChildWhichIsA("TextLabel")
+				if lbl then
+					local base = baseTextOf(lbl)
+					if string.sub(base, -#yardSuffix) == yardSuffix then
+						lbl.Text = LegacyHelper.formatYardSign(base, stars)
+					end
+				end
+			end
+		end
+	end
+end
+
+local function refreshLegacyBillboard(gui: BillboardGui)
+	if gui.Name == "TitleTag" then
+		local char = gui.Parent and gui.Parent.Parent
+		local p = if char then Players:GetPlayerFromCharacter(char) else nil
+		if p then
+			refreshLegacyLabelsForPlayer(p)
+			return
+		end
+		local lbl = gui:FindFirstChildWhichIsA("TextLabel")
+		if lbl then
+			local base = baseTextOf(lbl)
+			local owner = findPlayerByDisplayName(base)
+			if owner then
+				lbl.Text = LegacyHelper.formatNameplate(base, owner:GetAttribute("LegacyStars"))
+			end
+		end
+		return
+	end
+	local uid = findOwnerUserId(gui)
+	if uid then
+		local owner = Players:GetPlayerByUserId(uid)
+		local lbl = gui:FindFirstChildWhichIsA("TextLabel")
+		if owner and lbl then
+			local base = baseTextOf(lbl)
+			if string.sub(base, -7) == "'s Yard" then
+				lbl.Text = LegacyHelper.formatYardSign(base, owner:GetAttribute("LegacyStars"))
+			end
+		end
+	end
+end
+
 local function consider(object: Instance)
 	if object:IsA("BillboardGui") then
 		for _, d in object:GetDescendants() do
@@ -56,13 +155,32 @@ local function consider(object: Instance)
 				polish(d)
 			end
 		end
+		refreshLegacyBillboard(object)
 		object.DescendantAdded:Connect(function(d)
 			if d:IsA("TextLabel") then
 				-- The text and font are often set a moment after the label is parented.
-				task.defer(polish, d)
+				task.defer(function()
+					polish(d)
+					refreshLegacyBillboard(object)
+				end)
 			end
 		end)
 	end
+end
+
+local function watchPlayerLegacy(p: Player)
+	p:GetAttributeChangedSignal("LegacyStars"):Connect(function()
+		refreshLegacyLabelsForPlayer(p)
+	end)
+	p.CharacterAdded:Connect(function()
+		task.defer(refreshLegacyLabelsForPlayer, p)
+	end)
+	refreshLegacyLabelsForPlayer(p)
+end
+
+Players.PlayerAdded:Connect(watchPlayerLegacy)
+for _, p in Players:GetPlayers() do
+	watchPlayerLegacy(p)
 end
 
 Workspace.DescendantAdded:Connect(function(d)
