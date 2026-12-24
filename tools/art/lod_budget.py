@@ -27,6 +27,8 @@ KIT_TRI_BUDGET = {
 }
 
 PROP_HEAVY_MIN_TRIS = 1100
+PART_HEAVY_MIN_TRIS = 1100
+MAX_LOD_MINY_DRIFT = 0.02
 ALWAYS_INCLUDE_PROPS = ("Billboard", "CrewShed", "HydraulicShear", "PressWreck")
 DEFAULT_RATIO = 0.35
 
@@ -166,6 +168,13 @@ def select_lod_targets(summary):
     for kit, data in sorted(work_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
         # Prefix work vehicle LODs with Work_ so Work_Forklift never overwrites props/Forklift_LOD.obj.
         targets.append({**data, "kit": f"Work_{kit}"})
+
+    part_kits = summary.get("parts", {})
+    for kit, data in sorted(part_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
+        if data["tris"] >= PART_HEAVY_MIN_TRIS:
+            # Normalize part_<Name> -> Part_<Name> so LOD filenames follow Part_<Name>_LOD.obj.
+            lod_kit = f"Part_{kit[5:]}" if kit.startswith("part_") else f"Part_{kit}"
+            targets.append({**data, "kit": lod_kit})
     return targets
 
 
@@ -278,9 +287,19 @@ def render_contact_sheet(lod_records, sheet_path):
     import scene_kit as sk  # noqa: E402
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    cols = 6
-    spacing_x = 16.0
-    spacing_z = 22.0
+    small_batch = len(lod_records) <= 6
+    if small_batch and lod_records:
+        cols = len(lod_records)
+        rows = 1
+        max_dim = max(max(rec["lod"]["size"]) for rec in lod_records)
+        spacing_x = max(5.0, max_dim * 2.0)
+        spacing_z = spacing_x
+    else:
+        cols = 6
+        rows = max(1, math.ceil(len(lod_records) / cols))
+        max_dim = 4.0
+        spacing_x = 16.0
+        spacing_z = 22.0
     for idx, rec in enumerate(lod_records):
         bpy.ops.wm.obj_import(filepath=rec["lod"]["path"], forward_axis="NEGATIVE_Z", up_axis="Y")
         obj = bpy.context.selected_objects[0]
@@ -289,7 +308,7 @@ def render_contact_sheet(lod_records, sheet_path):
         col = idx % cols
         row = idx // cols
         x = (col - (cols - 1) * 0.5) * spacing_x
-        z = (row - 1.5) * spacing_z
+        z = (row - ((rows - 1) * 0.5 if small_batch else 1.5)) * spacing_z
         min_z = min(v.co.z for v in obj.data.vertices)
         obj.location = Vector((x, -z, -min_z))
         mat = ck.material(rec["kit"], (0.62, 0.44, 0.34) if rec["group"] == "wrecks" else (0.58, 0.62, 0.66), 0.75, 0.2)
@@ -306,10 +325,85 @@ def render_contact_sheet(lod_records, sheet_path):
     bpy.ops.mesh.primitive_plane_add(size=320, location=(0, 0, -0.02))
     bpy.context.object.data.materials.append(ck.material("ground", (0.42, 0.40, 0.36), 0.95))
     os.makedirs(os.path.dirname(sheet_path), exist_ok=True)
-    sk.render(sheet_path, 1600, 960, Vector((0, -82, 46)), Vector((0, 0, 2)), lens=36, samples=24)
+    if small_batch and lod_records:
+        span = max(max_dim * 2.5, spacing_x * cols * 1.15)
+        cam_loc = Vector((-span * 0.55, -span * 0.85, span * 0.42))
+        look_at = Vector((0, 0, max_dim * 0.45))
+        sk.render(sheet_path, 1600, 960, cam_loc, look_at, lens=36, samples=24)
+    else:
+        sk.render(sheet_path, 1600, 960, Vector((0, -82, 46)), Vector((0, 0, 2)), lens=36, samples=24)
 
 
-def print_summary(limits, summary, lod_records):
+def inspect_existing_lods(targets, lod_dir, check_orphans=False):
+    records = []
+    missing = []
+    expected_files = set()
+    for kit_data in targets:
+        fname = f"{kit_data['kit']}_LOD.obj"
+        expected_files.add(fname)
+        lod_path = os.path.join(lod_dir, fname)
+        if os.path.isfile(lod_path):
+            records.append(
+                {
+                    "kit": kit_data["kit"],
+                    "group": kit_data["group"],
+                    "orig": kit_data,
+                    "lod": inspect_obj(lod_path),
+                }
+            )
+        else:
+            missing.append(fname)
+
+    orphans = []
+    if check_orphans and os.path.isdir(lod_dir):
+        for path in sorted(glob.glob(os.path.join(lod_dir, "*_LOD.obj"))):
+            fname = os.path.basename(path)
+            if fname not in expected_files:
+                orphans.append(fname)
+    return records, missing, orphans
+
+
+def audit_lod_offsets(lod_records, missing=None, orphans=None, max_drift=MAX_LOD_MINY_DRIFT):
+    missing = missing or []
+    orphans = orphans or []
+    drifts = []
+    max_abs_dy = 0.0
+    max_abs_dx = 0.0
+    max_abs_dz = 0.0
+    for rec in lod_records:
+        orig = rec["orig"]
+        lod = rec["lod"]
+        dy = lod["min"][1] - orig["min"][1]
+        dx = lod["center"][0] - orig["center"][0]
+        dz = lod["center"][2] - orig["center"][2]
+        max_abs_dy = max(max_abs_dy, abs(dy))
+        max_abs_dx = max(max_abs_dx, abs(dx))
+        max_abs_dz = max(max_abs_dz, abs(dz))
+        if abs(dy) > max_drift:
+            drifts.append((rec["kit"], orig["min"][1], lod["min"][1], dy, dx, dz))
+
+    print(f"\n=== LOD Ground/Origin Offset Audit (max |dMinY| <= {max_drift:.2f}) ===")
+    print(
+        f"Checked: {len(lod_records)} LOD(s) | Max |dMinY|: {max_abs_dy:.5f} | "
+        f"Max |dCenterX|: {max_abs_dx:.5f} | Max |dCenterZ|: {max_abs_dz:.5f}"
+    )
+    if missing:
+        print(f"MISSING LOD files ({len(missing)}): {', '.join(missing)}")
+    if orphans:
+        print(f"ORPHAN LOD files ({len(orphans)}): {', '.join(orphans)}")
+    if drifts:
+        print(f"DRIFTED LODs ({len(drifts)} with |dMinY| > {max_drift:.2f}):")
+        for kit, orig_y, lod_y, dy, dx, dz in drifts:
+            print(
+                f"  - {kit}: orig_minY={orig_y:.5f}, lod_minY={lod_y:.5f}, "
+                f"dMinY={dy:+.5f}, dCenter=({dx:+.5f}, {dz:+.5f})"
+            )
+    if not drifts and not missing and not orphans:
+        print("Status: OK (0 errors; all checked LODs match source min_y within tolerance)")
+    return drifts
+
+
+def print_summary(limits, summary, lod_records, missing=None, orphans=None):
     print("=== MapBudget Limits (src/shared/Config/MapBudget.luau) ===")
     for key in (
         "MAX_PARTS_TOTAL",
@@ -375,6 +469,8 @@ def print_summary(limits, summary, lod_records):
             f"{'TOTAL':18s} {str(len(lod_records)):7s} {tot_orig_parts:>2d} -> {tot_lod_parts:<2d} "
             f"{tot_orig_tris:9d} {tot_lod_tris:8d} {tot_saved * 100:6.1f}%"
         )
+        return audit_lod_offsets(lod_records, missing=missing, orphans=orphans)
+    return audit_lod_offsets([], missing=missing, orphans=orphans)
 
 
 def main(argv=None):
@@ -400,7 +496,13 @@ def main(argv=None):
             raise SystemExit(f"Unknown or non-target kit(s) in --only: {', '.join(missing)}")
 
     lod_records = []
-    if not args.report_only:
+    missing = []
+    orphans = []
+    if args.report_only:
+        lod_records, missing, orphans = inspect_existing_lods(
+            targets, args.lod_dir, check_orphans=not bool(args.only)
+        )
+    else:
         try:
             import bpy  # noqa: F401
         except ImportError as exc:
@@ -419,7 +521,12 @@ def main(argv=None):
         if args.sheet:
             render_contact_sheet(lod_records, args.sheet)
 
-    print_summary(limits, summary, lod_records)
+    drifts = print_summary(limits, summary, lod_records, missing=missing, orphans=orphans)
+    if drifts or missing or orphans:
+        raise SystemExit(
+            f"LOD ground/origin audit failed: {len(drifts)} drift(s), "
+            f"{len(missing)} missing, {len(orphans)} orphan(s)."
+        )
 
 
 if __name__ == "__main__":
