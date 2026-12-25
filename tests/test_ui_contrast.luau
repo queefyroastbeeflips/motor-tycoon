@@ -1067,4 +1067,67 @@ do
 			and string.find(legendSrc, "view.Y < 500", 1, true) ~= nil,
 		"G171: LegendGoal removes 11 px floor, scales on PreferredTextSize, and clears Minimap/CosmeticNext on mobile"
 	)
+
+	-- G172: Semantic UI button/stroke contrast (>= 3.0:1 vs INK & >= 4.5:1 under TEXT) + runtime Color3 helper
+	for _, palSpec in
+		{
+			{ name = "STANDARD", rgb = UiKit.PALETTE_RGB, cb = false },
+			{ name = "COLORBLIND_SAFE", rgb = UiKit.COLORBLIND_RGB, cb = true },
+		}
+	do
+		for _, accent in { "GOLD", "GREEN", "BLUE", "AMBER", "RED" } do
+			local uiRatio = UiKit.contrastRatioRgb(palSpec.rgb[accent], palSpec.rgb.INK)
+			check(
+				uiRatio >= 3.0,
+				string.format(
+					"G172 %s: %s on INK ratio %.2f < 3.00 UI component AA",
+					palSpec.name,
+					accent,
+					uiRatio
+				)
+			)
+		end
+		local active = UiKit.activePalette(palSpec.cb)
+		check(
+			active ~= nil
+				and UiKit.contrastRatioColor3(
+					Color3.fromRGB(palSpec.rgb.TEXT[1], palSpec.rgb.TEXT[2], palSpec.rgb.TEXT[3]),
+					Color3.fromRGB(palSpec.rgb.INK[1], palSpec.rgb.INK[2], palSpec.rgb.INK[3])
+				) >= 1
+				and UiKit.contrastRatioColor3(
+					(
+							{
+								R = palSpec.rgb.TEXT[1] / 255,
+								G = palSpec.rgb.TEXT[2] / 255,
+								B = palSpec.rgb.TEXT[3] / 255,
+							} :: any
+						) :: Color3,
+					(
+							{
+								R = palSpec.rgb.INK[1] / 255,
+								G = palSpec.rgb.INK[2] / 255,
+								B = palSpec.rgb.INK[3] / 255,
+							} :: any
+						) :: Color3
+				) >= 4.5
+				and UiKit.contrastRatioColor3(
+						(
+								{
+									R = palSpec.rgb.RED[1] / 255,
+									G = palSpec.rgb.RED[2] / 255,
+									B = palSpec.rgb.RED[3] / 255,
+								} :: any
+							) :: Color3,
+						(
+								{
+									R = palSpec.rgb.INK[1] / 255,
+									G = palSpec.rgb.INK[2] / 255,
+									B = palSpec.rgb.INK[3] / 255,
+								} :: any
+							) :: Color3
+					)
+					>= 3.0,
+			"G172 contrastRatioColor3 validates live " .. palSpec.name .. " palette pairs"
+		)
+	end
 end

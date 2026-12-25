@@ -586,12 +586,18 @@ local SETTING_TEXT_KEYS: { [string]: string } = {
 	Client_ColorblindSafe = "SETTING_COLORBLIND",
 }
 
+function Strings.has(key: string): boolean
+	return typeof(Strings.TEXT[key]) == "string" and Strings.TEXT[key] ~= ""
+end
+
 function Strings.t(key: string): string
 	return Strings.TEXT[key] or key
 end
 
 function Strings.fmt(key: string, ...: any): string
-	return string.format(Strings.t(key), ...)
+	local template = Strings.t(key)
+	local ok, formatted = pcall(string.format, template, ...)
+	return if ok then formatted else template
 end
 
 -- Resolves a localized setting label from either a setting key or a Config/Settings def table.

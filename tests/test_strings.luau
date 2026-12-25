@@ -298,3 +298,59 @@ for _, key in PANEL_EMPTY_AND_ERROR_KEYS do
 		check(string.sub(value, -1) == ".", key .. " sentence ends cleanly with period")
 	end
 end
+
+-- 7. G172: Localization completeness across all Strings.t/fmt literals and Season 1 & Recovery keys.
+check(
+	Strings.has("SKILLS_TITLE") and not Strings.has("MISSING_DEMO_KEY"),
+	"Strings.has detects defined vs missing keys"
+)
+check(
+	Strings.fmt("AUCTION_FEE_HINT_FMT", nil :: any) ~= "",
+	"Strings.fmt degrades gracefully without crashing on invalid format args"
+)
+local SEASON1_AND_RECOVERY_KEYS: { string } = {
+	"SKILLS_TITLE",
+	"SKILLS_LOCKED",
+	"CREW_TITLE",
+	"CREW_LOCKED",
+	"CREW_HIRE",
+	"PASS_TITLE",
+	"PASS_LOCKED",
+	"PASS_CLAIM",
+	"PASS_CLAIMED",
+	"PASS_NEEDS_PASS",
+	"PASS_TRACK_FREE",
+	"PASS_TRACK_COSMETIC",
+	"PASS_LEVEL",
+	"LEGACY_TITLE",
+	"LEGACY_NO_TEARDOWN",
+	"LEGACY_BRIEFING_FMT",
+	"QUEST_TITLE",
+	"QUEST_LOCKED",
+	"QUEST_EMPTY",
+	"QUEST_TRACK",
+	"WINCH_STUCK",
+	"WINCH_STUCK_DIST",
+	"WINCH_HOOK_BTN",
+	"WINCH_REEL_BTN",
+	"WINCH_REST_BTN",
+	"WINCH_DROP_BTN",
+	"WINCH_OVERLOAD_FMT",
+	"WINCH_GROANING",
+}
+for _, key in SEASON1_AND_RECOVERY_KEYS do
+	check(
+		Strings.has(key) and Strings.t(key) ~= key,
+		"G172 Season 1 / Recovery key defined: " .. key
+	)
+end
+if type(ALL_CLIENT_SOURCES) == "table" then
+	for fileName, src in ALL_CLIENT_SOURCES do
+		for key in string.gmatch(src, 'Strings%.t%(%s*"([A-Z0-9_]+)"%s*%)') do
+			check(Strings.has(key), fileName .. " Strings.t key defined: " .. key)
+		end
+		for key in string.gmatch(src, 'Strings%.fmt%(%s*"([A-Z0-9_]+)"') do
+			check(Strings.has(key), fileName .. " Strings.fmt key defined: " .. key)
+		end
+	end
+end

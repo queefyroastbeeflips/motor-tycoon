@@ -32,7 +32,7 @@ UiKit.PALETTE_RGB = {
 	GREEN = { 34, 126, 66 },
 	BLUE = { 54, 106, 168 },
 	AMBER = { 166, 92, 16 },
-	RED = { 150, 55, 55 },
+	RED = { 182, 62, 62 },
 	DISABLED = { 85, 85, 90 },
 	ON_GOLD = { 24, 28, 36 },
 	ERROR = { 255, 148, 138 },
@@ -55,7 +55,7 @@ UiKit.COLORBLIND_RGB = {
 	GREEN = { 0, 124, 116 }, -- teal-cyan replaces grass green
 	BLUE = { 34, 104, 174 },
 	AMBER = { 176, 84, 14 },
-	RED = { 174, 52, 38 }, -- vermilion distinct from teal-green
+	RED = { 186, 58, 42 }, -- vermilion distinct from teal-green (>= 3.0:1 vs INK & >= 4.5:1 under TEXT)
 	DISABLED = { 85, 85, 90 },
 	ON_GOLD = { 22, 26, 34 },
 	ERROR = { 255, 172, 118 },
@@ -93,6 +93,25 @@ function UiKit.contrastRatioRgb(a: RgbTriplet, b: RgbTriplet): number
 	local hi = math.max(la, lb)
 	local lo = math.min(la, lb)
 	return (hi + 0.05) / (lo + 0.05)
+end
+
+function UiKit.contrastRatioColor3(a: Color3, b: Color3): number
+	local ar, ag, ab = (a :: any).R, (a :: any).G, (a :: any).B
+	local br, bg, bb = (b :: any).R, (b :: any).G, (b :: any).B
+	if
+		typeof(ar) ~= "number"
+		or typeof(ag) ~= "number"
+		or typeof(ab) ~= "number"
+		or typeof(br) ~= "number"
+		or typeof(bg) ~= "number"
+		or typeof(bb) ~= "number"
+	then
+		return 1
+	end
+	return UiKit.contrastRatioRgb(
+		{ math.floor(ar * 255 + 0.5), math.floor(ag * 255 + 0.5), math.floor(ab * 255 + 0.5) },
+		{ math.floor(br * 255 + 0.5), math.floor(bg * 255 + 0.5), math.floor(bb * 255 + 0.5) }
+	)
 end
 
 local colorblindEnabled = false
@@ -508,7 +527,13 @@ function UiKit.textScale(): number
 end
 
 function UiKit.fontSize(base: number): number
-	return math.floor(base * UiKit.textScale() + 0.5)
+	local clean = if typeof(base) == "number"
+			and base == base
+			and base > 0
+			and base < math.huge
+		then base
+		else UiKit.MIN_BODY_TEXT
+	return math.floor(clean * UiKit.textScale() + 0.5)
 end
 
 local activeUiShots = 0
