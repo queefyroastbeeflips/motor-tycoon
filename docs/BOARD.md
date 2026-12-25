@@ -850,3 +850,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G103-hud-banner-palette-motion-audit (CosmeticNext/DailyChip/ExploreHud/GoalsBoard/HappeningBanner/RegionWelcome/TownPerks/TrialUi live UiKit.onPaletteChanged + test_ui_contrast; 312efcd1)
 - [gemini] RUN SUMMARY 2026-12-25T00:25Z: 3 done (98f9e344, 8c15e72b, 312efcd1), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
 - [studio-qa] 2026-12-25T00:40Z: DevQA 17/17 PASS, compile 382 ok, G100/G102/G103 source-verified in Studio. No failures. Next: G105 GameplayHUD palette audit
+- 2026-12-25 [gemini-app] DONE: G105-gameplay-hud-modal-palette-audit (JobsHelper/JobsUi/RollUi/SettingsUi/ReportMenu/WinchUi live UiKit.onPaletteChanged & >=14px text + test_ui_contrast; 437e8c62)
+- 2026-12-25 [gemini-app] DONE: G106-driving-overlay-palette-motion-audit (DriveHud/Loading/MenuToggle/Celebrate/Combo/LapTimer/Sprint live UiKit.onPaletteChanged & Motion.isReduced + test_ui_contrast; 0cefac0f)
+- 2026-12-25 [gemini-app] DONE: G107-world-marker-prompt-label-contrast-audit (Guide/GuideBeam/NightWreckMarker/WeatherChip/WinchMarkers/LabelStyle live UiKit.onPaletteChanged, >=14px text & UIStroke + test_ui_contrast; b1959b00)
+- 2026-12-25 [gemini-app] DONE: G108-modal-gamepad-nextselection-audit (JobsUi/RollUi/SettingsUi/ReportMenu/PartsUi/DecorUi 360x640 fit, NextSelection* D-pad links, B-dismiss & test_ui_contracts; 53b458e9)
+- 2026-12-25 [gemini-app] DONE: G109-prop-kit-lods-ground-audit (prop_kit Container minY 0.300->0.000 fix + Prop_Container.png + lod_budget PROP_HEAVY_MIN_TRIS=800 + 8 Blender LODs & MESH_MANIFEST; 99732ca9)
+- [gemini] RUN SUMMARY 2026-12-25T01:30Z: 5 done (437e8c62, 0cefac0f, b1959b00, 53b458e9, 99732ca9), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
