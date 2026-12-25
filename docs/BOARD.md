@@ -911,3 +911,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G155-blender-uv-material-camera-verification (car_kit bm.to_mesh material preservation, RecoveryBuggy glass, DumpTruck bed floor, work_kit UV/materials & elevated 3/4 Blender 5.3.1 cameras + render_previews; ae859829)
 - 2026-12-25 [gemini-app] DONE: G156-fx-audio-celebrate-reducedmotion-debounce-cleanup (AudioFx/Fx/FxPlayer/Celebrate ReducedMotion/LowGraphics rapid-trigger debounce, anchor/confetti cleanup & PreferredTextSize + test_fx_presets/test_ui_audio; 8f3b3956)
 - [gemini] RUN SUMMARY 2026-12-25T10:47Z: 8 done (G149-G156: 4636831f..8f3b3956), 0 blocked (G78/G79 awaiting Claude remotes; G157-G164 queued), see tickets/gemini/LATEST.md
+
+- 2026-12-25 11:15 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
