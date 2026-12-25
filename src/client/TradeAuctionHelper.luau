@@ -10,6 +10,7 @@ local VehicleSkins = require(Config:WaitForChild("VehicleSkins"))
 
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local TradeAuctionHelper = {}
@@ -234,10 +235,12 @@ function TradeAuctionHelper.confirmState(
 	if youConfirmed then
 		return {
 			ready = false,
-			label = if themConfirmed then "Completing..." else "Confirmed (Wait)",
+			label = if themConfirmed
+				then Strings.t("TRADE_COMPLETING")
+				else Strings.t("TRADE_CONFIRMED_WAIT"),
 			sublabel = if themConfirmed
-				then "Finalizing trade..."
-				else "Waiting for partner to confirm",
+				then Strings.t("TRADE_FINALIZING")
+				else Strings.t("TRADE_WAIT_CONFIRM"),
 			tone = "waiting",
 		}
 	end
@@ -246,38 +249,38 @@ function TradeAuctionHelper.confirmState(
 		if youLocked and themLocked then
 			return {
 				ready = false,
-				label = string.format("Confirm in %ds", secs),
-				sublabel = string.format("Review offers - ready in %ds", secs),
+				label = Strings.fmt("TRADE_CONFIRM_IN_FMT", secs),
+				sublabel = Strings.fmt("TRADE_REVIEW_IN_FMT", secs),
 				tone = "countdown",
 			}
 		end
 		return {
 			ready = false,
-			label = string.format("Wait (%ds)", secs),
-			sublabel = string.format("Safety delay: %ds - both players must lock", secs),
+			label = Strings.fmt("TRADE_WAIT_SEC_FMT", secs),
+			sublabel = Strings.fmt("TRADE_SAFETY_DELAY_FMT", secs),
 			tone = "locked_wait",
 		}
 	end
 	if not youLocked then
 		return {
 			ready = false,
-			label = "Lock First",
-			sublabel = "Step 1: Lock your offer to unlock Confirm",
+			label = Strings.t("TRADE_LOCK_FIRST"),
+			sublabel = Strings.t("TRADE_LOCK_SUBLABEL"),
 			tone = "need_lock",
 		}
 	end
 	if not themLocked then
 		return {
 			ready = false,
-			label = "Wait for Partner",
-			sublabel = "Waiting for partner to lock their offer",
+			label = Strings.t("TRADE_WAIT_PARTNER"),
+			sublabel = Strings.t("TRADE_WAIT_PARTNER_SUB"),
 			tone = "wait_partner",
 		}
 	end
 	return {
 		ready = true,
-		label = "Confirm Trade",
-		sublabel = "Both locked - press Confirm Trade to finish",
+		label = Strings.t("TRADE_CONFIRM_BTN"),
+		sublabel = Strings.t("TRADE_CONFIRM_SUB"),
 		tone = "ready",
 	}
 end
@@ -288,21 +291,21 @@ function TradeAuctionHelper.cancelPromptState(
 ): CancelPromptState
 	if not hasSession then
 		return {
-			label = "Close",
-			hint = "Close trade window",
+			label = Strings.t("TRADE_CLOSE_BTN"),
+			hint = Strings.t("TRADE_CLOSE_HINT"),
 			armed = false,
 		}
 	end
 	if armed then
 		return {
-			label = "End Trade?",
-			hint = "Tap End Trade? again to cancel this trade.",
+			label = Strings.t("TRADE_END_CONFIRM"),
+			hint = Strings.t("TRADE_END_HINT"),
 			armed = true,
 		}
 	end
 	return {
-		label = "Cancel",
-		hint = "Cancel trade",
+		label = Strings.t("TRADE_CANCEL_BTN"),
+		hint = Strings.t("TRADE_CANCEL_HINT"),
 		armed = false,
 	}
 end
@@ -318,7 +321,7 @@ function TradeAuctionHelper.validateSellPrice(
 		return {
 			valid = false,
 			price = nil,
-			errorText = "Enter a valid number for the listing price.",
+			errorText = Strings.t("AUCTION_PRICE_NAN_ERR"),
 		}
 	end
 	local rounded = math.floor(parsed + 0.5)
@@ -326,14 +329,14 @@ function TradeAuctionHelper.validateSellPrice(
 		return {
 			valid = false,
 			price = nil,
-			errorText = string.format("Minimum price is %s.", UiKit.money(low)),
+			errorText = Strings.fmt("AUCTION_PRICE_MIN_FMT", UiKit.money(low)),
 		}
 	end
 	if rounded > high then
 		return {
 			valid = false,
 			price = nil,
-			errorText = string.format("Maximum price is %s.", UiKit.money(high)),
+			errorText = Strings.fmt("AUCTION_PRICE_MAX_FMT", UiKit.money(high)),
 		}
 	end
 	return {
@@ -352,24 +355,21 @@ function TradeAuctionHelper.formatAuctionRow(
 	local id = if typeof(row) == "table" and typeof(row.id) == "string" then row.id else ""
 	local name = if typeof(row) == "table" and typeof(row.name) == "string"
 		then row.name
-		else "Item"
+		else Strings.t("AUCTION_ITEM_FALLBACK")
 	local isArmed = armedId ~= nil and id ~= "" and armedId == id
 
 	if tab == "Buy" then
 		local priceText = UiKit.money(if typeof(row) == "table" then (row.price or 0) else 0)
 		local sellerText = if typeof(row) == "table" and row.seller ~= nil
 			then tostring(row.seller)
-			else "Seller"
+			else Strings.t("AUCTION_SELLER_FALLBACK")
 		return {
 			subtitle = string.format("%s  \u{00B7}  %s", priceText, sellerText),
-			actionLabel = if isArmed then "Confirm Buy" else "Buy",
+			actionLabel = if isArmed
+				then Strings.t("AUCTION_BUY_CONFIRM_BTN")
+				else Strings.t("AUCTION_BUY_BTN"),
 			actionHint = if isArmed
-				then string.format(
-					"Tap Confirm Buy to buy %s for %s from %s.",
-					name,
-					priceText,
-					sellerText
-				)
+				then Strings.fmt("AUCTION_BUY_HINT_FMT", name, priceText, sellerText)
 				else nil,
 			armed = isArmed,
 		}
@@ -377,11 +377,11 @@ function TradeAuctionHelper.formatAuctionRow(
 		local lowText = UiKit.money(if typeof(row) == "table" then (row.low or 0) else 0)
 		local highText = UiKit.money(if typeof(row) == "table" then (row.high or 0) else 0)
 		return {
-			subtitle = string.format("Range: %s - %s", lowText, highText),
-			actionLabel = if isArmed then "Confirm Sell" else "Sell",
-			actionHint = if isArmed
-				then string.format("Tap Confirm Sell to list %s.", name)
-				else nil,
+			subtitle = Strings.fmt("AUCTION_SELL_RANGE_FMT", lowText, highText),
+			actionLabel = if isArmed
+				then Strings.t("AUCTION_SELL_CONFIRM_BTN")
+				else Strings.t("AUCTION_SELL_BTN"),
+			actionHint = if isArmed then Strings.fmt("AUCTION_SELL_HINT_FMT", name) else nil,
 			armed = isArmed,
 		}
 	end
@@ -389,11 +389,11 @@ function TradeAuctionHelper.formatAuctionRow(
 	local priceText = UiKit.money(if typeof(row) == "table" then (row.price or 0) else 0)
 	local feePct = math.floor(((fee or 0.1) * 100) + 0.5)
 	return {
-		subtitle = string.format("Listed %s (%d%% fee)", priceText, feePct),
-		actionLabel = if isArmed then "Confirm Cancel" else "Cancel",
-		actionHint = if isArmed
-			then string.format("Tap Confirm Cancel to take %s off the market.", name)
-			else nil,
+		subtitle = Strings.fmt("AUCTION_MINE_LISTED_FMT", priceText, feePct),
+		actionLabel = if isArmed
+			then Strings.t("AUCTION_CANCEL_CONFIRM_BTN")
+			else Strings.t("AUCTION_CANCEL_BTN"),
+		actionHint = if isArmed then Strings.fmt("AUCTION_CANCEL_HINT_FMT", name) else nil,
 		armed = isArmed,
 	}
 end
@@ -403,53 +403,53 @@ function TradeAuctionHelper.formatErrorBanner(rawError: string?, fallback: strin
 	text = string.gsub(text, "^%s+", "")
 	text = string.gsub(text, "%s+$", "")
 	if text == "" then
-		text = fallback or "Something went wrong. Please try again."
+		text = fallback or Strings.t("ERROR_FALLBACK")
 	end
 	if string.sub(string.lower(text), 1, 6) == "error:" then
 		return text
 	end
-	return "Error: " .. text
+	return Strings.fmt("ERROR_PREFIX_FMT", text)
 end
 
 function TradeAuctionHelper.emptyStateText(screen: string, tab: string?): EmptyText
 	if screen == "trade" then
 		if tab == "yours" then
 			return {
-				title = "No items offered",
-				detail = "Select an item below to add it to your offer.",
+				title = Strings.t("TRADE_EMPTY_YOURS_TITLE"),
+				detail = Strings.t("TRADE_EMPTY_YOURS_DETAIL"),
 			}
 		elseif tab == "theirs" then
 			return {
-				title = "No partner offer yet",
-				detail = "Waiting for the other player to add items.",
+				title = Strings.t("TRADE_EMPTY_THEIRS_TITLE"),
+				detail = Strings.t("TRADE_EMPTY_THEIRS_DETAIL"),
 			}
 		end
 		local label = if tab == "vehicle"
-			then "vehicles"
-			elseif tab == "skin" then "skins"
-			elseif tab == "part" then "parts"
-			elseif tab == "item" then "paints or items"
-			else "tradable items"
+			then Strings.t("TRADE_KIND_VEHICLES")
+			elseif tab == "skin" then Strings.t("TRADE_KIND_SKINS")
+			elseif tab == "part" then Strings.t("TRADE_KIND_PARTS")
+			elseif tab == "item" then Strings.t("TRADE_KIND_ITEMS")
+			else Strings.t("TRADE_KIND_TRADABLE")
 		return {
-			title = "No " .. label .. " to trade",
-			detail = "Items on cooldown or equipped may be hidden.",
+			title = Strings.fmt("TRADE_EMPTY_KIND_FMT", label),
+			detail = Strings.t("TRADE_EMPTY_KIND_DETAIL"),
 		}
 	end
 
 	if tab == "Buy" then
 		return {
-			title = "No listings available",
-			detail = "Nothing is for sale in this server right now.",
+			title = Strings.t("AUCTION_EMPTY_BUY_TITLE"),
+			detail = Strings.t("AUCTION_EMPTY_BUY_DETAIL"),
 		}
 	elseif tab == "Sell" then
 		return {
-			title = "Nothing eligible to sell",
-			detail = "Find wreck parts or crate paints to list them here.",
+			title = Strings.t("AUCTION_EMPTY_SELL_TITLE"),
+			detail = Strings.t("AUCTION_EMPTY_SELL_DETAIL"),
 		}
 	end
 	return {
-		title = "No active listings",
-		detail = "Items you list in the Sell tab appear here.",
+		title = Strings.t("AUCTION_EMPTY_MINE_TITLE"),
+		detail = Strings.t("AUCTION_EMPTY_MINE_DETAIL"),
 	}
 end
 

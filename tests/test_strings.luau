@@ -69,6 +69,30 @@ local SENTENCE_KEYS: { [string]: boolean } = {
 	CREW_NEED_TIER3 = true,
 	CREW_TIER_FULL = true,
 	CREW_NEED_CASH_FMT = true,
+	-- G141 sentence keys
+	TRADE_END_HINT = true,
+	AUCTION_PRICE_NAN_ERR = true,
+	AUCTION_PRICE_MIN_FMT = true,
+	AUCTION_PRICE_MAX_FMT = true,
+	AUCTION_BUY_HINT_FMT = true,
+	AUCTION_SELL_HINT_FMT = true,
+	AUCTION_CANCEL_HINT_FMT = true,
+	ERROR_FALLBACK = true,
+	TRADE_EMPTY_YOURS_DETAIL = true,
+	TRADE_EMPTY_THEIRS_DETAIL = true,
+	TRADE_EMPTY_KIND_DETAIL = true,
+	AUCTION_EMPTY_BUY_DETAIL = true,
+	AUCTION_EMPTY_SELL_DETAIL = true,
+	AUCTION_EMPTY_MINE_DETAIL = true,
+	AUCTION_FETCHING = true,
+	AUCTION_NOTHING_TO_COLLECT = true,
+	TRADE_SESSION_LOAD_FAIL = true,
+	TRADE_WAIT_SESSION = true,
+	TRADE_WAIT_PARTNER_DATA = true,
+	TRADE_FETCHING_ITEMS = true,
+	TRADE_LOCK_TIMEOUT = true,
+	TRADE_CONFIRM_TIMEOUT = true,
+	TRADE_INVALID_DATA = true,
 }
 
 local ELLIPSIS_OR_SPECIAL_END: { [string]: boolean } = {
@@ -83,6 +107,13 @@ local ELLIPSIS_OR_SPECIAL_END: { [string]: boolean } = {
 	AUCTION_LOADING_LISTINGS = true,
 	TRADE_WAIT = true,
 	CONVOY_COMPLETE_TITLE = true,
+	-- G141 ellipsis / question keys
+	TRADE_COMPLETING = true,
+	TRADE_FINALIZING = true,
+	TRADE_END_CONFIRM = true,
+	AUCTION_SENDING = true,
+	TRADE_UPDATING_LOCK = true,
+	TRADE_CONFIRMING = true,
 }
 
 -- 1. Zero empty strings, clean spacing, and punctuation consistency across Strings.TEXT.

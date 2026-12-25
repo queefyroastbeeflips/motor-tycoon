@@ -301,4 +301,18 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(src, "local DARK = P.INK", 1, true) == nil,
 		"ConvoyUi removes stale color caches and hooks UiKit.onPaletteChanged"
 	)
+
+	-- 7. G141: ConvoyUi Strings.t completeness & HUD chip focus restoration on close.
+	check(
+		string.find(src, 'Strings.t("CONVOY_COL_CONTRIBUTOR")', 1, true) ~= nil
+			and string.find(src, 'Strings.t("CONVOY_LEFT_EARLY_TAG")', 1, true) ~= nil
+			and string.find(src, '"CONVOY_TIME_DRIVERS_FMT"', 1, true) ~= nil
+			and string.find(src, '"CONVOY_LOADED_FOOTER_FMT"', 1, true) ~= nil
+			and string.find(src, "Strings.fmt", 1, true) ~= nil,
+		"ConvoyUi sources receipt headers, tags, timer, and footer from Strings"
+	)
+	check(
+		string.find(src, "GuiService.SelectedObject = hudChip", 1, true) ~= nil,
+		"ConvoyUi restores gamepad focus back to hudChip when panel closes"
+	)
 end

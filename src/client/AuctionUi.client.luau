@@ -330,11 +330,18 @@ local function requestOpen()
 	end)
 end
 
+local function isGamepadActive(): boolean
+	local last = UserInputService:GetLastInputType()
+	return UserInputService.GamepadEnabled
+		or string.sub(last.Name, 1, 7) == "Gamepad"
+		or last == Enum.UserInputType.Keyboard
+end
+
 local function sendAction(kind: string, a: any?, b: any?, c: any?)
 	pendingToken += 1
 	local token = pendingToken
 	localError = nil
-	serverMessage = "Sending request..."
+	serverMessage = Strings.t("AUCTION_SENDING")
 	updateBanner(nil)
 	action:FireServer(kind, a, b, c)
 	task.delay(4, function()
@@ -633,7 +640,7 @@ render = function()
 
 	if errorText then
 		retryBtn = addStatusCard(
-			"Could not load auction",
+			Strings.t("AUCTION_LOAD_ERROR_TITLE"),
 			TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR")),
 			P.ERROR,
 			"error",
@@ -645,12 +652,7 @@ render = function()
 		)
 		activeRetryBtn = retryBtn
 	elseif isLoading and not state then
-		addStatusCard(
-			Strings.t("LOADING"),
-			"Fetching listings from this server.",
-			P.INFO_TEXT,
-			"loading"
-		)
+		addStatusCard(Strings.t("LOADING"), Strings.t("AUCTION_FETCHING"), P.INFO_TEXT, "loading")
 	elseif not state then
 		local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
 		addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
@@ -684,7 +686,7 @@ render = function()
 
 	if
 		frame.Visible
-		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and isGamepadActive()
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
 		local pick: GuiObject = tabs[tab]
@@ -738,7 +740,7 @@ collect.Activated:Connect(function()
 		sendAction("collect")
 	else
 		localError = nil
-		serverMessage = "Nothing to collect right now."
+		serverMessage = Strings.t("AUCTION_NOTHING_TO_COLLECT")
 		updateBanner(nil)
 	end
 end)
@@ -832,6 +834,26 @@ local function showButton()
 end
 ReplicatedStorage:GetAttributeChangedSignal("AuctionActive"):Connect(showButton)
 showButton()
+local priorFocus: GuiObject? = nil
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if frame.Visible then
+		local current = GuiService.SelectedObject
+		if current and not current:IsDescendantOf(frame) then
+			priorFocus = current
+		end
+	elseif isGamepadActive() then
+		task.defer(function()
+			if not frame.Visible then
+				if priorFocus and priorFocus.Parent and (priorFocus :: GuiObject).Visible then
+					GuiService.SelectedObject = priorFocus
+				elseif openButton.Visible then
+					GuiService.SelectedObject = openButton
+				end
+			end
+		end)
+	end
+end)
+
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()

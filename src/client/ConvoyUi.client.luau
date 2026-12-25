@@ -623,7 +623,7 @@ local function addReceiptHeader()
 		Enum.Font.GothamBold,
 		P.MUTED
 	).Text =
-		"Contributor"
+		Strings.t("CONVOY_COL_CONTRIBUTOR")
 	makeLabel(
 		header,
 		UDim2.fromScale(0.18, 1),
@@ -633,7 +633,7 @@ local function addReceiptHeader()
 		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
-		"Weight"
+		Strings.t("CONVOY_COL_WEIGHT")
 	makeLabel(
 		header,
 		UDim2.fromScale(0.14, 1),
@@ -643,7 +643,7 @@ local function addReceiptHeader()
 		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
-		"Share"
+		Strings.t("CONVOY_COL_SHARE")
 	makeLabel(
 		header,
 		UDim2.new(0.24, -8, 1, 0),
@@ -653,7 +653,7 @@ local function addReceiptHeader()
 		P.MUTED,
 		Enum.TextXAlignment.Right
 	).Text =
-		"Payout"
+		Strings.t("CONVOY_COL_PAYOUT")
 end
 
 local function addReceiptRow(entry: ReceiptRow, index: number)
@@ -674,10 +674,10 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 	local displayName = entry.name
 	if entry.leftEarly then
 		if not string.find(string.lower(displayName), "left early", 1, true) then
-			displayName = displayName .. " [Left early]"
+			displayName = displayName .. " " .. Strings.t("CONVOY_LEFT_EARLY_TAG")
 		end
 	elseif isYou then
-		displayName = displayName .. " (You)"
+		displayName = displayName .. " " .. Strings.t("CONVOY_YOU_TAG")
 	end
 
 	makeLabel(
@@ -713,7 +713,7 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		string.format("%d%%", math.floor(entry.percent + 0.5))
 
 	local payoutText = if entry.leftEarly and entry.amount <= 0
-		then "Settled"
+		then Strings.t("CONVOY_SETTLED")
 		else UiKit.money(entry.amount)
 	local payoutColor = if entry.leftEarly and entry.amount <= 0 then P.MUTED else P.GREEN
 	makeLabel(
@@ -738,9 +738,11 @@ local function renderOrderView(order: OpenOrder)
 	sumBottomRight.Visible = true
 
 	local secs = liveSecondsLeft(order)
-	local driverWord = if order.contributors == 1 then "driver" else "drivers"
-	sumTopLeft.Text = string.format(
-		"Time: %s  •  %d %s",
+	local driverWord = if order.contributors == 1
+		then Strings.t("CONVOY_DRIVER_SINGULAR")
+		else Strings.t("CONVOY_DRIVER_PLURAL")
+	sumTopLeft.Text = Strings.fmt(
+		"CONVOY_TIME_DRIVERS_FMT",
 		formatClock(secs),
 		math.floor(order.contributors + 0.5),
 		driverWord
@@ -780,8 +782,8 @@ local function renderOrderView(order: OpenOrder)
 		end
 	end
 
-	footerLabel.Text = string.format(
-		"Loaded: %d / %d kg  •  Deliver at the Convoy Board",
+	footerLabel.Text = Strings.fmt(
+		"CONVOY_LOADED_FOOTER_FMT",
 		math.floor(order.deliveredWeight + 0.5),
 		math.floor(order.orderWeight + 0.5)
 	)
@@ -864,6 +866,13 @@ hudChip.Activated:Connect(function()
 	end
 end)
 
+local function isGamepadActive(): boolean
+	local last = UserInputService:GetLastInputType()
+	return UserInputService.GamepadEnabled
+		or string.sub(last.Name, 1, 7) == "Gamepad"
+		or last == Enum.UserInputType.Keyboard
+end
+
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
 	backdrop.Visible = panel.Visible
@@ -872,6 +881,13 @@ panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	end
 	updateModalFocusLinks()
 	updateHudChip()
+	if not panel.Visible and isGamepadActive() then
+		task.defer(function()
+			if not panel.Visible and hudChip.Visible then
+				GuiService.SelectedObject = hudChip
+			end
+		end)
+	end
 end)
 
 Remotes.get("ConvoyState").OnClientEvent:Connect(function(payload: unknown)
@@ -912,9 +928,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 	updateHudChip()
 	if panel.Visible and not pendingReceipt and openOrder then
 		local secs = liveSecondsLeft(openOrder)
-		local driverWord = if openOrder.contributors == 1 then "driver" else "drivers"
-		sumTopLeft.Text = string.format(
-			"Time: %s  •  %d %s",
+		local driverWord = if openOrder.contributors == 1
+			then Strings.t("CONVOY_DRIVER_SINGULAR")
+			else Strings.t("CONVOY_DRIVER_PLURAL")
+		sumTopLeft.Text = Strings.fmt(
+			"CONVOY_TIME_DRIVERS_FMT",
 			formatClock(secs),
 			math.floor(openOrder.contributors + 0.5),
 			driverWord

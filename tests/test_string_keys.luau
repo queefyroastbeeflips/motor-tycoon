@@ -322,6 +322,16 @@ for _, key in
 		-- G134: Prompt & world BillboardGui shared strings
 		"CARGO_PICKUP_BED",
 		"PLOT_YARD_SUFFIX",
+		-- G141: Auction, Trade & Convoy completeness keys
+		"TRADE_CONFIRM_BTN",
+		"TRADE_INVALID_DATA",
+		"TRADE_LOCK_TIMEOUT",
+		"AUCTION_LOAD_ERROR_TITLE",
+		"AUCTION_NOTHING_TO_COLLECT",
+		"CONVOY_COL_CONTRIBUTOR",
+		"CONVOY_LEFT_EARLY_TAG",
+		"CONVOY_TIME_DRIVERS_FMT",
+		"CONVOY_LOADED_FOOTER_FMT",
 	}
 do
 	local resolved = Strings.TEXT[key]

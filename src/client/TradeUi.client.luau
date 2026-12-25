@@ -650,6 +650,13 @@ local function openTradePending()
 	end)
 end
 
+local function isGamepadActive(): boolean
+	local last = UserInputService:GetLastInputType()
+	return UserInputService.GamepadEnabled
+		or string.sub(last.Name, 1, 7) == "Gamepad"
+		or last == Enum.UserInputType.Keyboard
+end
+
 local function retryTrade()
 	if not session and lastPartnerUserId then
 		Remotes.get("TradeRequest"):FireServer(lastPartnerUserId)
@@ -675,12 +682,18 @@ render = function()
 		title.Text = Strings.t("TRADE_ERROR_TITLE")
 		addStatusCard(
 			yours,
-			"Offer unavailable",
+			Strings.t("TRADE_OFFER_UNAVAILABLE"),
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
 			P.ERROR,
 			"error"
 		)
-		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR, "error")
+		addStatusCard(
+			theirs,
+			Strings.t("TRADE_OFFER_UNAVAILABLE"),
+			Strings.t("TRADE_SESSION_LOAD_FAIL"),
+			P.ERROR,
+			"error"
+		)
 		local retryBtn = addStatusCard(
 			inventory,
 			Strings.t("TRADE_ERROR_TITLE"),
@@ -705,7 +718,7 @@ render = function()
 		if
 			frame.Visible
 			and retryBtn
-			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			and isGamepadActive()
 			and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 		then
 			GuiService.SelectedObject = retryBtn
@@ -723,21 +736,21 @@ render = function()
 			addStatusCard(
 				yours,
 				Strings.t("LOADING"),
-				"Waiting for trade session.",
+				Strings.t("TRADE_WAIT_SESSION"),
 				P.INFO_TEXT,
 				"loading"
 			)
 			addStatusCard(
 				theirs,
 				Strings.t("LOADING"),
-				"Waiting for partner data.",
+				Strings.t("TRADE_WAIT_PARTNER_DATA"),
 				P.INFO_TEXT,
 				"loading"
 			)
 			addStatusCard(
 				inventory,
 				Strings.t("LOADING"),
-				"Fetching tradable items.",
+				Strings.t("TRADE_FETCHING_ITEMS"),
 				P.INFO_TEXT,
 				"loading"
 			)
@@ -759,7 +772,7 @@ render = function()
 		wireFocusOrder(yourBtns, invBtns)
 		if
 			frame.Visible
-			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			and isGamepadActive()
 			and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 		then
 			GuiService.SelectedObject = tabButtons[tab] or cancelButton
@@ -870,7 +883,7 @@ render = function()
 
 	if
 		frame.Visible
-		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+		and isGamepadActive()
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
 		local pick: GuiObject = lockButton
@@ -925,12 +938,12 @@ lockButton.Activated:Connect(function()
 		lastFocusZone = "lock"
 		pendingToken += 1
 		local token = pendingToken
-		serverMessage = "Updating lock..."
+		serverMessage = Strings.t("TRADE_UPDATING_LOCK")
 		updateStatusBanner(nil)
 		Remotes.get("TradeLock"):FireServer(session.id, not session.you.locked)
 		task.delay(4, function()
 			if pendingToken == token and frame.Visible then
-				serverMessage = "Lock update timed out. Try again."
+				serverMessage = Strings.t("TRADE_LOCK_TIMEOUT")
 				updateStatusBanner(nil)
 			end
 		end)
@@ -953,12 +966,12 @@ confirmButton.Activated:Connect(function()
 	if state.ready then
 		pendingToken += 1
 		local token = pendingToken
-		serverMessage = "Confirming trade..."
+		serverMessage = Strings.t("TRADE_CONFIRMING")
 		updateStatusBanner(state)
 		Remotes.get("TradeConfirm"):FireServer(session.id, session.version)
 		task.delay(4, function()
 			if pendingToken == token and frame.Visible then
-				serverMessage = "Confirm timed out. Press Confirm Trade to try again."
+				serverMessage = Strings.t("TRADE_CONFIRM_TIMEOUT")
 				updateStatusBanner(nil)
 			end
 		end)
@@ -997,7 +1010,7 @@ Remotes.get("TradeState").OnClientEvent:Connect(function(new: any)
 	isLoading = false
 	cancelArmed = false
 	if typeof(new) ~= "table" then
-		tradeError = "Invalid trade data received."
+		tradeError = Strings.t("TRADE_INVALID_DATA")
 		if frame.Visible then
 			render()
 		end
@@ -1232,9 +1245,30 @@ UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
 
+local priorFocus: GuiObject? = nil
+local wasFrameVisible = false
+
 local function syncDisplayOrder()
 	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
 	backdrop.Visible = frame.Visible
+	if frame.Visible and not wasFrameVisible then
+		local current = GuiService.SelectedObject
+		if current and not current:IsDescendantOf(frame) then
+			priorFocus = current
+		end
+	elseif wasFrameVisible and not frame.Visible and isGamepadActive() then
+		task.defer(function()
+			if
+				not frame.Visible
+				and priorFocus
+				and priorFocus.Parent
+				and (priorFocus :: GuiObject).Visible
+			then
+				GuiService.SelectedObject = priorFocus
+			end
+		end)
+	end
+	wasFrameVisible = frame.Visible
 	if not frame.Visible then
 		cancelArmed = false
 		if not session then

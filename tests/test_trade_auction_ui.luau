@@ -533,3 +533,32 @@ check(
 		and string.find(auctionSrc, "holder.Selectable = false", 1, true) ~= nil,
 	"AuctionUi marks status cards and row frames Selectable = false"
 )
+
+-- G141: Strings.t completeness & empty/error retry focus recovery across AuctionUi, TradeUi & TradeAuctionHelper
+local allClientSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+	or {}
+local helperSrc = allClientSources["TradeAuctionHelper.luau"] or ""
+check(
+	string.find(helperSrc, 'Strings.t("TRADE_CONFIRM_BTN")', 1, true) ~= nil
+		and string.find(helperSrc, 'Strings.t("AUCTION_EMPTY_BUY_TITLE")', 1, true) ~= nil
+		and string.find(helperSrc, 'Strings.fmt("AUCTION_PRICE_MIN_FMT"', 1, true) ~= nil,
+	"TradeAuctionHelper sources confirm, validation, and empty-state copy from Strings"
+)
+check(
+	string.find(auctionSrc, 'Strings.t("AUCTION_LOAD_ERROR_TITLE")', 1, true) ~= nil
+		and string.find(auctionSrc, 'Strings.t("AUCTION_FETCHING")', 1, true) ~= nil
+		and string.find(auctionSrc, "priorFocus", 1, true) ~= nil
+		and string.find(auctionSrc, "GuiService.SelectedObject = openButton", 1, true) ~= nil
+		and string.find(auctionSrc, "if retryBtn then\n\t\t\tpick = retryBtn", 1, true) ~= nil,
+	"AuctionUi localizes loading/error/empty copy and recovers gamepad focus on Retry and close"
+)
+check(
+	string.find(tradeSrc, 'Strings.t("TRADE_INVALID_DATA")', 1, true) ~= nil
+		and string.find(tradeSrc, 'Strings.t("TRADE_WAIT_SESSION")', 1, true) ~= nil
+		and string.find(tradeSrc, 'Strings.t("TRADE_LOCK_TIMEOUT")', 1, true) ~= nil
+		and string.find(tradeSrc, "priorFocus", 1, true) ~= nil
+		and string.find(tradeSrc, "GuiService.SelectedObject = retryBtn", 1, true) ~= nil,
+	"TradeUi localizes timeout/loading/error copy and recovers gamepad focus on Retry and close"
+)
