@@ -26,7 +26,7 @@ KIT_TRI_BUDGET = {
     "parts": 1500,
 }
 
-PROP_HEAVY_MIN_TRIS = 1100
+PROP_HEAVY_MIN_TRIS = 800
 PART_HEAVY_MIN_TRIS = 1100
 MAX_LOD_MINY_DRIFT = 0.02
 ALWAYS_INCLUDE_PROPS = ("Billboard", "CrewShed", "HydraulicShear", "PressWreck")

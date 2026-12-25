@@ -330,7 +330,7 @@ def container():
         for sx in (-2.4, 2.4):
             box(bm2, sx - (0.18 if sx < 0 else 0.0), sx + (0.0 if sx < 0 else 0.18), 0.55, 5.05, z, z + 0.5)
     for sx in (-2.3, 2.3):
-        box(bm2, sx - 0.18, sx + 0.18, 0.3, 0.5, -9.0, 9.0)
+        box(bm2, sx - 0.18, sx + 0.18, 0.0, 0.5, -9.0, 9.0)
     bm3 = bmesh.new()
     for sx in (-1.0, 1.0):  # door lock bars at the back, plus a frame and handles
         box(bm3, sx - 0.1, sx + 0.1, 0.8, 4.8, 9.0, 9.18)
