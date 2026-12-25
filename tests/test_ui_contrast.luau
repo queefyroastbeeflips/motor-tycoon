@@ -493,4 +493,30 @@ do
 	local wbSizeStr = string.match(weeklySrc, "label%.TextSize%s*=%s*(%d+)")
 	local wbSize = tonumber(wbSizeStr)
 	check(wbSize ~= nil and wbSize >= 14, "WeeklyBoard preserves G93 TextSize >= 14")
+
+	-- G102: Yard & route utility screens live palette & accessible text sizing
+	for _, scriptName in
+		{
+			"BuildUi.client.luau",
+			"DecorUi.client.luau",
+			"PlotAccessUi.client.luau",
+			"RouteUi.client.luau",
+			"PartsUi.client.luau",
+		}
+	do
+		local utilSrc = CLIENT_SOURCES[scriptName]
+		check(utilSrc ~= nil, "G102 source present: " .. scriptName)
+		if utilSrc then
+			check(
+				string.find(utilSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(utilSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses dynamic UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+	local partsSrc = CLIENT_SOURCES["PartsUi.client.luau"] or ""
+	for numStr in string.gmatch(partsSrc, "MaxTextSize%s*=%s*(%d+)") do
+		local n = tonumber(numStr)
+		check(n ~= nil and n >= 14, "PartsUi MaxTextSize " .. numStr .. " >= 14")
+	end
 end

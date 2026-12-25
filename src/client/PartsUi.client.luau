@@ -25,14 +25,14 @@ gui.Parent = playerGui
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
+local initPal = UiKit.PALETTE
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(520, 420)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = initPal.INK
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
@@ -49,30 +49,43 @@ end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
+local frameStroke = Instance.new("UIStroke")
+frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameStroke.Color = initPal.GOLD
+frameStroke.Thickness = 1.5
+frameStroke.Transparency = 0.35
+frameStroke.Parent = frame
 
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -60, 0, 40)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.new(1, 1, 1)
+title.TextTruncate = Enum.TextTruncate.AtEnd
+title.TextColor3 = initPal.GOLD
 title.TextScaled = true
-title.Font = Enum.Font.GothamBold
+title.Font = F.BOLD
 title.Text = Strings.t("PARTS_TITLE")
 title.Parent = frame
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MaxTextSize = 22
+titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+titleLimit.Parent = title
 
 local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = initPal.RED
+close.TextColor3 = initPal.TEXT
+close.Font = F.BOLD
 close.TextScaled = true
 close.Text = Strings.t("CLOSE")
 close.Parent = frame
-close.Activated:Connect(function()
-	frame.Visible = false
-end)
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+UiKit.wireFeedback(close, "click")
 
 local list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -20, 1, -60)
@@ -124,6 +137,7 @@ local function label(
 end
 
 local function render()
+	local pal = UiKit.PALETTE
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -142,10 +156,8 @@ local function render()
 	if typeof(keyValue) == "number" then
 		local badge = Instance.new("Frame")
 		badge.LayoutOrder = 0
-		badge.Size = UDim2.new(1, -8, 0, if compact then 52 else 40)
-		badge.BackgroundColor3 = if keyValue > 0
-			then Color3.fromRGB(62, 52, 40)
-			else Color3.fromRGB(44, 46, 54)
+		badge.Size = UDim2.new(1, -8, 0, if compact then 54 else 44)
+		badge.BackgroundColor3 = if keyValue > 0 then pal.ROW_ACTIVE else pal.CARD
 		badge.Parent = list
 		local badgeCorner = Instance.new("UICorner")
 		badgeCorner.CornerRadius = UDim.new(0, 6)
@@ -155,7 +167,7 @@ local function render()
 			Strings.fmt("PARTS_KEYS", keyValue),
 			UDim2.new(1, -16, 0.5, 0),
 			UDim2.fromOffset(8, 2),
-			if keyValue > 0 then P.GOLD else P.TEXT,
+			if keyValue > 0 then pal.GOLD else pal.TEXT,
 			true,
 			15
 		)
@@ -164,19 +176,17 @@ local function render()
 			Strings.t("PARTS_KEYS_HINT"),
 			UDim2.new(1, -16, 0.5, -4),
 			UDim2.new(0, 8, 0.5, 2),
-			P.TEXT,
+			pal.TEXT,
 			false,
-			13
+			14
 		)
 	end
 	for i, recipe in state.recipes do
-		local rowHeight = if compact then 100 else 64
+		local rowHeight = if compact then 104 else 68
 		local row = Instance.new("Frame")
 		row.LayoutOrder = i
 		row.Size = UDim2.new(1, -8, 0, rowHeight)
-		row.BackgroundColor3 = if recipe.done
-			then Color3.fromRGB(38, 52, 44)
-			else Color3.fromRGB(62, 52, 40)
+		row.BackgroundColor3 = if recipe.done then pal.ROW_ACTIVE else pal.ROW
 		row.Parent = list
 		local rowCorner = Instance.new("UICorner")
 		rowCorner.CornerRadius = UDim.new(0, 6)
@@ -188,7 +198,7 @@ local function render()
 			recipeIconKey,
 			iconSize,
 			iconPos,
-			if recipe.done then P.GREEN else P.GOLD,
+			if recipe.done then pal.GREEN else pal.GOLD,
 			false
 		)
 		local textW = if compact then -62 else -184
@@ -197,28 +207,28 @@ local function render()
 			recipe.name,
 			UDim2.new(1, textW, 0, 20),
 			UDim2.fromOffset(textX, 6),
-			P.TEXT,
+			pal.TEXT,
 			true,
 			16
 		)
 		label(
 			row,
 			recipe.text .. (if recipe.done then "  \u{00B7}  Built: 1/1" else ""),
-			UDim2.new(1, textW, 0, 18),
+			UDim2.new(1, textW, 0, 20),
 			UDim2.fromOffset(textX, 28),
-			Color3.fromRGB(215, 200, 170),
+			pal.MUTED,
 			false,
-			13
+			14
 		)
 		local button = Instance.new("TextButton")
 		button.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 		button.Size = UDim2.fromOffset(108, 44)
 		button.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
-		button.TextColor3 = P.TEXT
+		button.TextColor3 = pal.TEXT
 		button.TextScaled = true
 		button.Font = F.BOLD
 		button.Text = if recipe.done then Strings.t("PARTS_BUILT") else Strings.t("PARTS_BUILD")
-		button.BackgroundColor3 = if recipe.done then P.DISABLED else Color3.fromRGB(170, 110, 40)
+		button.BackgroundColor3 = if recipe.done then pal.DISABLED else pal.AMBER
 		button.AutoButtonColor = not recipe.done
 		button.Parent = row
 		local bLimit = Instance.new("UITextSizeConstraint")
@@ -258,7 +268,7 @@ local function render()
 			),
 			UDim2.fromScale(1, 1),
 			UDim2.new(),
-			P.GOLD,
+			pal.GOLD,
 			true,
 			14
 		)
@@ -280,20 +290,19 @@ local function render()
 				elseif owned then Strings.t("SHOP_OWNED_ONCE")
 				else Strings.t("SHOP_OWNED_ZERO")
 			local accent = if fitted
-				then P.GREEN
-				elseif owned then P.BLUE
-				elseif locked then P.AMBER
-				else P.GOLD
+				then pal.GREEN
+				elseif owned then pal.BLUE
+				elseif locked then pal.AMBER
+				else pal.GOLD
 
-			local rowHeight = if compact then 108 else 76
+			local rowHeight = if compact then 112 else 78
 			local row = Instance.new("Frame")
 			row.LayoutOrder = order * 100 + i
 			row.Size = UDim2.new(1, -8, 0, rowHeight)
 			row.BackgroundColor3 = if fitted
-				then Color3.fromRGB(40, 68, 52)
-				elseif owned then Color3.fromRGB(40, 48, 62)
-				elseif locked then Color3.fromRGB(36, 38, 48)
-				else P.ROW
+				then pal.ROW_ACTIVE
+				elseif owned or locked then pal.CARD
+				else pal.ROW
 			row.Parent = list
 			local rowCorner = Instance.new("UICorner")
 			rowCorner.CornerRadius = UDim.new(0, 6)
@@ -313,7 +322,7 @@ local function render()
 				part.name,
 				UDim2.new(1, textW, 0, 20),
 				UDim2.fromOffset(textX, 6),
-				P.TEXT,
+				pal.TEXT,
 				true,
 				16
 			)
@@ -322,25 +331,25 @@ local function render()
 				string.format("%s  \u{00B7}  %s", priceText, ownedText),
 				UDim2.new(1, textW, 0, 18),
 				UDim2.fromOffset(textX, 27),
-				if fitted then P.GREEN elseif locked then P.MUTED else P.GOLD,
+				if fitted then pal.SUCCESS_TEXT elseif locked then pal.MUTED else pal.GOLD,
 				false,
-				13
+				14
 			)
 			label(
 				row,
 				unlockText or part.blurb,
-				UDim2.new(1, textW, 0, 16),
+				UDim2.new(1, textW, 0, 18),
 				UDim2.fromOffset(textX, 46),
-				if unlockText then P.AMBER else P.MUTED,
+				if unlockText then pal.WARN_TEXT else pal.MUTED,
 				unlockText ~= nil,
-				12
+				14
 			)
 
 			local button = Instance.new("TextButton")
 			button.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 			button.Size = UDim2.fromOffset(108, 44)
 			button.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
-			button.TextColor3 = P.TEXT
+			button.TextColor3 = pal.TEXT
 			button.TextScaled = true
 			button.Font = F.BOLD
 			button.Parent = row
@@ -353,22 +362,22 @@ local function render()
 			buttonCorner.Parent = button
 			if fitted then
 				button.Text = Strings.t("PARTS_FITTED")
-				button.BackgroundColor3 = P.DISABLED
+				button.BackgroundColor3 = pal.DISABLED
 				button.AutoButtonColor = false
 			elseif owned then
 				button.Text = Strings.t("PARTS_FIT")
-				button.BackgroundColor3 = P.BLUE
+				button.BackgroundColor3 = pal.BLUE
 				button.Activated:Connect(function()
 					Remotes.get("PartsAction"):FireServer("fit", part.id)
 				end)
 			elseif locked then
 				button.Text = Strings.t("LOCKED")
-				button.BackgroundColor3 = P.DISABLED
+				button.BackgroundColor3 = pal.DISABLED
 				button.AutoButtonColor = false
 				UiKit.wireFeedback(button, "error")
 			else
 				button.Text = Strings.fmt("PARTS_BUY_FMT", UiKit.money(part.price))
-				button.BackgroundColor3 = P.GREEN
+				button.BackgroundColor3 = pal.GREEN
 				button.Activated:Connect(function()
 					Remotes.get("PartsAction"):FireServer("buy", part.id)
 				end)
@@ -405,6 +414,24 @@ Remotes.get("PartsState").OnClientEvent:Connect(function(payload: unknown)
 		render()
 	end
 end)
+
+close.Activated:Connect(function()
+	frame.Visible = false
+end)
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render()
+	end
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 if Workspace.CurrentCamera then
 	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()

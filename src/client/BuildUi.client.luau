@@ -20,7 +20,6 @@ local Materials = require(Config:WaitForChild("Materials"))
 local Yard = require(Config:WaitForChild("Yard"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -34,9 +33,10 @@ gui.Parent = playerGui
 UiKit.enforce(gui)
 
 local function button(parent: Instance, value: string, color: Color3): TextButton
+	local pal = UiKit.PALETTE
 	local made = Instance.new("TextButton")
 	made.BackgroundColor3 = color
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
 	made.Font = F.BOLD
 	made.Text = value
@@ -44,14 +44,14 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	Instance.new("UICorner").Parent = made
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 20
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = made
 	return made
 end
 
-local GREY = P.ROW
-local GREEN = P.GREEN
+local initPal = UiKit.PALETTE
 
-local open = button(gui, "Build", Color3.fromRGB(150, 105, 50))
+local open = button(gui, "Build", initPal.AMBER)
 open.AnchorPoint = Vector2.new(0, 1)
 open.Visible = false
 
@@ -59,7 +59,7 @@ local bar = Instance.new("Frame")
 bar.AnchorPoint = Vector2.new(0.5, 1)
 bar.Position = UDim2.new(0.5, 0, 1, -8)
 bar.Size = UDim2.new(0.96, 0, 0, 130)
-bar.BackgroundColor3 = P.INK
+bar.BackgroundColor3 = initPal.INK
 bar.BackgroundTransparency = 0.2
 bar.Visible = false
 bar.Parent = gui
@@ -93,10 +93,14 @@ local hint = Instance.new("TextLabel")
 hint.Size = UDim2.new(1, -12, 0, 22)
 hint.Position = UDim2.fromOffset(6, 3)
 hint.BackgroundTransparency = 1
-hint.TextColor3 = Color3.new(1, 1, 1)
+hint.TextColor3 = UiKit.PALETTE.TEXT
 hint.TextScaled = true
 hint.Font = Enum.Font.Gotham
 hint.Parent = bar
+local hintLimit = Instance.new("UITextSizeConstraint")
+hintLimit.MaxTextSize = 16
+hintLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+hintLimit.Parent = hint
 
 local function row(y: number): Frame
 	local made = Instance.new("Frame")
@@ -127,18 +131,18 @@ local PAGE = 5
 local page = 1
 
 local mark = Instance.new("Highlight")
-mark.FillColor = Color3.fromRGB(230, 70, 70)
+mark.FillColor = initPal.RED
 mark.Enabled = false
 mark.Parent = gui
 
 local pieceButtons: { TextButton } = {}
-local moreButton = button(pieceRow, "More", Color3.fromRGB(70, 90, 160))
-local removeButton = button(pieceRow, "Remove", GREY)
+local moreButton = button(pieceRow, "More", initPal.BLUE)
+local removeButton = button(pieceRow, "Remove", initPal.ROW)
 
-local turnButton = button(actionRow, "Turn", Color3.fromRGB(70, 90, 160))
-local levelButton = button(actionRow, "Level 1", Color3.fromRGB(70, 90, 160))
-local placeButton = button(actionRow, "Place", GREEN)
-local doneButton = button(actionRow, "Done", Color3.fromRGB(150, 50, 50))
+local turnButton = button(actionRow, "Turn", initPal.BLUE)
+local levelButton = button(actionRow, "Level 1", initPal.BLUE)
+local placeButton = button(actionRow, "Place", initPal.GREEN)
+local doneButton = button(actionRow, "Done", initPal.RED)
 for index, made in { turnButton, levelButton, placeButton, doneButton } do
 	slot(made, index, 4)
 end
@@ -182,6 +186,7 @@ local function clearBoxes()
 end
 
 local function refresh()
+	local pal = UiKit.PALETTE
 	local shown: { number } = {}
 	for index, def in Build.LIST do
 		local here = offered(def) and math.ceil(index / PAGE) == page
@@ -197,9 +202,11 @@ local function refresh()
 	slot(moreButton, count - 1, count)
 	slot(removeButton, count, count)
 	for index, made in pieceButtons do
-		made.BackgroundColor3 = if not removing and index == selected then GREEN else GREY
+		made.BackgroundColor3 = if not removing and index == selected then pal.GREEN else pal.ROW
+		made.TextColor3 = pal.TEXT
 	end
-	removeButton.BackgroundColor3 = if removing then Color3.fromRGB(150, 50, 50) else GREY
+	removeButton.BackgroundColor3 = if removing then pal.RED else pal.ROW
+	removeButton.TextColor3 = pal.TEXT
 	levelButton.Text = "Level " .. (level + 1)
 	placeButton.Text = if removing then "Take down" else "Place"
 	local def = Build.LIST[selected]
@@ -207,6 +214,28 @@ local function refresh()
 		then "Pick a piece to take down. You get the materials back."
 		else def.name .. ": " .. needText(def)
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	open.BackgroundColor3 = pal.AMBER
+	open.TextColor3 = pal.TEXT
+	bar.BackgroundColor3 = pal.INK
+	hint.TextColor3 = pal.TEXT
+	mark.FillColor = pal.RED
+	moreButton.BackgroundColor3 = pal.BLUE
+	moreButton.TextColor3 = pal.TEXT
+	turnButton.BackgroundColor3 = pal.BLUE
+	turnButton.TextColor3 = pal.TEXT
+	levelButton.BackgroundColor3 = pal.BLUE
+	levelButton.TextColor3 = pal.TEXT
+	placeButton.BackgroundColor3 = pal.GREEN
+	placeButton.TextColor3 = pal.TEXT
+	doneButton.BackgroundColor3 = pal.RED
+	doneButton.TextColor3 = pal.TEXT
+	refresh()
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 local function choose(index: number)
 	selected, removing = index, false
@@ -216,7 +245,7 @@ local function choose(index: number)
 end
 
 for index, def in Build.LIST do
-	local made = button(pieceRow, def.name, GREY)
+	local made = button(pieceRow, def.name, initPal.ROW)
 	made.Activated:Connect(function()
 		choose(index)
 	end)

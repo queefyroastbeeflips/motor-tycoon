@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -20,8 +19,9 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (QA 78)
 gui.Parent = playerGui
 
+local initPal = UiKit.PALETTE
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = initPal.INK
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
@@ -30,7 +30,7 @@ UiKit.closeOnB(frame)
 Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = initPal.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -41,34 +41,49 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.Position = position
 	label.BackgroundTransparency = 1
 	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextColor3 = UiKit.PALETTE.TEXT
 	label.TextScaled = true
 	label.Font = F.REGULAR
 	label.Text = value
 	label.Parent = parent
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 18
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = label
 	return label
 end
 
 local function button(parent: Instance, value: string, size: UDim2, position: UDim2): TextButton
+	local pal = UiKit.PALETTE
 	local made = Instance.new("TextButton")
 	made.Size = size
 	made.Position = position
-	made.BackgroundColor3 = P.DISABLED
-	made.TextColor3 = P.TEXT
+	made.BackgroundColor3 = pal.DISABLED
+	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
 	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
 	Instance.new("UICorner", made).CornerRadius = UDim.new(0, 8)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 16
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = made
 	UiKit.wireFeedback(made, "click")
 	return made
 end
 
-text(frame, Strings.t("PLOT_TITLE"), UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
-text(frame, Strings.t("PLOT_DESC"), UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 40))
+local titleLabel =
+	text(frame, Strings.t("PLOT_TITLE"), UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
+titleLabel.Font = F.BOLD
+titleLabel.TextColor3 = initPal.GOLD
+local descLabel =
+	text(frame, Strings.t("PLOT_DESC"), UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 40))
+descLabel.TextColor3 = initPal.MUTED
 local close = button(frame, Strings.t("CLOSE"), UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
 close.Name = "Close"
-close.BackgroundColor3 = P.RED
+close.BackgroundColor3 = initPal.RED
 close.Activated:Connect(function()
 	frame.Visible = false
 end)
@@ -96,20 +111,25 @@ UiKit.focusOnOpen(frame, function()
 	return close
 end)
 
+local lastRows: { any } = {}
+
 local function render(rows)
+	lastRows = rows
+	local pal = UiKit.PALETTE
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
 	end
 	if #rows == 0 then
-		text(list, Strings.t("PLOT_EMPTY"), UDim2.new(1, -8, 0, 30), UDim2.new())
+		local emptyLbl = text(list, Strings.t("PLOT_EMPTY"), UDim2.new(1, -8, 0, 30), UDim2.new())
+		emptyLbl.TextColor3 = pal.MUTED
 		return
 	end
 	for _, row in rows do
 		local line = Instance.new("Frame")
 		line.Size = UDim2.new(1, -8, 0, 48)
-		line.BackgroundColor3 = Color3.fromRGB(46, 49, 58)
+		line.BackgroundColor3 = pal.ROW
 		line.Parent = list
 		Instance.new("UICorner", line).CornerRadius = UDim.new(0, 8)
 		text(line, row.name, UDim2.new(1, -200, 0, 26), UDim2.fromOffset(8, 11))
@@ -125,9 +145,7 @@ local function render(rows)
 				UDim2.new(1, -190 + (i - 1) * 94, 0, 2)
 			)
 			if on then
-				made.BackgroundColor3 = if role == "trusted"
-					then Color3.fromRGB(50, 140, 80)
-					else Color3.fromRGB(150, 60, 60)
+				made.BackgroundColor3 = if role == "trusted" then pal.GREEN else pal.RED
 				made.Text = if role == "trusted"
 					then Strings.t("PLOT_TRUSTED")
 					else Strings.t("PLOT_BLOCKED")
@@ -146,6 +164,23 @@ local function render(rows)
 		GuiService.SelectedObject = clear
 	end
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	titleLabel.TextColor3 = pal.GOLD
+	descLabel.TextColor3 = pal.MUTED
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	clear.BackgroundColor3 = pal.DISABLED
+	clear.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render(lastRows)
+	end
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 Remotes.get("PlotAccessState").OnClientEvent:Connect(function(payload: any)
 	if typeof(payload) ~= "table" or typeof(payload.rows) ~= "table" then

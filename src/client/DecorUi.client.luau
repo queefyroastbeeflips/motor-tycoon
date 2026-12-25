@@ -19,14 +19,14 @@ gui.Parent = playerGui
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
+local initPal = UiKit.PALETTE
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(540, 470)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = initPal.INK
 frame.Visible = false
 frame.Parent = gui
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -48,7 +48,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = initPal.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -66,20 +66,25 @@ local function text(
 	l.Position = pos
 	l.BackgroundTransparency = 1
 	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextTruncate = Enum.TextTruncate.AtEnd
 	l.TextColor3 = color
 	l.TextScaled = true
 	l.Font = if bold then F.BOLD else F.REGULAR
 	l.Text = content
 	l.Parent = parent
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = if bold then 20 else 16
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.Parent = l
 	return l
 end
 
-text(
+local titleLabel = text(
 	frame,
 	Strings.t("DECOR_TITLE"),
 	UDim2.new(1, -70, 0, 36),
 	UDim2.fromOffset(12, 6),
-	Color3.new(1, 1, 1),
+	initPal.GOLD,
 	true
 )
 
@@ -87,8 +92,9 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = initPal.RED
+close.TextColor3 = initPal.TEXT
+close.Font = F.BOLD
 close.TextScaled = true
 close.Text = "X"
 close.Parent = frame
@@ -123,13 +129,7 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
 
-local status = text(
-	frame,
-	"",
-	UDim2.new(1, -20, 0, 24),
-	UDim2.new(0, 10, 1, -28),
-	Color3.fromRGB(170, 175, 190)
-)
+local status = text(frame, "", UDim2.new(1, -20, 0, 24), UDim2.new(0, 10, 1, -28), initPal.MUTED)
 
 type State = { owned: { [string]: boolean }, placed: { [number]: string } }
 local state: State = { owned = {}, placed = {} }
@@ -143,6 +143,7 @@ end
 local render
 
 local function renderChips()
+	local pal = UiKit.PALETTE
 	for _, child in chips:GetChildren() do
 		if child:IsA("TextButton") then
 			child:Destroy()
@@ -153,13 +154,17 @@ local function renderChips()
 		chip.LayoutOrder = slot
 		chip.TextScaled = true
 		chip.Font = F.REGULAR
-		chip.TextColor3 = P.TEXT
-		chip.BackgroundColor3 = if slot == selected then P.BLUE else P.ROW
+		chip.TextColor3 = pal.TEXT
+		chip.BackgroundColor3 = if slot == selected then pal.BLUE else pal.ROW
 		chip.Text = string.format("%d: %s", slot, nameOf(state.placed[slot]))
 		chip.Parent = chips
 		local chipCorner = Instance.new("UICorner")
 		chipCorner.CornerRadius = UDim.new(0, 6)
 		chipCorner.Parent = chip
+		local chipLim = Instance.new("UITextSizeConstraint")
+		chipLim.MaxTextSize = 15
+		chipLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		chipLim.Parent = chip
 		chip.Activated:Connect(function()
 			selected = slot
 			render()
@@ -168,6 +173,7 @@ local function renderChips()
 end
 
 function render()
+	local pal = UiKit.PALETTE
 	renderChips()
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -181,12 +187,19 @@ function render()
 	local clear = Instance.new("TextButton")
 	clear.LayoutOrder = 0
 	clear.Size = UDim2.new(1, -8, 0, 44)
-	clear.BackgroundColor3 = Color3.fromRGB(70, 60, 60)
-	clear.TextColor3 = Color3.new(1, 1, 1)
+	clear.BackgroundColor3 = pal.ROW
+	clear.TextColor3 = pal.TEXT
 	clear.TextScaled = true
-	clear.Font = Enum.Font.Gotham
+	clear.Font = F.BOLD
 	clear.Text = "Clear this spot"
 	clear.Parent = list
+	local clearCorner = Instance.new("UICorner")
+	clearCorner.CornerRadius = UDim.new(0, 6)
+	clearCorner.Parent = clear
+	local clearLim = Instance.new("UITextSizeConstraint")
+	clearLim.MaxTextSize = 16
+	clearLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	clearLim.Parent = clear
 	clear.Activated:Connect(function()
 		Remotes.get("DecorAction"):FireServer("place", selected, "")
 	end)
@@ -197,57 +210,46 @@ function render()
 		local locked = not owned and tier < item.unlockTier
 		local row = Instance.new("Frame")
 		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -8, 0, 50)
-		row.BackgroundColor3 = if here
-			then Color3.fromRGB(40, 70, 52)
-			else Color3.fromRGB(46, 49, 58)
+		row.Size = UDim2.new(1, -8, 0, 52)
+		row.BackgroundColor3 = if here then pal.ROW_ACTIVE else pal.CARD
 		row.Parent = list
 		local rowCorner = Instance.new("UICorner")
 		rowCorner.CornerRadius = UDim.new(0, 6)
 		rowCorner.Parent = row
-		text(
-			row,
-			item.name,
-			UDim2.new(1, -130, 0.5, 0),
-			UDim2.fromOffset(8, 2),
-			Color3.new(1, 1, 1),
-			true
-		)
-		text(
-			row,
-			item.blurb,
-			UDim2.new(1, -130, 0.4, 0),
-			UDim2.new(0, 8, 0.56, 0),
-			Color3.fromRGB(170, 175, 190)
-		)
+		text(row, item.name, UDim2.new(1, -130, 0.5, 0), UDim2.fromOffset(8, 2), pal.TEXT, true)
+		text(row, item.blurb, UDim2.new(1, -130, 0.4, 0), UDim2.new(0, 8, 0.56, 0), pal.MUTED)
 
 		local button = Instance.new("TextButton")
 		button.Size = UDim2.fromOffset(110, 44)
-		button.Position = UDim2.new(1, -118, 0, 3)
-		button.TextColor3 = Color3.new(1, 1, 1)
+		button.Position = UDim2.new(1, -118, 0, 4)
+		button.TextColor3 = pal.TEXT
 		button.TextScaled = true
-		button.Font = Enum.Font.GothamBold
+		button.Font = F.BOLD
 		button.Parent = row
 		local buttonCorner = Instance.new("UICorner")
 		buttonCorner.CornerRadius = UDim.new(0, 6)
 		buttonCorner.Parent = button
+		local btnLim = Instance.new("UITextSizeConstraint")
+		btnLim.MaxTextSize = 15
+		btnLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		btnLim.Parent = button
 		if here then
 			button.Text = "Placed"
-			button.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			button.BackgroundColor3 = pal.DISABLED
 			button.AutoButtonColor = false
 		elseif owned then
 			button.Text = "Place"
-			button.BackgroundColor3 = Color3.fromRGB(60, 110, 170)
+			button.BackgroundColor3 = pal.BLUE
 			button.Activated:Connect(function()
 				Remotes.get("DecorAction"):FireServer("place", selected, item.id)
 			end)
 		elseif locked then
 			button.Text = string.format("Tier %d", item.unlockTier)
-			button.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			button.BackgroundColor3 = pal.DISABLED
 			button.AutoButtonColor = false
 		else
 			button.Text = "Buy " .. UiKit.money(item.price)
-			button.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+			button.BackgroundColor3 = pal.GREEN
 			button.Activated:Connect(function()
 				Remotes.get("DecorAction"):FireServer("buy", item.id)
 			end)
@@ -261,6 +263,21 @@ function render()
 		GuiService.SelectedObject = close
 	end
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	titleLabel.TextColor3 = pal.GOLD
+	status.TextColor3 = pal.MUTED
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render()
+	end
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 Remotes.get("DecorState").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then

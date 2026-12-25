@@ -10,16 +10,19 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local PartRoutes = require(Shared:WaitForChild("Config"):WaitForChild("PartRoutes"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
+local initPal = UiKit.PALETTE
 
-local RARITY_COLORS = {
-	Color3.fromRGB(190, 192, 198),
-	Color3.fromRGB(110, 210, 120),
-	Color3.fromRGB(90, 160, 250),
-	Color3.fromRGB(190, 120, 240),
-	Color3.fromRGB(245, 195, 60),
-}
+local function rarityColors(): { Color3 }
+	local pal = UiKit.PALETTE
+	return {
+		pal.MUTED,
+		pal.SUCCESS_TEXT,
+		pal.INFO_TEXT,
+		pal.WARN_TEXT,
+		pal.GOLD,
+	}
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RouteUi"
@@ -45,14 +48,19 @@ local openButton = make("TextButton", {
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -10, 0.5, 30),
 	Size = UDim2.fromOffset(80, 44),
-	BackgroundColor3 = Color3.fromRGB(60, 80, 120),
-	TextColor3 = Color3.new(1, 1, 1),
+	BackgroundColor3 = initPal.BLUE,
+	TextColor3 = initPal.TEXT,
 	TextScaled = true,
-	Font = Enum.Font.GothamBold,
+	Font = F.BOLD,
 	Text = Strings.t("ROUTES_BUTTON"),
 	Visible = false,
 }, gui)
 round(openButton, 8)
+make(
+	"UITextSizeConstraint",
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 18 },
+	openButton
+)
 do
 	local sizeConn: RBXScriptConnection? = nil
 	local function layoutOpen()
@@ -84,54 +92,64 @@ end
 
 local frame = make("Frame", {
 	Name = "RoutePanel",
-	BackgroundColor3 = P.INK,
+	BackgroundColor3 = initPal.INK,
 	Visible = false,
 }, gui)
 round(frame, 10)
-make("UIStroke", {
+local frameStroke = make("UIStroke", {
 	ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	Color = P.GOLD,
+	Color = initPal.GOLD,
 	Thickness = 1.5,
 	Transparency = 0.35,
 }, frame)
 UiKit.fit(frame, 520, 420)
 
-make("TextLabel", {
+local titleLabel = make("TextLabel", {
 	Size = UDim2.new(1, -70, 0, 28),
 	Position = UDim2.fromOffset(12, 6),
 	BackgroundTransparency = 1,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	TextColor3 = Color3.new(1, 1, 1),
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	TextColor3 = initPal.GOLD,
 	TextScaled = true,
-	Font = Enum.Font.GothamBold,
+	Font = F.BOLD,
 	Text = Strings.t("ROUTES_TITLE"),
 }, frame)
-make("TextLabel", {
-	Size = UDim2.new(1, -24, 0, 18),
+make(
+	"UITextSizeConstraint",
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 20 },
+	titleLabel
+)
+local subLabel = make("TextLabel", {
+	Size = UDim2.new(1, -70, 0, 20),
 	Position = UDim2.fromOffset(12, 36),
 	BackgroundTransparency = 1,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	TextColor3 = Color3.fromRGB(170, 175, 190),
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	TextColor3 = initPal.MUTED,
 	TextScaled = true,
-	Font = Enum.Font.Gotham,
+	Font = F.REGULAR,
 	Text = Strings.t("ROUTES_SUB"),
 }, frame)
+make("UITextSizeConstraint", { MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 15 }, subLabel)
 
 local close = make("TextButton", {
 	Name = "Close",
 	Size = UDim2.fromOffset(44, 44),
 	Position = UDim2.new(1, -52, 0, 6),
-	BackgroundColor3 = P.RED,
-	TextColor3 = P.TEXT,
+	BackgroundColor3 = initPal.RED,
+	TextColor3 = initPal.TEXT,
+	Font = F.BOLD,
 	TextScaled = true,
 	Text = "X",
 }, frame)
 round(close, 8)
+make("UITextSizeConstraint", { MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 20 }, close)
 UiKit.wireFeedback(close, "click")
 
 local list = make("ScrollingFrame", {
-	Size = UDim2.new(1, -20, 1, -68),
-	Position = UDim2.fromOffset(10, 60),
+	Size = UDim2.new(1, -20, 1, -70),
+	Position = UDim2.fromOffset(10, 62),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 6,
@@ -155,7 +173,12 @@ local function line(parent: Instance, y: number, text: string, color: Color3, bo
 	}, parent)
 end
 
+local lastRows: { PartRoutes.Row } = {}
+
 local function render(rows: { PartRoutes.Row })
+	lastRows = rows
+	local pal = UiKit.PALETTE
+	local rColors = rarityColors()
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -164,38 +187,49 @@ local function render(rows: { PartRoutes.Row })
 	for order, row in rows do
 		local card = make("Frame", {
 			LayoutOrder = order,
-			Size = UDim2.new(1, -8, 0, 62),
-			BackgroundColor3 = Color3.fromRGB(46, 49, 58),
+			Size = UDim2.new(1, -8, 0, 64),
+			BackgroundColor3 = pal.ROW,
 		}, list)
 		round(card, 6)
+		line(card, 4, PartRoutes.nameplate(row), rColors[row.rarity] or rColors[1], true)
 		line(
 			card,
-			4,
-			PartRoutes.nameplate(row),
-			RARITY_COLORS[row.rarity] or RARITY_COLORS[1],
-			true
-		)
-		line(
-			card,
-			22,
+			23,
 			string.format(
 				"Sell %s | Refine about %s (%s)",
 				UiKit.money(row.sell),
 				UiKit.money(row.refine),
 				row.yields
 			),
-			Color3.new(1, 1, 1)
+			pal.TEXT
 		)
 		line(
 			card,
-			40,
+			42,
 			if #row.neededFor > 0
 				then "Needed for: " .. table.concat(row.neededFor, ", ")
 				else "No recipe uses this",
-			Color3.fromRGB(170, 175, 190)
+			pal.MUTED
 		)
 	end
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	openButton.BackgroundColor3 = pal.BLUE
+	openButton.TextColor3 = pal.TEXT
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	titleLabel.TextColor3 = pal.GOLD
+	subLabel.TextColor3 = pal.MUTED
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render(lastRows)
+	end
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
