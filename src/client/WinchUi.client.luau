@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local WinchHelper = require(script.Parent:WaitForChild("WinchHelper"))
 local F = UiKit.FONTS
@@ -36,10 +37,11 @@ local function button(parent: Instance, text: string, color: Color3): TextButton
 	made.Text = text
 	made.Parent = parent
 	round(made)
+	UiKit.wireFeedback(made, "click")
 	return made
 end
 
-local hook = button(gui, "WINCH (Z)", UiKit.PALETTE.AMBER)
+local hook = button(gui, Strings.t("WINCH_HOOK_BTN"), UiKit.PALETTE.AMBER)
 hook.AnchorPoint = Vector2.new(0.5, 1)
 hook.Position = UDim2.new(0.5, 0, 1, -150)
 hook.Size = UDim2.fromOffset(150, 48)
@@ -107,10 +109,10 @@ fill.Size = UDim2.fromScale(0, 1)
 fill.BorderSizePixel = 0
 fill.Parent = bar
 
-local reel = button(panel, "REEL (C)", UiKit.PALETTE.GREEN)
+local reel = button(panel, Strings.t("WINCH_REEL_BTN"), UiKit.PALETTE.GREEN)
 reel.Position = UDim2.fromOffset(10, 52)
 reel.Size = UDim2.fromOffset(150, 46)
-local drop = button(panel, "LET GO (Z)", UiKit.PALETTE.RED)
+local drop = button(panel, Strings.t("WINCH_DROP_BTN"), UiKit.PALETTE.RED)
 drop.Position = UDim2.fromOffset(168, 52)
 drop.Size = UDim2.fromOffset(82, 46)
 drop.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
@@ -201,10 +203,10 @@ Remotes.get("WinchState").OnClientEvent:Connect(function(state: any)
 		lastTension = tension
 		fill.Size = UDim2.fromScale(tension, 1)
 		title.Text = if state.overload == true
-			then "TOO HEAVY for your " .. tostring(state.cable)
-			elseif tension >= 0.85 then "Groaning! Rest the winch"
+			then Strings.fmt("WINCH_OVERLOAD_FMT", tostring(state.cable))
+			elseif tension >= 0.85 then Strings.t("WINCH_GROANING")
 			else WinchHelper.title(tostring(state.cable), pullStart, tonumber(state.left))
-		reel.Text = if reeling then "REST (C)" else "REEL (C)"
+		reel.Text = if reeling then Strings.t("WINCH_REST_BTN") else Strings.t("WINCH_REEL_BTN")
 		syncMeters()
 	end
 	showHook()

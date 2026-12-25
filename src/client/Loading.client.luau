@@ -255,7 +255,7 @@ tipTag.BackgroundColor3 = UiKit.PALETTE.GOLD
 tipTag.Font = F.TITLE
 tipTag.TextSize = 11
 tipTag.TextColor3 = UiKit.PALETTE.ON_GOLD
-tipTag.Text = "TIP"
+tipTag.Text = Strings.t("LOADING_TIP_TAG")
 tipTag.Parent = tipCard
 local tagCorner = Instance.new("UICorner")
 tagCorner.CornerRadius = UDim.new(0, 6)
@@ -517,7 +517,7 @@ rLabel.Font = F.BOLD
 rLabel.TextSize = UiKit.fontSize(16)
 rLabel.TextColor3 = UiKit.PALETTE.GOLD
 rLabel.TextTransparency = 1
-rLabel.Text = "Respawning..."
+rLabel.Text = Strings.t("LOADING_RESPAWN")
 rLabel.Parent = curtain
 respawnLabel = rLabel
 

@@ -173,3 +173,28 @@ do
 	)
 	check(Strings.t(key) == resolved, "Strings.t(" .. key .. ") returns exact entry")
 end
+
+-- Verify G112 localization keys for JobsUi, RollUi, WinchUi, and Loading resolve cleanly.
+for _, key in
+	{
+		"JOBS_BUTTON",
+		"JOBS_TITLE",
+		"JOBS_CLAIM_TIMEOUT",
+		"JOBS_RESET_FMT",
+		"ROLL_BUTTON",
+		"ROLL_BTN_DEFAULT",
+		"ROLL_BOLTS_FMT",
+		"WINCH_HOOK_BTN",
+		"WINCH_REEL_BTN",
+		"WINCH_DROP_BTN",
+		"LOADING_TIP_TAG",
+		"LOADING_RESPAWN",
+	}
+do
+	local resolved = Strings.TEXT[key]
+	check(
+		typeof(resolved) == "string" and #resolved > 0,
+		"G112 key " .. key .. " resolves non-empty in Strings.TEXT"
+	)
+	check(Strings.t(key) == resolved, "Strings.t(" .. key .. ") returns exact entry")
+end

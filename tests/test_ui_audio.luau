@@ -28,3 +28,20 @@ UiKit.playFeedback("click")
 UiKit.playFeedback("success")
 UiKit.playFeedback("error")
 UiKit.playFeedback("cash")
+
+-- G112: Interactive gameplay modals wire UiKit.wireFeedback onto controls.
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	for _, scriptName in { "JobsUi.client.luau", "RollUi.client.luau", "WinchUi.client.luau" } do
+		local src = CLIENT_SOURCES[scriptName]
+		check(src ~= nil, "G112 audio check source present: " .. scriptName)
+		if src then
+			check(
+				string.find(src, "UiKit.wireFeedback", 1, true) ~= nil,
+				scriptName .. " wires UI SFX via UiKit.wireFeedback"
+			)
+		end
+	end
+end

@@ -387,7 +387,7 @@ if type(CLIENT_SOURCES) == "table" then
 				loadingMarkers = { '"LOADING"', '"Loading' },
 				timeoutPattern = "task%.delay%(",
 				retryMarkers = { '"RETRY"' },
-				emptyMarkers = { '"No daily jobs available right now."' },
+				emptyMarkers = { 'Strings.t("JOBS_EMPTY")', '"No daily jobs available right now."' },
 			},
 			{
 				file = "StatsUi.client.luau",

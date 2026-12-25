@@ -60,6 +60,7 @@ local function makeButton(
 	limit.MaxTextSize = 16
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = btn
+	UiKit.wireFeedback(btn, "click")
 	return btn
 end
 
@@ -92,7 +93,7 @@ end
 
 local openButton = makeButton(
 	gui,
-	"Jobs",
+	Strings.t("JOBS_BUTTON"),
 	UiKit.PALETTE.GREEN,
 	UDim2.fromOffset(100, 44),
 	UDim2.fromOffset(130, 340)
@@ -153,7 +154,7 @@ local titleLabel = makeLabel(
 	F.TITLE,
 	UiKit.PALETTE.GOLD
 )
-titleLabel.Text = "Mayor Cho's Daily Jobs"
+titleLabel.Text = Strings.t("JOBS_TITLE")
 
 local closeButton =
 	makeButton(frame, "X", UiKit.PALETTE.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -50, 0, 4))
@@ -201,7 +202,7 @@ local function formatResetCountdown(): string
 	local secondsLeft = 86400 - (now % 86400)
 	local hours = secondsLeft // 3600
 	local mins = (secondsLeft % 3600) // 60
-	return string.format("Resets in %dh %02dm (UTC)", hours, mins)
+	return Strings.fmt("JOBS_RESET_FMT", hours, mins)
 end
 
 local function clearList()
@@ -373,7 +374,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		Remotes.get("JobAction"):FireServer("claim", row.index)
 		task.delay(JobsHelper.TIMEOUT_SECONDS, function()
 			if pendingToken == token then
-				errorText = "Claim did not answer in time. Please try again."
+				errorText = Strings.t("JOBS_CLAIM_TIMEOUT")
 				if frame.Visible then
 					render()
 				end
@@ -411,15 +412,10 @@ render = function()
 		addMessageCard(Strings.t("LOADING"), pal.MUTED, nil, nil)
 		footerLabel.Text = formatResetCountdown()
 	elseif boardState == "empty" then
-		addMessageCard(
-			"No daily jobs available right now.",
-			pal.MUTED,
-			Strings.t("RETRY"),
-			function()
-				requestOpen()
-				render()
-			end
-		)
+		addMessageCard(Strings.t("JOBS_EMPTY"), pal.MUTED, Strings.t("RETRY"), function()
+			requestOpen()
+			render()
+		end)
 		footerLabel.Text = formatResetCountdown()
 	else
 		local state = jobsState :: JobPayload
@@ -427,8 +423,8 @@ render = function()
 			addJobRow(row, state.canReroll)
 		end
 		local rerollNote = if state.canReroll
-			then "1 free reroll left (0 progress)"
-			else "Daily reroll used"
+			then Strings.t("JOBS_REROLL_LEFT")
+			else Strings.t("JOBS_REROLL_USED")
 		footerLabel.Text = formatResetCountdown() .. "  •  " .. rerollNote
 	end
 
@@ -511,7 +507,7 @@ Remotes.get("JobState").OnClientEvent:Connect(function(payload: unknown)
 	local active = syncOpenButton()
 
 	if typeof(payload) ~= "table" then
-		errorText = "Invalid daily jobs data received."
+		errorText = Strings.t("JOBS_INVALID_DATA")
 		if frame.Visible then
 			render()
 		end
@@ -528,7 +524,7 @@ Remotes.get("JobState").OnClientEvent:Connect(function(payload: unknown)
 	end
 
 	if typeof(raw.rows) ~= "table" then
-		errorText = "Daily jobs list is missing."
+		errorText = Strings.t("JOBS_MISSING_LIST")
 		if frame.Visible then
 			render()
 		end
@@ -564,8 +560,8 @@ task.spawn(function()
 		task.wait(30)
 		if frame.Visible and jobsState and not errorText then
 			local rerollNote = if jobsState.canReroll
-				then "1 free reroll left (0 progress)"
-				else "Daily reroll used"
+				then Strings.t("JOBS_REROLL_LEFT")
+				else Strings.t("JOBS_REROLL_USED")
 			footerLabel.Text = formatResetCountdown() .. "  •  " .. rerollNote
 		end
 	end

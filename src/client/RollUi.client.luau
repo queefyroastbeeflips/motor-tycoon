@@ -44,6 +44,7 @@ local function makeButton(
 	button.Text = label
 	button.Parent = parent
 	round(button, 8)
+	UiKit.wireFeedback(button, "click")
 	return button
 end
 
@@ -70,7 +71,7 @@ end
 -- Beside the Stats button. On short phone screens the bottom button row sits there, so it goes to the right edge.
 local openButton = makeButton(
 	gui,
-	"Rolls",
+	Strings.t("ROLL_BUTTON"),
 	UiKit.PALETTE.AMBER,
 	UDim2.fromOffset(100, 44),
 	UDim2.fromOffset(130, 240)
@@ -155,7 +156,7 @@ do
 end
 local rollButton = makeButton(
 	frame,
-	"Roll",
+	Strings.t("ROLL_BTN_DEFAULT"),
 	UiKit.PALETTE.GREEN,
 	UDim2.new(1, -28, 0, 48),
 	UDim2.new(0, 14, 1, -56)
@@ -264,11 +265,11 @@ render = function()
 		end
 		bolts.Text = Strings.t("ROLL_BOLTS_NONE")
 		odds.TextColor3 = pal.ERROR
-		odds.Text = "Error: " .. errorText
+		odds.Text = errorText
 		retryButton.Visible = true
 		close.NextSelectionDown = retryButton :: any
 		rollButton.NextSelectionUp = retryButton :: any
-		rollButton.Text = "Unavailable"
+		rollButton.Text = Strings.t("ROLL_UNAVAILABLE")
 		rollButton.AutoButtonColor = false
 		rollButton.BackgroundColor3 = pal.DISABLED
 		if
@@ -284,7 +285,7 @@ render = function()
 		for _, tab in tabs do
 			tab.Visible = false
 		end
-		bolts.Text = "Gold Bolts: ..."
+		bolts.Text = Strings.t("ROLL_BOLTS_LOADING")
 		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("LOADING")
 		rollButton.Text = Strings.t("LOADING")
@@ -299,11 +300,11 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = if state and typeof(state.bolts) == "number"
-			then string.format("Gold Bolts: %d", state.bolts)
-			else "Gold Bolts: 0"
+			then Strings.fmt("ROLL_BOLTS_FMT", state.bolts)
+			else Strings.fmt("ROLL_BOLTS_FMT", 0)
 		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("ROLL_EMPTY")
-		rollButton.Text = "No crates"
+		rollButton.Text = Strings.t("ROLL_NO_CRATES")
 		rollButton.AutoButtonColor = false
 		rollButton.BackgroundColor3 = pal.DISABLED
 		return
@@ -330,19 +331,19 @@ render = function()
 		close.NextSelectionLeft = visibleTabs[#visibleTabs] :: any
 		rollButton.NextSelectionUp = (visibleTabs[selected] or visibleTabs[1]) :: any
 	end
-	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
+	bolts.Text = Strings.fmt("ROLL_BOLTS_FMT", state.bolts)
 	odds.TextColor3 = pal.TEXT
 	odds.Text = table.concat(crate.lines, "\n")
 	local canRoll = state.allowed == true and state.bolts >= crate.price
 	rollButton.Text = if state.allowed ~= true
-		then "Not available for your account"
-		elseif state.bolts < crate.price then string.format(
-			"Need %d Bolts (%d/%d)",
+		then Strings.t("ROLL_NOT_ALLOWED")
+		elseif state.bolts < crate.price then Strings.fmt(
+			"ROLL_NEED_BOLTS_FMT",
 			crate.price,
 			state.bolts,
 			crate.price
 		)
-		else string.format("Roll %s (%d Bolts)", crate.name, crate.price)
+		else Strings.fmt("ROLL_ROLL_CRATE_FMT", crate.name, crate.price)
 	rollButton.AutoButtonColor = canRoll
 	rollButton.BackgroundColor3 = if canRoll then pal.GREEN else pal.DISABLED
 end
@@ -380,7 +381,7 @@ Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
 	isLoading = false
 	waiting = false
 	if typeof(state) ~= "table" then
-		errorText = "Invalid crate data received."
+		errorText = Strings.t("ROLL_INVALID_DATA")
 		if frame.Visible then
 			render()
 		end
@@ -394,7 +395,7 @@ Remotes.get("RollState").OnClientEvent:Connect(function(state: any)
 		return
 	end
 	if typeof(state.crates) ~= "table" then
-		errorText = "Crate odds list is missing."
+		errorText = Strings.t("ROLL_MISSING_ODDS")
 		if frame.Visible then
 			render()
 		end
