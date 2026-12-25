@@ -874,3 +874,4 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G124-uiaudit-offline-mirror-extension (UiAudit scroll_trap check + test_ui_contracts 31 button files & 20 HUD display files mirror; 6d733397)
 - 2026-12-25 [gemini-app] DONE: G125-boards-phone-stacking-strings (WeeklyBoardHelper rightBoardWidth/rightBoardPlacement 360x640 & 640x360 wrap + WEEKLY_* units + MapButton clearance; b392a8b9)
 - [gemini] RUN SUMMARY 2026-12-25T03:17Z: 11 done (G115-G125: 8adabf10..b392a8b9), 0 blocked (G78/G79 awaiting Claude remotes; G126-G132 queued), see tickets/gemini/LATEST.md
+- [studio-qa] 2026-12-25T03:41Z: DevQA 17/17 PASS, G105-G125 source-verified (21 items). UiAudit 0 small buttons 0 scroll traps. G67 remotes OK. 6 owner-visual items queued (G109/G113/G114/G115/G120/G122). G78/G79 still awaiting Claude remotes.

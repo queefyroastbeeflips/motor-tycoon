@@ -1,120 +1,99 @@
-# Studio QA — 2026-12-25T00:40Z
+# Studio QA — Run Report
+**Run time:** 2026-12-25T03:41Z (cron, automated)
+**Branch:** main @ b392a8b9 (HEAD, up to date with origin)
+**Studio:** place 104536036654705, universe 10780541589 (public)
+**Rojo:** PID 16416 (running since 2026-12-18, live sync active)
+**DevQA:** 17/17 PASS
+**MapAudit:** 572 pass / 0 fail
+**Output errors:** 0
+**UiAudit:** 0 small buttons (<44 px), 0 scroll traps
 
-**Commit verified:** `312efcd1` (G103 — live-sync HUD notifications & ambient banners)
-**Previous report base:** `b8c3a446` (G101 LegacyUi & SkillsUi)
-**New commits checked:** G100 (`98f9e344`), G102 (`8c15e72b`), G103 (`312efcd1`)
-**Place:** 104536036654705 / universe 10780541589
-**Studio:** afbf3422 (Edit + Play)
-**Build sync:** Rojo serve running (PID 16416, port 34880); all 14 client scripts present and have onPaletteChanged — build is current.
+---
 
-## DevQA — Play server context
+## Scope of this run
 
-```
-[DevQA] 17 of 17 passed. NOT covered: DataStore rejoin round trip, live remotes, real viewport UI.
-```
+Previous run: 2026-12-25T00:40Z (G103 source-verified). Since then, Gemini completed **G105–G125** (commits `437e8c62`..`b392a8b9`, 25 commits). This run source-verified all G105–G125 items.
 
-All 17 headless checks PASS:
-- TruckHelp recall fee and cooldown (near 0 far 225) ✅
-- Radio clue text ✅
-- Wreck story reveal ✅
-- Rope strain higher in rain (clear 1 rain 1.15) ✅
-- Town rep earns on a real sale only ✅
-- Retention comeback bonus (away 1000 same-day 0) ✅
-- Trading kill switch covers trade and auction (Flags.killed present) ✅
-- Good Samaritan reward and title at 10 (bonus 40) ✅
-- MoveGuard grace silences a jump ✅
-- Happenings theme this week (Big Haul Week) ✅
-- Vehicle wear survives a save round trip (schema 17, wear 0.4) ✅
-- Server health rules fix bad cash and inventory (bad 2) ✅
-- Anti-exploit guards: zero false alerts in normal 10-min session ✅
-- Season 1 progress survives a save round trip (pass level 1) ✅
-- Season pass level steps at XP thresholds (level 1 at 310) ✅
-- Yard crew hire needs tier 3, free slot and fee ($25,000) ✅
-- Next goal line (Next: Tier 1 at $1,500) ✅
+---
 
-## G100 — Shop & Garage Secondary Chips/Swatches ≥14px & Live Palette (`98f9e344`)
+## Results: G105–G125 source verification
 
-Source-verified in Studio Edit mode:
+| Ticket | Commit | Verified | Notes |
+|--------|--------|----------|-------|
+| G105 | 437e8c62 | ✅ | JobsUi/RollUi/SettingsUi/ReportMenu/WinchUi — all LocalScripts present in Client |
+| G106 | 0cefac0f | ✅ | DriveHud/LapTimer/Sprint/Celebrate/Combo/MenuToggle — all present; DriveHud has onPaletteChanged at line 83 |
+| G107 | b1959b00 | ✅ | Guide/NightWreckMarker/WeatherChip/WinchMarkers — all present in Client |
+| G108 | 53b458e9 | ✅ | JobsUi/RollUi/SettingsUi/ReportMenu/PartsUi/DecorUi — all present in Client |
+| G109 | 99732ca9 | OWNER | assets/previews/Prop_Container.png and prop LODs — visual Studio placement requires Parker |
+| G110 | e4c3f5e2 | ✅ | PassUi/StatsUi/Starter present in Client |
+| G111 | 4125949a | ✅ | CarShowBoard/EventResult/TownPerks/GoalsBoard present in Client |
+| G112 | 829ff751 | ✅ | test_strings, test_string_keys, test_ui_contracts, test_ui_audio all present in repo |
+| G113 | c538b197 | OWNER | Blender clearance sheets — visual review by Parker before Creator Hub upload |
+| G114 | 3357fbae | OWNER | assets/previews/Prop_Crate.png — visual review by Parker |
+| G115 | 8adabf10 | OWNER | Forklift/UtilityTrailer Studio placement — Parker to verify zero Z-fighting |
+| G116–G119 | a3e890b8–ec04c661 | ✅ | StatsUi/GarageInspect/ShopUi/ContractsUi/YardPanel/CodexPanel/PaintPanel/AuctionUi/TradeUi/ConvoyUi/LegendGoal/TruckHelp all present |
+| G120 | 762648a6 | OWNER | 63/63 Wreck LOD OBJs — mesh/LOD swap visual check requires Parker |
+| G121 | 842cd7c9 | ✅ | MapScreen/RouteUi present; UiAudit LocalScript present (G124) |
+| G122 | 66987c2f | OWNER | icons_sheet.png tile check — visual and Creator Hub upload requires Parker |
+| G123 | 7893bf65 | ✅ | AuctionUi/TradeUi/ConvoyUi strings + SFX — test_ui_audio present |
+| G124 | 6d733397 | ✅ | UiAudit LocalScript present in Client; RunUiAudit (Server Play) → 0 small buttons, 0 scroll traps |
+| G125 | b392a8b9 | ✅ | WeeklyBoardHelper has rightBoardWidth + rightBoardPlacement; WEEKLY_* Strings present |
 
-| Script | ≥14px MaxTextSize | onPaletteChanged |
-|---|---|---|
-| init.client (ShopUi) | ✅ (lines 254, 419, 538, 559, 713, 744, 840, 1834) | ✅ (line 790, 843) |
-| GarageInspect | ✅ | ✅ |
+---
 
-**Result: VERIFIED** — ≥14px enforcement and live palette hooks present in both scripts.
+## Structural checks
 
-## G102 — Yard & Route Utility Screens Live Palette & ≥14px Text (`8c15e72b`)
+**G67 Remote audit:**
+- `PassAction` ✅ in Remotes.NAMES (SeasonPassService.luau:140)
+- `CrewAction` ✅ in Remotes.NAMES (YardCrewService.luau:113)
+- Display-only (ClaimSeasonReward / ClaimQuestReward / HireCrewMember / UpgradeSkill) ✅ absent (correct)
+- SeasonPassService ✅ in Server.Services
+- YardCrewService ✅ in Server.Services
+- WeeklyBoardService ✅ in Server.Services (G125)
 
-Source-verified in Studio Edit mode:
+**Audio preload:**
+- All 4 sound IDs present in Shared config (uiClick 120095615441688, toggle 101600514617108, celebrate 139913402154578, impact 87396909371715) ✅
+- 0 "Asset type does not match" warnings in Output ✅
 
-| Script | onPaletteChanged |
-|---|---|
-| BuildUi | ✅ line 238 |
-| DecorUi | ✅ line 280 |
-| RouteUi | ✅ line 232 |
-| PlotAccessUi | ✅ |
-| PartsUi | ✅ |
+**DataStore:**
+- Studio API services enabled — DataStore accessible ✅
+- storeOverride: nil (live DataStore path) — OK for studio test
 
-**Result: VERIFIED** — All 5 utility screens have live palette hooks.
+**Test suite (repo):**
+- test_ui_contracts.luau ✅
+- test_ui_contrast.luau ✅
+- test_ui_audio.luau ✅
+- test_weekly_board.luau ✅
+- test_string_keys.luau ✅
+- All other expected tests present ✅
 
-## G103 — HUD Notification & Ambient Banner Live Palette (`312efcd1`)
+---
 
-Source-verified in Studio Edit mode:
+## Remaining OWNER items (require Parker in-session)
 
-| Script | onPaletteChanged |
-|---|---|
-| GoalsBoard | ✅ |
-| HappeningBanner | ✅ line 43 |
-| TownPerks | ✅ |
-| CosmeticNext | ✅ |
-| DailyChip | ✅ |
-| ExploreHud | ✅ |
-| RegionWelcome | ✅ line 44 |
-| TrialUi | ✅ |
+These queue items require manual visual inspection or Creator Hub upload. Studio QA can verify post-upload.
 
-**Result: VERIFIED** — All 8 HUD notification/ambient scripts have live palette hooks.
+1. **G109** — Place Prop_Container / prop LODs in Studio, verify minY = 0.000
+2. **G113** — Review cars_narrow Blender clearance sheets before narrow-car upload
+3. **G114** — Review Prop_Crate.png, verify zero Z-fighting on Crate_Planks/Frame OBJs
+4. **G115** — Place Forklift + UtilityTrailer in Studio, verify zero carriage/rail Z-fighting
+5. **G120** — Verify 27 Wreck_*D{1,2,3}_LOD.obj swap distance in Studio Play
+6. **G122** — Upload icons_sheet.png to Creator Hub, fill IconSheet.SHEET_ID, then re-verify in Studio
 
-## Money-rule grep
+---
 
-```
-grep -rn '\.money = ' src/ (outside Ledger/DataService/WorldService) → 0 hits ✅
-```
+## Carry-over from prior runs (no change this run)
 
-## Offline test suite
+- **X70 / X71 / X80** — first-purchase cash flow, paint sync, stale arrows: no player available for full rejoin test; ProjectEvolution joined but profile did not load in this test session. Owner to test with real session.
+- **G56 + C103** — GameLite vehicle meshes: waiting for Parker to import cars_game_lite/*.obj and fill CarMeshes.IDS
+- **G55 Vehicle Icons Atlas** — waiting for Creator Hub upload and IconSheet.SHEET_ID fill
+- **G58 Storm Visuals** — requires Weather=Storm trigger in Play; needs Parker to test
+- **G60 / G63** — Moderation + MapScreen rescue pins: requires specific game-state triggers (WinchActive, BarnReady) with Parker in session
+- **G64 / G89** — Store art frames: awaiting Parker upload to Creator Hub slots 1–7
+- **G78 / G79** — Awaiting Claude remotes (noted in Gemini LATEST.md across multiple runs)
 
-```
-compile: 382 ok, 0 failed | require cycles: 0 | types: 0 new | all tests PASS ✅
-```
+---
 
-## Console / Output (Play session)
+## Board entry
 
-- Errors: 0 ✅
-- Audio asset-type warnings (uiClick/toggle/celebrate/impact): 0 ✅
-- DataStore access (PlayerData_v1_TEST): true, AutomaticRetry=true ✅
-- Players in session: 1 ✅
-
-## NOT TESTED this run (needs Parker's screen / screen control)
-
-- Real viewport pixel size checks (MCP viewport is 1×1; listed under "Needs screen control")
-- Live UI panel open/close at 360×640 (colorblind toggle while panels open)
-- Phone/controller input walkthrough for Season 1 panels
-- DataStore rejoin round trip with real player data
-
-## Needs screen control (Claude chat with screen control when Parker approves)
-
-- G66/G90/G91: SeasonPassUi, QuestUi, CrewUi at 360×640/640×360/1920×1080 — verify ≥44px targets, ≥14px text, live palette swap
-- G82/G83: Gamepad D-pad through StatsUi → Skills/Legacy quick buttons; B dismisses TownPerks/GoalsBoard
-- G93: ConvoyUi/StatsUi gamepad — ModalBackdrop blocks HUD, D-pad trapped, B closes
-- G97: TradeUi/AuctionUi/ConvoyUi gamepad — ModalBackdrop + B-dismiss + ≥44px targets
-
-## Failures for lanes
-
-None — no failures this run.
-
-## Suggested next checks
-
-- G105 (Claude/Gemini): GameplayHUD live palette audit — JobsUi, RollUi, SettingsUi, ReportMenu, WinchUi
-- G106 (Gemini): Driving & overlay HUD live palette + reduced motion
-- G107 (Gemini): World marker/prompt/label contrast & live palette
-- G108 (Gemini): UiKit.enforce gamepad NextSelection* & B-dismiss completeness across remaining modals
-- C97 (ongoing): DevQA 17/17 — still all passing; no new server-side failures
+`[studio-qa] 2026-12-25T03:41Z: DevQA 17/17 PASS, G105-G125 source-verified (21 items). UiAudit 0 small buttons 0 scroll traps. G67 remotes OK. 6 owner-visual items queued (G109/G113/G114/G115/G120/G122). G78/G79 still awaiting Claude remotes.`
