@@ -105,7 +105,7 @@ check(
 HudCountUp.step(xp, 0.4)
 check(not xp.active and xp.currentValue == 0.9, "re-targeted animation finishes at 0.9 in <= 0.4 s")
 
--- 4. Reduced-motion skip (explicit boolean parameter AND Motion.isReduced via Setting_reducedMotion)
+-- 4. Reduced-motion skip (explicit boolean, Setting_reducedMotion, and GuiService.ReducedMotionEnabled)
 local explicitSnap = HudCountUp.new(50)
 HudCountUp.setTarget(explicitSnap, 999, true)
 check(
@@ -148,9 +148,72 @@ check(
 )
 attrs["Setting_reducedMotion"] = false
 
--- 5. NaN / non-finite / negative edge cases
+-- GuiService.ReducedMotionEnabled alone AND combined with Setting_reducedMotion
+mockGuiService.ReducedMotionEnabled = true
+local guiSnap = HudCountUp.new(25)
+HudCountUp.setTarget(guiSnap, 750, false)
+check(
+	not guiSnap.active and guiSnap.duration == 0 and guiSnap.currentValue == 750,
+	"setTarget snaps immediately when GuiService.ReducedMotionEnabled=true even if explicit flag is false"
+)
+
+mockGuiService.ReducedMotionEnabled = false
+local midGuiSnap = HudCountUp.new(0)
+HudCountUp.setTarget(midGuiSnap, 600)
+HudCountUp.step(midGuiSnap, 0.04)
+check(midGuiSnap.active, "mid-flight active before GuiService.ReducedMotionEnabled turns on")
+mockGuiService.ReducedMotionEnabled = true
+local midGuiSnapped = HudCountUp.step(midGuiSnap, 0.016, false)
+check(
+	not midGuiSnap.active and midGuiSnapped == 600 and midGuiSnap.currentValue == 600,
+	"step snaps immediately when GuiService.ReducedMotionEnabled turns on mid-flight"
+)
+
+attrs["Setting_reducedMotion"] = true
+local bothSnap = HudCountUp.new(5)
+HudCountUp.setTarget(bothSnap, 300)
+check(
+	not bothSnap.active and bothSnap.currentValue == 300,
+	"setTarget snaps immediately when both GuiService.ReducedMotionEnabled and Setting_reducedMotion are true"
+)
+mockGuiService.ReducedMotionEnabled = false
+attrs["Setting_reducedMotion"] = false
+
+-- Nil LocalPlayer fallback honors GuiService.ReducedMotionEnabled cleanly
+local loadNilPlayer = newServer({}, {
+	Players = {},
+	GuiService = mockGuiService,
+})
+local HudCountUpNil = loadNilPlayer("HudCountUp")
+local nilPlayerState = HudCountUpNil.new(10)
+HudCountUpNil.setTarget(nilPlayerState, 200)
+check(
+	nilPlayerState.active,
+	"HudCountUp animates normally with nil LocalPlayer when GuiService.ReducedMotionEnabled=false"
+)
+mockGuiService.ReducedMotionEnabled = true
+local nilSnapped = HudCountUpNil.step(nilPlayerState, 0.016)
+check(
+	not nilPlayerState.active and nilSnapped == 200 and nilPlayerState.currentValue == 200,
+	"HudCountUp snaps immediately with nil LocalPlayer when GuiService.ReducedMotionEnabled=true"
+)
+mockGuiService.ReducedMotionEnabled = false
+
+-- 5. NaN / non-finite / negative / zero dt edge cases
 local nanInit = HudCountUp.new(0 / 0)
 check(nanInit.currentValue == 0 and nanInit.targetValue == 0, "new(NaN) safely defaults to 0")
+local posInfInit = HudCountUp.new(math.huge)
+check(
+	posInfInit.currentValue == 0 and posInfInit.targetValue == 0,
+	"new(+inf) safely defaults to 0"
+)
+local negInfInit = HudCountUp.new(-math.huge)
+check(
+	negInfInit.currentValue == 0 and negInfInit.targetValue == 0,
+	"new(-inf) safely defaults to 0"
+)
+check(HudCountUp.computeDuration(math.huge) == 0, "computeDuration(+inf) == 0")
+check(HudCountUp.computeDuration(-math.huge) == 0, "computeDuration(-inf) == 0")
 
 local safeState = HudCountUp.new(150)
 HudCountUp.setTarget(safeState, 0 / 0)
@@ -162,17 +225,51 @@ check(
 HudCountUp.setTarget(safeState, math.huge)
 check(
 	not safeState.active and safeState.currentValue == 150 and safeState.targetValue == 150,
-	"setTarget(inf) leaves finite state intact and inactive"
+	"setTarget(+inf) leaves finite state intact and inactive"
+)
+
+HudCountUp.setTarget(safeState, -math.huge)
+check(
+	not safeState.active and safeState.currentValue == 150 and safeState.targetValue == 150,
+	"setTarget(-inf) leaves finite state intact and inactive"
 )
 
 HudCountUp.setTarget(safeState, -25)
 check(safeState.active and safeState.targetValue == -25, "negative finite target is supported")
+local afterZeroDt = HudCountUp.step(safeState, 0)
+check(
+	afterZeroDt == 150 and safeState.elapsed == 0 and safeState.active,
+	"zero dt leaves elapsed unchanged"
+)
 local afterNegDt = HudCountUp.step(safeState, -0.5)
-check(afterNegDt == 150 and safeState.elapsed == 0, "negative dt is clamped to 0")
+check(
+	afterNegDt == 150 and safeState.elapsed == 0 and safeState.active,
+	"negative dt is clamped to 0"
+)
+local afterNegInfDt = HudCountUp.step(safeState, -math.huge)
+check(
+	afterNegInfDt == 150 and safeState.elapsed == 0 and safeState.active,
+	"-inf dt leaves elapsed unchanged"
+)
 local afterNanDt = HudCountUp.step(safeState, 0 / 0)
-check(afterNanDt == 150 and safeState.elapsed == 0, "NaN dt is clamped to 0")
+check(afterNanDt == 150 and safeState.elapsed == 0 and safeState.active, "NaN dt is clamped to 0")
 HudCountUp.step(safeState, 0.4)
 check(not safeState.active and safeState.currentValue == -25, "finishes cleanly at -25")
+
+-- Extreme finite opposite-sign span keeps duration capped at MAX_DURATION and avoids +/-inf overflow
+local hugeSpanState = HudCountUp.new(-1e308)
+HudCountUp.setTarget(hugeSpanState, 1e308)
+check(
+	hugeSpanState.active and hugeSpanState.duration == HudCountUp.MAX_DURATION,
+	"extreme finite span activates with MAX_DURATION instead of overflowing to 0"
+)
+local hugeMid = HudCountUp.step(hugeSpanState, 0.2)
+check(
+	hugeMid == hugeMid and hugeMid ~= math.huge and hugeMid ~= -math.huge,
+	"extreme finite span steps without producing NaN or inf"
+)
+local hugeEnd = HudCountUp.step(hugeSpanState, 0.2)
+check(not hugeSpanState.active and hugeEnd == 1e308, "extreme finite span finishes at target")
 
 -- 6. ALL_CLIENT_SOURCES["HudBar.luau"] wiring check
 local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)

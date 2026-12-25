@@ -13,6 +13,48 @@ local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 
 local Motion = {}
 
+local function isFiniteNumber(value: unknown): boolean
+	return typeof(value) == "number"
+		and value == value
+		and value ~= math.huge
+		and value ~= -math.huge
+end
+
+local function filterGoalProps(props: unknown): { [string]: any }?
+	if typeof(props) ~= "table" then
+		return nil
+	end
+	local valid: { [string]: any } = {}
+	local hasEntry = false
+	for prop, value in props :: { [any]: any } do
+		if typeof(prop) == "string" and (typeof(value) ~= "number" or isFiniteNumber(value)) then
+			valid[prop] = value
+			hasEntry = true
+		end
+	end
+	return if hasEntry then valid else nil
+end
+
+local function hasInvalidDuration(info: unknown): boolean
+	if info == nil then
+		return true
+	end
+	local infoType = typeof(info)
+	if infoType ~= "TweenInfo" and infoType ~= "table" then
+		return true
+	end
+	local timeVal = (info :: any).Time
+	if typeof(timeVal) == "number" then
+		return not isFiniteNumber(timeVal) or timeVal <= 0
+	end
+	-- Plain mock tables without a metatable that omit `.Time` have a missing duration;
+	-- test-harness `any()` proxies have a metatable and yield a proxy table for `.Time`.
+	if infoType == "table" and getmetatable(info :: any) == nil then
+		return true
+	end
+	return false
+end
+
 export type TweenOptions = {
 	player: Player?,
 	play: boolean?,
@@ -40,28 +82,37 @@ function Motion.isReduced(playerOverride: Player?): boolean
 	return okEngine and engineVal == true
 end
 
--- Creates and plays a tween when motion is enabled, or snaps properties immediately (and invokes onComplete) when reduced.
+-- Creates and plays a tween when motion is enabled, or snaps properties immediately (and invokes onComplete) when reduced or duration is missing/non-positive.
 function Motion.tween(
 	instance: Instance,
 	info: TweenInfo,
 	props: { [string]: any },
 	options: TweenOptions?
 ): Tween?
+	if (instance :: any) == nil then
+		return nil
+	end
+	local validProps = filterGoalProps(props)
+	if validProps == nil then
+		return nil
+	end
+
 	local playerOverride = if options then options.player else nil
-	if Motion.isReduced(playerOverride) then
-		if not options or options.snapOnReduced ~= false then
-			for prop, value in props do
+	local reduced = Motion.isReduced(playerOverride)
+	if reduced or hasInvalidDuration(info) then
+		if not reduced or not options or options.snapOnReduced ~= false then
+			for prop, value in validProps do
 				(instance :: any)[prop] = value
 			end
 		end
-		if options and options.onComplete then
+		if options and typeof(options.onComplete) == "function" then
 			options.onComplete()
 		end
 		return nil
 	end
 
-	local tween = TweenService:Create(instance, info, props)
-	if options and options.onComplete then
+	local tween = TweenService:Create(instance, info, validProps)
+	if options and typeof(options.onComplete) == "function" then
 		tween.Completed:Once(options.onComplete)
 	end
 	if not options or options.play ~= false then
@@ -72,7 +123,7 @@ end
 
 -- Routes particle bursts through reduced-motion policy. Pass alreadyScaled = true when caller pre-scaled via Config/Fx.
 function Motion.emit(emitter: ParticleEmitter, count: number, options: EmitOptions?): number
-	if typeof(count) ~= "number" or count <= 0 or count ~= count then
+	if (emitter :: any) == nil or not isFiniteNumber(count) or count <= 0 then
 		return 0
 	end
 	local playerOverride = if options then options.player else nil
@@ -91,9 +142,12 @@ end
 -- Runs a decorative burst callback only when reduced motion is off; optional onReduced runs instead when reduced.
 function Motion.burst(runBurst: () -> (), onReduced: (() -> ())?, playerOverride: Player?): boolean
 	if Motion.isReduced(playerOverride) then
-		if onReduced then
+		if typeof(onReduced) == "function" then
 			onReduced()
 		end
+		return false
+	end
+	if typeof(runBurst) ~= "function" then
 		return false
 	end
 	runBurst()

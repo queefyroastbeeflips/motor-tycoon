@@ -143,21 +143,75 @@ check(
 	"Motion.tween snaps final properties and invokes onComplete under reducedMotion"
 )
 
--- snapOnReduced = false keeps current properties unchanged while still skipping tween
+-- snapOnReduced = false keeps current properties unchanged while still skipping tween and firing onComplete
 local keepTarget: any = { TextTransparency = 0 }
-Motion.tween(keepTarget, MOCK_INFO, { TextTransparency = 1 }, {
+local keepDone = false
+local keepTw = Motion.tween(keepTarget, MOCK_INFO, { TextTransparency = 1 }, {
 	player = mockPlayer,
 	snapOnReduced = false,
+	onComplete = function()
+		keepDone = true
+	end,
 })
 check(
-	keepTarget.TextTransparency == 0,
-	"snapOnReduced=false preserves cosmetic visual under reducedMotion"
+	keepTw == nil and keepTarget.TextTransparency == 0 and keepDone,
+	"snapOnReduced=false preserves cosmetic visual and invokes onComplete synchronously under reducedMotion"
 )
 
--- Engine GuiService.ReducedMotionEnabled fallback
+-- play = false under reducedMotion still snaps and fires onComplete synchronously
+local playFalseTarget: any = { TextTransparency = 0 }
+local playFalseDone = false
+local sawSnappedInComplete = false
+local playFalseTw = Motion.tween(playFalseTarget, MOCK_INFO, { TextTransparency = 1 }, {
+	player = mockPlayer,
+	play = false,
+	onComplete = function()
+		sawSnappedInComplete = playFalseTarget.TextTransparency == 1
+		playFalseDone = true
+	end,
+})
+check(
+	playFalseTw == nil and playFalseDone and sawSnappedInComplete,
+	"play=false under reducedMotion snaps properties before firing onComplete synchronously"
+)
+
+-- Engine GuiService.ReducedMotionEnabled fallback (alone AND combined with Setting_reducedMotion)
 attrs[reducedKey] = false
 mockGuiService.ReducedMotionEnabled = true
 check(Motion.isReduced(mockPlayer) == true, "isReduced honors GuiService.ReducedMotionEnabled")
+
+local engineSnapTarget: any = { TextTransparency = 0 }
+local engineSnapDone = false
+local engineTweensBefore = createdTweens
+local engineSnapTw = Motion.tween(engineSnapTarget, MOCK_INFO, { TextTransparency = 1 }, {
+	player = mockPlayer,
+	onComplete = function()
+		engineSnapDone = engineSnapTarget.TextTransparency == 1
+	end,
+})
+check(
+	engineSnapTw == nil and createdTweens == engineTweensBefore and engineSnapDone,
+	"Motion.tween snaps and invokes onComplete synchronously under GuiService.ReducedMotionEnabled"
+)
+
+attrs[reducedKey] = true
+mockGuiService.ReducedMotionEnabled = true
+check(
+	Motion.isReduced(mockPlayer) == true,
+	"isReduced stays true when both GuiService.ReducedMotionEnabled and Setting_reducedMotion are true"
+)
+local bothSnapTarget: any = { Scale = 0.5 }
+local bothDone = false
+local bothTw = Motion.tween(bothSnapTarget, MOCK_INFO, { Scale = 1 }, {
+	player = mockPlayer,
+	onComplete = function()
+		bothDone = bothSnapTarget.Scale == 1
+	end,
+})
+check(
+	bothTw == nil and createdTweens == engineTweensBefore and bothDone,
+	"Motion.tween snaps and invokes onComplete when both reduced-motion flags are active"
+)
 
 -- Motion.emit behavior
 local emitted = {}
@@ -181,6 +235,26 @@ check(
 	Motion.emit(emitter, 0 / 0, { player = mockPlayer }) == 0 and #emitted == 1,
 	"Motion.emit ignores NaN count"
 )
+check(
+	Motion.emit(emitter, math.huge, { player = mockPlayer }) == 0 and #emitted == 1,
+	"Motion.emit ignores +inf count"
+)
+check(
+	Motion.emit(emitter, -math.huge, { player = mockPlayer }) == 0 and #emitted == 1,
+	"Motion.emit ignores -inf count"
+)
+check(
+	Motion.emit(emitter, -5, { player = mockPlayer }) == 0 and #emitted == 1,
+	"Motion.emit ignores negative count"
+)
+check(
+	Motion.emit(emitter, 0.5, { player = mockPlayer }) == 0 and #emitted == 1,
+	"Motion.emit ignores fractional count < 1"
+)
+check(
+	Motion.emit((nil :: any) :: ParticleEmitter, 10, { player = mockPlayer }) == 0 and #emitted == 1,
+	"Motion.emit ignores nil emitter safely"
+)
 
 attrs[reducedKey] = true
 check(
@@ -192,9 +266,22 @@ check(
 	"Motion.emit honors alreadyScaled counts from FxConfig"
 )
 
+attrs[reducedKey] = false
+mockGuiService.ReducedMotionEnabled = true
+check(
+	Motion.emit(emitter, 20, { player = mockPlayer }) == 0 and #emitted == 2,
+	"Motion.emit suppresses unscaled bursts under GuiService.ReducedMotionEnabled"
+)
+attrs[reducedKey] = true
+check(
+	Motion.emit(emitter, 20, { player = mockPlayer }) == 0 and #emitted == 2,
+	"Motion.emit suppresses unscaled bursts when both reduced-motion flags are true"
+)
+
 -- Motion.burst behavior
 local burstCalls = 0
 local fallbackCalls = 0
+mockGuiService.ReducedMotionEnabled = false
 attrs[reducedKey] = false
 check(
 	Motion.burst(function()
@@ -220,3 +307,131 @@ check(
 		and fallbackCalls == 1,
 	"Motion.burst skips burst and invokes onReduced under reducedMotion"
 )
+
+attrs[reducedKey] = false
+mockGuiService.ReducedMotionEnabled = true
+check(
+	Motion.burst(function()
+		burstCalls += 1
+	end, function()
+		fallbackCalls += 1
+	end, mockPlayer)
+			== false
+		and burstCalls == 1
+		and fallbackCalls == 2,
+	"Motion.burst skips burst and invokes onReduced under GuiService.ReducedMotionEnabled"
+)
+
+-- Nil player / missing Players.LocalPlayer edge cases
+mockGuiService.ReducedMotionEnabled = false
+local loadNilPlayer = newServer({}, {
+	Players = {},
+	TweenService = mockTweenService,
+	GuiService = mockGuiService,
+})
+local MotionNilPlayer = loadNilPlayer("Motion")
+check(
+	MotionNilPlayer.isReduced(nil) == false,
+	"isReduced(nil) returns false when LocalPlayer is nil and GuiService.ReducedMotionEnabled is false"
+)
+mockGuiService.ReducedMotionEnabled = true
+check(
+	MotionNilPlayer.isReduced(nil) == true,
+	"isReduced(nil) honors GuiService.ReducedMotionEnabled when LocalPlayer is nil"
+)
+local nilPlayerTarget: any = { TextTransparency = 0 }
+local nilPlayerDone = false
+local tweensBeforeNilPlayer = createdTweens
+local nilPlayerTw = MotionNilPlayer.tween(nilPlayerTarget, MOCK_INFO, { TextTransparency = 1 }, {
+	onComplete = function()
+		nilPlayerDone = nilPlayerTarget.TextTransparency == 1
+	end,
+})
+check(
+	nilPlayerTw == nil and createdTweens == tweensBeforeNilPlayer and nilPlayerDone,
+	"Motion.tween handles nil player + nil LocalPlayer under GuiService.ReducedMotionEnabled"
+)
+check(
+	MotionNilPlayer.emit(emitter, 12, nil) == 0 and #emitted == 2,
+	"Motion.emit suppresses burst with nil player + nil LocalPlayer when GuiService.ReducedMotionEnabled is true"
+)
+local nilBurstFallback = 0
+check(
+	MotionNilPlayer.burst(function()
+		burstCalls += 1
+	end, function()
+		nilBurstFallback += 1
+	end, nil)
+			== false
+		and nilBurstFallback == 1,
+	"Motion.burst invokes onReduced with nil player + nil LocalPlayer under GuiService.ReducedMotionEnabled"
+)
+
+-- Missing target, missing/invalid goal, and missing/invalid duration guards
+mockGuiService.ReducedMotionEnabled = false
+attrs[reducedKey] = false
+local tweensBeforeGuards = createdTweens
+
+check(
+	Motion.tween((nil :: any) :: Instance, MOCK_INFO, { TextTransparency = 1 }) == nil
+		and createdTweens == tweensBeforeGuards,
+	"Motion.tween safely returns nil for nil instance"
+)
+local goalGuardTarget: any = { TextTransparency = 0 }
+check(
+	Motion.tween(goalGuardTarget, MOCK_INFO, (nil :: any) :: { [string]: any }) == nil
+		and createdTweens == tweensBeforeGuards
+		and goalGuardTarget.TextTransparency == 0,
+	"Motion.tween safely returns nil for nil goal table"
+)
+check(
+	Motion.tween(goalGuardTarget, MOCK_INFO, {}) == nil
+		and createdTweens == tweensBeforeGuards
+		and goalGuardTarget.TextTransparency == 0,
+	"Motion.tween safely returns nil for empty goal table"
+)
+check(
+	Motion.tween(
+		goalGuardTarget,
+		MOCK_INFO,
+		{ TextTransparency = 0 / 0, Scale = math.huge, Offset = -math.huge }
+	)
+			== nil
+		and createdTweens == tweensBeforeGuards
+		and goalGuardTarget.TextTransparency == 0,
+	"Motion.tween ignores non-finite numeric goal properties"
+)
+
+local mixedTarget: any = { TextTransparency = 0, Bad = 5 }
+attrs[reducedKey] = true
+Motion.tween(mixedTarget, MOCK_INFO, { TextTransparency = 1, Bad = 0 / 0 }, { player = mockPlayer })
+check(
+	mixedTarget.TextTransparency == 1 and mixedTarget.Bad == 5,
+	"Motion.tween snaps valid properties while ignoring NaN properties"
+)
+
+attrs[reducedKey] = false
+for _, badInfo in
+	{
+		nil :: any,
+		{} :: any,
+		{ Time = 0 },
+		{ Time = -0.25 },
+		{ Time = 0 / 0 },
+		{ Time = math.huge },
+		{ Time = -math.huge },
+	}
+do
+	local durTarget: any = { TextTransparency = 0 }
+	local durDone = false
+	local durTw = Motion.tween(durTarget, badInfo, { TextTransparency = 1 }, {
+		player = mockPlayer,
+		onComplete = function()
+			durDone = durTarget.TextTransparency == 1
+		end,
+	})
+	check(
+		durTw == nil and createdTweens == tweensBeforeGuards and durDone,
+		"Motion.tween snaps and calls onComplete without creating tween on missing/invalid duration"
+	)
+end

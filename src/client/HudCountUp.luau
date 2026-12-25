@@ -72,7 +72,12 @@ function HudCountUp.setTarget(
 		return state
 	end
 
-	if state.active and state.targetValue == target then
+	if
+		state.active
+		and state.targetValue == target
+		and isFinite(state.duration)
+		and state.duration > 0
+	then
 		return state
 	end
 
@@ -87,7 +92,9 @@ function HudCountUp.setTarget(
 		return state
 	end
 
-	local duration = math.min(HudCountUp.MAX_DURATION, HudCountUp.computeDuration(delta))
+	local duration = if isFinite(delta)
+		then math.min(HudCountUp.MAX_DURATION, HudCountUp.computeDuration(delta))
+		else HudCountUp.MAX_DURATION
 	state.startValue = current
 	state.currentValue = current
 	state.targetValue = target
@@ -158,7 +165,11 @@ function HudCountUp.step(state: CountUpState, dt: number, reducedMotion: boolean
 
 	local t = math.clamp(state.elapsed / dur, 0, 1)
 	local eased = 1 - (1 - t) * (1 - t)
-	state.currentValue = start + (target - start) * eased
+	local span = target - start
+	local nextVal = if isFinite(span)
+		then start + span * eased
+		else start + (target * 0.5 - start * 0.5) * (2 * eased)
+	state.currentValue = if isFinite(nextVal) then nextVal else target
 	return state.currentValue
 end
 
