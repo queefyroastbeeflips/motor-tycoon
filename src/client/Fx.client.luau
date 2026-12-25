@@ -7,9 +7,15 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 local FxPlayer = require(script.Parent:WaitForChild("FxPlayer"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 
 local player = Players.LocalPlayer
+
+local function isReducedOrLow(): boolean
+	return Motion.isReduced(player) or Settings.get(player, "lowGraphics") == true
+end
 
 local function findMyVehicle(): Model?
 	for _, item in Workspace:GetChildren() do
@@ -39,7 +45,8 @@ local function partFromInstance(obj: unknown): BasePart?
 	return nil
 end
 
--- 1. Dismantle sparks (+ light smoke on final break).
+-- 1. Dismantle sparks (+ light smoke on final break), debounced on rapid swings.
+local lastDismantleAt = 0
 Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then
 		return
@@ -49,17 +56,29 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 		return
 	end
 	local final = typeof(p.loot) == "table"
+	local now = os.clock()
+	local gap = if isReducedOrLow() then 0.25 else 0.12
+	if not final and (now - lastDismantleAt) < gap then
+		return
+	end
+	lastDismantleAt = now
 	FxPlayer.play("sparks", p.object, { scale = if final then 1.5 else 1 })
 	if final then
 		FxPlayer.play("smoke", p.object, { scale = 0.7 })
 	end
 end)
 
--- 2. Celebrate -> level-up sparkle burst.
+-- 2. Celebrate -> level-up sparkle burst, debounced against rapid bursts.
+local lastCelebrateFxAt = 0
 Remotes.get("Celebrate").OnClientEvent:Connect(function(info: unknown)
 	if typeof(info) ~= "table" then
 		return
 	end
+	local now = os.clock()
+	if (now - lastCelebrateFxAt) < 0.5 then
+		return
+	end
+	lastCelebrateFxAt = now
 	FxPlayer.play("levelUp", nil)
 end)
 
@@ -98,7 +117,8 @@ local function hookLeaderstats(leaderstats: Instance)
 		local delta = newVal - prev
 		prev = newVal
 		local now = os.clock()
-		if delta >= 1 and (now - lastMoneyPopAt) >= 0.45 then
+		local moneyGap = if isReducedOrLow() then 0.85 else 0.45
+		if delta >= 1 and (now - lastMoneyPopAt) >= moneyGap then
 			lastMoneyPopAt = now
 			FxPlayer.play("moneyPop", nil, { amount = delta })
 		end

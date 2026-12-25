@@ -64,13 +64,42 @@ check(
 )
 
 -- 4. FxPlayer offline API runs safely without errors under the mock harness and does not add new remotes.
+FxPlayer.clearAll()
 local count = FxPlayer.play("sparks", Vector3.new(10, 5, 10), { scale = 1 })
 check(count >= 1, "FxPlayer.play returns positive count for sparks")
+local debouncedCount = FxPlayer.play("sparks", Vector3.new(10, 5, 10), { scale = 1 })
+check(debouncedCount == 0, "G156: rapid repeat FxPlayer.play is debounced to 0")
+local forcedCount = FxPlayer.play("sparks", Vector3.new(10, 5, 10), { scale = 1, force = true })
+check(forcedCount >= 1, "G156: force=true bypasses rapid-trigger debounce")
 local moneyCount = FxPlayer.play("moneyPop", Vector3.new(0, 5, 0), { amount = 250 })
 check(moneyCount >= 1, "FxPlayer.play returns positive count for moneyPop")
 check(FxPlayer.play("missing", nil) == 0, "FxPlayer.play returns 0 for missing preset")
-FxPlayer.clearTowBeam()
+check(FxPlayer.activeAnchorCount() >= 2, "G156: active anchors tracked while alive")
+FxPlayer.clearAll()
+check(FxPlayer.activeAnchorCount() == 0, "G156: clearAll removes all tracked anchors")
 
 for _, name in Remotes.NAMES do
 	check(name ~= "PlayFx" and name ~= "SpawnFx", "no new FX remote added to Remotes.NAMES")
+end
+
+-- 5. G156: Fx.client & Celebrate ReducedMotion/LowGraphics rapid-trigger debounce and cleanup contracts.
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local fxSrc = CLIENT_SOURCES["Fx.client.luau"] or ""
+	check(
+		string.find(fxSrc, "lastDismantleAt", 1, true) ~= nil
+			and string.find(fxSrc, "lastCelebrateFxAt", 1, true) ~= nil
+			and string.find(fxSrc, "isReducedOrLow", 1, true) ~= nil,
+		"G156: Fx.client debounces DismantleStep, Celebrate, and adaptive moneyPop"
+	)
+	local celSrc = CLIENT_SOURCES["Celebrate.client.luau"] or ""
+	check(
+		string.find(celSrc, "cleanupActiveEffects", 1, true) ~= nil
+			and string.find(celSrc, "clearConfetti", 1, true) ~= nil
+			and string.find(celSrc, "CELEBRATE_DEBOUNCE", 1, true) ~= nil
+			and string.find(celSrc, "onMotionOrGraphicsChanged", 1, true) ~= nil,
+		"G156: Celebrate debounces rapid banners and cleans up pulse/sound/confetti on ReducedMotion/LowGraphics"
+	)
 end

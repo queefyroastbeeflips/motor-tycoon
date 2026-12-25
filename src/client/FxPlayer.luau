@@ -20,7 +20,15 @@ export type PlayOptions = {
 	amount: number?,
 	text: string?,
 	colorOverride: Color3?,
+	force: boolean?,
 }
+
+local DEBOUNCE_NORMAL = 0.08
+local DEBOUNCE_REDUCED = 0.22
+local MAX_ANCHORS_NORMAL = 18
+local MAX_ANCHORS_REDUCED = 8
+local lastPresetPlayAt: { [string]: number } = {}
+local activeAnchors: { Part } = {}
 
 local function settingsState(): (boolean, boolean)
 	local lowGraphics = Settings.get(player, "lowGraphics") == true
@@ -61,7 +69,21 @@ local function resolvePosition(target: Vector3 | Instance | nil): Vector3?
 	return nil
 end
 
-local function spawnAnchor(pos: Vector3, ttl: number): Part
+local function removeAnchorRef(part: Part)
+	for i = #activeAnchors, 1, -1 do
+		if activeAnchors[i] == part then
+			table.remove(activeAnchors, i)
+		end
+	end
+end
+
+local function spawnAnchor(pos: Vector3, ttl: number, maxAnchors: number): Part
+	while #activeAnchors >= maxAnchors do
+		local oldest = table.remove(activeAnchors, 1)
+		if oldest and oldest.Parent then
+			oldest:Destroy()
+		end
+	end
 	local part = Instance.new("Part")
 	part.Name = "MotorFxAnchor"
 	part.Anchored = true
@@ -72,7 +94,30 @@ local function spawnAnchor(pos: Vector3, ttl: number): Part
 	part.Size = Vector3.one
 	part.Position = pos
 	part.Parent = Workspace
+	table.insert(activeAnchors, part)
+	local ancestryConn: RBXScriptConnection? = nil
+	if part.AncestryChanged then
+		ancestryConn = part.AncestryChanged:Connect(function(_, parent)
+			if not parent then
+				removeAnchorRef(part)
+				if ancestryConn then
+					ancestryConn:Disconnect()
+					ancestryConn = nil
+				end
+			end
+		end)
+	end
 	Debris:AddItem(part, ttl)
+	task.delay(ttl + 0.05, function()
+		removeAnchorRef(part)
+		if ancestryConn then
+			ancestryConn:Disconnect()
+			ancestryConn = nil
+		end
+		if part.Parent then
+			part:Destroy()
+		end
+	end)
 	return part
 end
 
@@ -91,6 +136,7 @@ local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotio
 	label.BackgroundTransparency = 1
 	label.Font = UiKit.FONTS.TITLE
 	label.TextSize = UiKit.fontSize(20)
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextColor3 = UiKit.PALETTE.GOLD
 	label.TextStrokeTransparency = 0.25
 	label.TextStrokeColor3 = UiKit.PALETTE.INK
@@ -121,6 +167,12 @@ function FxPlayer.play(
 		return 0
 	end
 	local lowGraphics, reducedMotion = settingsState()
+	local now = os.clock()
+	local minGap = if lowGraphics or reducedMotion then DEBOUNCE_REDUCED else DEBOUNCE_NORMAL
+	local prevAt = lastPresetPlayAt[presetId]
+	if not (options and options.force) and prevAt ~= nil and (now - prevAt) < minGap then
+		return 0
+	end
 	local scale = if options then options.scale else nil
 	local count = FxConfig.emitCount(presetId, lowGraphics, reducedMotion, scale)
 	if count <= 0 then
@@ -130,9 +182,13 @@ function FxPlayer.play(
 	if not pos then
 		return 0
 	end
+	lastPresetPlayAt[presetId] = now
 
 	local ttl = math.max(1.2, preset.lifetimeMax + 0.5)
-	local anchor = spawnAnchor(pos, ttl)
+	local maxAnchors = if lowGraphics or reducedMotion
+		then MAX_ANCHORS_REDUCED
+		else MAX_ANCHORS_NORMAL
+	local anchor = spawnAnchor(pos, ttl, maxAnchors)
 
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Rate = 0
@@ -254,6 +310,36 @@ function FxPlayer.setTowBeam(
 	if ColorSequence then
 		beam.Color = ColorSequence.new(color)
 	end
+end
+
+function FxPlayer.activeAnchorCount(): number
+	return #activeAnchors
+end
+
+function FxPlayer.resetCooldowns()
+	table.clear(lastPresetPlayAt)
+end
+
+function FxPlayer.clearAll()
+	for i = #activeAnchors, 1, -1 do
+		local anchor = table.remove(activeAnchors, i)
+		if anchor and anchor.Parent then
+			anchor:Destroy()
+		end
+	end
+	table.clear(lastPresetPlayAt)
+	FxPlayer.clearTowBeam()
+end
+
+if player then
+	local function purgeOnRestrictive()
+		local lowGraphics, reducedMotion = settingsState()
+		if lowGraphics or reducedMotion then
+			FxPlayer.clearAll()
+		end
+	end
+	player:GetAttributeChangedSignal("ReducedMotion"):Connect(purgeOnRestrictive)
+	player:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics"):Connect(purgeOnRestrictive)
 end
 
 return FxPlayer

@@ -2,6 +2,7 @@
 -- Joyful-moment banner: a big title, a line of text, UIStroke glow pulse, short entrance/exit tweens,
 -- falling confetti and a rising chime. Honors reduced motion (Settings / GuiService.ReducedMotionEnabled). Display only.
 local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -26,6 +27,45 @@ gui.DisplayOrder = 50
 gui.IgnoreGuiInset = true
 gui.Parent = playerGui
 
+local activeBanner: Frame? = nil
+local activeGlow: UIStroke? = nil
+local activeTitle: TextLabel? = nil
+local activeSub: TextLabel? = nil
+local activePulse: Tween? = nil
+local activeSound: Sound? = nil
+local activeConfetti: { Frame } = {}
+local lastCelebrateAt = 0
+local CELEBRATE_DEBOUNCE = 0.65
+
+local function clearConfetti()
+	for i = #activeConfetti, 1, -1 do
+		local piece = table.remove(activeConfetti, i)
+		if piece and piece.Parent then
+			piece:Destroy()
+		end
+	end
+end
+
+local function cleanupActiveEffects()
+	if activePulse then
+		activePulse:Cancel()
+		activePulse = nil
+	end
+	if activeSound then
+		activeSound:Stop()
+		activeSound:Destroy()
+		activeSound = nil
+	end
+	clearConfetti()
+	if activeBanner and activeBanner.Parent then
+		activeBanner:Destroy()
+	end
+	activeBanner = nil
+	activeGlow = nil
+	activeTitle = nil
+	activeSub = nil
+end
+
 local function chime()
 	local sfxVolume = Settings.get(player, "sfxVolume") :: number
 	if player:GetAttribute("SfxMuted") == true or sfxVolume <= 0 or Audio.IDS.celebrate == "" then
@@ -35,11 +75,21 @@ local function chime()
 	sound.SoundId = Audio.IDS.celebrate
 	sound.Volume = 0.6 * sfxVolume
 	sound.Parent = SoundService
+	activeSound = sound
 	sound:Play()
 	Debris:AddItem(sound, 5)
+	task.delay(5, function()
+		if activeSound == sound then
+			activeSound = nil
+		end
+	end)
 end
 
 local function confetti()
+	if Settings.get(player, "lowGraphics") == true or Motion.isReduced(player) then
+		return
+	end
+	clearConfetti()
 	local pal = UiKit.PALETTE
 	local colors = { pal.GOLD, pal.GREEN, pal.BLUE, pal.AMBER, pal.ERROR }
 	for i = 1, 40 do
@@ -50,6 +100,7 @@ local function confetti()
 		piece.Rotation = math.random(0, 180)
 		piece.Position = UDim2.new(math.random(), 0, 0, -20)
 		piece.Parent = gui
+		table.insert(activeConfetti, piece)
 		Motion.tween(
 			piece,
 			TweenInfo.new(1.6 + math.random() * 1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
@@ -60,13 +111,18 @@ local function confetti()
 			{ player = player }
 		)
 		Debris:AddItem(piece, 3.2)
+		task.delay(3.25, function()
+			for idx = #activeConfetti, 1, -1 do
+				if activeConfetti[idx] == piece then
+					table.remove(activeConfetti, idx)
+				end
+			end
+			if piece.Parent then
+				piece:Destroy()
+			end
+		end)
 	end
 end
-
-local activeBanner: Frame? = nil
-local activeGlow: UIStroke? = nil
-local activeTitle: TextLabel? = nil
-local activeSub: TextLabel? = nil
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
@@ -88,13 +144,48 @@ UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
 
+local function onMotionOrGraphicsChanged()
+	if Motion.isReduced(player) or Settings.get(player, "lowGraphics") == true then
+		if activePulse then
+			activePulse:Cancel()
+			activePulse = nil
+		end
+		clearConfetti()
+		if activeGlow and activeGlow.Parent then
+			activeGlow.Thickness = 2.5
+			activeGlow.Transparency = 0.2
+		end
+	end
+end
+player:GetAttributeChangedSignal("ReducedMotion"):Connect(onMotionOrGraphicsChanged)
+player:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics"):Connect(onMotionOrGraphicsChanged)
+
+local function applyBannerTextScale()
+	if activeTitle and activeTitle.Parent then
+		local tLim = activeTitle:FindFirstChildOfClass("UITextSizeConstraint")
+		if tLim then
+			tLim.MaxTextSize = UiKit.fontSize(26)
+		end
+	end
+	if activeSub and activeSub.Parent then
+		local sLim = activeSub:FindFirstChildOfClass("UITextSizeConstraint")
+		if sLim then
+			sLim.MaxTextSize = UiKit.fontSize(18)
+		end
+	end
+end
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyBannerTextScale)
+
 Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	if typeof(info) ~= "table" then
 		return
 	end
-	if activeBanner and activeBanner.Parent then
-		activeBanner:Destroy()
+	local now = os.clock()
+	if (now - lastCelebrateAt) < CELEBRATE_DEBOUNCE then
+		return
 	end
+	lastCelebrateAt = now
+	cleanupActiveEffects()
 
 	local cam = workspace.CurrentCamera
 	local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
@@ -140,12 +231,17 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	title.Size = UDim2.new(1, -20, 0, if short then 40 else 48)
 	title.Position = UDim2.fromOffset(10, 4)
 	title.TextScaled = true
+	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.Font = F.TITLE
 	title.TextColor3 = pal.GOLD
 	title.Text = if info.title ~= nil
 		then tostring(info.title)
 		else Strings.t("CELEBRATE_DEFAULT_TITLE")
 	title.Parent = banner
+	local titleLim = Instance.new("UITextSizeConstraint")
+	titleLim.MaxTextSize = UiKit.fontSize(26)
+	titleLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	titleLim.Parent = title
 	activeTitle = title
 
 	local sub = Instance.new("TextLabel")
@@ -154,10 +250,15 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.Position = UDim2.fromOffset(10, if short then 46 else 56)
 	sub.TextScaled = true
 	sub.TextWrapped = true
+	sub.TextTruncate = Enum.TextTruncate.AtEnd
 	sub.Font = F.REGULAR
 	sub.TextColor3 = pal.TEXT
 	sub.Text = if info.subtitle ~= nil then tostring(info.subtitle) else ""
 	sub.Parent = banner
+	local subLim = Instance.new("UITextSizeConstraint")
+	subLim.MaxTextSize = UiKit.fontSize(18)
+	subLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	subLim.Parent = sub
 	activeSub = sub
 
 	chime()
@@ -198,19 +299,25 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 		{ Thickness = 4.5, Transparency = 0.45 },
 		{ play = false }
 	)
+	activePulse = pulse
 	task.delay(0.26, function()
-		if banner.Parent and pulse then
+		if banner.Parent and pulse and activePulse == pulse then
 			pulse:Play()
 		end
 	end)
-	Motion.burst(confetti, nil, player)
+	if Settings.get(player, "lowGraphics") ~= true then
+		Motion.burst(confetti, nil, player)
+	end
 
 	task.delay(3.9, function()
-		if not banner.Parent then
+		if not banner.Parent or activeBanner ~= banner then
 			return
 		end
 		if pulse then
 			pulse:Cancel()
+		end
+		if activePulse == pulse then
+			activePulse = nil
 		end
 		local exitInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		Motion.tween(title, exitInfo, { TextTransparency = 1 })

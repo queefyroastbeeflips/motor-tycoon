@@ -3,6 +3,7 @@
 -- speed suddenly, a click on every GUI button, and a Sound on/off button (saved only for this session).
 -- The engine pitch is mirrored to the player attribute "EnginePitch" so a test can read it.
 local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -83,12 +84,23 @@ local function oneShot(id: unknown, volume: number, speed: number)
 	task.delay(3, free) -- Ended may never fire for a sound that failed to load
 end
 
+local CUE_MIN_GAP = 0.25
+local cuePlayedAt: { [string]: number } = {}
+local CLICK_MIN_GAP = 0.06
+local lastClickAt = 0
+
 local function playCue(cueName: string)
+	local now = os.clock()
+	local prevAt = cuePlayedAt[cueName]
+	if prevAt and (now - prevAt) < CUE_MIN_GAP then
+		return
+	end
 	local sounds = Audio.UI_SOUNDS :: { [string]: any }?
 	local spec = if typeof(sounds) == "table" then sounds[cueName] else nil
 	if typeof(spec) ~= "table" then
 		return
 	end
+	cuePlayedAt[cueName] = now
 	local volume = if typeof(spec.volume) == "number" then spec.volume else 0.5
 	local pitch = if typeof(spec.pitch) == "number" then spec.pitch else 1.0
 	oneShot(spec.id, volume, pitch)
@@ -174,7 +186,18 @@ local function hook(button: Instance)
 	hooked[button] = true
 	button.Activated:Connect(function()
 		if button:GetAttribute("UiFeedbackCustom") ~= true then
-			oneShot(Audio.IDS and Audio.IDS.uiClick, 0.35, 1)
+			local now = os.clock()
+			if now - lastClickAt >= CLICK_MIN_GAP then
+				lastClickAt = now
+				oneShot(Audio.IDS and Audio.IDS.uiClick, 0.35, 1)
+			end
+		end
+	end)
+	local conn: RBXScriptConnection
+	conn = button.AncestryChanged:Connect(function(_, parent)
+		if not parent then
+			hooked[button] = nil
+			conn:Disconnect()
 		end
 	end)
 end
@@ -367,7 +390,8 @@ button.Size = UDim2.fromOffset(110, 44)
 button.BackgroundColor3 = UiKit.PALETTE.BLUE
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = 16
+button.TextTruncate = Enum.TextTruncate.AtEnd
+button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 20)
 button.Text = Strings.t("AUDIO_ON")
 button.Parent = gui
 local function applyButtonPalette()
@@ -378,16 +402,30 @@ end
 applyButtonPalette()
 UiKit.onPaletteChanged(applyButtonPalette)
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
-do
+local function layoutSoundButton()
 	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 152 else 292)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 20)
+	button.Position = UDim2.fromOffset(12, if short then 152 else 292)
 end
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if camera then
+			camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutSoundButton)
+		end
+		layoutSoundButton()
+	end
+	bindCamera(workspace.CurrentCamera)
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(workspace.CurrentCamera)
+	end)
+end
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(layoutSoundButton)
 Instance.new("UICorner").Parent = button
 UiKit.wireFeedback(button, "click")
 UiKit.enforce(gui)

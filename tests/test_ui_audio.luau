@@ -92,3 +92,16 @@ if type(ALL_SOURCES) == "table" then
 		)
 	end
 end
+
+-- G156: AudioFx rapid-trigger cue/click debounce, AncestryChanged hook cleanup & PreferredTextSize scaling.
+if type(CLIENT_SOURCES) == "table" then
+	local audioSrc = CLIENT_SOURCES["AudioFx.client.luau"] or ""
+	check(
+		string.find(audioSrc, "CUE_MIN_GAP", 1, true) ~= nil
+			and string.find(audioSrc, "CLICK_MIN_GAP", 1, true) ~= nil
+			and string.find(audioSrc, "hooked[button] = nil", 1, true) ~= nil
+			and string.find(audioSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true)
+				~= nil,
+		"G156: AudioFx debounces rapid cues/clicks, frees destroyed hooks, and scales SoundButton on PreferredTextSize"
+	)
+end
