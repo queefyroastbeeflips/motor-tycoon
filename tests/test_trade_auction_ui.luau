@@ -562,3 +562,19 @@ check(
 		and string.find(tradeSrc, "GuiService.SelectedObject = retryBtn", 1, true) ~= nil,
 	"TradeUi localizes timeout/loading/error copy and recovers gamepad focus on Retry and close"
 )
+
+-- G159: PreferredTextSize live resize & ShopCardHelper.connectScrollIntoView audit
+check(
+	string.find(tradeSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+		and string.find(tradeSrc, "applyTextScale", 1, true) ~= nil
+		and string.find(tradeSrc, "ShopCardHelper.connectScrollIntoView", 1, true) ~= nil
+		and string.find(tradeSrc, "UiKit.textScale()", 1, true) ~= nil,
+	"TradeUi wires PreferredTextSize live resize, scroll-into-view, and card height scaling"
+)
+check(
+	string.find(auctionSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+		and string.find(auctionSrc, "applyTextScale", 1, true) ~= nil
+		and string.find(auctionSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+		and string.find(auctionSrc, "UiKit.textScale()", 1, true) ~= nil,
+	"AuctionUi wires PreferredTextSize live resize, list connectScrollIntoView, and row height scaling"
+)

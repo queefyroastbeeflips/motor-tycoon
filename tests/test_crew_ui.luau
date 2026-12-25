@@ -89,3 +89,20 @@ check(
 	hireStep0.canHire and not hireStep1.canHire and not hireStep2.canHire,
 	"crew hiring transitions open -> short funds -> tier full cleanly"
 )
+
+-- G159: CrewUi PreferredTextSize live resize & height expansion audit
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local crewSrc = CLIENT_SOURCES["CrewUi.client.luau"]
+	check(crewSrc ~= nil, "CrewUi.client.luau source present")
+	if crewSrc then
+		check(
+			string.find(crewSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(crewSrc, "applyTextScale", 1, true) ~= nil
+				and string.find(crewSrc, "UiKit.textScale()", 1, true) ~= nil,
+			"CrewUi wires live PreferredTextSize listener and scales text/panel fit"
+		)
+	end
+end

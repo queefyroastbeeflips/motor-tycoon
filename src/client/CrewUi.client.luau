@@ -1,6 +1,7 @@
 --!strict
 -- C111 Yard Crew screen. Display only: reads the Crew* player attributes (YardCrewService, flag yardCrew) and sends
 -- the "hire" action on remote CrewAction. Press Y, or fire PlayerGui.CrewUi.ToggleCrew from a menu (AI_LANES).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -253,6 +254,23 @@ applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function applyTextScale()
+	title.TextSize = UiKit.fontSize(20)
+	summary.TextSize = UiKit.fontSize(16)
+	wages.TextSize = UiKit.fontSize(14)
+	store.TextSize = UiKit.fontSize(14)
+	hint.TextSize = UiKit.fontSize(14)
+	close.TextSize = UiKit.fontSize(18)
+	hireTextConstraint.MaxTextSize = if UiKit.textScale() > 1 then UiKit.fontSize(16) else 16
+	UiKit.fit(frame, 380, 280 + math.round((UiKit.textScale() - 1) * 44))
+	if frame.Visible then
+		render()
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	if not frame.Visible then

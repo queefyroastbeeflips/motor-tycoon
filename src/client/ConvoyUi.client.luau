@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ConvoyHelper = require(script.Parent:WaitForChild("ConvoyHelper"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -297,6 +298,7 @@ local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 6)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = scrollList
+ShopCardHelper.connectScrollIntoView(scrollList, false, 8)
 
 local footerLabel = makeLabel(
 	panel,
@@ -965,6 +967,26 @@ applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function applyTextScale()
+	chipTop.TextSize = scaledSize(14)
+	chipBottom.TextSize = scaledSize(11)
+	titleLabel.TextSize = scaledSize(19)
+	closeButton.TextSize = scaledSize(15)
+	sumTopLeft.TextSize = scaledSize(14)
+	sumTopRight.TextSize = scaledSize(14)
+	sumBottomLeft.TextSize = scaledSize(14)
+	sumBottomRight.TextSize = scaledSize(14)
+	footerLabel.TextSize = scaledSize(14)
+	doneButton.TextSize = scaledSize(15)
+	updateHudChip()
+	if panel.Visible then
+		renderPanel()
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 UiKit.enforce(gui)
 UiKit.closeOnB(panel)

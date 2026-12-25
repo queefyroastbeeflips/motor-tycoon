@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local TradeAuctionHelper = require(script.Parent:WaitForChild("TradeAuctionHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -208,6 +209,9 @@ do
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = note
 end
+for _, scroller in { yours, theirs, inventory } do
+	ShopCardHelper.connectScrollIntoView(scroller, false, 8)
+end
 
 local lockButton = button(
 	frame,
@@ -398,6 +402,7 @@ local function addStatusCard(
 ): TextButton?
 	local hasRetry = retryLabel ~= nil and onRetry ~= nil
 	local short = isShortViewport()
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 16) else 0
 	local showIcon = (list == inventory) or not isCompactViewport()
 	local card = Instance.new("Frame")
 	card.Selectable = false
@@ -405,7 +410,7 @@ local function addStatusCard(
 		1,
 		-4,
 		0,
-		if hasRetry then (if short then 104 else 110) else (if short then 52 else 60)
+		(if hasRetry then (if short then 104 else 110) else (if short then 52 else 60)) + scalePad
 	)
 	card.BackgroundColor3 = P.CARD
 	card.Parent = list
@@ -432,6 +437,9 @@ local function addStatusCard(
 	hLimit.MaxTextSize = 14
 	hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	hLimit.Parent = heading
+	if UiKit.textScale() > 1 then
+		hLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local detail = label(
 		card,
@@ -446,6 +454,9 @@ local function addStatusCard(
 	dLimit.MaxTextSize = 14
 	dLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	dLimit.Parent = detail
+	if UiKit.textScale() > 1 then
+		dLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	if retryLabel and onRetry then
 		local retryBtn =
@@ -455,6 +466,9 @@ local function addStatusCard(
 		rLimit.MaxTextSize = 14
 		rLimit.MinTextSize = 11
 		rLimit.Parent = retryBtn
+		if UiKit.textScale() > 1 then
+			rLimit.MaxTextSize = UiKit.fontSize(14)
+		end
 		UiKit.wireFeedback(retryBtn, "click")
 		retryBtn.Activated:Connect(onRetry)
 		return retryBtn
@@ -472,7 +486,8 @@ local function addItemCard(
 	local info = TradeAuctionHelper.classifyItem(row)
 	local short = isShortViewport()
 	local compact = isCompactViewport()
-	local cardHeight = if short then 48 else 54
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 14) else 0
+	local cardHeight = (if short then 48 else 54) + scalePad
 	local iconSize = if short or compact then 36 else 40
 
 	local card: GuiObject
@@ -520,6 +535,9 @@ local function addItemCard(
 	nLimit.MaxTextSize = 14
 	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	nLimit.Parent = nameLbl
+	if UiKit.textScale() > 1 then
+		nLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local metaLbl =
 		label(card, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, cardHeight - 23))
@@ -531,6 +549,9 @@ local function addItemCard(
 	mLimit.MaxTextSize = 12
 	mLimit.MinTextSize = 10
 	mLimit.Parent = metaLbl
+	if UiKit.textScale() > 1 then
+		mLimit.MaxTextSize = UiKit.fontSize(12)
+	end
 
 	if showTag and actionTag then
 		local pill = Instance.new("TextLabel")
@@ -549,6 +570,9 @@ local function addItemCard(
 		pLimit.MaxTextSize = 11
 		pLimit.MinTextSize = 9
 		pLimit.Parent = pill
+		if UiKit.textScale() > 1 then
+			pLimit.MaxTextSize = UiKit.fontSize(11)
+		end
 	end
 
 	return tapButton
@@ -1244,6 +1268,46 @@ applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function scaleMaxConstraint(obj: GuiObject, baseSize: number)
+	local constraint = obj:FindFirstChildOfClass("UITextSizeConstraint")
+	if constraint then
+		constraint.MaxTextSize = if UiKit.textScale() > 1
+			then UiKit.fontSize(baseSize)
+			else baseSize
+	end
+end
+
+local function applyTextScale()
+	local bodyScaled = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+	yoursTitle.TextSize = bodyScaled
+	theirsTitle.TextSize = bodyScaled
+	accept.TextSize = bodyScaled
+	decline.TextSize = bodyScaled
+	title.TextSize = UiKit.fontSize(20)
+	cancelButton.TextSize = bodyScaled
+	note.TextSize = bodyScaled
+	lockButton.TextSize = bodyScaled
+	confirmButton.TextSize = bodyScaled
+	inviteText.TextSize = bodyScaled
+	scaleMaxConstraint(title, 20)
+	scaleMaxConstraint(cancelButton, 14)
+	scaleMaxConstraint(note, 14)
+	scaleMaxConstraint(lockButton, 15)
+	scaleMaxConstraint(confirmButton, 15)
+	scaleMaxConstraint(inviteText, 15)
+	for _, tabBtn in tabOrder do
+		tabBtn.TextSize = bodyScaled
+		scaleMaxConstraint(tabBtn, 14)
+	end
+	layoutTrade()
+	if frame.Visible then
+		render()
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local priorFocus: GuiObject? = nil
 local wasFrameVisible = false

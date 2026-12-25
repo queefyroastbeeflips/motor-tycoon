@@ -315,4 +315,13 @@ if type(CLIENT_SOURCES) == "table" then
 		string.find(src, "GuiService.SelectedObject = hudChip", 1, true) ~= nil,
 		"ConvoyUi restores gamepad focus back to hudChip when panel closes"
 	)
+
+	-- 8. G159: PreferredTextSize live resize & ShopCardHelper.connectScrollIntoView audit.
+	check(
+		string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(src, "applyTextScale", 1, true) ~= nil
+			and string.find(src, "ShopCardHelper.connectScrollIntoView(scrollList", 1, true)
+				~= nil,
+		"ConvoyUi wires PreferredTextSize live resize and scrollList connectScrollIntoView"
+	)
 end

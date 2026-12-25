@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local TradeAuctionHelper = require(script.Parent:WaitForChild("TradeAuctionHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -163,6 +164,7 @@ list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 round(list)
 do
 	local pad = Instance.new("UIPadding")
@@ -364,13 +366,14 @@ local function addStatusCard(
 ): TextButton?
 	local hasRetry = retryLabel ~= nil and onRetry ~= nil
 	local short = isShortViewport()
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 16) else 0
 	local box = Instance.new("Frame")
 	box.Selectable = false
 	box.Size = UDim2.new(
 		1,
 		-4,
 		0,
-		if hasRetry then (if short then 110 else 114) else (if short then 56 else 68)
+		(if hasRetry then (if short then 110 else 114) else (if short then 56 else 68)) + scalePad
 	)
 	box.BackgroundColor3 = P.CARD
 	box.Parent = list
@@ -392,6 +395,9 @@ local function addStatusCard(
 	hLimit.MaxTextSize = 14
 	hLimit.MinTextSize = 11
 	hLimit.Parent = heading
+	if UiKit.textScale() > 1 then
+		hLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local detail = text(
 		box,
@@ -406,6 +412,9 @@ local function addStatusCard(
 	dLimit.MaxTextSize = 14
 	dLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	dLimit.Parent = detail
+	if UiKit.textScale() > 1 then
+		dLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	if retryLabel and onRetry then
 		local retry =
@@ -423,7 +432,8 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		TradeAuctionHelper.formatAuctionRow(tab, data, armed, state and state.fee or 0.1)
 	local selling = tab == "Sell"
 	local compact = isCompactViewport()
-	local rowHeight = if compact then (if selling then 112 else 108) else 68
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 14) else 0
+	local rowHeight = (if compact then (if selling then 112 else 108) else 68) + scalePad
 
 	local holder = Instance.new("Frame")
 	holder.Selectable = false
@@ -454,6 +464,9 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	tLimit.MaxTextSize = 14
 	tLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	tLimit.Parent = titleLbl
+	if UiKit.textScale() > 1 then
+		tLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local subLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, 25))
 	subLbl.TextColor3 = P.TEXT
@@ -464,6 +477,9 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	sLimit.MaxTextSize = 14
 	sLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	sLimit.Parent = subLbl
+	if UiKit.textScale() > 1 then
+		sLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local metaLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 16), UDim2.fromOffset(textX, 44))
 	metaLbl.TextColor3 = if rowMeta.armed then P.GOLD else info.borderColor
@@ -476,6 +492,9 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	mLimit.MaxTextSize = 12
 	mLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	mLimit.Parent = metaLbl
+	if UiKit.textScale() > 1 then
+		mLimit.MaxTextSize = UiKit.fontSize(12)
+	end
 
 	local goColor = if rowMeta.armed then P.AMBER elseif tab == "Mine" then P.RED else P.GREEN
 	local goSize = if compact then UDim2.fromOffset(120, 44) else UDim2.fromOffset(106, 44)
@@ -490,6 +509,9 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	goLimit.MaxTextSize = 14
 	goLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	goLimit.Parent = go
+	if UiKit.textScale() > 1 then
+		goLimit.MaxTextSize = UiKit.fontSize(14)
+	end
 
 	local box: TextBox? = nil
 	if selling then
@@ -824,6 +846,39 @@ applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function scaleMaxConstraint(obj: GuiObject, baseSize: number)
+	local constraint = obj:FindFirstChildOfClass("UITextSizeConstraint")
+	if constraint then
+		constraint.MaxTextSize = if UiKit.textScale() > 1
+			then UiKit.fontSize(baseSize)
+			else baseSize
+	end
+end
+
+local function applyTextScale()
+	local headingScaled = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
+	local bodyScaled = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+	openButton.TextSize = headingScaled
+	close.TextSize = headingScaled
+	title.TextSize = UiKit.fontSize(20)
+	note.TextSize = bodyScaled
+	collect.TextSize = bodyScaled
+	scaleMaxConstraint(title, 20)
+	scaleMaxConstraint(note, 14)
+	scaleMaxConstraint(collect, 15)
+	for _, tabBtn in tabOrder do
+		tabBtn.TextSize = bodyScaled
+		scaleMaxConstraint(tabBtn, 15)
+	end
+	layoutAuction()
+	if frame.Visible then
+		render()
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function showButton()
 	openButton.Visible = ReplicatedStorage:GetAttribute("AuctionActive") == true
