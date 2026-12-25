@@ -58,7 +58,7 @@
     ]
   },
   "DumpTruck.png": {
-    "hash": "cabd1bf8023c15f5964c957c8227fc4766e7873b2b084022eb426f464b3b3203",
+    "hash": "554372d9ce939c38346694179727dd86e8a443254fd5bcb5440c039250138a54",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/DumpTruck_Beacon.obj",
@@ -557,7 +557,7 @@
     ]
   },
   "RecoveryBuggy.png": {
-    "hash": "2307ab208667f8496b88e872223a0a83bff1c913387a4379009ab827640001bc",
+    "hash": "69a33f13f05923e5d2cd5d28828b0b505c0b4fee326def5231801021b75a105d",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/RecoveryBuggy_Beacon.obj",
@@ -582,7 +582,7 @@
     ]
   },
   "RollbackWrecker.png": {
-    "hash": "216287b117b88483a34108356978ebda9791c22f9c98ab485ecd20b30b22a5b5",
+    "hash": "f01e331179073c92a96e1408d8f9218763736337d10bd631f2efc8d223e34308",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/RollbackWrecker_Beacon.obj",
