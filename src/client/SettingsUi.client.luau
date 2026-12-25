@@ -1,6 +1,7 @@
 --!strict
 -- Settings panel (docs/LAUNCH_SPECS.md L4). A "Settings" corner button opens a panel with the active settings
 -- (Config/Settings `shown`), client-local Colorblind palette toggle, Reset, and Promo Codes.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -9,6 +10,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local Settings = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
 )
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
@@ -52,14 +54,27 @@ local function pad(parent: Instance, left: number, right: number, top: number?, 
 	p.Parent = parent
 end
 
+type ScaledConstraint = {
+	constraint: UITextSizeConstraint,
+	baseMax: number,
+	minPx: number,
+}
+local scaledConstraints: { ScaledConstraint } = {}
+
 local function constrainText(obj: TextLabel | TextButton, maxPx: number, minPx: number?)
 	local target: any = obj
 	target.TextScaled = true
 	target.TextTruncate = Enum.TextTruncate.AtEnd
+	local floorPx = minPx or UiKit.MIN_READABLE_TEXT
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = UiKit.fontSize(maxPx)
-	limit.MinTextSize = minPx or UiKit.MIN_READABLE_TEXT
+	limit.MaxTextSize = math.max(floorPx, UiKit.fontSize(maxPx))
+	limit.MinTextSize = floorPx
 	limit.Parent = obj
+	table.insert(scaledConstraints, {
+		constraint = limit,
+		baseMax = maxPx,
+		minPx = floorPx,
+	})
 end
 
 local button = Instance.new("TextButton")
@@ -140,6 +155,7 @@ list.Selectable = false
 list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.Parent = panel
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -354,6 +370,7 @@ local function refreshAll()
 end
 
 -- Reset button row (clears server-backed settings and client-local colorblind palette).
+local resetRow: Frame
 local resetBtn: TextButton
 do
 	local row = Instance.new("Frame")
@@ -361,6 +378,7 @@ do
 	row.Size = UDim2.new(1, -6, 0, ROW_HEIGHT)
 	row.BackgroundTransparency = 1
 	row.Parent = list
+	resetRow = row
 
 	resetBtn = Instance.new("TextButton")
 	resetBtn.Name = "ResetButton"
@@ -415,6 +433,11 @@ do
 	boxLimit.MaxTextSize = UiKit.fontSize(15)
 	boxLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	boxLimit.Parent = box
+	table.insert(scaledConstraints, {
+		constraint = boxLimit,
+		baseMax = 15,
+		minPx = UiKit.MIN_READABLE_TEXT,
+	})
 	codeBox = box
 
 	local redeem = smallButton(row, Strings.t("SETTINGS_REDEEM"), UDim2.new(1, -4, 0.5, 0), 88)
@@ -481,6 +504,26 @@ end
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function applyTextScale()
+	for _, entry in scaledConstraints do
+		entry.constraint.MaxTextSize = math.max(entry.minPx, UiKit.fontSize(entry.baseMax))
+	end
+	feedbackLabel.TextSize =
+		math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(UiKit.MIN_READABLE_TEXT))
+	local headerH = math.max(26, UiKit.fontSize(16) + 10)
+	for _, header in sectionHeaders do
+		header.Size = UDim2.new(1, -6, 0, headerH)
+	end
+	local rowH = math.max(ROW_HEIGHT, UiKit.fontSize(30) + 20)
+	for _, row in rowFrames do
+		row.Size = UDim2.new(1, -6, 0, rowH)
+	end
+	resetRow.Size = UDim2.new(1, -6, 0, rowH)
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 -- Deterministic D-pad / gamepad SelectionGroup traversal across close + settings + codes.
 if #navRows > 0 then

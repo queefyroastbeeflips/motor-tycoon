@@ -2,6 +2,7 @@
 -- Report / mute / block menu (C62 / G60). Server side is ModerationService (flag moderation): it sets the player
 -- attribute ModerationOn, so this stays hidden while the flag is off. Report and Block use a 2-step confirm flow
 -- so neither fires on 1 click; Mute is local and filters TextChatService safely.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -11,6 +12,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local Moderation = require(ReplicatedStorage:WaitForChild("Shared").Config.Moderation)
 local ModerationUiHelper = require(script.Parent:WaitForChild("ModerationUiHelper"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
@@ -130,6 +132,7 @@ list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 4
 list.Selectable = false
 list.Parent = card
+ShopCardHelper.connectScrollIntoView(list, false, 6)
 local listCorner = Instance.new("UICorner")
 listCorner.CornerRadius = UDim.new(0, 8)
 listCorner.Parent = list
@@ -162,13 +165,14 @@ local firstFocusControl: GuiObject? = nil
 local render: () -> ()
 
 local function syncListBounds()
-	if statusBanner.Visible then
-		list.Position = UDim2.fromOffset(10, 82)
-		list.Size = UDim2.new(1, -20, 1, -144)
-	else
-		list.Position = UDim2.fromOffset(10, 46)
-		list.Size = UDim2.new(1, -20, 1, -108)
-	end
+	local headerH = math.max(32, UiKit.fontSize(UiKit.TYPE_SCALE.TITLE) + 8)
+	title.Size = UDim2.new(1, -24, 0, headerH)
+	local bannerH = math.max(32, UiKit.fontSize(UiKit.TYPE_SCALE.BODY) + 14)
+	statusBanner.Position = UDim2.fromOffset(10, 12 + headerH)
+	statusBanner.Size = UDim2.new(1, -20, 0, bannerH)
+	local topOffset = 14 + headerH + (if statusBanner.Visible then bannerH + 6 else 0)
+	list.Position = UDim2.fromOffset(10, topOffset)
+	list.Size = UDim2.new(1, -20, 1, -(topOffset + 62))
 end
 
 local function clearStatus()
@@ -224,11 +228,14 @@ function render()
 
 	local focusItems: { GuiObject } = {}
 
+	local confirmBtnH = math.max(44, UiKit.fontSize(UiKit.TYPE_SCALE.BODY) + 22)
 	if confirmState.pendingMode == "report" and confirmState.targetUserId then
 		local targetName = confirmState.targetName or ""
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
-		label.Size = UDim2.new(1, -8, 0, 42)
+		label.Size =
+			UDim2.new(1, -8, 0, math.max(42, UiKit.fontSize(UiKit.TYPE_SCALE.HEADING) * 2 + 8))
+		label.AutomaticSize = Enum.AutomaticSize.Y
 		label.TextWrapped = true
 		label.Font = F.BOLD
 		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
@@ -239,7 +246,7 @@ function render()
 
 		for _, reason in Moderation.REASONS do
 			local b = button(list, REASON_KEYS[reason] or reason, 300, pal.GOLD, pal.ON_GOLD)
-			b.Size = UDim2.new(1, -4, 0, 44)
+			b.Size = UDim2.new(1, -4, 0, confirmBtnH)
 			b.Activated:Connect(function()
 				local ok, uid, validReason = ModerationUiHelper.confirmReport(confirmState, reason)
 				if ok and uid and validReason then
@@ -252,7 +259,7 @@ function render()
 		end
 
 		local no = button(list, Strings.t("REPORT_NO"), 300, pal.ROW, pal.TEXT)
-		no.Size = UDim2.new(1, -4, 0, 44)
+		no.Size = UDim2.new(1, -4, 0, confirmBtnH)
 		no.Activated:Connect(function()
 			ModerationUiHelper.cancelConfirm(confirmState)
 			render()
@@ -268,7 +275,9 @@ function render()
 		local targetName = confirmState.targetName or ""
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
-		label.Size = UDim2.new(1, -8, 0, 56)
+		label.Size =
+			UDim2.new(1, -8, 0, math.max(56, UiKit.fontSize(UiKit.TYPE_SCALE.HEADING) * 2 + 12))
+		label.AutomaticSize = Enum.AutomaticSize.Y
 		label.TextWrapped = true
 		label.Font = F.BOLD
 		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
@@ -278,7 +287,7 @@ function render()
 		label.Parent = list
 
 		local yes = button(list, Strings.t("REPORT_BLOCK_YES"), 300, pal.RED, pal.TEXT)
-		yes.Size = UDim2.new(1, -4, 0, 44)
+		yes.Size = UDim2.new(1, -4, 0, confirmBtnH)
 		yes.Activated:Connect(function()
 			local ok, uid = ModerationUiHelper.confirmBlock(confirmState)
 			if ok and uid then
@@ -290,7 +299,7 @@ function render()
 		table.insert(focusItems, yes)
 
 		local no = button(list, Strings.t("REPORT_NO"), 300, pal.ROW, pal.TEXT)
-		no.Size = UDim2.new(1, -4, 0, 44)
+		no.Size = UDim2.new(1, -4, 0, confirmBtnH)
 		no.Activated:Connect(function()
 			ModerationUiHelper.cancelConfirm(confirmState)
 			render()
@@ -303,7 +312,7 @@ function render()
 	end
 
 	local blocked = ModerationUiHelper.parseBlockedIds(player:GetAttribute("BlockedIds"))
-	local rl = ModerationUiHelper.rowLayout(currentRowWidth())
+	local rl = ModerationUiHelper.rowLayout(currentRowWidth(), UiKit.textScale())
 	local shown = 0
 	local rowControls: { { rep: TextButton, mute: TextButton, blk: TextButton } } = {}
 
@@ -487,6 +496,20 @@ end
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function applyTextScale()
+	title.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.TITLE)
+	statusLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+	close.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+	open.TextSize = math.clamp(UiKit.fontSize(UiKit.TYPE_SCALE.BODY), UiKit.MIN_READABLE_TEXT, 19)
+	syncListBounds()
+	if card.Visible then
+		render()
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function layoutOpener()
 	local camera = Workspace.CurrentCamera

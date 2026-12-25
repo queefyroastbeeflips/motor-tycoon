@@ -55,3 +55,24 @@ check(
 	Settings.resolve({ guidanceBeam = true }, false).guidanceBeam == true,
 	"player can turn the beam on"
 )
+
+-- G151: SettingsUi PreferredTextSize live resize & scrollIntoView contracts
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if
+	type(CLIENT_SOURCES) == "table"
+	and type(CLIENT_SOURCES["SettingsUi.client.luau"]) == "string"
+then
+	local settingsSrc = CLIENT_SOURCES["SettingsUi.client.luau"]
+	check(
+		string.find(settingsSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(settingsSrc, "applyTextScale()", 1, true) ~= nil
+			and string.find(settingsSrc, "scaledConstraints", 1, true) ~= nil,
+		"G151: SettingsUi rescales all text constraints and row heights live on PreferredTextSize"
+	)
+	check(
+		string.find(settingsSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil,
+		"G151: SettingsUi connects scrollIntoView on SettingsList ScrollingFrame"
+	)
+end

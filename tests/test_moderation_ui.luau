@@ -314,4 +314,29 @@ if type(CLIENT_SOURCES) == "table" then
 		string.find(src, "TweenService", 1, true) == nil,
 		"ReportMenu never touches TweenService directly"
 	)
+	check(
+		string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(src, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+			and string.find(src, "rowLayout(currentRowWidth(), UiKit.textScale())", 1, true)
+				~= nil,
+		"G151: ReportMenu connects PreferredTextSize live scaling, scrollIntoView, and scaled rowLayout"
+	)
+end
+
+-- G151: ModerationUiHelper.rowLayout scales stacked & inline heights cleanly at PreferredTextSize Largest (1.4x)
+do
+	local stackedBase = Helper.rowLayout(295, 1.0)
+	local stackedLarge = Helper.rowLayout(295, 1.4)
+	check(
+		stackedLarge.nameHeight > stackedBase.nameHeight
+			and stackedLarge.rowHeight > stackedBase.rowHeight
+			and stackedLarge.buttonHeight >= 44
+			and stackedLarge.block.y + stackedLarge.block.h <= stackedLarge.rowHeight,
+		"G151: stacked narrow rowLayout expands headroom for 1.4x PreferredTextSize without overlap"
+	)
+	local inlineLarge = Helper.rowLayout(420, 1.4)
+	check(
+		inlineLarge.rowHeight >= inlineLarge.buttonHeight + 8 and inlineLarge.buttonHeight >= 44,
+		"G151: inline rowLayout preserves >= 44 px buttons and vertical padding at 1.4x"
+	)
 end

@@ -321,29 +321,38 @@ function ModerationUiHelper.statusMessage(kind: StatusKind, displayName: unknown
 	return Strings.fmt(key, name)
 end
 
--- Computes player row geometry with >= 44 px tall buttons (stacked on narrow phones, inline on PC/tablet).
-function ModerationUiHelper.rowLayout(rowWidth: number): RowLayout
+-- Computes player row geometry with >= 44 px tall buttons (stacked on narrow phones, inline on PC/tablet)
+-- and scales row/name headroom when PreferredTextSize > 1.
+function ModerationUiHelper.rowLayout(rowWidth: number, textScale: number?): RowLayout
 	local width = if typeof(rowWidth) == "number" and rowWidth == rowWidth
 		then math.max(220, math.floor(rowWidth))
 		else 400
-	local btnH = ModerationUiHelper.MIN_TOUCH_TARGET
+	local scale = if typeof(textScale) == "number" and textScale == textScale
+		then math.clamp(textScale, 1, 1.6)
+		else 1
+	local btnH = math.max(
+		ModerationUiHelper.MIN_TOUCH_TARGET,
+		math.floor(ModerationUiHelper.MIN_TOUCH_TARGET * (1 + (scale - 1) * 0.35) + 0.5)
+	)
 	local gap = 6
 	local stacked = width < 360
 	if stacked then
 		local btnW = math.max(btnH, math.floor((width - gap * 2) / 3))
 		local lastW = math.max(btnH, width - (btnW + gap) * 2)
+		local nameH = math.max(22, math.floor(22 * scale + 0.5))
+		local btnY = nameH + 6
 		return {
 			stacked = true,
 			rowWidth = width,
-			rowHeight = 78,
+			rowHeight = math.max(78, btnY + btnH + 6),
 			buttonHeight = btnH,
 			nameX = 4,
 			nameY = 2,
 			nameWidth = math.max(80, width - 8),
-			nameHeight = 22,
-			report = { x = 0, y = 28, w = btnW, h = btnH },
-			mute = { x = btnW + gap, y = 28, w = btnW, h = btnH },
-			block = { x = (btnW + gap) * 2, y = 28, w = lastW, h = btnH },
+			nameHeight = nameH,
+			report = { x = 0, y = btnY, w = btnW, h = btnH },
+			mute = { x = btnW + gap, y = btnY, w = btnW, h = btnH },
+			block = { x = (btnW + gap) * 2, y = btnY, w = lastW, h = btnH },
 		}
 	end
 
@@ -356,7 +365,7 @@ function ModerationUiHelper.rowLayout(rowWidth: number): RowLayout
 	return {
 		stacked = false,
 		rowWidth = width,
-		rowHeight = 52,
+		rowHeight = math.max(52, btnH + 8),
 		buttonHeight = btnH,
 		nameX = 4,
 		nameY = 4,
