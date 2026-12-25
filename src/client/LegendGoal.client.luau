@@ -4,7 +4,7 @@
 local Players = game:GetService("Players")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -15,18 +15,18 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 36)
-label.Size = UDim2.fromOffset(320, 24)
+label.Size = UDim2.fromOffset(320, 26)
 label.BackgroundTransparency = 0.25
-label.BackgroundColor3 = P.INK
-label.TextColor3 = P.GOLD
+label.BackgroundColor3 = initPal.INK
+label.TextColor3 = initPal.GOLD
 label.Font = UiKit.FONTS.BODY
-label.TextSize = 13
+label.TextSize = UiKit.MIN_READABLE_TEXT
 label.TextTruncate = Enum.TextTruncate.AtEnd
 label.Visible = false
 label.Parent = gui
 Instance.new("UICorner", label).CornerRadius = UDim.new(0, 6)
 local stroke = Instance.new("UIStroke")
-stroke.Color = P.GOLD
+stroke.Color = initPal.GOLD
 stroke.Thickness = 1
 stroke.Transparency = 0.55
 stroke.Parent = label
@@ -34,6 +34,14 @@ local pad = Instance.new("UIPadding")
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+UiKit.enforce(gui)
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.GOLD
+	stroke.Color = pal.GOLD
+end)
 
 local function refresh()
 	local v = player:GetAttribute("LegendGoal")

@@ -700,4 +700,18 @@ do
 			and string.find(initSrc, "paintStroke.Color = pal.GOLD", 1, true) ~= nil,
 		"YardPanel, CodexPanel, and PaintPanel sync borders & surfaces via UiKit.onPaletteChanged"
 	)
+
+	-- G119: LegendGoal & TruckHelp live palette + >= 14 px text
+	for _, hudName in { "LegendGoal.client.luau", "TruckHelp.client.luau" } do
+		local hSrc = CLIENT_SOURCES[hudName]
+		check(hSrc ~= nil, "G119 source present: " .. hudName)
+		if hSrc then
+			check(
+				string.find(hSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(hSrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+					and string.find(hSrc, "TextSize = 13", 1, true) == nil,
+				hudName .. " uses live UiKit.onPaletteChanged and >= 14 px text"
+			)
+		end
+	end
 end

@@ -11,6 +11,8 @@ local TruckHelp = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("TruckHelp")
 )
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -25,10 +27,10 @@ local button = Instance.new("TextButton")
 button.Name = "TruckHelpButton"
 button.Position = UDim2.fromOffset(130, 240) -- beside the Stats button (12, 240, 110 wide), not on top of it
 button.Size = UDim2.fromOffset(130, 44) -- 44 px minimum touch target (bible 26.2)
-button.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+button.BackgroundColor3 = initPal.INK
 button.BackgroundTransparency = 0.08
-button.TextColor3 = Color3.new(1, 1, 1)
-button.Font = Enum.Font.GothamBold
+button.TextColor3 = initPal.TEXT
+button.Font = UiKit.FONTS.BOLD
 button.TextSize = 15
 button.Text = Strings.t("TRUCK_BRING")
 button.Parent = gui
@@ -49,9 +51,18 @@ do
 end
 local edge = Instance.new("UIStroke")
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-edge.Color = Color3.fromRGB(255, 205, 60)
+edge.Color = initPal.GOLD
 edge.Thickness = 1.5
 edge.Parent = button
+UiKit.wireFeedback(button, "click")
+UiKit.enforce(gui)
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.INK
+	button.TextColor3 = pal.TEXT
+	edge.Color = pal.GOLD
+end)
 
 local mode = "recall"
 

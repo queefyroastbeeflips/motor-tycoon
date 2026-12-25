@@ -42,6 +42,7 @@ if type(CLIENT_SOURCES) == "table" then
 			"StatsUi.client.luau",
 			"TownPerks.client.luau",
 			"GoalsBoard.client.luau",
+			"TruckHelp.client.luau",
 			"init.client.luau",
 		}
 	do
