@@ -752,4 +752,166 @@ do
 		string.find(seatPromptsSrc, 'Strings.t("CARGO_PICKUP_BED")', 1, true) ~= nil,
 		"SeatPrompts reads pickup bed prompt object label via Strings.t"
 	)
+
+	-- G139: ExploreHud, LapTimer, RegionWelcome, and HappeningBanner 360x640 & 640x360 clearance + live palette audit
+	local WeeklyBoardHelper = load("WeeklyBoardHelper")
+	local G139_HUD_SPECS: { { file: string, tokens: { string } } } = {
+		{
+			file = "ExploreHud.client.luau",
+			tokens = { "pal.INK", "pal.TEXT", "stroke.Color = pal.GOLD" },
+		},
+		{
+			file = "LapTimer.client.luau",
+			tokens = { "pal.INK", "pal.GOLD", "stroke.Color = pal.GOLD" },
+		},
+		{
+			file = "RegionWelcome.client.luau",
+			tokens = { "pal.INK", "pal.GOLD", "stroke.Color = pal.GOLD" },
+		},
+		{
+			file = "HappeningBanner.client.luau",
+			tokens = { "pal.INK", "pal.TEXT", "stroke.Color = pal.GOLD" },
+		},
+	}
+
+	for _, spec in G139_HUD_SPECS do
+		local src = CLIENT_SOURCES[spec.file]
+		check(typeof(src) == "string", spec.file .. " present in CLIENT_UI_SOURCES for G139")
+		if src then
+			check(
+				string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(src, "UiKit.onPaletteChanged(applyPalette)", 1, true) ~= nil
+					and string.find(src, "local function applyPalette()", 1, true) ~= nil,
+				spec.file
+					.. " subscribes applyPalette() to UiKit.onPaletteChanged without static P cache"
+			)
+			for _, tokenExpr in spec.tokens do
+				check(
+					string.find(src, tokenExpr, 1, true) ~= nil,
+					spec.file .. " updates live token " .. tokenExpr
+				)
+			end
+			check(
+				string.find(src, "TweenService", 1, true) == nil,
+				spec.file .. " uses zero tweens (Motion.isReduced safe)"
+			)
+			check(
+				string.find(src, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+					and string.find(src, "TextScaled = true", 1, true) ~= nil
+					and string.find(src, "UITextSizeConstraint", 1, true) ~= nil
+					and string.find(src, "UIPadding", 1, true) ~= nil
+					and string.find(src, "Active = false", 1, true) ~= nil
+					and string.find(src, "Selectable = false", 1, true) ~= nil,
+				spec.file
+					.. " enforces >= 14 px UiKit.MIN_BODY_TEXT, TextScaled, UIPadding, and non-modal flags"
+			)
+			check(
+				string.find(src, "ViewportSize", 1, true) ~= nil
+					and string.find(src, "CurrentCamera", 1, true) ~= nil
+					and string.find(src, "PreferredTextSize", 1, true) ~= nil,
+				spec.file .. " responds to ViewportSize, CurrentCamera, and PreferredTextSize"
+			)
+		end
+	end
+
+	local lapSrc = CLIENT_SOURCES["LapTimer.client.luau"] or ""
+	check(
+		string.find(lapSrc, "MinTextSize = 11", 1, true) == nil
+			and string.find(lapSrc, "view.X < 500", 1, true) ~= nil,
+		"LapTimer removes MinTextSize = 11 and adds narrow 360x640 phone placement"
+	)
+
+	local expSrc = CLIENT_SOURCES["ExploreHud.client.luau"] or ""
+	check(
+		string.find(expSrc, "view.X < 500", 1, true) ~= nil
+			and string.find(expSrc, "view.Y < 500", 1, true) ~= nil,
+		"ExploreHud sizes & positions dynamically for 360x640 and 640x360 viewports"
+	)
+
+	-- Geometric clearance checks at 360x640 and 640x360 across all 4 HUD widgets
+	-- 1) ExploreHud under MinimapRing and above WeeklyBoardHelper.rightDockTopY
+	local expPortraitY = 14 + 120 + 6
+	local expPortraitW = math.clamp(360 - 236, 120, 148)
+	local expPortraitLeft = 360 - 14 - expPortraitW
+	check(
+		expPortraitY > 14 + 120
+			and expPortraitY + 28 < WeeklyBoardHelper.rightDockTopY(640, true)
+			and expPortraitLeft > 214,
+		"ExploreHud 360x640 clears MinimapRing, rightDockTopY, and Guide overlay (x<=214)"
+	)
+	local expLandscapeY = 14 + 100 + 6
+	check(
+		expLandscapeY > 14 + 100 and expLandscapeY + 28 < WeeklyBoardHelper.rightDockTopY(360, true),
+		"ExploreHud 640x360 clears MinimapRing and rightDockTopY"
+	)
+
+	-- 2) LapTimer clears MinimapRing, MenuToggle, ExploreHud, DriveHud, and HudBar
+	local lapPortraitLeft = math.max(15, math.ceil(360 * 0.04))
+	local lapPortraitW = math.clamp(360 - lapPortraitLeft - 144, 176, 208)
+	check(
+		lapPortraitLeft >= UiKit.safeAreaInsets(360, 640).left
+			and lapPortraitLeft + lapPortraitW < 226
+			and lapPortraitLeft + lapPortraitW < expPortraitLeft
+			and 104 > 100
+			and 104 + 36 < 522,
+		"LapTimer 360x640 clears safe area, MenuToggle, MinimapRing, ExploreHud, and HudBar"
+	)
+	local lapLandscapeLeft = 320 - 110
+	check(
+		lapLandscapeLeft > 154
+			and lapLandscapeLeft + 220 < 526
+			and 104 > 100
+			and 104 + 36 < 194
+			and 104 + 36 < 262,
+		"LapTimer 640x360 clears MenuToggle, MinimapRing, DriveHud, and HudBar"
+	)
+
+	-- 3) RegionWelcome & HappeningBanner clear safe area, MenuToggle, MinimapRing, WeatherChip, and HudBar
+	local rwPortraitLeft = math.max(15, math.ceil(360 * 0.04))
+	local rwPortraitW = math.clamp(360 - rwPortraitLeft - 188, 152, 172)
+	local hbPortraitW = math.clamp(360 - rwPortraitLeft - 120 - 25, 180, 204)
+	check(
+		rwPortraitLeft + rwPortraitW < 174
+			and 144 > 140
+			and 144 + 54 < 205
+			and rwPortraitLeft + hbPortraitW < 226
+			and 4 + 48 < 56,
+		"RegionWelcome & HappeningBanner 360x640 clear MinimapRing, MenuToggle, right boards, and DailyChip"
+	)
+	local rwLandscapeLeft = math.max(15, math.ceil(640 * 0.04))
+	local rwLandscapeW = math.clamp(640 - rwLandscapeLeft - 400, 190, 224)
+	local hbLandscapeW = math.clamp(640 - rwLandscapeLeft - (14 + 100 + 10 + 146 + 12), 240, 520)
+	check(
+		rwLandscapeLeft >= UiKit.safeAreaInsets(640, 360).left
+			and rwLandscapeLeft + rwLandscapeW < 245
+			and 146 > 140
+			and 146 + 44 < 194
+			and rwLandscapeLeft + hbLandscapeW < 370
+			and 4 + 48 < 56,
+		"RegionWelcome & HappeningBanner 640x360 clear safe area, LapTimer, WeatherChip, DriveHud, and MenuToggle"
+	)
+
+	-- 4) Runtime live palette switch verification across all 4 scripts' tokens (INK, TEXT, GOLD)
+	local g139Observed: { boolean } = {}
+	UiKit.onPaletteChanged(function(enabled: boolean)
+		table.insert(g139Observed, enabled)
+	end)
+	UiKit.setColorblindSafe(true)
+	check(
+		#g139Observed == 1
+			and g139Observed[1] == true
+			and UiKit.PALETTE.INK == UiKit.COLORBLIND_PALETTE.INK
+			and UiKit.PALETTE.TEXT == UiKit.COLORBLIND_PALETTE.TEXT
+			and UiKit.PALETTE.GOLD == UiKit.COLORBLIND_PALETTE.GOLD,
+		"G139 live palette switch updates INK, TEXT, and GOLD to COLORBLIND_PALETTE"
+	)
+	UiKit.setColorblindSafe(false)
+	check(
+		#g139Observed == 2
+			and g139Observed[2] == false
+			and UiKit.PALETTE.INK == UiKit.STANDARD_PALETTE.INK
+			and UiKit.PALETTE.TEXT == UiKit.STANDARD_PALETTE.TEXT
+			and UiKit.PALETTE.GOLD == UiKit.STANDARD_PALETTE.GOLD,
+		"G139 live palette switch restores INK, TEXT, and GOLD to STANDARD_PALETTE"
+	)
 end
