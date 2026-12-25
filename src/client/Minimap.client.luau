@@ -56,6 +56,7 @@ ring.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
 ring.BackgroundTransparency = 0.15
 ring.ClipsDescendants = true
 ring.Parent = gui
+UiKit.wireFeedback(ring, "click")
 local roundAll = Instance.new("UICorner")
 roundAll.CornerRadius = UDim.new(0.5, 0)
 roundAll.Parent = ring

@@ -135,14 +135,26 @@ buttonStroke.Thickness = 1
 buttonStroke.Transparency = 0.55
 buttonStroke.Parent = button
 button.Parent = gui
+UiKit.wireFeedback(button, "click")
 
 local function layoutButton()
 	local cam = Workspace.CurrentCamera
-	local viewY = if cam then cam.ViewportSize.Y else initialViewport.Y
+	local view = if cam then cam.ViewportSize else initialViewport
+	local viewX = view.X
+	local viewY = view.Y
 	local compact = UserInputService.TouchEnabled and viewY < 500
-	button.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
-	button.Position = if compact then UDim2.fromOffset(186, 152) else UDim2.new(0, 370, 1, -10)
-	button.Size = if compact then UDim2.fromOffset(76, 44) else UDim2.fromOffset(110, 48)
+	local narrowPortrait = (not compact) and viewX < 500
+	button.AnchorPoint = if compact
+		then Vector2.new(0, 0)
+		elseif narrowPortrait then Vector2.new(1, 0)
+		else Vector2.new(0, 1)
+	button.Position = if compact
+		then UDim2.fromOffset(186, 152)
+		elseif narrowPortrait then UDim2.new(1, -14, 0, 166)
+		else UDim2.new(0, 370, 1, -10)
+	button.Size = if compact or narrowPortrait
+		then UDim2.fromOffset(76, 44)
+		else UDim2.fromOffset(110, 48)
 end
 
 local panel = Instance.new("Frame")
@@ -645,6 +657,7 @@ legendToggleStroke.Color = UiKit.PALETTE.GOLD
 legendToggleStroke.Thickness = 1.2
 legendToggleStroke.Transparency = 0.35
 legendToggleStroke.Parent = legendToggle
+UiKit.wireFeedback(legendToggle, "click")
 
 -- Waypoint pin marker, tap-to-pin surface, readout pill, and 44 px clear button (G31).
 local pinMarker = Instance.new("Frame")
@@ -755,12 +768,14 @@ clearPinStroke.Color = UiKit.PALETTE.WARN_TEXT
 clearPinStroke.Thickness = 1.2
 clearPinStroke.Transparency = 0.25
 clearPinStroke.Parent = clearPinBtn
+UiKit.wireFeedback(clearPinBtn, "click")
 
 local pinSurface = Instance.new("TextButton")
 pinSurface.Name = "PinTapSurface"
 pinSurface.BackgroundTransparency = 1
 pinSurface.Text = ""
 pinSurface.AutoButtonColor = false
+pinSurface.Selectable = false
 pinSurface.Size = UDim2.fromScale(1, 1)
 pinSurface.ZIndex = 9
 pinSurface.Parent = canvas
@@ -781,6 +796,13 @@ local closeStroke = Instance.new("UIStroke")
 closeStroke.Color = UiKit.PALETTE.INK
 closeStroke.Thickness = 1
 closeStroke.Parent = close
+UiKit.wireFeedback(close, "click")
+
+local function updateHeaderMetrics()
+	local rightReserved = if clearPinBtn.Visible then 218 else 132
+	title.Size = UDim2.new(1, -rightReserved, 0, 14)
+	pinReadout.Size = UDim2.new(1, -rightReserved, 0, 26)
+end
 
 -- Responsive Map Legend & interactive pin filters (docked right on wide screens, collapsible overlay drawer on narrow phones).
 local pinFilters: { [string]: boolean } = MapZones.getSessionFilters(player)
@@ -1153,8 +1175,51 @@ refreshStory()
 player:GetAttributeChangedSignal("WreckStoryLast"):Connect(refreshStory)
 
 local legendOpen = initialViewport.X >= 540
+local lastWideMode = legendOpen
 local userToggledLegend = false
 local refreshAfterResize: (() -> ())? = nil
+
+local function updateFocusOrder(wideMode: boolean?)
+	local isWide = if wideMode ~= nil then wideMode else lastWideMode
+	local headerButtons: { GuiObject } = {}
+	if clearPinBtn.Visible then
+		table.insert(headerButtons, clearPinBtn)
+	end
+	table.insert(headerButtons, legendToggle)
+	table.insert(headerButtons, close)
+	for i, btn in headerButtons do
+		btn.NextSelectionLeft = (if i > 1 then headerButtons[i - 1] else nil) :: any
+		btn.NextSelectionRight = (if i < #headerButtons then headerButtons[i + 1] else nil) :: any
+		btn.NextSelectionUp = nil :: any
+	end
+	if legendOpen then
+		for _, btn in headerButtons do
+			btn.NextSelectionDown = resetFiltersBtn :: any
+		end
+		resetFiltersBtn.NextSelectionUp = legendToggle :: any
+		resetFiltersBtn.NextSelectionLeft = (
+			if clearPinBtn.Visible then clearPinBtn else legendToggle
+		) :: any
+		resetFiltersBtn.NextSelectionRight = close :: any
+		local filterButtons: { GuiObject } = {}
+		for _, entry in filterRows do
+			table.insert(filterButtons, entry.button)
+		end
+		local cols = if isWide then 1 else 2
+		UiKit.wireFocusOrder(filterButtons, cols, false)
+		resetFiltersBtn.NextSelectionDown = filterButtons[1] :: any
+		if filterButtons[1] then
+			filterButtons[1].NextSelectionUp = resetFiltersBtn :: any
+		end
+		if not isWide and filterButtons[2] then
+			filterButtons[2].NextSelectionUp = resetFiltersBtn :: any
+		end
+	else
+		for _, btn in headerButtons do
+			btn.NextSelectionDown = nil :: any
+		end
+	end
+end
 
 local function resizeCanvasMarkers()
 	local compact = MAP_SIZE < 340
@@ -1191,9 +1256,12 @@ local function layoutPanel()
 		resizeCanvasMarkers()
 	end
 	local wideMode = viewport.X >= 540
+	lastWideMode = wideMode
 	if not userToggledLegend then
 		legendOpen = wideMode
 	end
+	updateHeaderMetrics()
+	updateFocusOrder(wideMode)
 
 	local dockedLegend = wideMode and legendOpen
 	local baseW = MAP_SIZE + 24 + (if dockedLegend then LEGEND_WIDTH else 0)
@@ -1370,6 +1438,8 @@ local function updatePinVisuals()
 		pinScale.Scale = 1
 		routeLine.Visible = false
 		clearPinBtn.Visible = false
+		updateHeaderMetrics()
+		updateFocusOrder(lastWideMode)
 		pinReadout.Text = "Tap map to set pin"
 		pinReadout.TextColor3 = pal.INFO_TEXT
 		pinReadoutStroke.Color = pal.INFO_TEXT
@@ -1381,6 +1451,8 @@ local function updatePinVisuals()
 	local waypointVisible = MapZones.isPinVisible(pinFilters, "waypoint")
 	pinMarker.Visible = waypointVisible
 	clearPinBtn.Visible = true
+	updateHeaderMetrics()
+	updateFocusOrder(lastWideMode)
 	pinScale.Scale = if waypointVisible then MapZones.pinPulseScale(os.clock(), reduced) else 1
 
 	local character = player.Character
@@ -1766,6 +1838,7 @@ local function toggle()
 		if isReducedMotion() then
 			resetPulseScales()
 		end
+		updateFocusOrder(lastWideMode)
 	else
 		resetPulseScales()
 	end
@@ -1780,6 +1853,15 @@ end)
 UiKit.enforce(gui)
 UiKit.focusOnOpen(panel, function()
 	return close
+end)
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not panel.Visible and UserInputService.GamepadEnabled and button.Visible then
+		task.defer(function()
+			if not panel.Visible and button.Visible then
+				GuiService.SelectedObject = button
+			end
+		end)
+	end
 end)
 
 -- The corner minimap (Minimap.client, LAUNCH_SPECS L5) opens the full map through this.

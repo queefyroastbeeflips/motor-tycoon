@@ -1212,4 +1212,22 @@ if type(CLIENT_SOURCES) == "table" then
 			"GarageInspect restores gamepad focus to HUD Garage toggle button on panel hide"
 		)
 	end
+
+	-- 17. G121: RouteUi empty state, 360x640 safe-area, D-pad NextSelection* & gamepad focus return.
+	local routeSrc = CLIENT_SOURCES["RouteUi.client.luau"] or ""
+	check(
+		UiKit.fitRect(360, 640, 520, 420).fitsSafeArea == true,
+		"RoutePanel (520x420) fits 360x640 mobile safe area"
+	)
+	check(
+		string.find(routeSrc, "EmptyRoutesCard", 1, true) ~= nil
+			and string.find(routeSrc, 'Strings.t("ROUTES_EMPTY")', 1, true) ~= nil,
+		"RouteUi renders EmptyRoutesCard with ROUTES_EMPTY when #rows == 0"
+	)
+	check(
+		string.find(routeSrc, 'UiKit.wireFeedback(openButton, "click")', 1, true) ~= nil
+			and string.find(routeSrc, "close.NextSelectionDown = close", 1, true) ~= nil
+			and string.find(routeSrc, "GuiService.SelectedObject = openButton", 1, true) ~= nil,
+		"RouteUi wires openButton SFX, deterministic close NextSelection*, and focus return"
+	)
 end

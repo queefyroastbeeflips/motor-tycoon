@@ -1,8 +1,10 @@
 -- Route panel (BUILD_QUEUE_V2 V2-2), read only. The server sends the parts of the last stripped wreck, with every
 -- price and recipe already worked out. The "Parts" button stays hidden until the first list arrives, so with the
 -- partRarity flag off a player never sees any of this.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -56,6 +58,7 @@ local openButton = make("TextButton", {
 	Visible = false,
 }, gui)
 round(openButton, 8)
+UiKit.wireFeedback(openButton, "click")
 make(
 	"UITextSizeConstraint",
 	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 18 },
@@ -146,6 +149,10 @@ local close = make("TextButton", {
 round(close, 8)
 make("UITextSizeConstraint", { MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 20 }, close)
 UiKit.wireFeedback(close, "click")
+close.NextSelectionUp = close
+close.NextSelectionDown = close
+close.NextSelectionLeft = close
+close.NextSelectionRight = close
 
 local list = make("ScrollingFrame", {
 	Size = UDim2.new(1, -20, 1, -70),
@@ -183,6 +190,29 @@ local function render(rows: { PartRoutes.Row })
 		if child:IsA("Frame") then
 			child:Destroy()
 		end
+	end
+	if #rows == 0 then
+		local emptyCard = make("Frame", {
+			Name = "EmptyRoutesCard",
+			LayoutOrder = 1,
+			Size = UDim2.new(1, -8, 0, 56),
+			BackgroundColor3 = pal.ROW,
+		}, list)
+		round(emptyCard, 6)
+		make("TextLabel", {
+			Name = "EmptyText",
+			Size = UDim2.new(1, -16, 1, -8),
+			Position = UDim2.fromOffset(8, 4),
+			BackgroundTransparency = 1,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			TextWrapped = true,
+			TextColor3 = pal.MUTED,
+			TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY),
+			Font = F.BOLD,
+			Text = Strings.t("ROUTES_EMPTY"),
+		}, emptyCard)
+		return
 	end
 	for order, row in rows do
 		local card = make("Frame", {
@@ -236,7 +266,19 @@ UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return close
 end)
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not frame.Visible and openButton.Visible and UserInputService.GamepadEnabled then
+		task.defer(function()
+			if not frame.Visible and openButton.Visible then
+				GuiService.SelectedObject = openButton
+			end
+		end)
+	end
+end)
 openButton.Activated:Connect(function()
+	if not frame.Visible and #lastRows == 0 then
+		render(lastRows)
+	end
 	frame.Visible = not frame.Visible
 end)
 close.Activated:Connect(function()

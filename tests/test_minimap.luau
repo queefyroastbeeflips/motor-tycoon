@@ -393,6 +393,35 @@ do
 	)
 end
 
+-- G121: MapScreen & Minimap 360x640 safe-area layout, header overlap guard, SFX & D-pad NextSelection* focus
+if type(CLIENT_SOURCES) == "table" then
+	local minimapSrc = CLIENT_SOURCES["Minimap.client.luau"] or ""
+	local mapSrc = CLIENT_SOURCES["MapScreen.client.luau"] or ""
+	check(
+		string.find(minimapSrc, 'UiKit.wireFeedback(ring, "click")', 1, true) ~= nil,
+		"Minimap ring wires click audio feedback"
+	)
+	check(
+		string.find(mapSrc, "narrowPortrait", 1, true) ~= nil
+			and string.find(mapSrc, "UDim2.new(1, -14, 0, 166)", 1, true) ~= nil,
+		"MapScreen places MapButton inside 360x640 narrow portrait safe area instead of x=370"
+	)
+	check(
+		string.find(mapSrc, "updateHeaderMetrics", 1, true) ~= nil
+			and string.find(mapSrc, "updateFocusOrder", 1, true) ~= nil
+			and string.find(mapSrc, "UiKit.wireFocusOrder(filterButtons", 1, true) ~= nil
+			and string.find(mapSrc, "GuiService.SelectedObject = button", 1, true) ~= nil,
+		"MapScreen updates header metrics around ClearPin, wires D-pad NextSelection*, and restores MapButton focus"
+	)
+	check(
+		string.find(mapSrc, 'UiKit.wireFeedback(button, "click")', 1, true) ~= nil
+			and string.find(mapSrc, 'UiKit.wireFeedback(legendToggle, "click")', 1, true) ~= nil
+			and string.find(mapSrc, 'UiKit.wireFeedback(clearPinBtn, "click")', 1, true) ~= nil
+			and string.find(mapSrc, 'UiKit.wireFeedback(close, "click")', 1, true) ~= nil,
+		"MapScreen header and toggle buttons wire click feedback"
+	)
+end
+
 -- G85: pure minimap chrome clearance across 100 / 120 / 170 sizes
 for _, sizePx in { 100, 120, 170 } do
 	local clearance = MapZones.minimapClearance(sizePx)
