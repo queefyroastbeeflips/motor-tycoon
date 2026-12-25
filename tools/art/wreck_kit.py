@@ -46,6 +46,13 @@ def deform(obj, seed, level, crush_start=0.55, sag=0.35, jitter=0.09):
         v.co += Vector((rnd.uniform(-n, n), rnd.uniform(-n, n), rnd.uniform(-n, n)))
 
 
+def _ensure_uv_and_materials(obj, mat=None):
+    """Recompute box-projected [0, 1] UVs after deformation/decimation and keep non-null material slots."""
+    while obj.data.uv_layers:
+        obj.data.uv_layers.remove(obj.data.uv_layers[0])
+    return ck.ensure_uv_and_materials(obj, mat)
+
+
 def build(name, car, seed, out, variant=None):
     suffix, body_lvl, trim_lvl, crush_start, sag, jitter = variant if variant else ("", 0.55, 0.35, 0.55, 0.35, 0.09)
     export_name = f"{name}{suffix}"
@@ -62,10 +69,14 @@ def build(name, car, seed, out, variant=None):
     if "Trim" in keep:
         deform(keep["Trim"], seed + 1, trim_lvl, crush_start, sag * 0.75, jitter * 0.75)
         ck.clean_mesh(keep["Trim"], smooth=True)
+        _ensure_uv_and_materials(keep["Trim"])
     if "Interior" in keep:
         ck.clean_mesh(keep["Interior"])
+        _ensure_uv_and_materials(keep["Interior"])
+    rust_mat = ck.material("rust", RUST[seed % len(RUST)], 0.9, 0.2)
     keep["Body"].data.materials.clear()
-    keep["Body"].data.materials.append(ck.material("rust", RUST[seed % len(RUST)], 0.9, 0.2))
+    keep["Body"].data.materials.append(rust_mat)
+    _ensure_uv_and_materials(keep["Body"], rust_mat)
     tri = ck.export({f"{export_name}_{k}": o for k, o in keep.items()}, out, "Wreck")
     # a cheap background version: body only, decimated to about a third
     lite = keep["Body"].copy()
@@ -77,6 +88,7 @@ def build(name, car, seed, out, variant=None):
     bpy.context.view_layer.objects.active = lite
     bpy.ops.object.modifier_apply(modifier="d")
     ck.clean_mesh(lite, smooth=True)
+    _ensure_uv_and_materials(lite, rust_mat)
     tri += ck.export({f"{export_name}_Lite": lite}, out, "Wreck")
     bpy.data.objects.remove(lite, do_unlink=True)
     return keep, tri
@@ -167,6 +179,7 @@ def render_sheet(sheet_path, cars=None, samples=24, wrecks_dir=None, lod_dir=Non
                     o.rotation_euler[2] = math.radians(-18)
                     o.data.materials.clear()
                     o.data.materials.append(mat_by_part[part])
+                    _ensure_uv_and_materials(o, mat_by_part[part])
 
     world = bpy.data.worlds.new("w")
     world.use_nodes = True

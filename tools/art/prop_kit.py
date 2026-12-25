@@ -18,8 +18,10 @@ box = ck.box  # box(bm, x0, x1, y0, y1, z0, z1) in the game frame
 
 def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False, recalc_normals=True):
     o = ck.new_obj(name, bm)
-    o.data.materials.append(ck.material(name, rgb, rough, metal))
+    mat = ck.material(name, rgb, rough, metal)
+    o.data.materials.append(mat)
     ck.finish(o, bevel, smooth=smooth, recalc_normals=recalc_normals)
+    ck.ensure_uv_and_materials(o, mat)
     return o
 
 
@@ -444,8 +446,9 @@ def wreck():
     bpy.ops.wm.obj_import(filepath=WRECK_FILE, forward_axis="NEGATIVE_Z", up_axis="Y")
     shell = [o for o in bpy.data.objects if o not in before][0]
     shell.name = "Shell"
+    shell_mat = ck.material("Shell", (0.46, 0.22, 0.14), 0.85, 0.35)
     shell.data.materials.clear()
-    shell.data.materials.append(ck.material("Shell", (0.46, 0.22, 0.14), 0.85, 0.35))
+    shell.data.materials.append(shell_mat)
     bpy.context.view_layer.objects.active = shell
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
@@ -456,6 +459,7 @@ def wreck():
     shell.select_set(True)
     bpy.ops.object.transform_apply(location=True)
     ck.clean_mesh(shell, smooth=True)
+    ck.ensure_uv_and_materials(shell, shell_mat)
     bm2 = bmesh.new()
     for sx in (-2.6, 2.6):
         for z in (-3.8, 3.8):
@@ -490,13 +494,15 @@ def rust_patches(shell, seed=7, blobs=9, lift=0.03):
                 pass
     src.free()
     mesh = bpy.data.meshes.new("RustMesh")
-    out.to_mesh(mesh)
+    ck._bm_to_mesh_keep_mats(out, mesh)
     out.free()
     obj = bpy.data.objects.new("Rust", mesh)
     bpy.context.scene.collection.objects.link(obj)
-    obj.data.materials.append(ck.material("Rust", (0.1, 0.04, 0.025), 0.95, 0.1))
+    rust_mat = ck.material("Rust", (0.1, 0.04, 0.025), 0.95, 0.1)
+    obj.data.materials.append(rust_mat)
     # Rust patches are open lifted sheets; preserve outward shell normals while merging duplicates.
     ck.clean_mesh(obj, recalc_normals=False, smooth=False)
+    ck.ensure_uv_and_materials(obj, rust_mat)
     return obj
 
 
