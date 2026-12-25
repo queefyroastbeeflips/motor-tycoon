@@ -69,8 +69,10 @@ do
 	local function layoutTimer()
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 		local narrow = view.X < 500
 		local compact = view.X < 1100
+		local timerH = math.clamp(math.floor(36 * (0.6 + 0.4 * scale) + 0.5), 36, 42)
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(18))
 		if narrow then
@@ -78,15 +80,17 @@ do
 			local timerW = math.clamp(view.X - leftMargin - 144, 176, 208)
 			label.AnchorPoint = Vector2.new(0, 0)
 			label.Position = UDim2.fromOffset(leftMargin, 104)
-			label.Size = UDim2.fromOffset(timerW, 36)
+			label.Size = UDim2.fromOffset(timerW, timerH)
 		elseif compact then
+			local timerW = math.clamp(math.floor(220 * (0.5 + 0.5 * scale) + 0.5), 220, 264)
 			label.AnchorPoint = Vector2.new(0.5, 0)
 			label.Position = UDim2.new(0.5, 0, 0, 104)
-			label.Size = UDim2.fromOffset(220, 36)
+			label.Size = UDim2.fromOffset(timerW, timerH)
 		else
+			local timerW = math.clamp(math.floor(260 * scale + 0.5), 260, 364)
 			label.AnchorPoint = Vector2.new(0.5, 0)
 			label.Position = UDim2.new(0.5, 0, 0, 64)
-			label.Size = UDim2.fromOffset(260, 36)
+			label.Size = UDim2.fromOffset(timerW, timerH)
 		end
 	end
 	local function bindCamera(camera: Camera?)

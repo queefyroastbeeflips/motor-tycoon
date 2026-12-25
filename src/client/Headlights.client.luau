@@ -215,17 +215,25 @@ end
 local function layoutTouchButtons()
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
-	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 18)
+	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local textPx = math.clamp(UiKit.fontSize(15), minText, 21)
+	local btnW = math.clamp(math.floor(64 * (0.65 + 0.35 * scale) + 0.5), 64, 74)
+	local btnH = math.clamp(math.floor(44 * (0.75 + 0.25 * scale) + 0.5), 44, 48)
+	button.Size = UDim2.fromOffset(btnW, btnH)
+	horn.Size = UDim2.fromOffset(btnW, btnH)
 	button.TextSize = textPx
 	horn.TextSize = textPx
 	if compactTouch then
 		-- Clear both bottom-right vehicle gas/jump thumb controls (y >= -148) and top-right HUD boards.
 		button.Position = UDim2.new(1, -16, 1, -160)
-		horn.Position = UDim2.new(1, -88, 1, -160)
+		horn.Position = UDim2.new(1, -(16 + btnW + 8), 1, -160)
 	else
-		button.Position = UDim2.new(1, -24, 1, -242)
-		horn.Position = UDim2.new(1, -96, 1, -242)
+		local runPx = math.clamp(math.floor(64 * (0.75 + 0.25 * scale) + 0.5), 64, 70)
+		local bottomY = -(170 + runPx + 8)
+		button.Position = UDim2.new(1, -24, 1, bottomY)
+		horn.Position = UDim2.new(1, -(24 + btnW + 8), 1, bottomY)
 	end
 end
 

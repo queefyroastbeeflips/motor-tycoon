@@ -89,15 +89,24 @@ end
 local function layoutSprint()
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
-	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 19)
+	local lifted = viewport.X < 1530
+	local btnPx = if compactTouch
+		then 64
+		else math.clamp(math.floor(64 * (0.75 + 0.25 * scale) + 0.5), 64, 70)
+	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	button.Size = UDim2.fromOffset(btnPx, btnPx)
+	button.TextSize = math.clamp(UiKit.fontSize(16), minText, if compactTouch then 20 else 22)
+	bar.Size =
+		UDim2.fromOffset(math.clamp(math.floor(160 * (0.7 + 0.3 * scale) + 0.5), 160, 180), 8)
 	if compactTouch then
 		-- Clear Roblox bottom-right jump button (y >= -146) and compact centered HudBar.
 		button.Position = UDim2.new(1, -16, 1, -158)
 		bar.Position = UDim2.new(0.5, 0, 1, -134)
 	else
 		button.Position = UDim2.new(1, -24, 1, -170)
-		bar.Position = UDim2.new(0.5, 0, 1, -90)
+		bar.Position = UDim2.new(0.5, 0, 1, if lifted then -134 else -90)
 	end
 end
 

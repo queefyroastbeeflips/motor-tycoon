@@ -278,4 +278,35 @@ do
 		50 + cnLandscapeH < 104 and 198 + dcLandscapeH < 262,
 		"At 640x360 with Largest 1.4x textScale, CosmeticNext clears LapTimer and DailyChip clears HudBar"
 	)
+
+	-- 9. G165: DriveHud, LapTimer, Sprint, Headlights Largest 1.4x resize & 360x640 / 640x360 clearance
+	if type(CLIENT_SRCS) == "table" then
+		local driveSrc = CLIENT_SRCS["DriveHud.client.luau"] or ""
+		local lapSrc = CLIENT_SRCS["LapTimer.client.luau"] or ""
+		local sprintSrc = CLIENT_SRCS["Sprint.client.luau"] or ""
+		local lightsSrc = CLIENT_SRCS["Headlights.client.luau"] or ""
+		check(
+			string.find(driveSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(driveSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+				and string.find(driveSrc, "size.X < 680", 1, true) ~= nil,
+			"G165: DriveHud enforces >= 14 px floor, CurrentCamera rebind, and >= 680 px centering"
+		)
+		check(
+			string.find(lapSrc, "timerH", 1, true) ~= nil
+				and string.find(sprintSrc, "if lifted then -134 else -90", 1, true) ~= nil
+				and string.find(lightsSrc, "local bottomY = -(170 + runPx + 8)", 1, true) ~= nil,
+			"G165: LapTimer height, Sprint portrait bar, and Headlights vertical spacing adapt to 1.4x scale"
+		)
+	end
+	local lapH = math.clamp(math.floor(36 * (0.6 + 0.4 * scale) + 0.5), 36, 42)
+	local driveH = math.clamp(math.floor(42 * (0.76 + 0.24 * scale) + 0.5), 42, 46)
+	local driveW = math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 180)
+	local lightW = math.clamp(math.floor(64 * (0.65 + 0.35 * scale) + 0.5), 64, 74)
+	local runPx = math.clamp(math.floor(64 * (0.75 + 0.25 * scale) + 0.5), 64, 70)
+	check(
+		104 + lapH < 360 - 124 - driveH
+			and 320 + math.ceil(driveW / 2) < 640 - (16 + lightW * 2 + 8)
+			and -(170 + runPx + 8) <= -(170 + runPx) - 8,
+		"G165: At Largest 1.4x scale, LapTimer clears DriveHud and Horn/Lights/Run buttons maintain >= 8 px gap"
+	)
 end

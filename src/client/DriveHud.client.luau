@@ -92,10 +92,28 @@ local function applyPalette()
 end
 
 local function applyTextScale()
-	number.TextSize = math.clamp(UiKit.fontSize(22), 20, 26)
-	local bodyPx = math.clamp(UiKit.fontSize(UiKit.MIN_READABLE_TEXT), UiKit.MIN_READABLE_TEXT, 16)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
+	local minLabelPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local numPx = math.clamp(UiKit.fontSize(22), 22, 28)
+	local bodyPx = math.clamp(UiKit.fontSize(minLabelPx), minLabelPx, 18)
+	local panelW = math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 180)
+	local panelH = math.clamp(math.floor(42 * (0.76 + 0.24 * scale) + 0.5), 42, 46)
+	local numW = math.clamp(math.floor(44 * (0.2 + 0.8 * scale) + 0.5), 44, 58)
+	local unitW = math.clamp(math.floor(36 * (0.3 + 0.7 * scale) + 0.5), 36, 46)
+	local unitX = 10 + numW + 4
+	local stateX = unitX + unitW
+	local stateW = math.max(40, panelW - stateX - 8)
+	panel.Size = UDim2.fromOffset(panelW, panelH)
+	number.Position = UDim2.fromOffset(10, 3)
+	number.Size = UDim2.fromOffset(numW, 30)
+	number.TextSize = numPx
+	unit.Position = UDim2.fromOffset(unitX, 8)
+	unit.Size = UDim2.fromOffset(unitW, 22)
 	unit.TextSize = bodyPx
+	state.Position = UDim2.fromOffset(stateX, 8)
+	state.Size = UDim2.fromOffset(stateW, 22)
 	state.TextSize = bodyPx
+	track.Position = UDim2.new(0, 10, 1, -8)
 end
 
 applyPalette()
@@ -121,7 +139,7 @@ local function place(): boolean
 	local camera = Workspace.CurrentCamera
 	local size = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
 	local phone = UserInputService.TouchEnabled and size.Y < 500
-	local centered = phone or size.X < 600
+	local centered = phone or size.X < 680
 	local lifted = size.X < 1530 -- the bottom bar moves up on narrow screens (see init)
 	panel.AnchorPoint = Vector2.new(if centered then 0.5 else 1, 1)
 	panel.Position = UDim2.new(0.5, if centered then 0 else -140, 1, if lifted then -124 else -82)
@@ -135,6 +153,26 @@ local function place(): boolean
 		end
 	end
 	return true
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				place()
+			end)
+		end
+		place()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
 end
 
 RunService.RenderStepped:Connect(function()

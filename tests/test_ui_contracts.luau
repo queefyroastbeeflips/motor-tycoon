@@ -1426,4 +1426,24 @@ if type(CLIENT_SOURCES) == "table" then
 			"G162: YardPrompts rebinds CurrentCamera and clamps compact-phone prompt coordinates"
 		)
 	end
+
+	-- 23. G165: DriveHud, LapTimer, Sprint, and Headlights PreferredTextSize (1.4x) & CurrentCamera rebind.
+	for _, hudScript in
+		{
+			"DriveHud.client.luau",
+			"LapTimer.client.luau",
+			"Sprint.client.luau",
+			"Headlights.client.luau",
+		}
+	do
+		local hudSrc = CLIENT_SOURCES[hudScript] or ""
+		check(
+			string.find(hudSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(hudSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+				and string.find(hudSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+			"G165: "
+				.. hudScript
+				.. " wires PreferredTextSize, CurrentCamera rebind, and >= 14 px MIN_BODY_TEXT"
+		)
+	end
 end
