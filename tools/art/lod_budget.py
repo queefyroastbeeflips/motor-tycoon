@@ -353,7 +353,10 @@ def render_contact_sheet(lod_records, sheet_path):
     sun.data.energy = 3.2
     sun.rotation_euler = (0.85, 0.25, 0.65)
     bpy.context.scene.collection.objects.link(sun)
-    bpy.ops.mesh.primitive_plane_add(size=320, location=(0, 0, -0.02))
+    span_x = max(cols * spacing_x, 80.0)
+    span_z = max(rows * spacing_z, 80.0)
+    ground_size = max(320.0, span_z * 2.2)
+    bpy.ops.mesh.primitive_plane_add(size=ground_size, location=(0, 0, -0.02))
     bpy.context.object.data.materials.append(ck.material("ground", (0.42, 0.40, 0.36), 0.95))
     os.makedirs(os.path.dirname(sheet_path), exist_ok=True)
     if small_batch and lod_records:
@@ -362,9 +365,12 @@ def render_contact_sheet(lod_records, sheet_path):
         look_at = Vector((0, 0, max_dim * 0.45))
         sk.render(sheet_path, 1600, 960, cam_loc, look_at, lens=36, samples=24)
     else:
-        cam_y = -max(82.0, rows * 20.0)
-        cam_z = max(46.0, rows * 12.0)
-        sk.render(sheet_path, 1600, 960, Vector((0, cam_y, cam_z)), Vector((0, 0, 2)), lens=36, samples=24)
+        # Place the camera far enough back along -Y / +Z so both the front and back rows stay inside the 16:9.6 FOV.
+        dist = max(span_z * 1.45, span_x * 1.35)
+        cam_y = -dist * 0.92
+        cam_z = dist * 0.58
+        look_at = Vector((0, -spacing_z * 0.45, 2))
+        sk.render(sheet_path, 1600, 960, Vector((0, cam_y, cam_z)), look_at, lens=32, samples=24)
 
 
 def inspect_existing_lods(targets, lod_dir, check_orphans=False):
@@ -434,6 +440,51 @@ def audit_lod_offsets(lod_records, missing=None, orphans=None, max_drift=MAX_LOD
     if not drifts and not missing and not orphans:
         print("Status: OK (0 errors; all checked LODs match source min_y within tolerance)")
     return drifts
+
+
+def audit_headroom_and_geometry(limits, lod_records):
+    sys.path.insert(0, os.path.dirname(__file__))
+    import mesh_bounds as mb  # noqa: E402
+
+    max_chunk = limits.get("MAX_PARTS_PER_CHUNK", 1500)
+    road_reserve = max_chunk // 3
+    non_road_headroom = max_chunk - road_reserve
+
+    over_tri_budget = []
+    geom_issues = []
+    min_pre_cap = max_chunk
+    orig_parts = 0
+    for rec in lod_records:
+        group = rec["group"]
+        budget = KIT_TRI_BUDGET.get(group, 3500)
+        lod_tris = rec["lod"]["tris"]
+        if lod_tris > budget:
+            over_tri_budget.append((rec["kit"], group, lod_tris, budget))
+        full_parts = max(1, rec["orig"]["full_parts"])
+        orig_parts += full_parts
+        min_pre_cap = min(min_pre_cap, max_chunk // full_parts)
+        g = mb.audit_obj_geometry(rec["lod"]["path"])
+        if g["dup_verts"] or g["degen_faces"] or g["zero_normals"]:
+            geom_issues.append((rec["kit"], g["dup_verts"], g["degen_faces"], g["zero_normals"]))
+
+    parts_saved = orig_parts - len(lod_records)
+    print("\n=== MapBudget Chunk-Cap Headroom & LOD Geometry Audit ===")
+    print(
+        f"Chunk cap: {max_chunk} parts | Road ceiling (MAX_PARTS_PER_CHUNK/3): {road_reserve} | "
+        f"Remaining non-road chunk headroom: {non_road_headroom} parts"
+    )
+    print(
+        f"Per-kit capacity: min {min_pre_cap} -> {max_chunk} parts/chunk "
+        f"({max_chunk / max(1, min_pre_cap):.1f}x worst-case gain) | "
+        f"Multi-part compression: {orig_parts} -> {len(lod_records)} MeshParts ({parts_saved} parts saved)"
+    )
+    if over_tri_budget:
+        print(f"OVER TRI BUDGET ({len(over_tri_budget)}): {over_tri_budget}")
+    if geom_issues:
+        print(f"LOD GEOMETRY ISSUES ({len(geom_issues)}): {geom_issues}")
+    if not over_tri_budget and not geom_issues:
+        print("Headroom & Geometry Status: OK (0 tri-budget overflows, 0 dup verts, 0 degen faces, 0 zero normals)")
+    return over_tri_budget, geom_issues
 
 
 def print_summary(limits, summary, lod_records, missing=None, orphans=None):
@@ -555,10 +606,11 @@ def main(argv=None):
         render_contact_sheet(lod_records, args.sheet)
 
     drifts = print_summary(limits, summary, lod_records, missing=missing, orphans=orphans)
-    if drifts or missing or orphans:
+    over_tri_budget, geom_issues = audit_headroom_and_geometry(limits, lod_records)
+    if drifts or missing or orphans or over_tri_budget or geom_issues:
         raise SystemExit(
-            f"LOD ground/origin audit failed: {len(drifts)} drift(s), "
-            f"{len(missing)} missing, {len(orphans)} orphan(s)."
+            f"LOD audit failed: {len(drifts)} drift(s), {len(missing)} missing, "
+            f"{len(orphans)} orphan(s), {len(over_tri_budget)} tri overflow(s), {len(geom_issues)} geometry issue(s)."
         )
 
 
