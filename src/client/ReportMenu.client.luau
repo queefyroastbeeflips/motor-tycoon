@@ -501,7 +501,7 @@ local function applyTextScale()
 	title.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.TITLE)
 	statusLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	close.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
-	open.TextSize = math.clamp(UiKit.fontSize(UiKit.TYPE_SCALE.BODY), UiKit.MIN_READABLE_TEXT, 19)
+	open.TextSize = math.clamp(UiKit.fontSize(UiKit.TYPE_SCALE.BODY), UiKit.MIN_BODY_TEXT, 20)
 	syncListBounds()
 	if card.Visible then
 		render()

@@ -104,4 +104,12 @@ if type(CLIENT_SOURCES) == "table" then
 				~= nil,
 		"G156: AudioFx debounces rapid cues/clicks, frees destroyed hooks, and scales SoundButton on PreferredTextSize"
 	)
+	local reportSrc = CLIENT_SOURCES["ReportMenu.client.luau"] or ""
+	check(
+		string.find(audioSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(audioSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(reportSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(reportSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+		"G179: AudioFx & ReportMenu replace 11 px MIN_READABLE_TEXT with >= 14 px MIN_BODY_TEXT"
+	)
 end

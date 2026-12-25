@@ -391,13 +391,20 @@ button.BackgroundColor3 = UiKit.PALETTE.BLUE
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
 button.TextTruncate = Enum.TextTruncate.AtEnd
-button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 20)
+button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 22)
 button.Text = Strings.t("AUDIO_ON")
 button.Parent = gui
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+buttonStroke.Thickness = 1.5
+buttonStroke.Transparency = 0.25
+buttonStroke.Color = UiKit.PALETTE.GOLD
+buttonStroke.Parent = button
 local function applyButtonPalette()
 	local pal = UiKit.PALETTE
 	button.BackgroundColor3 = pal.BLUE
 	button.TextColor3 = pal.TEXT
+	buttonStroke.Color = pal.GOLD
 end
 applyButtonPalette()
 UiKit.onPaletteChanged(applyButtonPalette)
@@ -405,7 +412,10 @@ UiKit.onPaletteChanged(applyButtonPalette)
 local function layoutSoundButton()
 	local camera = workspace.CurrentCamera
 	local short = camera ~= nil and camera.ViewportSize.Y < 500
-	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 20)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
+	button.Size =
+		UDim2.fromOffset(math.clamp(math.floor(110 * (0.7 + 0.3 * scale) + 0.5), 110, 126), 44)
+	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 22)
 	button.Position = UDim2.fromOffset(12, if short then 152 else 292)
 end
 do

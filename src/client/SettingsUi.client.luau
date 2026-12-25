@@ -65,7 +65,7 @@ local function constrainText(obj: TextLabel | TextButton, maxPx: number, minPx: 
 	local target: any = obj
 	target.TextScaled = true
 	target.TextTruncate = Enum.TextTruncate.AtEnd
-	local floorPx = minPx or UiKit.MIN_READABLE_TEXT
+	local floorPx = minPx or UiKit.MIN_BODY_TEXT
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = math.max(floorPx, UiKit.fontSize(maxPx))
 	limit.MinTextSize = floorPx
@@ -90,16 +90,40 @@ pad(button, 6, 6)
 constrainText(button, 16)
 UiKit.wireFeedback(button, "click")
 
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+buttonStroke.Thickness = 1.5
+buttonStroke.Transparency = 0.25
+buttonStroke.Color = UiKit.PALETTE.GOLD
+buttonStroke.Parent = button
+
 -- Under the Sound button (y 292), same column; short screens follow the other corner buttons up.
-do
+local function layoutButton()
 	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 256 else 344)
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
+	button.Size = UDim2.fromOffset(
+		math.clamp(math.floor(110 * (0.7 + 0.3 * scale) + 0.5), 110, 126),
+		CONTROL_SIZE
+	)
+	button.Position = UDim2.fromOffset(12, if short then 256 else 344)
+end
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
 		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutButton)
+		end
+		layoutButton()
 	end
+	bindCamera(workspace.CurrentCamera)
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(workspace.CurrentCamera)
+	end)
 end
 
 local panel = Instance.new("Frame")
@@ -341,7 +365,7 @@ feedbackLabel.Size = UDim2.new(1, -6, 0, 0)
 feedbackLabel.AutomaticSize = Enum.AutomaticSize.Y
 feedbackLabel.BackgroundTransparency = 1
 feedbackLabel.Font = F.BODY
-feedbackLabel.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+feedbackLabel.TextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 feedbackLabel.TextWrapped = true
 feedbackLabel.TextXAlignment = Enum.TextXAlignment.Left
 feedbackLabel.TextColor3 = UiKit.PALETTE.GOLD
@@ -431,12 +455,12 @@ do
 	pad(box, 8, 8)
 	local boxLimit = Instance.new("UITextSizeConstraint")
 	boxLimit.MaxTextSize = UiKit.fontSize(15)
-	boxLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	boxLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	boxLimit.Parent = box
 	table.insert(scaledConstraints, {
 		constraint = boxLimit,
 		baseMax = 15,
-		minPx = UiKit.MIN_READABLE_TEXT,
+		minPx = UiKit.MIN_BODY_TEXT,
 	})
 	codeBox = box
 
@@ -492,6 +516,7 @@ local function applyPalette()
 		actBtn.BackgroundColor3 = pal.ROW_ACTIVE
 		actBtn.TextColor3 = pal.TEXT
 	end
+	buttonStroke.Color = pal.GOLD
 	resetBtn.BackgroundColor3 = pal.RED
 	resetBtn.TextColor3 = pal.TEXT
 	codeBox.BackgroundColor3 = pal.INK
@@ -509,8 +534,8 @@ local function applyTextScale()
 	for _, entry in scaledConstraints do
 		entry.constraint.MaxTextSize = math.max(entry.minPx, UiKit.fontSize(entry.baseMax))
 	end
-	feedbackLabel.TextSize =
-		math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(UiKit.MIN_READABLE_TEXT))
+	feedbackLabel.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	layoutButton()
 	local headerH = math.max(26, UiKit.fontSize(16) + 10)
 	for _, header in sectionHeaders do
 		header.Size = UDim2.new(1, -6, 0, headerH)

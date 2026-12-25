@@ -75,4 +75,11 @@ then
 		string.find(settingsSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil,
 		"G151: SettingsUi connects scrollIntoView on SettingsList ScrollingFrame"
 	)
+	check(
+		string.find(settingsSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(settingsSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(settingsSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+			and string.find(settingsSrc, "buttonStroke.Color = pal.GOLD", 1, true) ~= nil,
+		"G179: SettingsUi enforces >= 14 px MIN_BODY_TEXT floor, CurrentCamera rebind, and GOLD button stroke"
+	)
 end
