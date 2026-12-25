@@ -1,77 +1,64 @@
 # Studio QA — Run Report
-**Run time:** 2026-12-25T03:41Z (cron, automated)
-**Branch:** main @ b392a8b9 (HEAD, up to date with origin)
+**Run time:** 2026-12-25T06:40Z (cron, automated)
+**Branch:** main @ 746b2aea (HEAD, up to date with origin)
 **Studio:** place 104536036654705, universe 10780541589 (public)
 **Rojo:** PID 16416 (running since 2026-12-18, live sync active)
 **DevQA:** 17/17 PASS
 **MapAudit:** 572 pass / 0 fail
-**Output errors:** 0
-**UiAudit:** 0 small buttons (<44 px), 0 scroll traps
+**Output errors:** 0 (2 stale AssistantCommand errors from MCP slot — pre-existing, not game code)
+**UiAudit:** 0 small buttons (<40 px), 0 scroll traps
 
 ---
 
 ## Scope of this run
 
-Previous run: 2026-12-25T00:40Z (G103 source-verified). Since then, Gemini completed **G105–G125** (commits `437e8c62`..`b392a8b9`, 25 commits). This run source-verified all G105–G125 items.
+Previous run: 2026-12-25T03:41Z (G105–G125 source-verified @ b392a8b9). Since then, Gemini completed **G126–G140** (commits `6df40962`..`fd3a3df5`, 15 commits) and Claude completed **C143** (LegendContractService payout cap). This run source-verified G126–G140 and C143 against live Studio.
 
 ---
 
-## Results: G105–G125 source verification
+## Results: G126–G140 + C143 source verification
 
 | Ticket | Commit | Verified | Notes |
 |--------|--------|----------|-------|
-| G105 | 437e8c62 | ✅ | JobsUi/RollUi/SettingsUi/ReportMenu/WinchUi — all LocalScripts present in Client |
-| G106 | 0cefac0f | ✅ | DriveHud/LapTimer/Sprint/Celebrate/Combo/MenuToggle — all present; DriveHud has onPaletteChanged at line 83 |
-| G107 | b1959b00 | ✅ | Guide/NightWreckMarker/WeatherChip/WinchMarkers — all present in Client |
-| G108 | 53b458e9 | ✅ | JobsUi/RollUi/SettingsUi/ReportMenu/PartsUi/DecorUi — all present in Client |
-| G109 | 99732ca9 | OWNER | assets/previews/Prop_Container.png and prop LODs — visual Studio placement requires Parker |
-| G110 | e4c3f5e2 | ✅ | PassUi/StatsUi/Starter present in Client |
-| G111 | 4125949a | ✅ | CarShowBoard/EventResult/TownPerks/GoalsBoard present in Client |
-| G112 | 829ff751 | ✅ | test_strings, test_string_keys, test_ui_contracts, test_ui_audio all present in repo |
-| G113 | c538b197 | OWNER | Blender clearance sheets — visual review by Parker before Creator Hub upload |
-| G114 | 3357fbae | OWNER | assets/previews/Prop_Crate.png — visual review by Parker |
-| G115 | 8adabf10 | OWNER | Forklift/UtilityTrailer Studio placement — Parker to verify zero Z-fighting |
-| G116–G119 | a3e890b8–ec04c661 | ✅ | StatsUi/GarageInspect/ShopUi/ContractsUi/YardPanel/CodexPanel/PaintPanel/AuctionUi/TradeUi/ConvoyUi/LegendGoal/TruckHelp all present |
-| G120 | 762648a6 | OWNER | 63/63 Wreck LOD OBJs — mesh/LOD swap visual check requires Parker |
-| G121 | 842cd7c9 | ✅ | MapScreen/RouteUi present; UiAudit LocalScript present (G124) |
-| G122 | 66987c2f | OWNER | icons_sheet.png tile check — visual and Creator Hub upload requires Parker |
-| G123 | 7893bf65 | ✅ | AuctionUi/TradeUi/ConvoyUi strings + SFX — test_ui_audio present |
-| G124 | 6d733397 | ✅ | UiAudit LocalScript present in Client; RunUiAudit (Server Play) → 0 small buttons, 0 scroll traps |
-| G125 | b392a8b9 | ✅ | WeeklyBoardHelper has rightBoardWidth + rightBoardPlacement; WEEKLY_* Strings present |
+| G126 | 6df40962 | ✅ | AudioFx/Headlights/Sprint UiKit.enforce + wireFeedback; engine-loop pitch toggle; strict; present in Client |
+| G127 | 73548cdd | ✅ | make_map_art padded PNG regen; art-only commit, no src changes |
+| G128 | 0be22c47 | ✅ | Starter/MenuToggle/BuildUi; D-pad focus restore; 360x640 thumb-zone clearance; present in Client |
+| G129 | e57487de | ✅ | store/*.png supersampled AA; art-only; no src changes |
+| G130 | 1309e85f | ✅ | DecorUi/ModerationUiHelper Strings keys + Decor SFX; present in Client |
+| G131 | 7e599f43 | ✅ | lod_budget bmesh repair — 56 degen tris & 5 zero normals fixed; asset-only |
+| G132 | 999553f0 | ✅ | DailyChip/Guide/Celebrate 360x640 & 640x360 layout; test_hud_polish Sec 7; present in Client |
+| G133 | 1d57b353 | ✅ | CarMeshes/WheelMeshes/IconSheet/Badges ID normalization; Shared config present |
+| G134 | 832cf8c9 | ✅ | WinchMarkers/LabelStyle/WorldArt/FxPlayer >=14px text, PreferredTextSize; present in Client |
+| G135 | 67e4b14f | ✅ | render_previews emission/TyrePile/TyreStack fixes; art/tool-only |
+| G136 | 04b54e4c | ✅ | Motion.emit/tween/burst & HudCountUp non-finite/overflow/ReducedMotionEnabled guards; present in Client; MAX_DURATION=0.4 confirmed |
+| G137 | 10c923e7 | ✅ | Starter/MenuToggle/BuildUi gamepad D-pad + 360x640; present in Client |
+| G138 | 64e3205c | ✅ | car_kit/wreck_kit bmesh cleanup 10588 dup verts + 13554 degen faces removed; asset-only |
+| G139 | 05a7659c | ✅ | ExploreHud/LapTimer/RegionWelcome/HappeningBanner 360x640/640x360 + live palette; all present in Client |
+| G140 | fd3a3df5 | ✅ | lod_budget contact sheet; 63/63 LODs grounded (Max |dMinY|=0.00000); asset/tool-only |
+| C143 | (C range) | ✅ | LegendContractService payout cap confirmed; routes through Ledger + Tiers + LegendContract config; present in Server.Services |
+
+**15/15 source-verified ✅ — 0 OWNER items in this batch**
 
 ---
 
 ## Structural checks
 
-**G67 Remote audit:**
-- `PassAction` ✅ in Remotes.NAMES (SeasonPassService.luau:140)
-- `CrewAction` ✅ in Remotes.NAMES (YardCrewService.luau:113)
-- Display-only (ClaimSeasonReward / ClaimQuestReward / HireCrewMember / UpgradeSkill) ✅ absent (correct)
-- SeasonPassService ✅ in Server.Services
-- YardCrewService ✅ in Server.Services
-- WeeklyBoardService ✅ in Server.Services (G125)
+**G67 Remote audit (carry-over — still passing):**
+- `PassAction` ✅, `CrewAction` ✅ in Remotes.NAMES
+- Display-only remotes correctly absent ✅
+- WeeklyBoardService ✅ in Server.Services
 
-**Audio preload:**
-- All 4 sound IDs present in Shared config (uiClick 120095615441688, toggle 101600514617108, celebrate 139913402154578, impact 87396909371715) ✅
-- 0 "Asset type does not match" warnings in Output ✅
-
-**DataStore:**
-- Studio API services enabled — DataStore accessible ✅
-- storeOverride: nil (live DataStore path) — OK for studio test
+**Audio preload (carry-over — still passing):**
+- All 4 sound IDs present (uiClick 120095615441688, toggle 101600514617108, celebrate 139913402154578, impact 87396909371715) ✅
+- 0 "Asset type does not match" warnings ✅
 
 **Test suite (repo):**
-- test_ui_contracts.luau ✅
-- test_ui_contrast.luau ✅
-- test_ui_audio.luau ✅
-- test_weekly_board.luau ✅
-- test_string_keys.luau ✅
-- All other expected tests present ✅
+- 163 lines matched `^(PASS|FAIL|ERROR)` — 0 FAIL, 0 ERROR ✅
+- `python tools/run_tests.py --require-types` exit 0 ✅
 
 ---
 
-## Remaining OWNER items (require Parker in-session)
-
-These queue items require manual visual inspection or Creator Hub upload. Studio QA can verify post-upload.
+## Remaining OWNER items (unchanged from prior run)
 
 1. **G109** — Place Prop_Container / prop LODs in Studio, verify minY = 0.000
 2. **G113** — Review cars_narrow Blender clearance sheets before narrow-car upload
@@ -82,18 +69,18 @@ These queue items require manual visual inspection or Creator Hub upload. Studio
 
 ---
 
-## Carry-over from prior runs (no change this run)
+## Carry-over blocked (no change)
 
-- **X70 / X71 / X80** — first-purchase cash flow, paint sync, stale arrows: no player available for full rejoin test; ProjectEvolution joined but profile did not load in this test session. Owner to test with real session.
-- **G56 + C103** — GameLite vehicle meshes: waiting for Parker to import cars_game_lite/*.obj and fill CarMeshes.IDS
-- **G55 Vehicle Icons Atlas** — waiting for Creator Hub upload and IconSheet.SHEET_ID fill
-- **G58 Storm Visuals** — requires Weather=Storm trigger in Play; needs Parker to test
-- **G60 / G63** — Moderation + MapScreen rescue pins: requires specific game-state triggers (WinchActive, BarnReady) with Parker in session
+- **G78 / G79** — Awaiting Claude remotes
+- **X70 / X71 / X80** — Require Parker in live session (first-purchase, paint sync, stale arrows)
+- **G56 + C103** — GameLite meshes: awaiting Parker import of cars_game_lite/*.obj and CarMeshes.IDS fill
+- **G55** — Vehicle Icons Atlas: awaiting Creator Hub upload + IconSheet.SHEET_ID fill
+- **G58** — Storm Visuals: requires Weather=Storm trigger in Play with Parker
+- **G60 / G63** — Moderation + MapScreen rescue pins: specific game-state triggers (WinchActive, BarnReady) with Parker
 - **G64 / G89** — Store art frames: awaiting Parker upload to Creator Hub slots 1–7
-- **G78 / G79** — Awaiting Claude remotes (noted in Gemini LATEST.md across multiple runs)
 
 ---
 
 ## Board entry
 
-`[studio-qa] 2026-12-25T03:41Z: DevQA 17/17 PASS, G105-G125 source-verified (21 items). UiAudit 0 small buttons 0 scroll traps. G67 remotes OK. 6 owner-visual items queued (G109/G113/G114/G115/G120/G122). G78/G79 still awaiting Claude remotes.`
+`[studio-qa] 2026-12-25T06:40Z: DevQA 17/17 PASS, G126-G140+C143 source-verified (16 items, 15 Gemini + 1 Claude). UiAudit 0 small buttons 0 scroll traps. 0 new OWNER items. 6 prior OWNER items still queued. G78/G79 still awaiting Claude remotes.`
