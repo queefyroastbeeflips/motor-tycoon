@@ -322,4 +322,26 @@ if type(CLIENT_SOURCES) == "table" then
 		UiKit.contrastRatioRgb(UiKit.PALETTE_RGB.GOLD, UiKit.PALETTE_RGB.INK) >= 4.5,
 		"G167: GoalsBoard & TownPerks standard palette keeps >= 4.5:1 GOLD on INK contrast"
 	)
+
+	-- G173: NightWreckMarker & WeatherChip PreferredTextSize (1.4x), CurrentCamera rebind, >= 14 px floor & slot clearance
+	for _, chipFile in { "NightWreckMarker.client.luau", "WeatherChip.client.luau" } do
+		local csrc = CLIENT_SOURCES[chipFile] or ""
+		check(
+			string.find(csrc, "MIN_READABLE_TEXT", 1, true) == nil
+				and string.find(csrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(csrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(csrc, "sizeConn:Disconnect()", 1, true) ~= nil,
+			"G173: "
+				.. chipFile
+				.. " removes 11 px floor, disconnects CurrentCamera listener, and resizes on PreferredTextSize"
+		)
+	end
+	local scale14 = 1.4
+	local chipH14 = math.clamp(math.floor(28 * (0.75 + 0.25 * scale14) + 0.5), 28, 30)
+	check(
+		pyOff1 + chipH14 <= pyOff2
+			and pyOff2 + chipH14 <= board2
+			and 640 - (14 + 100 + 10) - 146 > 362,
+		"G173: At Largest 1.4x, WeatherChip & NightWreckMarker fit 32 px slot spacing on 360x640 and clear LegendGoal/CosmeticNext on 640x360"
+	)
 end

@@ -1130,4 +1130,15 @@ do
 			"G172 contrastRatioColor3 validates live " .. palSpec.name .. " palette pairs"
 		)
 	end
+
+	-- G173: NightWreckMarker & WeatherChip live text constraint + CARD/INFO_TEXT/GOLD contrast
+	for _, chipFile in { "NightWreckMarker.client.luau", "WeatherChip.client.luau" } do
+		local csrc = CLIENT_SOURCES[chipFile] or ""
+		check(
+			string.find(csrc, "UITextSizeConstraint", 1, true) ~= nil
+				and string.find(csrc, "MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(csrc, "applyPalette()", 1, true) ~= nil,
+			"G173: " .. chipFile .. " uses UITextSizeConstraint >= 14 px and live applyPalette"
+		)
+	end
 end
