@@ -265,6 +265,38 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
 
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+    # Clean collapsed/degenerate faces and zero-length normals produced by Decimate.
+    import bmesh
+
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4)
+    for f in list(bm.faces):
+        if f.calc_area() < 1e-8:
+            bm.faces.remove(f)
+    for v in list(bm.verts):
+        if not v.link_faces:
+            bm.verts.remove(v)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    bpy.ops.object.shade_flat()
+
+    pts3 = [v.co for v in obj.data.vertices]
+    if not pts3 or not obj.data.polygons:
+        raise RuntimeError(f"Cleanup collapsed {kit_data['kit']} to empty mesh")
+    fmin = Vector((min(p.x for p in pts3), min(p.y for p in pts3), min(p.z for p in pts3)))
+    fmax = Vector((max(p.x for p in pts3), max(p.y for p in pts3), max(p.z for p in pts3)))
+    fc = (fmin + fmax) * 0.5
+    fshift = Vector((oc.x - fc.x, oc.y - fc.y, omin.z - fmin.z))
+    for v in obj.data.vertices:
+        v.co += fshift
+
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     bpy.ops.wm.obj_export(
         filepath=out_path,
@@ -307,7 +339,7 @@ def render_contact_sheet(lod_records, sheet_path):
         col = idx % cols
         row = idx // cols
         x = (col - (cols - 1) * 0.5) * spacing_x
-        z = (row - ((rows - 1) * 0.5 if small_batch else 1.5)) * spacing_z
+        z = (row - (rows - 1) * 0.5) * spacing_z
         min_z = min(v.co.z for v in obj.data.vertices)
         obj.location = Vector((x, -z, -min_z))
         mat = ck.material(rec["kit"], (0.62, 0.44, 0.34) if rec["group"] == "wrecks" else (0.58, 0.62, 0.66), 0.75, 0.2)
@@ -330,7 +362,9 @@ def render_contact_sheet(lod_records, sheet_path):
         look_at = Vector((0, 0, max_dim * 0.45))
         sk.render(sheet_path, 1600, 960, cam_loc, look_at, lens=36, samples=24)
     else:
-        sk.render(sheet_path, 1600, 960, Vector((0, -82, 46)), Vector((0, 0, 2)), lens=36, samples=24)
+        cam_y = -max(82.0, rows * 20.0)
+        cam_z = max(46.0, rows * 12.0)
+        sk.render(sheet_path, 1600, 960, Vector((0, cam_y, cam_z)), Vector((0, 0, 2)), lens=36, samples=24)
 
 
 def inspect_existing_lods(targets, lod_dir, check_orphans=False):
@@ -517,8 +551,8 @@ def main(argv=None):
                     "lod": lod_info,
                 }
             )
-        if args.sheet:
-            render_contact_sheet(lod_records, args.sheet)
+    if args.sheet and lod_records:
+        render_contact_sheet(lod_records, args.sheet)
 
     drifts = print_summary(limits, summary, lod_records, missing=missing, orphans=orphans)
     if drifts or missing or orphans:
