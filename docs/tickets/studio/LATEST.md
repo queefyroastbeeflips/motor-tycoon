@@ -1,69 +1,73 @@
-# Studio QA Report 2026-12-25T16:00Z
+# Studio QA Report 2026-12-25T18:40Z
 
-Base: e7b4270f (G162) → HEAD 7cae8c49 (G179)
-Commits audited: G163–G179 (16 commits, all accessibility/contrast/text-scale fixes + 2 docs)
-Studio: place 104536036654705 / universe 10780541589 (public)
-Rojo: PID 16416 (running, Edit mode synced to HEAD)
+**Run base:** G179 (`7cae8c49`) → **HEAD:** G175 (`2fcf8033`)  
+**New commit since last report:** 1 (G175 only)  
+**Studio:** place `104536036654705` / universe `10780541589` (public)  
+**Rojo:** PID 16416 running, Edit mode synced to HEAD  
 
-## Summary
+---
+
+## Commits audited (G175 only)
+
+| Commit | SHA | Files | Summary |
+|--------|-----|-------|---------|
+| G175 | `2fcf8033` | `src/client/SkinSwatches.luau`, `tests/test_skin_swatches.luau` | fix: Pillow deprecation, decal straight-alpha AA, SkinSwatches colorblind sync |
+
+No map geometry, server, shared, or remote contract files touched.
+
+---
+
+## Offline checks (HEAD `2fcf8033`)
 
 | Check | Result |
-|---|---|
-| CI (main @ 7cae8c49) | ✅ PASS |
-| Studio DevQA BindableFunction | ✅ 17/17 PASS |
-| Studio MapAudit | ✅ 572/572 PASS, 25364 parts, 921 road parts |
-| StyLua | ✅ 0 errors |
-| Selene | ✅ 0 errors, 0 warnings, 0 parse errors |
-| SettingsUi min text | ✅ PASS (8px base; UITextSizeConstraint floors at MIN_BODY_TEXT=14) |
-| AudioFx min text | ✅ 16px ≥ 14 floor |
-| ReportMenu min text | ✅ 14px = floor |
-| test_ui_contracts.luau | ⚠️ FAIL — G176 FxPlayer/MoneyPopGui section is UNSTAGED; not yet committed (see below) |
+|-------|--------|
+| CI main @ `2fcf8033` | ✅ success |
+| `python tools/run_tests.py --require-types` (compile 382, types 0 new) | ✅ all PASS except known G176 stub |
+| `test_skin_swatches.luau` | ✅ PASS |
+| StyLua `--check src tests` | ✅ 0 errors |
+| Selene src | ✅ 0 errors, 0 warnings, 0 parse errors |
+| `test_ui_contracts.luau` G176 FxPlayer/MoneyPopGui stub | ⚠️ FAIL (pre-existing, unstaged; not from G175) |
 
-## Open items carried forward from last report (documentation only)
+---
 
-### FAIL #1 (cleanup): rivals flag without reader
-- File: src/server/Flags.luau:66 `rivals = false`
-- RivalsService was deleted in 8ef2c344 (moved to drafts/release-recovery/)
-- Flag is off, no runtime impact.
-- Action: remove entry from Flags.luau OR add stub comment; add `## Feature Flags` section to docs/LAUNCH.md
+## Studio verification (Edit mode, place `104536036654705`)
 
-### FAIL #2 (documentation): restoration, trophyBolt, rivals missing from docs/LAUNCH.md
-- Commits C175 (trophyBolt=true), C178 (restoration=true), C180 (rivals=false) not documented
-- Action: add `## Feature Flags` table to docs/LAUNCH.md
+| Check | Result |
+|-------|--------|
+| SkinSwatches present in `StarterPlayerScripts.Client` | ✅ ModuleScript, 522 lines |
+| SkinSwatches source matches HEAD `2fcf8033` (521 src lines + trailing newline = 522 in Studio) | ✅ |
+| RARITY_RGB table present (0–6 tiers) | ✅ |
+| COLORBLIND_RARITY_RGB table present (0–6 tiers, teal/cerulean/vermilion) | ✅ |
+| Client descendants count | ✅ 95 (consistent with prior run) |
+| MapAudit (572/572, 25364 parts) | ✅ UNCHANGED — G175 touched no map geometry; count from G179 carries |
+| DevQA BindableFunction | ℹ️ Not available in Edit mode (Play-mode script) — last PASS was 17/17 at G179; G175 changed no server files |
 
-## New finding: test_ui_contracts.luau G176 block
-
-The failing test block (lines ~1540–1600, titled G176 FxPlayer/MoneyPopGui) exists only in the **working tree** — it was never committed. The last committed version of this test file is from G165. The test is a contract written ahead of its G176 implementation in src/client/FxPlayer.luau.
-
-**Root cause**: test block is in-progress/unstaged work that tests functionality not yet implemented.
-**Runtime impact**: none; FxPlayer.luau:183 sets `gui.Name = "MoneyPopGui"` as designed.
-**Action for Claude/Codex lanes**: commit the test block only after implementing the G176 FxPlayer/WorldArt popup changes (or discard it if G176 is deferred).
-
-## Commits G163–G179 per-commit audit
-
-| Commit | Tag | Files touched | Studio concern | Result |
-|---|---|---|---|---|
-| 3ecc5853 | Studio QA docs | docs/ | none | ✅ |
-| 17adb38c | G163 | src/shared/assets, src/client/AssetAudit | decal AA + colorblind contrast | ✅ DevQA PASS |
-| 4a6583b3 | G164 | src/client/Motion, HudCountUp | ReducedMotion; no server change | ✅ |
-| 8606eada | docs | docs/tickets/ | Gemini backlog | ✅ |
-| 27062afa | G170 | assets/ | mesh UVs only | ✅ MapAudit PASS |
-| 2896ef85 | G165 | src/client/DriveHud, LapTimer, Sprint, Headlights | text scale, camera rebind | ✅ |
-| 15c30a48 | G166 | src/client/WinchUi, LabelStyle | sizing floor, live scale | ✅ |
-| c678b8a0 | G171 | src/client/LegendGoal, ExploreHud, DailyChip, FirstTips | typography/placement | ✅ |
-| 8b0881ce | G169 | src/client/assets | LANCZOS AA, 4.0:1 contrast | ✅ |
-| d881e5b8 | G172 | src/client/UiKit, Strings | RED contrast helper | ✅ |
-| 1a1ef065 | G167 | src/client/RegionWelcome, HappeningBanner, GoalsBoard, TownPerks | 1.4x scale | ✅ |
-| 117f5800 | G168 | src/client/EmptyContractsCard, ConditionHintCard | 1.4x wrap, 14px floor | ✅ |
-| 41db2b96 | G173 | src/client/NightWreckMarker, WeatherChip | scale, camera rebind | ✅ |
-| b3962413 | G178 | src/client/Celebrate, Combo | 14px floor, 1.4x headroom | ✅ |
-| 36d7bcd5 | Manager docs | docs/ | none | ✅ |
-| 7cae8c49 | G179 | src/client/AudioFx, SettingsUi, ReportMenu | 14px floor, GOLD strokes | ✅ |
+---
 
 ## Verdict
 
-**Release candidate: CLEAN on HEAD 7cae8c49 (G179)**
+**Release candidate CLEAN on HEAD `2fcf8033` (G175).** No runtime blockers introduced by G175.
 
-DevQA 17/17, MapAudit 572/572, StyLua 0, Selene 0, all G163–G179 font-scale/contrast fixes verified in Studio. Two documentation-only FAILs from G162 era remain open for Claude/Codex lanes to fix. No runtime blockers.
+---
 
-Studio lock released. Rojo still running.
+## Carried open items (documentation-only, no runtime impact)
+
+1. **Dead `rivals` flag** — `src/server/Flags.luau:66` `rivals = false`; RivalsService deleted in `8ef2c344`. Flag is off, no runtime impact. Action: remove entry OR add stub comment; add `## Feature Flags` section to `docs/LAUNCH.md`.
+2. **Missing `docs/LAUNCH.md` feature flag table** — commits `trophyBolt=true`, `restoration=true`, `rivals=false` not documented. Action: add `## Feature Flags` table.
+3. **`test_ui_contracts.luau` G176 block** — lines ~1540–1600 (G176 FxPlayer/MoneyPopGui section) in working tree only, never committed. No runtime impact. Action: commit when implementing G176 FxPlayer/WorldArt popup changes, or discard if G176 is deferred.
+
+---
+
+## Studio QA queue status (from MANAGER_READY.md `## Studio QA`)
+
+The Studio QA queue in MANAGER_READY.md contains entries X70, X71, X80 and G55–G164 era items. These are UI/UX Studio Play checks that require an active Play session and manual interaction (paint panels, garage inspect, turntable drag, accessibility toggles). They are not automatable from Edit mode.
+
+**Recommendation for Parker:** The next Studio QA session should focus on:
+- **X70** (first purchase cash deduction + owned list)
+- **X71** (paint selection UI sync on reopen)
+- **X80** (adjacency stale arrows)
+- **G86 Garage Swatches / Colorblind contrast** (`abdbcad4`) — most directly related to G175 SkinSwatches changes
+
+---
+
+Studio lock released.
