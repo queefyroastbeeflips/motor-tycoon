@@ -420,6 +420,18 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(mapSrc, 'UiKit.wireFeedback(close, "click")', 1, true) ~= nil,
 		"MapScreen header and toggle buttons wire click feedback"
 	)
+	check(
+		string.find(mapSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(mapSrc, "ShopCardHelper.connectScrollIntoView(legendScroll", 1, true) ~= nil
+			and string.find(mapSrc, "Size = UDim2.new(1, -60, 1, 0)", 1, true) ~= nil,
+		"G149: MapScreen connects PreferredTextSize, scrollIntoView on LegendScroll, and widens PinLabel on 360x640"
+	)
+	check(
+		string.find(minimapSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(minimapSrc, "pinDistBadge", 1, true) ~= nil
+			and string.find(minimapSrc, "applyTextScale()", 1, true) ~= nil,
+		"G149: Minimap scales ZoneLabel, PinDistanceBadge, and North indicator on PreferredTextSize"
+	)
 end
 
 -- G85: pure minimap chrome clearance across 100 / 120 / 170 sizes

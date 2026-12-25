@@ -982,4 +982,14 @@ do
 			and (-242 <= -234 - 8),
 		"G146: compact touch Sprint/Headlights/Horn buttons clear jump/gas controls without sibling overlap"
 	)
+
+	-- G149: MapScreen & Minimap PreferredTextSize live resize + 360x640 pin-filter headroom
+	for _, scriptName in { "MapScreen.client.luau", "Minimap.client.luau" } do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(src, "UiKit.fontSize(", 1, true) ~= nil,
+			"G149: " .. scriptName .. " connects live PreferredTextSize scaling with UiKit.fontSize"
+		)
+	end
 end

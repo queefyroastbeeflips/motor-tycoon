@@ -180,13 +180,27 @@ do
 	pad.Parent = pinDistBadge
 end
 
+local function applyTextScale()
+	local zonePx = math.clamp(UiKit.fontSize(10), 10, if SIZE <= 105 then 12 else 14)
+	zoneLabel.TextSize = zonePx
+	local pinPx = math.clamp(UiKit.fontSize(11), 11, 14)
+	pinDistBadge.TextSize = pinPx
+	north.TextSize = math.clamp(UiKit.fontSize(12), 11, 15)
+	local clearance = MapZones.minimapClearance(SIZE)
+	local extraW = math.max(0, pinPx - 11) * 4
+	pinDistBadge.Size = UDim2.fromOffset(
+		clearance.pinBadgeSize.width + extraW,
+		math.max(clearance.pinBadgeSize.height, pinPx + 8)
+	)
+end
+
 local function positionPinDistBadge()
 	local clearance = MapZones.minimapClearance(SIZE)
 	pinDistBadge.Position = UDim2.new(1, clearance.pinBadgeOffset.x, 0, clearance.pinBadgeOffset.y)
-	pinDistBadge.Size =
-		UDim2.fromOffset(clearance.pinBadgeSize.width, clearance.pinBadgeSize.height)
+	applyTextScale()
 end
 positionPinDistBadge()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function marker(
 	name: string,
@@ -373,7 +387,7 @@ local function updateRingSize()
 		local clearance = MapZones.minimapClearance(SIZE)
 		ring.Size = UDim2.fromOffset(SIZE, SIZE)
 		zoneBadge.Size = UDim2.fromOffset(clearance.zoneBadge.width, clearance.zoneBadge.height)
-		zoneLabel.TextSize = 10
+		applyTextScale()
 		positionFrontierDot()
 		positionPinDistBadge()
 		applyMarkerScale()

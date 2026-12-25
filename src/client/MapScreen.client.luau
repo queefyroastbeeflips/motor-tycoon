@@ -19,6 +19,7 @@ local Roads = require(config:WaitForChild("Roads") :: ModuleScript) :: any
 local client = script.Parent
 local MapZones = require(client:WaitForChild("MapZones"))
 local Motion = require(client:WaitForChild("Motion"))
+local ShopCardHelper = require(client:WaitForChild("ShopCardHelper"))
 local Strings = require(client:WaitForChild("Strings"))
 local UiKit = require(client:WaitForChild("UiKit"))
 
@@ -127,6 +128,7 @@ button.BackgroundColor3 = UiKit.PALETTE.BLUE
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = Enum.Font.GothamBold
 button.TextSize = 18
+button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = if UserInputService.KeyboardEnabled then "Map (M)" else "Map"
 Instance.new("UICorner").Parent = button
 local buttonStroke = Instance.new("UIStroke")
@@ -645,6 +647,7 @@ legendToggle.BackgroundColor3 = UiKit.PALETTE.ROW
 legendToggle.TextColor3 = UiKit.PALETTE.TEXT
 legendToggle.Font = UiKit.FONTS.BOLD
 legendToggle.TextSize = 14
+legendToggle.TextTruncate = Enum.TextTruncate.AtEnd
 legendToggle.Text = "Legend"
 legendToggle.ZIndex = 12
 legendToggle.Parent = panel
@@ -755,6 +758,7 @@ clearPinBtn.BackgroundColor3 = UiKit.PALETTE.ROW
 clearPinBtn.TextColor3 = UiKit.PALETTE.TEXT
 clearPinBtn.Font = UiKit.FONTS.BOLD
 clearPinBtn.TextSize = 14
+clearPinBtn.TextTruncate = Enum.TextTruncate.AtEnd
 clearPinBtn.Text = "Clear Pin"
 clearPinBtn.Visible = false
 clearPinBtn.ZIndex = 12
@@ -899,6 +903,7 @@ resetFiltersBtn.BackgroundColor3 = UiKit.PALETTE.ROW
 resetFiltersBtn.TextColor3 = UiKit.PALETTE.MUTED
 resetFiltersBtn.Font = UiKit.FONTS.BOLD
 resetFiltersBtn.TextSize = 14
+resetFiltersBtn.TextTruncate = Enum.TextTruncate.AtEnd
 resetFiltersBtn.Text = "Reset"
 resetFiltersBtn.ZIndex = 12
 resetFiltersBtn.Parent = legendFrame
@@ -923,6 +928,7 @@ legendScroll.Selectable = false
 legendScroll.CanvasSize = UDim2.fromOffset(0, 0)
 legendScroll.ZIndex = 12
 legendScroll.Parent = legendFrame
+ShopCardHelper.connectScrollIntoView(legendScroll, false, 6)
 
 local legendScrollLayout = Instance.new("UIListLayout")
 legendScrollLayout.FillDirection = Enum.FillDirection.Vertical
@@ -1289,6 +1295,33 @@ local function layoutPanel()
 	local legendCount = #legendRows
 	local filterH: number
 	local legendH: number
+	local pinFilterPx =
+		math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, if wideMode then 19 else 16)
+	local statePx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 16)
+	local legendLblPx =
+		math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, if wideMode then 19 else 16)
+	local filterBtnH = math.max(44, UiKit.fontSize(26) + 12)
+	local legendCellH = math.max(44, UiKit.fontSize(26) + 12)
+	local keyHeaderH = math.max(18, UiKit.fontSize(14) + 4)
+
+	legendHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	local legHeaderH = math.max(22, legendHeader.TextSize + 6)
+	legendHeader.Size = UDim2.new(1, -78, 0, legHeaderH)
+	local scrollTopY = math.max(48, 24 + legHeaderH)
+	legendScroll.Position = UDim2.fromOffset(8, scrollTopY)
+	legendScroll.Size = UDim2.new(1, -16, 1, -(scrollTopY + 6))
+	resetFiltersBtn.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 17)
+	keyHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	keyHeader.Size = UDim2.new(1, 0, 0, keyHeaderH)
+	storyRow.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	storyRow.Size = UDim2.new(1, 0, 0, math.max(56, storyRow.TextSize * 3 + 14))
+	for _, entry in filterRows do
+		entry.label.TextSize = pinFilterPx
+		entry.stateLabel.TextSize = statePx
+	end
+	for _, rowUi in legendRowUis do
+		rowUi.label.TextSize = legendLblPx
+	end
 
 	if wideMode then
 		filterGridLayout.Parent = nil
@@ -1302,10 +1335,13 @@ local function layoutPanel()
 
 		for _, entry in filterRows do
 			entry.button.Size = UDim2.new(1, 0, 0, 44)
+			if filterBtnH > 44 then
+				entry.button.Size = UDim2.new(1, 0, 0, filterBtnH)
+			end
 		end
-		filterH = filterCount * 44 + math.max(0, filterCount - 1) * 4
+		filterH = filterCount * filterBtnH + math.max(0, filterCount - 1) * 4
 
-		local rowH = 26
+		local rowH = math.max(26, legendLblPx + 10)
 		for _, row in legendRows do
 			row.Size = UDim2.new(1, 0, 0, rowH)
 		end
@@ -1320,20 +1356,38 @@ local function layoutPanel()
 		legendFrame.Position = UDim2.new(0.5, 0, 1, -16)
 		legendFrame.Size = UDim2.fromOffset(MAP_SIZE - 16, math.max(156, MAP_SIZE - 54))
 
+		filterGridLayout.CellSize = UDim2.new(0.5, -4, 0, 44)
+		if filterBtnH > 44 then
+			filterGridLayout.CellSize = UDim2.new(0.5, -4, 0, filterBtnH)
+		end
+		legendGridLayout.CellSize = UDim2.new(0.5, -4, 0, legendCellH)
 		local filterGridRows = math.ceil(filterCount / 2)
-		filterH = filterGridRows * 44 + math.max(0, filterGridRows - 1) * 4
+		filterH = filterGridRows * filterBtnH + math.max(0, filterGridRows - 1) * 4
 		local legendGridRows = math.ceil(legendCount / 2)
-		legendH = legendGridRows * 44 + math.max(0, legendGridRows - 1) * 4
+		legendH = legendGridRows * legendCellH + math.max(0, legendGridRows - 1) * 4
 	end
 
 	filterContainer.Size = UDim2.new(1, 0, 0, filterH)
 	legendList.Size = UDim2.new(1, 0, 0, legendH)
 	local storyH = if storyRow.Visible then storyRow.Size.Y.Offset + 6 else 0
-	legendScroll.CanvasSize = UDim2.fromOffset(0, filterH + 6 + 18 + 6 + legendH + storyH + 6)
+	legendScroll.CanvasSize =
+		UDim2.fromOffset(0, filterH + 6 + keyHeaderH + 6 + legendH + storyH + 6)
 	if sizeChanged and built and refreshAfterResize then
 		refreshAfterResize()
 	end
 end
+
+local function applyTextScale()
+	local headerBtnPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 17)
+	pinReadout.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	legendToggle.TextSize = headerBtnPx
+	clearPinBtn.TextSize = headerBtnPx
+	close.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
+	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 22)
+	layoutPanel()
+end
+
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 player:GetAttributeChangedSignal("WreckStoryLast"):Connect(layoutPanel)
 
@@ -1616,8 +1670,8 @@ for idx, pinType in MapZones.PIN_TYPES do
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = "PinLabel"
 	lbl.BackgroundTransparency = 1
-	lbl.Position = UDim2.fromOffset(25, 0)
-	lbl.Size = UDim2.new(1, -70, 1, 0)
+	lbl.Position = UDim2.fromOffset(22, 0)
+	lbl.Size = UDim2.new(1, -60, 1, 0)
 	lbl.Font = UiKit.FONTS.BOLD
 	lbl.TextSize = 14
 	lbl.TextColor3 = UiKit.PALETTE.TEXT
@@ -1630,8 +1684,8 @@ for idx, pinType in MapZones.PIN_TYPES do
 	local statePill = Instance.new("Frame")
 	statePill.Name = "StateBadge"
 	statePill.AnchorPoint = Vector2.new(1, 0.5)
-	statePill.Position = UDim2.new(1, -6, 0.5, 0)
-	statePill.Size = UDim2.fromOffset(36, 24)
+	statePill.Position = UDim2.new(1, -4, 0.5, 0)
+	statePill.Size = UDim2.fromOffset(32, 24)
 	statePill.BackgroundColor3 = UiKit.PALETTE.GREEN
 	statePill.BorderSizePixel = 0
 	statePill.ZIndex = 14
