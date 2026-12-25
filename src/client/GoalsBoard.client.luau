@@ -6,7 +6,7 @@ local Players = game:GetService("Players")
 
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -20,9 +20,9 @@ local button = Instance.new("TextButton")
 button.Name = "GoalsButton"
 button.Position = UDim2.fromOffset(12, 236)
 button.Size = UDim2.fromOffset(84, 44)
-button.BackgroundColor3 = P.INK
+button.BackgroundColor3 = initPal.INK
 button.BackgroundTransparency = 0.2
-button.TextColor3 = P.GOLD
+button.TextColor3 = initPal.GOLD
 button.Font = UiKit.FONTS.BOLD
 button.TextSize = 14
 button.Text = Strings.t("GOALS_BUTTON")
@@ -30,7 +30,7 @@ button.Visible = false
 button.Parent = gui
 Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
 local btnStroke = Instance.new("UIStroke")
-btnStroke.Color = P.GOLD
+btnStroke.Color = initPal.GOLD
 btnStroke.Thickness = 1
 btnStroke.Transparency = 0.45
 btnStroke.Parent = button
@@ -40,9 +40,9 @@ local panel = Instance.new("TextLabel")
 panel.Name = "GoalsPanel"
 panel.Position = UDim2.fromOffset(12, 286)
 panel.Size = UDim2.fromOffset(300, 220)
-panel.BackgroundColor3 = P.INK
+panel.BackgroundColor3 = initPal.INK
 panel.BackgroundTransparency = 0.1
-panel.TextColor3 = P.GOLD
+panel.TextColor3 = initPal.GOLD
 panel.Font = UiKit.FONTS.BODY
 panel.TextSize = 14
 panel.TextWrapped = true
@@ -52,7 +52,7 @@ panel.Visible = false
 panel.Parent = gui
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 8)
 local panelStroke = Instance.new("UIStroke")
-panelStroke.Color = P.GOLD
+panelStroke.Color = initPal.GOLD
 panelStroke.Thickness = 1.5
 panelStroke.Transparency = 0.35
 panelStroke.Parent = panel
@@ -85,6 +85,18 @@ local function refresh()
 		.. "\n"
 		.. weekly
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.INK
+	button.TextColor3 = pal.GOLD
+	btnStroke.Color = pal.GOLD
+	panel.BackgroundColor3 = pal.INK
+	panel.TextColor3 = pal.GOLD
+	panelStroke.Color = pal.GOLD
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 button.Activated:Connect(function()
 	panel.Visible = not panel.Visible

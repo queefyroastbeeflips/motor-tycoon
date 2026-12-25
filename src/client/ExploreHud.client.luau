@@ -10,7 +10,7 @@ local config = shared:WaitForChild("Config")
 local LandmarkConfig = require(config:WaitForChild("Landmarks") :: ModuleScript) :: any
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -25,15 +25,23 @@ label.Name = "ExploredLabel"
 label.AnchorPoint = Vector2.new(1, 0)
 label.Position = UDim2.new(1, -14, 0, 190)
 label.Size = UDim2.fromOffset(150, 26)
-label.BackgroundColor3 = P.INK
+label.BackgroundColor3 = initPal.INK
 label.BackgroundTransparency = 0.3
-label.TextColor3 = P.TEXT
+label.TextColor3 = initPal.TEXT
 label.Font = UiKit.FONTS.BOLD
 label.TextSize = 16
 label.Parent = gui
 Instance.new("UICorner").Parent = label
 
 local total = LandmarkConfig.count()
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.TEXT
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 local function refresh()
 	local found = player:GetAttribute("LandmarksFound")

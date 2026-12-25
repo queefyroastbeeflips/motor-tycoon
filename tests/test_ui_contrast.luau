@@ -65,12 +65,13 @@ check(typeof(CLIENT_SOURCES) == "table", "CLIENT_UI_SOURCES injected by run_test
 local cosmeticNextSrc = CLIENT_SOURCES["CosmeticNext.client.luau"]
 check(typeof(cosmeticNextSrc) == "string", "CosmeticNext.client.luau present in CLIENT_UI_SOURCES")
 check(
-	string.find(cosmeticNextSrc, "P.INFO_TEXT", 1, true) ~= nil,
-	"CosmeticNext uses P.INFO_TEXT for WCAG AA contrast"
+	string.find(cosmeticNextSrc, "INFO_TEXT", 1, true) ~= nil,
+	"CosmeticNext uses INFO_TEXT for WCAG AA contrast"
 )
 check(
-	string.find(cosmeticNextSrc, "TextColor3 = P.BLUE", 1, true) == nil,
-	"CosmeticNext does not assign low-contrast TextColor3 = P.BLUE"
+	string.find(cosmeticNextSrc, "TextColor3 = P.BLUE", 1, true) == nil
+		and string.find(cosmeticNextSrc, "TextColor3 = pal.BLUE", 1, true) == nil,
+	"CosmeticNext does not assign low-contrast BLUE text"
 )
 
 local exploreHudSrc = CLIENT_SOURCES["ExploreHud.client.luau"]
@@ -519,4 +520,38 @@ do
 		local n = tonumber(numStr)
 		check(n ~= nil and n >= 14, "PartsUi MaxTextSize " .. numStr .. " >= 14")
 	end
+
+	-- G103: HUD notification & ambient banner live palette / reduced-motion audit
+	for _, scriptName in
+		{
+			"CosmeticNext.client.luau",
+			"DailyChip.client.luau",
+			"ExploreHud.client.luau",
+			"GoalsBoard.client.luau",
+			"HappeningBanner.client.luau",
+			"RegionWelcome.client.luau",
+			"TownPerks.client.luau",
+			"TrialUi.client.luau",
+		}
+	do
+		local hudSrc = CLIENT_SOURCES[scriptName]
+		check(hudSrc ~= nil, "G103 source present: " .. scriptName)
+		if hudSrc then
+			check(
+				string.find(hudSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(hudSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses live UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+	local cosmeticSrc = CLIENT_SOURCES["CosmeticNext.client.luau"] or ""
+	check(
+		string.find(cosmeticSrc, "UiKit.TYPE_SCALE.BODY", 1, true) ~= nil,
+		"CosmeticNext uses UiKit.TYPE_SCALE.BODY (>= 14 px)"
+	)
+	local dailySrc = CLIENT_SOURCES["DailyChip.client.luau"] or ""
+	check(
+		string.find(dailySrc, "MinTextSize = UiKit.MIN_READABLE_TEXT", 1, true) ~= nil,
+		"DailyChip sets MinTextSize = UiKit.MIN_READABLE_TEXT"
+	)
 end

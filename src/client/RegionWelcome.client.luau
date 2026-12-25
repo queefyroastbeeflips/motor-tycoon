@@ -8,6 +8,8 @@ local Regions = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Regions")
 ) :: any
 local Helper = require(script.Parent:WaitForChild("RegionWelcomeHelper"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -20,9 +22,9 @@ label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 52)
 label.Size = UDim2.new(0.8, 0, 0, 36)
 label.BackgroundTransparency = 0.35
-label.BackgroundColor3 = Color3.fromRGB(20, 24, 30)
-label.TextColor3 = Color3.fromRGB(255, 220, 120)
-label.Font = Enum.Font.GothamBold
+label.BackgroundColor3 = initPal.INK
+label.TextColor3 = initPal.GOLD
+label.Font = UiKit.FONTS.BOLD
 label.TextSize = 18
 label.Visible = false
 label.Parent = gui
@@ -32,6 +34,14 @@ limit.Parent = label
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.GOLD
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 local seen: { [string]: boolean } = {}
 local shownAt = 0

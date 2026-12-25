@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Helper = require(script.Parent:WaitForChild("HappeningHelper"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -18,9 +20,9 @@ label.Position = UDim2.new(0.5, 0, 0, 4)
 label.Size = UDim2.new(0.9, 0, 0, 40)
 label.SizeConstraint = Enum.SizeConstraint.RelativeXY
 label.BackgroundTransparency = 0.4
-label.BackgroundColor3 = Color3.fromRGB(20, 24, 30)
-label.TextColor3 = Color3.fromRGB(235, 235, 235)
-label.Font = Enum.Font.Gotham
+label.BackgroundColor3 = initPal.INK
+label.TextColor3 = initPal.TEXT
+label.Font = UiKit.FONTS.BODY
 label.TextSize = 14
 label.TextWrapped = true
 label.Visible = false
@@ -31,6 +33,14 @@ limit.Parent = label
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.TEXT
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 local function refresh()
 	local text = Helper.bannerText(

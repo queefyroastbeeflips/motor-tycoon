@@ -9,7 +9,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TrialRuns = require(ReplicatedStorage.Shared.Config.TrialRuns)
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
+local initPal = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -24,8 +24,8 @@ local button = Instance.new("TextButton")
 button.AnchorPoint = Vector2.new(0.5, 1)
 button.Position = UDim2.new(0.5, 0, 1, -150)
 button.Size = UDim2.fromOffset(220, 48)
-button.BackgroundColor3 = P.GREEN
-button.TextColor3 = P.TEXT
+button.BackgroundColor3 = initPal.GREEN
+button.TextColor3 = initPal.TEXT
 button.Font = F.BOLD
 button.TextSize = 16
 button.Visible = false
@@ -34,7 +34,7 @@ local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
 local btnStroke = Instance.new("UIStroke")
-btnStroke.Color = P.GOLD
+btnStroke.Color = initPal.GOLD
 btnStroke.Thickness = 1.5
 btnStroke.Transparency = 0.3
 btnStroke.Parent = button
@@ -45,8 +45,8 @@ result.AnchorPoint = Vector2.new(0.5, 1)
 result.Position = UDim2.new(0.5, 0, 1, -206)
 result.Size = UDim2.fromOffset(260, 28)
 result.BackgroundTransparency = 0.2
-result.BackgroundColor3 = P.CARD
-result.TextColor3 = P.TEXT
+result.BackgroundColor3 = initPal.CARD
+result.TextColor3 = initPal.TEXT
 result.Font = F.BODY
 result.TextSize = 14
 result.Visible = false
@@ -105,6 +105,17 @@ button.Activated:Connect(function()
 		action:FireServer("start", current)
 	end
 end)
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.GREEN
+	button.TextColor3 = pal.TEXT
+	btnStroke.Color = pal.GOLD
+	result.BackgroundColor3 = pal.CARD
+	result.TextColor3 = pal.TEXT
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 player:GetAttributeChangedSignal("TrialLast"):Connect(refresh)
 task.spawn(function()

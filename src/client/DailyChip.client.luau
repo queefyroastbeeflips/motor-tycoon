@@ -5,7 +5,7 @@ local Players = game:GetService("Players")
 
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
+local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -19,9 +19,9 @@ local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0, 0)
 label.Position = UDim2.fromOffset(12, 205) -- under the chat buttons, clear of the bottom button row
 label.Size = UDim2.fromOffset(230, 26)
-label.BackgroundColor3 = P.INK
+label.BackgroundColor3 = initPal.INK
 label.BackgroundTransparency = 0.25
-label.TextColor3 = P.GOLD
+label.TextColor3 = initPal.GOLD
 label.Font = UiKit.FONTS.BODY
 label.TextScaled = true
 label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -33,7 +33,7 @@ padding.PaddingRight = UDim.new(0, 6)
 padding.Parent = label
 local textLimit = Instance.new("UITextSizeConstraint")
 textLimit.MaxTextSize = 14
-textLimit.MinTextSize = 10
+textLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 textLimit.Parent = label
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
@@ -88,6 +88,14 @@ local function update()
 		end
 	end)
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.GOLD
+end
+
+UiKit.onPaletteChanged(applyPalette)
 
 for _, name in { "DailyStreak", "DailyBest", "DailyNext" } do
 	player:GetAttributeChangedSignal(name):Connect(update)
