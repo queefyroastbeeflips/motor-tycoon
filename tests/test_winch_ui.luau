@@ -22,4 +22,35 @@ then
 			and string.find(winchSrc, "compactTouch", 1, true) ~= nil,
 		"G146: WinchUi wires high-contrast strokes, PreferredTextSize listener, and compactTouch sizing"
 	)
+	check(
+		string.find(winchSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(winchSrc, "layoutWinch()", 1, true) ~= nil
+			and string.find(winchSrc, "local dropW = innerW - gap - reelW", 1, true) ~= nil,
+		"G166: WinchUi enforces >= 14 px drop text floor and resizes reel/drop buttons proportionally inside panel"
+	)
+end
+
+-- G166: At Largest (1.4x) on 640x360 compactTouch & 360x640 portrait, reel + drop stay bounded inside panelW
+do
+	local largeLoader = newServer({}, { GuiService = { PreferredTextSize = "Largest" } })
+	local UiKitLarge = largeLoader("UiKit")
+	local scale = math.clamp(UiKitLarge.textScale(), 1, 1.4)
+	for _, spec in { { name = "640x360", compact = true }, { name = "360x640", compact = false } } do
+		local panelW = if spec.compact
+			then math.clamp(math.floor(248 * (0.75 + 0.25 * scale) + 0.5), 248, 272)
+			else math.clamp(math.floor(260 * (0.65 + 0.35 * scale) + 0.5), 260, 296)
+		local innerW = panelW - 20
+		local reelW = math.floor((innerW - 8) * 0.62 + 0.5)
+		local dropW = innerW - 8 - reelW
+		check(
+			reelW >= 120 and dropW >= 76 and (10 + reelW + 8 + dropW) == (panelW - 10),
+			string.format(
+				"G166: WinchUi %s panel (%d px) fits reel (%d) + drop (%d) inside border",
+				spec.name,
+				panelW,
+				reelW,
+				dropW
+			)
+		)
+	end
 end

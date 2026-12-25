@@ -33,7 +33,7 @@ local function addStroke(parent: Instance, color: Color3, transparency: number?)
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 1.5
 	stroke.Color = color
-	stroke.Transparency = transparency or 0.2
+	stroke.Transparency = transparency or 0.15
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = parent
 	return stroke
@@ -48,7 +48,7 @@ local function button(parent: Instance, text: string, color: Color3): TextButton
 	made.Text = text
 	made.Parent = parent
 	round(made)
-	addStroke(made, UiKit.PALETTE.TEXT, 0.25)
+	addStroke(made, UiKit.PALETTE.TEXT, 0.15)
 	UiKit.wireFeedback(made, "click")
 	return made
 end
@@ -89,13 +89,58 @@ do
 	titleLimit = limit
 end
 
+local bar = Instance.new("Frame")
+bar.Position = UDim2.fromOffset(10, 30)
+bar.Size = UDim2.new(1, -20, 0, 14)
+bar.BackgroundColor3 = UiKit.PALETTE.TRACK
+bar.BorderSizePixel = 0
+bar.Parent = panel
+local fill = Instance.new("Frame")
+fill.Size = UDim2.fromScale(0, 1)
+fill.BorderSizePixel = 0
+fill.Parent = bar
+
+local reel = button(panel, Strings.t("WINCH_REEL_BTN"), UiKit.PALETTE.GREEN)
+reel.Position = UDim2.fromOffset(10, 52)
+reel.Size = UDim2.fromOffset(150, 46)
+reel.TextTruncate = Enum.TextTruncate.AtEnd
+local drop = button(panel, Strings.t("WINCH_DROP_BTN"), UiKit.PALETTE.RED)
+drop.Position = UDim2.fromOffset(168, 52)
+drop.Size = UDim2.fromOffset(82, 46)
+drop.TextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+drop.TextTruncate = Enum.TextTruncate.AtEnd
+
 local function layoutWinch()
 	local camera = Workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local narrow = viewport.X < 1530
 	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
-	panel.Size = UDim2.fromOffset(if compactTouch then 248 else 260, 106)
+	local panelW = if compactTouch
+		then math.clamp(math.floor(248 * (0.75 + 0.25 * scale) + 0.5), 248, 272)
+		else math.clamp(math.floor(260 * (0.65 + 0.35 * scale) + 0.5), 260, 296)
+	local titleH = math.clamp(math.floor(22 * (0.65 + 0.35 * scale) + 0.5), 22, 26)
+	local btnH = math.clamp(math.floor(46 * (0.75 + 0.25 * scale) + 0.5), 46, 50)
+	local barY = 4 + titleH + 4
+	local btnY = barY + 14 + 8
+	local panelH = btnY + btnH + 8
+	local innerW = panelW - 20
+	local gap = 8
+	local reelW = math.floor((innerW - gap) * 0.62 + 0.5)
+	local dropW = innerW - gap - reelW
+
+	title.Size = UDim2.new(1, -16, 0, titleH)
+	bar.Position = UDim2.fromOffset(10, barY)
+	reel.Position = UDim2.fromOffset(10, btnY)
+	reel.Size = UDim2.fromOffset(reelW, btnH)
+	drop.Position = UDim2.fromOffset(10 + reelW + gap, btnY)
+	drop.Size = UDim2.fromOffset(dropW, btnH)
+	panel.Size = UDim2.fromOffset(panelW, panelH)
 	panel.Position = UDim2.new(0.5, 0, 1, if narrow then -124 else -110)
+
+	local hookW = math.clamp(math.floor(150 * (0.6 + 0.4 * scale) + 0.5), 150, 184)
+	local hookH = math.clamp(math.floor(48 * (0.75 + 0.25 * scale) + 0.5), 48, 54)
+	hook.Size = UDim2.fromOffset(hookW, hookH)
 	hook.Position = UDim2.new(0.5, 0, 1, -150)
 end
 do
@@ -115,26 +160,6 @@ do
 		bindCamera(Workspace.CurrentCamera)
 	end)
 end
-
-local bar = Instance.new("Frame")
-bar.Position = UDim2.fromOffset(10, 30)
-bar.Size = UDim2.new(1, -20, 0, 14)
-bar.BackgroundColor3 = UiKit.PALETTE.TRACK
-bar.BorderSizePixel = 0
-bar.Parent = panel
-local fill = Instance.new("Frame")
-fill.Size = UDim2.fromScale(0, 1)
-fill.BorderSizePixel = 0
-fill.Parent = bar
-
-local reel = button(panel, Strings.t("WINCH_REEL_BTN"), UiKit.PALETTE.GREEN)
-reel.Position = UDim2.fromOffset(10, 52)
-reel.Size = UDim2.fromOffset(150, 46)
-local drop = button(panel, Strings.t("WINCH_DROP_BTN"), UiKit.PALETTE.RED)
-drop.Position = UDim2.fromOffset(168, 52)
-drop.Size = UDim2.fromOffset(82, 46)
-drop.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
-drop.TextTruncate = Enum.TextTruncate.AtEnd
 
 local active = false
 local pullStart: number? = nil
@@ -177,10 +202,13 @@ local function applyPalette()
 end
 
 local function applyTextScale()
-	hook.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
-	reel.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
-	drop.TextSize = math.clamp(UiKit.fontSize(UiKit.MIN_READABLE_TEXT), UiKit.MIN_READABLE_TEXT, 18)
-	titleLimit.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(15))
+	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	hook.TextSize = math.clamp(UiKit.fontSize(18), minText, 24)
+	reel.TextSize = math.clamp(UiKit.fontSize(18), minText, 23)
+	drop.TextSize = math.clamp(UiKit.fontSize(minText), minText, 19)
+	titleLimit.MinTextSize = minText
+	titleLimit.MaxTextSize = math.max(minText, UiKit.fontSize(15))
+	layoutWinch()
 end
 
 applyPalette()

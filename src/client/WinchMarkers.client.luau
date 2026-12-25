@@ -17,7 +17,7 @@ local player = Players.LocalPlayer
 local PREFIX = "Stranded_"
 local MAX_DISTANCE = 400
 local BASE_TAG_WIDTH = 164
-local BASE_TAG_HEIGHT = 54
+local BASE_TAG_HEIGHT = 56
 
 local tags: {
 	[Model]: {
@@ -84,14 +84,15 @@ local function mark(model: Model)
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.MaxTextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
 	limit.Parent = label
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = label
 	local stroke = Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Color = pal.GOLD
-	stroke.Thickness = 1.2
-	stroke.Transparency = 0.3
+	stroke.Thickness = 1.5
+	stroke.Transparency = 0.15
 	stroke.Parent = label
 
 	tags[model] = { gui = gui, label = label, limit = limit, stroke = stroke, outline = outline }

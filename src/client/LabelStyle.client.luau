@@ -4,6 +4,7 @@
 -- the same type and shape as the HUD: Gotham Bold, rounded corners, a little padding, a soft text outline.
 -- It only fixes what is still plain, so labels that already chose a font or a colour (titles, rarity tags) keep theirs.
 -- Display only: nothing moves and no text changes (except appending LegacyStars badge when LegacyStars >= 1, G80).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -15,6 +16,16 @@ local STYLED = "LabelStyled"
 local DEFAULT_MAX_DISTANCE = 120
 local MAX_WORLD_TEXT_SIZE = 28
 local styledInkLabels: { TextLabel } = {}
+local styledBorderStrokes: { { stroke: UIStroke, inked: boolean } } = {}
+local styledTextEntries: {
+	{
+		label: TextLabel,
+		baseSize: number,
+		limit: UITextSizeConstraint?,
+		baseMaxSize: number?,
+	}
+} =
+	{}
 
 local function plainBlack(c: Color3): boolean
 	return c.R < 0.05 and c.G < 0.05 and c.B < 0.05
@@ -28,29 +39,56 @@ local function polish(label: TextLabel)
 	if label.Font == Enum.Font.SourceSans or label.Font == Enum.Font.Legacy then
 		label.Font = Enum.Font.GothamBold
 	end
-	if not label.TextScaled and label.TextSize < UiKit.fontSize(UiKit.MIN_BODY_TEXT) then
-		label.TextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
-	elseif label.TextScaled then
+	if not label.TextScaled then
+		local baseSize = math.max(UiKit.MIN_BODY_TEXT, label.TextSize)
+		label.TextSize = math.min(UiKit.fontSize(MAX_WORLD_TEXT_SIZE), UiKit.fontSize(baseSize))
+		table.insert(styledTextEntries, {
+			label = label,
+			baseSize = baseSize,
+		})
+	else
 		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+		local baseMax = MAX_WORLD_TEXT_SIZE
 		if limit then
 			if limit.MinTextSize < UiKit.MIN_BODY_TEXT then
 				limit.MinTextSize = UiKit.MIN_BODY_TEXT
 			end
 			if limit.MaxTextSize < limit.MinTextSize then
 				limit.MaxTextSize = UiKit.fontSize(MAX_WORLD_TEXT_SIZE)
+			else
+				baseMax = math.clamp(limit.MaxTextSize, UiKit.MIN_BODY_TEXT, MAX_WORLD_TEXT_SIZE)
+				limit.MaxTextSize = UiKit.fontSize(baseMax)
 			end
 		else
 			local added = Instance.new("UITextSizeConstraint")
 			added.MinTextSize = UiKit.MIN_BODY_TEXT
 			added.MaxTextSize = UiKit.fontSize(MAX_WORLD_TEXT_SIZE)
 			added.Parent = label
+			limit = added
 		end
+		table.insert(styledTextEntries, {
+			label = label,
+			baseSize = UiKit.MIN_BODY_TEXT,
+			limit = limit,
+			baseMaxSize = baseMax,
+		})
 	end
 	if label.BackgroundTransparency < 0.95 then
-		if plainBlack(label.BackgroundColor3) then
+		local isInked = plainBlack(label.BackgroundColor3)
+		if isInked then
 			label.BackgroundColor3 = UiKit.PALETTE.INK
 			label.BackgroundTransparency = math.min(label.BackgroundTransparency, 0.15)
 			table.insert(styledInkLabels, label)
+		end
+		if not label:FindFirstChildOfClass("UIStroke") then
+			local pal = UiKit.PALETTE
+			local borderStroke = Instance.new("UIStroke")
+			borderStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			borderStroke.Thickness = 1.2
+			borderStroke.Transparency = 0.2
+			borderStroke.Color = if isInked then pal.GOLD else pal.TEXT
+			borderStroke.Parent = label
+			table.insert(styledBorderStrokes, { stroke = borderStroke, inked = isInked })
 		end
 		if not label:FindFirstChildOfClass("UICorner") then
 			local corner = Instance.new("UICorner")
@@ -72,14 +110,47 @@ local function polish(label: TextLabel)
 	end
 end
 
+local function applyTextScale()
+	local maxCap = UiKit.fontSize(MAX_WORLD_TEXT_SIZE)
+	for i = #styledTextEntries, 1, -1 do
+		local entry = styledTextEntries[i]
+		local lbl = entry.label
+		if not lbl.Parent then
+			table.remove(styledTextEntries, i)
+		elseif entry.limit then
+			entry.limit.MinTextSize = UiKit.MIN_BODY_TEXT
+			entry.limit.MaxTextSize = math.min(
+				maxCap,
+				math.max(
+					UiKit.MIN_BODY_TEXT,
+					UiKit.fontSize(entry.baseMaxSize or MAX_WORLD_TEXT_SIZE)
+				)
+			)
+		elseif not lbl.TextScaled then
+			lbl.TextSize =
+				math.min(maxCap, math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(entry.baseSize)))
+		end
+	end
+end
+
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
+
 UiKit.onPaletteChanged(function()
-	local ink = UiKit.PALETTE.INK
+	local pal = UiKit.PALETTE
 	for i = #styledInkLabels, 1, -1 do
 		local lbl = styledInkLabels[i]
 		if lbl.Parent then
-			lbl.BackgroundColor3 = ink
+			lbl.BackgroundColor3 = pal.INK
 		else
 			table.remove(styledInkLabels, i)
+		end
+	end
+	for i = #styledBorderStrokes, 1, -1 do
+		local entry = styledBorderStrokes[i]
+		if entry.stroke.Parent then
+			entry.stroke.Color = if entry.inked then pal.GOLD else pal.TEXT
+		else
+			table.remove(styledBorderStrokes, i)
 		end
 	end
 end)

@@ -1039,4 +1039,20 @@ do
 			and string.find(ptG161, "toastSize", 1, true) ~= nil,
 		"G161: PassToast wraps text cleanly, clamps width on compact phones, and updates on PreferredTextSize"
 	)
+
+	-- G166: WinchUi, WinchMarkers & LabelStyle live PreferredTextSize + colorblind UIStroke contrast
+	check(
+		string.find(labelStyleSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(labelStyleSrc, "styledBorderStrokes", 1, true) ~= nil
+			and string.find(labelStyleSrc, 'Instance.new("UIStroke")', 1, true) ~= nil,
+		"G166: LabelStyle scales styled world BillboardGui text live and maintains colorblind-synced UIStroke borders"
+	)
+	check(
+		UiKit.contrastRatioRgb(UiKit.COLORBLIND_RGB.GOLD, UiKit.COLORBLIND_RGB.INK) >= 4.5
+			and UiKit.contrastRatioRgb(UiKit.COLORBLIND_RGB.TEXT, UiKit.COLORBLIND_RGB.GREEN) >= 4.5
+			and UiKit.contrastRatioRgb(UiKit.COLORBLIND_RGB.TEXT, UiKit.COLORBLIND_RGB.RED) >= 4.5
+			and UiKit.contrastRatioRgb(UiKit.COLORBLIND_RGB.TEXT, UiKit.COLORBLIND_RGB.AMBER)
+				>= 4.5,
+		"G166: Colorblind GOLD/TEXT borders and button labels meet >= 4.5:1 WCAG AA contrast"
+	)
 end
