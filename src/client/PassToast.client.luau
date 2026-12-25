@@ -2,7 +2,9 @@
 -- C131 small "+N pass XP" toast. Display only: it watches the PassXp attribute the server publishes (nothing shows
 -- while the seasonPass flag is off, and the value present at join is ignored). Gains within MERGE seconds add up
 -- into one toast. No tween or movement, so reduced motion is respected by construction.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Helper = require(script.Parent:WaitForChild("PassHelper"))
@@ -26,7 +28,9 @@ label.Position = UDim2.new(0.5, 0, 0, 96)
 label.Size = UDim2.fromOffset(200, 28)
 label.BackgroundTransparency = 0.2
 label.Font = UiKit.FONTS.BOLD
-label.TextSize = 15
+label.TextSize = UiKit.fontSize(15)
+label.TextWrapped = true
+label.AutomaticSize = Enum.AutomaticSize.Y
 label.Active = false
 label.Selectable = false
 label.Visible = false
@@ -39,9 +43,48 @@ stroke.Thickness = 1
 stroke.Transparency = 0.45
 stroke.Parent = label
 local pad = Instance.new("UIPadding")
+pad.PaddingTop = UDim.new(0, 4)
+pad.PaddingBottom = UDim.new(0, 4)
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+
+local currentBannerWide = false
+
+local function toastSize(wide: boolean): UDim2
+	local camera = Workspace.CurrentCamera
+	local vx = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 1280
+	local maxW = math.max(160, vx - 24)
+	local baseW = if wide then 280 else 200
+	local width = math.min(baseW, maxW)
+	local height = math.max(28, math.round(28 * UiKit.textScale()))
+	return UDim2.fromOffset(width, height)
+end
+
+local function applyTextScale()
+	label.TextSize = UiKit.fontSize(15)
+	label.Size = toastSize(currentBannerWide)
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCam(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCam(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCam(Workspace.CurrentCamera)
+	end)
+end
 
 local currentTone: ToastTone = "GOLD"
 
@@ -68,14 +111,16 @@ local function showBannerToast(text: string, tone: ToastTone)
 	local mine = claimToken
 	token += 1 -- cancels a pending XP toast so the two never fight over the label
 	currentTone = tone
+	currentBannerWide = true
 	applyPalette()
-	label.Size = UDim2.fromOffset(280, 26)
+	label.Size = toastSize(true)
 	label.Text = text
 	label.Visible = true
 	task.delay(SHOW, function()
 		if mine == claimToken then
 			label.Visible = false
-			label.Size = UDim2.fromOffset(200, 28)
+			currentBannerWide = false
+			label.Size = toastSize(false)
 		end
 	end)
 end
@@ -104,8 +149,9 @@ player:GetAttributeChangedSignal("PassXp"):Connect(function()
 		end
 		claimToken += 1
 		currentTone = "GOLD"
+		currentBannerWide = false
 		applyPalette()
-		label.Size = UDim2.fromOffset(200, 28)
+		label.Size = toastSize(false)
 		label.Text = text
 		label.Visible = true
 		task.delay(SHOW, function()

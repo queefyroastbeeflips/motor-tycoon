@@ -1,0 +1,11 @@
+# G161 Result — Popups, Toasts & Right-HUD Boards `PreferredTextSize` & Phone Clearance Audit
+
+- **ComebackPopup** ([ComebackPopup.client.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/ComebackPopup.client.luau)):
+  - Added `GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)` scaling `title`, `body`, `ok`, and expanding `body.Size` + `UiKit.fit(card, 340, 170 + extraH)` up to `260px` card height at `1.4x` so body text never collides with the OK button while preserving G95 tween/focus contracts.
+- **PassToast** ([PassToast.client.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/PassToast.client.luau)):
+  - Added `TextWrapped = true`, `AutomaticSize = Enum.AutomaticSize.Y`, viewport-clamped `toastSize()` (`math.min(baseW, vx - 24)`), `UiKit.fontSize(15)`, and live `PreferredTextSize` + `CurrentCamera`/`ViewportSize` updates so toasts fit cleanly at `360px` width and `1.4x` text scale.
+- **Right-HUD Boards** ([WeeklyBoardHelper.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/WeeklyBoardHelper.luau), [CarShowBoard.client.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/CarShowBoard.client.luau), [WeeklyBoard.client.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/WeeklyBoard.client.luau), [EventResult.client.luau](file:///C:/Users/Parker/Documents/MotorTycoon/src/client/EventResult.client.luau)):
+  - Fixed `WeeklyBoardHelper.rightBoardPlacement` column offset formula (`-(14 + col * (width + 8))`) so `col >= 2` wraps to a third column rather than overlapping column 1 on short `640x360` landscape phones when boards grow taller under `Largest` (`1.4x`) `PreferredTextSize`.
+  - Wired `PreferredTextSize` live resize (`applyTextScale`) and proportional scaled minimum heights (`1 + (UiKit.textScale() - 1) * 0.5`) across all three boards while keeping G93 literal `label.TextSize = 14` checks intact.
+- **Tests** ([test_weekly_board.luau](file:///C:/Users/Parker/Documents/MotorTycoon/tests/test_weekly_board.luau), [test_ui_contrast.luau](file:///C:/Users/Parker/Documents/MotorTycoon/tests/test_ui_contrast.luau)):
+  - Added `360x640` / `640x360` `1.4x` multi-column/portrait non-overlap assertions and `ComebackPopup`/`PassToast` `PreferredTextSize` contract checks.

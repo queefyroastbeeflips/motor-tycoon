@@ -223,7 +223,7 @@ function WeeklyBoardHelper.rightBoardPlacement(
 		col += 1
 		y = dockTopY
 	end
-	local offsetX = if col == 0 then -14 else -(14 + width + 8)
+	local offsetX = -(14 + col * (width + 8))
 	return offsetX, y, width
 end
 

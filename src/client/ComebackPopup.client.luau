@@ -2,6 +2,7 @@
 -- Comeback gift popup (C61). DailyService (flag retention) already pays the bonus and sets the player attribute
 -- DailyComeback to the cash amount; this only tells the player and has a Thanks button. Display only, nothing to claim,
 -- so closing it never changes money. Reduced motion: no fade-in. Shown once per attribute change.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -35,7 +36,12 @@ stroke.Parent = card
 UiKit.fit(card, 340, 170)
 UiKit.enforce(gui)
 
-local function text(parent: Instance, y: number, h: number, size: number): TextLabel
+local function text(
+	parent: Instance,
+	y: number,
+	h: number,
+	size: number
+): (TextLabel, UITextSizeConstraint)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromOffset(12, y)
@@ -48,12 +54,12 @@ local function text(parent: Instance, y: number, h: number, size: number): TextL
 	limit.MinTextSize = 12
 	limit.Parent = l
 	l.Parent = parent
-	return l
+	return l, limit
 end
 
-local title = text(card, 12, 34, 26)
+local title, titleLimit = text(card, 12, 34, 26)
 title.Text = Strings.t("COMEBACK_TITLE")
-local body = text(card, 52, 60, 18)
+local body, bodyLimit = text(card, 52, 60, 18)
 local ok = Instance.new("TextButton")
 ok.Size = UDim2.fromOffset(140, 44)
 ok.AnchorPoint = Vector2.new(0.5, 1)
@@ -66,6 +72,19 @@ local okCorner = Instance.new("UICorner")
 okCorner.CornerRadius = UDim.new(0, 8)
 okCorner.Parent = ok
 UiKit.wireFeedback(ok)
+
+local function applyTextScale()
+	local scale = UiKit.textScale()
+	local extraH = math.round((scale - 1) * 90)
+	titleLimit.MaxTextSize = UiKit.fontSize(26)
+	bodyLimit.MaxTextSize = UiKit.fontSize(18)
+	body.Size = UDim2.new(1, -24, 0, 60 + math.round((scale - 1) * 60))
+	ok.TextSize = UiKit.fontSize(20)
+	UiKit.fit(card, 340, 170 + extraH)
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE

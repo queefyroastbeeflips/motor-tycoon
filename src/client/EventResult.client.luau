@@ -1,5 +1,6 @@
 --!strict
 -- C185 + G68: event results line (shown 8 s), docked below Minimap & active right-side boards.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -73,7 +74,9 @@ local function updatePosition()
 			end
 		end
 	end
-	local selfH = math.max(72, label.AbsoluteSize.Y)
+	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.5
+	local minH = math.round(72 * scaleFactor)
+	local selfH = math.max(minH, label.AbsoluteSize.Y)
 	local offsetX, topY, boardW = Helper.rightBoardPlacement(
 		vx,
 		vy,
@@ -83,9 +86,17 @@ local function updatePosition()
 		priorHeights,
 		selfH
 	)
-	label.Size = UDim2.fromOffset(boardW, 72)
+	label.Size = UDim2.fromOffset(boardW, minH)
 	label.Position = UDim2.new(1, offsetX, 0, topY)
 end
+
+local function applyTextScale()
+	label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+	updatePosition()
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local shownAt = 0
 local function refresh()

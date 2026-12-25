@@ -1022,4 +1022,21 @@ do
 			and string.find(mapSrcG157, "MapZones.patternSpec", 1, true) ~= nil,
 		"G157: MapScreen renders synced colorblind zone.fillColor and non-color pattern badges"
 	)
+
+	-- G161: ComebackPopup & PassToast PreferredTextSize live scaling & wrapping
+	local cbG161 = CLIENT_SOURCES["ComebackPopup.client.luau"] or ""
+	check(
+		string.find(cbG161, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(cbG161, "UiKit.textScale()", 1, true) ~= nil
+			and string.find(cbG161, "UiKit.fit(card, 340, 170 + extraH)", 1, true) ~= nil,
+		"G161: ComebackPopup scales text constraints and expands card height under PreferredTextSize"
+	)
+	local ptG161 = CLIENT_SOURCES["PassToast.client.luau"] or ""
+	check(
+		string.find(ptG161, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(ptG161, "label.TextWrapped = true", 1, true) ~= nil
+			and string.find(ptG161, "label.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil
+			and string.find(ptG161, "toastSize", 1, true) ~= nil,
+		"G161: PassToast wraps text cleanly, clamps width on compact phones, and updates on PreferredTextSize"
+	)
 end

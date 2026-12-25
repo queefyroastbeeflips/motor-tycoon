@@ -191,5 +191,42 @@ if type(CLIENT_SOURCES) == "table" then
 			string.find(bsrc, "rightBoardPlacement", 1, true) ~= nil,
 			bFile .. " uses Helper.rightBoardPlacement for phone responsive stacking"
 		)
+		check(
+			string.find(bsrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(bsrc, "applyTextScale", 1, true) ~= nil
+				and string.find(bsrc, "UiKit.textScale()", 1, true) ~= nil,
+			bFile .. " wires PreferredTextSize live resize and scaled board heights"
+		)
 	end
+
+	-- G161: 1.4x Largest PreferredTextSize card-height non-overlap on 360x640 & 640x360 (col 2 wrap)
+	local sFactor = 1.2
+	local h1 = math.round(110 * sFactor)
+	local h2 = math.round(108 * sFactor)
+	local h3 = math.round(72 * sFactor)
+	local sx1, sy1, sw1 = Helper.rightBoardPlacement(640, 360, true, false, false, {}, h1)
+	local sx2, sy2, sw2 = Helper.rightBoardPlacement(640, 360, true, false, false, { h1 }, h2)
+	local sx3, sy3, sw3 = Helper.rightBoardPlacement(640, 360, true, false, false, { h1, h2 }, h3)
+	check(
+		sx1 == -14
+			and sx2 == -(14 + sw1 + 8)
+			and sx3 == -(14 + 2 * (sw2 + 8))
+			and sy1 + h1 <= 360
+			and sy2 + h2 <= 360
+			and sy3 + h3 <= 360
+			and sw3 == 184,
+		"640x360 with 1.4x scaled boards wraps into 3 non-overlapping columns"
+	)
+	local pxa, pya = Helper.rightBoardPlacement(360, 640, true, true, true, {}, h1)
+	local pxb, pyb = Helper.rightBoardPlacement(360, 640, true, true, true, { h1 }, h2)
+	local pxc, pyc = Helper.rightBoardPlacement(360, 640, true, true, true, { h1, h2 }, h3)
+	check(
+		pxa == -14
+			and pxb == -14
+			and pxc == -14
+			and pyb >= pya + h1 + 8
+			and pyc >= pyb + h2 + 8
+			and pyc + h3 <= 640,
+		"360x640 portrait with 1.4x scaled boards stacks cleanly inside 640 px with both chips active"
+	)
 end

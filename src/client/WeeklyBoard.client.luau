@@ -1,6 +1,7 @@
 --!strict
 -- C181 + G65: weekly leaders board (WeeklyBoard, WeeklyHaulTop, WeeklyRescueTop).
 -- Display only: reads server-published ReplicatedStorage attributes; stays hidden when flags are off.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -70,7 +71,9 @@ local function updatePosition()
 	if carLabel and carLabel.Visible then
 		table.insert(priorHeights, math.max(110, carLabel.AbsoluteSize.Y))
 	end
-	local selfH = math.max(108, label.AbsoluteSize.Y)
+	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.5
+	local minH = math.round(108 * scaleFactor)
+	local selfH = math.max(minH, label.AbsoluteSize.Y)
 	local offsetX, topY, boardW = Helper.rightBoardPlacement(
 		vx,
 		vy,
@@ -80,9 +83,17 @@ local function updatePosition()
 		priorHeights,
 		selfH
 	)
-	label.Size = UDim2.fromOffset(boardW, 108)
+	label.Size = UDim2.fromOffset(boardW, minH)
 	label.Position = UDim2.new(1, offsetX, 0, topY)
 end
+
+local function applyTextScale()
+	label.TextSize = UiKit.fontSize(14)
+	updatePosition()
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function buildStarMap(): { [string]: number }
 	local map: { [string]: number } = {}

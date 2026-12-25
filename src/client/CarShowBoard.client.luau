@@ -1,5 +1,6 @@
 --!strict
 -- C155 + G65: Car Show top garages board, docked below MinimapRing so it never overlaps it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -63,11 +64,22 @@ local function updatePosition()
 	local weather = Workspace:GetAttribute("WeatherChip")
 	local hasWeatherChip = typeof(weather) == "string" and weather ~= ""
 	local hasNightChip = Workspace:GetAttribute("Night") == true
+	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.5
+	local minH = math.round(110 * scaleFactor)
+	local selfH = math.max(minH, label.AbsoluteSize.Y)
 	local offsetX, topY, boardW =
-		Helper.rightBoardPlacement(vx, vy, isPhone, hasWeatherChip, hasNightChip, {}, 110)
-	label.Size = UDim2.fromOffset(boardW, 110)
+		Helper.rightBoardPlacement(vx, vy, isPhone, hasWeatherChip, hasNightChip, {}, selfH)
+	label.Size = UDim2.fromOffset(boardW, minH)
 	label.Position = UDim2.new(1, offsetX, 0, topY)
 end
+
+local function applyTextScale()
+	label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+	updatePosition()
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function refresh()
 	local board = ReplicatedStorage:GetAttribute("CarShowBoard")
