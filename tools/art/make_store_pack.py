@@ -1,6 +1,6 @@
 """Generate Roblox store page art pack for Motor Tycoon (G13).
 
-Outputs 7 PNGs into assets/store/ (or an optional output directory CLI arg):
+Outputs 8 PNGs into assets/store/ (or an optional output directory CLI arg):
   - icon_512.png (512x512 game icon)
   - banner_1920x1080.png (1920x1080 store banner / experience thumbnail)
   - frame_1_haul.png (1920x1080 tow & haul key art)
@@ -8,6 +8,7 @@ Outputs 7 PNGs into assets/store/ (or an optional output directory CLI arg):
   - frame_3_yard.png (1920x1080 yard build & automation key art)
   - frame_4_upgrades.png (1920x1080 garage, fleet & skins key art)
   - frame_5_rare_finds.png (1920x1080 rare finds & Salvage Codex key art)
+  - frame_6_recovery_fleet.png (1920x1080 recovery & tow fleet key art)
 
 Usage:
   python tools/art/make_store_pack.py [OUTDIR]
@@ -100,6 +101,8 @@ def cover_crop(
     new_w = max(target_w, int(round(src_w * scale)))
     new_h = max(target_h, int(round(src_h * scale)))
     resized = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    if scale > 1.2:
+        resized = resized.filter(ImageFilter.UnsharpMask(radius=1.0, percent=75, threshold=3))
     left = int(round((new_w - target_w) * max(0.0, min(1.0, focus_x))))
     top = int(round((new_h - target_h) * max(0.0, min(1.0, focus_y))))
     return resized.crop((left, top, left + target_w, top + target_h))
@@ -204,6 +207,72 @@ def draw_backdrop(
     return Image.alpha_composite(canvas, glow)
 
 
+def aa_rounded_mask(
+    size: tuple[int, int],
+    radius: int,
+    extra_bottom: int = 0,
+    scale: int = 4,
+) -> Image.Image:
+    """Create an anti-aliased rounded-rectangle alpha mask using supersampling."""
+    w, h = size
+    sw, sh = w * scale, (h + extra_bottom) * scale
+    hi = Image.new("L", (sw, sh), 0)
+    hd = ImageDraw.Draw(hi)
+    hd.rounded_rectangle([0, 0, sw - 1, sh - 1], radius=radius * scale, fill=255)
+    if extra_bottom > 0:
+        hi = hi.crop((0, 0, sw, h * scale))
+    return hi.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def aa_rounded_rectangle(
+    canvas: Image.Image,
+    box: tuple[int, int, int, int],
+    radius: int,
+    fill: tuple[int, int, int, int] | None = None,
+    outline: tuple[int, int, int, int] | None = None,
+    width: int = 1,
+    scale: int = 4,
+) -> None:
+    """Draw a supersampled anti-aliased rounded rectangle onto an RGBA canvas."""
+    x0, y0, x1, y1 = box
+    pad = max(2, width)
+    ox0, oy0 = x0 - pad, y0 - pad
+    bw, bh = (x1 - x0) + pad * 2 + 1, (y1 - y0) + pad * 2 + 1
+    hi = Image.new("RGBA", (bw * scale, bh * scale), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hi)
+    local_box = [pad * scale, pad * scale, (x1 - ox0) * scale, (y1 - oy0) * scale]
+    hd.rounded_rectangle(
+        local_box,
+        radius=radius * scale,
+        fill=fill,
+        outline=outline,
+        width=width * scale,
+    )
+    lo = hi.resize((bw, bh), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(lo, (ox0, oy0))
+
+
+def aa_ellipse(
+    canvas: Image.Image,
+    box: tuple[int, int, int, int],
+    fill: tuple[int, int, int, int] | None = None,
+    outline: tuple[int, int, int, int] | None = None,
+    width: int = 1,
+    scale: int = 4,
+) -> None:
+    """Draw a supersampled anti-aliased ellipse onto an RGBA canvas."""
+    x0, y0, x1, y1 = box
+    pad = max(2, width)
+    ox0, oy0 = x0 - pad, y0 - pad
+    bw, bh = (x1 - x0) + pad * 2 + 1, (y1 - y0) + pad * 2 + 1
+    hi = Image.new("RGBA", (bw * scale, bh * scale), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hi)
+    local_box = [pad * scale, pad * scale, (x1 - ox0) * scale, (y1 - oy0) * scale]
+    hd.ellipse(local_box, fill=fill, outline=outline, width=width * scale)
+    lo = hi.resize((bw, bh), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(lo, (ox0, oy0))
+
+
 def draw_rounded_box(
     canvas: Image.Image,
     box: tuple[int, int, int, int],
@@ -220,8 +289,7 @@ def draw_rounded_box(
         sd.rounded_rectangle([x0 + 4, y0 + 8, x1 + 4, y1 + 8], radius=radius, fill=(8, 10, 14, 150))
         sh = sh.filter(ImageFilter.GaussianBlur(10))
         canvas.alpha_composite(sh)
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+    aa_rounded_rectangle(canvas, box, radius=radius, fill=fill, outline=outline, width=width)
 
 
 def draw_pill(
@@ -242,8 +310,9 @@ def draw_pill(
     x0, y0 = xy
     x1 = x0 + tw + pad_x * 2
     y1 = y0 + th + pad_y * 2
-    d.rounded_rectangle(
-        [x0, y0, x1, y1],
+    aa_rounded_rectangle(
+        canvas,
+        (x0, y0, x1, y1),
         radius=(y1 - y0) // 2,
         fill=(*fill, 255),
         outline=(*(outline or fill), 255),
@@ -319,14 +388,11 @@ def paste_framed_photo(
             sd.line([(0, row), (inner_w, row)], fill=(*INK_DEEP, alpha))
         cropped.alpha_composite(scrim, (0, inner_h - scrim_h))
 
-    mask = Image.new("L", (inner_w, inner_h), 0)
-    md = ImageDraw.Draw(mask)
-    md.rounded_rectangle([0, 0, inner_w, inner_h], radius=max(4, radius - 3), fill=255)
+    mask = aa_rounded_mask((inner_w, inner_h), radius=max(4, radius - 3))
     canvas.paste(cropped, (x0 + pad, y0 + pad), mask)
 
     # Re-stroke border crisp on top
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle(box, radius=radius, outline=(*outline, 255), width=border_width)
+    aa_rounded_rectangle(canvas, box, radius=radius, outline=(*outline, 255), width=border_width)
 
     if caption:
         f_cap = load_font(25, "black")
@@ -361,8 +427,9 @@ def draw_header(
     tb = d.textbbox((0, 0), right_label, font=lbl_font)
     lw = tb[2] - tb[0]
     pill_x0 = W - 184 - lw - 34
-    d.rounded_rectangle(
-        [pill_x0, 77, W - 184, 121],
+    aa_rounded_rectangle(
+        canvas,
+        (pill_x0, 77, W - 184, 121),
         radius=22,
         fill=(*ROW, 255),
         outline=(*ROW_BORDER, 255),
@@ -389,9 +456,21 @@ def draw_progress_bar(
 
     bar_y0 = y0 + 32
     bar_y1 = y1
-    d.rounded_rectangle([x0, bar_y0, x1, bar_y1], radius=10, fill=(*TRACK, 255), outline=(*ROW_BORDER, 255), width=2)
+    aa_rounded_rectangle(
+        canvas,
+        (x0, bar_y0, x1, bar_y1),
+        radius=10,
+        fill=(*TRACK, 255),
+        outline=(*ROW_BORDER, 255),
+        width=2,
+    )
     fill_w = max(18, int((x1 - x0 - 4) * max(0.0, min(1.0, ratio))))
-    d.rounded_rectangle([x0 + 2, bar_y0 + 2, x0 + 2 + fill_w, bar_y1 - 2], radius=8, fill=(*fill_col, 255))
+    aa_rounded_rectangle(
+        canvas,
+        (x0 + 2, bar_y0 + 2, x0 + 2 + fill_w, bar_y1 - 2),
+        radius=8,
+        fill=(*fill_col, 255),
+    )
 
 
 def build_icon_512(out_dir: Path) -> Path:
@@ -424,15 +503,20 @@ def build_icon_512(out_dir: Path) -> Path:
     draw_shadow_text(canvas, (size // 2, 18), "MOTOR", f1, fill=TEXT, shadow_offset=(4, 5), anchor="ma")
     draw_shadow_text(canvas, (size // 2, 74), "TYCOON", f2, fill=GOLD, shadow_offset=(4, 5), anchor="ma")
 
-    # Small corner gold-bolt emblem
-    d = ImageDraw.Draw(canvas)
+    # Small corner gold-bolt emblem (4x supersampled anti-aliased circle)
     badge_cx, badge_cy, r = size - 56, size - 56, 36
-    d.ellipse([badge_cx - r, badge_cy - r, badge_cx + r, badge_cy + r], fill=(*INK_DEEP, 235), outline=(*GOLD, 255), width=3)
+    aa_ellipse(
+        canvas,
+        (badge_cx - r, badge_cy - r, badge_cx + r, badge_cy + r),
+        fill=(*INK_DEEP, 235),
+        outline=(*GOLD, 255),
+        width=3,
+    )
     paste_icon(canvas, "assets/ui/icons/meshy/gold-bolt.png", (badge_cx, badge_cy), 50, drop_shadow=False)
 
-    # Outer dark slate & gold frame
-    d.rounded_rectangle([8, 8, size - 9, size - 9], radius=34, outline=(*GOLD, 255), width=5)
-    d.rounded_rectangle([2, 2, size - 3, size - 3], radius=38, outline=(*INK_DEEP, 255), width=6)
+    # Outer dark slate & gold frame (4x supersampled anti-aliased rounded corners)
+    aa_rounded_rectangle(canvas, (8, 8, size - 9, size - 9), radius=34, outline=(*GOLD, 255), width=5)
+    aa_rounded_rectangle(canvas, (2, 2, size - 3, size - 3), radius=38, outline=(*INK_DEEP, 255), width=6)
 
     out_path = out_dir / "icon_512.png"
     canvas.convert("RGB").save(out_path, format="PNG")
@@ -510,8 +594,7 @@ def build_banner_1920(out_dir: Path) -> Path:
     )
 
     # Outer border
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle([18, 18, W - 19, H - 19], radius=24, outline=(*GOLD, 210), width=4)
+    aa_rounded_rectangle(canvas, (18, 18, W - 19, H - 19), radius=24, outline=(*GOLD, 210), width=4)
 
     out_path = out_dir / "banner_1920x1080.png"
     canvas.convert("RGB").save(out_path, format="PNG")
@@ -528,7 +611,7 @@ def build_frame_1_haul(out_dir: Path) -> Path:
         "CREW HAULING",
     )
 
-    # Primary TowTruck hero card (studio Blender render) + New Recovery Fleet cards
+    # Primary Heavy Wrecker hero card (studio Blender render; >1.2x upscale gets crisp UnsharpMask in cover_crop)
     paste_framed_photo(
         canvas,
         "assets/previews/HeavyWrecker.png",
@@ -727,9 +810,7 @@ def paste_studio_card(
 
     # Round only top corners of the photo area so it meets the footer bar cleanly
     inner_r = max(4, radius - 3)
-    mask = Image.new("L", (inner_w, photo_h), 0)
-    md = ImageDraw.Draw(mask)
-    md.rounded_rectangle([0, 0, inner_w, photo_h + inner_r], radius=inner_r, fill=255)
+    mask = aa_rounded_mask((inner_w, photo_h), radius=inner_r, extra_bottom=inner_r)
     canvas.paste(padded, (x0 + pad, y0 + pad), mask)
 
     # Subtle separator + dedicated caption footer
@@ -754,7 +835,7 @@ def paste_studio_card(
     draw_shadow_text(canvas, (x0 + 22, footer_y0 + 42), subtitle, load_font(18, "semi"), fill=TEXT)
 
     # Re-stroke outer border crisp on top
-    d.rounded_rectangle(box, radius=radius, outline=(*outline, 255), width=border_width)
+    aa_rounded_rectangle(canvas, box, radius=radius, outline=(*outline, 255), width=border_width)
 
 
 def build_frame_3_yard(out_dir: Path) -> Path:
