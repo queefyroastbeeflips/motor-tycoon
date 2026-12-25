@@ -232,7 +232,7 @@ title.Font = Enum.Font.GothamBlack
 title.Parent = shopFrame
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = 24
-titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 titleLimit.Parent = title
 
 local shopCount = Instance.new("TextLabel")
@@ -252,7 +252,7 @@ do
 	c.Parent = shopCount
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = shopCount
 end
 
@@ -271,6 +271,7 @@ do
 	round.Parent = closeButton
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = closeButton
 end
 UiKit.wireFeedback(closeButton, "click")
@@ -348,6 +349,15 @@ local function renderShop(shopId: string)
 	local viewportY = if cam then cam.ViewportSize.Y else 1080
 	local shopMetrics = ShopCardHelper.mobileMetrics(viewportX, viewportY)
 	local compact = shopMetrics.compact
+	local tScale = shopMetrics.textScale
+	local function sy(px: number): number
+		return math.floor(px * tScale + 0.5)
+	end
+	local countW = math.max(88, UiKit.fontSize(72))
+	local countH = math.max(28, UiKit.fontSize(14) + 12)
+	shopCount.Size = UDim2.fromOffset(countW, countH)
+	shopCount.Position = UDim2.new(1, -(56 + countW), 0, math.floor((52 - countH) / 2))
+	title.Size = UDim2.new(1, -(64 + countW), 0, 44)
 	filterBar.Size = UDim2.new(1, -16, 0, shopMetrics.filterBarHeight)
 	list.Position = UDim2.fromOffset(8, 56 + shopMetrics.filterBarHeight)
 	list.Size = UDim2.new(1, -16, 1, -(64 + shopMetrics.filterBarHeight))
@@ -406,14 +416,15 @@ local function renderShop(shopId: string)
 		local chip = Instance.new("TextButton")
 		chip.Name = "Filter_" .. def.key
 		chip.LayoutOrder = idx
-		chip.Size = UDim2.fromOffset(
-			ShopCardHelper.filterChipWidth(def.key, compact),
-			shopMetrics.filterChipHeight
-		)
+		local baseChipW = ShopCardHelper.filterChipWidth(def.key, compact)
+		local chipW = math.max(baseChipW, math.floor(baseChipW * tScale + 0.5))
+		chip.Size = UDim2.fromOffset(chipW, shopMetrics.filterChipHeight)
 		chip.BackgroundColor3 = if isSelected then pal.GOLD else pal.CARD
 		chip.TextColor3 = if isSelected then pal.ON_GOLD else pal.TEXT
 		chip.Font = F.BOLD
 		chip.TextScaled = true
+		chip.TextWrapped = true
+		chip.TextTruncate = Enum.TextTruncate.AtEnd
 		chip.Text = Strings.t(def.labelKey)
 		chip.Parent = filterBar
 		local chipCorner = Instance.new("UICorner")
@@ -425,7 +436,7 @@ local function renderShop(shopId: string)
 		chipPad.Parent = chip
 		local chipLimit = Instance.new("UITextSizeConstraint")
 		chipLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
-		chipLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		chipLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		chipLimit.Parent = chip
 		UiKit.wireFeedback(chip, "click")
 		chip.Activated:Connect(function()
@@ -500,23 +511,28 @@ local function renderShop(shopId: string)
 			cardState.locked
 		)
 
+		local currentPal = UiKit.PALETTE
 		local textX = if compact then 54 else 60
-		local textWidthOffset = if compact then -62 else -224
+		local pinW = if tScale > 1 then math.max(44, UiKit.fontSize(40)) else 44
+		local buyW = if tScale > 1
+			then math.max(shopMetrics.buyButtonWidth, UiKit.fontSize(if compact then 82 else 88))
+			else shopMetrics.buyButtonWidth
+		local textWidthOffset = if compact then -62 else -(buyW + pinW + 78)
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
 			local label = Instance.new("TextLabel")
-			label.Position = UDim2.fromOffset(textX, y)
-			label.Size = UDim2.new(1, textWidthOffset, 0, height)
+			label.Position = UDim2.fromOffset(textX, sy(y))
+			label.Size = UDim2.new(1, textWidthOffset, 0, math.max(height, sy(height)))
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = P.TEXT
+			label.TextColor3 = currentPal.TEXT
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.TextScaled = true
 			label.Font = font
 			label.Parent = row
 			local limit = Instance.new("UITextSizeConstraint")
-			local scaledLineMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(size))
+			local scaledLineMax = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(size))
 			limit.MaxTextSize = scaledLineMax
-			limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledLineMax)
+			limit.MinTextSize = UiKit.MIN_BODY_TEXT
 			limit.Parent = label
 			return label
 		end
@@ -525,12 +541,14 @@ local function renderShop(shopId: string)
 		detail.TextColor3 = cardState.detailColor
 		detail.Text = string.format("%s  \u{00B7}  %s", cardState.priceText, cardState.ownedText)
 
+		local badgeW = math.max(88, sy(88))
+		local badgeH = math.max(22, sy(22))
 		local rarityBadge = Instance.new("Frame")
 		rarityBadge.Name = "RarityBadge"
-		rarityBadge.Size = UDim2.fromOffset(88, 22)
+		rarityBadge.Size = UDim2.fromOffset(badgeW, badgeH)
 		rarityBadge.Position = if compact
-			then UDim2.new(0, 8, 1, -48)
-			else UDim2.fromOffset(textX, 47)
+			then UDim2.new(0, 8, 1, -(sy(26) + badgeH))
+			else UDim2.fromOffset(textX, sy(47))
 		rarityBadge.BackgroundColor3 = ShopCardHelper.BADGE_BG
 		rarityBadge.BorderSizePixel = 0
 		rarityBadge.Parent = row
@@ -552,32 +570,31 @@ local function renderShop(shopId: string)
 		rarityLabel.Parent = rarityBadge
 		local rarityLimit = Instance.new("UITextSizeConstraint")
 		rarityLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
-		rarityLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		rarityLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		rarityLimit.Parent = rarityLabel
 
 		local kindTag = Instance.new("TextLabel")
 		kindTag.Name = "KindTag"
 		kindTag.Position = if compact
-			then UDim2.new(0, 8, 1, -24)
-			else UDim2.fromOffset(textX + 94, 48)
+			then UDim2.new(0, 8, 1, -sy(24))
+			else UDim2.fromOffset(textX + badgeW + 6, sy(48))
 		kindTag.Size = if compact
-			then UDim2.new(1, -170, 0, 20)
-			else UDim2.new(1, textWidthOffset - 94, 0, 20)
+			then UDim2.new(1, -(buyW + pinW + 30), 0, sy(20))
+			else UDim2.new(1, textWidthOffset - (badgeW + 6), 0, sy(20))
 		kindTag.BackgroundTransparency = 1
 		kindTag.TextXAlignment = Enum.TextXAlignment.Left
 		kindTag.TextTruncate = Enum.TextTruncate.AtEnd
 		kindTag.TextScaled = true
 		kindTag.Font = F.BODY
-		kindTag.TextColor3 = UiKit.PALETTE.MUTED
+		kindTag.TextColor3 = currentPal.MUTED
 		kindTag.Text = item.kind
 		kindTag.Parent = row
 		local kLimit = Instance.new("UITextSizeConstraint")
 		kLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
-		kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		kLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		kLimit.Parent = kindTag
 
 		local extraY = if compact then 46 else 70
-		local currentPal = UiKit.PALETTE
 		if unlockText then
 			local req = line(extraY, 18, 14, F.BOLD)
 			req.TextColor3 = currentPal.WARN_TEXT
@@ -599,12 +616,19 @@ local function renderShop(shopId: string)
 			pin.Name = "Pin"
 			pin.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
 			pin.Size = UDim2.fromOffset(44, 44)
-			pin.Position = if compact then UDim2.new(1, -110, 1, -4) else UDim2.new(1, -116, 0.5, 0)
+			if tScale > 1 then
+				pin.Size = UDim2.fromOffset(pinW, shopMetrics.buyButtonHeight)
+			end
+			pin.Position = if compact
+				then UDim2.new(1, -(buyW + 14), 1, -4)
+				else UDim2.new(1, -(buyW + 14), 0.5, 0)
 			pin.Text = if isPinned then Strings.t("PINNED") else Strings.t("PIN")
 			pin.TextScaled = true
+			pin.TextWrapped = true
+			pin.TextTruncate = Enum.TextTruncate.AtEnd
 			pin.Font = F.BOLD
-			pin.TextColor3 = if isPinned then P.ON_GOLD else P.TEXT
-			pin.BackgroundColor3 = if isPinned then P.GOLD else Color3.fromRGB(70, 78, 96)
+			pin.TextColor3 = if isPinned then currentPal.ON_GOLD else currentPal.TEXT
+			pin.BackgroundColor3 = if isPinned then currentPal.GOLD else Color3.fromRGB(70, 78, 96)
 			pin.Parent = row
 			local pinRound = Instance.new("UICorner")
 			pinRound.CornerRadius = UDim.new(0, 8)
@@ -613,6 +637,10 @@ local function renderShop(shopId: string)
 			pinPad.PaddingLeft = UDim.new(0, 4)
 			pinPad.PaddingRight = UDim.new(0, 4)
 			pinPad.Parent = pin
+			local pinLimit = Instance.new("UITextSizeConstraint")
+			pinLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
+			pinLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+			pinLimit.Parent = pin
 			pin.Activated:Connect(function()
 				ShopCardHelper.disarm(confirmState)
 				syncAllBuyButtons()
@@ -627,20 +655,26 @@ local function renderShop(shopId: string)
 		local buy = Instance.new("TextButton")
 		buy.Name = "Buy"
 		buy.AnchorPoint = Vector2.new(1, if compact then 1 else 0.5)
-		buy.Size = UDim2.fromOffset(if compact then 96 else 102, 44)
+		buy.Size = UDim2.fromOffset(buyW, shopMetrics.buyButtonHeight)
 		buy.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
 		buy.TextScaled = true
+		buy.TextWrapped = true
+		buy.TextTruncate = Enum.TextTruncate.AtEnd
 		buy.Font = F.BOLD
 		buy.Parent = row
 		local buyRound = Instance.new("UICorner")
 		buyRound.CornerRadius = UDim.new(0, 8)
 		buyRound.Parent = buy
+		local buyPad = Instance.new("UIPadding")
+		buyPad.PaddingLeft = UDim.new(0, 4)
+		buyPad.PaddingRight = UDim.new(0, 4)
+		buyPad.Parent = buy
 		local buyStroke = Instance.new("UIStroke")
 		buyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		buyStroke.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
 		size.MaxTextSize = math.max(16, UiKit.fontSize(16))
-		size.MinTextSize = UiKit.MIN_READABLE_TEXT
+		size.MinTextSize = UiKit.MIN_BODY_TEXT
 		size.Parent = buy
 		local function syncBuyButton()
 			local armed = ShopCardHelper.isArmed(confirmState, shopId, item.itemId)
@@ -681,18 +715,20 @@ local function renderShop(shopId: string)
 	shopCount.Visible = summary.total > 0
 
 	if summary.emptyText then
+		local pal = UiKit.PALETTE
 		local emptyCard = Instance.new("Frame")
 		emptyCard.Name = "EmptyShopCard"
 		emptyCard.LayoutOrder = 10
 		emptyCard.Size = UDim2.new(1, -6, 0, if activeShopFilter ~= "all" then 116 else 72)
-		emptyCard.BackgroundColor3 = P.CARD
+		emptyCard.AutomaticSize = Enum.AutomaticSize.Y
+		emptyCard.BackgroundColor3 = pal.CARD
 		emptyCard.Parent = list
 		local ecCorner = Instance.new("UICorner")
 		ecCorner.CornerRadius = UDim.new(0, 8)
 		ecCorner.Parent = emptyCard
 		local ecStroke = Instance.new("UIStroke")
 		ecStroke.Thickness = 1
-		ecStroke.Color = P.GOLD
+		ecStroke.Color = pal.GOLD
 		ecStroke.Transparency = 0.35
 		ecStroke.Parent = emptyCard
 		local ecLabel = Instance.new("TextLabel")
@@ -703,21 +739,22 @@ local function renderShop(shopId: string)
 		ecLabel.TextScaled = true
 		ecLabel.TextXAlignment = Enum.TextXAlignment.Left
 		ecLabel.Font = F.BODY
-		ecLabel.TextColor3 = P.TEXT
+		ecLabel.TextColor3 = pal.TEXT
 		ecLabel.Text = summary.emptyText
 		ecLabel.Parent = emptyCard
 		local ecLimit = Instance.new("UITextSizeConstraint")
 		ecLimit.MaxTextSize = 15
-		ecLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		ecLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		ecLimit.Parent = ecLabel
 		if shopMetrics.textScale > 1 then
 			ecLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
+			ecLabel.Size = UDim2.new(1, -24, 0, math.floor(44 * shopMetrics.textScale + 0.5))
 			emptyCard.Size = UDim2.new(
 				1,
 				-6,
 				0,
 				math.floor(
-					(if activeShopFilter ~= "all" then 116 else 72) * shopMetrics.textScale + 0.5
+					(if activeShopFilter ~= "all" then 120 else 76) * shopMetrics.textScale + 0.5
 				)
 			)
 		end
@@ -728,10 +765,11 @@ local function renderShop(shopId: string)
 			resetBtn.AnchorPoint = Vector2.new(0, 1)
 			resetBtn.Position = UDim2.new(0, 12, 1, -10)
 			resetBtn.Size = UDim2.fromOffset(120, 44)
-			resetBtn.BackgroundColor3 = P.GOLD
-			resetBtn.TextColor3 = P.ON_GOLD
+			resetBtn.BackgroundColor3 = pal.GOLD
+			resetBtn.TextColor3 = pal.ON_GOLD
 			resetBtn.Font = F.BOLD
 			resetBtn.TextScaled = true
+			resetBtn.TextWrapped = true
 			resetBtn.Text = Strings.t("SHOP_FILTER_RESET")
 			resetBtn.Parent = emptyCard
 			local rc = Instance.new("UICorner")
@@ -739,12 +777,14 @@ local function renderShop(shopId: string)
 			rc.Parent = resetBtn
 			local rLimit = Instance.new("UITextSizeConstraint")
 			rLimit.MaxTextSize = 14
-			rLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			rLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 			rLimit.Parent = resetBtn
 			if shopMetrics.textScale > 1 then
 				rLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
-				resetBtn.Size =
-					UDim2.fromOffset(shopMetrics.resetButtonWidth, shopMetrics.resetButtonHeight)
+				resetBtn.Size = UDim2.fromOffset(
+					math.max(shopMetrics.resetButtonWidth, UiKit.fontSize(110)),
+					shopMetrics.resetButtonHeight
+				)
 			end
 			UiKit.wireFeedback(resetBtn, "click")
 			resetBtn.Activated:Connect(function()
@@ -792,25 +832,25 @@ local function renderShop(shopId: string)
 	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
 	local rumor = require(Config:WaitForChild("Rumors")).forShop(shopId, os.time())
 	if rumor then
+		local rumorPal = UiKit.PALETTE
 		local rumorRow = Instance.new("Frame")
 		rumorRow.Name = "RumorRow"
 		rumorRow.LayoutOrder = 100000
-		rumorRow.Size = UDim2.new(1, -8, 0, 40)
+		rumorRow.Size = UDim2.new(1, -8, 0, math.max(40, sy(40)))
+		rumorRow.AutomaticSize = Enum.AutomaticSize.Y
 		rumorRow.BackgroundTransparency = 1
 		rumorRow.Parent = list
 		local rumorText = Instance.new("TextLabel")
-		rumorText.Size = UDim2.fromScale(1, 1)
+		rumorText.Size = UDim2.new(1, 0, 0, math.max(36, sy(36)))
+		rumorText.AutomaticSize = Enum.AutomaticSize.Y
 		rumorText.BackgroundTransparency = 1
 		rumorText.TextWrapped = true
-		rumorText.TextScaled = true
 		rumorText.TextXAlignment = Enum.TextXAlignment.Left
 		rumorText.Font = Enum.Font.GothamMedium
-		rumorText.TextColor3 = Color3.fromRGB(150, 155, 165)
+		rumorText.TextColor3 = rumorPal.MUTED
+		rumorText.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
 		rumorText.Text = "\u{201C}" .. rumor .. "\u{201D}"
 		rumorText.Parent = rumorRow
-		local rumorLimit = Instance.new("UITextSizeConstraint")
-		rumorLimit.MaxTextSize = 14
-		rumorLimit.Parent = rumorText
 	end
 end
 local function openShop(shopId: string)
@@ -1700,7 +1740,7 @@ contractTitle.Text = Strings.t("CONTRACT_TITLE")
 contractTitle.Parent = contractFrame
 local contractTitleLimit = Instance.new("UITextSizeConstraint")
 contractTitleLimit.MaxTextSize = 24
-contractTitleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+contractTitleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 contractTitleLimit.Parent = contractTitle
 
 local contractClose = Instance.new("TextButton")
@@ -1719,6 +1759,7 @@ do
 	round.Parent = contractClose
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = contractClose
 end
 UiKit.wireFeedback(contractClose, "click")
@@ -1749,6 +1790,10 @@ end
 
 local function renderContracts()
 	local pal = UiKit.PALETTE
+	local tScale = UiKit.textScale()
+	local function sy(px: number): number
+		return math.floor(px * tScale + 0.5)
+	end
 	local selected = GuiService.SelectedObject
 	local keep = if selected and selected:IsDescendantOf(contractList) then selected.Name else nil
 	for _, child in contractList:GetChildren() do
@@ -1759,7 +1804,8 @@ local function renderContracts()
 	if #contractRows == 0 then
 		local emptyCard = Instance.new("Frame")
 		emptyCard.Name = "EmptyContractsCard"
-		emptyCard.Size = UDim2.new(1, -6, 0, 84)
+		emptyCard.Size = UDim2.new(1, -6, 0, math.max(84, sy(84)))
+		emptyCard.AutomaticSize = Enum.AutomaticSize.Y
 		emptyCard.BackgroundColor3 = pal.CARD
 		emptyCard.Parent = contractList
 		local ecCorner = Instance.new("UICorner")
@@ -1770,21 +1816,24 @@ local function renderContracts()
 		ecStroke.Color = pal.GOLD
 		ecStroke.Transparency = 0.4
 		ecStroke.Parent = emptyCard
+		local ecPad = Instance.new("UIPadding")
+		ecPad.PaddingTop = UDim.new(0, 10)
+		ecPad.PaddingBottom = UDim.new(0, 10)
+		ecPad.PaddingLeft = UDim.new(0, 12)
+		ecPad.PaddingRight = UDim.new(0, 12)
+		ecPad.Parent = emptyCard
 		local ecLabel = Instance.new("TextLabel")
-		ecLabel.Position = UDim2.fromOffset(12, 10)
-		ecLabel.Size = UDim2.new(1, -24, 1, -20)
+		ecLabel.Name = "EmptyContractsLabel"
+		ecLabel.Size = UDim2.new(1, 0, 0, math.max(44, UiKit.fontSize(15) * 2 + 8))
+		ecLabel.AutomaticSize = Enum.AutomaticSize.Y
 		ecLabel.BackgroundTransparency = 1
 		ecLabel.TextWrapped = true
-		ecLabel.TextScaled = true
 		ecLabel.TextXAlignment = Enum.TextXAlignment.Left
 		ecLabel.Font = F.BODY
 		ecLabel.TextColor3 = pal.TEXT
+		ecLabel.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
 		ecLabel.Text = Strings.t("CONTRACT_EMPTY")
 		ecLabel.Parent = emptyCard
-		local ecLimit = Instance.new("UITextSizeConstraint")
-		ecLimit.MaxTextSize = 15
-		ecLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
-		ecLimit.Parent = ecLabel
 		contractClose.NextSelectionUp = contractClose
 		contractClose.NextSelectionDown = contractClose
 		contractClose.NextSelectionLeft = contractClose
@@ -1793,6 +1842,9 @@ local function renderContracts()
 	end
 	local deliverButtons: { TextButton } = {}
 	local elapsed = math.floor(os.clock() - contractStamp)
+	local deliverW = math.max(110, UiKit.fontSize(84))
+	local deliverH = math.max(56, sy(56))
+	local rowH = math.max(78, sy(80))
 	for index, row in contractRows do
 		local def = Materials[row.materialId]
 		local have = player:GetAttribute("Inv_" .. row.materialId)
@@ -1801,7 +1853,7 @@ local function renderContracts()
 		local left = math.max(0, row.secondsLeft - elapsed)
 
 		local frame = Instance.new("Frame")
-		frame.Size = UDim2.new(1, -6, 0, 78)
+		frame.Size = UDim2.new(1, -6, 0, rowH)
 		frame.BackgroundColor3 = pal.CARD
 		frame.Parent = contractList
 		local frameCorner = Instance.new("UICorner")
@@ -1811,18 +1863,19 @@ local function renderContracts()
 		-- What is wanted, what it pays, then how far along you are.
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
 			local label = Instance.new("TextLabel")
-			label.Position = UDim2.fromOffset(10, y)
-			label.Size = UDim2.new(1, -138, 0, height)
+			label.Position = UDim2.fromOffset(10, sy(y))
+			label.Size = UDim2.new(1, -(deliverW + 28), 0, math.max(height, sy(height)))
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.TextColor3 = pal.TEXT
 			label.TextScaled = true
 			label.Font = font
 			label.Parent = frame
 			local limit = Instance.new("UITextSizeConstraint")
-			local scaledLineMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(size))
+			local scaledLineMax = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(size))
 			limit.MaxTextSize = scaledLineMax
-			limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledLineMax)
+			limit.MinTextSize = UiKit.MIN_BODY_TEXT
 			limit.Parent = label
 			return label
 		end
@@ -1841,10 +1894,13 @@ local function renderContracts()
 			sub.TextColor3 = pal.WARN_TEXT
 		end
 		local deliver = Instance.new("TextButton")
-		deliver.Size = UDim2.fromOffset(110, 56)
-		deliver.Position = UDim2.new(1, -118, 0, 11)
+		deliver.AnchorPoint = Vector2.new(0, 0.5)
+		deliver.Size = UDim2.fromOffset(deliverW, deliverH)
+		deliver.Position = UDim2.new(1, -(deliverW + 8), 0.5, 0)
 		deliver.TextColor3 = pal.TEXT
 		deliver.TextScaled = true
+		deliver.TextWrapped = true
+		deliver.TextTruncate = Enum.TextTruncate.AtEnd
 		deliver.Text = if left <= 0
 			then "Expired"
 			elseif canDeliver then "Deliver"
@@ -1855,9 +1911,13 @@ local function renderContracts()
 		local deliverRound = Instance.new("UICorner")
 		deliverRound.CornerRadius = UDim.new(0, 8)
 		deliverRound.Parent = deliver
+		local deliverPad = Instance.new("UIPadding")
+		deliverPad.PaddingLeft = UDim.new(0, 4)
+		deliverPad.PaddingRight = UDim.new(0, 4)
+		deliverPad.Parent = deliver
 		local deliverLimit = Instance.new("UITextSizeConstraint")
-		deliverLimit.MaxTextSize = 20
-		deliverLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		deliverLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
+		deliverLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		deliverLimit.Parent = deliver
 		if keep == deliver.Name then
 			GuiService.SelectedObject = deliver
@@ -2549,10 +2609,11 @@ do
 	end
 
 	-- Narrow screens: the centred HUD line would cover the Codex, Paint and Map buttons, so lift it above that row.
-	local camera = Workspace.CurrentCamera
 	local function layoutBottom()
-		local narrow = camera.ViewportSize.X < 1530 -- below this the HUD would touch the Map button
-		local short = camera.ViewportSize.Y < 500
+		local camera = Workspace.CurrentCamera
+		local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local narrow = viewport.X < 1530 -- below this the HUD would touch the Map button
+		local short = viewport.Y < 500
 		local compact = UserInputService.TouchEnabled and short
 		local metrics = HudPolish.hudMetrics(hudCompact, narrow)
 		hud.Size = if metrics.widthScale > 0
@@ -2571,7 +2632,7 @@ do
 			hudToggle.AnchorPoint = Vector2.new(0, 1)
 			hudToggle.Position = UDim2.new(0.8, 6, 1, metrics.bottomOffset)
 			hudToggle.Size = UDim2.fromOffset(
-				if camera.ViewportSize.X < 500 then 58 else metrics.toggleWidth,
+				if viewport.X < 500 then 58 else metrics.toggleWidth,
 				metrics.toggleHeight
 			)
 		else
@@ -2584,7 +2645,7 @@ do
 		objective.TextScaled = not compact
 		-- Roomy desktop screen: the goal line sits just above the bottom bar instead of over the shop signs and sign
 		-- boards at the top, which is where the town is busiest. Touch screens and narrow windows keep it at the top.
-		if not UserInputService.TouchEnabled and camera.ViewportSize.X >= 1100 then
+		if not UserInputService.TouchEnabled and viewport.X >= 1100 then
 			objective.AnchorPoint = Vector2.new(0.5, 1)
 			objective.Position = UDim2.new(0.5, 0, 1, metrics.bottomOffset - metrics.height - 16)
 		else
@@ -2625,6 +2686,9 @@ do
 		if shopFrame.Visible and currentShop then
 			renderShop(currentShop)
 		end
+		if contractFrame.Visible then
+			renderContracts()
+		end
 	end
 	UiKit.wireFeedback(hudToggle, "toggle")
 	hudToggle.Activated:Connect(function()
@@ -2635,8 +2699,21 @@ do
 			refreshHud(lastHudState :: any)
 		end
 	end)
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
-	layoutBottom()
+	local camConn: RBXScriptConnection? = nil
+	local function bindBottomCamera(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
+		end
+		layoutBottom()
+	end
+	bindBottomCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindBottomCamera(Workspace.CurrentCamera)
+	end)
 end
 
 -- Scroll-into-view & live PreferredTextSize scaling for Shop, Yard, Codex, and Contract panels (G145).
@@ -2655,6 +2732,7 @@ do
 		local lim = inst:FindFirstChildOfClass("UITextSizeConstraint")
 		if lim then
 			lim.MaxTextSize = math.max(basePx, UiKit.fontSize(basePx))
+			lim.MinTextSize = UiKit.MIN_BODY_TEXT
 		end
 	end
 
@@ -2662,6 +2740,8 @@ do
 		setMax(title, 24)
 		setMax(shopCount, 14)
 		setMax(closeButton, 22)
+		setMax(contractTitle, 24)
+		setMax(contractClose, 22)
 		setMax(yardTitle, 20)
 		setMax(yardClose, 22)
 		setMax(codexClose, 22)
@@ -2674,6 +2754,9 @@ do
 		renderCodex()
 		if shopFrame.Visible and currentShop then
 			renderShop(currentShop)
+		end
+		if contractFrame.Visible then
+			renderContracts()
 		end
 	end
 

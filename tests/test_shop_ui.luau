@@ -603,6 +603,60 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) 
 			and string.find(initSrc, "applyPanelTextScale", 1, true) ~= nil,
 		"G145: init.client.luau listens live to PreferredTextSize across Shop, Yard, Codex, and Paint panels"
 	)
+
+	-- G168: ShopUi & ContractsUi (EmptyContractsCard, RumorRow, MIN_BODY_TEXT, CurrentCamera rebind).
+	local shopStart = string.find(initSrc, "local function renderShop(", 1, true)
+	local shopEnd = string.find(initSrc, "local function openShop(", 1, true)
+	local contractsStart = string.find(initSrc, "local function renderContracts(", 1, true)
+	local contractsEnd = string.find(initSrc, 'Remotes.get("ContractState")', 1, true)
+	check(
+		shopStart ~= nil and shopEnd ~= nil and contractsStart ~= nil and contractsEnd ~= nil,
+		"G168: renderShop and renderContracts blocks located in init.client.luau"
+	)
+	if shopStart and shopEnd and contractsStart and contractsEnd then
+		local shopBody = string.sub(initSrc, shopStart, shopEnd)
+		local contractsBody = string.sub(initSrc, contractsStart, contractsEnd)
+		check(
+			string.find(shopBody, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(shopBody, "MIN_READABLE_TEXT", 1, true) == nil,
+			"G168: renderShop enforces UiKit.MIN_BODY_TEXT floor with zero 11 px MIN_READABLE_TEXT"
+		)
+		check(
+			string.find(contractsBody, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(contractsBody, "MIN_READABLE_TEXT", 1, true) == nil,
+			"G168: renderContracts enforces UiKit.MIN_BODY_TEXT floor with zero 11 px MIN_READABLE_TEXT"
+		)
+		check(
+			string.find(contractsBody, "EmptyContractsLabel", 1, true) ~= nil
+				and string.find(
+					contractsBody,
+					"emptyCard.AutomaticSize = Enum.AutomaticSize.Y",
+					1,
+					true
+				) ~= nil
+				and string.find(contractsBody, "ecLabel.TextWrapped = true", 1, true) ~= nil,
+			"G168: EmptyContractsCard expands dynamically with AutomaticSize.Y and wraps text at 1.4x"
+		)
+		check(
+			string.find(shopBody, "rumorRow.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil
+				and string.find(shopBody, "rumorText.TextColor3 = rumorPal.MUTED", 1, true) ~= nil
+				and string.find(shopBody, "pinLimit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true)
+					~= nil,
+			"G168: ShopUi RumorRow auto-sizes with palette MUTED and Pin enforces MIN_BODY_TEXT"
+		)
+	end
+	check(
+		string.find(initSrc, 'Workspace:GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+			and string.find(initSrc, "setMax(contractTitle, 24)", 1, true) ~= nil
+			and string.find(
+					initSrc,
+					"if contractFrame.Visible then\n\t\t\trenderContracts()",
+					1,
+					true
+				)
+				~= nil,
+		"G168: init.client.luau rebinds CurrentCamera for layoutBottom and rescales ContractsUi on PreferredTextSize"
+	)
 end
 
 -- G145: PreferredTextSize scaling & scrollIntoViewOffset helpers.

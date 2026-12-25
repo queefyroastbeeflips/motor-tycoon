@@ -538,6 +538,13 @@ if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]
 				~= nil,
 		"G145: GarageInspect connects scrollIntoView and live PreferredTextSize refresh"
 	)
+	check(
+		string.find(giSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(giSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(giSrc, "local P = UiKit.PALETTE", 1, true) == nil
+			and string.find(giSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil,
+		"G168: GarageInspect enforces UiKit.MIN_BODY_TEXT floor, removes static P cache, and rebinds CurrentCamera"
+	)
 end
 
 -- G145: PreferredTextSize Largest (1.4x) scales section headers and text constraints in refreshBody.
@@ -574,8 +581,28 @@ do
 	(Instance :: any).new = origNew
 	local foundScaledHeader = false
 	local foundScaledConstraint = false
+	local foundConditionHintCard = false
+	local foundConditionHintLabel = false
+	local allMinAtLeast14 = true
 	for _, rec in created do
 		if
+			rec.cls == "Frame"
+			and rec.inst.Name == "ConditionHintCard"
+			and type(rec.inst.Size) == "table"
+			and type(rec.inst.Size.Y) == "table"
+			and type(rec.inst.Size.Y.Offset) == "number"
+			and rec.inst.Size.Y.Offset >= 40
+		then
+			foundConditionHintCard = true
+		elseif
+			rec.cls == "TextLabel"
+			and rec.inst.Name == "ConditionHintLabel"
+			and rec.inst.TextWrapped == true
+			and type(rec.inst.TextSize) == "number"
+			and rec.inst.TextSize >= 20
+		then
+			foundConditionHintLabel = true
+		elseif
 			rec.cls == "TextLabel"
 			and type(rec.inst.Size) == "table"
 			and type(rec.inst.Size.Y) == "table"
@@ -583,17 +610,27 @@ do
 			and rec.inst.Size.Y.Offset >= 28
 		then
 			foundScaledHeader = true
-		elseif
-			rec.cls == "UITextSizeConstraint"
-			and type(rec.inst.MaxTextSize) == "number"
-			and rec.inst.MaxTextSize >= 19
-		then
-			foundScaledConstraint = true
+		elseif rec.cls == "UITextSizeConstraint" then
+			if type(rec.inst.MaxTextSize) == "number" and rec.inst.MaxTextSize >= 19 then
+				foundScaledConstraint = true
+			end
+			if
+				type(rec.inst.MaxTextSize) == "number"
+				and rec.inst.MaxTextSize >= 14
+				and type(rec.inst.MinTextSize) == "number"
+				and rec.inst.MinTextSize < 14
+			then
+				allMinAtLeast14 = false
+			end
 		end
 	end
 	check(
 		foundScaledHeader and foundScaledConstraint,
 		"G145: GarageInspect scales section headers and UITextSizeConstraints at PreferredTextSize Largest (1.4x)"
+	)
+	check(
+		foundConditionHintCard and foundConditionHintLabel and allMinAtLeast14,
+		"G168: GarageInspect ConditionHintCard grows for 1.4x wrapped text and keeps MinTextSize >= 14 px"
 	)
 end
 

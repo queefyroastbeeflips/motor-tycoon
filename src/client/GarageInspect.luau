@@ -15,7 +15,6 @@ local Motion = require(script.Parent:WaitForChild("Motion"))
 local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
 local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local GarageInspect = {}
@@ -737,24 +736,26 @@ local function makeText(
 	lbl.Text = text
 	lbl.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	local scaledMax = math.max(minSize, UiKit.fontSize(maxSize))
+	local floor = math.max(UiKit.MIN_BODY_TEXT, minSize)
+	local scaledMax = math.max(floor, UiKit.fontSize(maxSize))
 	limit.MaxTextSize = scaledMax
-	limit.MinTextSize = math.min(minSize, scaledMax)
+	limit.MinTextSize = floor
 	limit.Parent = lbl
 	return lbl
 end
 
 local function makeSectionHeader(parent: Instance, order: number, text: string)
-	local headerH = math.max(22, UiKit.fontSize(16) + 6)
+	local pal = UiKit.PALETTE
+	local headerH = math.max(24, UiKit.fontSize(16) + 6)
 	local lbl = makeText(
 		parent,
 		string.upper(text),
 		UDim2.new(1, -8, 0, headerH),
 		UDim2.new(),
 		F.BOLD,
-		UiKit.PALETTE.GOLD,
+		pal.GOLD,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	lbl.LayoutOrder = order
@@ -778,15 +779,21 @@ local function makeActionButton(
 	btn.Font = F.BOLD
 	btn.TextColor3 = textColor
 	btn.TextScaled = true
+	btn.TextWrapped = true
+	btn.TextTruncate = Enum.TextTruncate.AtEnd
 	btn.Text = text
 	btn.Parent = parent
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 6)
 	corner.Parent = btn
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 3)
+	pad.PaddingRight = UDim.new(0, 3)
+	pad.Parent = btn
 	local limit = Instance.new("UITextSizeConstraint")
-	local scaledBtnMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(maxTextSize))
+	local scaledBtnMax = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(maxTextSize))
 	limit.MaxTextSize = scaledBtnMax
-	limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledBtnMax)
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = btn
 	UiKit.wireFeedback(btn, "click")
 	return btn
@@ -832,11 +839,17 @@ local function renderStateCard(
 	buttonColor: Color3,
 	onAction: () -> ()
 )
+	local pal = UiKit.PALETTE
+	local scale = UiKit.textScale()
+	local titleH = math.max(24, UiKit.fontSize(16) + 6)
+	local msgY = 12 + titleH + 4
+	local msgH = math.max(38, math.ceil(44 * scale))
+	local btnY = math.max(84, msgY + msgH + 8)
 	local card = Instance.new("Frame")
 	card.Name = "StateCard"
 	card.LayoutOrder = 10
-	card.Size = UDim2.new(1, -8, 0, 140)
-	card.BackgroundColor3 = P.CARD
+	card.Size = UDim2.new(1, -8, 0, btnY + GarageInspect.MIN_TOUCH_TARGET + 12)
+	card.BackgroundColor3 = pal.CARD
 	card.Parent = body
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -849,27 +862,28 @@ local function renderStateCard(
 
 	IconSheet.createIconBadge(card, iconKey, 44, UDim2.fromOffset(12, 12), accentColor, false)
 
-	makeText(
+	local titleLbl = makeText(
 		card,
 		titleText,
-		UDim2.new(1, -76, 0, 24),
+		UDim2.new(1, -76, 0, titleH),
 		UDim2.fromOffset(66, 12),
 		F.BOLD,
 		accentColor,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		16
 	)
+	titleLbl.TextWrapped = true
 
 	local msg = makeText(
 		card,
 		messageText,
-		UDim2.new(1, -76, 0, 38),
-		UDim2.fromOffset(66, 36),
+		UDim2.new(1, -76, 0, msgH),
+		UDim2.fromOffset(66, msgY),
 		F.REGULAR,
-		P.TEXT,
+		pal.TEXT,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	msg.TextWrapped = true
@@ -879,58 +893,76 @@ local function renderStateCard(
 		buttonName,
 		buttonText,
 		UDim2.new(1, -24, 0, GarageInspect.MIN_TOUCH_TARGET),
-		UDim2.fromOffset(12, 84),
+		UDim2.fromOffset(12, btnY),
 		buttonColor,
-		P.TEXT,
+		pal.TEXT,
 		15
 	)
 	actionBtn.Activated:Connect(onAction)
 end
 
 local function renderStatusCard(body: ScrollingFrame, detail: VehicleDetail, compact: boolean)
+	local pal = UiKit.PALETTE
 	local statusCard = Instance.new("Frame")
 	statusCard.Name = "VehicleDetailCard"
 	statusCard.LayoutOrder = 10
 	statusCard.Size = UDim2.new(1, -8, 0, if compact then 78 else 64)
-	statusCard.BackgroundColor3 = P.CARD
+	statusCard.AutomaticSize = Enum.AutomaticSize.Y
+	statusCard.BackgroundColor3 = pal.CARD
 	statusCard.Parent = body
 	local scCorner = Instance.new("UICorner")
 	scCorner.CornerRadius = UDim.new(0, 8)
 	scCorner.Parent = statusCard
+	local scPad = Instance.new("UIPadding")
+	scPad.PaddingBottom = UDim.new(0, 8)
+	scPad.Parent = statusCard
 
 	IconSheet.createIconBadge(
 		statusCard,
 		detail.iconKey,
 		44,
-		UDim2.new(0, 8, 0.5, -22),
-		P.GOLD,
+		UDim2.fromOffset(8, 10),
+		pal.GOLD,
 		false
 	)
 
-	makeText(
-		statusCard,
-		detail.title,
-		UDim2.new(1, -68, 0, 22),
-		UDim2.fromOffset(60, 8),
-		F.BOLD,
-		P.TEXT,
-		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
-		15
-	)
+	local textCol = Instance.new("Frame")
+	textCol.Name = "TextColumn"
+	textCol.Position = UDim2.fromOffset(60, 8)
+	textCol.Size = UDim2.new(1, -68, 0, 0)
+	textCol.AutomaticSize = Enum.AutomaticSize.Y
+	textCol.BackgroundTransparency = 1
+	textCol.Parent = statusCard
+	local textLayout = Instance.new("UIListLayout")
+	textLayout.Padding = UDim.new(0, 3)
+	textLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	textLayout.Parent = textCol
 
-	local sub = makeText(
-		statusCard,
-		detail.subtitle,
-		UDim2.new(1, -68, 0, if compact then 38 else 24),
-		UDim2.fromOffset(60, 32),
-		F.REGULAR,
-		P.MUTED,
-		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
-		14
-	)
-	sub.TextWrapped = compact
+	local titleLbl = Instance.new("TextLabel")
+	titleLbl.LayoutOrder = 1
+	titleLbl.Size = UDim2.new(1, 0, 0, math.max(22, UiKit.fontSize(15) + 4))
+	titleLbl.AutomaticSize = Enum.AutomaticSize.Y
+	titleLbl.BackgroundTransparency = 1
+	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	titleLbl.TextWrapped = true
+	titleLbl.Font = F.BOLD
+	titleLbl.TextColor3 = pal.TEXT
+	titleLbl.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+	titleLbl.Text = detail.title
+	titleLbl.Parent = textCol
+
+	local sub = Instance.new("TextLabel")
+	sub.LayoutOrder = 2
+	sub.Size = UDim2.new(1, 0, 0, math.max(20, UiKit.fontSize(14) + 4))
+	sub.AutomaticSize = Enum.AutomaticSize.Y
+	sub.BackgroundTransparency = 1
+	sub.TextXAlignment = Enum.TextXAlignment.Left
+	sub.TextWrapped = true
+	sub.Font = F.REGULAR
+	sub.TextColor3 = pal.MUTED
+	sub.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+	sub.Text = detail.subtitle
+	sub.Parent = textCol
 end
 
 local turntableStateByPanel: { [Instance]: { yawDeg: number, autoSpin: boolean } } = setmetatable(
@@ -986,19 +1018,21 @@ local function renderTurntableSection(
 		turntableStateByPanel[panel] = state
 	end
 
-	local cardHeight = if compact then 142 else 156
+	local pal = UiKit.PALETTE
+	local btnH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(20) + 16)
+	local cardHeight = (if compact then 142 else 156) + (btnH - GarageInspect.MIN_TOUCH_TARGET)
 	local card = Instance.new("Frame")
 	card.Name = "TurntableCard"
 	card.LayoutOrder = 16
 	card.Size = UDim2.new(1, -8, 0, cardHeight)
-	card.BackgroundColor3 = P.CARD
+	card.BackgroundColor3 = pal.CARD
 	card.Parent = body
 	local cardCorner = Instance.new("UICorner")
 	cardCorner.CornerRadius = UDim.new(0, 8)
 	cardCorner.Parent = card
 	local cardStroke = Instance.new("UIStroke")
 	cardStroke.Thickness = 1.5
-	cardStroke.Color = P.GOLD
+	cardStroke.Color = pal.GOLD
 	cardStroke.Transparency = 0.4
 	cardStroke.Parent = card
 
@@ -1006,7 +1040,7 @@ local function renderTurntableSection(
 	viewport.Name = "TurntableViewport"
 	viewport.Active = true
 	viewport.Position = UDim2.fromOffset(8, 6)
-	viewport.Size = UDim2.new(1, -16, 1, -58)
+	viewport.Size = UDim2.new(1, -16, 1, -(btnH + 14))
 	viewport.BackgroundColor3 = Color3.fromRGB(22, 26, 36)
 	pcall(function()
 		viewport.Ambient = Color3.fromRGB(165, 175, 195)
@@ -1040,7 +1074,7 @@ local function renderTurntableSection(
 			detail.iconKey,
 			48,
 			UDim2.new(0.5, -24, 0.5, -24),
-			P.GOLD,
+			pal.GOLD,
 			false
 		)
 	end
@@ -1048,12 +1082,12 @@ local function renderTurntableSection(
 	local angleLbl = makeText(
 		viewport,
 		string.format("%d\u{00B0}", math.floor(state.yawDeg + 0.5)),
-		UDim2.fromOffset(60, 22),
+		UDim2.fromOffset(math.max(60, UiKit.fontSize(48)), math.max(22, UiKit.fontSize(14) + 8)),
 		UDim2.new(1, -6, 1, -4),
 		F.BOLD,
-		UiKit.PALETTE.MUTED,
+		pal.MUTED,
 		Enum.TextXAlignment.Right,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	angleLbl.AnchorPoint = Vector2.new(1, 1)
@@ -1067,8 +1101,8 @@ local function renderTurntableSection(
 
 	local btnRow = Instance.new("Frame")
 	btnRow.BackgroundTransparency = 1
-	btnRow.Position = UDim2.new(0, 8, 1, -48)
-	btnRow.Size = UDim2.new(1, -16, 0, GarageInspect.MIN_TOUCH_TARGET)
+	btnRow.Position = UDim2.new(0, 8, 1, -(btnH + 4))
+	btnRow.Size = UDim2.new(1, -16, 0, btnH)
 	btnRow.Parent = card
 	local btnLayout = Instance.new("UIListLayout")
 	btnLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -1076,35 +1110,35 @@ local function renderTurntableSection(
 	btnLayout.Padding = UDim.new(0, 8)
 	btnLayout.Parent = btnRow
 
-	local btnW = if compact then 92 else 112
+	local btnW = if compact then 88 else 112
 	local leftBtn = makeActionButton(
 		btnRow,
 		"TurnLeftBtn",
 		Strings.t("GARAGE_TURN_LEFT"),
-		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.fromOffset(btnW, btnH),
 		UDim2.new(),
-		P.ROW_ACTIVE,
-		P.TEXT,
+		pal.ROW_ACTIVE,
+		pal.TEXT,
 		14
 	)
 	local spinBtn = makeActionButton(
 		btnRow,
 		"TurnAutoBtn",
 		Strings.t(if state.autoSpin then "GARAGE_TURN_AUTO" else "GARAGE_TURN_PAUSED"),
-		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.fromOffset(btnW, btnH),
 		UDim2.new(),
-		if state.autoSpin then P.GOLD else P.ROW,
-		if state.autoSpin then P.ON_GOLD else P.TEXT,
+		if state.autoSpin then pal.GOLD else pal.ROW,
+		if state.autoSpin then pal.ON_GOLD else pal.TEXT,
 		14
 	)
 	local rightBtn = makeActionButton(
 		btnRow,
 		"TurnRightBtn",
 		Strings.t("GARAGE_TURN_RIGHT"),
-		UDim2.fromOffset(btnW, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.fromOffset(btnW, btnH),
 		UDim2.new(),
-		P.ROW_ACTIVE,
-		P.TEXT,
+		pal.ROW_ACTIVE,
+		pal.TEXT,
 		14
 	)
 
@@ -1127,11 +1161,12 @@ local function renderTurntableSection(
 		syncTurntable()
 	end)
 	spinBtn.Activated:Connect(function()
+		local livePal = UiKit.PALETTE
 		state.autoSpin = not state.autoSpin
 		spinBtn.Text =
 			Strings.t(if state.autoSpin then "GARAGE_TURN_AUTO" else "GARAGE_TURN_PAUSED")
-		spinBtn.BackgroundColor3 = if state.autoSpin then P.GOLD else P.ROW
-		spinBtn.TextColor3 = if state.autoSpin then P.ON_GOLD else P.TEXT
+		spinBtn.BackgroundColor3 = if state.autoSpin then livePal.GOLD else livePal.ROW
+		spinBtn.TextColor3 = if state.autoSpin then livePal.ON_GOLD else livePal.TEXT
 	end)
 
 	local dragging = false
@@ -1228,37 +1263,39 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		priorRatiosByBody[body] = priorRatios
 	end
 	local barCount = #stats
+	local rowH = math.max(28, UiKit.fontSize(14) + 10)
+	local textH = math.max(22, UiKit.fontSize(14) + 4)
 	local statsContainer = Instance.new("Frame")
 	statsContainer.Name = "StatsCard"
 	statsContainer.LayoutOrder = 25
-	statsContainer.Size = UDim2.new(1, -8, 0, 14 + (barCount + 1) * 28)
+	statsContainer.Size = UDim2.new(1, -8, 0, 14 + (barCount + 1) * rowH)
 	statsContainer.BackgroundColor3 = pal.CARD
 	statsContainer.Parent = body
 	local stcCorner = Instance.new("UICorner")
 	stcCorner.CornerRadius = UDim.new(0, 8)
 	stcCorner.Parent = statsContainer
 
-	local labelWidth = if compact then 94 else 108
-	local trackLeft = if compact then 110 else 122
-	local trackReduce = if compact then 194 else 214
-	local valWidth = if compact then 72 else 78
+	local labelWidth = if compact then 102 else 116
+	local trackLeft = if compact then 114 else 128
+	local trackReduce = if compact then 208 else 230
+	local valWidth = if compact then 82 else 90
 
 	for i, bar in stats do
-		local y = 8 + (i - 1) * 28
+		local y = 8 + (i - 1) * rowH
 		makeText(
 			statsContainer,
 			bar.label,
-			UDim2.fromOffset(labelWidth, 22),
+			UDim2.fromOffset(labelWidth, textH),
 			UDim2.fromOffset(10, y),
 			F.BODY,
 			pal.TEXT,
 			Enum.TextXAlignment.Left,
-			UiKit.MIN_READABLE_TEXT,
+			UiKit.MIN_BODY_TEXT,
 			14
 		)
 
 		local track = Instance.new("Frame")
-		track.Position = UDim2.fromOffset(trackLeft, y + 6)
+		track.Position = UDim2.fromOffset(trackLeft, y + math.floor((textH - 10) / 2))
 		track.Size = UDim2.new(1, -trackReduce, 0, 10)
 		track.BackgroundColor3 = pal.TRACK
 		track.ClipsDescendants = true
@@ -1291,38 +1328,38 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		local valLbl = makeText(
 			statsContainer,
 			bar.valueText,
-			UDim2.fromOffset(valWidth, 22),
+			UDim2.fromOffset(valWidth, textH),
 			UDim2.new(1, -10, 0, y),
 			F.BOLD,
 			pal.GOLD,
 			Enum.TextXAlignment.Right,
-			UiKit.MIN_READABLE_TEXT,
+			UiKit.MIN_BODY_TEXT,
 			14
 		)
 		valLbl.AnchorPoint = Vector2.new(1, 0)
 	end
 
-	local towY = 8 + barCount * 28
+	local towY = 8 + barCount * rowH
 	makeText(
 		statsContainer,
 		tr("GARAGE_STAT_TOW"),
-		UDim2.fromOffset(labelWidth, 22),
+		UDim2.fromOffset(labelWidth, textH),
 		UDim2.fromOffset(10, towY),
 		F.BODY,
 		pal.TEXT,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	local towVal = makeText(
 		statsContainer,
 		detail.haulCapabilityText or tr("GARAGE_CARGO_ONLY"),
-		UDim2.new(1, -(trackLeft + 10), 0, 22),
+		UDim2.new(1, -(labelWidth + 24), 0, textH),
 		UDim2.new(1, -10, 0, towY),
 		F.BOLD,
 		if detail.canTow then pal.SUCCESS_TEXT else pal.MUTED,
 		Enum.TextXAlignment.Right,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	towVal.AnchorPoint = Vector2.new(1, 0)
@@ -1332,7 +1369,8 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 	local wearCard = Instance.new("Frame")
 	wearCard.Name = "ConditionHintCard"
 	wearCard.LayoutOrder = 26
-	wearCard.Size = UDim2.new(1, -8, 0, 36)
+	wearCard.Size = UDim2.new(1, -8, 0, math.max(36, UiKit.fontSize(14) + 20))
+	wearCard.AutomaticSize = Enum.AutomaticSize.Y
 	wearCard.BackgroundColor3 = pal.ROW
 	wearCard.Parent = body
 	local wcCorner = Instance.new("UICorner")
@@ -1344,17 +1382,25 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 	wcStroke.Thickness = 1
 	wcStroke.Transparency = 0.35
 	wcStroke.Parent = wearCard
-	makeText(
-		wearCard,
-		wear.message,
-		UDim2.new(1, -20, 1, 0),
-		UDim2.fromOffset(10, 0),
-		F.BODY,
-		wearColor,
-		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
-		14
-	)
+	local wcPad = Instance.new("UIPadding")
+	wcPad.PaddingTop = UDim.new(0, 8)
+	wcPad.PaddingBottom = UDim.new(0, 8)
+	wcPad.PaddingLeft = UDim.new(0, 10)
+	wcPad.PaddingRight = UDim.new(0, 10)
+	wcPad.Parent = wearCard
+	local wearLbl = Instance.new("TextLabel")
+	wearLbl.Name = "ConditionHintLabel"
+	wearLbl.Size = UDim2.new(1, 0, 0, math.max(20, UiKit.fontSize(14) + 4))
+	wearLbl.AutomaticSize = Enum.AutomaticSize.Y
+	wearLbl.BackgroundTransparency = 1
+	wearLbl.TextXAlignment = Enum.TextXAlignment.Left
+	wearLbl.TextYAlignment = Enum.TextYAlignment.Center
+	wearLbl.TextWrapped = true
+	wearLbl.Font = F.BODY
+	wearLbl.TextColor3 = wearColor
+	wearLbl.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+	wearLbl.Text = wear.message
+	wearLbl.Parent = wearCard
 end
 
 local function renderPartSlotsSection(
@@ -1362,7 +1408,12 @@ local function renderPartSlotsSection(
 	Parts: any,
 	fittedBySlot: { [string]: string }
 )
+	local pal = UiKit.PALETTE
 	makeSectionHeader(body, 30, tr("GARAGE_SLOTS_HEADER"))
+	local slotLineH = math.max(20, UiKit.fontSize(14) + 4)
+	local slotRowH = math.max(48, slotLineH * 2 + 10)
+	local pillW = math.max(88, UiKit.fontSize(64))
+	local pillH = math.max(26, UiKit.fontSize(14) + 8)
 	for idx, slot in Parts.SLOTS do
 		local partId = fittedBySlot[slot]
 		local part = if typeof(partId) == "string" then Parts.byId(partId) else nil
@@ -1371,8 +1422,8 @@ local function renderPartSlotsSection(
 		end
 		local slotRow = Instance.new("Frame")
 		slotRow.LayoutOrder = 30 + idx
-		slotRow.Size = UDim2.new(1, -8, 0, 48)
-		slotRow.BackgroundColor3 = P.ROW
+		slotRow.Size = UDim2.new(1, -8, 0, slotRowH)
+		slotRow.BackgroundColor3 = pal.ROW
 		slotRow.Parent = body
 		local srCorner = Instance.new("UICorner")
 		srCorner.CornerRadius = UDim.new(0, 8)
@@ -1382,47 +1433,47 @@ local function renderPartSlotsSection(
 			slotRow,
 			GarageInspect.iconForPart(slot),
 			36,
-			UDim2.fromOffset(8, 6),
-			if part.price > 0 then P.GREEN else P.MUTED,
+			UDim2.fromOffset(8, math.floor((slotRowH - 36) / 2)),
+			if part.price > 0 then pal.GREEN else pal.MUTED,
 			false
 		)
 		makeText(
 			slotRow,
 			string.format("%s: %s", Parts.SLOT_NAMES[slot] or slot, part.name),
-			UDim2.new(1, -148, 0, 20),
+			UDim2.new(1, -(pillW + 62), 0, slotLineH),
 			UDim2.fromOffset(52, 4),
 			F.BOLD,
-			P.TEXT,
+			pal.TEXT,
 			Enum.TextXAlignment.Left,
-			UiKit.MIN_READABLE_TEXT,
+			UiKit.MIN_BODY_TEXT,
 			14
 		)
 		makeText(
 			slotRow,
 			partSummary(part),
-			UDim2.new(1, -148, 0, 20),
-			UDim2.fromOffset(52, 24),
+			UDim2.new(1, -(pillW + 62), 0, slotLineH),
+			UDim2.fromOffset(52, 4 + slotLineH),
 			F.REGULAR,
-			P.MUTED,
+			pal.MUTED,
 			Enum.TextXAlignment.Left,
-			UiKit.MIN_READABLE_TEXT,
+			UiKit.MIN_BODY_TEXT,
 			14
 		)
 
 		local tierPill = makeText(
 			slotRow,
 			if part.price > 0 then tr("GARAGE_TAG_UPGRADED") else tr("GARAGE_TAG_STOCK"),
-			UDim2.fromOffset(88, 26),
+			UDim2.fromOffset(pillW, pillH),
 			UDim2.new(1, -8, 0.5, 0),
 			F.BOLD,
-			P.TEXT,
+			pal.TEXT,
 			Enum.TextXAlignment.Center,
-			UiKit.MIN_READABLE_TEXT,
+			UiKit.MIN_BODY_TEXT,
 			14
 		)
 		tierPill.AnchorPoint = Vector2.new(1, 0.5)
 		tierPill.BackgroundTransparency = 0
-		tierPill.BackgroundColor3 = if part.price > 0 then P.BLUE else P.TRACK
+		tierPill.BackgroundColor3 = if part.price > 0 then pal.BLUE else pal.TRACK
 		local tpCorner = Instance.new("UICorner")
 		tpCorner.CornerRadius = UDim.new(0, 6)
 		tpCorner.Parent = tierPill
@@ -1437,12 +1488,13 @@ local function renderPaintAndSkinsSection(
 	compact: boolean,
 	rerender: () -> ()
 )
+	local pal = UiKit.PALETTE
 	makeSectionHeader(body, 40, tr("GARAGE_PAINT_HEADER"))
 	local swatchGridHolder = Instance.new("Frame")
 	swatchGridHolder.LayoutOrder = 45
 	swatchGridHolder.Size = UDim2.new(1, -8, 0, 0)
 	swatchGridHolder.AutomaticSize = Enum.AutomaticSize.Y
-	swatchGridHolder.BackgroundColor3 = P.CARD
+	swatchGridHolder.BackgroundColor3 = pal.CARD
 	swatchGridHolder.Parent = body
 	local sgCorner = Instance.new("UICorner")
 	sgCorner.CornerRadius = UDim.new(0, 8)
@@ -1454,10 +1506,12 @@ local function renderPaintAndSkinsSection(
 	sgPad.PaddingRight = UDim.new(0, 8)
 	sgPad.Parent = swatchGridHolder
 
+	local swatchH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(26) + 12)
+	local swatchW = if compact
+		then math.max(68, UiKit.fontSize(52))
+		else math.max(78, UiKit.fontSize(60))
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = if compact
-		then UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET)
-		else UDim2.fromOffset(78, GarageInspect.MIN_TOUCH_TARGET)
+	grid.CellSize = UDim2.fromOffset(swatchW, swatchH)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = swatchGridHolder
@@ -1479,7 +1533,7 @@ local function renderPaintAndSkinsSection(
 			grid.CellSize,
 			UDim2.new(),
 			entry.color,
-			P.TEXT,
+			pal.TEXT,
 			14
 		)
 		swatch.LayoutOrder = i
@@ -1518,17 +1572,20 @@ local function renderPaintAndSkinsSection(
 	local activeSkin = VehicleSkins.byId(selectedSkinId) or VehicleSkins.SKINS[1]
 	local activePlate = SkinSwatches.PLATES[((selectedPlateIdx - 1) % #SkinSwatches.PLATES) + 1]
 
+	local previewLineH = math.max(20, UiKit.fontSize(14) + 4)
+	local previewH = math.max(56, previewLineH * 2 + 16)
+	local plateW = math.max(104, UiKit.fontSize(78))
 	local skinPreviewBar = Instance.new("Frame")
 	skinPreviewBar.LayoutOrder = 47
-	skinPreviewBar.Size = UDim2.new(1, -8, 0, 56)
-	skinPreviewBar.BackgroundColor3 = P.CARD
+	skinPreviewBar.Size = UDim2.new(1, -8, 0, previewH)
+	skinPreviewBar.BackgroundColor3 = pal.CARD
 	skinPreviewBar.Parent = body
 	local spbCorner = Instance.new("UICorner")
 	spbCorner.CornerRadius = UDim.new(0, 8)
 	spbCorner.Parent = skinPreviewBar
 
 	local skinChip = Instance.new("Frame")
-	skinChip.Position = UDim2.fromOffset(8, 10)
+	skinChip.Position = UDim2.fromOffset(8, math.floor((previewH - 36) / 2))
 	skinChip.Size = UDim2.fromOffset(36, 36)
 	skinChip.BackgroundColor3 = activeSkin.color
 	skinChip.Parent = skinPreviewBar
@@ -1548,23 +1605,23 @@ local function renderPaintAndSkinsSection(
 			SkinSwatches.rarityLabel(activeSkin.rarity),
 			SkinSwatches.finishLabel(activeSkin.finish)
 		),
-		UDim2.new(1, -172, 0, 20),
+		UDim2.new(1, -(plateW + 68), 0, previewLineH),
 		UDim2.fromOffset(52, 8),
 		F.BOLD,
-		P.TEXT,
+		pal.TEXT,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 	makeText(
 		skinPreviewBar,
 		activeSkin.note or tr("GARAGE_SKIN_PREVIEW_DEFAULT"),
-		UDim2.new(1, -172, 0, 20),
-		UDim2.fromOffset(52, 28),
+		UDim2.new(1, -(plateW + 68), 0, previewLineH),
+		UDim2.fromOffset(52, 8 + previewLineH),
 		F.REGULAR,
-		P.MUTED,
+		pal.MUTED,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
 
@@ -1572,7 +1629,7 @@ local function renderPaintAndSkinsSection(
 		skinPreviewBar,
 		"PlatePreview",
 		activePlate.code,
-		UDim2.fromOffset(104, GarageInspect.MIN_TOUCH_TARGET),
+		UDim2.fromOffset(plateW, GarageInspect.MIN_TOUCH_TARGET),
 		UDim2.new(1, -8, 0.5, 0),
 		activePlate.bg,
 		activePlate.fg,
@@ -1593,7 +1650,7 @@ local function renderPaintAndSkinsSection(
 	skinsHolder.LayoutOrder = 48
 	skinsHolder.Size = UDim2.new(1, -8, 0, 0)
 	skinsHolder.AutomaticSize = Enum.AutomaticSize.Y
-	skinsHolder.BackgroundColor3 = P.CARD
+	skinsHolder.BackgroundColor3 = pal.CARD
 	skinsHolder.Parent = body
 	local shCorner = Instance.new("UICorner")
 	shCorner.CornerRadius = UDim.new(0, 8)
@@ -1606,9 +1663,7 @@ local function renderPaintAndSkinsSection(
 	shPad.Parent = skinsHolder
 
 	local skinGrid = Instance.new("UIGridLayout")
-	skinGrid.CellSize = if compact
-		then UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET)
-		else UDim2.fromOffset(78, GarageInspect.MIN_TOUCH_TARGET)
+	skinGrid.CellSize = UDim2.fromOffset(swatchW, swatchH)
 	skinGrid.CellPadding = UDim2.fromOffset(6, 6)
 	skinGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	skinGrid.Parent = skinsHolder
@@ -1621,7 +1676,7 @@ local function renderPaintAndSkinsSection(
 			skinGrid.CellSize,
 			UDim2.new(),
 			sk.color,
-			P.TEXT,
+			pal.TEXT,
 			14
 		)
 		sBtn.LayoutOrder = idx
@@ -1647,11 +1702,13 @@ local function renderRenameSection(
 	customNames: { [string]: string },
 	rerender: () -> ()
 )
+	local pal = UiKit.PALETTE
 	makeSectionHeader(body, 50, tr("GARAGE_RENAME_HEADER"))
+	local noteH = math.max(22, math.ceil(28 * UiKit.textScale()))
 	local renameCard = Instance.new("Frame")
 	renameCard.LayoutOrder = 55
-	renameCard.Size = UDim2.new(1, -8, 0, math.max(84, 56 + UiKit.fontSize(14) + 14))
-	renameCard.BackgroundColor3 = P.CARD
+	renameCard.Size = UDim2.new(1, -8, 0, math.max(84, 62 + noteH + 8))
+	renameCard.BackgroundColor3 = pal.CARD
 	renameCard.Parent = body
 	local rcCorner = Instance.new("UICorner")
 	rcCorner.CornerRadius = UDim.new(0, 8)
@@ -1661,9 +1718,9 @@ local function renderRenameSection(
 	nameBox.Name = "RenameBox"
 	nameBox.Position = UDim2.fromOffset(8, 8)
 	nameBox.Size = UDim2.new(1, -156, 0, GarageInspect.MIN_TOUCH_TARGET)
-	nameBox.BackgroundColor3 = P.TRACK
-	nameBox.TextColor3 = P.TEXT
-	nameBox.PlaceholderColor3 = P.MUTED
+	nameBox.BackgroundColor3 = pal.TRACK
+	nameBox.TextColor3 = pal.TEXT
+	nameBox.PlaceholderColor3 = pal.MUTED
 	nameBox.PlaceholderText = tr("GARAGE_RENAME_PLACEHOLDER")
 	nameBox.Text = customNames[vehicleId] or ""
 	nameBox.ClearTextOnFocus = false
@@ -1674,8 +1731,8 @@ local function renderRenameSection(
 	nbCorner.CornerRadius = UDim.new(0, 6)
 	nbCorner.Parent = nameBox
 	local nbLim = Instance.new("UITextSizeConstraint")
-	nbLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(15))
-	nbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nbLim.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+	nbLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	nbLim.Parent = nameBox
 
 	local applyBtn = makeActionButton(
@@ -1684,8 +1741,8 @@ local function renderRenameSection(
 		tr("SAVE"),
 		UDim2.fromOffset(66, GarageInspect.MIN_TOUCH_TARGET),
 		UDim2.new(1, -78, 0, 8),
-		P.GREEN,
-		P.TEXT,
+		pal.GREEN,
+		pal.TEXT,
 		14
 	)
 	applyBtn.AnchorPoint = Vector2.new(1, 0)
@@ -1696,26 +1753,27 @@ local function renderRenameSection(
 		tr("RESET"),
 		UDim2.fromOffset(64, GarageInspect.MIN_TOUCH_TARGET),
 		UDim2.new(1, -8, 0, 8),
-		P.ROW,
-		P.MUTED,
+		pal.ROW,
+		pal.MUTED,
 		14
 	)
 	resetBtn.AnchorPoint = Vector2.new(1, 0)
 	resetBtn.Font = F.BODY
 
-	makeText(
+	local note = makeText(
 		renameCard,
 		if customNames[vehicleId]
 			then tr("GARAGE_RENAME_NOTE_ACTIVE")
 			else tr("GARAGE_RENAME_NOTE_IDLE"),
-		UDim2.new(1, -16, 0, 20),
+		UDim2.new(1, -16, 0, noteH),
 		UDim2.fromOffset(8, 58),
 		F.REGULAR,
-		P.MUTED,
+		pal.MUTED,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		14
 	)
+	note.TextWrapped = true
 
 	applyBtn.Activated:Connect(function()
 		local clean = GarageInspect.sanitizeName(nameBox.Text)
@@ -1739,13 +1797,14 @@ local function renderSeasonMenusSection(
 	panel: Frame,
 	compact: boolean
 )
+	local pal = UiKit.PALETTE
 	makeSectionHeader(body, 60, tr("GARAGE_PANELS_HEADER"))
 	local holder = Instance.new("Frame")
 	holder.Name = "SeasonMenusSection"
 	holder.LayoutOrder = 65
 	holder.Size = UDim2.new(1, -8, 0, 0)
 	holder.AutomaticSize = Enum.AutomaticSize.Y
-	holder.BackgroundColor3 = P.CARD
+	holder.BackgroundColor3 = pal.CARD
 	holder.Parent = body
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -1758,10 +1817,11 @@ local function renderSeasonMenusSection(
 	pad.Parent = holder
 
 	local grid = Instance.new("UIGridLayout")
-	local menuCellH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(26) + 14)
-	grid.CellSize = if compact
-		then UDim2.fromOffset(124, menuCellH)
-		else UDim2.fromOffset(136, menuCellH)
+	local menuCellH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(26) + 16)
+	local menuCellW = if compact
+		then math.max(124, UiKit.fontSize(96))
+		else math.max(136, UiKit.fontSize(106))
+	grid.CellSize = UDim2.fromOffset(menuCellW, menuCellH)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = holder
@@ -1775,8 +1835,8 @@ local function renderSeasonMenusSection(
 			btnText,
 			grid.CellSize,
 			UDim2.new(),
-			P.ROW_ACTIVE,
-			P.GOLD,
+			pal.ROW_ACTIVE,
+			pal.GOLD,
 			14
 		)
 		btn.LayoutOrder = i
@@ -1861,16 +1921,17 @@ function GarageInspect.refreshBody(
 	local viewportX = if cam then cam.ViewportSize.X else 1920
 	local compact = IconSheet.isCompactCard(viewportX)
 
+	local pal = UiKit.PALETTE
 	if detail.status == "error" then
 		renderStateCard(
 			body,
 			detail.title,
 			detail.errorMessage or GarageInspect.ERROR_MESSAGE,
 			detail.iconKey,
-			P.ERROR,
+			pal.ERROR,
 			"RetryButton",
 			tr("RETRY"),
-			P.RED,
+			pal.RED,
 			rerender
 		)
 		renderSeasonMenusSection(body, player, panel, compact)
@@ -1883,10 +1944,10 @@ function GarageInspect.refreshBody(
 			detail.title,
 			detail.emptyMessage or GarageInspect.EMPTY_MESSAGE,
 			detail.iconKey,
-			P.GOLD,
+			pal.GOLD,
 			"RefreshButton",
 			tr("GARAGE_REFRESH"),
-			P.BLUE,
+			pal.BLUE,
 			rerender
 		)
 		renderSeasonMenusSection(body, player, panel, compact)
@@ -1919,9 +1980,10 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	end)
 	local okCfg, Vehicles, Parts, PaintConfig, VehicleSkins = loadConfigs()
 
+	local mountPal = UiKit.PALETTE
 	button.Text = tr("GARAGE_BUTTON")
 	panel.Name = "GaragePanel"
-	panel.BackgroundColor3 = P.INK
+	panel.BackgroundColor3 = mountPal.INK
 	for _, child in panel:GetChildren() do
 		if not child:IsA("UIStroke") and not child:IsA("UICorner") then
 			child:Destroy()
@@ -1941,9 +2003,9 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		UDim2.new(1, -60, 0, 40),
 		UDim2.fromOffset(12, 4),
 		F.TITLE,
-		P.GOLD,
+		mountPal.GOLD,
 		Enum.TextXAlignment.Left,
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		20
 	)
 
@@ -1953,8 +2015,8 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		tr("CLOSE"),
 		UDim2.fromOffset(GarageInspect.MIN_TOUCH_TARGET, GarageInspect.MIN_TOUCH_TARGET),
 		UDim2.new(1, -50, 0, 4),
-		P.RED,
-		P.TEXT,
+		mountPal.RED,
+		mountPal.TEXT,
 		16
 	)
 	close.Activated:Connect(function()
@@ -2104,23 +2166,40 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		end
 	end)
 
-	if Workspace.CurrentCamera then
-		Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			UiKit.fit(panel, 480, 420)
-			if panel.Visible then
-				refresh()
-			end
-		end)
+	local camConn: RBXScriptConnection? = nil
+	local function bindCameraViewport(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				UiKit.fit(panel, 480, 420)
+				if panel.Visible then
+					refresh()
+				end
+			end)
+		end
 	end
+	bindCameraViewport(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCameraViewport(Workspace.CurrentCamera)
+		UiKit.fit(panel, 480, 420)
+		if panel.Visible then
+			refresh()
+		end
+	end)
 
 	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(function()
 		local titleLim = title:FindFirstChildOfClass("UITextSizeConstraint")
 		if titleLim then
-			titleLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(20))
+			titleLim.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
+			titleLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		end
 		local closeLim = close:FindFirstChildOfClass("UITextSizeConstraint")
 		if closeLim then
-			closeLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(16))
+			closeLim.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
+			closeLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		end
 		if panel.Visible then
 			refresh()
