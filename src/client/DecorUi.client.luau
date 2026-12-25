@@ -162,6 +162,7 @@ local function renderChips(): { GuiObject }
 		chipLim.MaxTextSize = 15
 		chipLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		chipLim.Parent = chip
+		UiKit.wireFeedback(chip, "click")
 		chip.Activated:Connect(function()
 			selected = slot
 			render()
@@ -192,7 +193,7 @@ function render()
 	clear.TextColor3 = pal.TEXT
 	clear.TextScaled = true
 	clear.Font = F.BOLD
-	clear.Text = "Clear this spot"
+	clear.Text = Strings.t("DECOR_CLEAR_SPOT")
 	clear.Parent = list
 	local clearCorner = Instance.new("UICorner")
 	clearCorner.CornerRadius = UDim.new(0, 6)
@@ -201,6 +202,7 @@ function render()
 	clearLim.MaxTextSize = 16
 	clearLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	clearLim.Parent = clear
+	UiKit.wireFeedback(clear, "click")
 	clear.Activated:Connect(function()
 		Remotes.get("DecorAction"):FireServer("place", selected, "")
 	end)
@@ -236,22 +238,24 @@ function render()
 		btnLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		btnLim.Parent = button
 		if here then
-			button.Text = "Placed"
+			button.Text = Strings.t("DECOR_PLACED_BTN")
 			button.BackgroundColor3 = pal.DISABLED
 			button.AutoButtonColor = false
 		elseif owned then
-			button.Text = "Place"
+			button.Text = Strings.t("DECOR_PLACE_BTN")
 			button.BackgroundColor3 = pal.BLUE
+			UiKit.wireFeedback(button, "click")
 			button.Activated:Connect(function()
 				Remotes.get("DecorAction"):FireServer("place", selected, item.id)
 			end)
 		elseif locked then
-			button.Text = string.format("Tier %d", item.unlockTier)
+			button.Text = Strings.fmt("DECOR_TIER_FMT", item.unlockTier)
 			button.BackgroundColor3 = pal.DISABLED
 			button.AutoButtonColor = false
 		else
-			button.Text = "Buy " .. UiKit.money(item.price)
+			button.Text = Strings.fmt("DECOR_BUY_FMT", UiKit.money(item.price))
 			button.BackgroundColor3 = pal.GREEN
+			UiKit.wireFeedback(button, "click")
 			button.Activated:Connect(function()
 				Remotes.get("DecorAction"):FireServer("buy", item.id)
 			end)

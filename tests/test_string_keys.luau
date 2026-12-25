@@ -312,6 +312,13 @@ for _, key in
 		"CREW_STORED_FMT",
 		"CREW_PAID_SINGULAR_FMT",
 		"CREW_PAID_PLURAL_FMT",
+		-- G130: DecorUi & ModerationUiHelper localization keys
+		"DECOR_CLEAR_SPOT",
+		"DECOR_PLACED_BTN",
+		"DECOR_PLACE_BTN",
+		"DECOR_TIER_FMT",
+		"DECOR_BUY_FMT",
+		"PLAYER_FALLBACK",
 	}
 do
 	local resolved = Strings.TEXT[key]

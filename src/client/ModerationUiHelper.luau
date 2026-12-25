@@ -317,7 +317,7 @@ function ModerationUiHelper.statusMessage(kind: StatusKind, displayName: unknown
 	end
 	local name = if typeof(displayName) == "string" and #displayName > 0
 		then displayName
-		else "Player"
+		else Strings.t("PLAYER_FALLBACK")
 	return Strings.fmt(key, name)
 end
 
