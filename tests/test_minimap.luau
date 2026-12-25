@@ -403,8 +403,8 @@ if type(CLIENT_SOURCES) == "table" then
 	)
 	check(
 		string.find(mapSrc, "narrowPortrait", 1, true) ~= nil
-			and string.find(mapSrc, "UDim2.new(1, -14, 0, 166)", 1, true) ~= nil,
-		"MapScreen places MapButton inside 360x640 narrow portrait safe area instead of x=370"
+			and string.find(mapSrc, "UDim2.new(0, 130, 1, -102)", 1, true) ~= nil,
+		"MapScreen places MapButton inside 360x640 narrow portrait safe area clear of right HUD stack"
 	)
 	check(
 		string.find(mapSrc, "updateHeaderMetrics", 1, true) ~= nil

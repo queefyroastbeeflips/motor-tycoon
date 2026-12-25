@@ -144,13 +144,10 @@ local function layoutButton()
 	local viewY = view.Y
 	local compact = UserInputService.TouchEnabled and viewY < 500
 	local narrowPortrait = (not compact) and viewX < 500
-	button.AnchorPoint = if compact
-		then Vector2.new(0, 0)
-		elseif narrowPortrait then Vector2.new(1, 0)
-		else Vector2.new(0, 1)
+	button.AnchorPoint = if compact then Vector2.new(0, 0) else Vector2.new(0, 1)
 	button.Position = if compact
 		then UDim2.fromOffset(186, 152)
-		elseif narrowPortrait then UDim2.new(1, -14, 0, 166)
+		elseif narrowPortrait then UDim2.new(0, 130, 1, -102)
 		else UDim2.new(0, 370, 1, -10)
 	button.Size = if compact or narrowPortrait
 		then UDim2.fromOffset(76, 44)

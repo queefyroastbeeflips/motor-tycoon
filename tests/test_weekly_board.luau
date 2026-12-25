@@ -153,4 +153,43 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(ls, "BaseLabelText", 1, true) ~= nil,
 		"LabelStyle watches LegacyStars for TitleTag nameplates and yard signs"
 	)
+
+	-- G125: 360x640 & 640x360 rightBoardPlacement multi-column wrap & responsive width
+	local pWidth = Helper.rightBoardWidth(360, 640)
+	local lWidth = Helper.rightBoardWidth(640, 360)
+	local dWidth = Helper.rightBoardWidth(1920, 1080)
+	check(
+		pWidth >= 160 and pWidth < 200 and lWidth == 184 and dWidth == 200,
+		"rightBoardWidth scales cleanly across 360x640, 640x360, and 1920x1080"
+	)
+	local cx, cy = Helper.rightBoardPlacement(640, 360, true, false, false, {}, 110)
+	local wx, wy = Helper.rightBoardPlacement(640, 360, true, false, false, { 110 }, 108)
+	local ex, ey, ew = Helper.rightBoardPlacement(640, 360, true, false, false, { 110, 108 }, 72)
+	check(
+		cx == -14
+			and cy + 110 <= 360
+			and wx < -100
+			and wy == cy
+			and wy + 108 <= 360
+			and ex == wx
+			and ey >= wy + 108 + 8
+			and ey + 72 <= 360
+			and ew == 184,
+		"640x360 short landscape wraps WeeklyBoard & EventResult cleanly into column 2 inside 360 px height"
+	)
+	local px1, py1 = Helper.rightBoardPlacement(360, 640, true, true, true, {}, 110)
+	local px2, py2 = Helper.rightBoardPlacement(360, 640, true, true, true, { 110 }, 108)
+	check(
+		px1 == -14 and px2 == -14 and py2 >= py1 + 110 + 8 and py2 + 108 <= 640,
+		"360x640 portrait stacks boards single-column clear of WeatherChip & Night chips"
+	)
+	for _, bFile in
+		{ "CarShowBoard.client.luau", "WeeklyBoard.client.luau", "EventResult.client.luau" }
+	do
+		local bsrc = CLIENT_SOURCES[bFile] or ""
+		check(
+			string.find(bsrc, "rightBoardPlacement", 1, true) ~= nil,
+			bFile .. " uses Helper.rightBoardPlacement for phone responsive stacking"
+		)
+	end
 end

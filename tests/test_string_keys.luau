@@ -267,6 +267,9 @@ for _, key in
 		"CONVOY_TOTAL_PAYOUT_FMT",
 		"CONVOY_BONUS_FMT",
 		"CONVOY_BONUS_NONE",
+		-- G125: WeeklyBoard units
+		"WEEKLY_HAUL_UNIT",
+		"WEEKLY_RESCUE_UNIT",
 	}
 do
 	local resolved = Strings.TEXT[key]

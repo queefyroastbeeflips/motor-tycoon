@@ -112,7 +112,7 @@ function WeeklyBoardHelper.buildWeeklyText(
 	local haul = WeeklyBoardHelper.formatSection(
 		Strings.t("WEEKLY_HAUL_HEADER"),
 		weeklyHaulTop,
-		" kg",
+		" " .. Strings.t("WEEKLY_HAUL_UNIT"),
 		5,
 		starMap
 	)
@@ -122,7 +122,7 @@ function WeeklyBoardHelper.buildWeeklyText(
 	local rescue = WeeklyBoardHelper.formatSection(
 		Strings.t("WEEKLY_RESCUE_HEADER"),
 		weeklyRescueTop,
-		" rescues",
+		" " .. Strings.t("WEEKLY_RESCUE_UNIT"),
 		5,
 		starMap
 	)
@@ -177,6 +177,54 @@ function WeeklyBoardHelper.rightBoardOffsetY(
 		end
 	end
 	return topY
+end
+
+function WeeklyBoardHelper.rightBoardWidth(viewportX: number, viewportY: number): number
+	if viewportX < 520 then
+		return math.clamp(math.floor(viewportX * 0.48), 160, 200)
+	elseif viewportY > 0 and viewportY < 500 then
+		return 184
+	end
+	return 200
+end
+
+-- Computes right-edge (offsetX, topY, width) for stacked boards.
+-- On short landscape phones (e.g. 640x360), wraps overflow boards into a second column left of the main stack.
+function WeeklyBoardHelper.rightBoardPlacement(
+	viewportX: number,
+	viewportY: number,
+	isPhone: boolean,
+	hasWeatherChip: boolean,
+	hasNightChip: boolean,
+	priorHeights: { number },
+	selfHeight: number
+): (number, number, number)
+	local dockTopY = WeeklyBoardHelper.rightBoardOffsetY(
+		viewportX,
+		viewportY,
+		isPhone,
+		hasWeatherChip,
+		hasNightChip
+	)
+	local width = WeeklyBoardHelper.rightBoardWidth(viewportX, viewportY)
+	local gap = 8
+	local col = 0
+	local y = dockTopY
+	local shortLandscape = viewportY > 0 and viewportY < 500 and viewportX >= 520
+	local maxBottom = viewportY - 12
+	for _, h in priorHeights do
+		if shortLandscape and y > dockTopY and y + h > maxBottom then
+			col += 1
+			y = dockTopY
+		end
+		y += h + gap
+	end
+	if shortLandscape and y > dockTopY and y + selfHeight > maxBottom then
+		col += 1
+		y = dockTopY
+	end
+	local offsetX = if col == 0 then -14 else -(14 + width + 8)
+	return offsetX, y, width
 end
 
 return WeeklyBoardHelper

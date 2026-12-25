@@ -63,8 +63,10 @@ local function updatePosition()
 	local weather = Workspace:GetAttribute("WeatherChip")
 	local hasWeatherChip = typeof(weather) == "string" and weather ~= ""
 	local hasNightChip = Workspace:GetAttribute("Night") == true
-	local topY = Helper.rightBoardOffsetY(vx, vy, isPhone, hasWeatherChip, hasNightChip)
-	label.Position = UDim2.new(1, -14, 0, topY)
+	local offsetX, topY, boardW =
+		Helper.rightBoardPlacement(vx, vy, isPhone, hasWeatherChip, hasNightChip, {}, 110)
+	label.Size = UDim2.fromOffset(boardW, 110)
+	label.Position = UDim2.new(1, offsetX, 0, topY)
 end
 
 local function refresh()

@@ -63,14 +63,25 @@ local function updatePosition()
 	local weather = Workspace:GetAttribute("WeatherChip")
 	local hasWeatherChip = typeof(weather) == "string" and weather ~= ""
 	local hasNightChip = Workspace:GetAttribute("Night") == true
-	local topY = Helper.rightBoardOffsetY(vx, vy, isPhone, hasWeatherChip, hasNightChip)
+	local priorHeights: { number } = {}
 	local playerGui = player:FindFirstChild("PlayerGui")
 	local carShow = if playerGui then playerGui:FindFirstChild("CarShowBoard") else nil
 	local carLabel = if carShow then carShow:FindFirstChildWhichIsA("TextLabel") else nil
 	if carLabel and carLabel.Visible then
-		topY += math.max(118, carLabel.AbsoluteSize.Y + 8)
+		table.insert(priorHeights, math.max(110, carLabel.AbsoluteSize.Y))
 	end
-	label.Position = UDim2.new(1, -14, 0, topY)
+	local selfH = math.max(108, label.AbsoluteSize.Y)
+	local offsetX, topY, boardW = Helper.rightBoardPlacement(
+		vx,
+		vy,
+		isPhone,
+		hasWeatherChip,
+		hasNightChip,
+		priorHeights,
+		selfH
+	)
+	label.Size = UDim2.fromOffset(boardW, 108)
+	label.Position = UDim2.new(1, offsetX, 0, topY)
 end
 
 local function buildStarMap(): { [string]: number }
