@@ -133,7 +133,7 @@ RUST_PALETTE = [
 ]
 
 
-def discover_models(meshes_root, prefer_game_lite=False):
+def discover_models(meshes_root, prefer_game_lite=False, prefer_narrow=False, prefer_narrow_lite=False):
     """Return ordered list of preview targets covering every unique car, part kit, wreck, and prop."""
     targets = []
 
@@ -147,6 +147,28 @@ def discover_models(meshes_root, prefer_game_lite=False):
         return [os.path.join(folder, f) for f in out]
 
     seen_cars = set()
+    if prefer_narrow or prefer_narrow_lite:
+        narrow_label = "cars_narrow_lite" if prefer_narrow_lite else "cars_narrow"
+        narrow_sub = os.path.join(meshes_root, narrow_label)
+        if os.path.isdir(narrow_sub):
+            for name in sorted({f.split("_")[0] for f in os.listdir(narrow_sub) if f.endswith(".obj")}):
+                if name in seen_cars:
+                    continue
+                seen_cars.add(name)
+                spec = ck.CARS.get(name, {})
+                targets.append(
+                    {
+                        "name": name,
+                        "kind": "car",
+                        "car_key": name,
+                        "source_dir": narrow_label,
+                        "track": float(spec.get("nt", 3.2)),
+                        "add_wheels": True,
+                        "files": files_for(narrow_label, lambda f, n=name: f.startswith(n + "_")),
+                        "color": spec.get("color", (0.25, 0.55, 0.35)),
+                        "stripe": spec.get("stripe", (0.96, 0.96, 0.96)),
+                    }
+                )
     if prefer_game_lite:
         for subdir, label in (("cars_game_lite", "cars_game_lite"), ("cars_lite", "cars_lite")):
             sub_dir = os.path.join(meshes_root, subdir)
@@ -665,21 +687,35 @@ def main(argv=None):
     parser.add_argument("--only", default="", help="Comma-separated model names or prefixes (e.g. Coupe,Prop_Crane)")
     parser.add_argument("--sheet", default="", help="Optional PNG path to render a multi-vehicle wheel-arch/clearance sheet")
     parser.add_argument("--prefer-game-lite", action="store_true", help="Prefer cars_game_lite / cars_lite over cars/")
+    parser.add_argument("--prefer-narrow", action="store_true", help="Prefer cars_narrow/ over cars/")
+    parser.add_argument("--prefer-narrow-lite", action="store_true", help="Prefer cars_narrow_lite/ over cars/")
     args = parser.parse_args(argv)
 
     filters = [s.strip() for s in args.only.split(",") if s.strip()]
-    targets = discover_models(args.meshes, prefer_game_lite=args.prefer_game_lite or bool(args.sheet))
+    use_game_lite = args.prefer_game_lite or (
+        bool(args.sheet) and not (args.prefer_narrow or args.prefer_narrow_lite)
+    )
+    targets = discover_models(
+        args.meshes,
+        prefer_game_lite=use_game_lite,
+        prefer_narrow=args.prefer_narrow,
+        prefer_narrow_lite=args.prefer_narrow_lite,
+    )
     if filters:
         targets = [t for t in targets if any(t["name"].startswith(f) or t["name"] == f for f in filters)]
 
     if args.sheet:
         if not filters:
-            default_names = [
-                "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck",
-                "DuneBuggy", "Pickup", "TowTruck", "Flatbed",
-            ]
-            by_name = {t["name"]: t for t in targets}
-            targets = [by_name[n] for n in default_names if n in by_name]
+            if args.prefer_narrow or args.prefer_narrow_lite:
+                src = "cars_narrow_lite" if args.prefer_narrow_lite else "cars_narrow"
+                targets = [t for t in targets if t.get("source_dir") == src]
+            else:
+                default_names = [
+                    "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpTruck",
+                    "DuneBuggy", "Pickup", "TowTruck", "Flatbed",
+                ]
+                by_name = {t["name"]: t for t in targets}
+                targets = [by_name[n] for n in default_names if n in by_name]
         print(f"Rendering clearance sheet ({len(targets)} vehicles) -> {args.sheet}")
         render_clearance_sheet(targets, args.sheet, args.samples)
         return

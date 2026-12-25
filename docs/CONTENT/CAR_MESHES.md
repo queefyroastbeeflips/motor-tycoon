@@ -206,3 +206,16 @@ New bodies (2026-12-08): RallyWagon (blue, livery stripes, light bar, spare) and
 Two-tone roofs (2026-12-09): Hatchback, Sedan, Coupe, Cruiser, Wagon, Trail, RallyWagon and Lowrider have a separate Roof part (cream, fixed colour in LOOK). Import it with the rest of the car. Sets regenerated: cars_narrow, cars_narrow_lite and cars_game_lite (Trail). Switch off with NOTWOTONE=1 when building.
 
 Headlights (2026-12-09): wider front lamps with a thin daytime strip toward the grille. Lite narrow and game-lite sets regenerated; the full narrow set (cars_narrow) still has the old rectangular lamps until it is regenerated.
+
+---
+
+## `cars_narrow` & `cars_narrow_lite` Clearance & Visual Audit (G113, 2026-12-25)
+
+- **Geometric bounds & clearance (`tools/art/mesh_bounds.py --audit-clearance --compare-lite assets/meshes/cars_narrow assets/meshes/cars_narrow_lite`)**:
+  - `cars_narrow` (**19** kits, **128** OBJs): all 19 kits pass at `BodyMinY = -1.250`, `KitMinY = -1.250`, `Clearance = 1.250` studs (tyre bottom `-2.50`), `ArchMinR >= 1.789` (`1.789–1.791`, `0.289+` clearance around `1.50` tyre radius), and `BodyIntr = 0`.
+  - `cars_narrow_lite` (**19** kits, **109** OBJs): all 19 kits pass identically (`BodyMinY = -1.250`, `KitMinY = -1.250`, `Clearance = 1.250`, `ArchMinR >= 1.789`, `BodyIntr = 0`) and match `Config/CarMeshes.luau` (`Luau = OK` on 19/19).
+  - **Lite parity**: `0` unexpected drifts (`Body max |dMinY|=0.0000`, `max |dSizeY|=0.0000`, `max |dCenterY|=0.0000` across all 19 shared kits; `4` shared `cars_narrow_lite` vs `cars_game_lite` kits within `0.0004`). Expected notes match documented LOD omissions (`19` omitted `Interior`, `CrewCab_Trim` / `Pickup_Trim`, and `LampF` strip update).
+- **Blender 5.3.1 contact-sheet visual audit (`tools/art/render_previews.py --prefer-narrow` / `--prefer-narrow-lite --sheet`)**:
+  - Added `--prefer-narrow` and `--prefer-narrow-lite` flags to `tools/art/render_previews.py` so narrow kits render at their per-car narrow `nt` track (`3.00–3.90`).
+  - Rendered and inspected Cycles clearance sheets for all 19 `cars_narrow` and all 19 `cars_narrow_lite` kits sitting on `y = -2.505`: every wheel is centered cleanly inside its arch opening with visible clearance and zero sunken body or trim vertices.
+
