@@ -1,6 +1,6 @@
 """Generate Roblox store page art pack for Motor Tycoon (G13).
 
-Outputs 8 PNGs into assets/store/ (or an optional output directory CLI arg):
+Outputs 9 PNGs into assets/store/ (or an optional output directory CLI arg):
   - icon_512.png (512x512 game icon)
   - banner_1920x1080.png (1920x1080 store banner / experience thumbnail)
   - frame_1_haul.png (1920x1080 tow & haul key art)
@@ -9,6 +9,7 @@ Outputs 8 PNGs into assets/store/ (or an optional output directory CLI arg):
   - frame_4_upgrades.png (1920x1080 garage, fleet & skins key art)
   - frame_5_rare_finds.png (1920x1080 rare finds & Salvage Codex key art)
   - frame_6_recovery_fleet.png (1920x1080 recovery & tow fleet key art)
+  - frame_7_season1_dustbowl.png (1920x1080 Season 1 Dustbowl & Legend Wreck key art)
 
 Usage:
   python tools/art/make_store_pack.py [OUTDIR]
@@ -550,15 +551,23 @@ def build_banner_1920(out_dir: Path) -> Path:
     canvas.alpha_composite(v_bot, (0, H - 180))
 
     # Left hero branding block
-    draw_pill(canvas, (84, 96), "SCRAPYARD SALVAGE TYCOON", fill=CARD, text_col=GOLD, outline=AMBER, font_size=24)
+    pill_box = draw_pill(canvas, (84, 96), "SCRAPYARD SALVAGE TYCOON", fill=CARD, text_col=GOLD, outline=AMBER, font_size=24)
+    draw_pill(
+        canvas,
+        (pill_box[2] + 18, 96),
+        "SEASON 1  \u2022  DUSTBOWL",
+        fill=GOLD,
+        text_col=INK_DEEP,
+        outline=AMBER,
+        font_size=24,
+    )
 
     f_motor = load_font(148, "black")
     f_tycoon = load_font(148, "black")
     draw_shadow_text(canvas, (82, 182), "MOTOR", f_motor, fill=TEXT, shadow_offset=(6, 8))
     draw_shadow_text(canvas, (82, 326), "TYCOON", f_tycoon, fill=GOLD, shadow_offset=(6, 8))
 
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle([86, 514, 420, 524], radius=5, fill=(*GOLD, 255))
+    aa_rounded_rectangle(canvas, (86, 514, 420, 524), radius=5, fill=(*GOLD, 255))
 
     f_sub = load_font(34, "bold")
     draw_shadow_text(canvas, (86, 554), "HAUL WRECKS. STRIP PARTS.", f_sub, fill=TEXT)
@@ -1184,6 +1193,116 @@ def build_frame_6_recovery_fleet(out_dir: Path) -> Path:
     return out_path
 
 
+def build_frame_7_season1_dustbowl(out_dir: Path) -> Path:
+    canvas = draw_backdrop(
+        top_col=(18, 15, 14),
+        bot_col=(30, 24, 20),
+        glow_col=AMBER,
+        glow_xy=(0.24, 0.30),
+    )
+    draw_header(
+        canvas,
+        "07  \u2022  SEASON 1",
+        "THE DUSTBOWL & LEGEND WRECKS",
+        "assets/ui/badges/badge_gold_rush.png",
+        "TIER 4+ FRONTIER",
+        accent=AMBER,
+    )
+
+    paste_studio_card(
+        canvas,
+        "assets/previews/Wreck_Trail.png",
+        (64, 184, 948, 636),
+        "DUSTBOWL SALVAGE EXPEDITION",
+        "TRAIL WRECKS  \u2022  1.4x REGION PAYOUT & SUN-BAKED BONUS",
+        badge_text="DUSTBOWL TIER 4+",
+        outline=AMBER,
+        footer_h=82,
+        y_bias=0.52,
+    )
+    paste_studio_card(
+        canvas,
+        "assets/previews/Prop_DustBeacon.png",
+        (972, 184, 1404, 636),
+        "DUSTBEACON RELAY",
+        "STORM-TRIGGERED CLUES",
+        badge_text="SEASON 1 PROP",
+        outline=GOLD,
+        footer_h=82,
+        y_bias=0.50,
+    )
+    paste_studio_card(
+        canvas,
+        "assets/previews/Prop_CrewTrophy.png",
+        (1428, 184, W - 64, 636),
+        "LEGEND OF THE YARD",
+        "RESCUE 25 VEHICLES TROPHY",
+        badge_text="LEGEND REWARD",
+        outline=GOLD,
+        footer_h=82,
+        y_bias=0.50,
+    )
+
+    panel = (64, 660, W - 64, 1020)
+    draw_rounded_box(canvas, panel, fill=(*CARD, 250), outline=(*AMBER, 215), radius=20, width=3)
+    draw_shadow_text(
+        canvas,
+        (94, 680),
+        "SEASON 1 HIGHLIGHTS  \u2022  DUSTBOWL & LEGEND QUESTS",
+        load_font(26, "black"),
+        fill=GOLD,
+    )
+
+    cards = [
+        (
+            "assets/ui/badges/badge_storm_chaser.png",
+            "SUN-BAKED SALVAGE (+30%)",
+            "15% heat roll boosts wreck payout; dust storms speed rare finds",
+            AMBER,
+        ),
+        (
+            "assets/ui/minimap/minimap_gold_wreck_dot.png",
+            "WIDOWMAKER PASS ACCESS",
+            "Tier 4+ 4x4 recovery rigs unlock steep Dustbowl canyon hauls",
+            CYAN,
+        ),
+        (
+            "assets/ui/badges/badge_crew_boss.png",
+            "LEGEND CONTRACT & TROPHY",
+            "Complete tiered Legend quests to claim the gilded yard trophy",
+            GOLD,
+        ),
+    ]
+    cw = 562
+    ch = 248
+    gap = 28
+    for idx, (ico, title, desc, accent) in enumerate(cards):
+        bx0 = 94 + idx * (cw + gap)
+        by0 = 736
+        bbox = (bx0, by0, bx0 + cw, by0 + ch)
+        draw_rounded_box(
+            canvas,
+            bbox,
+            fill=(*ROW, 255),
+            outline=(*accent, 210),
+            radius=16,
+            width=2,
+            shadow=False,
+        )
+        paste_icon(canvas, ico, (bx0 + 64, by0 + 68), 86)
+        draw_shadow_text(canvas, (bx0 + 124, by0 + 52), title, load_font(23, "black"), fill=accent)
+        words = desc.split(" ")
+        mid = len(words) // 2 + 1
+        line1 = " ".join(words[:mid])
+        line2 = " ".join(words[mid:])
+        draw_shadow_text(canvas, (bx0 + 28, by0 + 138), line1, load_font(20, "semi"), fill=TEXT)
+        draw_shadow_text(canvas, (bx0 + 28, by0 + 174), line2, load_font(20, "semi"), fill=MUTED)
+
+    out_path = out_dir / "frame_7_season1_dustbowl.png"
+    canvas.convert("RGB").save(out_path, format="PNG")
+    return out_path
+
+
 def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     builders = (
@@ -1195,6 +1314,7 @@ def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
         build_frame_4_upgrades,
         build_frame_5_rare_finds,
         build_frame_6_recovery_fleet,
+        build_frame_7_season1_dustbowl,
     )
     generated: list[Path] = []
     for builder in builders:
