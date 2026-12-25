@@ -535,7 +535,8 @@ def frame_target(ground, cam_obj, lights, objs, name=""):
     # Flip X for parts whose hero face is -X; flip Y for props whose hero face is +Z (-Y in Blender).
     x_sign = -1.0 if name in ("Part_Wheel", "Part_Door", "Part_PassRigTire") else 1.0
     y_sign = -1.0 if name in ("Prop_Billboard", "Prop_Shack", "Prop_ToolChest", "Prop_FuelPump", "Prop_Container") else 1.0
-    view_dir = Vector((0.72 * x_sign, 0.62 * y_sign, 0.32)).normalized()
+    z_elev = 0.38 if name in ("RecoveryBuggy", "DumpTruck", "RollbackWrecker", "HeavyWrecker", "Flatbed", "Forklift") else 0.32
+    view_dir = Vector((0.72 * x_sign, 0.62 * y_sign, z_elev)).normalized()
     fwd = -view_dir
     world_up = Vector((0.0, 0.0, 1.0))
     right = fwd.cross(world_up).normalized()

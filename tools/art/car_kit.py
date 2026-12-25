@@ -348,6 +348,8 @@ def bed_walls(car):
         box(bm, w - 0.45, w, 1.6, bh, z0 + 0.35, z1 - 0.3)
         box(bm, -w, w, 1.6, bh, z1 - 0.3, z1)
         box(bm, -w, w, 1.6, front_h, z0, z0 + 0.35)
+        # Solid bed floor slab spans the full bed width so tapered rear fenders leave no open bed seam
+        box(bm, -w, w, 1.45, 1.78, z0, z1)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -401,14 +403,16 @@ def glass(car):
         lo = wins[i - 1][1] + 0.4 if i else a - 0.45
         hi = wins[i + 1][0] - 0.4 if i + 1 < len(wins) else b + 0.45
         grown.append((max(min(a - 0.3, a), lo) if a - 0.3 < lo else a - 0.3, min(b + 0.3, hi) if b + 0.3 > hi else b + 0.3))
-    for s in (-1, 1):
-        for z0, z1 in grown:
-            pts = []
-            for z, t in ((z0, 0.06), (z1, 0.06), (z1 - 0.2, 0.93), (z0 + 0.2, 0.93)):
-                x, y = side_point(top, z, t)
-                pts.append((s * x, y + 0.12, z))
-            quad_out(bm, pts, centre)
-    for z0, z1 in (car["screen"], car["rear"]):
+    if not car.get("cage"):
+        for s in (-1, 1):
+            for z0, z1 in grown:
+                pts = []
+                for z, t in ((z0, 0.06), (z1, 0.06), (z1 - 0.2, 0.93), (z0 + 0.2, 0.93)):
+                    x, y = side_point(top, z, t)
+                    pts.append((s * x, y + 0.12, z))
+                quad_out(bm, pts, centre)
+    rear_pairs = (car["screen"],) if car.get("cage") else (car["screen"], car["rear"])
+    for z0, z1 in rear_pairs:
         if z1 - z0 < 0.2:
             continue
         zs = [z0 + 0.03] + [z for z, _, _ in top if z0 + 0.05 < z < z1 - 0.05] + [z1 - 0.03]
@@ -773,6 +777,17 @@ def clean_bmesh(bm, merge_dist=1e-4, area_eps=1e-8, triangulate=True, recalc_nor
     }
 
 
+def _bm_to_mesh_keep_mats(bm, mesh):
+    """Copy BMesh geometry into a Blender Mesh while preserving non-null material slots."""
+    saved_mats = [m for m in mesh.materials if m is not None]
+    bm.to_mesh(mesh)
+    mesh.update()
+    if saved_mats and not any(m is not None for m in mesh.materials):
+        mesh.materials.clear()
+        for mat in saved_mats:
+            mesh.materials.append(mat)
+
+
 def clean_mesh(obj, merge_dist=1e-4, area_eps=1e-8, triangulate=True, recalc_normals=True, smooth=False):
     """Run clean_bmesh in-place on a Blender mesh object and optionally reapply angle-based smooth shading."""
     bm = bmesh.new()
@@ -784,9 +799,8 @@ def clean_mesh(obj, merge_dist=1e-4, area_eps=1e-8, triangulate=True, recalc_nor
         triangulate=triangulate,
         recalc_normals=recalc_normals,
     )
-    bm.to_mesh(obj.data)
+    _bm_to_mesh_keep_mats(bm, obj.data)
     bm.free()
-    obj.data.update()
     if smooth:
         bpy.context.view_layer.objects.active = obj
         obj.select_set(True)
@@ -868,6 +882,43 @@ def seat_z(name, car):
 TWO_TONE = {"Hatchback", "Wagon", "Sedan", "RallyWagon", "Lowrider", "Trail", "Coupe", "Cruiser"}  # roof panel is its own part (Roof)
 
 
+def ensure_uv_and_materials(obj, mat=None):
+    """Guarantee a valid [0, 1] box-projected UV layer and populated material slot without view3d operators."""
+    mesh = obj.data
+    if not mesh.uv_layers:
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        uv_layer = bm.loops.layers.uv.new("UVMap")
+        mins = [min((v.co[i] for v in bm.verts), default=0.0) for i in range(3)]
+        maxs = [max((v.co[i] for v in bm.verts), default=1.0) for i in range(3)]
+        spans = [max(maxs[i] - mins[i], 1e-4) for i in range(3)]
+        for face in bm.faces:
+            nx, ny, nz = abs(face.normal.x), abs(face.normal.y), abs(face.normal.z)
+            for loop in face.loops:
+                co = loop.vert.co
+                u_norm = [(co[i] - mins[i]) / spans[i] for i in range(3)]
+                if nz >= nx and nz >= ny:
+                    loop[uv_layer].uv = (u_norm[0], u_norm[1])
+                elif nx >= ny:
+                    loop[uv_layer].uv = (u_norm[1], u_norm[2])
+                else:
+                    loop[uv_layer].uv = (u_norm[0], u_norm[2])
+        _bm_to_mesh_keep_mats(bm, mesh)
+        bm.free()
+    if mat is not None and (len(mesh.materials) == 0 or any(m is None for m in mesh.materials)):
+        mesh.materials.clear()
+        mesh.materials.append(mat)
+    elif mat is not None and mat.name not in [m.name for m in mesh.materials if m is not None]:
+        mesh.materials.append(mat)
+    return {
+        "name": obj.name,
+        "uv_layers": len(mesh.uv_layers),
+        "mat_slots": len(mesh.materials),
+        "empty_mats": sum(1 for m in mesh.materials if m is None),
+        "tris": len(mesh.polygons),
+    }
+
+
 def split_roof(body_obj, name):
     """Moves the upward-facing faces near the top of the body into a new Roof object (a two-tone roof)."""
     top = max(v.co.z for v in body_obj.data.vertices)
@@ -886,11 +937,13 @@ def split_roof(body_obj, name):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in idx], context="FACES")  # roof alone
     clean_bmesh(keep, recalc_normals=False)
     clean_bmesh(bm, recalc_normals=False)
-    keep.to_mesh(body_obj.data)
+    _bm_to_mesh_keep_mats(keep, body_obj.data)
     keep.free()
-    body_obj.data.update()
     roof = new_obj(f"{name}_Roof", bm)
-    roof.data.materials.append(material("roof", (0.9, 0.88, 0.8), 0.45, 0.1))
+    roof_mat = material("roof", (0.9, 0.88, 0.8), 0.45, 0.1)
+    roof.data.materials.append(roof_mat)
+    ensure_uv_and_materials(roof, roof_mat)
+    ensure_uv_and_materials(body_obj)
     return roof
 
 
@@ -929,6 +982,7 @@ def build_car(name, car, clear=True):
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.join()
             clean_mesh(obj, smooth=True)
+        ensure_uv_and_materials(obj, mat)
         objs[key] = obj
     if name in TWO_TONE and "Body" in objs and not os.environ.get("NOTWOTONE"):
         roof = split_roof(objs["Body"], name)
@@ -980,9 +1034,20 @@ def preview(name, outdir, objs, angle="front"):
     cam_obj = bpy.data.objects.new("c", cam)
     scene.collection.objects.link(cam_obj)
     scene.camera = cam_obj
-    positions = {"front": B(19, 4.2, -16), "rear": B(-19, 4.2, 15), "side": B(26, 1.5, 0)}
-    cam_obj.location = positions[angle]
-    look = (B(0, 0.0, 0) - cam_obj.location).to_track_quat("-Z", "Y")
+    pts = [obj.matrix_world @ Vector(corner) for obj in objs.values() for corner in obj.bound_box]
+    bb_min = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    bb_max = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    center = (bb_min + bb_max) * 0.5
+    radius = max((bb_max - bb_min).length * 0.5, 4.0)
+    vfov = 2.0 * math.atan((cam.sensor_width * 0.5 * 9.0 / 16.0) / cam.lens)
+    dist = radius / math.tan(vfov * 0.5) * 0.82
+    dirs = {
+        "front": Vector((0.72, 0.60, 0.36)).normalized(),
+        "rear": Vector((-0.72, -0.60, 0.34)).normalized(),
+        "side": Vector((1.0, 0.0, 0.14)).normalized(),
+    }
+    cam_obj.location = center + dirs[angle] * dist
+    look = (center - cam_obj.location).to_track_quat("-Z", "Y")
     cam_obj.rotation_euler = look.to_euler()
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 48

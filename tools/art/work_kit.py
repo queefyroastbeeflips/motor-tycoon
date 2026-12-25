@@ -84,11 +84,13 @@ def build(name):
             mod.width, mod.segments = bevel, 1
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.modifier_apply(modifier="b")
+        ck.clean_mesh(obj, smooth=(key == "Body"))
+        ck.ensure_uv_and_materials(obj, mats[key])
         objs[key] = obj
     return objs
 
 
-def preview(name, outdir, angle):
+def preview(name, outdir, angle, objs=None):
     scene = bpy.context.scene
     tyre = ck.material("tyre", (0.03, 0.03, 0.035), 0.9)
     wheels = [(sx * 3.9, -1.0, z, 1.5) for sx in (-1, 1) for z in (-4, 4)] if name == "Forklift" else [(sx * 3.5, -1.1, 0, 1.2) for sx in (-1, 1)]
@@ -112,11 +114,21 @@ def preview(name, outdir, angle):
     co = bpy.data.objects.new("c", cam)
     scene.collection.objects.link(co)
     scene.camera = co
-    far = 1.25 if name == "Forklift" else 1.0
-    pos = {"front": B(19 * far, 6 * far, -18 * far), "rear": B(-19 * far, 5, 17 * far), "side": B(28 * far, 2, 0)}[angle]
-    co.location = pos
-    focus = B(0, 1.5, -2.0 if name == "Forklift" else 0)
-    co.rotation_euler = (focus - co.location).to_track_quat("-Z", "Y").to_euler()
+    mesh_objs = list(objs.values()) if objs else [o for o in scene.objects if o.type == "MESH"]
+    pts = [o.matrix_world @ Vector(corner) for o in mesh_objs for corner in o.bound_box]
+    bb_min = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    bb_max = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    center = (bb_min + bb_max) * 0.5
+    radius = max((bb_max - bb_min).length * 0.5, 4.0)
+    vfov = 2.0 * math.atan((cam.sensor_width * 0.5 * 9.0 / 16.0) / cam.lens)
+    dist = radius / math.tan(vfov * 0.5) * 0.85
+    dirs = {
+        "front": Vector((0.72, 0.60, 0.36)).normalized(),
+        "rear": Vector((-0.72, -0.60, 0.34)).normalized(),
+        "side": Vector((1.0, 0.0, 0.14)).normalized(),
+    }
+    co.location = center + dirs[angle] * dist
+    co.rotation_euler = (center - co.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 48
     scene.cycles.device = "CPU"
@@ -135,8 +147,8 @@ def main(argv=None):
         if os.environ.get("NOPREVIEW") == "1":
             continue
         for angle in ("front", "side"):
-            build(name)  # fresh scene per view
-            preview(name, out, angle)
+            objs = build(name)  # fresh scene per view
+            preview(name, out, angle, objs)
 
 
 if __name__ == "__main__":
