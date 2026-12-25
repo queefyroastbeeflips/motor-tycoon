@@ -1,9 +1,11 @@
 --!strict
 -- Sprint input and stamina bar (V2-13). Hold Left Shift, click the left stick, or tap the RUN button on touch.
 -- Shows nothing unless the server says sprint is on. The server decides the speed.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Movement = require(Shared:WaitForChild("Config"):WaitForChild("Movement"))
@@ -29,6 +31,12 @@ bar.BackgroundColor3 = UiKit.PALETTE.INK
 bar.BorderSizePixel = 0
 bar.Visible = false
 bar.Parent = gui
+local barStroke = Instance.new("UIStroke")
+barStroke.Thickness = 1.5
+barStroke.Transparency = 0.3
+barStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+barStroke.Color = UiKit.PALETTE.TEXT
+barStroke.Parent = bar
 local fill = Instance.new("Frame")
 fill.BackgroundColor3 = UiKit.PALETTE.GREEN
 fill.BorderSizePixel = 0
@@ -44,13 +52,20 @@ button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = 16
+button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 19)
+button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = Strings.t("SPRINT_RUN")
 button.Visible = UserInputService.TouchEnabled
 button.Parent = gui
 local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(1, 0)
 round.Parent = button
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Thickness = 1.5
+btnStroke.Transparency = 0.2
+btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+btnStroke.Color = UiKit.PALETTE.GOLD
+btnStroke.Parent = button
 UiKit.wireFeedback(button, "toggle")
 UiKit.enforce(gui)
 
@@ -60,14 +75,53 @@ local lowStamina = false
 local function syncColors()
 	local pal = UiKit.PALETTE
 	bar.BackgroundColor3 = pal.INK
+	barStroke.Color = pal.TEXT
 	fill.BackgroundColor3 = if lowStamina then pal.AMBER else pal.GREEN
 	button.BackgroundColor3 = if down then pal.GREEN else pal.INK
 	button.TextColor3 = pal.TEXT
+	btnStroke.Color = if down then pal.TEXT else pal.GOLD
 end
 
-UiKit.onPaletteChanged(function()
+local function applyPalette()
 	syncColors()
-end)
+end
+
+local function layoutSprint()
+	local camera = Workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
+	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 19)
+	if compactTouch then
+		-- Clear Roblox bottom-right jump button (y >= -146) and compact centered HudBar.
+		button.Position = UDim2.new(1, -16, 1, -158)
+		bar.Position = UDim2.new(0.5, 0, 1, -134)
+	else
+		button.Position = UDim2.new(1, -24, 1, -170)
+		bar.Position = UDim2.new(0.5, 0, 1, -90)
+	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutSprint)
+		end
+		layoutSprint()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(layoutSprint)
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local function set(value: boolean)
 	value = value and gui.Enabled

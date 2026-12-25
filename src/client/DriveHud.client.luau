@@ -1,6 +1,7 @@
 --!strict
 -- DriveHud: a small speedometer while you are behind a wheel. Speed, how close that is to the truck's top speed, and a
 -- word when reversing or in mud. Display only: nothing here changes how the truck drives.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,6 +31,11 @@ panel.BackgroundTransparency = 0.15
 panel.BorderSizePixel = 0
 panel.Parent = gui
 Instance.new("UICorner").Parent = panel
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Thickness = 1.5
+panelStroke.Transparency = 0.2
+panelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+panelStroke.Parent = panel
 
 local function words(font: Enum.Font, size: number, colour: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -41,21 +47,25 @@ local function words(font: Enum.Font, size: number, colour: Color3): TextLabel
 	return label
 end
 
-local number = words(F.TITLE, 24, UiKit.PALETTE.TEXT)
+local number = words(F.TITLE, UiKit.fontSize(22), UiKit.PALETTE.TEXT)
 number.Position = UDim2.fromOffset(10, 3)
 number.Size = UDim2.fromOffset(44, 28)
 number.TextXAlignment = Enum.TextXAlignment.Right
 
-local unit = words(F.BOLD, 12, UiKit.PALETTE.GOLD)
-unit.Position = UDim2.fromOffset(58, 10)
-unit.Size = UDim2.fromOffset(32, 16)
+local unit =
+	words(F.BOLD, math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.GOLD)
+unit.Position = UDim2.fromOffset(58, 9)
+unit.Size = UDim2.fromOffset(36, 18)
 unit.TextXAlignment = Enum.TextXAlignment.Left
+unit.TextTruncate = Enum.TextTruncate.AtEnd
 unit.Text = "MPH"
 
-local state = words(F.BOLD, 12, UiKit.PALETTE.MUTED)
-state.Position = UDim2.fromOffset(90, 10)
-state.Size = UDim2.fromOffset(52, 16)
+local state =
+	words(F.BOLD, math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.MUTED)
+state.Position = UDim2.fromOffset(94, 9)
+state.Size = UDim2.fromOffset(48, 18)
 state.TextXAlignment = Enum.TextXAlignment.Right
+state.TextTruncate = Enum.TextTruncate.AtEnd
 
 local track = Instance.new("Frame")
 track.Position = UDim2.new(0, 10, 1, -9)
@@ -73,6 +83,7 @@ local lastMuddy = false
 local function applyPalette()
 	local pal = UiKit.PALETTE
 	panel.BackgroundColor3 = pal.INK
+	panelStroke.Color = if lastMuddy then pal.AMBER else pal.GOLD
 	number.TextColor3 = pal.TEXT
 	unit.TextColor3 = pal.GOLD
 	state.TextColor3 = pal.MUTED
@@ -80,9 +91,19 @@ local function applyPalette()
 	fill.BackgroundColor3 = if lastMuddy then pal.AMBER else pal.GREEN
 end
 
+local function applyTextScale()
+	number.TextSize = math.clamp(UiKit.fontSize(22), 20, 26)
+	local bodyPx = math.clamp(UiKit.fontSize(UiKit.MIN_READABLE_TEXT), UiKit.MIN_READABLE_TEXT, 16)
+	unit.TextSize = bodyPx
+	state.TextSize = bodyPx
+end
+
+applyPalette()
+applyTextScale()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function drivenSeat(): VehicleSeat?
 	local character = player.Character

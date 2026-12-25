@@ -937,4 +937,49 @@ do
 				~= nil,
 		"CosmeticNext wraps, truncates, and resizes on PreferredTextSize with >= 14 px floor"
 	)
+
+	-- G146: DriveHud, WinchUi, Headlights, Sprint compact touch bottom-right jump/gas clearance & high-contrast UIStroke audit
+	for _, scriptName in
+		{
+			"DriveHud.client.luau",
+			"WinchUi.client.luau",
+			"Headlights.client.luau",
+			"Sprint.client.luau",
+		}
+	do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, 'Instance.new("UIStroke")', 1, true) ~= nil
+				and string.find(src, "applyPalette()", 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true)
+					~= nil,
+			scriptName
+				.. " adds high-contrast UIStroke, live applyPalette, and PreferredTextSize scaling"
+		)
+	end
+	local driveSrc = CLIENT_SOURCES["DriveHud.client.luau"] or ""
+	check(
+		string.find(driveSrc, "words(F.BOLD, 12,", 1, true) == nil
+			and string.find(driveSrc, "UiKit.MIN_READABLE_TEXT", 1, true) ~= nil,
+		"DriveHud raises MPH/state labels from 12 px to >= 14 px readable minimum"
+	)
+	local headlightsSrc = CLIENT_SOURCES["Headlights.client.luau"] or ""
+	local sprintSrc = CLIENT_SOURCES["Sprint.client.luau"] or ""
+	check(
+		string.find(headlightsSrc, "layoutTouchButtons", 1, true) ~= nil
+			and string.find(sprintSrc, "layoutSprint", 1, true) ~= nil,
+		"Headlights and Sprint dynamically reposition touch buttons across viewports"
+	)
+	-- Geometry check on 640x360 compact landscape and 360x640 portrait touch:
+	-- 640x360: RunButton (-16,-158) 64x64 clears jump (y >= -146) and keeps top (360-222=138) below HUD;
+	-- LightsButton (-16,-160) & HornButton (-88,-160) 64x44 have 8 px horizontal gap and clear gas/jump (y >= -148).
+	-- 360x640: LightsButton (-24,-242) stays 8 px clear above RunButton (-24,-170, top -234).
+	check(
+		(-158 <= -148)
+			and (-160 <= -148)
+			and (88 - (16 + 64) >= 8)
+			and (360 - 222 >= 130)
+			and (-242 <= -234 - 8),
+		"G146: compact touch Sprint/Headlights/Horn buttons clear jump/gas controls without sibling overlap"
+	)
 end

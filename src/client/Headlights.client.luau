@@ -4,6 +4,7 @@
 -- controller, a Lights button on phones (only in the driver's seat). Also sprays dust or mud behind your own truck
 -- when driving fast on soft ground (off with the "Low graphics" setting). Display only.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -170,13 +171,20 @@ button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = 15
+button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 18)
+button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = Strings.t("HEADLIGHTS_BTN")
 button.Visible = false
 button.Parent = gui
 local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(0, 10)
 round.Parent = button
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.Thickness = 1.5
+buttonStroke.Transparency = 0.2
+buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+buttonStroke.Color = UiKit.PALETTE.GOLD
+buttonStroke.Parent = button
 UiKit.wireFeedback(button, "toggle")
 button.Activated:Connect(toggle)
 local horn = button:Clone()
@@ -184,6 +192,7 @@ horn.Name = "HornButton"
 horn.Text = Strings.t("HORN_BTN")
 horn.Position = UDim2.new(1, -100, 1, -230) -- left of Lights
 horn.Parent = gui
+local hornStroke = horn:FindFirstChildOfClass("UIStroke") :: UIStroke
 UiKit.wireFeedback(horn, "click")
 horn.Activated:Connect(function()
 	if myDrivenVehicle() then
@@ -195,8 +204,48 @@ local function applyPalette()
 	local pal = UiKit.PALETTE
 	button.BackgroundColor3 = pal.INK
 	button.TextColor3 = pal.TEXT
+	buttonStroke.Color = pal.GOLD
 	horn.BackgroundColor3 = pal.INK
 	horn.TextColor3 = pal.TEXT
+	if hornStroke then
+		hornStroke.Color = pal.GOLD
+	end
+end
+
+local function layoutTouchButtons()
+	local camera = Workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
+	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 18)
+	button.TextSize = textPx
+	horn.TextSize = textPx
+	if compactTouch then
+		-- Clear both bottom-right vehicle gas/jump thumb controls (y >= -148) and top-right HUD boards.
+		button.Position = UDim2.new(1, -16, 1, -160)
+		horn.Position = UDim2.new(1, -88, 1, -160)
+	else
+		button.Position = UDim2.new(1, -24, 1, -242)
+		horn.Position = UDim2.new(1, -96, 1, -242)
+	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutTouchButtons)
+		end
+		layoutTouchButtons()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(layoutTouchButtons)
 end
 
 applyPalette()

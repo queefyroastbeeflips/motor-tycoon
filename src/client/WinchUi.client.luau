@@ -1,6 +1,7 @@
 --!strict
 -- Winch screen (flag winch): a HOOK button when something can be winched, then a tension meter with REEL and LET GO.
 -- Keys: Z hook or let go, C reel or rest. Gamepad: D-pad up and down. Display only: the server decides everything.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -28,6 +29,16 @@ local function round(parent: Instance)
 	corner.Parent = parent
 end
 
+local function addStroke(parent: Instance, color: Color3, transparency: number?): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.5
+	stroke.Color = color
+	stroke.Transparency = transparency or 0.2
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = parent
+	return stroke
+end
+
 local function button(parent: Instance, text: string, color: Color3): TextButton
 	local made = Instance.new("TextButton")
 	made.BackgroundColor3 = color
@@ -37,6 +48,7 @@ local function button(parent: Instance, text: string, color: Color3): TextButton
 	made.Text = text
 	made.Parent = parent
 	round(made)
+	addStroke(made, UiKit.PALETTE.TEXT, 0.25)
 	UiKit.wireFeedback(made, "click")
 	return made
 end
@@ -56,6 +68,7 @@ panel.BackgroundTransparency = 0.15
 panel.Visible = false
 panel.Parent = gui
 round(panel)
+local panelStroke = addStroke(panel, UiKit.PALETTE.GOLD, 0.2)
 
 local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
@@ -67,18 +80,23 @@ title.TextScaled = true
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.Text = ""
 title.Parent = panel
+local titleLimit: UITextSizeConstraint
 do
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 15
+	limit.MaxTextSize = UiKit.fontSize(15)
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = title
+	titleLimit = limit
 end
 
 local function layoutWinch()
 	local camera = Workspace.CurrentCamera
-	local narrow = camera ~= nil and camera.ViewportSize.X < 1530
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local narrow = viewport.X < 1530
+	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
+	panel.Size = UDim2.fromOffset(if compactTouch then 248 else 260, 106)
 	panel.Position = UDim2.new(0.5, 0, 1, if narrow then -124 else -110)
-	hook.Position = UDim2.new(0.5, 0, 1, if narrow then -150 else -150)
+	hook.Position = UDim2.new(0.5, 0, 1, -150)
 end
 do
 	local sizeConn: RBXScriptConnection? = nil
@@ -131,23 +149,46 @@ local function syncMeters()
 		else pal.RED
 	reel.BackgroundColor3 = if reeling then pal.BLUE else pal.GREEN
 	reel.TextColor3 = pal.TEXT
+	local reelStroke = reel:FindFirstChildOfClass("UIStroke")
+	if reelStroke then
+		reelStroke.Color = pal.TEXT
+	end
 end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
 	hook.BackgroundColor3 = pal.AMBER
 	hook.TextColor3 = pal.TEXT
+	local hookStroke = hook:FindFirstChildOfClass("UIStroke")
+	if hookStroke then
+		hookStroke.Color = pal.TEXT
+	end
 	panel.BackgroundColor3 = pal.INK
+	panelStroke.Color = pal.GOLD
 	title.TextColor3 = pal.TEXT
 	bar.BackgroundColor3 = pal.TRACK
 	drop.BackgroundColor3 = pal.RED
 	drop.TextColor3 = pal.TEXT
+	local dropStroke = drop:FindFirstChildOfClass("UIStroke")
+	if dropStroke then
+		dropStroke.Color = pal.TEXT
+	end
 	syncMeters()
 end
 
+local function applyTextScale()
+	hook.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
+	reel.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
+	drop.TextSize = math.clamp(UiKit.fontSize(UiKit.MIN_READABLE_TEXT), UiKit.MIN_READABLE_TEXT, 18)
+	titleLimit.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(15))
+end
+
+applyPalette()
+applyTextScale()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function toggleHook()
 	if active then
