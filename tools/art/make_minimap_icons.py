@@ -17,6 +17,36 @@ GREEN = (72, 224, 165)  # teal-green tint separates cleanly from GOLD under deut
 GOLD = (255, 205, 60)
 STEEL = (170, 175, 185)
 ORANGE = (255, 140, 40)
+UNKNOWN_BG_RGB = (60, 68, 86)
+SHEET_BG_RGB = (32, 36, 46)
+CARD_BG_RGB = (36, 41, 52)
+INK_BG_RGB = (24, 28, 36)
+MIN_LUMINANCE_CONTRAST = 4.0
+
+
+def srgb_to_linear(channel: int) -> float:
+    x = channel / 255.0
+    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb: tuple[int, ...]) -> float:
+    r, g, b = (srgb_to_linear(c) for c in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(rgb_a: tuple[int, ...], rgb_b: tuple[int, ...]) -> float:
+    la, lb = luminance(rgb_a), luminance(rgb_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges keep DARK RGB."""
+    rgb = im.convert("RGB").resize(size, Image.LANCZOS)
+    alpha = im.split()[3].resize(size, Image.LANCZOS)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def u(v: float) -> int:
@@ -24,7 +54,7 @@ def u(v: float) -> int:
 
 
 def finish(im: Image.Image, name: str, out: str) -> Image.Image:
-    small = im.resize((128, 128), Image.LANCZOS)
+    small = resize_straight_rgba(im, (128, 128))
     px = small.load()
     for y in range(128):
         for x in range(128):
@@ -83,7 +113,7 @@ def gold_wreck_dot(d: ImageDraw.ImageDraw):
 
 
 def unknown(d: ImageDraw.ImageDraw):
-    d.ellipse([u(20), u(20), u(108), u(108)], fill=(60, 68, 86), outline=DARK, width=u(7))
+    d.ellipse([u(20), u(20), u(108), u(108)], fill=UNKNOWN_BG_RGB, outline=DARK, width=u(7))
     d.arc([u(44), u(34), u(84), u(70)], start=190, end=30, fill=GOLD, width=u(10))
     d.rounded_rectangle([u(59), u(64), u(69), u(76)], radius=u(2), fill=GOLD)
     d.ellipse([u(57), u(82), u(71), u(96)], fill=GOLD)
@@ -101,6 +131,73 @@ ICONS = [
 ]
 
 
+def audit_minimap_icons(out: str):
+    errors = []
+    accents = {
+        "LIGHT": LIGHT,
+        "BLUE": BLUE,
+        "GREEN": GREEN,
+        "GOLD": GOLD,
+        "STEEL": STEEL,
+        "ORANGE": ORANGE,
+    }
+    surfaces = {
+        "DARK": DARK,
+        "SHEET": SHEET_BG_RGB,
+        "CARD": CARD_BG_RGB,
+        "INK": INK_BG_RGB,
+    }
+    for cname, col in accents.items():
+        for sname, bg in surfaces.items():
+            ratio = contrast_ratio(col, bg)
+            if ratio < MIN_LUMINANCE_CONTRAST:
+                errors.append(f"Minimap accent {cname} on {sname} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    unk_ratio = contrast_ratio(GOLD, UNKNOWN_BG_RGB)
+    if unk_ratio < MIN_LUMINANCE_CONTRAST:
+        errors.append(f"Unknown ? GOLD on disc contrast {unk_ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    dealer_ratio = contrast_ratio(DARK, GREEN)
+    if dealer_ratio < MIN_LUMINANCE_CONTRAST:
+        errors.append(f"Dealer $ DARK on GREEN contrast {dealer_ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    green_gold_dist = math.sqrt(sum((a - b) ** 2 for a, b in zip(GREEN, GOLD)))
+    if green_gold_dist < 150.0:
+        errors.append(f"Minimap GREEN vs GOLD colorblind separation {green_gold_dist:.1f} < 150")
+
+    for name, _fn in ICONS:
+        path = os.path.join(out, f"minimap_{name}.png")
+        with Image.open(path) as img:
+            if img.mode != "RGBA" or img.size != (128, 128):
+                errors.append(f"Minimap {name} unexpected mode/size {img.mode} {img.size}")
+                continue
+            bbox = img.getbbox()
+            if not bbox:
+                errors.append(f"Minimap {name} is empty")
+                continue
+            margin = min(bbox[0], bbox[1], 128 - bbox[2], 128 - bbox[3])
+            if margin < 8:
+                errors.append(f"Minimap {name} margin {margin} < 8")
+            data = img.get_flattened_data()
+            aa_edges = sum(1 for _, _, _, a in data if 0 < a < 255)
+            if aa_edges < 200:
+                errors.append(f"Minimap {name} has insufficient AA edge pixels ({aa_edges})")
+            black_bleed = sum(1 for r, g, b, a in data if 0 < a < 255 and r < 10 and g < 10 and b < 10)
+            if black_bleed > 0:
+                errors.append(f"Minimap {name} has {black_bleed} near-black semi-transparent edge pixels")
+            bad_zero = sum(1 for r, g, b, a in data if a == 0 and (r, g, b) != DARK)
+            if bad_zero > 0:
+                errors.append(f"Minimap {name} has {bad_zero} transparent pixels without DARK RGB")
+
+    sheet_path = os.path.join(out, "minimap_sheet.png")
+    with Image.open(sheet_path) as sheet:
+        if sheet.mode != "RGBA" or sheet.size != (128 * len(ICONS), 128):
+            errors.append(f"minimap_sheet.png unexpected mode/size {sheet.mode} {sheet.size}")
+    if errors:
+        raise RuntimeError("Minimap audit failed: " + "; ".join(errors))
+    print(
+        f"Audit OK: {len(accents)} minimap accents >= {MIN_LUMINANCE_CONTRAST:.1f}:1 WCAG contrast; "
+        f"{len(ICONS)} minimap icons 4x supersampled LANCZOS AA + straight-alpha edges verified."
+    )
+
+
 def main(out: str):
     os.makedirs(out, exist_ok=True)
     tiles = []
@@ -108,12 +205,13 @@ def main(out: str):
         im = Image.new("RGBA", (N, N), (DARK[0], DARK[1], DARK[2], 0))
         fn(ImageDraw.Draw(im))
         tiles.append(finish(im, name, out))
-    sheet = Image.new("RGBA", (128 * len(tiles), 128), (32, 36, 46, 255))
+    sheet = Image.new("RGBA", (128 * len(tiles), 128), (*SHEET_BG_RGB, 255))
     for i, t in enumerate(tiles):
         sheet.alpha_composite(t, (i * 128, 0))
     sheet.save(os.path.join(out, "minimap_sheet.png"))
     sheet.convert("RGB").save(os.path.join(out, "minimap_sheet.jpg"), quality=90)
     print(f"Generated {len(tiles)} minimap icons in {out}")
+    audit_minimap_icons(out)
 
 
 if __name__ == "__main__":

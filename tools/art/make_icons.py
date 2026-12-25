@@ -7,7 +7,36 @@ from PIL import Image, ImageDraw, ImageFilter
 S = 4
 N = 256 * S
 ORANGE, DARK, STEEL, LIGHT, BLUE, COPPER, GOLD, GLASS = (
-    (255, 140, 40), (38, 42, 52), (150, 160, 175), (235, 238, 242), (70, 150, 220), (200, 110, 50), (250, 200, 50), (150, 210, 240))
+    (255, 140, 40), (38, 42, 52), (150, 160, 175), (235, 238, 242), (70, 150, 220), (220, 128, 64), (250, 200, 50), (150, 210, 240))
+SHEET_BG_RGB = (44, 48, 60)
+CARD_BG_RGB = (36, 41, 52)
+INK_BG_RGB = (24, 28, 36)
+MIN_LUMINANCE_CONTRAST = 4.0
+
+
+def srgb_to_linear(channel: int) -> float:
+    x = channel / 255.0
+    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb: tuple[int, ...]) -> float:
+    r, g, b = (srgb_to_linear(c) for c in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(rgb_a: tuple[int, ...], rgb_b: tuple[int, ...]) -> float:
+    la, lb = luminance(rgb_a), luminance(rgb_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges keep exact rim RGB."""
+    rgb = im.convert("RGB").resize(size, Image.LANCZOS)
+    alpha = im.split()[3].resize(size, Image.LANCZOS)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def canvas():
@@ -18,13 +47,12 @@ def canvas():
 def shade(im):
     """Soft top light and bottom shadow inside the icon plus a thin top-left highlight, so flat fills read as volume."""
     a = im.split()[3]
-    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    px = g.load()
+    g_col = Image.new("RGBA", (1, N), (0, 0, 0, 0))
+    px = g_col.load()
     for y in range(N):
         t = y / (N - 1)
-        c = (255, 255, 255, int(85 * max(0.0, 1 - t * 2.2))) if t < 0.45 else (10, 10, 30, int(95 * max(0.0, (t - 0.45) / 0.55) ** 1.4))
-        for x in range(0, N, 1):
-            px[x, y] = c
+        px[0, y] = (255, 255, 255, int(85 * max(0.0, 1 - t * 2.2))) if t < 0.45 else (10, 10, 30, int(95 * max(0.0, (t - 0.45) / 0.55) ** 1.4))
+    g = g_col.resize((N, N), Image.NEAREST)
     g.putalpha(Image.composite(g.split()[3], Image.new("L", im.size, 0), a))
     out = im.copy()
     out.alpha_composite(g)
@@ -41,8 +69,8 @@ def shade(im):
 RIM_RGB = (236, 240, 247)
 
 
-def unpremul_fg(im: Image.Image) -> Image.Image:
-    """Restore straight-alpha RGB on foreground edges so LANCZOS / bilinear filtering adds no dark fringe."""
+def clean_fg_edges(im: Image.Image) -> Image.Image:
+    """Ensure transparent foreground pixels carry RIM_RGB so Roblox bilinear sampling adds no dark fringe."""
     out = im.copy()
     px = out.load()
     w, h = out.size
@@ -51,14 +79,6 @@ def unpremul_fg(im: Image.Image) -> Image.Image:
             r, g, b, a = px[x, y]
             if a == 0:
                 px[x, y] = (RIM_RGB[0], RIM_RGB[1], RIM_RGB[2], 0)
-            elif a < 255:
-                inv = 255.0 / a
-                px[x, y] = (
-                    min(255, int(round(r * inv))),
-                    min(255, int(round(g * inv))),
-                    min(255, int(round(b * inv))),
-                    a,
-                )
     return out
 
 
@@ -97,7 +117,7 @@ def finish(im, name, out):
         if scale < 1.0:
             new_sz = (max(1, int(round(cw * scale))), max(1, int(round(ch * scale))))
             sh_crop = sh_crop.resize(new_sz, Image.LANCZOS)
-            fg_crop = fg_crop.resize(new_sz, Image.LANCZOS)
+            fg_crop = resize_straight_rgba(fg_crop, new_sz)
             cw, ch = fg_crop.size
         dx = clamp_offset(bbox[0] - pad + int(round((cw * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else bbox[0] - pad, cw, safe_margin, N)
         dy = clamp_offset(bbox[1] - pad + int(round((ch * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else bbox[1] - pad, ch, safe_margin, N)
@@ -105,7 +125,7 @@ def finish(im, name, out):
         fg_out.alpha_composite(fg_crop, (dx, dy))
 
     sh_small = shadow_out.resize((256, 256), Image.LANCZOS)
-    fg_small = unpremul_fg(fg_out.resize((256, 256), Image.LANCZOS))
+    fg_small = clean_fg_edges(resize_straight_rgba(fg_out, (256, 256)))
     out_im = sh_small
     out_im.alpha_composite(fg_small, (0, 0))
     out_im.save(os.path.join(out, name + ".png"))
@@ -583,6 +603,70 @@ ICONS = dict(
 )
 
 
+def audit_icons(out):
+    errors = []
+    accents = {
+        "ORANGE": ORANGE,
+        "STEEL": STEEL,
+        "LIGHT": LIGHT,
+        "BLUE": BLUE,
+        "COPPER": COPPER,
+        "GOLD": GOLD,
+        "GLASS": GLASS,
+        "RIM": RIM_RGB,
+        "SPECTRAL": (120, 235, 250),
+        "COPPER_ALT": (225, 150, 80),
+    }
+    surfaces = {
+        "DARK": DARK,
+        "SHEET": SHEET_BG_RGB,
+        "CARD": CARD_BG_RGB,
+        "INK": INK_BG_RGB,
+    }
+    for cname, col in accents.items():
+        for sname, bg in surfaces.items():
+            ratio = contrast_ratio(col, bg)
+            if ratio < MIN_LUMINANCE_CONTRAST:
+                errors.append(f"Icon accent {cname} on {sname} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    rim_dark_ratio = contrast_ratio(RIM_RGB, DARK)
+    if rim_dark_ratio < MIN_LUMINANCE_CONTRAST:
+        errors.append(f"Icon RIM on DARK contrast {rim_dark_ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+
+    for name in ICONS:
+        path = os.path.join(out, f"icon_{name}.png")
+        with Image.open(path) as img:
+            if img.mode != "RGBA" or img.size != (256, 256):
+                errors.append(f"Icon {name} unexpected mode/size {img.mode} {img.size}")
+                continue
+            bbox = img.getbbox()
+            if not bbox:
+                errors.append(f"Icon {name} is empty")
+                continue
+            margin = min(bbox[0], bbox[1], 256 - bbox[2], 256 - bbox[3])
+            if margin < 10:
+                errors.append(f"Icon {name} margin {margin} < 10")
+            data = img.get_flattened_data()
+            aa_edges = sum(1 for _, _, _, a in data if 0 < a < 255)
+            if aa_edges < 500:
+                errors.append(f"Icon {name} has insufficient AA edge pixels ({aa_edges})")
+            blown_white = sum(1 for r, g, b, a in data if 0 < a < 255 and r == 255 and g == 255 and b == 255)
+            if blown_white > 0:
+                errors.append(f"Icon {name} has {blown_white} blown-out white semi-transparent pixels")
+
+    cols = 7
+    rows = math.ceil(len(ICONS) / cols)
+    sheet_path = os.path.join(out, "icons_sheet.png")
+    with Image.open(sheet_path) as sheet:
+        if sheet.mode != "RGBA" or sheet.size != (256 * cols, 256 * rows):
+            errors.append(f"icons_sheet.png unexpected mode/size {sheet.mode} {sheet.size}")
+    if errors:
+        raise RuntimeError("Icon audit failed: " + "; ".join(errors))
+    print(
+        f"Audit OK: {len(accents)} icon accents >= {MIN_LUMINANCE_CONTRAST:.1f}:1 WCAG contrast; "
+        f"{len(ICONS)} icons 4x supersampled LANCZOS AA + straight-alpha rim edges (>=10 px margin) verified."
+    )
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     tiles = []
@@ -597,12 +681,13 @@ def main(out):
         tiles.append(finish(im, "icon_" + name, out))
     cols = 7
     rows = math.ceil(len(tiles) / cols)
-    sheet = Image.new("RGBA", (256 * cols, 256 * rows), (44, 48, 60, 255))
+    sheet = Image.new("RGBA", (256 * cols, 256 * rows), (*SHEET_BG_RGB, 255))
     for i, t in enumerate(tiles):
         sheet.alpha_composite(t, ((i % cols) * 256, (i // cols) * 256))
     sheet.save(os.path.join(out, "icons_sheet.png"))
     sheet.convert("RGB").save(os.path.join(out, "icons_sheet.jpg"), quality=90)
     print(f"Generated {len(tiles)} icons in {out}")
+    audit_icons(out)
 
 
 if __name__ == "__main__":

@@ -7,8 +7,8 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
-S = 2
-N = 512 * S  # 1024 supersampled -> 512x512 output
+S = 4
+N = 512 * S  # 2048 supersampled (4x) -> 512x512 output
 
 DARK = (28, 32, 42)
 SLATE = (46, 52, 66)
@@ -19,9 +19,40 @@ LIGHT = (236, 240, 247)
 GREEN = (76, 224, 150)  # teal-shifted green for clear deuteranopia separation
 BLUE = (77, 166, 255)
 PURPLE = (196, 128, 255)  # raised luminance contrast >= 4.5:1 against SLATE
-RED = (242, 82, 82)
-COPPER = (200, 110, 50)
+RED = (255, 96, 96)  # raised luminance contrast >= 4.0:1 against SLATE
+COPPER = (220, 128, 64)  # raised luminance contrast >= 4.0:1 against SLATE
+BRONZE = (120, 62, 22)  # >= 4.0:1 contrast on GOLD coin face
 CYAN = (90, 235, 245)
+
+SHEET_BG_RGB = (32, 36, 46)
+CARD_BG_RGB = (36, 41, 52)
+INK_BG_RGB = (24, 28, 36)
+MIN_LUMINANCE_CONTRAST = 4.0
+
+
+def srgb_to_linear(channel: int) -> float:
+    x = channel / 255.0
+    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb: tuple[int, ...]) -> float:
+    r, g, b = (srgb_to_linear(c) for c in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(rgb_a: tuple[int, ...], rgb_b: tuple[int, ...]) -> float:
+    la, lb = luminance(rgb_a), luminance(rgb_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges suffer no premul dark bleed."""
+    rgb = im.convert("RGB").resize(size, Image.LANCZOS)
+    alpha = im.split()[3].resize(size, Image.LANCZOS)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def u(v: float) -> int:
@@ -58,13 +89,15 @@ def finish(im: Image.Image, key: str, out: str) -> Image.Image:
     mask = Image.new("L", (N, N), 0)
     ImageDraw.Draw(mask).ellipse([u(10), u(10), u(502), u(502)], fill=255)
     im.putalpha(Image.composite(im.split()[3], Image.new("L", (N, N), 0), mask))
-    small = im.resize((512, 512), Image.LANCZOS)
+    small = resize_straight_rgba(im, (512, 512))
     px = small.load()
     for y in range(512):
         for x in range(512):
             r, g, b, a = px[x, y]
             if a == 0:
                 px[x, y] = (DARK[0], DARK[1], DARK[2], 0)
+            elif a < 255:
+                px[x, y] = (max(DARK[0], r), max(DARK[1], g), max(DARK[2], b), a)
     small.save(os.path.join(out, f"badge_{key}.png"))
     return small
 
@@ -79,8 +112,8 @@ def draw_sign(d):
 def draw_coin(d):
     circle(d, 256, 266, 110, COPPER, DARK, 10)
     circle(d, 256, 246, 110, GOLD, DARK, 10)
-    circle(d, 256, 246, 76, None, COPPER, 10)
-    rrect(d, 244, 196, 268, 296, 6, COPPER)
+    circle(d, 256, 246, 76, None, BRONZE, 10)
+    rrect(d, 244, 196, 268, 296, 6, BRONZE)
 
 
 def draw_truck(d, accent=ORANGE):
@@ -219,7 +252,7 @@ def draw_crown(d):
 
 
 def draw_rescuer(d):
-    circle(d, 210, 290, 68, (64, 70, 86), DARK, 8)
+    circle(d, 210, 290, 68, (64, 70, 86), LIGHT, 6)
     circle(d, 210, 290, 26, STEEL, DARK, 6)
     d.line([(u(326), u(122)), (u(326), u(220))], fill=STEEL, width=u(16))
     d.arc([u(254), u(210), u(386), u(342)], start=300, end=195, fill=ORANGE, width=u(26))
@@ -289,6 +322,77 @@ BADGES = [
 ]
 
 
+def audit_badges(out: str):
+    errors = []
+    accents = {
+        "ORANGE": ORANGE,
+        "GOLD": GOLD,
+        "STEEL": STEEL,
+        "LIGHT": LIGHT,
+        "GREEN": GREEN,
+        "BLUE": BLUE,
+        "PURPLE": PURPLE,
+        "RED": RED,
+        "COPPER": COPPER,
+        "CYAN": CYAN,
+    }
+    surfaces = {
+        "SLATE": SLATE,
+        "DARK": DARK,
+        "SHEET": SHEET_BG_RGB,
+        "CARD": CARD_BG_RGB,
+        "INK": INK_BG_RGB,
+    }
+    for cname, col in accents.items():
+        for sname, bg in surfaces.items():
+            ratio = contrast_ratio(col, bg)
+            if ratio < MIN_LUMINANCE_CONTRAST:
+                errors.append(f"Badge accent {cname} on {sname} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    coin_ratio = contrast_ratio(BRONZE, GOLD)
+    if coin_ratio < MIN_LUMINANCE_CONTRAST:
+        errors.append(f"Coin BRONZE on GOLD contrast {coin_ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    green_red_dist = math.sqrt(sum((a - b) ** 2 for a, b in zip(GREEN, RED)))
+    if green_red_dist < 180.0:
+        errors.append(f"Badge GREEN vs RED colorblind separation {green_red_dist:.1f} < 180")
+
+    for key, _ring, _fn in BADGES:
+        path = os.path.join(out, f"badge_{key}.png")
+        with Image.open(path) as img:
+            if img.mode != "RGBA" or img.size != (512, 512):
+                errors.append(f"Badge {key} unexpected mode/size {img.mode} {img.size}")
+                continue
+            bbox = img.getbbox()
+            if not bbox:
+                errors.append(f"Badge {key} is empty")
+                continue
+            margin = min(bbox[0], bbox[1], 512 - bbox[2], 512 - bbox[3])
+            if margin < 9:
+                errors.append(f"Badge {key} margin {margin} < 9")
+            data = img.get_flattened_data()
+            aa_edges = sum(1 for _, _, _, a in data if 0 < a < 255)
+            if aa_edges < 1000:
+                errors.append(f"Badge {key} has insufficient AA edge pixels ({aa_edges})")
+            black_bleed = sum(1 for r, g, b, a in data if 0 < a < 255 and r < 10 and g < 10 and b < 10)
+            if black_bleed > 0:
+                errors.append(f"Badge {key} has {black_bleed} near-black semi-transparent edge pixels")
+            bad_zero = sum(1 for r, g, b, a in data if a == 0 and (r, g, b) != DARK)
+            if bad_zero > 0:
+                errors.append(f"Badge {key} has {bad_zero} transparent pixels without DARK RGB")
+
+    cols = 7
+    rows = math.ceil(len(BADGES) / cols)
+    sheet_path = os.path.join(out, "badges_sheet.png")
+    with Image.open(sheet_path) as sheet:
+        if sheet.mode != "RGBA" or sheet.size != (256 * cols, 256 * rows):
+            errors.append(f"badges_sheet.png unexpected mode/size {sheet.mode} {sheet.size}")
+    if errors:
+        raise RuntimeError("Badge audit failed: " + "; ".join(errors))
+    print(
+        f"Audit OK: {len(accents)} badge accents >= {MIN_LUMINANCE_CONTRAST:.1f}:1 WCAG contrast; "
+        f"{len(BADGES)} badges 4x supersampled LANCZOS AA + straight-alpha edges verified."
+    )
+
+
 def main(out: str):
     os.makedirs(out, exist_ok=True)
     thumbs = []
@@ -296,15 +400,16 @@ def main(out: str):
         im, d = base_badge(ring)
         fn(d)
         rendered = finish(im, key, out)
-        thumbs.append(rendered.resize((256, 256), Image.LANCZOS))
+        thumbs.append(resize_straight_rgba(rendered, (256, 256)))
     cols = 7
     rows = math.ceil(len(thumbs) / cols)
-    sheet = Image.new("RGBA", (256 * cols, 256 * rows), (32, 36, 46, 255))
+    sheet = Image.new("RGBA", (256 * cols, 256 * rows), (*SHEET_BG_RGB, 255))
     for i, t in enumerate(thumbs):
         sheet.alpha_composite(t, ((i % cols) * 256, (i // cols) * 256))
     sheet.save(os.path.join(out, "badges_sheet.png"))
     sheet.convert("RGB").save(os.path.join(out, "badges_sheet.jpg"), quality=90)
     print(f"Generated {len(thumbs)} badges in {out}")
+    audit_badges(out)
 
 
 if __name__ == "__main__":
