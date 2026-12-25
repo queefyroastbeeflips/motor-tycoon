@@ -12,19 +12,22 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 player:GetAttributeChangedSignal("RunUiAudit"):Connect(function()
-	local small, total = 0, 0
+	local small, traps, total = 0, 0, 0
 	local perGui: { [string]: number } = {}
 	for _, d in playerGui:GetDescendants() do
+		local gui = d:FindFirstAncestorOfClass("ScreenGui")
+		local name = if gui then gui.Name else "?"
 		if d:IsA("GuiButton") then
 			total += 1
-			local gui = d:FindFirstAncestorOfClass("ScreenGui")
-			local name = if gui then gui.Name else "?"
 			perGui[name] = (perGui[name] or 0) + 1
 			local size = d.AbsoluteSize
 			if size.X > 0 and (size.X < 44 or size.Y < 44) then
 				small += 1
 				print(string.format("[UiAudit] small %s %dx%d", d:GetFullName(), size.X, size.Y))
 			end
+		elseif d:IsA("ScrollingFrame") and d.Visible and d.Selectable then
+			traps += 1
+			print(string.format("[UiAudit] scroll_trap %s", d:GetFullName()))
 		end
 	end
 	for name, n in perGui do
@@ -35,6 +38,8 @@ player:GetAttributeChangedSignal("RunUiAudit"):Connect(function()
 		total,
 		"small",
 		small,
+		"scrollTraps",
+		traps,
 		"viewport",
 		workspace.CurrentCamera.ViewportSize
 	)

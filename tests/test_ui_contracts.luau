@@ -230,33 +230,62 @@ check(
 	"init.client.luau binds Escape alongside ButtonB for modal back navigation"
 )
 
--- 5. Panel button size contract (44 px) across every RunUiAudit UI file (G36).
+-- 5. Panel button size & audit contract (44 px + zero scroll traps) across every RunUiAudit UI file (G36, G124).
 local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
 	"AuctionUi.client.luau",
 	"BuildUi.client.luau",
+	"ComebackPopup.client.luau",
 	"ConvoyUi.client.luau",
+	"CrewUi.client.luau",
 	"DecorUi.client.luau",
+	"GoalsBoard.client.luau",
 	"Guide.client.luau",
 	"init.client.luau",
 	"JobsUi.client.luau",
+	"LegacyUi.client.luau",
+	"LegendGoal.client.luau",
 	"MapScreen.client.luau",
 	"MenuToggle.client.luau",
 	"PartsUi.client.luau",
 	"PassUi.client.luau",
 	"PlotAccessUi.client.luau",
+	"QuestUi.client.luau",
+	"ReportMenu.client.luau",
 	"RollUi.client.luau",
 	"RouteUi.client.luau",
+	"SeasonPassUi.client.luau",
 	"SettingsUi.client.luau",
+	"SkillsUi.client.luau",
 	"Starter.client.luau",
 	"StatsUi.client.luau",
+	"TownPerks.client.luau",
 	"TradeUi.client.luau",
+	"TrialUi.client.luau",
+	"TruckHelp.client.luau",
 	"WinchUi.client.luau",
 }
 
 local RUN_UI_AUDIT_HUD_DISPLAY: { string } = {
+	"AudioFx.client.luau",
+	"CarShowBoard.client.luau",
+	"Celebrate.client.luau",
+	"Combo.client.luau",
+	"CosmeticNext.client.luau",
 	"DailyChip.client.luau",
 	"DriveHud.client.luau",
+	"EventResult.client.luau",
+	"ExploreHud.client.luau",
+	"HappeningBanner.client.luau",
+	"Headlights.client.luau",
 	"LapTimer.client.luau",
+	"Loading.client.luau",
+	"Minimap.client.luau",
+	"NightWreckMarker.client.luau",
+	"PassToast.client.luau",
+	"RegionWelcome.client.luau",
+	"Sprint.client.luau",
+	"WeatherChip.client.luau",
+	"WeeklyBoard.client.luau",
 }
 
 local function checkStaticButtonSizes(filename: string, source: string)
@@ -285,7 +314,9 @@ local function checkStaticButtonSizes(filename: string, source: string)
 end
 
 if type(CLIENT_SOURCES) == "table" then
+	local auditSet: { [string]: boolean } = {}
 	for _, f in RUN_UI_AUDIT_BUTTON_FILES do
+		auditSet[f] = true
 		local src = CLIENT_SOURCES[f]
 		check(src ~= nil, "RunUiAudit file present: " .. f)
 		check(
@@ -294,9 +325,28 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 		checkStaticButtonSizes(f, src)
 	end
-	for _, f in RUN_UI_AUDIT_HUD_DISPLAY do
-		check(CLIENT_SOURCES[f] ~= nil, "RunUiAudit display HUD present: " .. f)
+	for modalName in MODAL_PANELS do
+		check(auditSet[modalName] == true, "G124 UiAudit mirror covers modal panel: " .. modalName)
 	end
+	for _, hudName in ENFORCED_HUD_WIDGETS do
+		check(
+			auditSet[hudName] == true,
+			"G124 UiAudit mirror covers enforced HUD widget: " .. hudName
+		)
+	end
+	for _, f in RUN_UI_AUDIT_HUD_DISPLAY do
+		local dSrc = CLIENT_SOURCES[f]
+		check(dSrc ~= nil, "RunUiAudit display HUD present: " .. f)
+		if dSrc then
+			checkStaticButtonSizes(f, dSrc)
+		end
+	end
+	local uiAuditSrc = CLIENT_SOURCES["UiAudit.client.luau"] or ""
+	check(
+		string.find(uiAuditSrc, "[UiAudit] small", 1, true) ~= nil
+			and string.find(uiAuditSrc, "[UiAudit] scroll_trap", 1, true) ~= nil,
+		"UiAudit.client.luau reports both undersized buttons (<44 px) and ScrollingFrame traps"
+	)
 end
 
 -- Runtime mock check: UiKit.enforce clamps any button below 44 px up to >= 44 px.
