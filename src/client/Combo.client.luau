@@ -78,14 +78,20 @@ stampBorder.Parent = stamp
 local function applyTextScale()
 	local camera = Workspace.CurrentCamera
 	local vw = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 1280
-	local scale = UiKit.textScale()
+	local vh = if camera and camera.ViewportSize.Y > 100 then camera.ViewportSize.Y else 720
+	local short = vh < 500
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local comboW = math.min(math.round(220 * (1 + (scale - 1) * 0.45)), math.max(180, vw - 24))
 	local comboH = math.round(48 * (1 + (scale - 1) * 0.45))
+	combo.Position = UDim2.fromScale(0.5, if short then 0.68 else 0.62)
 	combo.Size = UDim2.fromOffset(comboW, comboH)
+	comboLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	comboLimit.MaxTextSize = UiKit.fontSize(32)
 	local stampW = math.min(math.round(300 * (1 + (scale - 1) * 0.2)), math.max(200, vw - 24))
 	local stampH = math.round(70 * (1 + (scale - 1) * 0.35))
+	stamp.Position = UDim2.fromScale(0.5, if short then 0.34 else 0.4)
 	stamp.Size = UDim2.fromOffset(stampW, stampH)
+	stampLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	stampLimit.MaxTextSize = UiKit.fontSize(42)
 end
 

@@ -28,6 +28,7 @@ gui.IgnoreGuiInset = true
 gui.Parent = playerGui
 
 local activeBanner: Frame? = nil
+local activeBannerLimit: UISizeConstraint? = nil
 local activeGlow: UIStroke? = nil
 local activeTitle: TextLabel? = nil
 local activeSub: TextLabel? = nil
@@ -36,6 +37,25 @@ local activeSound: Sound? = nil
 local activeConfetti: { Frame } = {}
 local lastCelebrateAt = 0
 local CELEBRATE_DEBOUNCE = 0.65
+
+local function bannerMetrics()
+	local cam = workspace.CurrentCamera
+	local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
+	local short = view.Y < 500
+	local narrow = view.X < 500
+	local titleH =
+		math.clamp(math.floor((if short then 40 else 48) * (0.65 + 0.35 * scale) + 0.5), 40, 56)
+	local subH =
+		math.clamp(math.floor((if short then 32 else 36) * (0.6 + 0.4 * scale) + 0.5), 32, 44)
+	local bannerH = math.max(if short then 84 else 96, titleH + subH + 14)
+	local bannerMaxW = if narrow
+		then math.max(240, view.X - 28)
+		elseif short then math.clamp(view.X - 252, 280, 420)
+		else math.clamp(math.floor(520 * (0.75 + 0.25 * scale) + 0.5), 520, 580)
+	local goalY = if short then 58 elseif view.Y < 700 then 140 else 170
+	return bannerH, bannerMaxW, goalY, titleH, subH
+end
 
 local function clearConfetti()
 	for i = #activeConfetti, 1, -1 do
@@ -61,6 +81,7 @@ local function cleanupActiveEffects()
 		activeBanner:Destroy()
 	end
 	activeBanner = nil
+	activeBannerLimit = nil
 	activeGlow = nil
 	activeTitle = nil
 	activeSub = nil
@@ -161,20 +182,50 @@ player:GetAttributeChangedSignal("ReducedMotion"):Connect(onMotionOrGraphicsChan
 player:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics"):Connect(onMotionOrGraphicsChanged)
 
 local function applyBannerTextScale()
+	local bannerH, bannerMaxW, goalY, titleH, subH = bannerMetrics()
+	if activeBanner and activeBanner.Parent then
+		activeBanner.Size = UDim2.new(0.84, 0, 0, bannerH)
+		activeBanner.Position = UDim2.new(0.5, 0, 0, goalY)
+	end
+	if activeBannerLimit and activeBannerLimit.Parent then
+		activeBannerLimit.MaxSize = Vector2.new(bannerMaxW, bannerH)
+	end
 	if activeTitle and activeTitle.Parent then
+		activeTitle.Size = UDim2.new(1, -20, 0, titleH)
 		local tLim = activeTitle:FindFirstChildOfClass("UITextSizeConstraint")
 		if tLim then
+			tLim.MinTextSize = UiKit.MIN_BODY_TEXT
 			tLim.MaxTextSize = UiKit.fontSize(26)
 		end
 	end
 	if activeSub and activeSub.Parent then
+		activeSub.Position = UDim2.fromOffset(10, titleH + 6)
+		activeSub.Size = UDim2.new(1, -20, 0, subH)
 		local sLim = activeSub:FindFirstChildOfClass("UITextSizeConstraint")
 		if sLim then
+			sLim.MinTextSize = UiKit.MIN_BODY_TEXT
 			sLim.MaxTextSize = UiKit.fontSize(18)
 		end
 	end
 end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyBannerTextScale)
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(applyBannerTextScale)
+		end
+		applyBannerTextScale()
+	end
+	bindCamera(workspace.CurrentCamera)
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(workspace.CurrentCamera)
+	end)
+end
 
 Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	if typeof(info) ~= "table" then
@@ -187,13 +238,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	lastCelebrateAt = now
 	cleanupActiveEffects()
 
-	local cam = workspace.CurrentCamera
-	local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
-	local short = view.Y < 500
-	local narrow = view.X < 500
-	local bannerH = if short then 84 else 96
-	local bannerMaxW = if narrow then math.max(240, view.X - 28) else 520
-	local goalY = if short then 58 elseif view.Y < 700 then 140 else 170
+	local bannerH, bannerMaxW, goalY, titleH, subH = bannerMetrics()
 
 	local pal = UiKit.PALETTE
 	local banner = Instance.new("Frame")
@@ -209,6 +254,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(bannerMaxW, bannerH)
 	limit.Parent = banner
+	activeBannerLimit = limit
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 12)
 	corner.Parent = banner
@@ -228,9 +274,10 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, -20, 0, if short then 40 else 48)
+	title.Size = UDim2.new(1, -20, 0, titleH)
 	title.Position = UDim2.fromOffset(10, 4)
 	title.TextScaled = true
+	title.TextWrapped = true
 	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.Font = F.TITLE
 	title.TextColor3 = pal.GOLD
@@ -240,14 +287,14 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	title.Parent = banner
 	local titleLim = Instance.new("UITextSizeConstraint")
 	titleLim.MaxTextSize = UiKit.fontSize(26)
-	titleLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	titleLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	titleLim.Parent = title
 	activeTitle = title
 
 	local sub = Instance.new("TextLabel")
 	sub.BackgroundTransparency = 1
-	sub.Size = UDim2.new(1, -20, 0, if short then 32 else 36)
-	sub.Position = UDim2.fromOffset(10, if short then 46 else 56)
+	sub.Size = UDim2.new(1, -20, 0, subH)
+	sub.Position = UDim2.fromOffset(10, titleH + 6)
 	sub.TextScaled = true
 	sub.TextWrapped = true
 	sub.TextTruncate = Enum.TextTruncate.AtEnd
@@ -257,7 +304,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.Parent = banner
 	local subLim = Instance.new("UITextSizeConstraint")
 	subLim.MaxTextSize = UiKit.fontSize(18)
-	subLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	subLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	subLim.Parent = sub
 	activeSub = sub
 

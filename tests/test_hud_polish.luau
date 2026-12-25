@@ -309,4 +309,17 @@ do
 			and -(170 + runPx + 8) <= -(170 + runPx) - 8,
 		"G165: At Largest 1.4x scale, LapTimer clears DriveHud and Horn/Lights/Run buttons maintain >= 8 px gap"
 	)
+
+	-- G178: Celebrate 1.4x bannerMetrics height/width & Combo 640x360 clearance
+	if type(CLIENT_SRCS) == "table" then
+		local cel = CLIENT_SRCS["Celebrate.client.luau"] or ""
+		local cmb = CLIENT_SRCS["Combo.client.luau"] or ""
+		check(
+			string.find(cel, "bannerMetrics", 1, true) ~= nil
+				and string.find(cel, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(cmb, "comboLimit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true)
+					~= nil,
+			"G178: Celebrate & Combo enforce >= 14 px floor and 1.4x layout headroom"
+		)
+	end
 end

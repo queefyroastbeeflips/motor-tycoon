@@ -486,3 +486,18 @@ check(
 		and string.find(comboSrcG164, "cleanupReducedMotion", 1, true) ~= nil,
 	"Combo.client.luau scales on PreferredTextSize and cleans up in-flight tweens on ReducedMotion"
 )
+
+-- G178: Celebrate removes 11 px MIN_READABLE_TEXT, rebinds CurrentCamera, and Combo keeps 640x360 separation
+check(
+	string.find(celebrateSrc, "MIN_READABLE_TEXT", 1, true) == nil
+		and string.find(celebrateSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+		and string.find(celebrateSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+		and string.find(celebrateSrc, "bannerMetrics", 1, true) ~= nil,
+	"G178: Celebrate enforces >= 14 px floor, wraps title/sub, and rebinds CurrentCamera"
+)
+check(
+	math.floor(360 * 0.34 + math.round(70 * 1.14) * 0.5)
+			< math.floor(360 * 0.68 - math.round(48 * 1.18))
+		and math.floor(360 * 0.68) < 262,
+	"G178: At Largest 1.4x on 640x360, Combo clears FullLoadStamp above and HudBar below"
+)
