@@ -691,4 +691,13 @@ do
 			and string.find(statsSrc, "Color3.fromRGB(60, 110, 70)", 1, true) == nil,
 		"StatsUi raises card caption / toast subtitle to >= 14 px and uses live palette for worn titles"
 	)
+
+	-- G118: YardPanel, PaintPanel, and CodexPanel use live UiKit.PALETTE + >= 14 px text
+	local initSrc = CLIENT_SOURCES["init.client.luau"] or ""
+	check(
+		string.find(initSrc, "yardStroke.Color = pal.GOLD", 1, true) ~= nil
+			and string.find(initSrc, "codexStroke.Color = pal.GOLD", 1, true) ~= nil
+			and string.find(initSrc, "paintStroke.Color = pal.GOLD", 1, true) ~= nil,
+		"YardPanel, CodexPanel, and PaintPanel sync borders & surfaces via UiKit.onPaletteChanged"
+	)
 end

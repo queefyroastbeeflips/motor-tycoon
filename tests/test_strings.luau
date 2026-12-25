@@ -51,6 +51,9 @@ local SENTENCE_KEYS: { [string]: boolean } = {
 	SETTINGS_CODE_TOO_LONG = true,
 	SETTINGS_CODE_SENT = true,
 	SETTINGS_RESET_DONE = true,
+	YARD_EMPTY = true,
+	CODEX_TAP_FLAVOR = true,
+	CODEX_NOT_FOUND = true,
 }
 
 local ELLIPSIS_OR_SPECIAL_END: { [string]: boolean } = {

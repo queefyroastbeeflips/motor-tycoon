@@ -1146,58 +1146,72 @@ yardButton.Name = "YardButton"
 yardButton.AnchorPoint = Vector2.new(0, 1)
 yardButton.Position = UDim2.new(0, 10, 1, -10)
 yardButton.Size = UDim2.fromOffset(110, 48)
-yardButton.BackgroundColor3 = Color3.fromRGB(60, 110, 70)
-yardButton.Text = "Yard"
-yardButton.TextColor3 = Color3.new(1, 1, 1)
+yardButton.BackgroundColor3 = P.GREEN
+yardButton.Text = Strings.t("YARD_BUTTON")
+yardButton.TextColor3 = P.TEXT
 yardButton.TextScaled = true
-yardButton.Font = Enum.Font.GothamBold
+yardButton.Font = F.BOLD
 yardButton.Parent = gui
 local ybCorner = Instance.new("UICorner")
 ybCorner.CornerRadius = UDim.new(0, 8)
 ybCorner.Parent = yardButton
+do
+	local ybLimit = Instance.new("UITextSizeConstraint")
+	ybLimit.MaxTextSize = 18
+	ybLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ybLimit.Parent = yardButton
+end
+UiKit.wireFeedback(yardButton, "click")
 
 local yardPanel = Instance.new("Frame")
 yardPanel.Name = "YardPanel"
 yardPanel.AnchorPoint = Vector2.new(0, 1)
 yardPanel.Position = UDim2.new(0, 10, 1, -64)
 yardPanel.Size = UDim2.fromOffset(300, 220)
-yardPanel.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+yardPanel.BackgroundColor3 = P.INK
 yardPanel.Visible = false
 yardPanel.Parent = gui
-panelLook(yardPanel)
+local yardStroke = panelLook(yardPanel)
 local ypCorner = Instance.new("UICorner")
 ypCorner.CornerRadius = UDim.new(0, 10)
 ypCorner.Parent = yardPanel
 local yardList = Instance.new("ScrollingFrame")
 yardList.Position = UDim2.fromOffset(8, 52)
 yardList.Size = UDim2.new(1, -16, 1, -60)
+local yardTitle = Instance.new("TextLabel")
+local yardClose = Instance.new("TextButton")
 do
-	local yardTitle = Instance.new("TextLabel")
 	yardTitle.Name = "YardTitle"
 	yardTitle.Position = UDim2.fromOffset(12, 8)
 	yardTitle.Size = UDim2.new(1, -64, 0, 32)
 	yardTitle.BackgroundTransparency = 1
 	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
-	yardTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
-	yardTitle.Font = Enum.Font.GothamBold
+	yardTitle.TextColor3 = P.GOLD
+	yardTitle.Font = F.BOLD
 	yardTitle.TextScaled = true
-	yardTitle.Text = "Your machines"
+	yardTitle.Text = Strings.t("YARD_TITLE")
 	yardTitle.Parent = yardPanel
-	local yardClose = Instance.new("TextButton")
+	local ytLimit = Instance.new("UITextSizeConstraint")
+	ytLimit.MaxTextSize = 20
+	ytLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ytLimit.Parent = yardTitle
+	yardClose.Name = "Close"
 	yardClose.Size = UDim2.fromOffset(44, 44)
 	yardClose.Position = UDim2.new(1, -50, 0, 4)
-	yardClose.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
-	yardClose.Text = "X"
-	yardClose.TextColor3 = Color3.new(1, 1, 1)
+	yardClose.BackgroundColor3 = P.RED
+	yardClose.Text = Strings.t("CLOSE")
+	yardClose.TextColor3 = P.TEXT
 	yardClose.TextScaled = true
-	yardClose.Font = Enum.Font.GothamBold
+	yardClose.Font = F.BOLD
 	yardClose.Parent = yardPanel
 	local closeRound = Instance.new("UICorner")
 	closeRound.CornerRadius = UDim.new(0, 8)
 	closeRound.Parent = yardClose
 	local closeLimit = Instance.new("UITextSizeConstraint")
 	closeLimit.MaxTextSize = 22
+	closeLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	closeLimit.Parent = yardClose
+	UiKit.wireFeedback(yardClose, "click")
 	yardClose.Activated:Connect(function()
 		yardPanel.Visible = false
 	end)
@@ -1225,12 +1239,18 @@ local placeHint = Instance.new("TextLabel")
 placeHint.Size = UDim2.new(1, 0, 0, 20)
 placeHint.Position = UDim2.fromOffset(0, -22)
 placeHint.BackgroundTransparency = 1
-placeHint.TextColor3 = Color3.new(1, 1, 1)
+placeHint.TextColor3 = P.TEXT
 placeHint.TextStrokeTransparency = 0.5
 placeHint.TextScaled = true
-placeHint.Font = Enum.Font.Gotham
-placeHint.Text = "Click/tap to place  |  R rotate  |  Esc cancel"
+placeHint.Font = F.BODY
+placeHint.Text = Strings.t("YARD_PLACE_MOUSE")
 placeHint.Parent = placeBar
+do
+	local phLimit = Instance.new("UITextSizeConstraint")
+	phLimit.MaxTextSize = 16
+	phLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	phLimit.Parent = placeHint
+end
 
 local function barButton(text: string, x: number, color: Color3): TextButton
 	local b = Instance.new("TextButton")
@@ -1238,15 +1258,20 @@ local function barButton(text: string, x: number, color: Color3): TextButton
 	b.Position = UDim2.fromOffset(x, 0)
 	b.BackgroundColor3 = color
 	b.Text = text
-	b.TextColor3 = Color3.new(1, 1, 1)
+	b.TextColor3 = P.TEXT
 	b.TextScaled = true
-	b.Font = Enum.Font.GothamBold
+	b.Font = F.BOLD
 	b.Parent = placeBar
+	local bl = Instance.new("UITextSizeConstraint")
+	bl.MaxTextSize = 16
+	bl.MinTextSize = UiKit.MIN_READABLE_TEXT
+	bl.Parent = b
+	UiKit.wireFeedback(b, "click")
 	return b
 end
-local rotateButton = barButton("Rotate", 0, Color3.fromRGB(70, 90, 160))
-local cancelButton = barButton("Cancel", 220, Color3.fromRGB(150, 50, 50))
-local confirmButton = barButton("Place", 110, Color3.fromRGB(50, 140, 80))
+local rotateButton = barButton(Strings.t("YARD_ROTATE_BTN"), 0, P.BLUE)
+local cancelButton = barButton(Strings.t("CANCEL"), 220, P.RED)
+local confirmButton = barButton(Strings.t("YARD_PLACE_BTN"), 110, P.GREEN)
 
 local function myPlot(): Model?
 	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
@@ -1327,40 +1352,49 @@ local function beginPlacing()
 end
 
 local function refreshYardList()
+	local pal = UiKit.PALETTE
 	for _, child in yardList:GetChildren() do
 		if child:IsA("Frame") or child:IsA("TextLabel") then
 			child:Destroy()
 		end
 	end
+	local placeButtons: { TextButton } = {}
 	local any = false
 	for machineId, count in unplaced do
 		any = true
 		local def = Machines[machineId]
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 48)
-		row.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+		row.BackgroundColor3 = pal.CARD
 		row.Parent = yardList
 		local name = Instance.new("TextLabel")
 		name.Size = UDim2.new(1, -110, 1, 0)
 		name.Position = UDim2.fromOffset(8, 0)
 		name.BackgroundTransparency = 1
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.TextColor3 = Color3.new(1, 1, 1)
+		name.TextColor3 = pal.TEXT
 		name.TextScaled = true
-		name.Font = Enum.Font.GothamBold
+		name.Font = F.BOLD
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 17
+		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		limit.Parent = name
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
 		local place = Instance.new("TextButton")
 		place.Size = UDim2.fromOffset(92, 44)
 		place.Position = UDim2.new(1, -98, 0, 2)
-		place.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
-		place.Text = "Place"
-		place.TextColor3 = Color3.new(1, 1, 1)
+		place.BackgroundColor3 = pal.GREEN
+		place.Text = Strings.t("YARD_PLACE_BTN")
+		place.TextColor3 = pal.TEXT
 		place.TextScaled = true
+		place.Font = F.BOLD
 		place.Parent = row
+		local pLimit = Instance.new("UITextSizeConstraint")
+		pLimit.MaxTextSize = 16
+		pLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		pLimit.Parent = place
+		UiKit.wireFeedback(place, "click")
 		place.Activated:Connect(function()
 			if not def or not myPlot() then
 				return
@@ -1380,17 +1414,32 @@ local function refreshYardList()
 			placeBar.Visible = true
 			beginPlacing()
 		end)
+		table.insert(placeButtons, place)
 	end
 	if not any then
 		local empty = Instance.new("TextLabel")
 		empty.Size = UDim2.new(1, -6, 0, 60)
 		empty.BackgroundTransparency = 1
-		empty.TextColor3 = Color3.fromRGB(200, 200, 200)
+		empty.TextColor3 = pal.MUTED
 		empty.TextWrapped = true
 		empty.TextScaled = true
-		empty.Font = Enum.Font.Gotham
-		empty.Text = "No machines to place. Buy some at Ironworks Equipment."
+		empty.Font = F.BODY
+		empty.Text = Strings.t("YARD_EMPTY")
 		empty.Parent = yardList
+		local emptyLimit = Instance.new("UITextSizeConstraint")
+		emptyLimit.MaxTextSize = 15
+		emptyLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		emptyLimit.Parent = empty
+	end
+	yardClose.NextSelectionUp = yardClose
+	yardClose.NextSelectionRight = yardClose
+	yardClose.NextSelectionLeft = placeButtons[1] or yardClose
+	yardClose.NextSelectionDown = placeButtons[1] or yardClose
+	for idx, pBtn in placeButtons do
+		pBtn.NextSelectionUp = if idx > 1 then placeButtons[idx - 1] else yardClose
+		pBtn.NextSelectionDown = if idx < #placeButtons then placeButtons[idx + 1] else pBtn
+		pBtn.NextSelectionLeft = yardClose
+		pBtn.NextSelectionRight = pBtn
 	end
 end
 
@@ -1405,10 +1454,29 @@ end)
 local yardPulse = Instance.new("UIStroke")
 yardPulse.Name = "GoalPulse"
 yardPulse.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-yardPulse.Color = Color3.fromRGB(255, 205, 60)
+yardPulse.Color = P.GOLD
 yardPulse.Thickness = 4
 yardPulse.Enabled = false
 yardPulse.Parent = yardButton
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	yardButton.BackgroundColor3 = pal.GREEN
+	yardButton.TextColor3 = pal.TEXT
+	yardPanel.BackgroundColor3 = pal.INK
+	yardStroke.Color = pal.GOLD
+	yardTitle.TextColor3 = pal.GOLD
+	yardClose.BackgroundColor3 = pal.RED
+	yardClose.TextColor3 = pal.TEXT
+	yardPulse.Color = pal.GOLD
+	rotateButton.BackgroundColor3 = pal.BLUE
+	rotateButton.TextColor3 = pal.TEXT
+	cancelButton.BackgroundColor3 = pal.RED
+	cancelButton.TextColor3 = pal.TEXT
+	confirmButton.BackgroundColor3 = pal.GREEN
+	confirmButton.TextColor3 = pal.TEXT
+	refreshYardList()
+end)
 RunService.RenderStepped:Connect(function()
 	local index = player:GetAttribute("GoalIndex")
 	local def = if typeof(index) == "number" then Objectives[index] else nil
@@ -1505,11 +1573,12 @@ RunService.RenderStepped:Connect(function()
 		local size = camera.ViewportSize
 		ray = camera:ViewportPointToRay(size.X / 2, size.Y / 2)
 	end
+	local pal = UiKit.PALETTE
 	confirmButton.Visible = mode ~= "mouse"
 	placeHint.Text = if mode == "touch"
-		then "Tap the yard to move it, then press Place"
-		elseif mode == "gamepad" then "Aim with the camera  |  A place  |  R1 rotate  |  B cancel"
-		else "Click to place  |  R rotate  |  Esc cancel"
+		then Strings.t("YARD_PLACE_TOUCH")
+		elseif mode == "gamepad" then Strings.t("YARD_PLACE_GAMEPAD")
+		else Strings.t("YARD_PLACE_MOUSE")
 	-- Standing outside the yard, the box sits clamped on its edge and is easy to miss: say where to go.
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -1521,10 +1590,10 @@ RunService.RenderStepped:Connect(function()
 		outside = at.X < -8 or at.Z < -8 or at.X > span + 8 or at.Z > span + 8
 	end
 	if outside then
-		placeHint.Text = "Walk onto your yard first - the green box goes there"
+		placeHint.Text = Strings.t("YARD_OUTSIDE_HINT")
 	end
-	placeHint.TextColor3 = if outside then Color3.fromRGB(255, 210, 70) else Color3.new(1, 1, 1)
-	placeHint.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+	placeHint.TextColor3 = if outside then pal.WARN_TEXT else pal.TEXT
+	placeHint.BackgroundColor3 = pal.INK
 	placeHint.BackgroundTransparency = if outside then 0.15 else 1
 	placeHint.Size = UDim2.new(1, 120, 0, 26)
 	placeHint.Position = UDim2.fromOffset(-60, -30)
@@ -1844,23 +1913,42 @@ codexButton.Name = "CodexButton"
 codexButton.AnchorPoint = Vector2.new(0, 1)
 codexButton.Position = UDim2.new(0, 130, 1, -10)
 codexButton.Size = UDim2.fromOffset(110, 48)
-codexButton.BackgroundColor3 = Color3.fromRGB(100, 80, 140)
-codexButton.Text = "Codex"
-codexButton.TextColor3 = Color3.new(1, 1, 1)
+codexButton.BackgroundColor3 = P.CARD
+codexButton.Text = Strings.t("CODEX_BUTTON")
+codexButton.TextColor3 = P.GOLD
 codexButton.TextScaled = true
-codexButton.Font = Enum.Font.GothamBold
+codexButton.Font = F.BOLD
 codexButton.Parent = gui
 Instance.new("UICorner").Parent = codexButton
+do
+	local cbStroke = Instance.new("UIStroke")
+	cbStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	cbStroke.Color = P.GOLD
+	cbStroke.Transparency = 0.45
+	cbStroke.Thickness = 1
+	cbStroke.Parent = codexButton
+	local cbLimit = Instance.new("UITextSizeConstraint")
+	cbLimit.MaxTextSize = 18
+	cbLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	cbLimit.Parent = codexButton
+	UiKit.onPaletteChanged(function()
+		local pal = UiKit.PALETTE
+		codexButton.BackgroundColor3 = pal.CARD
+		codexButton.TextColor3 = pal.GOLD
+		cbStroke.Color = pal.GOLD
+	end)
+end
+UiKit.wireFeedback(codexButton, "click")
 
 local codexFrame = Instance.new("Frame")
 codexFrame.Name = "CodexPanel"
 codexFrame.AnchorPoint = Vector2.new(0, 1)
 codexFrame.Position = UDim2.new(0, 130, 1, -64)
 codexFrame.Size = UDim2.fromOffset(380, 330)
-codexFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+codexFrame.BackgroundColor3 = P.INK
 codexFrame.Visible = false
 codexFrame.Parent = gui
-panelLook(codexFrame)
+local codexStroke = panelLook(codexFrame)
 Instance.new("UICorner").Parent = codexFrame
 
 local codexScroll = Instance.new("ScrollingFrame")
@@ -1877,10 +1965,11 @@ codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
 
 local codexClose = Instance.new("TextButton")
+codexClose.Name = "Close"
 codexClose.Size = UDim2.fromOffset(44, 44)
 codexClose.Position = UDim2.new(1, -50, 0, 4)
 codexClose.BackgroundColor3 = P.RED
-codexClose.Text = "X"
+codexClose.Text = Strings.t("CLOSE")
 codexClose.TextColor3 = P.TEXT
 codexClose.TextScaled = true
 codexClose.Font = F.BOLD
@@ -1891,8 +1980,10 @@ do
 	round.Parent = codexClose
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = codexClose
 end
+UiKit.wireFeedback(codexClose, "click")
 codexClose.Activated:Connect(function()
 	codexFrame.Visible = false
 end)
@@ -1927,9 +2018,10 @@ codexTabLayout.Padding = UDim.new(0, 3)
 codexTabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexTabLayout.Parent = codexTabRow
 local codexTabButtons: { [string]: TextButton } = {}
+local codexTabList: { TextButton } = {}
 local renderCodex: () -> () = function() end
 do
-	local tabs = { { key = "all", label = "All" } }
+	local tabs = { { key = "all", label = Strings.t("CODEX_TAB_ALL") } }
 	for _, group in CodexConfig.GROUPS do
 		table.insert(tabs, { key = group.key, label = CODEX_TAB_NAMES[group.key] or group.title })
 	end
@@ -1938,41 +2030,45 @@ do
 		b.Name = "Tab_" .. tab.key
 		b.LayoutOrder = order
 		b.Size = UDim2.fromOffset(44, 44)
-		b.BackgroundColor3 = Color3.fromRGB(55, 55, 62)
-		b.TextColor3 = Color3.new(1, 1, 1)
+		b.BackgroundColor3 = P.CARD
+		b.TextColor3 = P.TEXT
 		b.TextScaled = true
-		b.Font = Enum.Font.GothamBold
+		b.Font = F.BOLD
 		b.Text = tab.label
 		b.Parent = codexTabRow
 		Instance.new("UICorner").Parent = b
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 14
+		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		limit.Parent = b
+		UiKit.wireFeedback(b, "toggle")
 		codexTabButtons[tab.key] = b
+		table.insert(codexTabList, b)
 		b.Activated:Connect(function()
 			codexTab = tab.key
 			renderCodex()
 		end)
 	end
 end
+local codexFlavorLine = Instance.new("TextLabel")
 do
 	-- Tapping a found tile shows its one line of flavor here (renderCodex looks this label up by name).
-	local flavorLine = Instance.new("TextLabel")
-	flavorLine.Name = "FlavorLine"
-	flavorLine.AnchorPoint = Vector2.new(0, 1)
-	flavorLine.Position = UDim2.new(0, 10, 1, -6)
-	flavorLine.Size = UDim2.new(1, -20, 0, 40)
-	flavorLine.BackgroundTransparency = 1
-	flavorLine.TextWrapped = true
-	flavorLine.TextScaled = true
-	flavorLine.TextXAlignment = Enum.TextXAlignment.Left
-	flavorLine.Font = Enum.Font.GothamMedium
-	flavorLine.TextColor3 = Color3.fromRGB(170, 175, 185)
-	flavorLine.Text = "Tap a find to read about it."
-	flavorLine.Parent = codexFrame
+	codexFlavorLine.Name = "FlavorLine"
+	codexFlavorLine.AnchorPoint = Vector2.new(0, 1)
+	codexFlavorLine.Position = UDim2.new(0, 10, 1, -6)
+	codexFlavorLine.Size = UDim2.new(1, -20, 0, 40)
+	codexFlavorLine.BackgroundTransparency = 1
+	codexFlavorLine.TextWrapped = true
+	codexFlavorLine.TextScaled = true
+	codexFlavorLine.TextXAlignment = Enum.TextXAlignment.Left
+	codexFlavorLine.Font = F.REGULAR
+	codexFlavorLine.TextColor3 = P.MUTED
+	codexFlavorLine.Text = Strings.t("CODEX_TAP_FLAVOR")
+	codexFlavorLine.Parent = codexFrame
 	local flavorLimit = Instance.new("UITextSizeConstraint")
 	flavorLimit.MaxTextSize = 15
-	flavorLimit.Parent = flavorLine
+	flavorLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	flavorLimit.Parent = codexFlavorLine
 end
 
 local MutationsConfig = require(Config:WaitForChild("Mutations"))
@@ -1996,16 +2092,18 @@ local function codexName(id: string): string
 end
 
 renderCodex = function()
+	local pal = UiKit.PALETTE
 	for key, b in codexTabButtons do
-		b.BackgroundColor3 = if key == codexTab
-			then Color3.fromRGB(110, 90, 160)
-			else Color3.fromRGB(55, 55, 62)
+		local active = key == codexTab
+		b.BackgroundColor3 = if active then pal.ROW_ACTIVE else pal.CARD
+		b.TextColor3 = if active then pal.GOLD else pal.TEXT
 	end
 	for _, child in codexScroll:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
 		end
 	end
+	local codexTileButtons: { TextButton } = {}
 	for order, group in CodexConfig.GROUPS do
 		if codexTab ~= "all" and group.key ~= codexTab then
 			continue
@@ -2021,8 +2119,8 @@ renderCodex = function()
 		header.Size = UDim2.new(1, -8, 0, 26)
 		header.BackgroundTransparency = 1
 		header.TextXAlignment = Enum.TextXAlignment.Left
-		header.TextColor3 = Color3.fromRGB(255, 205, 60)
-		header.Font = Enum.Font.GothamBold
+		header.TextColor3 = pal.GOLD
+		header.Font = F.BOLD
 		header.TextScaled = true
 		header.Text = string.format(
 			"%s  %d/%d  %s",
@@ -2030,10 +2128,14 @@ renderCodex = function()
 			have,
 			#group.ids,
 			if codexState.paid[group.key]
-				then "(complete, paid)"
-				else "(+$" .. group.milestone .. " when complete)"
+				then Strings.t("CODEX_COMPLETE_PAID")
+				else Strings.fmt("CODEX_MILESTONE_FMT", group.milestone)
 		)
 		header.Parent = codexScroll
+		local hLimit = Instance.new("UITextSizeConstraint")
+		hLimit.MaxTextSize = 16
+		hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		hLimit.Parent = header
 
 		local grid = Instance.new("Frame")
 		grid.LayoutOrder = order * 2
@@ -2049,31 +2151,75 @@ renderCodex = function()
 			local tile = Instance.new("TextButton")
 			tile.AutoButtonColor = false
 			tile.Name = "Tile_" .. id
-			tile.BackgroundColor3 = if found
-				then Color3.fromRGB(60, 120, 80)
-				else Color3.fromRGB(55, 55, 62)
-			tile.TextColor3 = if found then Color3.new(1, 1, 1) else Color3.fromRGB(130, 130, 140)
+			tile.BackgroundColor3 = if found then pal.GREEN else pal.CARD
+			tile.TextColor3 = if found then pal.TEXT else pal.MUTED
 			tile.TextScaled = true
-			tile.Font = Enum.Font.GothamMedium
+			tile.Font = F.BODY
 			local hint = CodexConfig.CONDITIONS[id]
 			tile.Text = if found then codexName(id) elseif hint then "??? " .. hint else "???"
 			tile.Parent = grid
+			UiKit.wireFeedback(tile, if found then "click" else "error")
 			tile.Activated:Connect(function()
 				local line = codexFrame:FindFirstChild("FlavorLine") :: TextLabel?
 				if line then
 					line.Text = if found
 						then (CodexConfig.FLAVOR[id] or codexName(id))
-						elseif hint then "Not found yet. " .. hint
-						else "Not found yet."
+						elseif hint then Strings.fmt("CODEX_NOT_FOUND_HINT_FMT", hint)
+						else Strings.t("CODEX_NOT_FOUND")
 				end
 			end)
 			Instance.new("UICorner").Parent = tile
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = 15
+			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			limit.Parent = tile
+			table.insert(codexTileButtons, tile)
 		end
 	end
+	local firstTile = codexTileButtons[1]
+	for idx, tabBtn in codexTabList do
+		tabBtn.NextSelectionUp = codexClose
+		tabBtn.NextSelectionDown = firstTile or tabBtn
+		tabBtn.NextSelectionLeft = if idx > 1 then codexTabList[idx - 1] else tabBtn
+		tabBtn.NextSelectionRight = if idx < #codexTabList
+			then codexTabList[idx + 1]
+			else codexClose
+	end
+	codexClose.NextSelectionUp = codexClose
+	codexClose.NextSelectionRight = codexClose
+	codexClose.NextSelectionLeft = codexTabList[#codexTabList] or codexClose
+	codexClose.NextSelectionDown = firstTile or codexTabList[1] or codexClose
+	for idx, tBtn in codexTileButtons do
+		tBtn.NextSelectionUp = if idx > 3
+			then codexTileButtons[idx - 3]
+			else (codexTabButtons[codexTab] or codexTabList[1] or codexClose)
+		tBtn.NextSelectionDown = if idx + 3 <= #codexTileButtons
+			then codexTileButtons[idx + 3]
+			else tBtn
+		tBtn.NextSelectionLeft = if idx > 1 then codexTileButtons[idx - 1] else codexClose
+		tBtn.NextSelectionRight = if idx < #codexTileButtons
+			then codexTileButtons[idx + 1]
+			else tBtn
+	end
 end
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	codexFrame.BackgroundColor3 = pal.INK
+	codexStroke.Color = pal.GOLD
+	codexClose.BackgroundColor3 = pal.RED
+	codexClose.TextColor3 = pal.TEXT
+	codexFlavorLine.TextColor3 = pal.MUTED
+	if codexFrame.Visible then
+		renderCodex()
+	else
+		for key, b in codexTabButtons do
+			local active = key == codexTab
+			b.BackgroundColor3 = if active then pal.ROW_ACTIVE else pal.CARD
+			b.TextColor3 = if active then pal.GOLD else pal.TEXT
+		end
+	end
+end)
 
 Remotes.get("CodexState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) ~= "table" then
@@ -2249,13 +2395,19 @@ paintButton.Name = "PaintButton"
 paintButton.AnchorPoint = Vector2.new(0, 1)
 paintButton.Position = UDim2.new(0, 250, 1, -10)
 paintButton.Size = UDim2.fromOffset(110, 48)
-paintButton.BackgroundColor3 = Color3.fromRGB(150, 90, 50)
+paintButton.BackgroundColor3 = P.AMBER
 paintButton.Text = Strings.t("GARAGE_BUTTON")
-paintButton.TextColor3 = P.TEXT
+paintButton.TextColor3 = P.ON_GOLD
 paintButton.TextScaled = true
 paintButton.Font = F.BOLD
 paintButton.Parent = gui
 Instance.new("UICorner").Parent = paintButton
+do
+	local pbLimit = Instance.new("UITextSizeConstraint")
+	pbLimit.MaxTextSize = 18
+	pbLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	pbLimit.Parent = paintButton
+end
 UiKit.wireFeedback(paintButton, "click")
 
 local paintFrame = Instance.new("Frame")
@@ -2266,8 +2418,15 @@ paintFrame.Size = UDim2.fromOffset(480, 420)
 paintFrame.BackgroundColor3 = P.INK
 paintFrame.Visible = false
 paintFrame.Parent = gui
-panelLook(paintFrame)
+local paintStroke = panelLook(paintFrame)
 Instance.new("UICorner").Parent = paintFrame
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	paintButton.BackgroundColor3 = pal.AMBER
+	paintButton.TextColor3 = pal.ON_GOLD
+	paintFrame.BackgroundColor3 = pal.INK
+	paintStroke.Color = pal.GOLD
+end)
 require(script:WaitForChild("GarageInspect")).mount(paintFrame, paintButton)
 paintButton.Activated:Connect(function()
 	paintFrame.Visible = not paintFrame.Visible

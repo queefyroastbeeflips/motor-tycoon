@@ -42,6 +42,7 @@ if type(CLIENT_SOURCES) == "table" then
 			"StatsUi.client.luau",
 			"TownPerks.client.luau",
 			"GoalsBoard.client.luau",
+			"init.client.luau",
 		}
 	do
 		local src = CLIENT_SOURCES[scriptName]
@@ -53,6 +54,14 @@ if type(CLIENT_SOURCES) == "table" then
 			)
 		end
 	end
+	local initAudioSrc = CLIENT_SOURCES["init.client.luau"] or ""
+	check(
+		string.find(initAudioSrc, "UiKit.wireFeedback(yardButton", 1, true) ~= nil
+			and string.find(initAudioSrc, "UiKit.wireFeedback(yardClose", 1, true) ~= nil
+			and string.find(initAudioSrc, "UiKit.wireFeedback(codexButton", 1, true) ~= nil
+			and string.find(initAudioSrc, "UiKit.wireFeedback(codexClose", 1, true) ~= nil,
+		"init.client.luau wires UI SFX across Yard and Codex opener/close buttons"
+	)
 end
 
 local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)

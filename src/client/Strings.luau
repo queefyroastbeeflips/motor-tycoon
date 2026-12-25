@@ -361,6 +361,25 @@ Strings.TEXT = {
 	GARAGE_PAINT_SECRET = "Secret",
 	GARAGE_PAINT_CRATE = "Crate",
 	GARAGE_SKIN_PREVIEW_DEFAULT = "Cosmetic finish preview",
+
+	-- G118: YardPanel, PaintPanel & CodexPanel strings
+	CANCEL = "Cancel",
+	YARD_BUTTON = "Yard",
+	YARD_TITLE = "Your machines",
+	YARD_PLACE_BTN = "Place",
+	YARD_ROTATE_BTN = "Rotate",
+	YARD_EMPTY = "No machines to place. Buy some at Ironworks Equipment.",
+	YARD_PLACE_TOUCH = "Tap the yard to move it, then press Place",
+	YARD_PLACE_GAMEPAD = "Aim with the camera | A place | R1 rotate | B cancel",
+	YARD_PLACE_MOUSE = "Click to place | R rotate | Esc cancel",
+	YARD_OUTSIDE_HINT = "Walk onto your yard first - the green box goes there",
+	CODEX_BUTTON = "Codex",
+	CODEX_TAB_ALL = "All",
+	CODEX_TAP_FLAVOR = "Tap a find to read about it.",
+	CODEX_NOT_FOUND = "Not found yet.",
+	CODEX_NOT_FOUND_HINT_FMT = "Not found yet. %s",
+	CODEX_COMPLETE_PAID = "(complete, paid)",
+	CODEX_MILESTONE_FMT = "(+$%d when complete)",
 } :: { [string]: string }
 
 Strings.TIPS = {
