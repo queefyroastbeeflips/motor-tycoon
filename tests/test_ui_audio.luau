@@ -43,6 +43,9 @@ if type(CLIENT_SOURCES) == "table" then
 			"TownPerks.client.luau",
 			"GoalsBoard.client.luau",
 			"TruckHelp.client.luau",
+			"AuctionUi.client.luau",
+			"TradeUi.client.luau",
+			"ConvoyUi.client.luau",
 			"init.client.luau",
 		}
 	do
@@ -62,6 +65,14 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(initAudioSrc, "UiKit.wireFeedback(codexButton", 1, true) ~= nil
 			and string.find(initAudioSrc, "UiKit.wireFeedback(codexClose", 1, true) ~= nil,
 		"init.client.luau wires UI SFX across Yard and Codex opener/close buttons"
+	)
+	local convoyAudioSrc = CLIENT_SOURCES["ConvoyUi.client.luau"] or ""
+	check(
+		string.find(convoyAudioSrc, 'UiKit.wireFeedback(hudChip, "click")', 1, true) ~= nil
+			and string.find(convoyAudioSrc, 'UiKit.wireFeedback(closeButton, "click")', 1, true) ~= nil
+			and string.find(convoyAudioSrc, 'UiKit.wireFeedback(doneButton, "click")', 1, true)
+				~= nil,
+		"ConvoyUi.client.luau wires click SFX across hudChip, closeButton, and doneButton"
 	)
 end
 

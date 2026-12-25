@@ -297,16 +297,16 @@ local function updateBanner(armedHint: string?)
 	elseif tab == "Sell" then
 		statusStroke.Color = P.ROW
 		note.TextColor3 = P.MUTED
-		note.Text = string.format(
-			"House fee: %d%% of each sale. Set price and tap Sell.",
+		note.Text = Strings.fmt(
+			"AUCTION_FEE_HINT_FMT",
 			math.floor(((state and state.fee) or 0.1) * 100 + 0.5)
 		)
 	else
 		statusStroke.Color = P.ROW
 		note.TextColor3 = P.MUTED
 		note.Text = if tab == "Buy"
-			then "Select an item to preview purchase confirmation."
-			else "Select a listing to take it back."
+			then Strings.t("AUCTION_BUY_HINT")
+			else Strings.t("AUCTION_MINE_HINT")
 	end
 end
 
@@ -317,7 +317,7 @@ local function requestOpen()
 	errorText = nil
 	localError = nil
 	armed = nil
-	serverMessage = "Loading listings..."
+	serverMessage = Strings.t("AUCTION_LOADING_LISTINGS")
 	action:FireServer("open")
 	task.delay(4, function()
 		if pendingToken == token and isLoading then
@@ -492,7 +492,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		made.BackgroundColor3 = P.INK
 		made.TextColor3 = P.TEXT
 		made.PlaceholderColor3 = P.MUTED
-		made.PlaceholderText = "Price"
+		made.PlaceholderText = Strings.t("AUCTION_PRICE_PLACEHOLDER")
 		made.Font = F.BOLD
 		made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 		made.ClearTextOnFocus = false
@@ -512,7 +512,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 				rowStroke.Transparency = 0.25
 				metaLbl.TextColor3 = info.borderColor
 				metaLbl.Text = string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
-				go.Text = "Sell"
+				go.Text = Strings.t("AUCTION_SELL_BTN")
 				go.BackgroundColor3 = P.GREEN
 				go.TextColor3 = P.TEXT
 				updateBanner(nil)
@@ -671,7 +671,9 @@ render = function()
 			addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
 		end
 		local due = state.due or 0
-		collect.Text = if due > 0 then "Collect " .. UiKit.money(due) else "Collect $0 (None)"
+		collect.Text = if due > 0
+			then Strings.fmt("AUCTION_COLLECT_DUE_FMT", UiKit.money(due))
+			else Strings.t("AUCTION_COLLECT_NONE")
 		collect.AutoButtonColor = due > 0
 		collect.BackgroundColor3 = if due > 0 then P.GREEN else P.DISABLED
 		collect.TextColor3 = if due > 0 then P.TEXT else P.MUTED
@@ -762,7 +764,7 @@ Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
 	isLoading = false
 	localError = nil
 	if typeof(new) ~= "table" then
-		errorText = "Invalid auction data received."
+		errorText = Strings.t("AUCTION_INVALID_DATA")
 		if frame.Visible then
 			render()
 		end
@@ -776,7 +778,7 @@ Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
 		return
 	end
 	if typeof(new.buy) ~= "table" or typeof(new.sell) ~= "table" or typeof(new.mine) ~= "table" then
-		errorText = "Auction listings are incomplete."
+		errorText = Strings.t("AUCTION_INCOMPLETE_DATA")
 		if frame.Visible then
 			render()
 		end

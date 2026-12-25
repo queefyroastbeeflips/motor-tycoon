@@ -167,6 +167,7 @@ hudChip.AnchorPoint = Vector2.new(1, 0)
 hudChip.Position = UDim2.new(1, -14, 0, 56)
 hudChip.Size = UDim2.fromOffset(172, 48)
 hudChip.Parent = gui
+UiKit.wireFeedback(hudChip, "click")
 round(hudChip, 10)
 local chipStroke = goldEdge(hudChip, 0.4)
 
@@ -234,6 +235,7 @@ local titleLabel = makeLabel(
 	P.TEXT
 )
 local closeButton = makeButton(panel, "X", P.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
+UiKit.wireFeedback(closeButton, "click")
 
 local summaryCard = Instance.new("Frame")
 summaryCard.BackgroundColor3 = P.CARD
@@ -318,12 +320,13 @@ receiptFooter.Parent = panel
 
 local doneButton = makeButton(
 	receiptFooter,
-	"Done",
+	Strings.t("CONVOY_DONE"),
 	P.GREEN,
 	UDim2.fromOffset(180, 44),
 	UDim2.new(0.5, -90, 0.5, -22)
 )
 doneButton.Visible = false
+UiKit.wireFeedback(doneButton, "click")
 
 -- ---- Responsive Phone & Panel Layout ----
 local isPhoneChip = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
@@ -727,7 +730,7 @@ end
 
 local function renderOrderView(order: OpenOrder)
 	clearList()
-	titleLabel.Text = "Convoy Order"
+	titleLabel.Text = Strings.t("CONVOY_ORDER_TITLE")
 	titleLabel.TextColor3 = P.TEXT
 
 	applyPanelLayout("order", #order.lines)
@@ -743,18 +746,18 @@ local function renderOrderView(order: OpenOrder)
 		driverWord
 	)
 	sumTopLeft.TextColor3 = timerColor(secs)
-	sumTopRight.Text = "Base: " .. UiKit.money(order.reward)
+	sumTopRight.Text = Strings.fmt("CONVOY_BASE_FMT", UiKit.money(order.reward))
 	sumTopRight.TextColor3 = P.GOLD
 
 	local nowPct = math.floor(order.bonusNow * 100 + 0.5)
 	local maxPct = math.floor(order.bonusMax * 100 + 0.5)
 	sumBottomLeft.Text = if order.bonusMax > 0
-		then string.format("Team Bonus: +%d%% / +%d%%", nowPct, maxPct)
-		else string.format("Team Bonus: +%d%%", nowPct)
+		then Strings.fmt("CONVOY_TEAM_BONUS_CAP_FMT", nowPct, maxPct)
+		else Strings.fmt("CONVOY_TEAM_BONUS_FMT", nowPct)
 	sumBottomLeft.TextColor3 = if nowPct > 0 then P.GREEN else P.MUTED
 
-	sumBottomRight.Text = string.format(
-		"Your Share: %d%% (%d kg)",
+	sumBottomRight.Text = Strings.fmt(
+		"CONVOY_YOUR_SHARE_FMT",
 		math.floor(order.yourPercent + 0.5),
 		math.floor(order.yourWeight + 0.5)
 	)
@@ -770,7 +773,7 @@ local function renderOrderView(order: OpenOrder)
 			P.MUTED,
 			Enum.TextXAlignment.Center
 		)
-		empty.Text = "No order items."
+		empty.Text = Strings.t("CONVOY_NO_ITEMS")
 	else
 		for index, line in order.lines do
 			addOrderLineRow(line, index)
@@ -786,20 +789,22 @@ end
 
 local function renderReceiptView(receipt: Receipt)
 	clearList()
-	titleLabel.Text = if receipt.complete then "Convoy Complete!" else "Convoy Expired"
+	titleLabel.Text = if receipt.complete
+		then Strings.t("CONVOY_COMPLETE_TITLE")
+		else Strings.t("CONVOY_EXPIRED_TITLE")
 	titleLabel.TextColor3 = if receipt.complete then P.GREEN else P.AMBER
 
 	applyPanelLayout("receipt", #receipt.rows)
 	sumBottomLeft.Visible = false
 	sumBottomRight.Visible = false
 
-	sumTopLeft.Text = "Total Payout: " .. UiKit.money(receipt.total)
+	sumTopLeft.Text = Strings.fmt("CONVOY_TOTAL_PAYOUT_FMT", UiKit.money(receipt.total))
 	sumTopLeft.TextColor3 = P.GOLD
 
 	local bonusPct = math.floor(receipt.bonus * 100 + 0.5)
 	sumTopRight.Text = if bonusPct > 0
-		then string.format("Bonus: +%d%%", bonusPct)
-		else "Bonus: None"
+		then Strings.fmt("CONVOY_BONUS_FMT", bonusPct)
+		else Strings.t("CONVOY_BONUS_NONE")
 	sumTopRight.TextColor3 = if bonusPct > 0 then P.GREEN else P.MUTED
 
 	if #receipt.rows == 0 then
@@ -812,7 +817,7 @@ local function renderReceiptView(receipt: Receipt)
 			P.MUTED,
 			Enum.TextXAlignment.Center
 		)
-		empty.Text = "No deliveries recorded."
+		empty.Text = Strings.t("CONVOY_NO_DELIVERIES")
 	else
 		addReceiptHeader()
 		for index, entry in receipt.rows do

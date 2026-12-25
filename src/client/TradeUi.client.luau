@@ -209,11 +209,21 @@ do
 	limit.Parent = note
 end
 
-local lockButton =
-	button(frame, "Lock Offer", P.BLUE, UDim2.new(0.5, -12, 0, 44), UDim2.new(0, 8, 1, -48))
+local lockButton = button(
+	frame,
+	Strings.t("TRADE_LOCK_OFFER"),
+	P.BLUE,
+	UDim2.new(0.5, -12, 0, 44),
+	UDim2.new(0, 8, 1, -48)
+)
 lockButton.TextScaled = true
-local confirmButton =
-	button(frame, "Lock First", P.ROW, UDim2.new(0.5, -12, 0, 44), UDim2.new(0.5, 4, 1, -48))
+local confirmButton = button(
+	frame,
+	Strings.t("TRADE_LOCK_FIRST"),
+	P.ROW,
+	UDim2.new(0.5, -12, 0, 44),
+	UDim2.new(0.5, 4, 1, -48)
+)
 confirmButton.TextScaled = true
 for _, btn in { lockButton, confirmButton } do
 	UiKit.wireFeedback(btn, "click")
@@ -328,7 +338,7 @@ local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 		statusBanner.BackgroundColor3 = P.CARD
 		statusStroke.Color = P.WARN_TEXT
 		note.TextColor3 = P.WARN_TEXT
-		note.Text = "[!] Partner changed their offer. Review before locking."
+		note.Text = Strings.t("TRADE_PARTNER_CHANGED")
 		return
 	end
 	statusBanner.BackgroundColor3 = P.CARD
@@ -343,7 +353,7 @@ local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 	else
 		statusStroke.Color = P.ROW
 		note.TextColor3 = P.MUTED
-		note.Text = "Select items below to build your trade offer."
+		note.Text = Strings.t("TRADE_HINT_SELECT")
 	end
 end
 
@@ -662,7 +672,7 @@ render = function()
 	local invBtns: { TextButton } = {}
 
 	if tradeError then
-		title.Text = "Trade Error"
+		title.Text = Strings.t("TRADE_ERROR_TITLE")
 		addStatusCard(
 			yours,
 			"Offer unavailable",
@@ -673,7 +683,7 @@ render = function()
 		addStatusCard(theirs, "Offer unavailable", "Session could not be loaded.", P.ERROR, "error")
 		local retryBtn = addStatusCard(
 			inventory,
-			"Trade Error",
+			Strings.t("TRADE_ERROR_TITLE"),
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
 			P.ERROR,
 			"error",
@@ -684,7 +694,7 @@ render = function()
 		if retryBtn then
 			table.insert(invBtns, retryBtn)
 		end
-		lockButton.Text = "Lock Offer"
+		lockButton.Text = Strings.t("TRADE_LOCK_OFFER")
 		lockButton.BackgroundColor3 = P.DISABLED
 		lockButton.TextColor3 = P.MUTED
 		confirmButton.Text = Strings.t("UNAVAILABLE")
@@ -704,7 +714,7 @@ render = function()
 	end
 
 	if not session then
-		title.Text = "Trade"
+		title.Text = Strings.t("TRADE_TITLE")
 		for name, made in tabButtons do
 			made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
 			made.TextColor3 = P.TEXT
@@ -739,10 +749,10 @@ render = function()
 			local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
 			addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
 		end
-		lockButton.Text = "Lock Offer"
+		lockButton.Text = Strings.t("TRADE_LOCK_OFFER")
 		lockButton.BackgroundColor3 = P.DISABLED
 		lockButton.TextColor3 = P.MUTED
-		confirmButton.Text = "Wait..."
+		confirmButton.Text = Strings.t("TRADE_WAIT")
 		confirmButton.BackgroundColor3 = P.DISABLED
 		confirmButton.TextColor3 = P.MUTED
 		updateStatusBanner(nil)
@@ -757,16 +767,18 @@ render = function()
 		return
 	end
 
-	title.Text = "Trade with " .. tostring(session.them.name)
-	yoursTitle.Text = "You offer" .. (if session.you.locked then " [Locked]" else "")
+	title.Text = Strings.fmt("TRADE_WITH_FMT", tostring(session.them.name))
+	yoursTitle.Text = if session.you.locked
+		then Strings.t("TRADE_YOUR_OFFER_LOCKED")
+		else Strings.t("TRADE_YOUR_OFFER")
 	yoursTitle.TextColor3 = if session.you.locked then P.GOLD else P.TEXT
-	theirsTitle.Text = tostring(session.them.name)
-		.. " offers"
-		.. (if session.them.locked then " [Locked]" else "")
+	theirsTitle.Text = if session.them.locked
+		then Strings.fmt("TRADE_THEIR_OFFER_LOCKED_FMT", tostring(session.them.name))
+		else Strings.fmt("TRADE_THEIR_OFFER_FMT", tostring(session.them.name))
 	theirsTitle.TextColor3 = if session.them.locked then P.GOLD else P.TEXT
 
 	for idx, row in session.you.offer do
-		local btn = addItemCard(yours, row, "Remove", P.ROW_ACTIVE, function()
+		local btn = addItemCard(yours, row, Strings.t("TRADE_REMOVE_BTN"), P.ROW_ACTIVE, function()
 			lastFocusZone = "yours"
 			lastFocusIndex = idx
 			local rest = {}
@@ -809,7 +821,7 @@ render = function()
 		if row.kind == tab and not offered[row.kind .. ":" .. row.id] then
 			shown += 1
 			local cardIndex = shown
-			local btn = addItemCard(inventory, row, "Offer", P.ROW, function()
+			local btn = addItemCard(inventory, row, Strings.t("TRADE_OFFER_BTN"), P.ROW, function()
 				lastFocusZone = "inv"
 				lastFocusIndex = cardIndex
 				local more = {}
@@ -829,7 +841,9 @@ render = function()
 		addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
 	end
 
-	lockButton.Text = if session.you.locked then "Locked (Unlock)" else "Lock Offer"
+	lockButton.Text = if session.you.locked
+		then Strings.t("TRADE_UNLOCK_OFFER")
+		else Strings.t("TRADE_LOCK_OFFER")
 	lockButton.BackgroundColor3 = if session.you.locked then P.GOLD else P.BLUE
 	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else P.TEXT
 
@@ -1128,7 +1142,7 @@ Remotes.get("TradeInvite").OnClientEvent:Connect(function(new: any)
 			end
 		end
 	end
-	inviteText.Text = tostring(new.from) .. " wants to trade."
+	inviteText.Text = Strings.fmt("TRADE_INVITE_FMT", tostring(new.from))
 	invite.Visible = true
 	if string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
 		GuiService.SelectedObject = accept
@@ -1153,7 +1167,7 @@ local function addPrompt(other: Player, character: Model)
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TradePrompt"
-	prompt.ActionText = "Trade"
+	prompt.ActionText = Strings.t("TRADE_TITLE")
 	prompt.ObjectText = other.DisplayName
 	prompt.KeyboardKeyCode = Enum.KeyCode.T
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonR1
