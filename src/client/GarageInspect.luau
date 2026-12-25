@@ -647,7 +647,7 @@ function GarageInspect.buildDetail(
 	local activeName = customName or displayName
 
 	local flags = {}
-	table.insert(flags, string.format("Bed: %d / %d lbs (%d slots)", loadWeight, effCap, slots))
+	table.insert(flags, string.format(tr("GARAGE_BED_FMT"), loadWeight, effCap, slots))
 	table.insert(flags, towText)
 	if o.trailerHitched then
 		table.insert(flags, tr("GARAGE_TRAILER_HITCHED"))
@@ -1463,10 +1463,10 @@ local function renderPaintAndSkinsSection(
 			then SkinSwatches.matchPaint(entry.name, VehicleSkins)
 			else nil
 		local swatchLabel = if entry.requiresEntries
-			then "Codex " .. entry.requiresEntries
-			elseif entry.requiresDiscovery == "rush_orange" then "Rush"
-			elseif entry.requiresDiscovery then "Secret"
-			elseif entry.requiresItem then "Crate"
+			then string.format(tr("GARAGE_PAINT_CODEX_FMT"), tostring(entry.requiresEntries))
+			elseif entry.requiresDiscovery == "rush_orange" then tr("GARAGE_PAINT_RUSH")
+			elseif entry.requiresDiscovery then tr("GARAGE_PAINT_SECRET")
+			elseif entry.requiresItem then tr("GARAGE_PAINT_CRATE")
 			else entry.name
 		local swatch = makeActionButton(
 			swatchGridHolder,
@@ -1554,7 +1554,7 @@ local function renderPaintAndSkinsSection(
 	)
 	makeText(
 		skinPreviewBar,
-		activeSkin.note or "Cosmetic finish preview",
+		activeSkin.note or tr("GARAGE_SKIN_PREVIEW_DEFAULT"),
 		UDim2.new(1, -172, 0, 20),
 		UDim2.fromOffset(52, 28),
 		F.REGULAR,

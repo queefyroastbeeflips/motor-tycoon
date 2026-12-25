@@ -31,7 +31,6 @@ button.Position = UDim2.fromOffset(12, 240)
 button.Size = UDim2.fromOffset(110, 44)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 18
-button.Text = "Stats"
 button.Parent = gui
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
@@ -52,8 +51,10 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local BadgeHelper = require(script.Parent:WaitForChild("BadgeHelper"))
 local F = UiKit.FONTS
+button.Text = Strings.t("STATS_BUTTON")
 button.BackgroundColor3 = UiKit.PALETTE.BLUE
 button.TextColor3 = UiKit.PALETTE.TEXT
+UiKit.wireFeedback(button, "click")
 
 local function round(parent: Instance, radius: number?)
 	local c = Instance.new("UICorner")
@@ -128,7 +129,7 @@ local function text(
 end
 
 local titleLabel = text(frame, UDim2.new(0.55, -20, 0, 34), UDim2.fromOffset(14, 8), 22, true)
-titleLabel.Text = "Stats and Titles"
+titleLabel.Text = Strings.t("STATS_TITLE")
 titleLabel.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
@@ -193,9 +194,9 @@ local function makeTabButton(name: string, labelText: string, pos: UDim2): TextB
 	return tabBtn
 end
 
-local statsTabBtn = makeTabButton("StatsTab", "Stats", UDim2.fromOffset(0, 0))
+local statsTabBtn = makeTabButton("StatsTab", Strings.t("STATS_BUTTON"), UDim2.fromOffset(0, 0))
 local statsTabStroke = addStroke(statsTabBtn, UiKit.PALETTE.GOLD, 1.5, 0.2)
-local badgesTabBtn = makeTabButton("BadgesTab", "Badges", UDim2.new(0.5, 4, 0, 0))
+local badgesTabBtn = makeTabButton("BadgesTab", Strings.t("BADGES_TAB"), UDim2.new(0.5, 4, 0, 0))
 local badgesTabStroke = addStroke(badgesTabBtn, UiKit.PALETTE.ROW, 1, 0.4)
 
 statsTabBtn.NextSelectionLeft = statsTabBtn
@@ -247,15 +248,15 @@ local cardValues: { TextLabel } = {}
 local cardCaptions: { TextLabel } = {}
 for index, caption in
 	{
-		"Total earned",
-		"Wrecks stripped",
-		"Contracts done",
-		"Codex entries",
-		"Tier",
-		"Best streak",
-		"Best Speedway lap",
-		"Longest jump",
-		"Biggest sale",
+		Strings.t("STATS_CARD_EARNED"),
+		Strings.t("STATS_CARD_STRIPPED"),
+		Strings.t("STATS_CARD_CONTRACTS"),
+		Strings.t("STATS_CARD_CODEX"),
+		Strings.t("STATS_CARD_TIER"),
+		Strings.t("STATS_CARD_STREAK"),
+		Strings.t("STATS_CARD_LAP"),
+		Strings.t("STATS_CARD_JUMP"),
+		Strings.t("STATS_CARD_SALE"),
 	}
 do
 	local pal = UiKit.PALETTE
@@ -362,14 +363,14 @@ end
 
 local skillsQuickBtn = makeSeasonQuickBtn(
 	"SkillsQuickBtn",
-	"Skills",
+	Strings.t("STATS_QUICK_SKILLS"),
 	UDim2.new(1, -150, 0, 3),
 	"SkillsUi",
 	"ToggleSkills"
 )
 local legacyQuickBtn = makeSeasonQuickBtn(
 	"LegacyQuickBtn",
-	"Legacy",
+	Strings.t("STATS_QUICK_LEGACY"),
 	UDim2.new(1, -74, 0, 3),
 	"LegacyUi",
 	"ToggleLegacy"
@@ -488,8 +489,8 @@ local function refreshSeasonSection()
 		else 0
 	local milestone = Legacy.milestone(starsCount)
 	seasonHeaderLabel.Text = if milestone > 0
-		then string.format("Season 1 Progress  |  Legacy Stars: %d (M%d)", starsCount, milestone)
-		else string.format("Season 1 Progress  |  Legacy Stars: %d", starsCount)
+		then Strings.fmt("STATS_SEASON_MILESTONE_FMT", starsCount, milestone)
+		else Strings.fmt("STATS_SEASON_PROGRESS_FMT", starsCount)
 
 	for _, entry in skillRows do
 		local rawCount = player:GetAttribute("SkillCount_" .. entry.skill.id)
@@ -511,7 +512,7 @@ local function refreshSeasonSection()
 		entry.titleLabel.Text = SkillRanks.title(entry.skill, rank)
 		entry.titleLabel.TextColor3 = if maxed then pal.GOLD else pal.TEXT
 		entry.countLabel.Text = if maxed
-			then string.format("%s (Max)", formatCount(count))
+			then Strings.fmt("STATS_SKILL_MAX_FMT", formatCount(count))
 			else string.format(
 				"%s / %s",
 				formatCount(count),
@@ -948,6 +949,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 		retry.Text = Strings.t("RETRY")
 		retry.Parent = box
 		round(retry, 8)
+		UiKit.wireFeedback(retry, "click")
 		retry.Activated:Connect(function()
 			requestOpen()
 			render(lastState)
@@ -1154,7 +1156,7 @@ local function updateTabChrome(badgeStats: { [string]: any }?)
 	bodyScroll.Visible = onStats
 	badgeScroll.Visible = not onStats
 
-	titleLabel.Text = if onStats then "Stats and Titles" else "Badges"
+	titleLabel.Text = if onStats then Strings.t("STATS_TITLE") else Strings.t("BADGES_TAB")
 
 	statsTabBtn.BackgroundColor3 = if onStats then pal.ROW_ACTIVE else pal.CARD
 	statsTabBtn.TextColor3 = if onStats then pal.TEXT else pal.MUTED
@@ -1170,9 +1172,9 @@ local function updateTabChrome(badgeStats: { [string]: any }?)
 
 	if badgeStats then
 		local earnedCount, totalCount = BadgeHelper.countEarned(badgeStats)
-		badgesTabBtn.Text = string.format("Badges (%d/%d)", earnedCount, totalCount)
+		badgesTabBtn.Text = Strings.fmt("BADGES_TAB_COUNT_FMT", earnedCount, totalCount)
 	else
-		badgesTabBtn.Text = "Badges"
+		badgesTabBtn.Text = Strings.t("BADGES_TAB")
 	end
 end
 
@@ -1220,7 +1222,7 @@ render = function(state: any)
 				tostring(state.bestStreak or 0),
 				if typeof(state.bestLap) == "number" then LapRun.format(state.bestLap) else "-",
 				if typeof(state.bestJump) == "number"
-					then string.format("%d studs", state.bestJump)
+					then Strings.fmt("STATS_BEST_JUMP_FMT", state.bestJump)
 					else "-",
 				if typeof(state.bestSale) == "number" then money(state.bestSale) else "-",
 			}
@@ -1246,16 +1248,16 @@ render = function(state: any)
 					row.TextTruncate = Enum.TextTruncate.AtEnd
 					row.TextXAlignment = Enum.TextXAlignment.Left
 					local tag = if title.id == state.selected
-						then "[Worn]"
-						elseif title.earned then "[Earned]"
-						else "[Locked]"
+						then Strings.t("STATS_TITLE_WORN")
+						elseif title.earned then Strings.t("STATS_TITLE_EARNED")
+						else Strings.t("STATS_TITLE_LOCKED")
 					row.Text = string.format(
 						"  %s %s  -  %s",
 						tag,
 						title.name,
 						if title.id == state.selected
-							then "Equipped"
-							elseif title.earned then "Tap to wear"
+							then Strings.t("STATS_TITLE_EQUIPPED")
+							elseif title.earned then Strings.t("STATS_TITLE_TAP_WEAR")
 							else title.how
 					)
 					row:SetAttribute("TitleId", title.id)
@@ -1265,6 +1267,9 @@ render = function(state: any)
 					rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 					rowLimit.Parent = row
 					round(row, 6)
+					if title.earned then
+						UiKit.wireFeedback(row, "click")
+					end
 					row.Activated:Connect(function()
 						if title.earned then
 							Remotes.get("TitleAction"):FireServer("select", title.id)
@@ -1308,7 +1313,7 @@ render = function(state: any)
 				badgeGridHost.Visible = true
 				local resolved = badgeStats :: { [string]: any }
 				local earnedCount, totalCount = BadgeHelper.countEarned(resolved)
-				badgeSummaryText.Text = string.format("Unlocked: %d / %d", earnedCount, totalCount)
+				badgeSummaryText.Text = Strings.fmt("BADGES_UNLOCKED_FMT", earnedCount, totalCount)
 				summaryFill.Size =
 					UDim2.fromScale(math.clamp(earnedCount / math.max(1, totalCount), 0, 1), 1)
 				applyBadgeGridMetrics()

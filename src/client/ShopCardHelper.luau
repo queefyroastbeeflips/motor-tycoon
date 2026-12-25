@@ -21,7 +21,7 @@ local ShopCardHelper = {}
 
 ShopCardHelper.MIN_TOUCH_TARGET = 44
 ShopCardHelper.MIN_TEXT_SIZE = UiKit.MIN_BODY_TEXT
-ShopCardHelper.CONFIRM_LABEL = "Confirm?"
+ShopCardHelper.CONFIRM_LABEL = Strings.t("SHOP_CONFIRM")
 ShopCardHelper.ROW_OWNED_BG = Color3.fromRGB(36, 44, 42)
 ShopCardHelper.ROW_LOCKED_BG = Color3.fromRGB(36, 38, 48)
 ShopCardHelper.SHORT_BTN_BG = Color3.fromRGB(96, 80, 54)
