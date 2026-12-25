@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Motion = require(script.Parent:WaitForChild("Motion"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local HIDE_WITHIN = 14
@@ -33,13 +34,17 @@ beam.Width0 = 0.6
 beam.Width1 = 0.6
 beam.FaceCamera = true
 beam.LightEmission = 0.6
-beam.Color = ColorSequence.new(Color3.fromRGB(255, 200, 70))
+beam.Color = ColorSequence.new(UiKit.PALETTE.GOLD)
 beam.Transparency = NumberSequence.new(0.35)
 beam.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 beam.TextureMode = Enum.TextureMode.Wrap
 beam.TextureLength = 4
 beam.Enabled = false
 beam.Parent = anchor
+
+UiKit.onPaletteChanged(function()
+	beam.Color = ColorSequence.new(UiKit.PALETTE.GOLD)
+end)
 
 local clock = 0
 RunService.Heartbeat:Connect(function(dt: number)

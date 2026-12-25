@@ -7,7 +7,6 @@ local Workspace = game:GetService("Workspace")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Helper = require(script.Parent:WaitForChild("WeeklyBoardHelper"))
-local P = UiKit.PALETTE
 
 local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
@@ -20,16 +19,16 @@ local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(1, 0)
 label.Position = UDim2.new(1, -194, 0, 46)
 label.Size = UDim2.fromOffset(146, 28)
-label.BackgroundColor3 = P.CARD
+label.BackgroundColor3 = UiKit.PALETTE.CARD
 label.BackgroundTransparency = 0.15
-label.TextColor3 = Color3.fromRGB(95, 215, 240)
+label.TextColor3 = UiKit.PALETTE.INFO_TEXT
 label.Font = UiKit.FONTS.BOLD
-label.TextSize = 13
+label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
 label.Visible = false
 label.Parent = gui
 Instance.new("UICorner", label).CornerRadius = UDim.new(0, 8)
 local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(95, 215, 240)
+stroke.Color = UiKit.PALETTE.INFO_TEXT
 stroke.Thickness = 1.2
 stroke.Transparency = 0.35
 stroke.Parent = label
@@ -37,6 +36,17 @@ local pad = Instance.new("UIPadding")
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.CARD
+	label.TextColor3 = pal.INFO_TEXT
+	stroke.Color = pal.INFO_TEXT
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function updatePosition()
 	local cam = Workspace.CurrentCamera

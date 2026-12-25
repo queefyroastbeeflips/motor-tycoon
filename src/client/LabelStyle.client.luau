@@ -8,9 +8,10 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local LegacyHelper = require(script.Parent:WaitForChild("LegacyHelper"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local INK = Color3.fromRGB(24, 28, 36)
 local STYLED = "LabelStyled"
+local styledInkLabels: { TextLabel } = {}
 
 local function plainBlack(c: Color3): boolean
 	return c.R < 0.05 and c.G < 0.05 and c.B < 0.05
@@ -24,13 +25,14 @@ local function polish(label: TextLabel)
 	if label.Font == Enum.Font.SourceSans or label.Font == Enum.Font.Legacy then
 		label.Font = Enum.Font.GothamBold
 	end
-	if not label.TextScaled and label.TextSize < 14 then
-		label.TextSize = 14
+	if not label.TextScaled and label.TextSize < UiKit.MIN_READABLE_TEXT then
+		label.TextSize = UiKit.MIN_READABLE_TEXT
 	end
 	if label.BackgroundTransparency < 0.95 then
 		if plainBlack(label.BackgroundColor3) then
-			label.BackgroundColor3 = INK
+			label.BackgroundColor3 = UiKit.PALETTE.INK
 			label.BackgroundTransparency = math.min(label.BackgroundTransparency, 0.15)
+			table.insert(styledInkLabels, label)
 		end
 		if not label:FindFirstChildOfClass("UICorner") then
 			local corner = Instance.new("UICorner")
@@ -51,6 +53,18 @@ local function polish(label: TextLabel)
 		label.TextStrokeTransparency = 0.6
 	end
 end
+
+UiKit.onPaletteChanged(function()
+	local ink = UiKit.PALETTE.INK
+	for i = #styledInkLabels, 1, -1 do
+		local lbl = styledInkLabels[i]
+		if lbl.Parent then
+			lbl.BackgroundColor3 = ink
+		else
+			table.remove(styledInkLabels, i)
+		end
+	end
+end)
 
 local function baseTextOf(label: TextLabel): string
 	local stored = label:GetAttribute("BaseLabelText")

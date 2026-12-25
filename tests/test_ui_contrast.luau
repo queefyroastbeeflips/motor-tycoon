@@ -633,4 +633,42 @@ do
 		string.find(comboSrc, "Motion.isReduced(player)", 1, true) ~= nil,
 		"Combo.client.luau checks Motion.isReduced(player) on pop and fade"
 	)
+
+	-- G107: World marker, prompt & label live palette / high-contrast stroke pass
+	for _, scriptName in
+		{
+			"Guide.client.luau",
+			"GuideBeam.client.luau",
+			"NightWreckMarker.client.luau",
+			"WeatherChip.client.luau",
+			"WinchMarkers.client.luau",
+			"LabelStyle.client.luau",
+		}
+	do
+		local mrkSrc = CLIENT_SOURCES[scriptName]
+		check(mrkSrc ~= nil, "G107 source present: " .. scriptName)
+		if mrkSrc then
+			check(
+				string.find(mrkSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(mrkSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses live UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+	local nightSrc = CLIENT_SOURCES["NightWreckMarker.client.luau"] or ""
+	local weatherSrc = CLIENT_SOURCES["WeatherChip.client.luau"] or ""
+	check(
+		string.find(nightSrc, "TextSize = 13", 1, true) == nil
+			and string.find(nightSrc, "INFO_TEXT", 1, true) ~= nil,
+		"NightWreckMarker uses >= 14 px text and INFO_TEXT"
+	)
+	check(
+		string.find(weatherSrc, "TextSize = 13", 1, true) == nil,
+		"WeatherChip uses >= 14 px text"
+	)
+	local winchMarkerSrc = CLIENT_SOURCES["WinchMarkers.client.luau"] or ""
+	check(
+		string.find(winchMarkerSrc, 'Instance.new("UIStroke")', 1, true) ~= nil,
+		"WinchMarkers adds high-contrast UIStroke border on StuckTag"
+	)
 end

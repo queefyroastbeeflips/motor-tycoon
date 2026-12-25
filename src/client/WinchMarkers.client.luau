@@ -10,14 +10,14 @@ local Workspace = game:GetService("Workspace")
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
 local PREFIX = "Stranded_"
 local MAX_DISTANCE = 400
 
-local tags: { [Model]: { gui: BillboardGui, label: TextLabel, outline: Highlight } } = {}
+local tags: { [Model]: { gui: BillboardGui, label: TextLabel, stroke: UIStroke, outline: Highlight } } =
+	{}
 
 local function rootPosition(): Vector3?
 	local character = player.Character
@@ -29,10 +29,11 @@ local function mark(model: Model)
 	if tags[model] or not model.PrimaryPart then
 		return
 	end
+	local pal = UiKit.PALETTE
 	local outline = Instance.new("Highlight")
 	outline.Name = "StuckOutline"
 	outline.FillTransparency = 1
-	outline.OutlineColor = Color3.fromRGB(255, 190, 60)
+	outline.OutlineColor = pal.GOLD
 	outline.OutlineTransparency = 0.2
 	outline.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	outline.Parent = model
@@ -47,20 +48,40 @@ local function mark(model: Model)
 	gui.Parent = model.PrimaryPart
 
 	local label = Instance.new("TextLabel")
-	label.BackgroundColor3 = P.INK
+	label.BackgroundColor3 = pal.INK
 	label.BackgroundTransparency = 0.25
 	label.Size = UDim2.fromScale(1, 1)
-	label.TextColor3 = Color3.fromRGB(255, 190, 60)
+	label.TextColor3 = pal.GOLD
 	label.Font = F.BOLD
-	label.TextSize = UiKit.fontSize(14)
+	label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
 	label.Text = Strings.t("WINCH_STUCK")
 	label.Parent = gui
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = label
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = pal.GOLD
+	stroke.Thickness = 1.2
+	stroke.Transparency = 0.3
+	stroke.Parent = label
 
-	tags[model] = { gui = gui, label = label, outline = outline }
+	tags[model] = { gui = gui, label = label, stroke = stroke, outline = outline }
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	for _, tag in tags do
+		tag.outline.OutlineColor = pal.GOLD
+		tag.label.BackgroundColor3 = pal.INK
+		tag.label.TextColor3 = pal.GOLD
+		tag.stroke.Color = pal.GOLD
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function watch(folder: Instance)
 	for _, child in folder:GetChildren() do

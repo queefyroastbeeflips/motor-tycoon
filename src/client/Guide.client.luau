@@ -14,7 +14,6 @@ local GuideHelper = require(script.Parent:WaitForChild("GuideHelper"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -36,9 +35,9 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local marker = Instance.new("TextLabel")
 marker.AnchorPoint = Vector2.new(0.5, 0.5)
 marker.Size = UDim2.fromOffset(150, 50)
-marker.BackgroundColor3 = P.INK
+marker.BackgroundColor3 = UiKit.PALETTE.INK
 marker.BackgroundTransparency = 0.08
-marker.TextColor3 = P.GOLD
+marker.TextColor3 = UiKit.PALETTE.GOLD
 marker.Font = F.BOLD
 marker.TextScaled = true
 marker.Visible = false
@@ -46,12 +45,12 @@ marker.Parent = gui
 local markerStroke = Instance.new("UIStroke")
 markerStroke.Name = "GuideHighlightStroke"
 markerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-markerStroke.Color = P.GOLD
+markerStroke.Color = UiKit.PALETTE.GOLD
 markerStroke.Parent = marker
-GuideHelper.highlightTarget(marker, Motion.isReduced(player), P.GOLD, 0, 2)
+GuideHelper.highlightTarget(marker, Motion.isReduced(player), UiKit.PALETTE.GOLD, 0, 2)
 local markerLimit = Instance.new("UITextSizeConstraint")
 markerLimit.MaxTextSize = 14
-markerLimit.MinTextSize = 10
+markerLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 markerLimit.Parent = marker
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
@@ -66,7 +65,7 @@ overlay.Active = false
 overlay.AnchorPoint = Vector2.new(0.5, 0)
 overlay.Position = UDim2.new(0.5, 0, 0, 62)
 overlay.Size = UDim2.fromOffset(360, 94)
-overlay.BackgroundColor3 = P.INK
+overlay.BackgroundColor3 = UiKit.PALETTE.INK
 overlay.BackgroundTransparency = 0.08
 overlay.Visible = false
 overlay.Parent = gui
@@ -78,9 +77,11 @@ oCorner.Parent = overlay
 local oStroke = Instance.new("UIStroke")
 oStroke.Name = "GuideHighlightStroke"
 oStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-oStroke.Color = P.GOLD
+oStroke.Color = UiKit.PALETTE.GOLD
 oStroke.Parent = overlay
-GuideHelper.highlightTarget(overlay, Motion.isReduced(player), P.GOLD, 0, 1.5)
+GuideHelper.highlightTarget(overlay, Motion.isReduced(player), UiKit.PALETTE.GOLD, 0, 1.5)
+
+local overlayPaletteSync: (() -> ())? = nil
 
 do
 	local stepLabel = Instance.new("TextLabel")
@@ -90,7 +91,7 @@ do
 	stepLabel.TextXAlignment = Enum.TextXAlignment.Left
 	stepLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	stepLabel.Font = F.BOLD
-	stepLabel.TextColor3 = P.GOLD
+	stepLabel.TextColor3 = UiKit.PALETTE.GOLD
 	stepLabel.TextScaled = true
 	stepLabel.Active = false
 	stepLabel.Parent = overlay
@@ -108,12 +109,12 @@ do
 	bodyLabel.TextWrapped = true
 	bodyLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	bodyLabel.Font = F.REGULAR
-	bodyLabel.TextColor3 = P.TEXT
+	bodyLabel.TextColor3 = UiKit.PALETTE.TEXT
 	bodyLabel.TextScaled = true
 	bodyLabel.Active = false
 	bodyLabel.Parent = overlay
 	local bLimit = Instance.new("UITextSizeConstraint")
-	bLimit.MaxTextSize = 13
+	bLimit.MaxTextSize = UiKit.MIN_READABLE_TEXT
 	bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	bLimit.Parent = bodyLabel
 
@@ -128,7 +129,7 @@ do
 		local dot = Instance.new("Frame")
 		dot.Size = UDim2.fromOffset(18, 5)
 		dot.Position = UDim2.fromOffset((i - 1) * 24, 0)
-		dot.BackgroundColor3 = P.DISABLED
+		dot.BackgroundColor3 = UiKit.PALETTE.DISABLED
 		dot.Active = false
 		dot.Parent = dotsRow
 		local dCorner = Instance.new("UICorner")
@@ -142,9 +143,9 @@ do
 	nextBtn.AnchorPoint = Vector2.new(1, 0)
 	nextBtn.Size = UDim2.fromOffset(92, 44)
 	nextBtn.Position = UDim2.new(1, -6, 0, 4)
-	nextBtn.BackgroundColor3 = P.BLUE
+	nextBtn.BackgroundColor3 = UiKit.PALETTE.BLUE
 	nextBtn.Font = F.BOLD
-	nextBtn.TextColor3 = P.TEXT
+	nextBtn.TextColor3 = UiKit.PALETTE.TEXT
 	nextBtn.TextScaled = true
 	nextBtn.Text = Strings.t("NEXT")
 	nextBtn.Parent = overlay
@@ -161,9 +162,9 @@ do
 	skipBtn.AnchorPoint = Vector2.new(1, 1)
 	skipBtn.Size = UDim2.fromOffset(92, 44)
 	skipBtn.Position = UDim2.new(1, -6, 1, -4)
-	skipBtn.BackgroundColor3 = P.ROW
+	skipBtn.BackgroundColor3 = UiKit.PALETTE.ROW
 	skipBtn.Font = F.BODY
-	skipBtn.TextColor3 = P.MUTED
+	skipBtn.TextColor3 = UiKit.PALETTE.MUTED
 	skipBtn.TextScaled = true
 	skipBtn.Text = Strings.t("SKIP")
 	skipBtn.Parent = overlay
@@ -179,6 +180,25 @@ do
 	local manualStep = false
 	local skipped = false
 	local currentGoalId: string? = nil
+
+	local function syncOverlayColors()
+		local pal = UiKit.PALETTE
+		overlay.BackgroundColor3 = pal.INK
+		oStroke.Color = pal.GOLD
+		stepLabel.TextColor3 = pal.GOLD
+		bodyLabel.TextColor3 = pal.TEXT
+		nextBtn.BackgroundColor3 = pal.BLUE
+		nextBtn.TextColor3 = pal.TEXT
+		skipBtn.BackgroundColor3 = pal.ROW
+		skipBtn.TextColor3 = pal.MUTED
+		for i, dot in dots do
+			dot.BackgroundColor3 = if i == currentStep
+				then pal.GOLD
+				elseif i < currentStep then pal.GREEN
+				else pal.DISABLED
+		end
+	end
+	overlayPaletteSync = syncOverlayColors
 
 	local function layoutOverlay()
 		local cam = workspace.CurrentCamera
@@ -225,13 +245,14 @@ do
 		nextBtn.Text = if GuideHelper.nextStepId(step.id) == nil
 			then Strings.t("DONE")
 			else Strings.t("NEXT")
+		local pal = UiKit.PALETTE
 		for i, dot in dots do
 			dot.BackgroundColor3 = if i == currentStep
-				then P.GOLD
-				elseif i < currentStep then P.GREEN
-				else P.DISABLED
+				then pal.GOLD
+				elseif i < currentStep then pal.GREEN
+				else pal.DISABLED
 		end
-		GuideHelper.highlightTarget(overlay, Motion.isReduced(player), P.GOLD, elapsed, 1.5)
+		GuideHelper.highlightTarget(overlay, Motion.isReduced(player), pal.GOLD, elapsed, 1.5)
 	end
 
 	local function syncFromGuide()
@@ -378,7 +399,7 @@ ringPart.CanCollide = false
 ringPart.CanQuery = false
 ringPart.CanTouch = false
 ringPart.Material = Enum.Material.Neon
-ringPart.Color = P.GOLD
+ringPart.Color = UiKit.PALETTE.GOLD
 ringPart.Transparency = 1
 ringPart.Size = Vector3.new(0.25, 8, 8)
 ringPart.Parent = workspace
@@ -388,17 +409,33 @@ pointer.BackgroundTransparency = 1
 pointer.Size = UDim2.fromScale(1, 1)
 pointer.Font = Enum.Font.GothamBlack
 pointer.TextSize = 52
-pointer.TextColor3 = Color3.fromRGB(255, 205, 60)
+pointer.TextColor3 = UiKit.PALETTE.GOLD
 pointer.TextStrokeTransparency = 0
 pointer.Text = "\u{25BC}"
 pointer.Parent = beacon
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	marker.BackgroundColor3 = pal.INK
+	marker.TextColor3 = pal.GOLD
+	markerStroke.Color = pal.GOLD
+	ringPart.Color = pal.GOLD
+	pointer.TextColor3 = pal.GOLD
+	if overlayPaletteSync then
+		overlayPaletteSync()
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 RunService.RenderStepped:Connect(function()
 	local now = os.clock()
 	local reduced = Motion.isReduced(player)
 	local elapsed = math.max(0, now - sessionStartedAt)
 	if overlay.Visible then
-		GuideHelper.syncOutline(oStroke, elapsed, reduced, P.GOLD, 1.5)
+		GuideHelper.syncOutline(oStroke, elapsed, reduced, UiKit.PALETTE.GOLD, 1.5)
 	end
 
 	local goal = player:GetAttribute("GuideTarget")
@@ -467,7 +504,7 @@ RunService.RenderStepped:Connect(function()
 	end
 	local short = size.Y < 500
 	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(128, 42)
-	marker.TextSize = if short then 13 else 14
+	marker.TextSize = UiKit.MIN_READABLE_TEXT
 	if short then
 		-- Phones: the banner is at the top, the carry line and thumbstick at the bottom.
 		y = math.clamp(y, size.Y * 0.42, size.Y * 0.66)
@@ -481,7 +518,7 @@ RunService.RenderStepped:Connect(function()
 		markerStroke,
 		math.max(0, os.clock() - sessionStartedAt),
 		Motion.isReduced(player),
-		P.GOLD,
+		UiKit.PALETTE.GOLD,
 		2
 	)
 end)
