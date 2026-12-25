@@ -191,6 +191,8 @@ local errorText: string? = nil
 local armedReroll: number? = nil
 local pendingToken = 0
 local primaryControl: GuiObject? = nil
+local messageControl: GuiObject? = nil
+local rowFocusControls: { { reroll: TextButton, claim: TextButton } } = {}
 
 local render: () -> ()
 
@@ -264,6 +266,7 @@ local function addMessageCard(
 		)
 		btn.Activated:Connect(onAction)
 		primaryControl = btn
+		messageControl = btn
 	end
 end
 
@@ -381,11 +384,14 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	if not primaryControl and (claimState.ready or rerollState.canSwap) then
 		primaryControl = if claimState.ready then claimBtn else rerollBtn
 	end
+	table.insert(rowFocusControls, { reroll = rerollBtn, claim = claimBtn })
 end
 
 render = function()
 	clearList()
 	primaryControl = nil
+	messageControl = nil
+	table.clear(rowFocusControls)
 
 	local boardState = JobsHelper.resolveBoardState({
 		isLoading = isLoading,
@@ -424,6 +430,25 @@ render = function()
 			then "1 free reroll left (0 progress)"
 			else "Daily reroll used"
 		footerLabel.Text = formatResetCountdown() .. "  •  " .. rerollNote
+	end
+
+	if messageControl then
+		closeButton.NextSelectionDown = messageControl :: any
+		messageControl.NextSelectionUp = closeButton :: any
+	elseif #rowFocusControls > 0 then
+		closeButton.NextSelectionDown = (primaryControl or rowFocusControls[1].claim) :: any
+		for i, entry in rowFocusControls do
+			entry.reroll.NextSelectionRight = entry.claim :: any
+			entry.claim.NextSelectionLeft = entry.reroll :: any
+			local prevRow = if i > 1 then rowFocusControls[i - 1] else nil
+			local nextRow = if i < #rowFocusControls then rowFocusControls[i + 1] else nil
+			entry.reroll.NextSelectionUp = (if prevRow then prevRow.reroll else closeButton) :: any
+			entry.claim.NextSelectionUp = (if prevRow then prevRow.claim else closeButton) :: any
+			entry.reroll.NextSelectionDown = (if nextRow then nextRow.reroll else nil) :: any
+			entry.claim.NextSelectionDown = (if nextRow then nextRow.claim else nil) :: any
+		end
+	else
+		closeButton.NextSelectionDown = nil :: any
 	end
 
 	if

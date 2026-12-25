@@ -35,16 +35,12 @@ frame.Size = UDim2.fromOffset(520, 420)
 frame.BackgroundColor3 = initPal.INK
 frame.Visible = false
 frame.Parent = gui
+local firstFocusControl: GuiObject? = nil
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
-	for _, d in frame:GetDescendants() do
-		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
-			return d
-		end
-	end
-	return frame:FindFirstChild("Close") :: GuiObject?
+	return firstFocusControl or frame:FindFirstChild("Close") :: GuiObject?
 end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
@@ -151,6 +147,8 @@ local function render()
 	local iconSize = if compact then 40 else 44
 	local textX = if compact then 54 else 60
 	local order = 0
+	local focusItems: { GuiObject } = { close }
+	local firstActionControl: GuiObject? = nil
 	-- Upgrades built from wreck parts (flag recipes; the server sends no rows while it is off). Shown first.
 	local keyValue = player:GetAttribute("BarnKeys")
 	if typeof(keyValue) == "number" then
@@ -242,6 +240,10 @@ local function render()
 			button.Activated:Connect(function()
 				Remotes.get("PartsAction"):FireServer("build", recipe.id)
 			end)
+		end
+		table.insert(focusItems, button)
+		if not firstActionControl then
+			firstActionControl = button
 		end
 	end
 	for _, slot in Parts.SLOTS do
@@ -382,15 +384,42 @@ local function render()
 					Remotes.get("PartsAction"):FireServer("buy", part.id)
 				end)
 			end
+			table.insert(focusItems, button)
+			if not firstActionControl then
+				firstActionControl = button
+			end
 		end
 	end
+	UiKit.wireFocusOrder(focusItems, 1, false)
+	firstFocusControl = firstActionControl or close
 	if
 		frame.Visible
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = close
+		GuiService.SelectedObject = firstFocusControl or close
 	end
+end
+
+do
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		if camera then
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				if frame.Visible then
+					render()
+				end
+			end)
+		end
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
 end
 
 player:GetAttributeChangedSignal("BarnKeys"):Connect(render)

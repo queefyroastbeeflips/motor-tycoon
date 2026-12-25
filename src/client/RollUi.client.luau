@@ -167,12 +167,12 @@ UiKit.focusOnOpen(frame, function()
 end)
 
 -- All the odds must be readable before rolling, so a short screen (phone) gets tighter rows while staying clear of CarryHud.
+UiKit.fit(frame, 460, 440)
 do
 	local camera = workspace.CurrentCamera
 	if camera then
 		local function layout()
 			local short = camera.ViewportSize.Y < 500
-			UiKit.fit(frame, 460, 440)
 			bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
 			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
 			list.Position = UDim2.fromOffset(14, if short then 54 else 82)
@@ -252,6 +252,11 @@ end)
 render = function()
 	local pal = UiKit.PALETTE
 	retryButton.Visible = false
+	close.NextSelectionLeft = nil :: any
+	close.NextSelectionDown = rollButton :: any
+	rollButton.NextSelectionUp = close :: any
+	retryButton.NextSelectionUp = close :: any
+	retryButton.NextSelectionDown = rollButton :: any
 	if errorText then
 		crateId = nil
 		for _, tab in tabs do
@@ -261,6 +266,8 @@ render = function()
 		odds.TextColor3 = pal.ERROR
 		odds.Text = "Error: " .. errorText
 		retryButton.Visible = true
+		close.NextSelectionDown = retryButton :: any
+		rollButton.NextSelectionUp = retryButton :: any
 		rollButton.Text = "Unavailable"
 		rollButton.AutoButtonColor = false
 		rollButton.BackgroundColor3 = pal.DISABLED
@@ -303,12 +310,25 @@ render = function()
 	end
 	local crate = state.crates[selected] or state.crates[1]
 	crateId = crate.id
+	local visibleTabs: { TextButton } = {}
 	for i, tab in tabs do
 		local other = state.crates[i]
 		tab.Visible = other ~= nil
 		tab.Text = if other then other.tab else ""
 		tab.BackgroundColor3 = if i == selected then pal.BLUE else pal.ROW
 		tab.TextColor3 = pal.TEXT
+		if other ~= nil then
+			table.insert(visibleTabs, tab)
+		end
+	end
+	for idx, tab in visibleTabs do
+		tab.NextSelectionLeft = (if idx > 1 then visibleTabs[idx - 1] else nil) :: any
+		tab.NextSelectionRight = (if idx < #visibleTabs then visibleTabs[idx + 1] else close) :: any
+		tab.NextSelectionDown = rollButton :: any
+	end
+	if #visibleTabs > 0 then
+		close.NextSelectionLeft = visibleTabs[#visibleTabs] :: any
+		rollButton.NextSelectionUp = (visibleTabs[selected] or visibleTabs[1]) :: any
 	end
 	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
 	odds.TextColor3 = pal.TEXT

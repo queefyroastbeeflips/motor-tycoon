@@ -32,16 +32,12 @@ frame.Parent = gui
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 end)
+local firstFocusControl: GuiObject? = nil
 UiKit.fit(frame, 540, 470)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
-	for _, d in frame:GetDescendants() do
-		if d:IsA("GuiButton") and d.Visible and d.Name ~= "Close" then
-			return d
-		end
-	end
-	return frame:FindFirstChild("Close") :: GuiObject?
+	return firstFocusControl or frame:FindFirstChild("Close") :: GuiObject?
 end)
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
@@ -142,8 +138,9 @@ end
 
 local render
 
-local function renderChips()
+local function renderChips(): { GuiObject }
 	local pal = UiKit.PALETTE
+	local chipButtons: { GuiObject } = {}
 	for _, child in chips:GetChildren() do
 		if child:IsA("TextButton") then
 			child:Destroy()
@@ -169,12 +166,16 @@ local function renderChips()
 			selected = slot
 			render()
 		end)
+		table.insert(chipButtons, chip)
 	end
+	UiKit.wireFocusOrder(chipButtons, 4, false)
+	return chipButtons
 end
 
 function render()
 	local pal = UiKit.PALETTE
-	renderChips()
+	local chipButtons = renderChips()
+	local listButtons: { GuiObject } = {}
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -203,6 +204,7 @@ function render()
 	clear.Activated:Connect(function()
 		Remotes.get("DecorAction"):FireServer("place", selected, "")
 	end)
+	table.insert(listButtons, clear)
 
 	for i, item in Decor.LIST do
 		local owned = state.owned[item.id] == true
@@ -254,13 +256,28 @@ function render()
 				Remotes.get("DecorAction"):FireServer("buy", item.id)
 			end)
 		end
+		table.insert(listButtons, button)
 	end
+	UiKit.wireFocusOrder(listButtons, 1, false)
+	if #chipButtons > 0 then
+		for i = 1, math.min(4, #chipButtons) do
+			chipButtons[i].NextSelectionUp = close :: any
+		end
+		for i = 5, #chipButtons do
+			chipButtons[i].NextSelectionDown = clear :: any
+		end
+		local topRight = chipButtons[math.min(4, #chipButtons)]
+		close.NextSelectionLeft = topRight :: any
+		close.NextSelectionDown = topRight :: any
+		clear.NextSelectionUp = (chipButtons[5] or chipButtons[1]) :: any
+	end
+	firstFocusControl = chipButtons[1] or listButtons[1] or close
 	if
 		frame.Visible
 		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 		and not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(frame))
 	then
-		GuiService.SelectedObject = close
+		GuiService.SelectedObject = firstFocusControl or close
 	end
 end
 

@@ -305,6 +305,7 @@ function render()
 	local blocked = ModerationUiHelper.parseBlockedIds(player:GetAttribute("BlockedIds"))
 	local rl = ModerationUiHelper.rowLayout(currentRowWidth())
 	local shown = 0
+	local rowControls: { { rep: TextButton, mute: TextButton, blk: TextButton } } = {}
 
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
@@ -383,6 +384,7 @@ function render()
 				end
 			end)
 
+			table.insert(rowControls, { rep = rep, mute = muteBtn, blk = blk })
 			table.insert(focusItems, rep)
 			table.insert(focusItems, muteBtn)
 			table.insert(focusItems, blk)
@@ -402,6 +404,23 @@ function render()
 
 	table.insert(focusItems, close)
 	UiKit.wireFocusOrder(focusItems, 1, false)
+	for i, entry in rowControls do
+		entry.rep.NextSelectionRight = entry.mute :: any
+		entry.mute.NextSelectionLeft = entry.rep :: any
+		entry.mute.NextSelectionRight = entry.blk :: any
+		entry.blk.NextSelectionLeft = entry.mute :: any
+		local prevRow = if i > 1 then rowControls[i - 1] else nil
+		local nextRow = if i < #rowControls then rowControls[i + 1] else nil
+		entry.rep.NextSelectionUp = (if prevRow then prevRow.rep else nil) :: any
+		entry.mute.NextSelectionUp = (if prevRow then prevRow.mute else nil) :: any
+		entry.blk.NextSelectionUp = (if prevRow then prevRow.blk else nil) :: any
+		entry.rep.NextSelectionDown = (if nextRow then nextRow.rep else close) :: any
+		entry.mute.NextSelectionDown = (if nextRow then nextRow.mute else close) :: any
+		entry.blk.NextSelectionDown = (if nextRow then nextRow.blk else close) :: any
+	end
+	if #rowControls > 0 then
+		close.NextSelectionUp = rowControls[#rowControls].rep :: any
+	end
 	firstFocusControl = focusItems[1] or close
 end
 

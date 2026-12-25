@@ -1117,4 +1117,41 @@ if type(CLIENT_SOURCES) == "table" then
 			"GarageInspect live palette listener updates panel UIStroke and chrome"
 		)
 	end
+
+	-- 14. G108: UiKit.enforce, 360x640 fit, NextSelection*, focusOnOpen, and closeOnB across remaining modals.
+	local G108_MODALS = {
+		{ name = "JobsUi.client.luau", maxW = 480, maxH = 400 },
+		{ name = "RollUi.client.luau", maxW = 460, maxH = 440 },
+		{ name = "SettingsUi.client.luau", maxW = 380, maxH = 520 },
+		{ name = "ReportMenu.client.luau", maxW = 460, maxH = 400 },
+		{ name = "PartsUi.client.luau", maxW = 520, maxH = 420 },
+		{ name = "DecorUi.client.luau", maxW = 540, maxH = 470 },
+	}
+	for _, spec in G108_MODALS do
+		local modSrc = CLIENT_SOURCES[spec.name]
+		check(modSrc ~= nil, "G108 modal present: " .. spec.name)
+		local phoneFit = UiKit.fitRect(360, 640, spec.maxW, spec.maxH)
+		check(
+			phoneFit.fitsSafeArea == true,
+			spec.name .. " fits 360x640 mobile safe area (" .. spec.maxW .. "x" .. spec.maxH .. ")"
+		)
+		if modSrc then
+			local hasNextSel = string.find(modSrc, "NextSelection", 1, true) ~= nil
+				or string.find(modSrc, "UiKit.wireFocusOrder", 1, true) ~= nil
+			check(
+				string.find(modSrc, "UiKit.enforce(", 1, true) ~= nil
+					and string.find(modSrc, "UiKit.focusOnOpen(", 1, true) ~= nil
+					and string.find(modSrc, "UiKit.closeOnB(", 1, true) ~= nil
+					and hasNextSel,
+				spec.name
+					.. " wires UiKit.enforce, focusOnOpen, closeOnB, and NextSelection*/wireFocusOrder"
+			)
+		end
+	end
+	local rollSrc = CLIENT_SOURCES["RollUi.client.luau"] or ""
+	local _, rollFitCount = string.gsub(rollSrc, "UiKit%.fit%(frame", "")
+	check(
+		rollFitCount == 1,
+		"RollUi calls UiKit.fit once at init (not re-connecting listeners inside layout callback)"
+	)
 end
