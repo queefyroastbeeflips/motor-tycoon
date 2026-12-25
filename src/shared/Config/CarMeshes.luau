@@ -451,9 +451,53 @@ CarMeshes.SEAT = {
 CarMeshes.SEAT_Y = -0.7 -- seat centre height; the seat top is then -0.2, a seated head tops out near 3.0
 CarMeshes.SEAT_Z = -2.5 -- the plain block cab
 
+local function isUnsetAssetValue(rawId: unknown): boolean
+	if rawId == nil or rawId == 0 then
+		return true
+	end
+	if typeof(rawId) ~= "string" then
+		return false
+	end
+	local trimmed = string.match(rawId, "^%s*(.-)%s*$") or ""
+	return trimmed == ""
+		or string.match(trimmed, "^0+$") ~= nil
+		or string.match(trimmed, "^rbxassetid://0*$") ~= nil
+end
+
+-- Normalizes a populated Roblox asset ID (number, numeric string, or rbxassetid://<id>) into "rbxassetid://<id>",
+-- returning nil for unset placeholders (nil, "", 0, "0", "rbxassetid://0") or malformed values.
+function CarMeshes.normalizeAssetId(rawId: unknown): string?
+	if typeof(rawId) == "number" then
+		if
+			rawId == rawId
+			and rawId ~= math.huge
+			and rawId ~= -math.huge
+			and rawId > 0
+			and math.floor(rawId) == rawId
+		then
+			return "rbxassetid://" .. string.format("%.0f", rawId)
+		end
+		return nil
+	end
+	if typeof(rawId) ~= "string" then
+		return nil
+	end
+	local trimmed = string.match(rawId, "^%s*(.-)%s*$") or ""
+	local digits = string.match(trimmed, "^rbxassetid://([1-9]%d*)$")
+		or string.match(trimmed, "^([1-9]%d*)$")
+	return if digits ~= nil then "rbxassetid://" .. digits else nil
+end
+
+function CarMeshes.isValidAssetId(rawId: unknown): boolean
+	return CarMeshes.normalizeAssetId(rawId) ~= nil
+end
+
 -- Seat position for a vehicle: the fitted one when its mesh set is known, the plain cab's otherwise.
 function CarMeshes.seat(vehicleId: string, meshed: boolean): (number, number)
-	local entry = if meshed then CarMeshes.SEAT[CarMeshes.SET_OF[vehicleId] or ""] else nil
+	local setName = if meshed and typeof(vehicleId) == "string"
+		then CarMeshes.SET_OF[vehicleId]
+		else nil
+	local entry = if typeof(setName) == "string" then CarMeshes.SEAT[setName] else nil
 	return if entry then entry.y else CarMeshes.SEAT_Y, if entry then entry.z else CarMeshes.SEAT_Z
 end
 
@@ -461,15 +505,20 @@ end
 function CarMeshes.parts(
 	vehicleId: string
 ): { { name: string, id: string, size: { number }, center: { number } } }?
+	if typeof(vehicleId) ~= "string" or vehicleId == "" then
+		return nil
+	end
 	local ids = CarMeshes.IDS[vehicleId]
-	local geometry = CarMeshes.GEOMETRY[CarMeshes.SET_OF[vehicleId] or ""]
-	if not ids or not geometry then
+	local setName = CarMeshes.SET_OF[vehicleId]
+	local geometry = if typeof(setName) == "string" then CarMeshes.GEOMETRY[setName] else nil
+	if typeof(ids) ~= "table" or typeof(geometry) ~= "table" then
 		return nil
 	end
 	local list = {}
-	for name, id in ids do
+	for name, rawId in ids do
 		local g = geometry[name]
-		if g and id ~= "" then
+		local id = CarMeshes.normalizeAssetId(rawId)
+		if g and id ~= nil then
 			table.insert(list, { name = name, id = id, size = g.size, center = g.center })
 		end
 	end
@@ -477,6 +526,112 @@ function CarMeshes.parts(
 		return a.name < b.name
 	end)
 	return if #list > 0 then list else nil
+end
+
+-- Sorted list of expected mesh part names for a mapped vehicle (empty when unmapped).
+function CarMeshes.expectedParts(vehicleId: string): { string }
+	if typeof(vehicleId) ~= "string" or vehicleId == "" then
+		return {}
+	end
+	local setName = CarMeshes.SET_OF[vehicleId]
+	local geometry = if typeof(setName) == "string" then CarMeshes.GEOMETRY[setName] else nil
+	if typeof(geometry) ~= "table" then
+		return {}
+	end
+	local names: { string } = {}
+	for partName in geometry do
+		table.insert(names, partName)
+	end
+	table.sort(names)
+	return names
+end
+
+-- True when the vehicle maps to a geometry set and every expected part has a valid populated asset ID.
+function CarMeshes.isVehicleReady(vehicleId: string): boolean
+	local expected = CarMeshes.expectedParts(vehicleId)
+	if #expected == 0 then
+		return false
+	end
+	local ids = CarMeshes.IDS[vehicleId]
+	if typeof(ids) ~= "table" then
+		return false
+	end
+	for _, partName in expected do
+		if not CarMeshes.isValidAssetId(ids[partName]) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Pre-upload manifest readiness report across expectedVehicles (defaults to all SET_OF vehicles).
+function CarMeshes.readinessSummary(expectedVehicles: { string }?): {
+	total: number,
+	ready: { string },
+	unready: { string },
+	unmapped: { string },
+	invalid: { string },
+}
+	local targets: { string } = {}
+	if typeof(expectedVehicles) == "table" then
+		for _, vehicleId in expectedVehicles do
+			if typeof(vehicleId) == "string" and vehicleId ~= "" then
+				table.insert(targets, vehicleId)
+			end
+		end
+	else
+		for vehicleId in CarMeshes.SET_OF do
+			table.insert(targets, vehicleId)
+		end
+	end
+	table.sort(targets)
+
+	local ready: { string } = {}
+	local unready: { string } = {}
+	local unmapped: { string } = {}
+	local invalid: { string } = {}
+
+	for _, vehicleId in targets do
+		local setName = CarMeshes.SET_OF[vehicleId]
+		local geometry = if typeof(setName) == "string" then CarMeshes.GEOMETRY[setName] else nil
+		if typeof(geometry) ~= "table" then
+			table.insert(unmapped, vehicleId)
+		else
+			local ids = CarMeshes.IDS[vehicleId]
+			local allReady = true
+			if typeof(ids) ~= "table" then
+				allReady = false
+			else
+				for partName in geometry do
+					local raw = ids[partName]
+					if not CarMeshes.isValidAssetId(raw) then
+						allReady = false
+						if not isUnsetAssetValue(raw) then
+							table.insert(invalid, vehicleId .. "." .. partName)
+						end
+					end
+				end
+				for partName, raw in ids do
+					if geometry[partName] == nil and not isUnsetAssetValue(raw) then
+						table.insert(invalid, vehicleId .. "." .. tostring(partName))
+					end
+				end
+			end
+			if allReady then
+				table.insert(ready, vehicleId)
+			else
+				table.insert(unready, vehicleId)
+			end
+		end
+	end
+
+	return {
+		total = #targets,
+		ready = ready,
+		unready = unready,
+		unmapped = unmapped,
+		invalid = invalid,
+	}
 end
 
 return CarMeshes

@@ -245,16 +245,53 @@ for _, source in { VEHICLE_ICON, TOOL_ICON, MACHINE_ICON } do
 	end
 end
 
+-- Normalizes a populated Roblox asset ID (number, numeric string, or rbxassetid://<id>) into "rbxassetid://<id>",
+-- returning nil for unset placeholders (nil, "", 0, "0", "rbxassetid://0") or malformed values.
+function IconSheet.normalizeAssetId(rawId: unknown): string?
+	if typeof(rawId) == "number" then
+		if
+			rawId == rawId
+			and rawId ~= math.huge
+			and rawId ~= -math.huge
+			and rawId > 0
+			and math.floor(rawId) == rawId
+		then
+			return "rbxassetid://" .. string.format("%.0f", rawId)
+		end
+		return nil
+	end
+	if typeof(rawId) ~= "string" then
+		return nil
+	end
+	local trimmed = string.match(rawId, "^%s*(.-)%s*$") or ""
+	local digits = string.match(trimmed, "^rbxassetid://([1-9]%d*)$")
+		or string.match(trimmed, "^([1-9]%d*)$")
+	return if digits ~= nil then "rbxassetid://" .. digits else nil
+end
+
+function IconSheet.isValidAssetId(rawId: unknown): boolean
+	return IconSheet.normalizeAssetId(rawId) ~= nil
+end
+
+function IconSheet.resolvedSheetId(): string?
+	return IconSheet.normalizeAssetId(IconSheet.SHEET_ID)
+end
+
+function IconSheet.hasSheetId(): boolean
+	return IconSheet.resolvedSheetId() ~= nil
+end
+
 function IconSheet.hasTile(key: string): boolean
-	return IconSheet.TILES[key] ~= nil
+	return typeof(key) == "string" and IconSheet.TILES[key] ~= nil
 end
 
 function IconSheet.hasTag(key: string): boolean
-	return FALLBACK_TAG[key] ~= nil
+	return typeof(key) == "string" and FALLBACK_TAG[key] ~= nil
 end
 
 function IconSheet.rectFor(key: string): (number, number, number)
-	local coord = IconSheet.TILES[key] or IconSheet.TILES.Bolts
+	local coord = (if typeof(key) == "string" then IconSheet.TILES[key] else nil)
+		or IconSheet.TILES.Bolts
 	return coord.col * IconSheet.TILE_SIZE, coord.row * IconSheet.TILE_SIZE, IconSheet.TILE_SIZE
 end
 
@@ -333,21 +370,21 @@ function IconSheet.keyForInventory(kind: string, id: string?): string
 end
 
 function IconSheet.hasBadge(badgeKey: string): boolean
-	return BADGE_ICON[badgeKey] ~= nil
+	return typeof(badgeKey) == "string" and BADGE_ICON[badgeKey] ~= nil
 end
 
 function IconSheet.keyForBadge(badgeKey: string): string
-	local entry = BADGE_ICON[badgeKey]
+	local entry = if typeof(badgeKey) == "string" then BADGE_ICON[badgeKey] else nil
 	return if entry then entry.tile else "VintageBadge"
 end
 
 function IconSheet.tagForBadge(badgeKey: string): string
-	local entry = BADGE_ICON[badgeKey]
+	local entry = if typeof(badgeKey) == "string" then BADGE_ICON[badgeKey] else nil
 	return if entry then entry.tag else FALLBACK_TAG.VintageBadge
 end
 
 function IconSheet.hasPassKind(kind: string): boolean
-	return PASS_KIND_ICON[kind] ~= nil
+	return typeof(kind) == "string" and PASS_KIND_ICON[kind] ~= nil
 end
 
 function IconSheet.hasPassReward(iconKey: string?, kind: string?): boolean
@@ -421,14 +458,14 @@ function IconSheet.hasRegion(regionId: string, isSecret: boolean?): boolean
 	if isSecret then
 		return IconSheet.TILES[SECRET_REGION_FALLBACK.tile] ~= nil
 	end
-	return REGION_ICON[regionId] ~= nil
+	return typeof(regionId) == "string" and REGION_ICON[regionId] ~= nil
 end
 
 function IconSheet.keyForRegion(regionId: string, isSecret: boolean?): string
 	if isSecret then
 		return SECRET_REGION_FALLBACK.tile
 	end
-	local entry = REGION_ICON[regionId]
+	local entry = if typeof(regionId) == "string" then REGION_ICON[regionId] else nil
 	return if entry then entry.tile else "Bolts"
 end
 
@@ -436,16 +473,16 @@ function IconSheet.tagForRegion(regionId: string, isSecret: boolean?): string
 	if isSecret then
 		return SECRET_REGION_FALLBACK.tag
 	end
-	local entry = REGION_ICON[regionId]
+	local entry = if typeof(regionId) == "string" then REGION_ICON[regionId] else nil
 	return if entry then entry.tag else FALLBACK_TAG.Bolts
 end
 
 function IconSheet.hasShopItem(itemId: string): boolean
-	return SHOP_ITEM_ICON[itemId] ~= nil
+	return typeof(itemId) == "string" and SHOP_ITEM_ICON[itemId] ~= nil
 end
 
 function IconSheet.keyForShopItem(itemId: string, kind: string): string
-	local mapped = SHOP_ITEM_ICON[itemId]
+	local mapped = if typeof(itemId) == "string" then SHOP_ITEM_ICON[itemId] else nil
 	if mapped then
 		return mapped
 	end
@@ -460,7 +497,7 @@ function IconSheet.keyForShopItem(itemId: string, kind: string): string
 end
 
 function IconSheet.tagFor(key: string): string
-	return FALLBACK_TAG[key] or "ITM"
+	return (if typeof(key) == "string" then FALLBACK_TAG[key] else nil) or "ITM"
 end
 
 function IconSheet.fallbackGlyph(key: string): string
@@ -548,18 +585,20 @@ function IconSheet.createIconBadge(
 	stroke.Transparency = if locked then 0.55 else 0.25
 	stroke.Parent = box
 
+	local sheetId = IconSheet.resolvedSheetId()
+	local hasSheet = sheetId ~= nil
 	local x, y, tile = IconSheet.rectFor(key)
 	local img = Instance.new("ImageLabel")
 	img.Name = "SheetIcon"
 	img.Size = UDim2.new(1, -6, 1, -6)
 	img.Position = UDim2.fromOffset(3, 3)
 	img.BackgroundTransparency = 1
-	img.Image = IconSheet.SHEET_ID
+	img.Image = if sheetId ~= nil then sheetId else ""
 	img.ImageRectOffset = Vector2.new(x, y)
 	img.ImageRectSize = Vector2.new(tile, tile)
 	img.ScaleType = Enum.ScaleType.Fit
 	img.ImageTransparency = if locked then 0.45 else 0
-	img.Visible = IconSheet.SHEET_ID ~= ""
+	img.Visible = hasSheet
 	img.Parent = box
 
 	local tag = Instance.new("TextLabel")
@@ -573,7 +612,7 @@ function IconSheet.createIconBadge(
 	tag.TextTransparency = if locked then 0.35 else 0
 	local glyph = IconSheet.fallbackGlyph(key)
 	tag.Text = if locked then "LCK\n" .. glyph else glyph
-	tag.Visible = IconSheet.SHEET_ID == ""
+	tag.Visible = not hasSheet
 	tag.Parent = box
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = if locked then 11 else 13

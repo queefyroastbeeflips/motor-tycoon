@@ -33,3 +33,107 @@ for _, vehicleId in { "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpT
 	local sy, sz = M.seat(vehicleId, true)
 	check(sy < 0.5 and sz > -1.7 and sz < 0.9, vehicleId .. " fitted seat is inside cabin bounds")
 end
+
+-- G133: Full Vehicles & Shops manifest parity, pre-upload readiness, zero-ID fallback, and valid ID formats.
+local Vehicles = load("Vehicles")
+local Shops = load("Shops")
+local allVehicles: { string } = {}
+for vehicleId in Vehicles do
+	table.insert(allVehicles, vehicleId)
+	local setName = M.SET_OF[vehicleId]
+	check(typeof(setName) == "string" and setName ~= "", vehicleId .. " has CarMeshes.SET_OF entry")
+	local geom = M.GEOMETRY[setName]
+	check(type(geom) == "table" and geom.Body ~= nil, vehicleId .. " geometry set has Body")
+	local expected = M.expectedParts(vehicleId)
+	check(#expected >= 1, vehicleId .. " expectedParts is non-empty")
+	for _, partName in expected do
+		check(M.LOOK[partName] ~= nil, vehicleId .. "." .. partName .. " has CarMeshes.LOOK entry")
+	end
+end
+for _, shop in Shops do
+	for _, item in shop.items do
+		if item.kind == "Vehicle" then
+			check(M.SET_OF[item.itemId] ~= nil, "Shop vehicle " .. item.itemId .. " in SET_OF")
+		end
+	end
+end
+
+-- Clean slate pre-upload readiness (restore TowTruck test fixture first).
+M.IDS.TowTruck = nil :: any
+local baseline = M.readinessSummary(allVehicles)
+check(
+	baseline.total == #allVehicles
+		and #baseline.ready == 0
+		and #baseline.unready == #allVehicles
+		and #baseline.unmapped == 0
+		and #baseline.invalid == 0,
+	"pre-upload CarMeshes readiness reports all vehicles unready with 0 invalid"
+)
+
+-- Zero, empty, nil, and malformed asset IDs fail safely.
+for _, badId in
+	{
+		"",
+		"   ",
+		0,
+		"0",
+		"rbxassetid://0",
+		"rbxassetid://",
+		"rbxassetid://abc",
+		"todo",
+		-5,
+		1.5,
+		nil :: any,
+	}
+do
+	check(not M.isValidAssetId(badId), "invalid car asset id rejected: " .. tostring(badId))
+	check(M.normalizeAssetId(badId) == nil, "normalizeAssetId returns nil: " .. tostring(badId))
+end
+check(M.parts(nil :: any) == nil, "parts(nil) fails safely")
+check(M.parts("") == nil, "parts('') fails safely")
+local syNil, szNil = M.seat(nil :: any, true)
+check(syNil == M.SEAT_Y and szNil == M.SEAT_Z, "seat(nil, true) falls back safely")
+
+M.IDS.StarterPickup = {
+	Body = 0 :: any,
+	Glass = "0",
+	LampF = "rbxassetid://0",
+	LampR = "",
+	Trim = "not_an_id",
+}
+check(M.parts("StarterPickup") == nil, "all zero/empty/invalid ids yield nil parts")
+check(not M.isVehicleReady("StarterPickup"), "vehicle with zero/invalid ids is not ready")
+local badSummary = M.readinessSummary({ "StarterPickup" })
+check(
+	#badSummary.invalid == 1 and badSummary.invalid[1] == "StarterPickup.Trim",
+	"flags malformed id"
+)
+
+-- Valid numeric, numeric-string, and rbxassetid:// IDs normalize and satisfy readiness.
+check(M.normalizeAssetId(1001) == "rbxassetid://1001", "numeric ID normalizes to rbxassetid://")
+check(
+	M.normalizeAssetId("2002") == "rbxassetid://2002",
+	"numeric string ID normalizes to rbxassetid://"
+)
+check(
+	M.normalizeAssetId("  rbxassetid://120095615441688  ") == "rbxassetid://120095615441688",
+	"15-digit rbxassetid trims and preserves exact digits"
+)
+
+M.IDS.StarterPickup = {
+	Body = 1001 :: any,
+	Glass = "2002",
+	LampF = "rbxassetid://3003",
+	LampR = "rbxassetid://4004",
+	Trim = "rbxassetid://5005",
+}
+check(M.isVehicleReady("StarterPickup"), "all expected StarterPickup parts populated -> ready")
+local readyParts = M.parts("StarterPickup")
+check(readyParts ~= nil and #readyParts == 5, "all 5 StarterPickup parts returned")
+check(readyParts ~= nil and readyParts[1].id == "rbxassetid://1001", "Body numeric id normalized")
+local okSummary = M.readinessSummary({ "StarterPickup" })
+check(
+	#okSummary.ready == 1 and #okSummary.unready == 0 and #okSummary.invalid == 0,
+	"readinessSummary counts fully populated vehicle as ready"
+)
+M.IDS.StarterPickup = nil :: any
