@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-25T01:30Z): direct single-lane Antigravity execution completed `G105` (`437e8c62`), `G106` (`0cefac0f`), `G107` (`b1959b00`), `G108` (`53b458e9`), and `G109` (`99732ca9`); open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G109`) is complete and `G78`–`G79` (awaiting Claude remotes) + `G110`–`G114` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-25T01:46Z): direct single-lane Antigravity execution completed `G105`–`G109` (`ba2a256e`) plus `G110` (`e4c3f5e2`), `G111` (`4125949a`), `G112` (`829ff751`), `G113` (`c538b197`), and `G114` (`3357fbae`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G114` are complete; `G78`–`G79` (awaiting Claude remotes) + `G115`–`G117` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -68,6 +68,11 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G107 World Marker, Chip & Label Live Palette / Strokes (Gemini, 2026-12-25, `b1959b00`):** With `Guide` (`NewDriver = true`), `Night = true`, `WeatherChip`, and `Stranded_*` winching trucks active, toggle Colorblind Safe -> verify `Guide` overlay/marker/beam, `NightWreckMarker`, `WeatherChip`, `WinchMarkers` (`StuckTag` `UIStroke` + `Highlight`), and world billboards recolor live cleanly with `>= 14 px` text.
 - **G108 Remaining Modal `360x640` Fit & Gamepad `NextSelection*` (Gemini, 2026-12-25, `53b458e9`):** Open `JobsUi`, `RollUi`, `SettingsUi`, `ReportMenu`, `PartsUi`, and `DecorUi` at `360x640` with a gamepad -> verify initial focus, D-pad traversal across tabs/chips/rows/close (`NextSelection*`), `>= 44 px` targets, and `B` / `Escape` dismissal.
 - **G109 Grounded `Prop_Container` & `>= 800`-Tri Prop LODs (Gemini, 2026-12-25, `99732ca9`):** Inspect `assets/previews/Prop_Container.png` and place `Container`, `Container_LOD`, `CrushedCube_LOD`, `Pallet_LOD`, `Barrel_LOD`, `TyreWall_LOD`, `TyrePile_LOD`, `TyreStack_LOD`, and `FenceSection_LOD` in Studio -> verify flush ground contact (`minY = 0.000`).
+- **G110 `PassUi`, `StatsUi` & `Starter` Live Palette / Text Floor (Gemini, 2026-12-25, `e4c3f5e2`):** Open `PassUi` (`P`), `StatsUi`, and `Starter` (`HelpButton`) and toggle Settings Colorblind Safe live while open -> verify dynamic `UiKit.onPaletteChanged` updates on progress tracks/tiers/toast/help button and `>= 14 px` readable card/toast/count text.
+- **G111 Interactive HUD Boards `>= 14 px` & Gamepad Focus Return (Gemini, 2026-12-25, `4125949a`):** Spot-check `CarShowBoard` & `EventResult` `14 px` labels, and open `TownPerks` & `GoalsBoard` with gamepad -> dismiss with `B` -> verify focus returns to `TownButton` / `GoalsButton`.
+- **G112 Modal Strings & Feedback SFX (`JobsUi`/`RollUi`/`WinchUi`/`Loading`, Gemini, 2026-12-25, `829ff751`):** Verify `Strings.TEXT` copy and `UiKit.wireFeedback` click/hover audio cues on `JobsUi`, `RollUi`, and `WinchUi` buttons without silent controls or missing strings.
+- **G113 `cars_narrow` / `cars_narrow_lite` Clearance & Track Check (Gemini, 2026-12-25, `c538b197`):** Review Blender clearance sheets across all 19 `cars_narrow` / `cars_narrow_lite` kits (`1.250` stud clearance, `ArchMinR >= 1.789`, `0` intrusion) ahead of Creator Hub narrow-car upload.
+- **G114 Parts & Clean `Prop_Crate` Bounds Check (Gemini, 2026-12-25, `3357fbae`):** Inspect `assets/previews/Prop_Crate.png` and verify `prop_Crate_{Planks,Frame}.obj` render with clean bevels and zero top/corner Z-fighting alongside the 9 verified `parts/*.obj` meshes (`5,426` tris).
 
 ## BOARD
 

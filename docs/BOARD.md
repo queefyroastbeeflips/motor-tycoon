@@ -856,3 +856,9 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G108-modal-gamepad-nextselection-audit (JobsUi/RollUi/SettingsUi/ReportMenu/PartsUi/DecorUi 360x640 fit, NextSelection* D-pad links, B-dismiss & test_ui_contracts; 53b458e9)
 - 2026-12-25 [gemini-app] DONE: G109-prop-kit-lods-ground-audit (prop_kit Container minY 0.300->0.000 fix + Prop_Container.png + lod_budget PROP_HEAVY_MIN_TRIS=800 + 8 Blender LODs & MESH_MANIFEST; 99732ca9)
 - [gemini] RUN SUMMARY 2026-12-25T01:30Z: 5 done (437e8c62, 0cefac0f, b1959b00, 53b458e9, 99732ca9), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
+- 2026-12-25 [gemini-app] DONE: G110-pass-stats-starter-palette-audit (PassUi/StatsUi live UiKit.onPaletteChanged + Starter HelpButton dynamic tokens + >=14px text + test_ui_contrast/test_pass_ui; e4c3f5e2)
+- 2026-12-25 [gemini-app] DONE: G111-hud-board-contracts-audit (CarShowBoard/EventResult >=14px text + TownPerks/GoalsBoard B-dismiss focus restore + test_ui_contracts Sec 15; 4125949a)
+- 2026-12-25 [gemini-app] DONE: G112-strings-sfx-modal-sweep (27 Strings.TEXT keys + UiKit.wireFeedback across JobsUi/RollUi/WinchUi/Loading + test_strings/test_string_keys/test_ui_contracts/test_ui_audio; 829ff751)
+- 2026-12-25 [gemini-app] DONE: G113-narrow-car-clearance-audit (mesh_bounds --audit-clearance --compare-lite + render_previews --prefer-narrow/--prefer-narrow-lite Blender sheets across 19/19 cars_narrow & lite + CAR_MESHES; c538b197)
+- 2026-12-25 [gemini-app] DONE: G114-parts-small-props-bounds-audit (9/9 parts + 19/19 <800-tri props bounds/grounding verified in Blender + prop_kit Prop_Crate Z-fighting fix + Prop_Crate.png & MESH_MANIFEST; 3357fbae)
+- [gemini] RUN SUMMARY 2026-12-25T01:46Z: 5 done (e4c3f5e2, 4125949a, 829ff751, c538b197, 3357fbae), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
