@@ -1,9 +1,14 @@
 {
   "generatedBy": "tools/art/make_map_art.py",
+  "colorblindPatterns": true,
+  "minLabelPx": 14,
+  "labelContrastRatio": 15.35,
   "regions": [
     {
       "id": "Westfield",
       "name": "Westfield",
+      "shortTag": "WF",
+      "pattern": "fields",
       "file": "assets/ui/map/region_Westfield.png",
       "size": 256,
       "status": "vector_placeholder",
@@ -13,112 +18,131 @@
         224
       ],
       "groundRgb": [
-        116,
-        146,
-        90
-      ]
+        96,
+        136,
+        72
+      ],
+      "accentVsGroundContrast": 1.19
     },
     {
       "id": "Ironworks",
       "name": "Ironworks District",
+      "shortTag": "IW",
+      "pattern": "rivets",
       "file": "assets/ui/map/region_Ironworks.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
-        230,
-        138,
-        46
+        238,
+        132,
+        42
       ],
       "groundRgb": [
-        104,
-        106,
-        110
-      ]
+        68,
+        82,
+        102
+      ],
+      "accentVsGroundContrast": 3.01
     },
     {
       "id": "PineRidge",
       "name": "Pine Ridge",
+      "shortTag": "PR",
+      "pattern": "chevrons",
       "file": "assets/ui/map/region_PineRidge.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
-        88,
-        168,
-        96
+        74,
+        182,
+        118
       ],
       "groundRgb": [
-        58,
-        92,
-        54
-      ]
+        36,
+        82,
+        76
+      ],
+      "accentVsGroundContrast": 3.45
     },
     {
       "id": "CrusherQuarry",
       "name": "Crusher Quarry",
+      "shortTag": "CQ",
+      "pattern": "terraces",
       "file": "assets/ui/map/region_CrusherQuarry.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
-        235,
-        186,
-        48
+        244,
+        194,
+        52
       ],
       "groundRgb": [
-        140,
-        134,
-        124
-      ]
+        126,
+        122,
+        114
+      ],
+      "accentVsGroundContrast": 2.57
     },
     {
       "id": "OldSmokey",
       "name": "Old Smokey",
+      "shortTag": "OS",
+      "pattern": "basalt",
       "file": "assets/ui/map/region_OldSmokey.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
         255,
-        114,
-        42
+        116,
+        46
       ],
       "groundRgb": [
-        52,
-        48,
-        48
-      ]
+        38,
+        36,
+        44
+      ],
+      "accentVsGroundContrast": 5.68
     },
     {
       "id": "Dustbowl",
       "name": "The Dustbowl",
+      "shortTag": "DB",
+      "pattern": "dunes",
       "file": "assets/ui/map/region_Dustbowl.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
-        214,
-        136,
-        68
+        216,
+        126,
+        58
       ],
       "groundRgb": [
-        196,
-        168,
-        112
-      ]
+        202,
+        174,
+        118
+      ],
+      "accentVsGroundContrast": 1.41
     },
     {
       "id": "Bogwater",
       "name": "Bogwater",
+      "shortTag": "BW",
+      "pattern": "marsh",
       "file": "assets/ui/map/region_Bogwater.png",
       "size": 256,
       "status": "vector_placeholder",
       "accentRgb": [
-        154,
-        212,
-        88
+        162,
+        224,
+        84
       ],
       "groundRgb": [
-        70,
-        74,
-        52
-      ]
+        50,
+        58,
+        44
+      ],
+      "accentVsGroundContrast": 7.5
     }
   ],
   "overlays": [
@@ -223,6 +247,8 @@
   ],
   "sheets": {
     "zones": "assets/ui/map/map_zones_sheet.png",
-    "legend": "assets/ui/map/map_legend_sheet.png"
+    "legend": "assets/ui/map/map_legend_sheet.png",
+    "zonesLabelPx": 16,
+    "legendLabelPx": 15
   }
 }

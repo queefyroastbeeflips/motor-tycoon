@@ -597,3 +597,68 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 	end
 end
+
+-- G153: Zone-fill contrast separation & >= 14 px map-label layout legibility
+do
+	local visibleG153 = MapZones.visibleRegions()
+	for i = 1, #visibleG153 do
+		local za = MapZones.get(visibleG153[i].id)
+		check(za ~= nil, "G153 MapZones.get present for " .. visibleG153[i].id)
+		for j = i + 1, #visibleG153 do
+			local zb = MapZones.get(visibleG153[j].id)
+			local a, b = za.fillRgb, zb.fillRgb
+			local fillDistSq = (a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2
+			local ba, bb = za.bandRgb, zb.bandRgb
+			local bandDistSq = (ba[1] - bb[1]) ^ 2 + (ba[2] - bb[2]) ^ 2 + (ba[3] - bb[3]) ^ 2
+			check(
+				fillDistSq >= 20 * 20 and math.max(fillDistSq, bandDistSq) >= 40 * 40,
+				string.format("G153 zone fill/band separation: %s vs %s", za.id, zb.id)
+			)
+		end
+	end
+
+	local mapBounds = Regions.MAP
+	local sc = 560 / math.max(mapBounds.maxX - mapBounds.minX, mapBounds.maxZ - mapBounds.minZ)
+	local largeItems = {
+		{
+			name = "Town Square",
+			x = (0 - mapBounds.minX) * sc,
+			y = (mapBounds.maxZ - 0) * sc,
+			priority = 10,
+		},
+		{
+			name = "Salvage Junction",
+			x = (140 - mapBounds.minX) * sc,
+			y = (mapBounds.maxZ - 600) * sc,
+			priority = 8,
+		},
+		{
+			name = "Westfield",
+			x = (0 - mapBounds.minX) * sc,
+			y = (mapBounds.maxZ - 200) * sc,
+			priority = 9,
+		},
+		{
+			name = "Ironworks",
+			x = (900 - mapBounds.minX) * sc,
+			y = (mapBounds.maxZ - 1300) * sc,
+			priority = 9,
+		},
+		{
+			name = "Pine Ridge",
+			x = (-850 - mapBounds.minX) * sc,
+			y = (mapBounds.maxZ - 1350) * sc,
+			priority = 9,
+		},
+	}
+	local placed14 = MapZones.layoutPlaceLabels(largeItems, 6, 4, {
+		canvasWidth = 560,
+		canvasHeight = 560,
+		defaultSize = 14,
+		maxNudgeLines = 2,
+	})
+	check(#placed14 == #largeItems, "G153: 560 px map keeps all key labels at >= 14 px")
+	for _, p in placed14 do
+		check(p.size >= 14, "G153: placed label >= 14 px: " .. p.name)
+	end
+end

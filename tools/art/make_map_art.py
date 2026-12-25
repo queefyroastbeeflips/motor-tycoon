@@ -12,7 +12,8 @@ import json
 import math
 import os
 import sys
-from PIL import Image, ImageDraw, ImageFilter
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 S = 4
 N256 = 256 * S
@@ -28,49 +29,68 @@ CORAL = (255, 80, 60)
 ASPHALT = (60, 64, 72)
 DIRT = (150, 118, 80)
 
-# Palette aligned with src/shared/Config/Regions.luau and src/client/MapZones.luau.
+SHEET_MIN_LABEL_PX = 14
+ZONES_LABEL_PX = 16
+LEGEND_LABEL_PX = 15
+
+# Palette aligned with src/shared/Config/Regions.luau and src/client/MapZones.luau,
+# paired with luminance-separated fills and non-color patterns for colorblind legibility.
 REGIONS = [
     {
         "id": "Westfield",
         "name": "Westfield",
+        "shortTag": "WF",
+        "pattern": "fields",
         "accentRgb": [82, 138, 224],
-        "groundRgb": [116, 146, 90],
+        "groundRgb": [96, 136, 72],
     },
     {
         "id": "Ironworks",
         "name": "Ironworks District",
-        "accentRgb": [230, 138, 46],
-        "groundRgb": [104, 106, 110],
+        "shortTag": "IW",
+        "pattern": "rivets",
+        "accentRgb": [238, 132, 42],
+        "groundRgb": [68, 82, 102],
     },
     {
         "id": "PineRidge",
         "name": "Pine Ridge",
-        "accentRgb": [88, 168, 96],
-        "groundRgb": [58, 92, 54],
+        "shortTag": "PR",
+        "pattern": "chevrons",
+        "accentRgb": [74, 182, 118],
+        "groundRgb": [36, 82, 76],
     },
     {
         "id": "CrusherQuarry",
         "name": "Crusher Quarry",
-        "accentRgb": [235, 186, 48],
-        "groundRgb": [140, 134, 124],
+        "shortTag": "CQ",
+        "pattern": "terraces",
+        "accentRgb": [244, 194, 52],
+        "groundRgb": [126, 122, 114],
     },
     {
         "id": "OldSmokey",
         "name": "Old Smokey",
-        "accentRgb": [255, 114, 42],
-        "groundRgb": [52, 48, 48],
+        "shortTag": "OS",
+        "pattern": "basalt",
+        "accentRgb": [255, 116, 46],
+        "groundRgb": [38, 36, 44],
     },
     {
         "id": "Dustbowl",
         "name": "The Dustbowl",
-        "accentRgb": [214, 136, 68],
-        "groundRgb": [196, 168, 112],
+        "shortTag": "DB",
+        "pattern": "dunes",
+        "accentRgb": [216, 126, 58],
+        "groundRgb": [202, 174, 118],
     },
     {
         "id": "Bogwater",
         "name": "Bogwater",
-        "accentRgb": [154, 212, 88],
-        "groundRgb": [70, 74, 52],
+        "shortTag": "BW",
+        "pattern": "marsh",
+        "accentRgb": [162, 224, 84],
+        "groundRgb": [50, 58, 44],
     },
 ]
 
@@ -87,6 +107,41 @@ LEGEND_ITEMS = [
 
 def u(v: float) -> int:
     return int(round(v * S))
+
+
+def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """Load a crisp UI sans-serif bold font >= size px for contact-sheet labels."""
+    size = max(SHEET_MIN_LABEL_PX, int(size))
+    win_fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+    for candidate in (
+        win_fonts / "segoeuib.ttf",
+        win_fonts / "arialbd.ttf",
+        win_fonts / "calibrib.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ):
+        if Path(candidate).exists():
+            try:
+                return ImageFont.truetype(str(candidate), size)
+            except OSError:
+                continue
+    return ImageFont.load_default(size)
+
+
+def _linearize(channel: float) -> float:
+    c = channel / 255.0
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def relative_luminance(rgb: tuple[int, int, int] | list[int]) -> float:
+    r, g, b = rgb[0], rgb[1], rgb[2]
+    return 0.2126 * _linearize(r) + 0.7152 * _linearize(g) + 0.0722 * _linearize(b)
+
+
+def contrast_ratio(a: tuple[int, int, int] | list[int], b: tuple[int, int, int] | list[int]) -> float:
+    la = relative_luminance(a)
+    lb = relative_luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return round((hi + 0.05) / (lo + 0.05), 2)
 
 
 def shade_256(im: Image.Image) -> Image.Image:
@@ -157,13 +212,52 @@ def finish_icon(im: Image.Image, path: str, target_px: int, add_rim: bool = True
     return small
 
 
-def draw_badge_base(im: Image.Image, d: ImageDraw.ImageDraw, accent: tuple[int, int, int], ground: tuple[int, int, int]):
-    """Rounded shield/medallion backdrop with masked top accent band so corners align seamlessly."""
+def draw_badge_base(
+    im: Image.Image,
+    d: ImageDraw.ImageDraw,
+    accent: tuple[int, int, int],
+    ground: tuple[int, int, int],
+    pattern: str = "fields",
+):
+    """Rounded shield/medallion backdrop with subtle pattern texture and masked top accent band."""
     d.rounded_rectangle([u(24), u(24), u(232), u(232)], radius=u(48), fill=DARK, outline=DARK, width=u(4))
     d.rounded_rectangle([u(32), u(32), u(224), u(224)], radius=u(40), fill=ground)
-    # Composite top accent band inside rounded-rect mask without overwriting lower ground alpha
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([u(32), u(32), u(224), u(224)], radius=u(40), fill=255)
+
+    # Non-color pattern overlay clipped inside rounded ground for colorblind differentiation
+    pat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pat)
+    hi = (255, 255, 255, 28)
+    lo = (10, 14, 22, 34)
+    if pattern == "fields":
+        for y in range(96, 220, 20):
+            pd.line([u(36), u(y), u(220), u(y)], fill=hi, width=u(3))
+    elif pattern == "rivets":
+        for x in range(44, 220, 32):
+            pd.line([u(x), u(74), u(x), u(220)], fill=lo, width=u(2))
+        for y in range(88, 220, 32):
+            pd.line([u(36), u(y), u(220), u(y)], fill=hi, width=u(2))
+    elif pattern == "chevrons":
+        for y in range(60, 224, 26):
+            pd.line([u(36), u(y + 18), u(128), u(y), u(220), u(y + 18)], fill=hi, width=u(3))
+    elif pattern == "terraces":
+        for step, y in enumerate(range(92, 220, 22)):
+            pd.line([u(36 + step * 6), u(y), u(220 - step * 6), u(y)], fill=lo, width=u(4))
+    elif pattern == "basalt":
+        for x in range(-40, 260, 32):
+            pd.line([u(x), u(224), u(x + 90), u(74)], fill=hi, width=u(3))
+    elif pattern == "dunes":
+        for y in range(94, 220, 24):
+            pd.line([u(36), u(y), u(98), u(y - 8), u(164), u(y + 6), u(220), u(y - 4)], fill=lo, width=u(3))
+    elif pattern == "marsh":
+        for y in range(90, 220, 22):
+            for x in range(44, 196, 46):
+                pd.line([u(x), u(y), u(x + 26), u(y)], fill=hi, width=u(4))
+    pat.putalpha(Image.composite(pat.split()[3], Image.new("L", im.size, 0), mask))
+    im.alpha_composite(pat)
+
+    # Composite top accent band inside rounded-rect mask without overwriting lower ground alpha
     band = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ImageDraw.Draw(band).rectangle([u(32), u(32), u(224), u(72)], fill=(*accent, 255))
     band.putalpha(Image.composite(band.split()[3], Image.new("L", im.size, 0), mask))
@@ -173,8 +267,8 @@ def draw_badge_base(im: Image.Image, d: ImageDraw.ImageDraw, accent: tuple[int, 
 
 def draw_westfield(im: Image.Image, d: ImageDraw.ImageDraw):
     accent = (82, 138, 224)
-    ground = (84, 118, 66)
-    draw_badge_base(im, d, accent, ground)
+    ground = (96, 136, 72)
+    draw_badge_base(im, d, accent, ground, "fields")
     # Winding starter road
     d.polygon([(u(96), u(216)), (u(160), u(216)), (u(144), u(168)), (u(112), u(168))], fill=ASPHALT, outline=DARK, width=u(4))
     # Barn/garage silhouette
@@ -188,9 +282,9 @@ def draw_westfield(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_ironworks(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (230, 138, 46)
-    ground = (78, 82, 92)
-    draw_badge_base(im, d, accent, ground)
+    accent = (238, 132, 42)
+    ground = (68, 82, 102)
+    draw_badge_base(im, d, accent, ground, "rivets")
     # Smokestacks
     d.rounded_rectangle([u(66), u(64), u(94), u(140)], radius=u(4), fill=LIGHT, outline=DARK, width=u(6))
     d.rounded_rectangle([u(108), u(78), u(134), u(140)], radius=u(4), fill=(180, 188, 200), outline=DARK, width=u(6))
@@ -206,9 +300,9 @@ def draw_ironworks(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_pineridge(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (88, 168, 96)
-    ground = (46, 74, 48)
-    draw_badge_base(im, d, accent, ground)
+    accent = (74, 182, 118)
+    ground = (36, 82, 76)
+    draw_badge_base(im, d, accent, ground, "chevrons")
     # Mountain ridge behind trees
     d.polygon([(u(42), u(196)), (u(96), u(96)), (u(144), u(152)), (u(178), u(110)), (u(214), u(196))], fill=(104, 122, 118), outline=DARK, width=u(6))
     # Tall foreground pine tree
@@ -220,9 +314,9 @@ def draw_pineridge(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_crusher_quarry(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (235, 186, 48)
-    ground = (108, 102, 94)
-    draw_badge_base(im, d, accent, ground)
+    accent = (244, 194, 52)
+    ground = (126, 122, 114)
+    draw_badge_base(im, d, accent, ground, "terraces")
     # Terraced quarry pit walls
     d.polygon([(u(44), u(196)), (u(58), u(132)), (u(94), u(132)), (u(104), u(162)), (u(152), u(162)), (u(162), u(128)), (u(198), u(128)), (u(212), u(196))], fill=(144, 138, 128), outline=DARK, width=u(6))
     # Giant crusher diamond / hazard block suspended above pit
@@ -235,14 +329,14 @@ def draw_crusher_quarry(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_old_smokey(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (255, 114, 42)
-    ground = (48, 44, 48)
-    draw_badge_base(im, d, accent, ground)
+    accent = (255, 116, 46)
+    ground = (38, 36, 44)
+    draw_badge_base(im, d, accent, ground, "basalt")
     # Rising smoke plumes
     for cx, cy, r in [(128, 72, 16), (148, 56, 14), (112, 58, 12)]:
-        d.ellipse([u(cx - r), u(cy - r), u(cx + r), u(cy + r)], fill=(150, 154, 166), outline=DARK, width=u(5))
-    # Jagged basalt volcano
-    d.polygon([(u(44), u(198)), (u(98), u(96)), (u(158), u(96)), (u(212), u(198))], fill=(72, 68, 74), outline=DARK, width=u(7))
+        d.ellipse([u(cx - r), u(cy - r), u(cx + r), u(cy + r)], fill=(196, 202, 214), outline=DARK, width=u(5))
+    # Jagged basalt volcano with lifted rim separation against dark ground
+    d.polygon([(u(44), u(198)), (u(98), u(96)), (u(158), u(96)), (u(212), u(198))], fill=(94, 90, 104), outline=DARK, width=u(7))
     # Molten crater lip & forked lava streams
     d.polygon([(u(98), u(96)), (u(114), u(114)), (u(128), u(102)), (u(142), u(114)), (u(158), u(96))], fill=GOLD, outline=DARK, width=u(5))
     d.line([(u(128), u(108)), (u(118), u(142)), (u(138), u(164)), (u(126), u(192))], fill=accent, width=u(14), joint="curve")
@@ -250,9 +344,9 @@ def draw_old_smokey(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_dustbowl(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (214, 136, 68)
-    ground = (168, 138, 88)
-    draw_badge_base(im, d, accent, ground)
+    accent = (216, 126, 58)
+    ground = (202, 174, 118)
+    draw_badge_base(im, d, accent, ground, "dunes")
     # Desert sun
     d.ellipse([u(142), u(72), u(194), u(124)], fill=GOLD, outline=DARK, width=u(6))
     # Flat-topped canyon mesa
@@ -263,9 +357,9 @@ def draw_dustbowl(im: Image.Image, d: ImageDraw.ImageDraw):
 
 
 def draw_bogwater(im: Image.Image, d: ImageDraw.ImageDraw):
-    accent = (154, 212, 88)
-    ground = (60, 68, 48)
-    draw_badge_base(im, d, accent, ground)
+    accent = (162, 224, 84)
+    ground = (50, 58, 44)
+    draw_badge_base(im, d, accent, ground, "marsh")
     # Swamp water pool
     d.rounded_rectangle([u(44), u(142), u(212), u(200)], radius=u(24), fill=(88, 126, 72), outline=DARK, width=u(6))
     d.line([u(66), u(164), u(120), u(164)], fill=accent, width=u(6))
@@ -313,15 +407,16 @@ def build_locked_overlay(out: str) -> Image.Image:
     # Diagonal hazard stripes clipped to rounded rectangle
     stripe_layer = Image.new("RGBA", (N256, N256), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stripe_layer)
-    for offset in range(-256, 512, 44):
+    for offset in range(-256, 512, 40):
         pts = [(u(offset), u(256)), (u(offset + 20), u(256)), (u(offset + 276), u(0)), (u(offset + 256), u(0))]
-        sd.polygon(pts, fill=(215, 145, 45, 52))
+        sd.polygon(pts, fill=(242, 168, 52, 86))
     im.alpha_composite(stripe_layer)
-    # Outer amber hazard border
-    d.rounded_rectangle([u(8), u(8), u(248), u(248)], radius=u(16), outline=(215, 145, 45, 225), width=u(8))
-    # Centered circular lock medallion
-    d.ellipse([u(74), u(74), u(182), u(182)], fill=(28, 32, 42, 240), outline=AMBER, width=u(6))
-    draw_padlock(d, 128, 124, 0.72, AMBER)
+    # High-contrast double amber/dark hazard border
+    d.rounded_rectangle([u(8), u(8), u(248), u(248)], radius=u(16), outline=(242, 168, 52, 240), width=u(9))
+    # Centered circular lock medallion with crisp light outer ring
+    d.ellipse([u(70), u(70), u(186), u(186)], fill=(20, 24, 34, 248), outline=LIGHT, width=u(4))
+    d.ellipse([u(76), u(76), u(180), u(180)], fill=(24, 28, 38, 250), outline=GOLD, width=u(6))
+    draw_padlock(d, 128, 124, 0.72, GOLD)
     small = im.resize((256, 256), Image.LANCZOS)
     small.save(os.path.join(out, "zone_locked_overlay.png"))
     return small
@@ -349,28 +444,30 @@ def draw_legend_highway(d: ImageDraw.ImageDraw):
 
 
 def draw_legend_dirt_road(d: ImageDraw.ImageDraw):
-    d.line([(u(40), u(176)), (u(98), u(116)), (u(158), u(142)), (u(216), u(80))], fill=DARK, width=u(44), joint="curve")
-    d.line([(u(40), u(176)), (u(98), u(116)), (u(158), u(142)), (u(216), u(80))], fill=DIRT, width=u(28), joint="curve")
+    d.line([(u(40), u(176)), (u(98), u(116)), (u(158), u(142)), (u(216), u(80))], fill=DARK, width=u(46), joint="curve")
+    d.line([(u(40), u(176)), (u(98), u(116)), (u(158), u(142)), (u(216), u(80))], fill=(182, 142, 92), width=u(30), joint="curve")
+    d.line([(u(48), u(168)), (u(98), u(116)), (u(158), u(142)), (u(208), u(88))], fill=(232, 206, 162), width=u(8), joint="curve")
 
 
 def draw_legend_open_zone(d: ImageDraw.ImageDraw):
-    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), fill=(96, 134, 82), outline=(82, 138, 224), width=u(10))
+    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), fill=(86, 134, 78), outline=(82, 138, 224), width=u(12))
     d.rounded_rectangle([u(42), u(54), u(214), u(84)], radius=u(10), fill=(82, 138, 224))
-    d.line([(u(92), u(144)), (u(118), u(170)), (u(168), u(114))], fill=WHITE, width=u(16), joint="curve")
+    d.line([(u(90), u(144)), (u(118), u(172)), (u(170), u(112))], fill=DARK, width=u(24), joint="curve")
+    d.line([(u(90), u(144)), (u(118), u(172)), (u(170), u(112))], fill=WHITE, width=u(14), joint="curve")
 
 
 def draw_legend_locked_zone(im: Image.Image, d: ImageDraw.ImageDraw):
-    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), fill=(38, 42, 52))
+    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), fill=(34, 38, 48))
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([u(40), u(52), u(216), u(204)], radius=u(18), fill=255)
     stripes = Image.new("RGBA", im.size, (0, 0, 0, 0))
     sd = ImageDraw.Draw(stripes)
     for x in range(44, 244, 36):
-        sd.line([(u(x), u(44)), (u(x - 36), u(212))], fill=(215, 145, 45, 95), width=u(12))
+        sd.line([(u(x), u(44)), (u(x - 36), u(212))], fill=(242, 168, 52, 130), width=u(12))
     stripes.putalpha(Image.composite(stripes.split()[3], Image.new("L", im.size, 0), mask))
     im.alpha_composite(stripes)
-    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), outline=AMBER, width=u(10))
-    draw_padlock(d, 128, 128, 0.85, AMBER)
+    d.rounded_rectangle([u(36), u(48), u(220), u(208)], radius=u(22), outline=GOLD, width=u(10))
+    draw_padlock(d, 128, 128, 0.85, GOLD)
 
 
 def draw_legend_region_hub(d: ImageDraw.ImageDraw):
@@ -412,6 +509,7 @@ def main(out: str):
     os.makedirs(out, exist_ok=True)
 
     zone_tiles = []
+    zone_labels = []
     region_manifest = []
     for reg in REGIONS:
         rid = reg["id"]
@@ -420,27 +518,48 @@ def main(out: str):
         filename = f"region_{rid}.png"
         tile = finish_icon(im, os.path.join(out, filename), 256, add_rim=True)
         zone_tiles.append(tile)
+        zone_labels.append(f"{reg['name']} ({reg['shortTag']})")
+        accent_vs_ground = contrast_ratio(reg["accentRgb"], reg["groundRgb"])
         region_manifest.append(
             {
                 "id": rid,
                 "name": reg["name"],
+                "shortTag": reg["shortTag"],
+                "pattern": reg["pattern"],
                 "file": f"assets/ui/map/{filename}",
                 "size": 256,
                 "status": "vector_placeholder",
                 "accentRgb": reg["accentRgb"],
                 "groundRgb": reg["groundRgb"],
+                "accentVsGroundContrast": accent_vs_ground,
             }
         )
 
     locked_tile = build_locked_overlay(out)
     build_lock_badge(out)
     zone_tiles.append(locked_tile)
+    zone_labels.append("Locked Frontier")
 
     cols = 4
     rows = math.ceil(len(zone_tiles) / cols)
-    zones_sheet = Image.new("RGBA", (256 * cols, 256 * rows), (36, 40, 50, 255))
+    zone_caption_h = 44
+    zones_cell_h = 256 + zone_caption_h
+    zones_sheet = Image.new("RGBA", (256 * cols, zones_cell_h * rows), (36, 40, 50, 255))
+    zdraw = ImageDraw.Draw(zones_sheet)
+    zfont = load_font(ZONES_LABEL_PX)
     for i, t in enumerate(zone_tiles):
-        zones_sheet.alpha_composite(t, ((i % cols) * 256, (i // cols) * 256))
+        cx = (i % cols) * 256
+        cy = (i // cols) * zones_cell_h
+        zones_sheet.alpha_composite(t, (cx, cy))
+        strip_y = cy + 256 + 6
+        zdraw.rounded_rectangle(
+            [cx + 12, strip_y, cx + 244, strip_y + zone_caption_h - 12],
+            radius=8,
+            fill=DARK,
+            outline=SLATE,
+            width=2,
+        )
+        zdraw.text((cx + 128, strip_y + (zone_caption_h - 12) // 2), zone_labels[i], fill=LIGHT, font=zfont, anchor="mm")
     zones_sheet.save(os.path.join(out, "map_zones_sheet.png"))
 
     legend_tiles = []
@@ -467,13 +586,37 @@ def main(out: str):
             }
         )
 
-    legend_sheet = Image.new("RGBA", (128 * len(legend_tiles), 128), (36, 40, 50, 255))
+    leg_cell_w = 148
+    leg_caption_h = 44
+    legend_sheet = Image.new("RGBA", (leg_cell_w * len(legend_tiles), 128 + leg_caption_h), (36, 40, 50, 255))
+    ldraw = ImageDraw.Draw(legend_sheet)
+    lfont = load_font(LEGEND_LABEL_PX)
     for i, t in enumerate(legend_tiles):
-        legend_sheet.alpha_composite(t, (i * 128, 0))
+        cx = i * leg_cell_w
+        legend_sheet.alpha_composite(t, (cx + (leg_cell_w - 128) // 2, 0))
+        strip_y = 128 + 6
+        ldraw.rounded_rectangle(
+            [cx + 6, strip_y, cx + leg_cell_w - 6, strip_y + leg_caption_h - 12],
+            radius=7,
+            fill=DARK,
+            outline=SLATE,
+            width=2,
+        )
+        ldraw.text(
+            (cx + leg_cell_w // 2, strip_y + (leg_caption_h - 12) // 2),
+            LEGEND_ITEMS[i]["label"],
+            fill=LIGHT,
+            font=lfont,
+            anchor="mm",
+        )
     legend_sheet.save(os.path.join(out, "map_legend_sheet.png"))
 
+    label_contrast = contrast_ratio(LIGHT, DARK)
     manifest = {
         "generatedBy": "tools/art/make_map_art.py",
+        "colorblindPatterns": True,
+        "minLabelPx": SHEET_MIN_LABEL_PX,
+        "labelContrastRatio": label_contrast,
         "regions": region_manifest,
         "overlays": [
             {
@@ -493,6 +636,8 @@ def main(out: str):
         "sheets": {
             "zones": "assets/ui/map/map_zones_sheet.png",
             "legend": "assets/ui/map/map_legend_sheet.png",
+            "zonesLabelPx": ZONES_LABEL_PX,
+            "legendLabelPx": LEGEND_LABEL_PX,
         },
     }
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
