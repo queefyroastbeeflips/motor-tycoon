@@ -431,12 +431,14 @@ local function setProgress(ratio: number)
 	status.Text =
 		string.format("%s  %d%%", Strings.t("LOADING_STATUS"), math.floor(clamped * 100 + 0.5))
 	if Motion.isReduced(player) then
+		Motion.cancel(fill)
 		fill.Size = UDim2.fromScale(clamped, 1)
 	else
 		Motion.tween(
 			fill,
 			TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Size = UDim2.fromScale(clamped, 1) }
+			{ Size = UDim2.fromScale(clamped, 1) },
+			{ player = player }
 		)
 	end
 end
@@ -512,17 +514,60 @@ rLabel.Name = "Status"
 rLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 rLabel.Position = UDim2.fromScale(0.5, 0.5)
 rLabel.Size = UDim2.fromOffset(280, 32)
+rLabel.AutomaticSize = Enum.AutomaticSize.Y
 rLabel.BackgroundTransparency = 1
 rLabel.Font = F.BOLD
-rLabel.TextSize = UiKit.fontSize(16)
+rLabel.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 24)
+rLabel.TextWrapped = true
 rLabel.TextColor3 = UiKit.PALETTE.GOLD
 rLabel.TextTransparency = 1
 rLabel.Text = Strings.t("LOADING_RESPAWN")
 rLabel.Parent = curtain
 respawnLabel = rLabel
 
+local function syncRespawnScale()
+	local vw = currentViewport()
+	rLabel.Size = UDim2.fromOffset(math.min(320, math.max(200, vw - 32)), 32)
+	rLabel.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 24)
+end
+
+syncRespawnScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(syncRespawnScale)
+do
+	local rCamConn: RBXScriptConnection? = nil
+	local function bindRespawnCam(cam: Camera?)
+		if rCamConn then
+			rCamConn:Disconnect()
+			rCamConn = nil
+		end
+		if cam then
+			rCamConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(syncRespawnScale)
+		end
+		syncRespawnScale()
+	end
+	bindRespawnCam(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindRespawnCam(Workspace.CurrentCamera)
+	end)
+end
+
 local respawnSeq = 0
 local RESPAWN_SAFETY_TIMEOUT = 6
+
+local function cleanupReducedMotion()
+	if not Motion.isReduced(player) then
+		return
+	end
+	if fill and fill.Parent then
+		Motion.cancel(fill)
+		fill.Size = UDim2.fromScale(shownProgress, 1)
+	end
+	Motion.cancel(curtain)
+	Motion.cancel(rLabel)
+end
+
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(cleanupReducedMotion)
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(cleanupReducedMotion)
 
 local function fadeRespawnOut(seq: number)
 	if respawnSeq ~= seq or not respawnGui.Enabled then
@@ -530,8 +575,8 @@ local function fadeRespawnOut(seq: number)
 	end
 	local outTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnOut
 	local outInfo = TweenInfo.new(outTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	Motion.tween(curtain, outInfo, { BackgroundTransparency = 1 })
-	Motion.tween(rLabel, outInfo, { TextTransparency = 1 })
+	Motion.tween(curtain, outInfo, { BackgroundTransparency = 1 }, { player = player })
+	Motion.tween(rLabel, outInfo, { TextTransparency = 1 }, { player = player })
 	task.wait(outTime + 0.04)
 	if respawnSeq == seq then
 		respawnGui.Enabled = false
@@ -541,12 +586,12 @@ end
 player.CharacterRemoving:Connect(function()
 	respawnSeq += 1
 	local seq = respawnSeq
-	rLabel.TextSize = math.clamp(UiKit.fontSize(16), 13, 24)
+	syncRespawnScale()
 	respawnGui.Enabled = true
 	local inTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnIn
 	local inInfo = TweenInfo.new(inTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	Motion.tween(curtain, inInfo, { BackgroundTransparency = 0 })
-	Motion.tween(rLabel, inInfo, { TextTransparency = 0 })
+	Motion.tween(curtain, inInfo, { BackgroundTransparency = 0 }, { player = player })
+	Motion.tween(rLabel, inInfo, { TextTransparency = 0 }, { player = player })
 
 	task.delay(RESPAWN_SAFETY_TIMEOUT, function()
 		if respawnSeq == seq and respawnGui.Enabled then

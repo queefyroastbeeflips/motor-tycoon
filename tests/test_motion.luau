@@ -435,3 +435,54 @@ do
 		"Motion.tween snaps and calls onComplete without creating tween on missing/invalid duration"
 	)
 end
+
+-- G164: Rapid re-targeting cancels prior conflicting tween and ReducedMotion flip cancels & snaps cleanly
+attrs[reducedKey] = false
+mockGuiService.ReducedMotionEnabled = false
+local cancelCount = 0
+local loadRapid = newServer({}, {
+	TweenService = {
+		Create = function(_self: any, instance: any, _info: any, props: { [string]: any })
+			local obj: any = {
+				Completed = {
+					Once = function(_s: any, _cb: () -> ()) end,
+				},
+				Play = function()
+					for prop, val in props do
+						instance[prop] = val
+					end
+				end,
+				Cancel = function()
+					cancelCount += 1
+				end,
+			}
+			return obj
+		end,
+	},
+	GuiService = mockGuiService,
+})
+local MotionRapid = loadRapid("Motion")
+local rapidTarget: any = { TextTransparency = 0, Scale = 1 }
+MotionRapid.tween(rapidTarget, MOCK_INFO, { TextTransparency = 1 }, { player = mockPlayer })
+MotionRapid.tween(rapidTarget, MOCK_INFO, { TextTransparency = 0 }, { player = mockPlayer })
+check(
+	cancelCount == 1 and rapidTarget.TextTransparency == 0,
+	"rapid tween on same prop cancels prior tween"
+)
+MotionRapid.tween(rapidTarget, MOCK_INFO, { Scale = 1.3 }, { player = mockPlayer })
+attrs[reducedKey] = true
+MotionRapid.tween(rapidTarget, MOCK_INFO, { Scale = 1 }, { player = mockPlayer })
+check(
+	cancelCount == 2 and rapidTarget.Scale == 1,
+	"reducedMotion transition cancels active tween before snapping"
+)
+MotionRapid.cancel(rapidTarget)
+check(cancelCount == 3, "Motion.cancel stops remaining tracked tweens on instance")
+
+local comboSrcG164 = ALL_SOURCES["Combo.client.luau"] or ""
+check(
+	string.find(comboSrcG164, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+		and string.find(comboSrcG164, "Motion.cancel(", 1, true) ~= nil
+		and string.find(comboSrcG164, "cleanupReducedMotion", 1, true) ~= nil,
+	"Combo.client.luau scales on PreferredTextSize and cleans up in-flight tweens on ReducedMotion"
+)

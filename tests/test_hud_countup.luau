@@ -315,3 +315,17 @@ check(
 		and string.find(hudBarSrc, "if reduced then", 1, true) ~= nil,
 	"HudBar.luau settles zeroed meters immediately under reduced motion"
 )
+
+-- G164: HudCountUp.snap rapid-state cleanup helper
+local rapidCount = HudCountUp.new(100)
+HudCountUp.setTarget(rapidCount, 1200)
+HudCountUp.step(rapidCount, 0.08)
+check(rapidCount.active and rapidCount.currentValue < 1200, "rapidCount mid-flight before snap")
+local snappedVal = HudCountUp.snap(rapidCount)
+check(
+	snappedVal == 1200
+		and not rapidCount.active
+		and rapidCount.currentValue == 1200
+		and rapidCount.elapsed == rapidCount.duration,
+	"HudCountUp.snap settles mid-flight counter cleanly to targetValue"
+)

@@ -13,6 +13,52 @@ local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 
 local Motion = {}
 
+local activeByInstance: { [Instance]: { [string]: Tween } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function cancelTrackedProps(instance: Instance, props: { [string]: any }?)
+	local byProp = activeByInstance[instance]
+	if not byProp then
+		return
+	end
+	local cancelled: { [Tween]: boolean } = {}
+	if props == nil then
+		for prop, tween in byProp do
+			byProp[prop] = nil
+			if not cancelled[tween] then
+				cancelled[tween] = true
+				pcall(function()
+					tween:Cancel()
+				end)
+			end
+		end
+		activeByInstance[instance] = nil
+		return
+	end
+	for prop in props do
+		local tween = byProp[prop]
+		if tween then
+			byProp[prop] = nil
+			if not cancelled[tween] then
+				cancelled[tween] = true
+				pcall(function()
+					tween:Cancel()
+				end)
+			end
+		end
+	end
+	if next(byProp) == nil then
+		activeByInstance[instance] = nil
+	end
+end
+
+-- Cancels any active tracked Motion tweens on `instance` during rapid state transitions or cleanup.
+function Motion.cancel(instance: Instance)
+	if (instance :: any) == nil then
+		return
+	end
+	cancelTrackedProps(instance, nil)
+end
+
 local function isFiniteNumber(value: unknown): boolean
 	return typeof(value) == "number"
 		and value == value
@@ -100,6 +146,7 @@ function Motion.tween(
 	local playerOverride = if options then options.player else nil
 	local reduced = Motion.isReduced(playerOverride)
 	if reduced or hasInvalidDuration(info) then
+		cancelTrackedProps(instance, validProps)
 		if not reduced or not options or options.snapOnReduced ~= false then
 			for prop, value in validProps do
 				(instance :: any)[prop] = value
@@ -111,10 +158,32 @@ function Motion.tween(
 		return nil
 	end
 
+	cancelTrackedProps(instance, validProps)
 	local tween = TweenService:Create(instance, info, validProps)
-	if options and typeof(options.onComplete) == "function" then
-		tween.Completed:Once(options.onComplete)
+	local byProp = activeByInstance[instance]
+	if not byProp then
+		byProp = {}
+		activeByInstance[instance] = byProp
 	end
+	for prop in validProps do
+		byProp[prop] = tween
+	end
+	tween.Completed:Once(function()
+		local current = activeByInstance[instance]
+		if current then
+			for prop in validProps do
+				if current[prop] == tween then
+					current[prop] = nil
+				end
+			end
+			if next(current) == nil then
+				activeByInstance[instance] = nil
+			end
+		end
+		if options and typeof(options.onComplete) == "function" then
+			options.onComplete()
+		end
+	end)
 	if not options or options.play ~= false then
 		tween:Play()
 	end

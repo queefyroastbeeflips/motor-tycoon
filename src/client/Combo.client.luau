@@ -3,8 +3,10 @@
 -- Combo: every strip step within COMBO_WINDOW seconds of the last one adds 1; "Combo x2" shows from 2 up and pops,
 -- with the colour climbing white -> yellow (x5) -> orange (x8) -> gold (x10). Idle COMBO_WINDOW seconds and it fades.
 -- FULL LOAD: the server pays the bonus and sets the player attribute FullLoadAt; this draws the rubber stamp.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local ComboConfig =
@@ -32,11 +34,16 @@ combo.Size = UDim2.fromOffset(220, 48)
 combo.BackgroundTransparency = 1
 combo.Font = Enum.Font.GothamBlack
 combo.TextScaled = true
+combo.TextWrapped = true
 combo.TextColor3 = UiKit.PALETTE.TEXT
 combo.TextStrokeColor3 = UiKit.PALETTE.INK
 combo.TextStrokeTransparency = 0.3
 combo.Visible = false
 combo.Parent = gui
+local comboLimit = Instance.new("UITextSizeConstraint")
+comboLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+comboLimit.MaxTextSize = UiKit.fontSize(32)
+comboLimit.Parent = combo
 local comboScale = Instance.new("UIScale")
 comboScale.Parent = combo
 
@@ -49,12 +56,17 @@ stamp.BackgroundTransparency = 1
 stamp.Font = Enum.Font.GothamBlack
 stamp.Text = "FULL LOAD!"
 stamp.TextScaled = true
+stamp.TextWrapped = true
 stamp.TextColor3 = UiKit.PALETTE.ERROR
 stamp.TextStrokeColor3 = UiKit.PALETTE.INK
 stamp.TextStrokeTransparency = 0.2
 stamp.Rotation = -8
 stamp.Visible = false
 stamp.Parent = gui
+local stampLimit = Instance.new("UITextSizeConstraint")
+stampLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+stampLimit.MaxTextSize = UiKit.fontSize(42)
+stampLimit.Parent = stamp
 local stampScale = Instance.new("UIScale")
 stampScale.Parent = stamp
 local stampBorder = Instance.new("UIStroke")
@@ -62,6 +74,40 @@ stampBorder.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 stampBorder.Color = UiKit.PALETTE.ERROR
 stampBorder.Thickness = 4
 stampBorder.Parent = stamp
+
+local function applyTextScale()
+	local camera = Workspace.CurrentCamera
+	local vw = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 1280
+	local scale = UiKit.textScale()
+	local comboW = math.min(math.round(220 * (1 + (scale - 1) * 0.45)), math.max(180, vw - 24))
+	local comboH = math.round(48 * (1 + (scale - 1) * 0.45))
+	combo.Size = UDim2.fromOffset(comboW, comboH)
+	comboLimit.MaxTextSize = UiKit.fontSize(32)
+	local stampW = math.min(math.round(300 * (1 + (scale - 1) * 0.2)), math.max(200, vw - 24))
+	local stampH = math.round(70 * (1 + (scale - 1) * 0.35))
+	stamp.Size = UDim2.fromOffset(stampW, stampH)
+	stampLimit.MaxTextSize = UiKit.fontSize(42)
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 local function colourFor(n: number): Color3
 	local pal = UiKit.PALETTE
@@ -96,6 +142,7 @@ local announcedTen = false
 local fadeToken = 0
 
 local function pop(scale: UIScale, from: number, seconds: number)
+	Motion.cancel(scale)
 	if Motion.isReduced(player) then
 		scale.Scale = 1
 		return
@@ -113,6 +160,7 @@ local function onStep()
 	if count < 2 then
 		return
 	end
+	Motion.cancel(combo)
 	local shown = math.min(count, COMBO_CAP)
 	lastShownCombo = shown
 	combo.Text = string.format("Combo x%d", shown)
@@ -156,9 +204,35 @@ Remotes.get("DismantleStep").OnClientEvent:Connect(function(payload: unknown)
 end)
 
 local stampToken = 0
+local function cleanupReducedMotion()
+	if not Motion.isReduced(player) then
+		return
+	end
+	Motion.cancel(comboScale)
+	Motion.cancel(combo)
+	Motion.cancel(stampScale)
+	Motion.cancel(stamp)
+	Motion.cancel(stampBorder)
+	comboScale.Scale = 1
+	stampScale.Scale = 1
+	if combo.TextTransparency > 0 then
+		fadeToken += 1
+		combo.Visible = false
+		count = 0
+	end
+	if stamp.TextTransparency > 0 then
+		stampToken += 1
+		stamp.Visible = false
+	end
+end
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(cleanupReducedMotion)
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(cleanupReducedMotion)
+
 player:GetAttributeChangedSignal("FullLoadAt"):Connect(function()
 	stampToken += 1
 	local token = stampToken
+	Motion.cancel(stamp)
+	Motion.cancel(stampBorder)
 	stamp.TextTransparency = 0
 	stamp.TextStrokeTransparency = 0.2
 	stampBorder.Transparency = 0

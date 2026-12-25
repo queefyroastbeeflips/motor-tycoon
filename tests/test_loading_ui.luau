@@ -166,3 +166,18 @@ check(
 		and testCollected[2] == "rbxassetid://2",
 	"collectSoundIds skips blanks, trims whitespace, and deduplicates across IDS and UI_SOUNDS"
 )
+
+-- G164: Loading.client.luau respawn text PreferredTextSize scaling & ReducedMotion rapid cleanup
+local CLIENT_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local loadSrc = CLIENT_SOURCES["Loading.client.luau"] or ""
+	check(
+		string.find(loadSrc, "syncRespawnScale", 1, true) ~= nil
+			and string.find(loadSrc, "rLabel.TextWrapped = true", 1, true) ~= nil
+			and string.find(loadSrc, "cleanupReducedMotion", 1, true) ~= nil
+			and string.find(loadSrc, "Motion.cancel(", 1, true) ~= nil,
+		"G164: Loading.client scales RespawnFade text and cleans up tweens on ReducedMotion"
+	)
+end

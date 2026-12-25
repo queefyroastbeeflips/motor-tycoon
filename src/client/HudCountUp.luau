@@ -173,4 +173,20 @@ function HudCountUp.step(state: CountUpState, dt: number, reducedMotion: boolean
 	return state.currentValue
 end
 
+-- Immediately settles an in-flight count-up to its finite target (used on rapid ReducedMotion switches).
+function HudCountUp.snap(state: CountUpState): number
+	local fallback = if isFinite(state.currentValue) then state.currentValue else 0
+	local target = if isFinite(state.targetValue) then state.targetValue else fallback
+	local cappedDuration = if isFinite(state.duration) and state.duration > 0
+		then math.min(HudCountUp.MAX_DURATION, state.duration)
+		else 0
+	state.startValue = target
+	state.currentValue = target
+	state.targetValue = target
+	state.duration = cappedDuration
+	state.elapsed = cappedDuration
+	state.active = false
+	return target
+end
+
 return HudCountUp
