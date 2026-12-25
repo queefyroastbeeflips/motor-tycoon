@@ -749,10 +749,10 @@ local function makeSectionHeader(parent: Instance, order: number, text: string)
 		UDim2.new(1, -8, 0, 22),
 		UDim2.new(),
 		F.BOLD,
-		P.GOLD,
+		UiKit.PALETTE.GOLD,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		13
+		14
 	)
 	lbl.LayoutOrder = order
 end
@@ -924,7 +924,7 @@ local function renderStatusCard(body: ScrollingFrame, detail: VehicleDetail, com
 		P.MUTED,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		13
+		14
 	)
 	sub.TextWrapped = compact
 end
@@ -1044,13 +1044,13 @@ local function renderTurntableSection(
 	local angleLbl = makeText(
 		viewport,
 		string.format("%d\u{00B0}", math.floor(state.yawDeg + 0.5)),
-		UDim2.fromOffset(54, 20),
+		UDim2.fromOffset(60, 22),
 		UDim2.new(1, -6, 1, -4),
 		F.BOLD,
-		P.MUTED,
+		UiKit.PALETTE.MUTED,
 		Enum.TextXAlignment.Right,
 		UiKit.MIN_READABLE_TEXT,
-		12
+		14
 	)
 	angleLbl.AnchorPoint = Vector2.new(1, 1)
 
@@ -1081,7 +1081,7 @@ local function renderTurntableSection(
 		UDim2.new(),
 		P.ROW_ACTIVE,
 		P.TEXT,
-		13
+		14
 	)
 	local spinBtn = makeActionButton(
 		btnRow,
@@ -1091,7 +1091,7 @@ local function renderTurntableSection(
 		UDim2.new(),
 		if state.autoSpin then P.GOLD else P.ROW,
 		if state.autoSpin then P.ON_GOLD else P.TEXT,
-		13
+		14
 	)
 	local rightBtn = makeActionButton(
 		btnRow,
@@ -1101,7 +1101,7 @@ local function renderTurntableSection(
 		UDim2.new(),
 		P.ROW_ACTIVE,
 		P.TEXT,
-		13
+		14
 	)
 
 	leftBtn.Activated:Connect(function()
@@ -1250,7 +1250,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 			pal.TEXT,
 			Enum.TextXAlignment.Left,
 			UiKit.MIN_READABLE_TEXT,
-			13
+			14
 		)
 
 		local track = Instance.new("Frame")
@@ -1293,7 +1293,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 			pal.GOLD,
 			Enum.TextXAlignment.Right,
 			UiKit.MIN_READABLE_TEXT,
-			13
+			14
 		)
 		valLbl.AnchorPoint = Vector2.new(1, 0)
 	end
@@ -1308,7 +1308,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		pal.TEXT,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		13
+		14
 	)
 	local towVal = makeText(
 		statsContainer,
@@ -1319,7 +1319,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		if detail.canTow then pal.SUCCESS_TEXT else pal.MUTED,
 		Enum.TextXAlignment.Right,
 		UiKit.MIN_READABLE_TEXT,
-		13
+		14
 	)
 	towVal.AnchorPoint = Vector2.new(1, 0)
 
@@ -1328,7 +1328,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 	local wearCard = Instance.new("Frame")
 	wearCard.Name = "ConditionHintCard"
 	wearCard.LayoutOrder = 26
-	wearCard.Size = UDim2.new(1, -8, 0, 32)
+	wearCard.Size = UDim2.new(1, -8, 0, 36)
 	wearCard.BackgroundColor3 = pal.ROW
 	wearCard.Parent = body
 	local wcCorner = Instance.new("UICorner")
@@ -1349,7 +1349,7 @@ local function renderStatsSection(body: ScrollingFrame, detail: VehicleDetail, c
 		wearColor,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		12
+		14
 	)
 end
 
@@ -1396,25 +1396,25 @@ local function renderPartSlotsSection(
 		makeText(
 			slotRow,
 			partSummary(part),
-			UDim2.new(1, -148, 0, 18),
+			UDim2.new(1, -148, 0, 20),
 			UDim2.fromOffset(52, 24),
 			F.REGULAR,
 			P.MUTED,
 			Enum.TextXAlignment.Left,
 			UiKit.MIN_READABLE_TEXT,
-			12
+			14
 		)
 
 		local tierPill = makeText(
 			slotRow,
 			if part.price > 0 then tr("GARAGE_TAG_UPGRADED") else tr("GARAGE_TAG_STOCK"),
-			UDim2.fromOffset(84, 24),
+			UDim2.fromOffset(88, 26),
 			UDim2.new(1, -8, 0.5, 0),
 			F.BOLD,
 			P.TEXT,
 			Enum.TextXAlignment.Center,
 			UiKit.MIN_READABLE_TEXT,
-			12
+			14
 		)
 		tierPill.AnchorPoint = Vector2.new(1, 0.5)
 		tierPill.BackgroundTransparency = 0
@@ -1476,7 +1476,7 @@ local function renderPaintAndSkinsSection(
 			UDim2.new(),
 			entry.color,
 			P.TEXT,
-			12
+			14
 		)
 		swatch.LayoutOrder = i
 		swatch.TextStrokeTransparency = 0.35
@@ -1550,18 +1550,18 @@ local function renderPaintAndSkinsSection(
 		P.TEXT,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		13
+		14
 	)
 	makeText(
 		skinPreviewBar,
 		activeSkin.note or "Cosmetic finish preview",
-		UDim2.new(1, -172, 0, 18),
+		UDim2.new(1, -172, 0, 20),
 		UDim2.fromOffset(52, 28),
 		F.REGULAR,
 		P.MUTED,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		11
+		14
 	)
 
 	local plateBtn = makeActionButton(
@@ -1618,7 +1618,7 @@ local function renderPaintAndSkinsSection(
 			UDim2.new(),
 			sk.color,
 			P.TEXT,
-			11
+			14
 		)
 		sBtn.LayoutOrder = idx
 		sBtn.TextStrokeTransparency = 0.35
@@ -1710,7 +1710,7 @@ local function renderRenameSection(
 		P.MUTED,
 		Enum.TextXAlignment.Left,
 		UiKit.MIN_READABLE_TEXT,
-		12
+		14
 	)
 
 	applyBtn.Activated:Connect(function()
@@ -1772,7 +1772,7 @@ local function renderSeasonMenusSection(
 			UDim2.new(),
 			P.ROW_ACTIVE,
 			P.GOLD,
-			13
+			14
 		)
 		btn.LayoutOrder = i
 		btn.Activated:Connect(function()
@@ -2066,6 +2066,15 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	end)
 
 	UiKit.onPaletteChanged(function()
+		local pal = UiKit.PALETTE
+		panel.BackgroundColor3 = pal.INK
+		title.TextColor3 = pal.GOLD
+		close.BackgroundColor3 = pal.RED
+		close.TextColor3 = pal.TEXT
+		local stroke = panel:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = pal.GOLD
+		end
 		if panel.Visible then
 			refresh()
 		end

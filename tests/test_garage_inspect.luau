@@ -521,6 +521,17 @@ if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]
 			and string.find(giSrc, "onPaletteChanged", 1, true) ~= nil,
 		"GarageInspect uses wearAccentColor and live UiKit.onPaletteChanged refresh"
 	)
+	local smallCount = 0
+	for numStr in string.gmatch(giSrc, "\n%s*(1[0-3])%s*[%)\n]") do
+		local n = tonumber(numStr)
+		if n and n < 14 then
+			smallCount += 1
+		end
+	end
+	check(
+		smallCount == 0,
+		"G100: GarageInspect has zero <14 px max text constraints on labels/chips/swatches"
+	)
 end
 
 -- G86: wearAccentColor uses WCAG AA semantic palette tokens across standard & colorblind palettes

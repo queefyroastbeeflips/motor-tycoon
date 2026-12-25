@@ -1088,5 +1088,33 @@ if type(CLIENT_SOURCES) == "table" then
 					~= nil,
 			"GarageInspect empty/error state action button and Close button enforce >= 44 px targets"
 		)
+
+		-- 13. G100: Shop & Garage secondary chip/badge >= 14 px font & live palette contracts.
+		if type(initSrc) == "string" then
+			check(
+				string.find(initSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				"init.client.luau subscribes Shop & HudToggle chrome to UiKit.onPaletteChanged"
+			)
+			for _, snippet in
+				{
+					"chipLimit.MaxTextSize = 14",
+					"rarityLimit.MaxTextSize = 14",
+					"kLimit.MaxTextSize = 14",
+				}
+			do
+				check(
+					string.find(initSrc, snippet, 1, true) ~= nil,
+					"init.client.luau enforces " .. snippet
+				)
+			end
+			for numStr in string.gmatch(initSrc, "MaxTextSize%s*=%s*(%d+)") do
+				local n = tonumber(numStr)
+				check(n ~= nil and n >= 14, "init.client.luau MaxTextSize " .. numStr .. " >= 14")
+			end
+		end
+		check(
+			string.find(garageSrc, "stroke.Color = pal.GOLD", 1, true) ~= nil,
+			"GarageInspect live palette listener updates panel UIStroke and chrome"
+		)
 	end
 end

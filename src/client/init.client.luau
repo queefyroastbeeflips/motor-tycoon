@@ -46,13 +46,15 @@ local HudPolish = require(script:WaitForChild("HudPolish"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local formatMoney = UiKit.money
-local function panelLook(panel: Frame)
-	panel.BackgroundColor3 = P.INK
+local function panelLook(panel: Frame): UIStroke
+	local pal = UiKit.PALETTE
+	panel.BackgroundColor3 = pal.INK
 	local edge = Instance.new("UIStroke")
-	edge.Color = P.GOLD
+	edge.Color = pal.GOLD
 	edge.Transparency = 0.45
 	edge.Thickness = 1.5
 	edge.Parent = panel
+	return edge
 end
 
 -- Queued toast stack (G18: FIFO bounded queue, non-overlapping slots) ---------------------------
@@ -209,7 +211,7 @@ shopFrame.Size = UDim2.fromOffset(460, 380)
 shopFrame.BackgroundColor3 = P.INK
 shopFrame.Visible = false
 shopFrame.Parent = gui
-panelLook(shopFrame)
+local shopStroke = panelLook(shopFrame)
 local shopCorner = Instance.new("UICorner")
 shopCorner.CornerRadius = UDim.new(0, 10)
 shopCorner.Parent = shopFrame
@@ -220,22 +222,23 @@ shopScale.Scale = 1
 shopScale.Parent = shopFrame
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -146, 0, 44)
+title.Size = UDim2.new(1, -152, 0, 44)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = Color3.fromRGB(255, 205, 60)
+title.TextColor3 = P.GOLD
 title.TextScaled = true
 title.Font = Enum.Font.GothamBlack
 title.Parent = shopFrame
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = 24
+titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 titleLimit.Parent = title
 
 local shopCount = Instance.new("TextLabel")
 shopCount.Name = "ShopCount"
-shopCount.Size = UDim2.fromOffset(82, 26)
-shopCount.Position = UDim2.new(1, -138, 0, 12)
+shopCount.Size = UDim2.fromOffset(88, 28)
+shopCount.Position = UDim2.new(1, -144, 0, 11)
 shopCount.BackgroundColor3 = P.CARD
 shopCount.TextColor3 = P.MUTED
 shopCount.Font = F.BOLD
@@ -248,7 +251,7 @@ do
 	c.CornerRadius = UDim.new(0, 6)
 	c.Parent = shopCount
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 12
+	limit.MaxTextSize = 14
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = shopCount
 end
@@ -391,15 +394,16 @@ local function renderShop(shopId: string)
 
 	for idx, def in filterDefs do
 		local isSelected = def.key == activeShopFilter
+		local pal = UiKit.PALETTE
 		local chip = Instance.new("TextButton")
 		chip.Name = "Filter_" .. def.key
 		chip.LayoutOrder = idx
 		chip.Size = UDim2.fromOffset(
-			if def.key == "all" then 58 elseif def.key == "affordable" then 98 else 86,
+			if def.key == "all" then 64 elseif def.key == "affordable" then 104 else 88,
 			44
 		)
-		chip.BackgroundColor3 = if isSelected then P.GOLD else P.CARD
-		chip.TextColor3 = if isSelected then P.ON_GOLD else P.TEXT
+		chip.BackgroundColor3 = if isSelected then pal.GOLD else pal.CARD
+		chip.TextColor3 = if isSelected then pal.ON_GOLD else pal.TEXT
 		chip.Font = F.BOLD
 		chip.TextScaled = true
 		chip.Text = Strings.t(def.labelKey)
@@ -412,7 +416,7 @@ local function renderShop(shopId: string)
 		chipPad.PaddingRight = UDim.new(0, 6)
 		chipPad.Parent = chip
 		local chipLimit = Instance.new("UITextSizeConstraint")
-		chipLimit.MaxTextSize = 13
+		chipLimit.MaxTextSize = 14
 		chipLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		chipLimit.Parent = chip
 		UiKit.wireFeedback(chip, "click")
@@ -448,11 +452,11 @@ local function renderShop(shopId: string)
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
 
 		local rowHeight = if compact
-			then (if toolInfo and unlockText then 130 elseif toolInfo or unlockText then 114 else 98)
+			then (if toolInfo and unlockText then 136 elseif toolInfo or unlockText then 118 else 102)
 			else (if toolInfo and unlockText
-				then 106
-				elseif toolInfo or unlockText then 88
-				else 72)
+				then 112
+				elseif toolInfo or unlockText then 94
+				else 76)
 		local row = Instance.new("Frame")
 		row.Name = "ShopRow_" .. item.itemId
 		row.Size = UDim2.new(1, -6, 0, rowHeight)
@@ -507,9 +511,9 @@ local function renderShop(shopId: string)
 
 		local rarityBadge = Instance.new("Frame")
 		rarityBadge.Name = "RarityBadge"
-		rarityBadge.Size = UDim2.fromOffset(80, 18)
+		rarityBadge.Size = UDim2.fromOffset(88, 22)
 		rarityBadge.Position = if compact
-			then UDim2.new(0, 8, 1, -44)
+			then UDim2.new(0, 8, 1, -48)
 			else UDim2.fromOffset(textX, 47)
 		rarityBadge.BackgroundColor3 = ShopCardHelper.BADGE_BG
 		rarityBadge.BorderSizePixel = 0
@@ -531,44 +535,45 @@ local function renderShop(shopId: string)
 		rarityLabel.Text = string.upper(cardState.rarity.label)
 		rarityLabel.Parent = rarityBadge
 		local rarityLimit = Instance.new("UITextSizeConstraint")
-		rarityLimit.MaxTextSize = 11
+		rarityLimit.MaxTextSize = 14
 		rarityLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		rarityLimit.Parent = rarityLabel
 
 		local kindTag = Instance.new("TextLabel")
 		kindTag.Name = "KindTag"
 		kindTag.Position = if compact
-			then UDim2.new(0, 8, 1, -22)
-			else UDim2.fromOffset(textX + 86, 47)
+			then UDim2.new(0, 8, 1, -24)
+			else UDim2.fromOffset(textX + 94, 48)
 		kindTag.Size = if compact
-			then UDim2.new(1, -170, 0, 16)
-			else UDim2.new(1, textWidthOffset - 86, 0, 18)
+			then UDim2.new(1, -170, 0, 20)
+			else UDim2.new(1, textWidthOffset - 94, 0, 20)
 		kindTag.BackgroundTransparency = 1
 		kindTag.TextXAlignment = Enum.TextXAlignment.Left
 		kindTag.TextTruncate = Enum.TextTruncate.AtEnd
 		kindTag.TextScaled = true
 		kindTag.Font = F.BODY
-		kindTag.TextColor3 = P.MUTED
+		kindTag.TextColor3 = UiKit.PALETTE.MUTED
 		kindTag.Text = item.kind
 		kindTag.Parent = row
 		local kLimit = Instance.new("UITextSizeConstraint")
-		kLimit.MaxTextSize = 12
+		kLimit.MaxTextSize = 14
 		kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		kLimit.Parent = kindTag
 
-		local extraY = if compact then 46 else 67
+		local extraY = if compact then 46 else 70
+		local currentPal = UiKit.PALETTE
 		if unlockText then
-			local req = line(extraY, 16, 12, F.BOLD)
-			req.TextColor3 = P.AMBER
+			local req = line(extraY, 18, 14, F.BOLD)
+			req.TextColor3 = currentPal.WARN_TEXT
 			req.Text = unlockText
 			if toolInfo then
-				local blurb = line(extraY + 18, 15, 11, F.REGULAR)
-				blurb.TextColor3 = P.MUTED
+				local blurb = line(extraY + 19, 18, 14, F.REGULAR)
+				blurb.TextColor3 = currentPal.MUTED
 				blurb.Text = toolInfo.blurb
 			end
 		elseif toolInfo then
-			local blurb = line(extraY, 16, 12, F.REGULAR)
-			blurb.TextColor3 = P.MUTED
+			local blurb = line(extraY, 18, 14, F.REGULAR)
+			blurb.TextColor3 = currentPal.MUTED
 			blurb.Text = toolInfo.blurb
 		end
 		-- Pin (LAUNCH_SPECS L7): save for this item; the goal line shows it once the starter goals are done.
@@ -768,6 +773,22 @@ Remotes.get("OpenShop").OnClientEvent:Connect(function(shopId: unknown)
 	end
 end)
 
+local function applyShopPalette()
+	local pal = UiKit.PALETTE
+	shopFrame.BackgroundColor3 = pal.INK
+	shopStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	shopCount.BackgroundColor3 = pal.CARD
+	shopCount.TextColor3 = pal.MUTED
+	closeButton.BackgroundColor3 = pal.RED
+	closeButton.TextColor3 = pal.TEXT
+	if shopFrame.Visible and currentShop then
+		renderShop(currentShop)
+	end
+end
+
+UiKit.onPaletteChanged(applyShopPalette)
+
 -- HUD: carry / truck weight + animated cash & XP/Tier bar -------------------------------------
 local hud = Instance.new("Frame")
 hud.Name = "CarryHud" -- YardPrompts hides it on phones while the office prompts are up
@@ -805,12 +826,12 @@ do
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = hudToggle
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = P.GOLD
-	edge.Transparency = 0.45
-	edge.Thickness = 1.5
-	edge.Parent = hudToggle
+	local hudEdge = Instance.new("UIStroke")
+	hudEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	hudEdge.Color = P.GOLD
+	hudEdge.Transparency = 0.45
+	hudEdge.Thickness = 1.5
+	hudEdge.Parent = hudToggle
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 6)
 	pad.PaddingRight = UDim.new(0, 6)
@@ -819,6 +840,12 @@ do
 	limit.MaxTextSize = 14
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = hudToggle
+	UiKit.onPaletteChanged(function()
+		local pal = UiKit.PALETTE
+		hudToggle.BackgroundColor3 = pal.CARD
+		hudToggle.TextColor3 = pal.TEXT
+		hudEdge.Color = pal.GOLD
+	end)
 end
 hud:GetPropertyChangedSignal("Visible"):Connect(function()
 	hudToggle.Visible = hud.Visible
@@ -1623,7 +1650,7 @@ local function renderContracts()
 		local pay = line(32, 20, 17, Enum.Font.GothamBlack)
 		pay.TextColor3 = Color3.fromRGB(255, 205, 60)
 		pay.Text = "$" .. row.reward
-		local sub = line(55, 16, 13, Enum.Font.Gotham)
+		local sub = line(54, 18, 14, Enum.Font.Gotham)
 		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
 		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
 		if left <= 0 then
