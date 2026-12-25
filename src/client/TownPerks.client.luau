@@ -1,8 +1,10 @@
 --!strict
 -- C186: Town reputation perk list. Display only: reads the Rep_<town> player attributes that TownRepService sets
 -- (only while the townRep flag is on). A small "Town" button opens the panel. No tweens (reduced motion safe).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
@@ -101,6 +103,15 @@ UiKit.onPaletteChanged(applyPalette)
 
 button.Activated:Connect(function()
 	panel.Visible = not panel.Visible
+end)
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	if
+		not panel.Visible
+		and button.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+	then
+		GuiService.SelectedObject = button
+	end
 end)
 for _, town in TownRep.TOWNS do
 	player:GetAttributeChangedSignal("Rep_" .. town):Connect(refresh)

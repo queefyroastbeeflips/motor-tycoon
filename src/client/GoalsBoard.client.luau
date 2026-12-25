@@ -2,7 +2,9 @@
 -- C187: Goals board panel. Display only: the server publishes the GoalsDaily / GoalsWeekly / GoalsStreak player
 -- attributes and pays finished goals. A small "Goals" button opens the panel. Nothing shows while the flag is off.
 -- No tweens (reduced motion safe).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -100,6 +102,15 @@ UiKit.onPaletteChanged(applyPalette)
 
 button.Activated:Connect(function()
 	panel.Visible = not panel.Visible
+end)
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	if
+		not panel.Visible
+		and button.Visible
+		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+	then
+		GuiService.SelectedObject = button
+	end
 end)
 for _, name in { "GoalsDaily", "GoalsWeekly", "GoalsStreak" } do
 	player:GetAttributeChangedSignal(name):Connect(refresh)

@@ -1154,4 +1154,35 @@ if type(CLIENT_SOURCES) == "table" then
 		rollFitCount == 1,
 		"RollUi calls UiKit.fit once at init (not re-connecting listeners inside layout callback)"
 	)
+
+	-- 15. G111: Interactive & passive HUD boards completeness (>= 44 px, ButtonB on collapsible panels, non-modal boards).
+	for _, hudScript in { "TownPerks.client.luau", "GoalsBoard.client.luau", "TrialUi.client.luau" } do
+		local src = CLIENT_SOURCES[hudScript]
+		check(src ~= nil, "G111 HUD panel present: " .. hudScript)
+		if src then
+			check(
+				string.find(src, "UiKit.enforce(", 1, true) ~= nil,
+				hudScript .. " enforces >= 44 px touch targets via UiKit.enforce"
+			)
+		end
+	end
+	for _, bHud in { "TownPerks.client.luau", "GoalsBoard.client.luau" } do
+		local src = CLIENT_SOURCES[bHud] or ""
+		check(
+			string.find(src, "UiKit.closeOnB(", 1, true) ~= nil
+				and string.find(src, "GuiService.SelectedObject = button", 1, true) ~= nil,
+			bHud .. " closes collapsible HUD card on B and restores gamepad focus to toggle button"
+		)
+	end
+	for _, boardName in
+		{ "CarShowBoard.client.luau", "WeeklyBoard.client.luau", "EventResult.client.luau" }
+	do
+		local bSrc = CLIENT_SOURCES[boardName] or ""
+		check(
+			string.find(bSrc, "Selectable = false", 1, true) ~= nil
+				and string.find(bSrc, "Active = false", 1, true) ~= nil
+				and string.find(bSrc, "TextSize = 13", 1, true) == nil,
+			boardName .. " stays non-modal (Selectable/Active false) with >= 14 px text"
+		)
+	end
 end
