@@ -1,9 +1,11 @@
 --!strict
 -- Goal marker: shows where the current objective is and how far. Off screen it sits at the edge, on the side to turn
 -- to. Display only; GuideService picks the place.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
@@ -40,6 +42,7 @@ marker.BackgroundTransparency = 0.08
 marker.TextColor3 = UiKit.PALETTE.GOLD
 marker.Font = F.BOLD
 marker.TextScaled = true
+marker.TextWrapped = true
 marker.Visible = false
 marker.Parent = gui
 local markerStroke = Instance.new("UIStroke")
@@ -114,7 +117,7 @@ do
 	bodyLabel.Active = false
 	bodyLabel.Parent = overlay
 	local bLimit = Instance.new("UITextSizeConstraint")
-	bLimit.MaxTextSize = UiKit.MIN_READABLE_TEXT
+	bLimit.MaxTextSize = UiKit.fontSize(14)
 	bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	bLimit.Parent = bodyLabel
 
@@ -147,13 +150,14 @@ do
 	nextBtn.Font = F.BOLD
 	nextBtn.TextColor3 = UiKit.PALETTE.TEXT
 	nextBtn.TextScaled = true
+	nextBtn.TextWrapped = true
 	nextBtn.Text = Strings.t("NEXT")
 	nextBtn.Parent = overlay
 	local nCorner = Instance.new("UICorner")
 	nCorner.CornerRadius = UDim.new(0, 8)
 	nCorner.Parent = nextBtn
 	local nLimit = Instance.new("UITextSizeConstraint")
-	nLimit.MaxTextSize = 14
+	nLimit.MaxTextSize = UiKit.fontSize(14)
 	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	nLimit.Parent = nextBtn
 
@@ -166,13 +170,14 @@ do
 	skipBtn.Font = F.BODY
 	skipBtn.TextColor3 = UiKit.PALETTE.MUTED
 	skipBtn.TextScaled = true
+	skipBtn.TextWrapped = true
 	skipBtn.Text = Strings.t("SKIP")
 	skipBtn.Parent = overlay
 	local kCorner = Instance.new("UICorner")
 	kCorner.CornerRadius = UDim.new(0, 8)
 	kCorner.Parent = skipBtn
 	local kLimit = Instance.new("UITextSizeConstraint")
-	kLimit.MaxTextSize = 14
+	kLimit.MaxTextSize = UiKit.fontSize(14)
 	kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	kLimit.Parent = skipBtn
 
@@ -201,23 +206,33 @@ do
 	overlayPaletteSync = syncOverlayColors
 
 	local function layoutOverlay()
-		local cam = workspace.CurrentCamera
+		local cam = Workspace.CurrentCamera
 		local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
 		local narrow = view.X < 460
 		local short = view.Y < 500
+		local extraH = math.round((UiKit.textScale() - 1) * 44)
 		if narrow then
 			overlay.AnchorPoint = Vector2.new(0, 0)
-			overlay.Size = UDim2.fromOffset(math.clamp(view.X - 156, 164, 212), 100)
+			overlay.Size = UDim2.fromOffset(math.clamp(view.X - 156, 164, 212), 100 + extraH)
 			overlay.Position = UDim2.fromOffset(10, 100)
 		elseif short then
 			overlay.AnchorPoint = Vector2.new(0.5, 0)
-			overlay.Size = UDim2.fromOffset(348, 96)
+			overlay.Size = UDim2.fromOffset(348, 96 + extraH)
 			overlay.Position = UDim2.new(0.5, 0, 0, 98)
 		else
 			overlay.AnchorPoint = Vector2.new(0.5, 0)
-			overlay.Size = UDim2.fromOffset(370, 96)
+			overlay.Size = UDim2.fromOffset(370, 96 + extraH)
 			overlay.Position = UDim2.new(0.5, 0, 0, 62)
 		end
+	end
+
+	local function applyTextScale()
+		sLimit.MaxTextSize = UiKit.fontSize(15)
+		bLimit.MaxTextSize = UiKit.fontSize(14)
+		nLimit.MaxTextSize = UiKit.fontSize(14)
+		kLimit.MaxTextSize = UiKit.fontSize(14)
+		markerLimit.MaxTextSize = UiKit.fontSize(14)
+		layoutOverlay()
 	end
 
 	local function renderStep(index: number)
@@ -331,10 +346,25 @@ do
 		end
 	end)
 
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOverlay)
+	do
+		local camConn: RBXScriptConnection? = nil
+		local function bindCamera(cam: Camera?)
+			if camConn then
+				camConn:Disconnect()
+				camConn = nil
+			end
+			if cam then
+				camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOverlay)
+			end
+			layoutOverlay()
+		end
+		bindCamera(Workspace.CurrentCamera)
+		Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+			bindCamera(Workspace.CurrentCamera)
+		end)
 	end
-	layoutOverlay()
+	applyTextScale()
+	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 	syncFromGuide()
 end
 
@@ -506,8 +536,11 @@ RunService.RenderStepped:Connect(function()
 		arrow = if right then "\u{25BA}" else "\u{25C4}"
 	end
 	local short = size.Y < 500
-	marker.Size = if short then UDim2.fromOffset(112, 38) else UDim2.fromOffset(128, 42)
-	marker.TextSize = UiKit.MIN_READABLE_TEXT
+	local extraMarkerH = math.round((UiKit.textScale() - 1) * 14)
+	marker.Size = if short
+		then UDim2.fromOffset(112, 38 + extraMarkerH)
+		else UDim2.fromOffset(128, 42 + extraMarkerH)
+	marker.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
 	if short then
 		-- Phones: the banner is at the top, the carry line and thumbstick at the bottom.
 		y = math.clamp(y, size.Y * 0.42, size.Y * 0.66)

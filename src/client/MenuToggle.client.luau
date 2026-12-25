@@ -27,6 +27,7 @@ menu.BackgroundColor3 = UiKit.PALETTE.BLUE
 menu.TextColor3 = UiKit.PALETTE.TEXT
 menu.Font = UiKit.FONTS.BOLD
 menu.TextSize = UiKit.fontSize(18)
+menu.TextWrapped = true
 menu.Text = "Menu"
 menu.NextSelectionUp = menu
 menu.Visible = false
@@ -192,9 +193,13 @@ local function gridColumns(): number
 	-- Landscape short viewports (640x360) spread into 5 columns so MenuGrid stays above the bottom thumb zone.
 	local maxCols = if vh < 500 and vw >= 500 then 5 else 3
 	local availW = math.max(182, vw - 82)
-	grid.Size = UDim2.fromOffset(math.min(maxCols * 94 - 6, availW), 0)
-	local cellStep = 94
-	return math.max(1, math.min(maxCols, math.floor((availW + 6) / cellStep)))
+	local cellStep = gridLayout.CellSize.X.Offset + gridLayout.CellPadding.X.Offset
+	grid.Size =
+		UDim2.fromOffset(math.min(maxCols * cellStep - gridLayout.CellPadding.X.Offset, availW), 0)
+	return math.max(
+		1,
+		math.min(maxCols, math.floor((availW + gridLayout.CellPadding.X.Offset) / cellStep))
+	)
 end
 
 local function wireGridFocus()
@@ -346,6 +351,9 @@ local function applyPalette()
 	local pal = UiKit.PALETTE
 	menu.BackgroundColor3 = pal.BLUE
 	menu.TextColor3 = pal.TEXT
+	local menuWidth = 84 + math.round((UiKit.textScale() - 1) * 24)
+	menu.Size = UDim2.fromOffset(menuWidth, 44)
+	grid.Position = UDim2.fromOffset(menu.Position.X.Offset, 104)
 	for _, entry in seasonButtons do
 		entry.button.BackgroundColor3 = pal.CARD
 		entry.button.TextColor3 = pal.GOLD
@@ -353,9 +361,43 @@ local function applyPalette()
 	end
 end
 
+local function applyTextScale()
+	menu.TextSize = UiKit.fontSize(18)
+	menu.Size = UDim2.fromOffset(84 + math.round((UiKit.textScale() - 1) * 24), 44)
+	local cellH = 44 + math.round((UiKit.textScale() - 1) * 16)
+	gridLayout.CellSize = UDim2.fromOffset(88, cellH)
+	for _, entry in seasonButtons do
+		local textLimit = entry.button:FindFirstChildOfClass("UITextSizeConstraint")
+		if textLimit then
+			textLimit.MaxTextSize = UiKit.fontSize(15)
+		end
+	end
+	wireGridFocus()
+end
+
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if cam then
+			camConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(apply)
+		end
+		apply()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 
 for _, attrName in { "PassOn", "CrewOn", "QuestOn", "LegacyStars" } do
 	player:GetAttributeChangedSignal(attrName):Connect(refreshSeasonButtons)

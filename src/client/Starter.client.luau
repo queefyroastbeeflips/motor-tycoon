@@ -395,13 +395,14 @@ local function pop(amount: number)
 	local compactTouch = isCompactViewport(camera)
 	local startOffset = if compactTouch then -156 else -110
 	local endOffset = startOffset - 70
+	local popTextSize = UiKit.fontSize(30)
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 1)
 	label.Position = UDim2.new(0.5, 0, 1, startOffset)
-	label.Size = UDim2.fromOffset(200, 36)
+	label.Size = UDim2.fromOffset(200, math.max(36, math.round(popTextSize * 1.25)))
 	label.BackgroundTransparency = 1
 	label.Font = F.TITLE
-	label.TextSize = UiKit.fontSize(30)
+	label.TextSize = popTextSize
 	label.TextColor3 = UiKit.PALETTE.SUCCESS_TEXT
 	label.TextStrokeTransparency = 0.3
 	label.Text = "+$" .. amount
@@ -518,9 +519,32 @@ local function driveHint()
 	hintPad.Parent = label
 	local hintLimit = Instance.new("UISizeConstraint")
 	hintLimit.MinSize = Vector2.new(200, 36)
-	hintLimit.MaxSize = Vector2.new(440, 80)
+	hintLimit.MaxSize = Vector2.new(440, 110)
 	hintLimit.Parent = label
 	Instance.new("UICorner").Parent = label
+	local function syncHintMetrics()
+		local vw = currentViewport()
+		label.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
+		hintLimit.MaxSize = Vector2.new(math.min(440, math.max(200, vw - 24)), 110)
+	end
+	syncHintMetrics()
+	local hintPrefConn = GuiService:GetPropertyChangedSignal("PreferredTextSize")
+		:Connect(syncHintMetrics)
+	local hintCamConn: RBXScriptConnection? = nil
+	local function bindHintCam(cam: Camera?)
+		if hintCamConn then
+			hintCamConn:Disconnect()
+			hintCamConn = nil
+		end
+		if cam then
+			hintCamConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(syncHintMetrics)
+		end
+	end
+	bindHintCam(Workspace.CurrentCamera)
+	local hintCamWatchConn = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindHintCam(Workspace.CurrentCamera)
+		syncHintMetrics()
+	end)
 	local function applyHintPalette()
 		local pal = UiKit.PALETTE
 		label.BackgroundColor3 = pal.INK
@@ -531,6 +555,12 @@ local function driveHint()
 	label.Destroying:Connect(function()
 		if activeDriveHintPalette == applyHintPalette then
 			activeDriveHintPalette = nil
+		end
+		hintPrefConn:Disconnect()
+		hintCamWatchConn:Disconnect()
+		if hintCamConn then
+			hintCamConn:Disconnect()
+			hintCamConn = nil
 		end
 	end)
 	task.delay(9, function()
@@ -578,6 +608,9 @@ local function refreshHelpPalette()
 end
 applyHelpPalette = refreshHelpPalette
 refreshHelpPalette()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(function()
+	help.TextSize = UiKit.fontSize(24)
+end)
 UiKit.wireFeedback(help, "click")
 help.Activated:Connect(function()
 	local open = gui:FindFirstChild("Welcome")

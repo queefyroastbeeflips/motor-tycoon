@@ -1395,4 +1395,35 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(truckHelpSrc, "if short then 100 else 240", 1, true) ~= nil,
 		"TruckHelp caps PreferredTextSize width expansion at 148 px beside Stats at y=100 on 640x360"
 	)
+
+	-- 22. G162: MenuToggle, Starter, Guide, and YardPrompts PreferredTextSize wrapping, CurrentCamera rebind & compact-phone clearance.
+	if menuSrc then
+		check(
+			string.find(menuSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(menuSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+				and string.find(menuSrc, "menu.TextWrapped = true", 1, true) ~= nil,
+			"G162: MenuToggle wraps Menu button, scales on PreferredTextSize, and rebinds CurrentCamera"
+		)
+	end
+	if starterSrc then
+		check(
+			string.find(starterSrc, "syncHintMetrics", 1, true) ~= nil
+				and string.find(starterSrc, "popTextSize", 1, true) ~= nil,
+			"G162: Starter scales HelpButton, DriveHint wrap width, and +$ pop height on PreferredTextSize"
+		)
+	end
+	local yardPromptsSrc = CLIENT_SOURCES["YardPrompts.client.luau"] or ""
+	if yardPromptsSrc ~= "" then
+		check(
+			string.find(yardPromptsSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+				and string.find(
+					yardPromptsSrc,
+					'GetPropertyChangedSignal("PreferredTextSize")',
+					1,
+					true
+				) ~= nil
+				and string.find(yardPromptsSrc, "size.X < 520", 1, true) ~= nil,
+			"G162: YardPrompts rebinds CurrentCamera and clamps compact-phone prompt coordinates"
+		)
+	end
 end

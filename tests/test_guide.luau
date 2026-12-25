@@ -221,3 +221,12 @@ check(
 	string.find(guideHelperSrc, "TweenService", 1, true) == nil,
 	"GuideHelper.luau has zero direct TweenService usage"
 )
+
+-- G162: Guide.client.luau wires PreferredTextSize live resize, CurrentCamera rebind, and marker TextWrapped
+check(
+	string.find(guideClientSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+		and string.find(guideClientSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+		and string.find(guideClientSrc, "marker.TextWrapped = true", 1, true) ~= nil
+		and string.find(guideClientSrc, "UiKit.textScale()", 1, true) ~= nil,
+	"G162: Guide.client.luau scales overlay/marker on PreferredTextSize and rebinds CurrentCamera"
+)
