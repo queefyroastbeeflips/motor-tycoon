@@ -2,8 +2,10 @@
 -- C156: time trial prompt. Shows a Start button near a trial's start line and a Finish button once a run is on;
 -- the server owns the clock and decides everything. Hidden while the timeTrials flag is off (no TrialLast, and the
 -- buttons only act if the server accepts). No tween, so reduced motion is respected.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TrialRuns = require(ReplicatedStorage.Shared.Config.TrialRuns)
@@ -27,7 +29,8 @@ button.Size = UDim2.fromOffset(220, 48)
 button.BackgroundColor3 = initPal.GREEN
 button.TextColor3 = initPal.TEXT
 button.Font = F.BOLD
-button.TextSize = 16
+button.TextSize = UiKit.fontSize(16)
+button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Visible = false
 button.Parent = gui
 local corner = Instance.new("UICorner")
@@ -48,7 +51,8 @@ result.BackgroundTransparency = 0.2
 result.BackgroundColor3 = initPal.CARD
 result.TextColor3 = initPal.TEXT
 result.Font = F.BODY
-result.TextSize = 14
+result.TextSize = UiKit.fontSize(14)
+result.TextTruncate = Enum.TextTruncate.AtEnd
 result.Visible = false
 result.Parent = gui
 Instance.new("UICorner", result).CornerRadius = UDim.new(0, 8)
@@ -57,6 +61,43 @@ rPad.PaddingLeft = UDim.new(0, 8)
 rPad.PaddingRight = UDim.new(0, 8)
 rPad.Parent = result
 UiKit.enforce(gui)
+
+local function applyLayout()
+	local cam = Workspace.CurrentCamera
+	local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
+	local short = view.Y < 500
+	local btnPx = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 20)
+	local resPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	button.TextSize = btnPx
+	result.TextSize = resPx
+	local btnW = math.min(240, math.max(200, view.X - 32))
+	local resW = math.min(280, math.max(220, view.X - 24))
+	local resH = math.max(28, resPx + 12)
+	-- On compact 640x360 landscape screens, lift TrialUi above DriveHud (-168) and Jobs/Auction row (y >= 202).
+	local btnOffsetY = if short then -172 else -150
+	button.Size = UDim2.fromOffset(btnW, 48)
+	button.Position = UDim2.new(0.5, 0, 1, btnOffsetY)
+	result.Size = UDim2.fromOffset(resW, resH)
+	result.Position = UDim2.new(0.5, 0, 1, btnOffsetY - 54)
+end
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if camera then
+			camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout)
+		end
+		applyLayout()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyLayout)
 
 local running: string? = nil
 local current: string? = nil

@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -40,6 +41,7 @@ local function makeButton(
 	button.BackgroundColor3 = color
 	button.TextColor3 = UiKit.PALETTE.TEXT
 	button.Font = F.BOLD
+	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextSize = UiKit.fontSize(18)
 	button.Text = label
 	button.Parent = parent
@@ -77,19 +79,30 @@ local openButton = makeButton(
 	UDim2.fromOffset(130, 240)
 )
 openButton.Visible = false
+local function layoutOpen()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	local openW = math.clamp(math.floor(100 * math.min(UiKit.textScale(), 1.15) + 0.5), 100, 116)
+	openButton.Size = UDim2.fromOffset(openW, 44)
+	openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
+	openButton.Position = if short then UDim2.new(1, -170, 0, 152) else UDim2.fromOffset(130, 240)
+end
 do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			local short = camera.ViewportSize.Y < 500
-			openButton.AnchorPoint = Vector2.new(if short then 1 else 0, 0)
-			openButton.Position = if short
-				then UDim2.new(1, -170, 0, 152)
-				else UDim2.fromOffset(130, 240)
+	local openConn: RBXScriptConnection? = nil
+	local function bindOpenCamera(camera: Camera?)
+		if openConn then
+			openConn:Disconnect()
+			openConn = nil
 		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
+		if camera then
+			openConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOpen)
+		end
+		layoutOpen()
 	end
+	bindOpenCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindOpenCamera(Workspace.CurrentCamera)
+	end)
 end
 
 local frame = Instance.new("Frame")
@@ -148,12 +161,10 @@ retryButton.Visible = false
 local result =
 	makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, UiKit.PALETTE.GOLD)
 result.TextScaled = true
-do
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 16
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
-	limit.Parent = result
-end
+local resultLimit = Instance.new("UITextSizeConstraint")
+resultLimit.MaxTextSize = UiKit.fontSize(16)
+resultLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+resultLimit.Parent = result
 local rollButton = makeButton(
 	frame,
 	Strings.t("ROLL_BTN_DEFAULT"),
@@ -169,23 +180,41 @@ end)
 
 -- All the odds must be readable before rolling, so a short screen (phone) gets tighter rows while staying clear of CarryHud.
 UiKit.fit(frame, 460, 440)
+local function layoutModal()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
+	bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
+	local listTop = if short then 54 else 82
+	local resultH = if short
+		then math.max(30, UiKit.fontSize(14) + 10)
+		else math.max(44, UiKit.fontSize(16) + 16)
+	local rollH = 48
+	local resultBottom = rollH + 12 + resultH
+	result.Position = UDim2.new(0, 14, 1, -resultBottom)
+	result.Size = UDim2.new(1, -28, 0, resultH)
+	resultLimit.MaxTextSize = UiKit.fontSize(if short then 14 else 16)
+	result.TextSize = resultLimit.MaxTextSize
+	odds.TextSize = UiKit.fontSize(if short then 14 else 16)
+	list.Position = UDim2.fromOffset(14, listTop)
+	list.Size = UDim2.new(1, -28, 1, -(listTop + resultBottom + 6))
+end
 do
-	local camera = workspace.CurrentCamera
-	if camera then
-		local function layout()
-			local short = camera.ViewportSize.Y < 500
-			bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
-			bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
-			list.Position = UDim2.fromOffset(14, if short then 54 else 82)
-			list.Size = UDim2.new(1, -28, 1, if short then -146 else -188)
-			odds.TextSize = UiKit.fontSize(if short then 14 else 16)
-			result.Position = UDim2.new(0, 14, 1, if short then -90 else -102)
-			result.Size = UDim2.new(1, -28, 0, if short then 30 else 44)
-			result.TextSize = UiKit.fontSize(if short then 14 else 16)
+	local layoutConn: RBXScriptConnection? = nil
+	local function bindModalCamera(camera: Camera?)
+		if layoutConn then
+			layoutConn:Disconnect()
+			layoutConn = nil
 		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
+		if camera then
+			layoutConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutModal)
+		end
+		layoutModal()
 	end
+	bindModalCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindModalCamera(Workspace.CurrentCamera)
+	end)
 end
 
 local crateId: string? = nil
@@ -418,3 +447,22 @@ local function showButton()
 end
 ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(showButton)
 showButton()
+
+local function applyTextScale()
+	local btnPx = UiKit.fontSize(18)
+	openButton.TextSize = btnPx
+	close.TextSize = btnPx
+	retryButton.TextSize = btnPx
+	rollButton.TextSize = btnPx
+	for _, tab in tabs do
+		tab.TextSize = btnPx
+	end
+	bolts.TextSize = UiKit.fontSize(18)
+	layoutOpen()
+	layoutModal()
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

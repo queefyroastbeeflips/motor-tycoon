@@ -2,6 +2,7 @@
 -- TruckHelp button (docs/LAUNCH_SPECS.md L9): one small button beside the Stats button. It reads "Bring truck", or
 -- "Flip truck" while your own truck is tipped over and you are near it. Display only: the server decides everything
 -- (TruckHelpService) and says why when it refuses.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -31,24 +32,41 @@ button.BackgroundColor3 = initPal.INK
 button.BackgroundTransparency = 0.08
 button.TextColor3 = initPal.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = 15
+button.TextTruncate = Enum.TextTruncate.AtEnd
+button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 19)
 button.Text = Strings.t("TRUCK_BRING")
 button.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
--- Short screens: Stats moves up to y 100, so this follows it.
-do
+-- Short screens: Stats moves up to y 100, so this follows it while scaling cleanly with PreferredTextSize.
+local function applyLayout()
 	local camera = Workspace.CurrentCamera
-	if camera then
-		local function layout()
-			button.Position =
-				UDim2.fromOffset(130, if camera.ViewportSize.Y < 500 then 100 else 240)
-		end
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-		layout()
-	end
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 19)
+	local btnW = math.clamp(math.floor(130 * math.min(UiKit.textScale(), 1.14) + 0.5), 130, 148)
+	button.TextSize = textPx
+	button.Size = UDim2.fromOffset(btnW, 44)
+	button.Position = UDim2.fromOffset(130, if short then 100 else 240)
 end
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if camera then
+			camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout)
+		end
+		applyLayout()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyLayout)
 local edge = Instance.new("UIStroke")
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 edge.Color = initPal.GOLD

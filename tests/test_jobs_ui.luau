@@ -174,3 +174,9 @@ check(
 )
 check(string.find(jobsUiSrc, "task.delay(", 1, true) ~= nil, "JobsUi uses task.delay(")
 check(string.find(jobsUiSrc, "UiKit.enforce", 1, true) ~= nil, "JobsUi calls UiKit.enforce")
+check(
+	string.find(jobsUiSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+		and string.find(jobsUiSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+		and string.find(jobsUiSrc, "applyTextScale", 1, true) ~= nil,
+	"JobsUi wires ShopCardHelper.connectScrollIntoView(list) and live PreferredTextSize scaling"
+)

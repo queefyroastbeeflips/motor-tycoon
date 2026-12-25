@@ -1363,4 +1363,36 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(accessSrc, "clear.NextSelectionUp", 1, true) ~= nil,
 		"PlotAccessUi wires deterministic D-pad focus order between close, row buttons, and clear"
 	)
+
+	-- 21. G154: JobsUi, RollUi, TrialUi, and TruckHelp live PreferredTextSize scaling & 640x360 safe-area clearance.
+	for _, scriptName in
+		{
+			"JobsUi.client.luau",
+			"RollUi.client.luau",
+			"TrialUi.client.luau",
+			"TruckHelp.client.luau",
+		}
+	do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(src, "UiKit.fontSize(", 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("CurrentCamera")', 1, true)
+					~= nil,
+			scriptName
+				.. " connects PreferredTextSize scaling, UiKit.fontSize, and CurrentCamera rebind"
+		)
+	end
+	local trialSrc = CLIENT_SOURCES["TrialUi.client.luau"] or ""
+	local truckHelpSrc = CLIENT_SOURCES["TruckHelp.client.luau"] or ""
+	check(
+		string.find(trialSrc, "btnOffsetY = if short then -172 else -150", 1, true) ~= nil
+			and string.find(trialSrc, "TextTruncate.AtEnd", 1, true) ~= nil,
+		"TrialUi clears 640x360 DriveHud/Jobs/Auction zone at -172 and truncates overflow"
+	)
+	check(
+		string.find(truckHelpSrc, "130, 148", 1, true) ~= nil
+			and string.find(truckHelpSrc, "if short then 100 else 240", 1, true) ~= nil,
+		"TruckHelp caps PreferredTextSize width expansion at 148 px beside Stats at y=100 on 640x360"
+	)
 end
