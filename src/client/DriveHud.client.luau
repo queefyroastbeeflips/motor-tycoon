@@ -10,15 +10,9 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Vehicles = require(Shared:WaitForChild("Config"):WaitForChild("Vehicles"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local MPH_PER_STUD = 0.626 -- one stud is about 0.28 m
-
-local INK = P.INK
-local GOLD = P.GOLD
-local GO = P.GREEN
-local MUD = P.AMBER
 
 local player = Players.LocalPlayer
 
@@ -31,7 +25,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Size = UDim2.fromOffset(150, 42)
-panel.BackgroundColor3 = INK
+panel.BackgroundColor3 = UiKit.PALETTE.INK
 panel.BackgroundTransparency = 0.15
 panel.BorderSizePixel = 0
 panel.Parent = gui
@@ -47,18 +41,18 @@ local function words(font: Enum.Font, size: number, colour: Color3): TextLabel
 	return label
 end
 
-local number = words(F.TITLE, 24, P.TEXT)
+local number = words(F.TITLE, 24, UiKit.PALETTE.TEXT)
 number.Position = UDim2.fromOffset(10, 3)
 number.Size = UDim2.fromOffset(44, 28)
 number.TextXAlignment = Enum.TextXAlignment.Right
 
-local unit = words(F.BOLD, 12, GOLD)
+local unit = words(F.BOLD, 12, UiKit.PALETTE.GOLD)
 unit.Position = UDim2.fromOffset(58, 10)
 unit.Size = UDim2.fromOffset(32, 16)
 unit.TextXAlignment = Enum.TextXAlignment.Left
 unit.Text = "MPH"
 
-local state = words(F.BOLD, 12, P.MUTED)
+local state = words(F.BOLD, 12, UiKit.PALETTE.MUTED)
 state.Position = UDim2.fromOffset(90, 10)
 state.Size = UDim2.fromOffset(52, 16)
 state.TextXAlignment = Enum.TextXAlignment.Right
@@ -66,13 +60,29 @@ state.TextXAlignment = Enum.TextXAlignment.Right
 local track = Instance.new("Frame")
 track.Position = UDim2.new(0, 10, 1, -9)
 track.Size = UDim2.new(1, -20, 0, 4)
-track.BackgroundColor3 = Color3.fromRGB(48, 54, 68)
+track.BackgroundColor3 = UiKit.PALETTE.TRACK
 track.BorderSizePixel = 0
 track.Parent = panel
 local fill = Instance.new("Frame")
 fill.BorderSizePixel = 0
 fill.Size = UDim2.fromScale(0, 1)
 fill.Parent = track
+
+local lastMuddy = false
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	panel.BackgroundColor3 = pal.INK
+	number.TextColor3 = pal.TEXT
+	unit.TextColor3 = pal.GOLD
+	state.TextColor3 = pal.MUTED
+	track.BackgroundColor3 = pal.TRACK
+	fill.BackgroundColor3 = if lastMuddy then pal.AMBER else pal.GREEN
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function drivenSeat(): VehicleSeat?
 	local character = player.Character
@@ -122,10 +132,12 @@ RunService.RenderStepped:Connect(function()
 	local vehicle = if typeof(id) == "string" then (Vehicles :: any)[id] else nil
 	local top = if vehicle then vehicle.topSpeed :: number else 55
 	local muddy = model:GetAttribute("InMud") == true
+	lastMuddy = muddy
+	local pal = UiKit.PALETTE
 
 	number.Text = tostring(math.floor(speed * MPH_PER_STUD + 0.5))
 	fill.Size = UDim2.fromScale(math.clamp(speed / top, 0, 1), 1)
-	fill.BackgroundColor3 = if muddy then MUD else GO
+	fill.BackgroundColor3 = if muddy then pal.AMBER else pal.GREEN
 	state.Text = if muddy
 		then "MUD"
 		elseif velocity:Dot(seat.CFrame.LookVector) < -2 then "REV"

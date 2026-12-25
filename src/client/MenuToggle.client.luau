@@ -8,7 +8,6 @@ local RunService = game:GetService("RunService")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -22,9 +21,9 @@ gui.Parent = playerGui
 local menu = Instance.new("TextButton")
 menu.Position = UDim2.fromOffset(70, 56)
 menu.Size = UDim2.fromOffset(84, 44)
-menu.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
-menu.TextColor3 = Color3.new(1, 1, 1)
-menu.Font = Enum.Font.GothamBold
+menu.BackgroundColor3 = UiKit.PALETTE.BLUE
+menu.TextColor3 = UiKit.PALETTE.TEXT
+menu.Font = UiKit.FONTS.BOLD
 menu.TextSize = 18
 menu.Text = "Menu"
 menu.Visible = false
@@ -160,7 +159,7 @@ local SEASON_TILES: { SeasonTileSpec } = {
 	},
 }
 
-local seasonButtons: { { button: TextButton, isEnabled: () -> boolean } } = {}
+local seasonButtons: { { button: TextButton, stroke: UIStroke, isEnabled: () -> boolean } } = {}
 
 local function refreshSeasonButtons()
 	for _, entry in seasonButtons do
@@ -214,13 +213,14 @@ local function apply()
 end
 
 for _, spec in SEASON_TILES do
+	local pal = UiKit.PALETTE
 	local btn = Instance.new("TextButton")
 	btn.Name = spec.name
 	btn.LayoutOrder = spec.order
 	btn.Size = UDim2.fromOffset(88, 44)
-	btn.BackgroundColor3 = P.CARD
+	btn.BackgroundColor3 = pal.CARD
 	btn.BorderSizePixel = 0
-	btn.TextColor3 = P.GOLD
+	btn.TextColor3 = pal.GOLD
 	btn.Font = UiKit.FONTS.BOLD
 	btn.TextSize = 14
 	btn.TextScaled = true
@@ -235,7 +235,7 @@ for _, spec in SEASON_TILES do
 
 	local btnStroke = Instance.new("UIStroke")
 	btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	btnStroke.Color = P.GOLD
+	btnStroke.Color = pal.GOLD
 	btnStroke.Thickness = 1
 	btnStroke.Transparency = 0.35
 	btnStroke.Parent = btn
@@ -267,9 +267,25 @@ for _, spec in SEASON_TILES do
 
 	table.insert(seasonButtons, {
 		button = btn,
+		stroke = btnStroke,
 		isEnabled = spec.isEnabled,
 	})
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	menu.BackgroundColor3 = pal.BLUE
+	menu.TextColor3 = pal.TEXT
+	for _, entry in seasonButtons do
+		entry.button.BackgroundColor3 = pal.CARD
+		entry.button.TextColor3 = pal.GOLD
+		entry.stroke.Color = pal.GOLD
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 for _, attrName in { "PassOn", "CrewOn", "QuestOn", "LegacyStars" } do
 	player:GetAttributeChangedSignal(attrName):Connect(refreshSeasonButtons)

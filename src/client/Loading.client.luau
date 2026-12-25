@@ -18,7 +18,6 @@ local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -66,7 +65,7 @@ gui.Parent = playerGui
 local background = Instance.new("Frame")
 background.Name = "Backdrop"
 background.Size = UDim2.fromScale(1, 1)
-background.BackgroundColor3 = P.INK
+background.BackgroundColor3 = UiKit.PALETTE.INK
 background.BorderSizePixel = 0
 background.Active = true
 background.Selectable = false
@@ -94,14 +93,14 @@ local badge = Instance.new("Frame")
 badge.Name = "LogoBadge"
 badge.LayoutOrder = 1
 badge.Size = UDim2.fromOffset(72, 72)
-badge.BackgroundColor3 = P.CARD
+badge.BackgroundColor3 = UiKit.PALETTE.CARD
 badge.BorderSizePixel = 0
 badge.Parent = container
 local badgeCorner = Instance.new("UICorner")
 badgeCorner.CornerRadius = UDim.new(0, 14)
 badgeCorner.Parent = badge
 local badgeStroke = Instance.new("UIStroke")
-badgeStroke.Color = P.GOLD
+badgeStroke.Color = UiKit.PALETTE.GOLD
 badgeStroke.Thickness = 2.5
 badgeStroke.Parent = badge
 
@@ -110,7 +109,7 @@ badgeDiamond.AnchorPoint = Vector2.new(0.5, 0.5)
 badgeDiamond.Position = UDim2.fromScale(0.5, 0.48)
 badgeDiamond.Size = UDim2.fromScale(0.62, 0.62)
 badgeDiamond.Rotation = 45
-badgeDiamond.BackgroundColor3 = P.GOLD
+badgeDiamond.BackgroundColor3 = UiKit.PALETTE.GOLD
 badgeDiamond.BackgroundTransparency = 0.86
 badgeDiamond.BorderSizePixel = 0
 badgeDiamond.Parent = badge
@@ -122,7 +121,7 @@ local badgeAccent = Instance.new("Frame")
 badgeAccent.AnchorPoint = Vector2.new(0.5, 1)
 badgeAccent.Position = UDim2.new(0.5, 0, 1, -6)
 badgeAccent.Size = UDim2.new(0.66, 0, 0, 4)
-badgeAccent.BackgroundColor3 = P.GOLD
+badgeAccent.BackgroundColor3 = UiKit.PALETTE.GOLD
 badgeAccent.BorderSizePixel = 0
 badgeAccent.Parent = badge
 local accentCorner = Instance.new("UICorner")
@@ -135,7 +134,7 @@ badgeMark.Position = UDim2.fromScale(0.5, 0.45)
 badgeMark.Size = UDim2.fromScale(0.84, 0.6)
 badgeMark.BackgroundTransparency = 1
 badgeMark.Font = F.TITLE
-badgeMark.TextColor3 = P.GOLD
+badgeMark.TextColor3 = UiKit.PALETTE.GOLD
 badgeMark.TextScaled = true
 badgeMark.Text = "MT"
 badgeMark.Parent = badge
@@ -148,7 +147,7 @@ title.AutomaticSize = Enum.AutomaticSize.Y
 title.BackgroundTransparency = 1
 title.Font = F.TITLE
 title.TextSize = 40
-title.TextColor3 = P.GOLD
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.TextWrapped = true
 title.Text = Strings.t("LOADING_TITLE")
 title.Parent = container
@@ -161,7 +160,7 @@ subtitle.AutomaticSize = Enum.AutomaticSize.Y
 subtitle.BackgroundTransparency = 1
 subtitle.Font = F.BODY
 subtitle.TextSize = 17
-subtitle.TextColor3 = P.MUTED
+subtitle.TextColor3 = UiKit.PALETTE.MUTED
 subtitle.TextWrapped = true
 subtitle.Text = Strings.t("LOADING_SUBTITLE")
 subtitle.Parent = container
@@ -185,7 +184,7 @@ local track = Instance.new("Frame")
 track.Name = "Track"
 track.LayoutOrder = 1
 track.Size = UDim2.new(1, 0, 0, 12)
-track.BackgroundColor3 = P.TRACK
+track.BackgroundColor3 = UiKit.PALETTE.TRACK
 track.BorderSizePixel = 0
 track.ClipsDescendants = true
 track.Parent = progressGroup
@@ -193,14 +192,14 @@ local trackCorner = Instance.new("UICorner")
 trackCorner.CornerRadius = UDim.new(1, 0)
 trackCorner.Parent = track
 local trackStroke = Instance.new("UIStroke")
-trackStroke.Color = P.ROW
+trackStroke.Color = UiKit.PALETTE.ROW
 trackStroke.Thickness = 1
 trackStroke.Parent = track
 
 local fill = Instance.new("Frame")
 fill.Name = "Fill"
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = P.GOLD
+fill.BackgroundColor3 = UiKit.PALETTE.GOLD
 fill.BorderSizePixel = 0
 fill.Parent = track
 local fillCorner = Instance.new("UICorner")
@@ -215,7 +214,7 @@ status.AutomaticSize = Enum.AutomaticSize.Y
 status.BackgroundTransparency = 1
 status.Font = F.BOLD
 status.TextSize = 14
-status.TextColor3 = P.MUTED
+status.TextColor3 = UiKit.PALETTE.MUTED
 status.Text = Strings.t("LOADING_STATUS") .. "  0%"
 status.Parent = progressGroup
 
@@ -224,14 +223,14 @@ tipCard.Name = "TipCard"
 tipCard.LayoutOrder = 5
 tipCard.Size = UDim2.fromScale(1, 0)
 tipCard.AutomaticSize = Enum.AutomaticSize.Y
-tipCard.BackgroundColor3 = P.CARD
+tipCard.BackgroundColor3 = UiKit.PALETTE.CARD
 tipCard.BorderSizePixel = 0
 tipCard.Parent = container
 local tipCorner = Instance.new("UICorner")
 tipCorner.CornerRadius = UDim.new(0, 10)
 tipCorner.Parent = tipCard
 local tipStroke = Instance.new("UIStroke")
-tipStroke.Color = P.ROW
+tipStroke.Color = UiKit.PALETTE.ROW
 tipStroke.Thickness = 1
 tipStroke.Parent = tipCard
 local tipPad = Instance.new("UIPadding")
@@ -252,10 +251,10 @@ local tipTag = Instance.new("TextLabel")
 tipTag.Name = "TipTag"
 tipTag.LayoutOrder = 1
 tipTag.Size = UDim2.fromOffset(46, 20)
-tipTag.BackgroundColor3 = P.GOLD
+tipTag.BackgroundColor3 = UiKit.PALETTE.GOLD
 tipTag.Font = F.TITLE
 tipTag.TextSize = 11
-tipTag.TextColor3 = P.ON_GOLD
+tipTag.TextColor3 = UiKit.PALETTE.ON_GOLD
 tipTag.Text = "TIP"
 tipTag.Parent = tipCard
 local tagCorner = Instance.new("UICorner")
@@ -271,8 +270,44 @@ tipLabel.BackgroundTransparency = 1
 tipLabel.Font = F.REGULAR
 tipLabel.TextSize = 15
 tipLabel.TextWrapped = true
-tipLabel.TextColor3 = P.TEXT
+tipLabel.TextColor3 = UiKit.PALETTE.TEXT
 tipLabel.Parent = tipCard
+
+local respawnCurtain: Frame? = nil
+local respawnLabel: TextLabel? = nil
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	if gui.Parent then
+		background.BackgroundColor3 = pal.INK
+		badge.BackgroundColor3 = pal.CARD
+		badgeStroke.Color = pal.GOLD
+		badgeDiamond.BackgroundColor3 = pal.GOLD
+		badgeAccent.BackgroundColor3 = pal.GOLD
+		badgeMark.TextColor3 = pal.GOLD
+		title.TextColor3 = pal.GOLD
+		subtitle.TextColor3 = pal.MUTED
+		track.BackgroundColor3 = pal.TRACK
+		trackStroke.Color = pal.ROW
+		fill.BackgroundColor3 = pal.GOLD
+		status.TextColor3 = pal.MUTED
+		tipCard.BackgroundColor3 = pal.CARD
+		tipStroke.Color = pal.ROW
+		tipTag.BackgroundColor3 = pal.GOLD
+		tipTag.TextColor3 = pal.ON_GOLD
+		tipLabel.TextColor3 = pal.TEXT
+	end
+	if respawnCurtain and respawnCurtain.Parent then
+		respawnCurtain.BackgroundColor3 = pal.INK
+	end
+	if respawnLabel and respawnLabel.Parent then
+		respawnLabel.TextColor3 = pal.GOLD
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function applyLoadingLayout()
 	local vw, vh = currentViewport()
@@ -461,28 +496,30 @@ respawnGui.DisplayOrder = 950
 respawnGui.Enabled = false
 respawnGui.Parent = playerGui
 
-local respawnCurtain = Instance.new("Frame")
-respawnCurtain.Name = "Curtain"
-respawnCurtain.Size = UDim2.fromScale(1, 1)
-respawnCurtain.BackgroundColor3 = P.INK
-respawnCurtain.BackgroundTransparency = 1
-respawnCurtain.BorderSizePixel = 0
-respawnCurtain.Active = false
-respawnCurtain.Selectable = false
-respawnCurtain.Parent = respawnGui
+local curtain = Instance.new("Frame")
+curtain.Name = "Curtain"
+curtain.Size = UDim2.fromScale(1, 1)
+curtain.BackgroundColor3 = UiKit.PALETTE.INK
+curtain.BackgroundTransparency = 1
+curtain.BorderSizePixel = 0
+curtain.Active = false
+curtain.Selectable = false
+curtain.Parent = respawnGui
+respawnCurtain = curtain
 
-local respawnLabel = Instance.new("TextLabel")
-respawnLabel.Name = "Status"
-respawnLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-respawnLabel.Position = UDim2.fromScale(0.5, 0.5)
-respawnLabel.Size = UDim2.fromOffset(280, 32)
-respawnLabel.BackgroundTransparency = 1
-respawnLabel.Font = F.BOLD
-respawnLabel.TextSize = UiKit.fontSize(16)
-respawnLabel.TextColor3 = P.GOLD
-respawnLabel.TextTransparency = 1
-respawnLabel.Text = "Respawning..."
-respawnLabel.Parent = respawnCurtain
+local rLabel = Instance.new("TextLabel")
+rLabel.Name = "Status"
+rLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+rLabel.Position = UDim2.fromScale(0.5, 0.5)
+rLabel.Size = UDim2.fromOffset(280, 32)
+rLabel.BackgroundTransparency = 1
+rLabel.Font = F.BOLD
+rLabel.TextSize = UiKit.fontSize(16)
+rLabel.TextColor3 = UiKit.PALETTE.GOLD
+rLabel.TextTransparency = 1
+rLabel.Text = "Respawning..."
+rLabel.Parent = curtain
+respawnLabel = rLabel
 
 local respawnSeq = 0
 local RESPAWN_SAFETY_TIMEOUT = 6
@@ -493,8 +530,8 @@ local function fadeRespawnOut(seq: number)
 	end
 	local outTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnOut
 	local outInfo = TweenInfo.new(outTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	Motion.tween(respawnCurtain, outInfo, { BackgroundTransparency = 1 })
-	Motion.tween(respawnLabel, outInfo, { TextTransparency = 1 })
+	Motion.tween(curtain, outInfo, { BackgroundTransparency = 1 })
+	Motion.tween(rLabel, outInfo, { TextTransparency = 1 })
 	task.wait(outTime + 0.04)
 	if respawnSeq == seq then
 		respawnGui.Enabled = false
@@ -504,12 +541,12 @@ end
 player.CharacterRemoving:Connect(function()
 	respawnSeq += 1
 	local seq = respawnSeq
-	respawnLabel.TextSize = math.clamp(UiKit.fontSize(16), 13, 24)
+	rLabel.TextSize = math.clamp(UiKit.fontSize(16), 13, 24)
 	respawnGui.Enabled = true
 	local inTime = LoadingHelper.fadeDurations(Motion.isReduced(player)).respawnIn
 	local inInfo = TweenInfo.new(inTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	Motion.tween(respawnCurtain, inInfo, { BackgroundTransparency = 0 })
-	Motion.tween(respawnLabel, inInfo, { TextTransparency = 0 })
+	Motion.tween(curtain, inInfo, { BackgroundTransparency = 0 })
+	Motion.tween(rLabel, inInfo, { TextTransparency = 0 })
 
 	task.delay(RESPAWN_SAFETY_TIMEOUT, function()
 		if respawnSeq == seq and respawnGui.Enabled then

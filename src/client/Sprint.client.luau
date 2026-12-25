@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Movement = require(Shared:WaitForChild("Config"):WaitForChild("Movement"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local remote = Remotes.get("Sprint")
@@ -23,12 +24,12 @@ local bar = Instance.new("Frame")
 bar.AnchorPoint = Vector2.new(0.5, 1)
 bar.Position = UDim2.new(0.5, 0, 1, -90)
 bar.Size = UDim2.fromOffset(160, 8)
-bar.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+bar.BackgroundColor3 = UiKit.PALETTE.INK
 bar.BorderSizePixel = 0
 bar.Visible = false
 bar.Parent = gui
 local fill = Instance.new("Frame")
-fill.BackgroundColor3 = Color3.fromRGB(110, 210, 120)
+fill.BackgroundColor3 = UiKit.PALETTE.GREEN
 fill.BorderSizePixel = 0
 fill.Size = UDim2.fromScale(1, 1)
 fill.Parent = bar
@@ -38,10 +39,10 @@ button.Name = "RunButton"
 button.AnchorPoint = Vector2.new(1, 1)
 button.Position = UDim2.new(1, -30, 1, -170) -- above the jump button
 button.Size = UDim2.fromOffset(64, 64)
-button.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
-button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.Font = Enum.Font.GothamBold
+button.TextColor3 = UiKit.PALETTE.TEXT
+button.Font = UiKit.FONTS.BOLD
 button.TextSize = 16
 button.Text = "RUN"
 button.Visible = UserInputService.TouchEnabled
@@ -51,13 +52,25 @@ round.CornerRadius = UDim.new(1, 0)
 round.Parent = button
 
 local down = false
+local lowStamina = false
+
+local function syncColors()
+	local pal = UiKit.PALETTE
+	bar.BackgroundColor3 = pal.INK
+	fill.BackgroundColor3 = if lowStamina then pal.AMBER else pal.GREEN
+	button.BackgroundColor3 = if down then pal.GREEN else pal.INK
+	button.TextColor3 = pal.TEXT
+end
+
+UiKit.onPaletteChanged(function()
+	syncColors()
+end)
+
 local function set(value: boolean)
 	value = value and gui.Enabled
 	if value ~= down then
 		down = value
-		button.BackgroundColor3 = if down
-			then Color3.fromRGB(60, 140, 80)
-			else Color3.fromRGB(28, 30, 36)
+		syncColors()
 		remote:FireServer(down)
 	end
 end
@@ -92,9 +105,8 @@ local function showStamina()
 	end
 	local part = math.clamp(stamina / Movement.STAMINA, 0, 1)
 	fill.Size = UDim2.fromScale(part, 1)
-	fill.BackgroundColor3 = if stamina < Movement.RESTART_AT
-		then Color3.fromRGB(230, 140, 60)
-		else Color3.fromRGB(110, 210, 120)
+	lowStamina = stamina < Movement.RESTART_AT
+	syncColors()
 	bar.Visible = part < 1
 end
 player:GetAttributeChangedSignal("Stamina"):Connect(showStamina)

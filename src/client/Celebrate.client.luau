@@ -14,7 +14,6 @@ local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -26,14 +25,6 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.IgnoreGuiInset = true
 gui.Parent = playerGui
-
-local COLORS = {
-	P.GOLD,
-	P.GREEN,
-	P.BLUE,
-	P.AMBER,
-	P.ERROR,
-}
 
 local function chime()
 	local sfxVolume = Settings.get(player, "sfxVolume") :: number
@@ -49,10 +40,12 @@ local function chime()
 end
 
 local function confetti()
+	local pal = UiKit.PALETTE
+	local colors = { pal.GOLD, pal.GREEN, pal.BLUE, pal.AMBER, pal.ERROR }
 	for i = 1, 40 do
 		local piece = Instance.new("Frame")
 		piece.Size = UDim2.fromOffset(8, 12)
-		piece.BackgroundColor3 = COLORS[(i % #COLORS) + 1]
+		piece.BackgroundColor3 = colors[(i % #colors) + 1]
 		piece.BorderSizePixel = 0
 		piece.Rotation = math.random(0, 180)
 		piece.Position = UDim2.new(math.random(), 0, 0, -20)
@@ -63,13 +56,37 @@ local function confetti()
 			{
 				Position = UDim2.new(piece.Position.X.Scale, math.random(-60, 60), 1, 20),
 				Rotation = piece.Rotation + math.random(180, 540),
-			}
+			},
+			{ player = player }
 		)
 		Debris:AddItem(piece, 3.2)
 	end
 end
 
 local activeBanner: Frame? = nil
+local activeGlow: UIStroke? = nil
+local activeTitle: TextLabel? = nil
+local activeSub: TextLabel? = nil
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	if activeBanner and activeBanner.Parent then
+		activeBanner.BackgroundColor3 = pal.INK
+	end
+	if activeGlow and activeGlow.Parent then
+		activeGlow.Color = pal.GOLD
+	end
+	if activeTitle and activeTitle.Parent then
+		activeTitle.TextColor3 = pal.GOLD
+	end
+	if activeSub and activeSub.Parent then
+		activeSub.TextColor3 = pal.TEXT
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	if typeof(info) ~= "table" then
@@ -79,12 +96,13 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 		activeBanner:Destroy()
 	end
 
+	local pal = UiKit.PALETTE
 	local banner = Instance.new("Frame")
 	banner.Name = "CelebrateBanner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
 	banner.Position = UDim2.new(0.5, 0, 0, 170)
 	banner.Size = UDim2.new(0.8, 0, 0, 100)
-	banner.BackgroundColor3 = P.INK
+	banner.BackgroundColor3 = pal.INK
 	banner.BackgroundTransparency = 0.08
 	banner.Parent = gui
 	activeBanner = banner
@@ -99,10 +117,11 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	local glow = Instance.new("UIStroke")
 	glow.Name = "CelebrateGlow"
 	glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	glow.Color = P.GOLD
+	glow.Color = pal.GOLD
 	glow.Thickness = 2.5
 	glow.Transparency = 0.2
 	glow.Parent = banner
+	activeGlow = glow
 
 	local bannerScale = Instance.new("UIScale")
 	bannerScale.Scale = 1
@@ -114,11 +133,12 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	title.Position = UDim2.fromOffset(10, 6)
 	title.TextScaled = true
 	title.Font = F.TITLE
-	title.TextColor3 = P.GOLD
+	title.TextColor3 = pal.GOLD
 	title.Text = if info.title ~= nil
 		then tostring(info.title)
 		else Strings.t("CELEBRATE_DEFAULT_TITLE")
 	title.Parent = banner
+	activeTitle = title
 
 	local sub = Instance.new("TextLabel")
 	sub.BackgroundTransparency = 1
@@ -127,9 +147,10 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	sub.TextScaled = true
 	sub.TextWrapped = true
 	sub.Font = F.REGULAR
-	sub.TextColor3 = P.TEXT
+	sub.TextColor3 = pal.TEXT
 	sub.Text = if info.subtitle ~= nil then tostring(info.subtitle) else ""
 	sub.Parent = banner
+	activeSub = sub
 
 	chime()
 	local reduced = Motion.isReduced(player)

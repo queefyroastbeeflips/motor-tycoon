@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 local LapRun =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("LapRun"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -23,9 +22,9 @@ local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 64)
 label.Size = UDim2.fromOffset(260, 40)
-label.BackgroundColor3 = P.INK
+label.BackgroundColor3 = UiKit.PALETTE.INK
 label.BackgroundTransparency = 0.15
-label.TextColor3 = P.GOLD
+label.TextColor3 = UiKit.PALETTE.GOLD
 label.Font = UiKit.FONTS.BOLD
 label.TextScaled = true
 label.Visible = false
@@ -41,6 +40,16 @@ local textLimit = Instance.new("UITextSizeConstraint")
 textLimit.MaxTextSize = 18
 textLimit.MinTextSize = 11
 textLimit.Parent = label
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	label.BackgroundColor3 = pal.INK
+	label.TextColor3 = pal.GOLD
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 do
 	local sizeConn: RBXScriptConnection? = nil

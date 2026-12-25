@@ -605,4 +605,32 @@ do
 			and string.find(winchSrc, "drop.TextSize = 13", 1, true) == nil,
 		"WinchUi enforces >= 14 px minimum readable text"
 	)
+
+	-- G106: Driving & overlay HUD live palette + reduced-motion audit
+	for _, scriptName in
+		{
+			"DriveHud.client.luau",
+			"Loading.client.luau",
+			"MenuToggle.client.luau",
+			"Celebrate.client.luau",
+			"Combo.client.luau",
+			"LapTimer.client.luau",
+			"Sprint.client.luau",
+		}
+	do
+		local drvSrc = CLIENT_SOURCES[scriptName]
+		check(drvSrc ~= nil, "G106 source present: " .. scriptName)
+		if drvSrc then
+			check(
+				string.find(drvSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(drvSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses live UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+	local comboSrc = CLIENT_SOURCES["Combo.client.luau"] or ""
+	check(
+		string.find(comboSrc, "Motion.isReduced(player)", 1, true) ~= nil,
+		"Combo.client.luau checks Motion.isReduced(player) on pop and fade"
+	)
 end

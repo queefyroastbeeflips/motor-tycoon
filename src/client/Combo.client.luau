@@ -10,6 +10,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("R
 local ComboConfig =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Combo"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local COMBO_WINDOW = ComboConfig.WINDOW
 local COMBO_CAP = ComboConfig.CAP
@@ -31,7 +32,8 @@ combo.Size = UDim2.fromOffset(220, 48)
 combo.BackgroundTransparency = 1
 combo.Font = Enum.Font.GothamBlack
 combo.TextScaled = true
-combo.TextColor3 = Color3.new(1, 1, 1)
+combo.TextColor3 = UiKit.PALETTE.TEXT
+combo.TextStrokeColor3 = UiKit.PALETTE.INK
 combo.TextStrokeTransparency = 0.3
 combo.Visible = false
 combo.Parent = gui
@@ -47,8 +49,8 @@ stamp.BackgroundTransparency = 1
 stamp.Font = Enum.Font.GothamBlack
 stamp.Text = "FULL LOAD!"
 stamp.TextScaled = true
-stamp.TextColor3 = Color3.fromRGB(220, 40, 40)
-stamp.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+stamp.TextColor3 = UiKit.PALETTE.ERROR
+stamp.TextStrokeColor3 = UiKit.PALETTE.INK
 stamp.TextStrokeTransparency = 0.2
 stamp.Rotation = -8
 stamp.Visible = false
@@ -57,20 +59,36 @@ local stampScale = Instance.new("UIScale")
 stampScale.Parent = stamp
 local stampBorder = Instance.new("UIStroke")
 stampBorder.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-stampBorder.Color = Color3.fromRGB(220, 40, 40)
+stampBorder.Color = UiKit.PALETTE.ERROR
 stampBorder.Thickness = 4
 stampBorder.Parent = stamp
 
 local function colourFor(n: number): Color3
+	local pal = UiKit.PALETTE
 	if n >= 10 then
-		return Color3.fromRGB(255, 205, 60)
+		return pal.GOLD
 	elseif n >= 8 then
-		return Color3.fromRGB(255, 140, 40)
+		return pal.WARN_TEXT
 	elseif n >= 5 then
-		return Color3.fromRGB(255, 230, 90)
+		return pal.INFO_TEXT
 	end
-	return Color3.new(1, 1, 1)
+	return pal.TEXT
 end
+
+local lastShownCombo = 0
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	combo.TextStrokeColor3 = pal.INK
+	combo.TextColor3 = colourFor(lastShownCombo)
+	stamp.TextColor3 = pal.ERROR
+	stamp.TextStrokeColor3 = pal.INK
+	stampBorder.Color = pal.ERROR
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local count = 0
 local lastStep = 0
@@ -85,7 +103,7 @@ local function pop(scale: UIScale, from: number, seconds: number)
 	scale.Scale = from
 	Motion.tween(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Scale = 1,
-	})
+	}, { player = player })
 end
 
 local function onStep()
@@ -96,6 +114,7 @@ local function onStep()
 		return
 	end
 	local shown = math.min(count, COMBO_CAP)
+	lastShownCombo = shown
 	combo.Text = string.format("Combo x%d", shown)
 	combo.TextColor3 = colourFor(shown)
 	combo.TextTransparency = 0
@@ -112,8 +131,15 @@ local function onStep()
 		if token ~= fadeToken then
 			return
 		end
+		if Motion.isReduced(player) then
+			combo.Visible = false
+			count = 0
+			return
+		end
 		local fade = TweenInfo.new(0.5)
-		Motion.tween(combo, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		Motion.tween(combo, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }, {
+			player = player,
+		})
 		task.delay(0.5, function()
 			if token == fadeToken then
 				combo.Visible = false
@@ -142,9 +168,15 @@ player:GetAttributeChangedSignal("FullLoadAt"):Connect(function()
 		if token ~= stampToken then
 			return
 		end
+		if Motion.isReduced(player) then
+			stamp.Visible = false
+			return
+		end
 		local fade = TweenInfo.new(0.4)
-		Motion.tween(stamp, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
-		Motion.tween(stampBorder, fade, { Transparency = 1 })
+		Motion.tween(stamp, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }, {
+			player = player,
+		})
+		Motion.tween(stampBorder, fade, { Transparency = 1 }, { player = player })
 		task.delay(0.4, function()
 			if token == stampToken then
 				stamp.Visible = false
