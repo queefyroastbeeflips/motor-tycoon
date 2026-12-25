@@ -1,0 +1,33 @@
+# Result: G135 — Preview Manifest & Studio Lighting Audit
+
+- **Status:** DONE (`109/109` previews audited; `3` `render_previews.py` material/color fixes + `16` PNGs re-rendered in Blender 5.3.1 headless; `0` missing/orphan/mismatched manifest entries)
+- **Changes:**
+  - [tools/art/render_previews.py](../../../tools/art/render_previews.py):
+    - Added `"TyrePile_Tyres"` and `"TyreStack_Tyres"` `(0.04, 0.04, 0.045, 0.9, 0.0)` entries to `PROP_COLORS` (previously fell back to default grey `(0.62, 0.64, 0.68)`).
+    - Fixed `material_for_obj()` emission check from `"Lamp" in clean` to `clean.endswith("_LampR")` so `StreetLamp_Pole` and `StreetLamp_Head` no longer receive accidental `1.6` emission (`Prop_StreetLamp.png` was previously washed out with `p1 = 210`).
+    - Removed shadowed duplicate `UtilityTrailer_Body`, `UtilityTrailer_Trim`, and `UtilityTrailer_LampR` keys in `PROP_COLORS` (keeping the active G115 entries).
+  - [assets/previews/manifest.json](../../../assets/previews/manifest.json) and `16` re-rendered `assets/previews/*.png`:
+    - Re-rendered `Prop_StreetLamp.png`, `Prop_TyrePile.png`, and `Prop_TyreStack.png` (`--only Prop_StreetLamp,Prop_TyrePile,Prop_TyreStack --force`).
+    - Ran incremental `render_previews.py` sync (`13` rendered, `96` skipped) to resolve stale hashes/sources: `CrewCab.png` (switched from `cars_narrow` `6` OBJs to `cars_game_lite` `5` OBJs, matching `discover_models()` and `CarMeshes.HeavyPickup`), `Muscle.png` / `Pickup.png` / `Sedan.png` (refreshed from `--samples 8` to `--samples 12`), and the `9` base wrecks (`Wreck_Coupe.png`, `Wreck_Cruiser.png`, `Wreck_Hatchback.png`, `Wreck_Muscle.png`, `Wreck_Pickup.png`, `Wreck_Sedan.png`, `Wreck_Trail.png`, `Wreck_Van.png`, `Wreck_Wagon.png`) whose OBJs changed in G23.
+  - [docs/CONTENT/MESH_MANIFEST.md](../../../docs/CONTENT/MESH_MANIFEST.md): Added `G135 Preview Manifest & Lighting Audit` summary.
+- **Checks & Exact Audit Measurements:**
+  - `python -m py_compile tools/art/render_previews.py`: exit `0`.
+  - `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/art/render_previews.py -- --only Prop_StreetLamp,Prop_TyrePile,Prop_TyreStack --force`: `Rendered 3 previews (0 skipped)`.
+  - `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/art/render_previews.py --`: `Rendered 13 previews (96 skipped)`.
+  - Python + Pillow + `discover_models('assets/meshes')` parity audit across all `109` entries (`25` `car`: `11` `cars/`, `6` `cars_game_lite/`, `8` `cars_narrow/`; `2` `work`; `7` `part`; `39` `prop`; `36` `wreck`):
+    - `Missing from manifest`: `0`
+    - `Extra in manifest`: `0`
+    - `Missing PNGs on disk`: `0`
+    - `Orphan PNGs on disk`: `0`
+    - `Hash mismatches (samples=12, g16-v2)`: `0` (down from `13`)
+    - `Source mismatches`: `0` (down from `1`: `CrewCab.png`)
+    - Dimensions & format: `109/109` `800x500` `RGBA` (`0` invalid)
+    - Edge clipping (`2px` perimeter strip > `35` RGB distance from corner bg/ground median): `0/109` (`< 0.5%` on all edges)
+    - Luminance & exposure across `109/109`: mean `181.8..224.2`, `p1` `2..201`, `p5` `56..211`, `p50` `212..233`, `p95` `231..247`, `p99` `232..251`; max near-black (`< 15`) `1.70%` (`Prop_ScrapBin.png`); max near-white (`> 250`) `1.10%` (`BoxTruck.png`).
+    - Fixed prop metrics: `Prop_StreetLamp.png` (`mean=219.7`, `p1=210 -> 131`), `Prop_TyrePile.png` (`mean=191.5`, `p1=39`, `p50=219`), `Prop_TyreStack.png` (`mean=193.4`, `p1=50`, `p50=213`).
+  - Visual inspections via `read_file`:
+    - Before fixes: `Coupe.png`, `Muscle.png`, `DumpTruck.png`, `CrewCab.png`, `BoxTruck.png`, `Forklift.png`, `UtilityTrailer.png`, `Part_Wheel.png`, `Part_Engine.png`, `Part_PassRigTire.png`, `Wreck_Coupe.png`, `Wreck_Sedan.png`, `Wreck_VanD1.png`, `Wreck_TrailD3.png`, `Prop_Crane.png`, `Prop_ScrapBin.png`, `Prop_TyreWall.png`, `Prop_Billboard.png`, `Prop_CrewShed.png`, `Prop_CrewTrophy.png`, `Prop_DustBeacon.png`, `Prop_HydraulicShear.png`, `Prop_PressWreck.png`, `Prop_Container.png`, `Prop_Forklift.png`, `Prop_FenceSteel.png`, `Prop_StreetLamp.png`, `Prop_JerseyBarrier.png`, `Prop_TyreStack.png`, `Prop_Cone.png`, `Part_GlassPane.png`, `Prop_FenceSection.png`, `Prop_SignPost.png`, `Prop_TyrePile.png`, `Prop_FuelPump.png`, `Prop_ToolChest.png`, `Prop_Shack.png`, `Prop_ScrapHeap.png`, `Prop_Wreck.png`, `Prop_Barrel.png`, `Prop_BarrelRust.png`, `Prop_CableDrum.png`, `Prop_EngineHoist.png`, `Prop_WaterTank.png`, `Prop_WorkBench.png`, `Part_Seat.png`, `Supercar.png`, `Prop_Crate.png`, `Prop_JerryCan.png`, `Prop_PipeStack.png`, `Prop_CrushedCube.png`, `Part_Hood.png`, `Part_Door.png`, `RecoveryBuggy.png`, `HeavyWrecker.png`, `TowTruck.png`, `Flatbed.png`.
+    - After re-render: `Prop_StreetLamp.png`, `Prop_TyrePile.png`, `Prop_TyreStack.png`, `CrewCab.png`, `Muscle.png`, `Pickup.png`, `Sedan.png`, `Wreck_Coupe.png`, `Wreck_Trail.png`.
+- **Non-blocking observations (out of G135 OBJ-kit scope):**
+  - `Prop_JerseyBarrier.png` shows only the concrete `Barrier` because `prop_JerseyBarrier_Hazard.obj` (`X: -0.5..0.5`) sits inside `prop_JerseyBarrier_Barrier.obj` (`X: -1.09..1.09`) in `tools/art/prop_kit.py`.
+  - Coplanar dark face patches on `Prop_ScrapBin.png` (`1.70%` `< 15`), `Prop_Forklift.png` (`0.37%`), `Prop_EngineHoist.png`, and `Prop_Wreck.png` originate in `prop_kit.py` OBJ geometry rather than `render_previews.py` lighting.

@@ -35,15 +35,14 @@
     ]
   },
   "CrewCab.png": {
-    "hash": "65d35c0b9cdaf521d61aacb6fa96cc7cf84f67ff99827972e01e945edf606c57",
+    "hash": "33e2be3cedeefde288b338e58e3afb27f96a60d983d6baeac432995195cc6542",
     "kind": "car",
     "sources": [
-      "assets/meshes/cars_narrow/CrewCab_Body.obj",
-      "assets/meshes/cars_narrow/CrewCab_Glass.obj",
-      "assets/meshes/cars_narrow/CrewCab_Interior.obj",
-      "assets/meshes/cars_narrow/CrewCab_LampF.obj",
-      "assets/meshes/cars_narrow/CrewCab_LampR.obj",
-      "assets/meshes/cars_narrow/CrewCab_Trim.obj"
+      "assets/meshes/cars_game_lite/CrewCab_Body.obj",
+      "assets/meshes/cars_game_lite/CrewCab_Glass.obj",
+      "assets/meshes/cars_game_lite/CrewCab_LampF.obj",
+      "assets/meshes/cars_game_lite/CrewCab_LampR.obj",
+      "assets/meshes/cars_game_lite/CrewCab_Trim.obj"
     ]
   },
   "Cruiser.png": {
@@ -155,7 +154,7 @@
     ]
   },
   "Muscle.png": {
-    "hash": "3c345f60d1bbeb2d8977ee6c0037442080ef8d16d995e0a2ef6bdc7686d07728",
+    "hash": "d260b71bf9d4df345c7c41569a1fe764b23a6faaf4556cb5ef068c786ee8c1a3",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Muscle_Body.obj",
@@ -218,7 +217,7 @@
     ]
   },
   "Pickup.png": {
-    "hash": "326c3cc6358210052d05c9107a767340e51e5c0b1aa06203eca82b3713b84104",
+    "hash": "9e81f813af44b3f5a705022ae565b3021a1f84ebd1faf0a99ae3b75fe1b6aa47",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Pickup_Body.obj",
@@ -596,7 +595,7 @@
     ]
   },
   "Sedan.png": {
-    "hash": "ce21a34b4c67aed22fc0a480ea5576587ce2fca49eb4a10103c17f3b5afbfb5f",
+    "hash": "b55c85f8dbc15b693c8a23a72b4ae6c6c851f5981ee951a80b3a8fd35beabe1d",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Sedan_Body.obj",
@@ -688,7 +687,7 @@
     ]
   },
   "Wreck_Coupe.png": {
-    "hash": "97419663f377a73f7ff76aa9d0378a04073982916c012c8130577d43c8dd221d",
+    "hash": "641da6e6afd335f9ec4bd0111c22dee85e7f6845d0776261cdb6d8c0537ae8bc",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Coupe_Body.obj",
@@ -724,7 +723,7 @@
     ]
   },
   "Wreck_Cruiser.png": {
-    "hash": "9bffad260a3c911a52d67fc7deb7920383c044b60fe13bf315d9edcb478de897",
+    "hash": "e793a8101da065826bf93896fa758ce3f8a6c01a2f8b5993766894ec166bfb4e",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Cruiser_Body.obj",
@@ -760,7 +759,7 @@
     ]
   },
   "Wreck_Hatchback.png": {
-    "hash": "d251bcb7b26e44594faee474803091cbb020b371deb9fe49eaaf7cb20d64cb73",
+    "hash": "cb8e4f11e3199abab79e987e85a951836e1f10dcf0779f427e86b2f9e0222498",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Hatchback_Body.obj",
@@ -796,7 +795,7 @@
     ]
   },
   "Wreck_Muscle.png": {
-    "hash": "5583fe3be412bba95f9b48f2fedd466870e71a91a8224043ac5b65e7a80e9d8f",
+    "hash": "6b7292a5213265a871f7212272a745e794d0a08fe6b6bc7a5af761680598b9d9",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Muscle_Body.obj",
@@ -832,7 +831,7 @@
     ]
   },
   "Wreck_Pickup.png": {
-    "hash": "d71b6690498e91502eefb2cb5ace94f308042427135ef2bd6d4800d0cf0e7779",
+    "hash": "1fb71b9d2ae27ff52c4d1679156581dbdb982eab2c8a55df929110d99788f383",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Pickup_Body.obj",
@@ -868,7 +867,7 @@
     ]
   },
   "Wreck_Sedan.png": {
-    "hash": "a881076a4f79a61112f5533b01a50be8152cd0a843c95a1b2b3dc6d30785baa6",
+    "hash": "2f74f523c936b1237729d9f0d62180ec45ed5a46ed09eec5e27424419ad49685",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Sedan_Body.obj",
@@ -904,7 +903,7 @@
     ]
   },
   "Wreck_Trail.png": {
-    "hash": "74d0fc0e74c5b7fc172cd349d2daf0d0f49ab6b975725548c965afa9f305cdb7",
+    "hash": "5f578a33366c4996c3854eb0973f90ebffb8c96ff096db6327e76fc0b84b8adb",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Trail_Body.obj",
@@ -940,7 +939,7 @@
     ]
   },
   "Wreck_Van.png": {
-    "hash": "bc48b57d7689e67d24d3c2d3f550a482aa7d60a4742e24f060ae897be49cd21f",
+    "hash": "fcd97ecc8d7887b64c2bac92bcca80b96f696becee2a3f8b9ab58776387590c8",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Van_Body.obj",
@@ -976,7 +975,7 @@
     ]
   },
   "Wreck_Wagon.png": {
-    "hash": "4079d18f6d32f1012e847c067766294ec3c8e90140b4d02770198c4ba0a43be0",
+    "hash": "f8e2bce2053651ecfb683efe4cdddf44a6b96da98a467776797cf61b6452425f",
     "kind": "wreck",
     "sources": [
       "assets/meshes/wrecks/Wreck_Wagon_Body.obj",

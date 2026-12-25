@@ -48,6 +48,8 @@ PROP_COLORS = {
     "BarrelHazard_Band": (0.16, 0.18, 0.22, 0.55, 0.50),
     "TyreBig_Chock": (0.56, 0.40, 0.22, 0.85, 0.0),
     "TyreBig_Tyres": (0.04, 0.04, 0.045, 0.9, 0.0),
+    "TyrePile_Tyres": (0.04, 0.04, 0.045, 0.9, 0.0),
+    "TyreStack_Tyres": (0.04, 0.04, 0.045, 0.9, 0.0),
     "TyreWall_Tyres": (0.04, 0.04, 0.045, 0.9, 0.0),
     "FenceWood_Posts": (0.42, 0.29, 0.16, 0.9, 0.0),
     "FenceWood_Rails": (0.58, 0.42, 0.24, 0.88, 0.0),
@@ -107,9 +109,6 @@ PROP_COLORS = {
     "Wreck_Shell": (0.46, 0.22, 0.14, 0.88, 0.25),
     "Wreck_Rust": (0.14, 0.06, 0.03, 0.95, 0.1),
     "Wreck_Blocks": (0.46, 0.46, 0.45, 0.9, 0.0),
-    "UtilityTrailer_Body": (0.24, 0.38, 0.50, 0.42, 0.45),
-    "UtilityTrailer_Trim": (0.09, 0.10, 0.12, 0.65, 0.45),
-    "UtilityTrailer_LampR": (0.92, 0.10, 0.08, 0.25, 0.0),
     "CrewShed_Walls": (0.36, 0.44, 0.48, 0.72, 0.35),
     "CrewShed_Roof": (0.78, 0.34, 0.14, 0.60, 0.35),
     "CrewShed_Doors": (0.18, 0.21, 0.25, 0.50, 0.55),
@@ -418,7 +417,7 @@ def material_for_obj(filename, target):
         clean = re.sub(r"^(prop_|part_)", "", stem)
         if clean in PROP_COLORS:
             r, g, b, rough, metal = PROP_COLORS[clean]
-            emit = 1.1 if "Dome" in clean else (1.6 if "Glow" in clean or "Lamp" in clean else 0.0)
+            emit = 1.1 if "Dome" in clean else (1.6 if "Glow" in clean or clean.endswith("_LampR") else 0.0)
             return make_mat(stem, (r, g, b), rough, metal, emit)
     return make_mat(stem, (0.62, 0.64, 0.68), 0.55, 0.2)
 
