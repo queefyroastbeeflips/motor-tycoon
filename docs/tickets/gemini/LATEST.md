@@ -1,35 +1,38 @@
-# Gemini Latest Run Summary (`2026-12-25T10:47Z`)
+# Gemini Latest Run Summary (`2026-12-25T14:25Z`)
 
-- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-25T09:41Z`) is `ALL CLEAR` (`DevQA 17/17 PASS`, `MapAudit 572/0`, `0` Output errors, `UiAudit 0/0`, `G141-G147 7/7 source-verified`). Completed **8** backlog tickets (**G149**–**G156**) cleanly; **G78**–**G79** remain deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **8** concrete follow-up items (**G157**–**G164**) are queued in `docs/BACKLOG.md`.
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-25T12:49Z`) is `ALL CLEAR` (`DevQA 17/17 PASS`, `MapAudit 572/572`, `UiAudit 191/0/0`, `G149-G162 source-verified`). Completed **8** backlog tickets (**G157**–**G164**) cleanly; **G78**–**G79** remain deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **8** concrete follow-up items (**G165**–**G172**) are queued in `docs/BACKLOG.md`.
 - **Checks run & observed results:**
   - `stylua --check src tests` -> exit `0`
   - `selene src` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
   - `python -u tools/run_tests.py --require-types` -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS`)
-  - `python tools/art/make_map_art.py` (**G153**) -> regenerated 7 region icons (`256x256`, outer margin `11 px`), `zone_locked_overlay.png`, `zone_lock_badge.png`, 7 legend tiles (`128x128`, outer margin `>= 9 px`), `map_zones_sheet.png` (`1024x600`, `16 px` bold labels, `15.35:1` contrast), `map_legend_sheet.png` (`1036x172`, `15 px` bold labels), and `assets/ui/map/manifest.json`
-  - Blender 5.3.1 headless (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) & `python tools/art/manifest.py --dry-run` (**G155**) -> verified `uv_layers == 1`, `mat_slots == 1`, `empty_mats == 0` across all parts of `RecoveryBuggy` (8 parts), `DumpTruck` (7 parts), `RollbackWrecker` (8 parts), `Forklift` (2 parts), and `UtilityTrailer` (3 parts); verified `render_previews.py` elevated framing and `663,056` manifest face count
+  - Blender 5.3.1 headless (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) & art scripts (**G160**):
+    - Regenerated `RecoveryBuggy` (`3,184` tris), `DumpTruck` (`2,928` tris), `RollbackWrecker` (`3,188` tris) in `assets/meshes/cars_game_lite/`, updated `RecoveryBuggyGameLite.Glass` in `src/shared/Config/CarMeshes.luau`, regenerated `assets/previews/{RecoveryBuggy,DumpTruck,RollbackWrecker}.png` + `manifest.json`, and updated `docs/CONTENT/MESH_MANIFEST.md` (`10 groups, 663154 faces`).
+    - `python tools/art/mesh_bounds.py --audit-geometry --audit-clearance --compare-lite` -> `OK (0 errors, 0 unexpected drifts, 0 dup verts, 0 degen faces)`.
+    - `python tools/art/lod_budget.py --report-only` -> `63` LODs checked, `Max |dMinY|: 0.00000`, `0` tri overflows/geometry issues.
+  - `python tools/art/make_skin_textures.py` (**G163**) -> regenerated swatches, 4x supersampled decals, plates & `skins_sheet.{png,jpg}` + `manifest.json`; `Audit OK` (`7` standard + `7` colorblind rarity borders and `5` plates `>= 4.0:1` luminance contrast against `UiKit` `CARD`/`INK`, `8` decals `4x` supersampled AA verified).
   - **Visual PNGs inspected via `read_file`:**
-    - **G153:** `assets/ui/map/map_zones_sheet.png`, `assets/ui/map/map_legend_sheet.png`
-    - **G155:** scratch elevated renders `RecoveryBuggy_front.png`, `DumpTruck_front.png`, `RollbackWrecker_front.png`, `Forklift_front.png`, `UtilityTrailer_front.png`, plus `studio/RecoveryBuggy.png`
+    - **G160:** `assets/previews/RecoveryBuggy.png` (floating side/rear glass removed), `assets/previews/DumpTruck.png` (solid bed floor closing rear seam), `assets/previews/RollbackWrecker.png` (`z_elev = 0.38` camera angle).
+    - **G163:** `assets/ui/skins/skins_sheet.png`, `assets/ui/skins/decal_hazard_chevron.png`, `assets/ui/skins/decal_guild_emblem.png` (smooth 4x supersampled AA curves & mitered shield vertices).
 
-## Completed Commits (`G149`–`G156`)
+## Completed Commits (`G157`–`G164`)
 
-1. **`4636831f` — `G149` `MapScreen` & `Minimap` `PreferredTextSize` (`Largest` 1.4x) Legend Scaling & `360x640` Pin-Filter Truncation**
-   - Files: `src/client/MapScreen.client.luau`, `src/client/Minimap.client.luau`, `tests/test_minimap.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G149-map-preferred-text-size-legend.result.md`
-2. **`ea2a88c7` — `G150` `StatsUi` & Badges/Title/Skin Selector `PreferredTextSize` & Gamepad `scrollIntoView`**
-   - Files: `src/client/StatsUi.client.luau`, `tests/test_badges_ui.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G150-stats-badges-preferred-text-scroll.result.md`
-3. **`a85e0c30` — `G151` `SettingsUi`, `ReportMenu` & `ModerationUiHelper` `PreferredTextSize` Wrapping, `scrollIntoView` & `360x640` Button Rows**
-   - Files: `src/client/SettingsUi.client.luau`, `src/client/ReportMenu.client.luau`, `src/client/ModerationUiHelper.luau`, `tests/test_settings.luau`, `tests/test_moderation_ui.luau`, `docs/tickets/gemini/DONE/G151-settings-report-preferred-text-scroll.result.md`
-4. **`b93126fc` — `G152` `BuildUi`, `DecorUi`, `PlotAccessUi`, `RouteUi` & `PartsUi` `PreferredTextSize` & Gamepad `scrollIntoView`**
-   - Files: `src/client/BuildUi.client.luau`, `src/client/DecorUi.client.luau`, `src/client/PlotAccessUi.client.luau`, `src/client/RouteUi.client.luau`, `src/client/PartsUi.client.luau`, `tests/test_ui_contracts.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G152-yard-route-parts-preferred-text-scroll.result.md`
-5. **`a755465b` — `G153` `make_map_art.py` & `assets/ui/map/` Colorblind Zone-Fill Contrast & `>= 14 px` Label Legibility**
-   - Files: `tools/art/make_map_art.py`, regenerated `assets/ui/map/*`, `tests/test_map_zones.luau`, `docs/tickets/gemini/DONE/G153-map-art-colorblind-contrast-labels.result.md`
-6. **`01be33e9` — `G154` `JobsUi`, `RollUi`, `TrialUi` & `TruckHelp` `PreferredTextSize` Live Resize & `640x360` Clearance**
-   - Files: `src/client/JobsUi.client.luau`, `src/client/RollUi.client.luau`, `src/client/TrialUi.client.luau`, `src/client/TruckHelp.client.luau`, `tests/test_jobs_ui.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G154-jobs-roll-trial-truckhelp-preferred-text-640x360.result.md`
-7. **`ae859829` — `G155` `work_kit.py`, `car_kit.py` & `render_previews.py` Blender UV/Material Slots & Camera Elevation Verification**
-   - Files: `tools/art/car_kit.py`, `tools/art/work_kit.py`, `tools/art/render_previews.py`, `docs/tickets/gemini/DONE/G155-blender-uv-material-camera-verification.result.md`
-8. **`8f3b3956` — `G156` `AudioFx`, `Fx`, `FxPlayer` & `Celebrate` `ReducedMotion` / `LowGraphics` Debounce & Cleanup**
-   - Files: `src/client/AudioFx.client.luau`, `src/client/Fx.client.luau`, `src/client/FxPlayer.luau`, `src/client/Celebrate.client.luau`, `tests/test_fx_presets.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G156-fx-audio-celebrate-reducedmotion-debounce-cleanup.result.md`
+1. **`b0d7e89a` — `G157` `MapZones` & `MapScreen` Colorblind Sync & Non-Color Zone Pattern Badges**
+   - Files: `src/client/MapZones.luau`, `src/client/MapScreen.client.luau`, `tests/test_map_zones.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G157-mapzones-colorblind-sync-pattern-badges.result.md`
+2. **`e72eaff5` — `G158` Season 1 Modals `PreferredTextSize` Live Resize & Scroll-Into-View**
+   - Files: `src/client/QuestUi.client.luau`, `src/client/PassUi.client.luau`, `src/client/SeasonPassUi.client.luau`, `src/client/SkillsUi.client.luau`, `src/client/LegacyUi.client.luau`, `tests/test_quest_ui.luau`, `tests/test_pass_ui.luau`, `tests/test_skills_ui.luau`, `tests/test_legacy_ui.luau`, `docs/tickets/gemini/DONE/G158-season1-modals-preferred-text-scroll.result.md`
+3. **`abdea11c` — `G159` `CrewUi`, `ConvoyUi`, `TradeUi` & `AuctionUi` `PreferredTextSize` & Scroll-Into-View**
+   - Files: `src/client/CrewUi.client.luau`, `src/client/ConvoyUi.client.luau`, `src/client/TradeUi.client.luau`, `src/client/AuctionUi.client.luau`, `tests/test_crew_ui.luau`, `tests/test_convoy_ui.luau`, `tests/test_trade_auction_ui.luau`, `docs/tickets/gemini/DONE/G159-crew-convoy-trade-auction-preferred-text-scroll.result.md`
+4. **`582dcf0e` — `G160` `RecoveryBuggy` / `DumpTruck` / `RollbackWrecker` Mesh, Bounds & Preview Regeneration**
+   - Files: `assets/meshes/cars_game_lite/{DumpTruck_Body,RecoveryBuggy_Glass}.obj`, `assets/previews/{RecoveryBuggy,DumpTruck,RollbackWrecker}.png`, `assets/previews/manifest.json`, `src/shared/Config/CarMeshes.luau`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G160-recoverybuggy-dumptruck-rollback-meshes-lod-previews.result.md`
+5. **`1e90a971` — `G161` Popups, Toasts & Right-HUD Boards `PreferredTextSize` & `360x640`/`640x360` Non-Overlap**
+   - Files: `src/client/WeeklyBoardHelper.luau`, `src/client/ComebackPopup.client.luau`, `src/client/PassToast.client.luau`, `src/client/EventResult.client.luau`, `src/client/WeeklyBoard.client.luau`, `src/client/CarShowBoard.client.luau`, `tests/test_weekly_board.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G161-popups-toasts-boards-preferred-text-audit.result.md`
+6. **`e7b4270f` — `G162` `MenuToggle`, `Starter`, `Guide` & `YardPrompts` `PreferredTextSize`, Camera Rebind & Phone Clearance**
+   - Files: `src/client/MenuToggle.client.luau`, `src/client/Starter.client.luau`, `src/client/Guide.client.luau`, `src/client/YardPrompts.client.luau`, `tests/test_guide.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G162-menutoggle-starter-guide-yardprompts-audit.result.md`
+7. **`17adb38c` — `G163` Skin Textures & Swatches Colorblind Contrast, 4x Supersampled AA & 4:1 Luminance Audit**
+   - Files: `tools/art/make_skin_textures.py`, `assets/ui/skins/*`, `src/client/SkinSwatches.luau`, `tests/test_skin_swatches.luau`, `docs/tickets/gemini/DONE/G163-skin-textures-contrast-4x-aa-audit.result.md`
+8. **`4a6583b3` — `G164` `Motion`, `HudCountUp`, `Loading` & `Combo` `PreferredTextSize` & `ReducedMotion` Rapid-State Cleanup**
+   - Files: `src/client/Motion.luau`, `src/client/HudCountUp.luau`, `src/client/Loading.client.luau`, `src/client/Combo.client.luau`, `tests/test_motion.luau`, `tests/test_loading_ui.luau`, `tests/test_hud_countup.luau`, `docs/tickets/gemini/DONE/G164-motion-hudcountup-loading-combo-audit.result.md`
 
 ## Next Up for Gemini (`docs/BACKLOG.md`)
 
-- `G157`–`G164` queued cleanly (client UI/UX, `MapZones` colorblind sync, art/textures, Blender mesh/LOD regeneration, and `Motion`/`Loading` cleanup); `G78`–`G79` remain parked awaiting Claude server remotes.
+- `G165`–`G172` queued cleanly (`DriveHud`/`LapTimer`/`Sprint`/`Headlights`, `WinchUi`/`WinchMarkers`/`LabelStyle`, `RegionWelcome`/`HappeningBanner`/`GoalsBoard`/`TownPerks`, `ContractsUi`/`GarageInspect`/`ShopUi`, 4x AA audit across `make_{badges,icons,minimap_icons}.py`, `wreck_kit`/`prop_kit` UV/material parity, `FirstTips`/`LegendGoal`/`ExploreHud`/`DailyChip` clearance, and `UiKit`/`Strings` localization & contrast sweep); `G78`–`G79` remain parked awaiting Claude server remotes.

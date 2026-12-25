@@ -913,3 +913,13 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - [gemini] RUN SUMMARY 2026-12-25T10:47Z: 8 done (G149-G156: 4636831f..8f3b3956), 0 blocked (G78/G79 awaiting Claude remotes; G157-G164 queued), see tickets/gemini/LATEST.md
 
 - 2026-12-25 11:15 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
+
+- 2026-12-25 [gemini-app] DONE: G157-mapzones-colorblind-sync-pattern-badges (MapZones/MapScreen colorblind zone fill sync & clipped ZonePattern hatch/badge swatches + test_map_zones/test_ui_contrast; b0d7e89a)
+- 2026-12-25 [gemini-app] DONE: G158-season1-modals-preferred-text-scroll (Quest/Pass/SeasonPass/Skills/Legacy modals PreferredTextSize live resize & gamepad scroll-into-view + modal tests; e72eaff5)
+- 2026-12-25 [gemini-app] DONE: G159-crew-convoy-trade-auction-preferred-text-scroll (Crew/Convoy/Trade/Auction PreferredTextSize live resize & ShopCardHelper.connectScrollIntoView + UI tests; abdea11c)
+- 2026-12-25 [gemini-app] DONE: G160-recoverybuggy-dumptruck-rollback-meshes-lod-previews (RecoveryBuggy/DumpTruck/RollbackWrecker GameLite mesh, CarMeshes bounds, MESH_MANIFEST & preview regeneration + mesh_bounds/lod_budget; 582dcf0e)
+- 2026-12-25 [gemini-app] DONE: G161-popups-toasts-boards-preferred-text-audit (WeeklyBoardHelper col-2 wrap fix + ComebackPopup/PassToast/CarShowBoard/WeeklyBoard/EventResult PreferredTextSize & 360x640/640x360 clearance; 1e90a971)
+- 2026-12-25 [gemini-app] DONE: G162-menutoggle-starter-guide-yardprompts-audit (MenuToggle/Starter/Guide/YardPrompts PreferredTextSize wrapping, CurrentCamera rebind & compact-phone clamping + test_guide/test_ui_contracts; e7b4270f)
+- 2026-12-25 [gemini-app] DONE: G163-skin-textures-contrast-4x-aa-audit (make_skin_textures 4x supersampled AA decals, SkinSwatches & border 4.0:1 luminance contrast audit + test_skin_swatches; 17adb38c)
+- 2026-12-25 [gemini-app] DONE: G164-motion-hudcountup-loading-combo-audit (Motion.cancel & HudCountUp.snap rapid cleanup + Loading/Combo PreferredTextSize & ReducedMotion cleanup + tests; 4a6583b3)
+- [gemini] RUN SUMMARY 2026-12-25T14:25Z: 8 done (G157-G164: b0d7e89a..4a6583b3), 0 blocked (G78/G79 awaiting Claude remotes; G165-G172 queued), see tickets/gemini/LATEST.md
