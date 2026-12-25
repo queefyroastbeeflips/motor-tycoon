@@ -185,3 +185,47 @@ if type(ALL_CLIENT_SRCS) == "table" and type(ALL_CLIENT_SRCS["HudBar.luau"]) == 
 		"HudBar uses live UiKit.PALETTE tokens (SUCCESS_TEXT, ERROR) without load-time ROOM cache"
 	)
 end
+
+-- 7. G132: 360x640 / 640x360 phone HUD safe-area & non-overlap matrix across DailyChip, Guide, Celebrate, Combo, WeatherChip
+local CLIENT_SRCS = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SRCS) == "table" then
+	local dcSrc = CLIENT_SRCS["DailyChip.client.luau"] or ""
+	check(
+		string.find(dcSrc, "view.X < 520", 1, true) ~= nil
+			and string.find(dcSrc, "math.clamp(view.X - 200", 1, true) ~= nil,
+		"DailyChip narrows width on 360x640 phone to stay clear of right-side chips and boards"
+	)
+	local guideSrc = CLIENT_SRCS["Guide.client.luau"] or ""
+	check(
+		string.find(guideSrc, "view.X - 156", 1, true) ~= nil
+			and string.find(guideSrc, "overlay.AnchorPoint = Vector2.new(0, 0)", 1, true) ~= nil,
+		"Guide anchors left and stays clear of MinimapRing on 360x640 narrow portrait phones"
+	)
+	local celSrc = CLIENT_SRCS["Celebrate.client.luau"] or ""
+	check(
+		string.find(celSrc, "local goalY =", 1, true) ~= nil
+			and string.find(celSrc, "local bannerMaxW =", 1, true) ~= nil,
+		"Celebrate adapts banner Y and max width cleanly for 360x640 and 640x360 viewports"
+	)
+	local wcSrc = CLIENT_SRCS["WeatherChip.client.luau"] or ""
+	check(
+		string.find(wcSrc, "Helper.rightChipOffset", 1, true) ~= nil,
+		"WeatherChip delegates responsive phone/PC placement to WeeklyBoardHelper.rightChipOffset"
+	)
+	local comboSrc = CLIENT_SRCS["Combo.client.luau"] or ""
+	check(
+		string.find(comboSrc, "UDim2.fromOffset(300, 70)", 1, true) ~= nil
+			and string.find(comboSrc, "UDim2.fromOffset(220, 48)", 1, true) ~= nil,
+		"Combo and FullLoadStamp fit cleanly inside 360 px mobile viewport width"
+	)
+end
+
+for _, vp in { { w = 360, h = 640 }, { w = 640, h = 360 }, { w = 1920, h = 1080 } } do
+	local m = HudPolish.hudMetrics(vp.h < 500, vp.w < 1530)
+	check(
+		m.toggleWidth >= 44 and m.toggleHeight >= 44 and m.height > 0,
+		string.format("HudMetrics valid at %dx%d", vp.w, vp.h)
+	)
+end

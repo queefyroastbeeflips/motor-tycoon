@@ -96,19 +96,27 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 		activeBanner:Destroy()
 	end
 
+	local cam = workspace.CurrentCamera
+	local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
+	local short = view.Y < 500
+	local narrow = view.X < 500
+	local bannerH = if short then 84 else 96
+	local bannerMaxW = if narrow then math.max(240, view.X - 28) else 520
+	local goalY = if short then 58 elseif view.Y < 700 then 140 else 170
+
 	local pal = UiKit.PALETTE
 	local banner = Instance.new("Frame")
 	banner.Name = "CelebrateBanner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 170)
-	banner.Size = UDim2.new(0.8, 0, 0, 100)
+	banner.Position = UDim2.new(0.5, 0, 0, goalY)
+	banner.Size = UDim2.new(0.84, 0, 0, bannerH)
 	banner.BackgroundColor3 = pal.INK
 	banner.BackgroundTransparency = 0.08
 	banner.Parent = gui
 	activeBanner = banner
 
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(560, 100)
+	limit.MaxSize = Vector2.new(bannerMaxW, bannerH)
 	limit.Parent = banner
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 12)
@@ -129,8 +137,8 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, -20, 0, 48)
-	title.Position = UDim2.fromOffset(10, 6)
+	title.Size = UDim2.new(1, -20, 0, if short then 40 else 48)
+	title.Position = UDim2.fromOffset(10, 4)
 	title.TextScaled = true
 	title.Font = F.TITLE
 	title.TextColor3 = pal.GOLD
@@ -142,8 +150,8 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 
 	local sub = Instance.new("TextLabel")
 	sub.BackgroundTransparency = 1
-	sub.Size = UDim2.new(1, -20, 0, 36)
-	sub.Position = UDim2.fromOffset(10, 56)
+	sub.Size = UDim2.new(1, -20, 0, if short then 32 else 36)
+	sub.Position = UDim2.fromOffset(10, if short then 46 else 56)
 	sub.TextScaled = true
 	sub.TextWrapped = true
 	sub.Font = F.REGULAR
@@ -175,7 +183,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 
 	local enterInfo = TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	Motion.tween(banner, enterInfo, {
-		Position = UDim2.new(0.5, 0, 0, 170),
+		Position = UDim2.new(0.5, 0, 0, goalY),
 		BackgroundTransparency = 0.08,
 	})
 	Motion.tween(bannerScale, enterInfo, { Scale = 1 })
@@ -209,7 +217,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 		Motion.tween(sub, exitInfo, { TextTransparency = 1 })
 		Motion.tween(glow, exitInfo, { Transparency = 1 })
 		Motion.tween(banner, exitInfo, {
-			Position = UDim2.new(0.5, 0, 0, 145),
+			Position = UDim2.new(0.5, 0, 0, goalY - 25),
 			BackgroundTransparency = 1,
 		}, {
 			onComplete = function()

@@ -206,12 +206,15 @@ do
 		local narrow = view.X < 460
 		local short = view.Y < 500
 		if narrow then
-			overlay.Size = UDim2.fromOffset(math.min(328, view.X - 24), 104)
-			overlay.Position = UDim2.new(0.5, 0, 0, 100)
+			overlay.AnchorPoint = Vector2.new(0, 0)
+			overlay.Size = UDim2.fromOffset(math.clamp(view.X - 156, 164, 212), 100)
+			overlay.Position = UDim2.fromOffset(10, 100)
 		elseif short then
+			overlay.AnchorPoint = Vector2.new(0.5, 0)
 			overlay.Size = UDim2.fromOffset(348, 96)
 			overlay.Position = UDim2.new(0.5, 0, 0, 98)
 		else
+			overlay.AnchorPoint = Vector2.new(0.5, 0)
 			overlay.Size = UDim2.fromOffset(370, 96)
 			overlay.Position = UDim2.new(0.5, 0, 0, 62)
 		end

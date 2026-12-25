@@ -48,7 +48,11 @@ do
 			return
 		end
 		local function layout()
-			label.Position = UDim2.fromOffset(12, if camera.ViewportSize.Y < 500 then 204 else 205)
+			local view = camera.ViewportSize
+			local narrow = view.X < 520
+			local chipW = if narrow then math.clamp(view.X - 200, 130, 230) else 230
+			label.Size = UDim2.fromOffset(chipW, 26)
+			label.Position = UDim2.fromOffset(12, if view.Y < 500 then 204 else 205)
 		end
 		sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
 		layout()
