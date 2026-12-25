@@ -714,4 +714,42 @@ do
 			)
 		end
 	end
+
+	-- G134: World BillboardGui & prompt string / distance scaling audit
+	check(
+		string.find(winchMarkerSrc, "MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(winchMarkerSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(winchMarkerSrc, "PreferredTextSize", 1, true) ~= nil
+			and string.find(winchMarkerSrc, "MAX_DISTANCE", 1, true) ~= nil,
+		"WinchMarkers enforces >= 14 px MIN_BODY_TEXT, textScale resizing, and MAX_DISTANCE"
+	)
+	local labelStyleSrc = CLIENT_SOURCES["LabelStyle.client.luau"] or ""
+	check(
+		string.find(labelStyleSrc, "MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(labelStyleSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(labelStyleSrc, "DEFAULT_MAX_DISTANCE", 1, true) ~= nil
+			and string.find(labelStyleSrc, 'Strings.t("PLOT_YARD_SUFFIX")', 1, true) ~= nil,
+		"LabelStyle enforces >= 14 px MIN_BODY_TEXT, bounds MaxDistance, and uses Strings.t"
+	)
+	local worldArtSrc = CLIENT_SOURCES["WorldArt.client.luau"] or ""
+	check(
+		string.find(worldArtSrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(worldArtSrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+		"WorldArt billboard labels use live UiKit.onPaletteChanged and >= 14 px MinTextSize"
+	)
+	local allClientSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+		or _G.ALL_CLIENT_SOURCES
+		or ALL_CLIENT_SOURCES
+		or CLIENT_SOURCES
+	local fxPlayerSrc = allClientSources["FxPlayer.luau"] or ""
+	check(
+		string.find(fxPlayerSrc, "gui.MaxDistance", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.fontSize(20)", 1, true) ~= nil,
+		"FxPlayer MoneyPopGui bounds MaxDistance and scales TextSize with UiKit.fontSize"
+	)
+	local seatPromptsSrc = CLIENT_SOURCES["SeatPrompts.client.luau"] or ""
+	check(
+		string.find(seatPromptsSrc, 'Strings.t("CARGO_PICKUP_BED")', 1, true) ~= nil,
+		"SeatPrompts reads pickup bed prompt object label via Strings.t"
+	)
 end

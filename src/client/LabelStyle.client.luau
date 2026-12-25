@@ -8,9 +8,12 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local LegacyHelper = require(script.Parent:WaitForChild("LegacyHelper"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local STYLED = "LabelStyled"
+local DEFAULT_MAX_DISTANCE = 120
+local MAX_WORLD_TEXT_SIZE = 28
 local styledInkLabels: { TextLabel } = {}
 
 local function plainBlack(c: Color3): boolean
@@ -25,8 +28,23 @@ local function polish(label: TextLabel)
 	if label.Font == Enum.Font.SourceSans or label.Font == Enum.Font.Legacy then
 		label.Font = Enum.Font.GothamBold
 	end
-	if not label.TextScaled and label.TextSize < UiKit.MIN_READABLE_TEXT then
-		label.TextSize = UiKit.MIN_READABLE_TEXT
+	if not label.TextScaled and label.TextSize < UiKit.fontSize(UiKit.MIN_BODY_TEXT) then
+		label.TextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+	elseif label.TextScaled then
+		local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+		if limit then
+			if limit.MinTextSize < UiKit.MIN_BODY_TEXT then
+				limit.MinTextSize = UiKit.MIN_BODY_TEXT
+			end
+			if limit.MaxTextSize < limit.MinTextSize then
+				limit.MaxTextSize = UiKit.fontSize(MAX_WORLD_TEXT_SIZE)
+			end
+		else
+			local added = Instance.new("UITextSizeConstraint")
+			added.MinTextSize = UiKit.MIN_BODY_TEXT
+			added.MaxTextSize = UiKit.fontSize(MAX_WORLD_TEXT_SIZE)
+			added.Parent = label
+		end
 	end
 	if label.BackgroundTransparency < 0.95 then
 		if plainBlack(label.BackgroundColor3) then
@@ -114,7 +132,7 @@ local function refreshLegacyLabelsForPlayer(target: Player)
 		end
 	end
 	-- 2. Yard owner sign inside any owned plot in Workspace
-	local yardSuffix = "'s Yard"
+	local yardSuffix = Strings.t("PLOT_YARD_SUFFIX")
 	for _, d in Workspace:GetDescendants() do
 		if d:IsA("BillboardGui") and d.Name ~= "TitleTag" then
 			local uid = findOwnerUserId(d)
@@ -155,7 +173,8 @@ local function refreshLegacyBillboard(gui: BillboardGui)
 		local lbl = gui:FindFirstChildWhichIsA("TextLabel")
 		if owner and lbl then
 			local base = baseTextOf(lbl)
-			if string.sub(base, -7) == "'s Yard" then
+			local yardSuffix = Strings.t("PLOT_YARD_SUFFIX")
+			if string.sub(base, -#yardSuffix) == yardSuffix then
 				lbl.Text = LegacyHelper.formatYardSign(base, owner:GetAttribute("LegacyStars"))
 			end
 		end
@@ -164,6 +183,9 @@ end
 
 local function consider(object: Instance)
 	if object:IsA("BillboardGui") then
+		if object.MaxDistance <= 0 or object.MaxDistance == math.huge then
+			object.MaxDistance = DEFAULT_MAX_DISTANCE
+		end
 		for _, d in object:GetDescendants() do
 			if d:IsA("TextLabel") then
 				polish(d)

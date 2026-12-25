@@ -77,10 +77,12 @@ local function spawnAnchor(pos: Vector3, ttl: number): Part
 end
 
 local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotion: boolean)
+	local scale = UiKit.textScale()
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "MoneyPopGui"
-	gui.Size = UDim2.fromOffset(140, 36)
+	gui.Size = UDim2.fromOffset(math.ceil(140 * scale), math.ceil(36 * scale))
 	gui.StudsOffset = Vector3.new(0, 2.2, 0)
+	gui.MaxDistance = 80
 	gui.AlwaysOnTop = true
 	gui.Parent = anchor
 
@@ -88,7 +90,7 @@ local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotio
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.Font = UiKit.FONTS.TITLE
-	label.TextSize = 20
+	label.TextSize = UiKit.fontSize(20)
 	label.TextColor3 = UiKit.PALETTE.GOLD
 	label.TextStrokeTransparency = 0.25
 	label.TextStrokeColor3 = UiKit.PALETTE.INK

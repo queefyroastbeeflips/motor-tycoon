@@ -468,6 +468,10 @@ Strings.TEXT = {
 	CODEX_NOT_FOUND_HINT_FMT = "Not found yet. %s",
 	CODEX_COMPLETE_PAID = "(complete, paid)",
 	CODEX_MILESTONE_FMT = "(+$%d when complete)",
+
+	-- G134: Prompt & world BillboardGui shared strings
+	CARGO_PICKUP_BED = "Pickup bed",
+	PLOT_YARD_SUFFIX = "'s Yard",
 } :: { [string]: string }
 
 Strings.TIPS = {

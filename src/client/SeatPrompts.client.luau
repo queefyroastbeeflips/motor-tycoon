@@ -3,6 +3,8 @@
 -- on this screen only until you get out. The server still checks every use.
 local Players = game:GetService("Players")
 
+local Strings = require(script.Parent:WaitForChild("Strings"))
+
 local player = Players.LocalPlayer
 local hidden: { ProximityPrompt } = {}
 
@@ -22,7 +24,7 @@ while true do
 		for _, child in vehicle:GetDescendants() do
 			if
 				child:IsA("ProximityPrompt")
-				and child.ObjectText == "Pickup bed"
+				and child.ObjectText == Strings.t("CARGO_PICKUP_BED")
 				and child.Enabled
 			then
 				child.Enabled = false

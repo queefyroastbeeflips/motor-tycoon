@@ -319,6 +319,9 @@ for _, key in
 		"DECOR_TIER_FMT",
 		"DECOR_BUY_FMT",
 		"PLAYER_FALLBACK",
+		-- G134: Prompt & world BillboardGui shared strings
+		"CARGO_PICKUP_BED",
+		"PLOT_YARD_SUFFIX",
 	}
 do
 	local resolved = Strings.TEXT[key]

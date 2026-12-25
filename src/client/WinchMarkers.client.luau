@@ -2,6 +2,7 @@
 -- Winch rescue markers (flag winch, C59): a "STUCK TRUCK" tag with distance and a soft outline on every stranded truck the
 -- server has spawned in Workspace.Winching, so a rescue job is easy to find. The outline pulse stops under reduced motion.
 -- Display only: the server owns the jobs, hooks and pay. The payout toast already comes through NotifyService.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,9 +16,24 @@ local F = UiKit.FONTS
 local player = Players.LocalPlayer
 local PREFIX = "Stranded_"
 local MAX_DISTANCE = 400
+local BASE_TAG_WIDTH = 164
+local BASE_TAG_HEIGHT = 54
 
-local tags: { [Model]: { gui: BillboardGui, label: TextLabel, stroke: UIStroke, outline: Highlight } } =
+local tags: {
+	[Model]: {
+		gui: BillboardGui,
+		label: TextLabel,
+		limit: UITextSizeConstraint,
+		stroke: UIStroke,
+		outline: Highlight,
+	},
+} =
 	{}
+
+local function tagPixelSize(): UDim2
+	local scale = UiKit.textScale()
+	return UDim2.fromOffset(math.ceil(BASE_TAG_WIDTH * scale), math.ceil(BASE_TAG_HEIGHT * scale))
+end
 
 local function rootPosition(): Vector3?
 	local character = player.Character
@@ -42,7 +58,7 @@ local function mark(model: Model)
 	gui.Name = "StuckTag"
 	gui.Adornee = model.PrimaryPart
 	gui.AlwaysOnTop = true
-	gui.Size = UDim2.fromOffset(150, 46)
+	gui.Size = tagPixelSize()
 	gui.StudsOffset = Vector3.new(0, 7, 0)
 	gui.MaxDistance = MAX_DISTANCE
 	gui.Parent = model.PrimaryPart
@@ -53,9 +69,21 @@ local function mark(model: Model)
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextColor3 = pal.GOLD
 	label.Font = F.BOLD
-	label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+	label.TextWrapped = true
+	label.TextScaled = true
+	label.TextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	label.Text = Strings.t("WINCH_STUCK")
 	label.Parent = gui
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 6)
+	pad.PaddingRight = UDim.new(0, 6)
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 4)
+	pad.Parent = label
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	limit.MaxTextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
+	limit.Parent = label
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = label
@@ -66,8 +94,22 @@ local function mark(model: Model)
 	stroke.Transparency = 0.3
 	stroke.Parent = label
 
-	tags[model] = { gui = gui, label = label, stroke = stroke, outline = outline }
+	tags[model] = { gui = gui, label = label, limit = limit, stroke = stroke, outline = outline }
 end
+
+local function applyTextScale()
+	local size = tagPixelSize()
+	local textPx = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+	local maxPx = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
+	for _, tag in tags do
+		tag.gui.Size = size
+		tag.label.TextSize = textPx
+		tag.limit.MinTextSize = UiKit.MIN_BODY_TEXT
+		tag.limit.MaxTextSize = maxPx
+	end
+end
+
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
@@ -137,7 +179,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 			tags[model] = nil
 		else
 			if here then
-				local studs = math.floor((model.PrimaryPart.Position - here).Magnitude)
+				local studs = math.max(0, math.floor((model.PrimaryPart.Position - here).Magnitude))
 				tag.label.Text = Strings.t("WINCH_STUCK")
 					.. "\n"
 					.. Strings.fmt("WINCH_STUCK_DIST", studs)

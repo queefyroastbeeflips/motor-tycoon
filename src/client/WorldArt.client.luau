@@ -6,6 +6,9 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local PartDress = require(script.Parent:WaitForChild("PartDress"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+local styledWorldGuis: { { label: TextLabel, stroke: UIStroke } } = {}
 
 local GLASS = Color3.fromRGB(60, 90, 115)
 local DARK = Color3.fromRGB(30, 32, 36)
@@ -458,17 +461,19 @@ local function styleGui(gui: Instance?)
 	if not label or label:FindFirstChildOfClass("UICorner") then
 		return
 	end
+	local pal = UiKit.PALETTE
 	label.Font = Enum.Font.GothamBold
-	label.BackgroundColor3 = Color3.fromRGB(22, 26, 34)
+	label.BackgroundColor3 = pal.INK
 	label.BackgroundTransparency = 0.2
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = label
 	local stroke = Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Color = Color3.fromRGB(255, 196, 60)
+	stroke.Color = pal.GOLD
 	stroke.Thickness = 1.5
 	stroke.Parent = label
+	table.insert(styledWorldGuis, { label = label, stroke = stroke })
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 8)
 	padding.PaddingRight = UDim.new(0, 8)
@@ -476,9 +481,23 @@ local function styleGui(gui: Instance?)
 	padding.PaddingBottom = UDim.new(0, 5)
 	padding.Parent = label
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 18
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	limit.MaxTextSize = UiKit.fontSize(18)
 	limit.Parent = label
 end
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	for i = #styledWorldGuis, 1, -1 do
+		local entry = styledWorldGuis[i]
+		if entry.label.Parent then
+			entry.label.BackgroundColor3 = pal.INK
+			entry.stroke.Color = pal.GOLD
+		else
+			table.remove(styledWorldGuis, i)
+		end
+	end
+end)
 
 local function styleName(part: BasePart)
 	for _, child in part:GetChildren() do
