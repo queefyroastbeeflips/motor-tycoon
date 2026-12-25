@@ -2,10 +2,12 @@
 -- C110 Skill Ranks screen. Display only: the server (SkillService, flag skillRanks) publishes SkillRank_<id> and
 -- SkillCount_<id> player attributes; nothing is shown while the flag is off. Press K, or call the "ToggleSkills"
 -- BindableEvent in PlayerGui from the garage menu (request in AI_LANES).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
@@ -79,7 +81,7 @@ title.Text = Strings.t("SKILLS_TITLE")
 title.Parent = frame
 local titleConstraint = Instance.new("UITextSizeConstraint")
 titleConstraint.MinTextSize = 14
-titleConstraint.MaxTextSize = 20
+titleConstraint.MaxTextSize = UiKit.fontSize(20)
 titleConstraint.Parent = title
 
 local close = Instance.new("TextButton")
@@ -90,7 +92,7 @@ close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
-close.TextSize = 18
+close.TextSize = UiKit.fontSize(18)
 close.Parent = frame
 local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 8)
@@ -113,6 +115,7 @@ list.CanvasSize = UDim2.fromOffset(0, 0)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -159,7 +162,7 @@ local function render()
 		topLabel.Size = UDim2.new(1, 0, 0, 22)
 		topLabel.AutomaticSize = Enum.AutomaticSize.Y
 		topLabel.Font = UiKit.FONTS.BODY
-		topLabel.TextSize = 14
+		topLabel.TextSize = UiKit.fontSize(14)
 		topLabel.TextWrapped = true
 		topLabel.TextXAlignment = Enum.TextXAlignment.Left
 		topLabel.TextYAlignment = Enum.TextYAlignment.Top
@@ -201,7 +204,7 @@ local function render()
 		name.Size = UDim2.new(1, 0, 0, 20)
 		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
-		name.TextSize = 15
+		name.TextSize = UiKit.fontSize(15)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextYAlignment = Enum.TextYAlignment.Top
@@ -233,7 +236,7 @@ local function render()
 		perk.Size = UDim2.new(1, 0, 0, 18)
 		perk.AutomaticSize = Enum.AutomaticSize.Y
 		perk.Font = UiKit.FONTS.BODY
-		perk.TextSize = 14
+		perk.TextSize = UiKit.fontSize(14)
 		perk.TextWrapped = true
 		perk.TextXAlignment = Enum.TextXAlignment.Left
 		perk.TextYAlignment = Enum.TextYAlignment.Top
@@ -340,3 +343,19 @@ UiKit.focusOnOpen(frame, function()
 	return close
 end)
 UiKit.enforce(gui)
+
+local function applyTextScale()
+	titleConstraint.MaxTextSize = UiKit.fontSize(20)
+	title.TextSize = UiKit.fontSize(20)
+	close.TextSize = UiKit.fontSize(18)
+	local titleH = math.max(44, UiKit.fontSize(20) + 18)
+	title.Size = UDim2.new(1, -72, 0, titleH)
+	local listTop = math.max(56, titleH + 12)
+	list.Position = UDim2.fromOffset(12, listTop)
+	list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

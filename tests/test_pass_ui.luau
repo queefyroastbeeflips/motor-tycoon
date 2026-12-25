@@ -165,3 +165,18 @@ check(
 		and H.claimToast(P, 2, "f1", "f1,f1") == nil,
 	"PassHelper transitions ready/premium -> claimed cleanly without duplicate claim toasts"
 )
+
+-- G158: PassUi & SeasonPassUi PreferredTextSize scaling, D-pad wireFocusOrder & scrollIntoView
+if type(CLIENT_SOURCES) == "table" then
+	for _, scriptName in { "PassUi.client.luau", "SeasonPassUi.client.luau" } do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(src, "UiKit.wireFocusOrder(readyButtons", 1, true) ~= nil,
+			"G158: "
+				.. scriptName
+				.. " wires scrollIntoView, PreferredTextSize, and 2-col D-pad focus"
+		)
+	end
+end

@@ -2,10 +2,12 @@
 -- C113 quest journal and HUD line. Display only: the server (QuestService, flag storyQuests) publishes the
 -- QuestLog attribute; nothing shows while the flag is off. Press N, or fire the "ToggleQuests" BindableEvent in
 -- PlayerGui from the garage menu (request in AI_LANES). The HUD hint line is OFF until the player ticks it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
@@ -33,7 +35,7 @@ hud.Position = UDim2.fromScale(0.5, 0.01)
 hud.Size = UDim2.new(0.92, 0, 0, 24)
 hud.AutomaticSize = Enum.AutomaticSize.Y
 hud.Font = UiKit.FONTS.BODY
-hud.TextSize = 14
+hud.TextSize = UiKit.fontSize(14)
 hud.TextWrapped = true
 hud.TextColor3 = UiKit.PALETTE.TEXT
 hud.TextStrokeTransparency = 0.5
@@ -72,7 +74,7 @@ title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(12, 8)
 title.Size = UDim2.new(1, -72, 0, 28)
 title.Font = UiKit.FONTS.BODY
-title.TextSize = 20
+title.TextSize = UiKit.fontSize(20)
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = UiKit.PALETTE.GOLD
@@ -87,7 +89,7 @@ close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
-close.TextSize = 18
+close.TextSize = UiKit.fontSize(18)
 close.Parent = frame
 local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 8)
@@ -106,8 +108,8 @@ track.TextScaled = true
 track.TextWrapped = true
 track.Parent = frame
 local trackTextConstraint = Instance.new("UITextSizeConstraint")
-trackTextConstraint.MinTextSize = 12
-trackTextConstraint.MaxTextSize = 14
+trackTextConstraint.MinTextSize = UiKit.MIN_READABLE_TEXT
+trackTextConstraint.MaxTextSize = UiKit.fontSize(14)
 trackTextConstraint.Parent = track
 local trackPad = Instance.new("UIPadding")
 trackPad.PaddingTop = UDim.new(0, 4)
@@ -145,6 +147,7 @@ list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.fromOffset(0, 0)
 list.ScrollBarThickness = 6
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
 layout.Parent = list
@@ -215,7 +218,7 @@ local function render()
 		name.Size = UDim2.new(1, 0, 0, 20)
 		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
-		name.TextSize = 16
+		name.TextSize = UiKit.fontSize(16)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.TextColor3 = if row.done then pal.GOLD else pal.TEXT
@@ -228,7 +231,7 @@ local function render()
 		step.Size = UDim2.new(1, 0, 0, 22)
 		step.AutomaticSize = Enum.AutomaticSize.Y
 		step.Font = UiKit.FONTS.BODY
-		step.TextSize = 14
+		step.TextSize = UiKit.fontSize(14)
 		step.TextWrapped = true
 		step.TextXAlignment = Enum.TextXAlignment.Left
 		step.TextYAlignment = Enum.TextYAlignment.Top
@@ -348,3 +351,25 @@ UiKit.focusOnOpen(frame, function()
 	return if track.Visible then track else close
 end)
 UiKit.enforce(gui)
+
+local function applyTextScale()
+	hud.TextSize = UiKit.fontSize(14)
+	title.TextSize = UiKit.fontSize(20)
+	close.TextSize = UiKit.fontSize(18)
+	trackTextConstraint.MaxTextSize = UiKit.fontSize(14)
+	local trackH = math.max(44, UiKit.fontSize(14) + 30)
+	if UiKit.textScale() > 1 then
+		local titleH = math.max(28, UiKit.fontSize(20) + 8)
+		title.Size = UDim2.new(1, -72, 0, titleH)
+		track.Position = UDim2.fromOffset(12, math.max(56, titleH + 16))
+		track.Size = UDim2.new(1, -24, 0, trackH)
+		local listTop = math.max(108, track.Position.Y.Offset + trackH + 8)
+		list.Position = UDim2.fromOffset(12, listTop)
+		list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
+	end
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

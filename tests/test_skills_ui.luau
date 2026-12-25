@@ -140,3 +140,14 @@ check(
 	H.topLine(S, tiedRows) == H.topLine(S, { tiedRows[1] }),
 	"SkillsHelper.topLine deterministically picks first tied skill"
 )
+
+-- G158: SkillsUi PreferredTextSize scaling & scrollIntoView wiring
+if type(CLIENT_SOURCES) == "table" then
+	local skillsSrc = CLIENT_SOURCES["SkillsUi.client.luau"] or ""
+	check(
+		string.find(skillsSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+			and string.find(skillsSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(skillsSrc, "UiKit.fontSize(", 1, true) ~= nil,
+		"G158: SkillsUi connects scrollIntoView and live PreferredTextSize scaling"
+	)
+end

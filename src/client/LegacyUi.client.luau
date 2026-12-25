@@ -2,10 +2,12 @@
 -- C114 Legacy stars and Ironworks Teardown panel. Display only: LegacyService and LegendContractService publish the
 -- attributes; both are flag-gated server side, so with flags off the panel just says nothing is open. Press G, or fire
 -- the "ToggleLegacy" BindableEvent in PlayerGui from the garage menu (request in AI_LANES).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
@@ -70,7 +72,7 @@ local function text(parent: Instance, size: number, color: Color3): TextLabel
 	l.Size = UDim2.fromScale(1, 0)
 	l.AutomaticSize = Enum.AutomaticSize.Y
 	l.Font = UiKit.FONTS.BODY
-	l.TextSize = size
+	l.TextSize = UiKit.fontSize(size)
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
@@ -94,7 +96,7 @@ title.Text = Strings.t("LEGACY_TITLE")
 title.Parent = frame
 local titleConstraint = Instance.new("UITextSizeConstraint")
 titleConstraint.MinTextSize = 14
-titleConstraint.MaxTextSize = 20
+titleConstraint.MaxTextSize = UiKit.fontSize(20)
 titleConstraint.Parent = title
 
 local close = Instance.new("TextButton")
@@ -105,7 +107,7 @@ close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
-close.TextSize = 18
+close.TextSize = UiKit.fontSize(18)
 close.Parent = frame
 local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 8)
@@ -128,6 +130,7 @@ bodyScroll.CanvasSize = UDim2.fromOffset(0, 0)
 bodyScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 bodyScroll.ScrollBarThickness = 6
 bodyScroll.Parent = frame
+ShopCardHelper.connectScrollIntoView(bodyScroll, false, 8)
 local bodyLayout = Instance.new("UIListLayout")
 bodyLayout.Padding = UDim.new(0, 8)
 bodyLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -313,3 +316,23 @@ UiKit.focusOnOpen(frame, function()
 	return close
 end)
 UiKit.enforce(gui)
+
+local function applyTextScale()
+	titleConstraint.MaxTextSize = UiKit.fontSize(20)
+	title.TextSize = UiKit.fontSize(20)
+	close.TextSize = UiKit.fontSize(18)
+	stars.TextSize = UiKit.fontSize(15)
+	stars.Size = UDim2.new(1, -8, 0, math.max(22, stars.TextSize + 6))
+	briefing.TextSize = UiKit.fontSize(14)
+	result.TextSize = UiKit.fontSize(14)
+	local titleH = math.max(44, UiKit.fontSize(20) + 18)
+	title.Size = UDim2.new(1, -72, 0, titleH)
+	local scrollTop = math.max(56, titleH + 12)
+	bodyScroll.Position = UDim2.fromOffset(12, scrollTop)
+	bodyScroll.Size = UDim2.new(1, -24, 1, -(scrollTop + 8))
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

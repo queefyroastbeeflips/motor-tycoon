@@ -159,3 +159,14 @@ check(
 		and H.formatYardSign("Yard", -1) == "Yard",
 	"LegacyHelper badge helpers handle NaN and negative stars safely"
 )
+
+-- G158: LegacyUi PreferredTextSize scaling & bodyScroll scrollIntoView wiring
+if type(CLIENT_SOURCES) == "table" then
+	local legacySrc = CLIENT_SOURCES["LegacyUi.client.luau"] or ""
+	check(
+		string.find(legacySrc, "ShopCardHelper.connectScrollIntoView(bodyScroll", 1, true) ~= nil
+			and string.find(legacySrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(legacySrc, "UiKit.fontSize(", 1, true) ~= nil,
+		"G158: LegacyUi connects scrollIntoView on bodyScroll and live PreferredTextSize scaling"
+	)
+end

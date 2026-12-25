@@ -2,10 +2,12 @@
 -- C112 Season pass 1 screen. Display only: the server (SeasonPassService, flag seasonPass) publishes the Pass*
 -- player attributes and validates every claim; nothing is shown while the flag is off. Press J, or fire the
 -- "ToggleSeasonPass" BindableEvent in PlayerGui from the garage menu (request in AI_LANES).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
@@ -56,7 +58,8 @@ local function label(parent: Instance, y: number, h: number, size: number, color
 	l.Position = UDim2.fromOffset(12, y)
 	l.Size = UDim2.new(1, -24, 0, h)
 	l.Font = UiKit.FONTS.BODY
-	l.TextSize = size
+	l.TextSize = UiKit.fontSize(size)
+	l.TextTruncate = Enum.TextTruncate.AtEnd
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextColor3 = color
 	l.Parent = parent
@@ -76,7 +79,7 @@ close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
-close.TextSize = 18
+close.TextSize = UiKit.fontSize(18)
 close.Parent = frame
 local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 8)
@@ -115,6 +118,7 @@ list.CanvasSize = UDim2.fromOffset(0, 0)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.Parent = list
@@ -125,6 +129,7 @@ local function num(name: string): number
 end
 
 local firstReady: GuiButton? = nil
+local readyButtons: { GuiObject } = {}
 
 -- One reward cell: reward text plus a state word, never colour alone (colorblind-safe).
 local function cell(
@@ -145,9 +150,10 @@ local function cell(
 		else pal.CARD
 	b.BorderSizePixel = 0
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = 14
+	b.TextSize = UiKit.fontSize(14)
 	b.TextScaled = true
 	b.TextWrapped = true
+	b.TextTruncate = Enum.TextTruncate.AtEnd
 	b.TextColor3 = if c.state == "ready"
 		then pal.GOLD
 		elseif c.state == "claimed" then pal.TEXT
@@ -162,8 +168,8 @@ local function cell(
 	b.Selectable = c.state == "ready"
 	b.Parent = parent
 	local bTextConstraint = Instance.new("UITextSizeConstraint")
-	bTextConstraint.MinTextSize = 12
-	bTextConstraint.MaxTextSize = 14
+	bTextConstraint.MinTextSize = UiKit.MIN_READABLE_TEXT
+	bTextConstraint.MaxTextSize = UiKit.fontSize(14)
 	bTextConstraint.Parent = b
 	local bPad = Instance.new("UIPadding")
 	bPad.PaddingTop = UDim.new(0, 4)
@@ -187,6 +193,7 @@ local function cell(
 		if not firstReady then
 			firstReady = b
 		end
+		table.insert(readyButtons, b)
 		UiKit.wireFeedback(b, "click")
 		b.Activated:Connect(function()
 			Remotes.get("PassAction"):FireServer("claim", level, track)
@@ -198,6 +205,7 @@ end
 
 local function render()
 	firstReady = nil
+	table.clear(readyButtons)
 	for _, c in list:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -234,16 +242,28 @@ local function render()
 		player:GetAttribute("PassPremium") == true,
 		claims :: any
 	)
+	local scaleRowH = math.max(56, UiKit.fontSize(14) * 3 + 14)
 	for _, row in rows do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
 		item.Size = UDim2.new(1, -8, 0, 56)
+		if scaleRowH > 56 then
+			item.Size = UDim2.new(1, -8, 0, scaleRowH)
+		end
 		item.BackgroundTransparency = 1
 		item.Parent = list
 		cell(item, 0, "free", Strings.t("PASS_TRACK_FREE"), row.level, row.free)
 		cell(item, 0.5, "premium", Strings.t("PASS_TRACK_COSMETIC"), row.level, row.premium)
 	end
-	close.NextSelectionDown = firstReady :: any
+	UiKit.wireFocusOrder(readyButtons, 2, false)
+	if #readyButtons > 0 then
+		close.NextSelectionDown = readyButtons[1] :: any
+		for idx = 1, math.min(2, #readyButtons) do
+			readyButtons[idx].NextSelectionUp = close
+		end
+	else
+		close.NextSelectionDown = close :: any
+	end
 end
 
 local function applyPalette()
@@ -344,3 +364,30 @@ UiKit.focusOnOpen(frame, function()
 	return if firstReady and firstReady.Parent and firstReady.Visible then firstReady else close
 end)
 UiKit.enforce(gui)
+
+local function applyTextScale()
+	title.TextSize = UiKit.fontSize(20)
+	levelText.TextSize = UiKit.fontSize(15)
+	countdown.TextSize = UiKit.fontSize(14)
+	close.TextSize = UiKit.fontSize(18)
+	if UiKit.textScale() > 1 then
+		local titleH = math.max(28, title.TextSize + 6)
+		local lvlH = math.max(22, levelText.TextSize + 5)
+		local cntH = math.max(20, countdown.TextSize + 4)
+		title.Size = UDim2.new(1, -72, 0, titleH)
+		levelText.Position = UDim2.fromOffset(12, 8 + titleH + 2)
+		levelText.Size = UDim2.new(1, -72, 0, lvlH)
+		local barY = 8 + titleH + 2 + lvlH + 4
+		bar.Position = UDim2.fromOffset(12, barY)
+		countdown.Position = UDim2.fromOffset(12, barY + 14)
+		countdown.Size = UDim2.new(1, -24, 0, cntH)
+		local listTop = math.max(106, barY + 14 + cntH + 6)
+		list.Position = UDim2.fromOffset(12, listTop)
+		list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
+	end
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

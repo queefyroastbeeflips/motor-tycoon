@@ -65,3 +65,17 @@ check(
 		and progressionRows1[1].rewardText == progressionRowsDone[1].rewardText,
 	"quest transition active -> done preserves rewardText and clears hudLine"
 )
+
+-- G158: QuestUi PreferredTextSize live resize & scrollIntoView wiring
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local questSrc = CLIENT_SOURCES["QuestUi.client.luau"] or ""
+	check(
+		string.find(questSrc, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+			and string.find(questSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(questSrc, "UiKit.fontSize(", 1, true) ~= nil,
+		"G158: QuestUi connects scrollIntoView and live PreferredTextSize scaling"
+	)
+end
