@@ -361,14 +361,22 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local button = Instance.new("TextButton")
+button.Name = "SoundButton"
 button.Position = UDim2.fromOffset(12, 292)
 button.Size = UDim2.fromOffset(110, 44)
-button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
-button.TextColor3 = Color3.new(1, 1, 1)
-button.Font = Enum.Font.GothamBold
+button.BackgroundColor3 = UiKit.PALETTE.BLUE
+button.TextColor3 = UiKit.PALETTE.TEXT
+button.Font = UiKit.FONTS.BOLD
 button.TextSize = 16
 button.Text = Strings.t("AUDIO_ON")
 button.Parent = gui
+local function applyButtonPalette()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.BLUE
+	button.TextColor3 = pal.TEXT
+end
+applyButtonPalette()
+UiKit.onPaletteChanged(applyButtonPalette)
 -- Short phone screens: move up so this stays clear of the bottom button row (planner Q29).
 do
 	local camera = workspace.CurrentCamera
@@ -381,6 +389,8 @@ do
 	end
 end
 Instance.new("UICorner").Parent = button
+UiKit.wireFeedback(button, "click")
+UiKit.enforce(gui)
 player:SetAttribute("SfxMuted", muted)
 button.Activated:Connect(function()
 	muted = not muted

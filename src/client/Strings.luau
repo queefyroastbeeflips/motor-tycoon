@@ -69,6 +69,9 @@ Strings.TEXT = {
 	-- Audio toggle & Settings
 	AUDIO_ON = "Sound: on",
 	AUDIO_OFF = "Sound: off",
+	HEADLIGHTS_BTN = "Lights",
+	HORN_BTN = "Horn",
+	SPRINT_RUN = "RUN",
 	SETTINGS_BUTTON = "Settings",
 	SETTINGS_TITLE = "Settings",
 	SETTINGS_SECTION_GAME = "Game Settings",

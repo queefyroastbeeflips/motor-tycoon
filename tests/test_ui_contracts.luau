@@ -92,11 +92,14 @@ local HUD_WIDGETS: { [string]: boolean } = {
 
 -- Interactive HUD widgets that contain tappable buttons must enforce 44 px minimum touch targets.
 local ENFORCED_HUD_WIDGETS: { string } = {
+	"AudioFx.client.luau",
 	"BuildUi.client.luau",
 	"GoalsBoard.client.luau",
 	"Guide.client.luau",
+	"Headlights.client.luau",
 	"MapScreen.client.luau",
 	"MenuToggle.client.luau",
+	"Sprint.client.luau",
 	"TownPerks.client.luau",
 	"TrialUi.client.luau",
 	"WinchUi.client.luau",
@@ -233,6 +236,7 @@ check(
 -- 5. Panel button size & audit contract (44 px + zero scroll traps) across every RunUiAudit UI file (G36, G124).
 local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
 	"AuctionUi.client.luau",
+	"AudioFx.client.luau",
 	"BuildUi.client.luau",
 	"ComebackPopup.client.luau",
 	"ConvoyUi.client.luau",
@@ -240,6 +244,7 @@ local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
 	"DecorUi.client.luau",
 	"GoalsBoard.client.luau",
 	"Guide.client.luau",
+	"Headlights.client.luau",
 	"init.client.luau",
 	"JobsUi.client.luau",
 	"LegacyUi.client.luau",
@@ -256,6 +261,7 @@ local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
 	"SeasonPassUi.client.luau",
 	"SettingsUi.client.luau",
 	"SkillsUi.client.luau",
+	"Sprint.client.luau",
 	"Starter.client.luau",
 	"StatsUi.client.luau",
 	"TownPerks.client.luau",
@@ -266,7 +272,6 @@ local RUN_UI_AUDIT_BUTTON_FILES: { string } = {
 }
 
 local RUN_UI_AUDIT_HUD_DISPLAY: { string } = {
-	"AudioFx.client.luau",
 	"CarShowBoard.client.luau",
 	"Celebrate.client.luau",
 	"Combo.client.luau",
@@ -276,14 +281,12 @@ local RUN_UI_AUDIT_HUD_DISPLAY: { string } = {
 	"EventResult.client.luau",
 	"ExploreHud.client.luau",
 	"HappeningBanner.client.luau",
-	"Headlights.client.luau",
 	"LapTimer.client.luau",
 	"Loading.client.luau",
 	"Minimap.client.luau",
 	"NightWreckMarker.client.luau",
 	"PassToast.client.luau",
 	"RegionWelcome.client.luau",
-	"Sprint.client.luau",
 	"WeatherChip.client.luau",
 	"WeeklyBoard.client.luau",
 }

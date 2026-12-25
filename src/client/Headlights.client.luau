@@ -13,6 +13,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Headlights = require(Shared:WaitForChild("Config"):WaitForChild("Headlights"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -164,28 +166,42 @@ button.Name = "LightsButton"
 button.AnchorPoint = Vector2.new(1, 1)
 button.Position = UDim2.new(1, -30, 1, -230) -- above the RUN button (Sprint, y -170)
 button.Size = UDim2.fromOffset(64, 44)
-button.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
-button.TextColor3 = Color3.new(1, 1, 1)
-button.Font = Enum.Font.GothamBold
+button.TextColor3 = UiKit.PALETTE.TEXT
+button.Font = UiKit.FONTS.BOLD
 button.TextSize = 15
-button.Text = "Lights"
+button.Text = Strings.t("HEADLIGHTS_BTN")
 button.Visible = false
 button.Parent = gui
 local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(0, 10)
 round.Parent = button
+UiKit.wireFeedback(button, "toggle")
 button.Activated:Connect(toggle)
 local horn = button:Clone()
 horn.Name = "HornButton"
-horn.Text = "Horn"
+horn.Text = Strings.t("HORN_BTN")
 horn.Position = UDim2.new(1, -100, 1, -230) -- left of Lights
 horn.Parent = gui
+UiKit.wireFeedback(horn, "click")
 horn.Activated:Connect(function()
 	if myDrivenVehicle() then
 		Remotes.get("Horn"):FireServer()
 	end
 end)
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.INK
+	button.TextColor3 = pal.TEXT
+	horn.BackgroundColor3 = pal.INK
+	horn.TextColor3 = pal.TEXT
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
+UiKit.enforce(gui)
 
 -- Dust behind your own truck -------------------------------------------------------------------------------
 local dust: ParticleEmitter? = nil

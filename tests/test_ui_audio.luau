@@ -46,6 +46,9 @@ if type(CLIENT_SOURCES) == "table" then
 			"AuctionUi.client.luau",
 			"TradeUi.client.luau",
 			"ConvoyUi.client.luau",
+			"AudioFx.client.luau",
+			"Headlights.client.luau",
+			"Sprint.client.luau",
 			"init.client.luau",
 		}
 	do

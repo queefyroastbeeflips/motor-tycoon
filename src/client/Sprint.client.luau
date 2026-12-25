@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Movement = require(Shared:WaitForChild("Config"):WaitForChild("Movement"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Settings = require(Shared:WaitForChild("Config"):WaitForChild("Settings"))
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
@@ -44,12 +45,14 @@ button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
 button.TextSize = 16
-button.Text = "RUN"
+button.Text = Strings.t("SPRINT_RUN")
 button.Visible = UserInputService.TouchEnabled
 button.Parent = gui
 local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(1, 0)
 round.Parent = button
+UiKit.wireFeedback(button, "toggle")
+UiKit.enforce(gui)
 
 local down = false
 local lowStamina = false

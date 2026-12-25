@@ -270,6 +270,10 @@ for _, key in
 		-- G125: WeeklyBoard units
 		"WEEKLY_HAUL_UNIT",
 		"WEEKLY_RESCUE_UNIT",
+		-- G126: Headlights & Sprint HUD button keys
+		"HEADLIGHTS_BTN",
+		"HORN_BTN",
+		"SPRINT_RUN",
 	}
 do
 	local resolved = Strings.TEXT[key]

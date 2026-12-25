@@ -5,7 +5,6 @@ local Players = game:GetService("Players")
 
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local PALETTE = UiKit.PALETTE
 local FONTS = UiKit.FONTS
 local TYPE_SCALE = UiKit.TYPE_SCALE
 
@@ -31,7 +30,7 @@ local function edge(object: GuiObject, transparency: number, thickness: number)
 	if not has(object, "UIStroke") then
 		local s = Instance.new("UIStroke")
 		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Color = PALETTE.TEXT
+		s.Color = UiKit.PALETTE.TEXT
 		s.Transparency = transparency
 		s.Thickness = thickness
 		s.Parent = object
