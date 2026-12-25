@@ -79,6 +79,7 @@ export type CardDescription = {
 
 export type MobileLayoutMetrics = {
 	compact: boolean,
+	textScale: number,
 	touchTarget: number,
 	minTextSize: number,
 	panelMaxW: number,
@@ -91,6 +92,8 @@ export type MobileLayoutMetrics = {
 	buyButtonWidth: number,
 	buyButtonHeight: number,
 	emptyCardHeight: number,
+	rowHeight: number,
+	compactRowHeight: number,
 }
 
 export type ShopCardState = {
@@ -530,8 +533,12 @@ function ShopCardHelper.filterChipWidth(filterKey: FilterKey, compact: boolean?)
 	return math.max(ShopCardHelper.MIN_TOUCH_TARGET, width)
 end
 
--- Computes responsive 360x640 / 640x360 / desktop metrics with >= 44 px touch targets and >= 14 px text.
-function ShopCardHelper.mobileMetrics(viewportW: number?, viewportH: number?): MobileLayoutMetrics
+-- Computes responsive 360x640 / 640x360 / desktop metrics with >= 44 px touch targets and PreferredTextSize scaling.
+function ShopCardHelper.mobileMetrics(
+	viewportW: number?,
+	viewportH: number?,
+	textScaleOverride: number?
+): MobileLayoutMetrics
 	local safeW = if isFiniteNumber(viewportW) and (viewportW :: number) > 100
 		then viewportW :: number
 		else 1280
@@ -539,24 +546,131 @@ function ShopCardHelper.mobileMetrics(viewportW: number?, viewportH: number?): M
 		then viewportH :: number
 		else 720
 	local compact = IconSheet.isCompactCard(safeW)
+	local rawScale = if isFiniteNumber(textScaleOverride)
+		then textScaleOverride :: number
+		else UiKit.textScale()
+	local scale = math.clamp(rawScale, 1, 1.6)
 	local touch = math.max(44, ShopCardHelper.MIN_TOUCH_TARGET)
-	local minText = math.max(14, ShopCardHelper.MIN_TEXT_SIZE)
+	local minText = math.floor(math.max(14, ShopCardHelper.MIN_TEXT_SIZE) * scale + 0.5)
+	local scaledBar = math.max(touch, math.floor(44 * scale + 0.5))
 
 	return {
 		compact = compact,
+		textScale = scale,
 		touchTarget = touch,
 		minTextSize = minText,
 		panelMaxW = if safeW < 420 then 340 else 460,
 		panelMaxH = if safeH < 420 then 280 elseif compact then 380 else 420,
-		filterBarHeight = touch,
-		filterChipHeight = touch,
+		filterBarHeight = scaledBar,
+		filterChipHeight = scaledBar,
 		resetButtonWidth = if compact then 132 else 140,
-		resetButtonHeight = touch,
+		resetButtonHeight = scaledBar,
 		pinButtonSize = touch,
 		buyButtonWidth = if compact then 96 else 102,
-		buyButtonHeight = touch,
-		emptyCardHeight = if compact then 124 else 116,
+		buyButtonHeight = scaledBar,
+		emptyCardHeight = math.floor((if compact then 124 else 116) * scale + 0.5),
+		rowHeight = math.floor(76 * scale + 0.5),
+		compactRowHeight = math.floor(102 * scale + 0.5),
 	}
+end
+
+-- Returns a PreferredTextSize-scaled row height for Shop cards so larger font scales never clip subtitles.
+function ShopCardHelper.scaledRowHeight(
+	compact: boolean,
+	hasBlurb: boolean,
+	hasUnlock: boolean,
+	textScaleOverride: number?
+): number
+	local base = if compact
+		then (if hasBlurb and hasUnlock then 136 elseif hasBlurb or hasUnlock then 118 else 102)
+		else (if hasBlurb and hasUnlock then 112 elseif hasBlurb or hasUnlock then 94 else 76)
+	local rawScale = if isFiniteNumber(textScaleOverride)
+		then textScaleOverride :: number
+		else UiKit.textScale()
+	local scale = math.clamp(rawScale, 1, 1.6)
+	return math.floor(base * scale + 0.5)
+end
+
+-- Computes a new single-axis CanvasPosition offset so a focused item inside a ScrollingFrame is visible.
+function ShopCardHelper.scrollIntoViewOffset(
+	canvasPos: number,
+	viewportSize: number,
+	itemStart: number,
+	itemSize: number,
+	padding: number?
+): number
+	local cur = if isFiniteNumber(canvasPos) then math.max(0, canvasPos) else 0
+	local win = if isFiniteNumber(viewportSize) then math.max(0, viewportSize) else 0
+	if win <= 0 or not isFiniteNumber(itemStart) or not isFiniteNumber(itemSize) then
+		return cur
+	end
+	local pad = math.clamp(if isFiniteNumber(padding) then padding :: number else 8, 0, win * 0.25)
+	local startPos = math.max(0, itemStart)
+	local sizePos = math.max(0, itemSize)
+	if startPos < cur + pad then
+		return math.max(0, startPos - pad)
+	end
+	local itemEnd = startPos + sizePos
+	local viewEnd = cur + win - pad
+	if itemEnd > viewEnd then
+		return math.max(0, itemEnd + pad - win)
+	end
+	return cur
+end
+
+-- Keeps a ScrollingFrame scrolled to whichever focusable descendant receives gamepad/keyboard SelectionGained.
+function ShopCardHelper.connectScrollIntoView(
+	scrollFrame: ScrollingFrame,
+	horizontal: boolean?,
+	padding: number?
+)
+	local hooked: { [Instance]: boolean } = {}
+	local function wire(inst: Instance)
+		if hooked[inst] or not inst:IsA("GuiObject") then
+			return
+		end
+		local guiObj = inst :: GuiObject
+		local okSig, sig = pcall(function()
+			return (guiObj :: any).SelectionGained
+		end)
+		if not okSig or typeof(sig) ~= "RBXScriptSignal" then
+			return
+		end
+		hooked[inst] = true
+		sig:Connect(function()
+			local canvas = scrollFrame.CanvasPosition
+			local winSize = scrollFrame.AbsoluteWindowSize
+			if horizontal then
+				local relX = guiObj.AbsolutePosition.X - scrollFrame.AbsolutePosition.X + canvas.X
+				local nextX = ShopCardHelper.scrollIntoViewOffset(
+					canvas.X,
+					winSize.X,
+					relX,
+					guiObj.AbsoluteSize.X,
+					padding
+				)
+				if math.abs(nextX - canvas.X) > 0.5 then
+					scrollFrame.CanvasPosition = Vector2.new(nextX, canvas.Y)
+				end
+			else
+				local relY = guiObj.AbsolutePosition.Y - scrollFrame.AbsolutePosition.Y + canvas.Y
+				local nextY = ShopCardHelper.scrollIntoViewOffset(
+					canvas.Y,
+					winSize.Y,
+					relY,
+					guiObj.AbsoluteSize.Y,
+					padding
+				)
+				if math.abs(nextY - canvas.Y) > 0.5 then
+					scrollFrame.CanvasPosition = Vector2.new(canvas.X, nextY)
+				end
+			end
+		end)
+	end
+	for _, d in scrollFrame:GetDescendants() do
+		wire(d)
+	end
+	scrollFrame.DescendantAdded:Connect(wire)
 end
 
 return ShopCardHelper

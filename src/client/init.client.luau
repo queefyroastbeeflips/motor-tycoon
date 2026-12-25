@@ -345,7 +345,12 @@ local function renderShop(shopId: string)
 	local tier = if typeof(tierValue) == "number" then tierValue else 0
 	local cam = Workspace.CurrentCamera
 	local viewportX = if cam then cam.ViewportSize.X else 1920
-	local compact = IconSheet.isCompactCard(viewportX)
+	local viewportY = if cam then cam.ViewportSize.Y else 1080
+	local shopMetrics = ShopCardHelper.mobileMetrics(viewportX, viewportY)
+	local compact = shopMetrics.compact
+	filterBar.Size = UDim2.new(1, -16, 0, shopMetrics.filterBarHeight)
+	list.Position = UDim2.fromOffset(8, 56 + shopMetrics.filterBarHeight)
+	list.Size = UDim2.new(1, -16, 1, -(64 + shopMetrics.filterBarHeight))
 	title.Text = Strings.fmt("SHOP_TITLE_FMT", shop.displayName, tier)
 	for _, child in list:GetChildren() do
 		if child:IsA("Frame") then
@@ -402,8 +407,8 @@ local function renderShop(shopId: string)
 		chip.Name = "Filter_" .. def.key
 		chip.LayoutOrder = idx
 		chip.Size = UDim2.fromOffset(
-			if def.key == "all" then 64 elseif def.key == "affordable" then 104 else 88,
-			44
+			ShopCardHelper.filterChipWidth(def.key, compact),
+			shopMetrics.filterChipHeight
 		)
 		chip.BackgroundColor3 = if isSelected then pal.GOLD else pal.CARD
 		chip.TextColor3 = if isSelected then pal.ON_GOLD else pal.TEXT
@@ -419,7 +424,7 @@ local function renderShop(shopId: string)
 		chipPad.PaddingRight = UDim.new(0, 6)
 		chipPad.Parent = chip
 		local chipLimit = Instance.new("UITextSizeConstraint")
-		chipLimit.MaxTextSize = 14
+		chipLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
 		chipLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		chipLimit.Parent = chip
 		UiKit.wireFeedback(chip, "click")
@@ -461,12 +466,12 @@ local function renderShop(shopId: string)
 		local unlockText = cardState.unlockRequirement
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
 
-		local rowHeight = if compact
-			then (if toolInfo and unlockText then 136 elseif toolInfo or unlockText then 118 else 102)
-			else (if toolInfo and unlockText
-				then 112
-				elseif toolInfo or unlockText then 94
-				else 76)
+		local rowHeight = ShopCardHelper.scaledRowHeight(
+			compact,
+			toolInfo ~= nil,
+			unlockText ~= nil,
+			shopMetrics.textScale
+		)
 		local row = Instance.new("Frame")
 		row.Name = "ShopRow_" .. item.itemId
 		row.Size = UDim2.new(1, -6, 0, rowHeight)
@@ -509,8 +514,9 @@ local function renderShop(shopId: string)
 			label.Font = font
 			label.Parent = row
 			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = size
-			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			local scaledLineMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(size))
+			limit.MaxTextSize = scaledLineMax
+			limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledLineMax)
 			limit.Parent = label
 			return label
 		end
@@ -545,7 +551,7 @@ local function renderShop(shopId: string)
 		rarityLabel.Text = string.upper(cardState.rarity.label)
 		rarityLabel.Parent = rarityBadge
 		local rarityLimit = Instance.new("UITextSizeConstraint")
-		rarityLimit.MaxTextSize = 14
+		rarityLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
 		rarityLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		rarityLimit.Parent = rarityLabel
 
@@ -566,7 +572,7 @@ local function renderShop(shopId: string)
 		kindTag.Text = item.kind
 		kindTag.Parent = row
 		local kLimit = Instance.new("UITextSizeConstraint")
-		kLimit.MaxTextSize = 14
+		kLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
 		kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		kLimit.Parent = kindTag
 
@@ -633,7 +639,7 @@ local function renderShop(shopId: string)
 		buyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		buyStroke.Parent = buy
 		local size = Instance.new("UITextSizeConstraint")
-		size.MaxTextSize = 16
+		size.MaxTextSize = math.max(16, UiKit.fontSize(16))
 		size.MinTextSize = UiKit.MIN_READABLE_TEXT
 		size.Parent = buy
 		local function syncBuyButton()
@@ -704,6 +710,17 @@ local function renderShop(shopId: string)
 		ecLimit.MaxTextSize = 15
 		ecLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		ecLimit.Parent = ecLabel
+		if shopMetrics.textScale > 1 then
+			ecLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
+			emptyCard.Size = UDim2.new(
+				1,
+				-6,
+				0,
+				math.floor(
+					(if activeShopFilter ~= "all" then 116 else 72) * shopMetrics.textScale + 0.5
+				)
+			)
+		end
 
 		if activeShopFilter ~= "all" then
 			local resetBtn = Instance.new("TextButton")
@@ -724,6 +741,11 @@ local function renderShop(shopId: string)
 			rLimit.MaxTextSize = 14
 			rLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			rLimit.Parent = resetBtn
+			if shopMetrics.textScale > 1 then
+				rLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
+				resetBtn.Size =
+					UDim2.fromOffset(shopMetrics.resetButtonWidth, shopMetrics.resetButtonHeight)
+			end
 			UiKit.wireFeedback(resetBtn, "click")
 			resetBtn.Activated:Connect(function()
 				activeShopFilter = "all"
@@ -1360,11 +1382,12 @@ local function refreshYardList()
 	end
 	local placeButtons: { TextButton } = {}
 	local any = false
+	local yardRowH = math.max(48, UiKit.fontSize(34) + 14)
 	for machineId, count in unplaced do
 		any = true
 		local def = Machines[machineId]
 		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 48)
+		row.Size = UDim2.new(1, -6, 0, yardRowH)
 		row.BackgroundColor3 = pal.CARD
 		row.Parent = yardList
 		local name = Instance.new("TextLabel")
@@ -1376,14 +1399,14 @@ local function refreshYardList()
 		name.TextScaled = true
 		name.Font = F.BOLD
 		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = 17
+		limit.MaxTextSize = math.max(17, UiKit.fontSize(17))
 		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		limit.Parent = name
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
 		local place = Instance.new("TextButton")
 		place.Size = UDim2.fromOffset(92, 44)
-		place.Position = UDim2.new(1, -98, 0, 2)
+		place.Position = UDim2.new(1, -98, 0, math.max(2, math.floor((yardRowH - 44) / 2)))
 		place.BackgroundColor3 = pal.GREEN
 		place.Text = Strings.t("YARD_PLACE_BTN")
 		place.TextColor3 = pal.TEXT
@@ -1391,7 +1414,7 @@ local function refreshYardList()
 		place.Font = F.BOLD
 		place.Parent = row
 		local pLimit = Instance.new("UITextSizeConstraint")
-		pLimit.MaxTextSize = 16
+		pLimit.MaxTextSize = math.max(16, UiKit.fontSize(16))
 		pLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		pLimit.Parent = place
 		UiKit.wireFeedback(place, "click")
@@ -1427,7 +1450,7 @@ local function refreshYardList()
 		empty.Text = Strings.t("YARD_EMPTY")
 		empty.Parent = yardList
 		local emptyLimit = Instance.new("UITextSizeConstraint")
-		emptyLimit.MaxTextSize = 15
+		emptyLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
 		emptyLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		emptyLimit.Parent = empty
 	end
@@ -1797,8 +1820,9 @@ local function renderContracts()
 			label.Font = font
 			label.Parent = frame
 			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = size
-			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			local scaledLineMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(size))
+			limit.MaxTextSize = scaledLineMax
+			limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledLineMax)
 			limit.Parent = label
 			return label
 		end
@@ -2114,9 +2138,10 @@ renderCodex = function()
 				have += 1
 			end
 		end
+		local headerH = math.max(26, UiKit.fontSize(18) + 8)
 		local header = Instance.new("TextLabel")
 		header.LayoutOrder = order * 2 - 1
-		header.Size = UDim2.new(1, -8, 0, 26)
+		header.Size = UDim2.new(1, -8, 0, headerH)
 		header.BackgroundTransparency = 1
 		header.TextXAlignment = Enum.TextXAlignment.Left
 		header.TextColor3 = pal.GOLD
@@ -2133,17 +2158,18 @@ renderCodex = function()
 		)
 		header.Parent = codexScroll
 		local hLimit = Instance.new("UITextSizeConstraint")
-		hLimit.MaxTextSize = 16
+		hLimit.MaxTextSize = math.max(16, UiKit.fontSize(16))
 		hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		hLimit.Parent = header
 
+		local cellH = math.max(46, UiKit.fontSize(34) + 12)
 		local grid = Instance.new("Frame")
 		grid.LayoutOrder = order * 2
 		grid.BackgroundTransparency = 1
-		grid.Size = UDim2.new(1, -8, 0, math.ceil(#group.ids / 3) * 52)
+		grid.Size = UDim2.new(1, -8, 0, math.ceil(#group.ids / 3) * (cellH + 6))
 		grid.Parent = codexScroll
 		local cells = Instance.new("UIGridLayout")
-		cells.CellSize = UDim2.new(0.333, -6, 0, 46)
+		cells.CellSize = UDim2.new(0.333, -6, 0, cellH)
 		cells.CellPadding = UDim2.fromOffset(6, 6)
 		cells.Parent = grid
 		for _, id in group.ids do
@@ -2170,7 +2196,7 @@ renderCodex = function()
 			end)
 			Instance.new("UICorner").Parent = tile
 			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = 15
+			limit.MaxTextSize = math.max(15, UiKit.fontSize(15))
 			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			limit.Parent = tile
 			table.insert(codexTileButtons, tile)
@@ -2611,6 +2637,48 @@ do
 	end)
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutBottom)
 	layoutBottom()
+end
+
+-- Scroll-into-view & live PreferredTextSize scaling for Shop, Yard, Codex, and Contract panels (G145).
+do
+	ShopCardHelper.connectScrollIntoView(filterBar, true, 6)
+	ShopCardHelper.connectScrollIntoView(list, false, 8)
+	ShopCardHelper.connectScrollIntoView(yardList, false, 8)
+	ShopCardHelper.connectScrollIntoView(contractList, false, 8)
+	ShopCardHelper.connectScrollIntoView(codexTabRow, true, 6)
+	ShopCardHelper.connectScrollIntoView(codexScroll, false, 8)
+
+	local function setMax(inst: GuiObject?, basePx: number)
+		if not inst then
+			return
+		end
+		local lim = inst:FindFirstChildOfClass("UITextSizeConstraint")
+		if lim then
+			lim.MaxTextSize = math.max(basePx, UiKit.fontSize(basePx))
+		end
+	end
+
+	local function applyPanelTextScale()
+		setMax(title, 24)
+		setMax(shopCount, 14)
+		setMax(closeButton, 22)
+		setMax(yardTitle, 20)
+		setMax(yardClose, 22)
+		setMax(codexClose, 22)
+		setMax(codexFlavorLine, 15)
+		setMax(paintButton, 18)
+		for _, tabBtn in codexTabList do
+			setMax(tabBtn, 14)
+		end
+		refreshYardList()
+		renderCodex()
+		if shopFrame.Visible and currentShop then
+			renderShop(currentShop)
+		end
+	end
+
+	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyPanelTextScale)
+	applyPanelTextScale()
 end
 
 -- One panel at a time: they share the same corner of the screen and used to stack on each other.

@@ -574,4 +574,59 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) 
 			and string.find(initSrc, "resetEmptyBtn.NextSelectionUp", 1, true) ~= nil,
 		"init.client.luau Shop closeButton wires SFX and NextSelection* across filters and reset"
 	)
+	check(
+		string.find(initSrc, "ShopCardHelper.connectScrollIntoView(filterBar, true", 1, true) ~= nil
+			and string.find(initSrc, "ShopCardHelper.connectScrollIntoView(list, false", 1, true) ~= nil
+			and string.find(
+				initSrc,
+				"ShopCardHelper.connectScrollIntoView(yardList, false",
+				1,
+				true
+			) ~= nil
+			and string.find(
+				initSrc,
+				"ShopCardHelper.connectScrollIntoView(codexTabRow, true",
+				1,
+				true
+			) ~= nil
+			and string.find(
+					initSrc,
+					"ShopCardHelper.connectScrollIntoView(codexScroll, false",
+					1,
+					true
+				)
+				~= nil,
+		"G145: init.client.luau wires connectScrollIntoView on Shop, Yard, and Codex scrolling frames"
+	)
+	check(
+		string.find(initSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(initSrc, "applyPanelTextScale", 1, true) ~= nil,
+		"G145: init.client.luau listens live to PreferredTextSize across Shop, Yard, Codex, and Paint panels"
+	)
 end
+
+-- G145: PreferredTextSize scaling & scrollIntoViewOffset helpers.
+local largeMetrics = ShopCardHelper.mobileMetrics(360, 640, 1.4)
+check(
+	largeMetrics.textScale == 1.4
+		and largeMetrics.minTextSize >= 20
+		and largeMetrics.filterBarHeight >= 60
+		and largeMetrics.buyButtonHeight >= 60
+		and largeMetrics.rowHeight > 76
+		and largeMetrics.compactRowHeight > 102,
+	"G145: mobileMetrics scales text, bars, and row heights at PreferredTextSize Largest (1.4x)"
+)
+check(
+	ShopCardHelper.scaledRowHeight(true, true, true, 1.4)
+			> ShopCardHelper.scaledRowHeight(true, true, true, 1.0)
+		and ShopCardHelper.scaledRowHeight(true, false, false, 1.0)
+			> ShopCardHelper.scaledRowHeight(false, false, false, 1.0),
+	"G145: scaledRowHeight scales with textScale and keeps compact rows taller than desktop"
+)
+check(
+	ShopCardHelper.scrollIntoViewOffset(100, 240, 120, 48, 8) == 100
+		and ShopCardHelper.scrollIntoViewOffset(100, 240, 40, 48, 8) == 32
+		and ShopCardHelper.scrollIntoViewOffset(100, 240, 380, 48, 8) == 196
+		and ShopCardHelper.scrollIntoViewOffset(100, 240, 0 / 0, 48, 8) == 100,
+	"G145: scrollIntoViewOffset keeps visible items steady, scrolls off-screen edges cleanly, and guards NaN"
+)

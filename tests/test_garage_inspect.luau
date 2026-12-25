@@ -532,6 +532,69 @@ if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]
 		smallCount == 0,
 		"G100: GarageInspect has zero <14 px max text constraints on labels/chips/swatches"
 	)
+	check(
+		string.find(giSrc, "connectScrollIntoView", 1, true) ~= nil
+			and string.find(giSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true)
+				~= nil,
+		"G145: GarageInspect connects scrollIntoView and live PreferredTextSize refresh"
+	)
+end
+
+-- G145: PreferredTextSize Largest (1.4x) scales section headers and text constraints in refreshBody.
+do
+	local created: { { cls: string, inst: any } } = {}
+	local origNew = (Instance :: any).new;
+	(Instance :: any).new = function(cls: string)
+		local obj = origNew(cls)
+		table.insert(created, { cls = cls, inst = obj })
+		return obj
+	end
+	local largeLoader = newServer(
+		{ Motion = mockMotion },
+		{ Workspace = mockWorkspace, GuiService = { PreferredTextSize = "Largest" } }
+	)
+	local LargeGarage = largeLoader("GarageInspect")
+	local largePanel = Instance.new("Frame")
+	local largeBody = Instance.new("ScrollingFrame")
+	local largeTitle = Instance.new("TextLabel")
+	LargeGarage.refreshBody(
+		largePanel,
+		largeBody,
+		largeTitle,
+		fakePlayer,
+		Vehicles,
+		Parts,
+		nil,
+		nil,
+		{},
+		{},
+		nil,
+		nil
+	);
+	(Instance :: any).new = origNew
+	local foundScaledHeader = false
+	local foundScaledConstraint = false
+	for _, rec in created do
+		if
+			rec.cls == "TextLabel"
+			and type(rec.inst.Size) == "table"
+			and type(rec.inst.Size.Y) == "table"
+			and type(rec.inst.Size.Y.Offset) == "number"
+			and rec.inst.Size.Y.Offset >= 28
+		then
+			foundScaledHeader = true
+		elseif
+			rec.cls == "UITextSizeConstraint"
+			and type(rec.inst.MaxTextSize) == "number"
+			and rec.inst.MaxTextSize >= 19
+		then
+			foundScaledConstraint = true
+		end
+	end
+	check(
+		foundScaledHeader and foundScaledConstraint,
+		"G145: GarageInspect scales section headers and UITextSizeConstraints at PreferredTextSize Largest (1.4x)"
+	)
 end
 
 -- G86: wearAccentColor uses WCAG AA semantic palette tokens across standard & colorblind palettes

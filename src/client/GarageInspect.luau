@@ -13,6 +13,7 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local P = UiKit.PALETTE
 local F = UiKit.FONTS
@@ -736,17 +737,19 @@ local function makeText(
 	lbl.Text = text
 	lbl.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = maxSize
-	limit.MinTextSize = minSize
+	local scaledMax = math.max(minSize, UiKit.fontSize(maxSize))
+	limit.MaxTextSize = scaledMax
+	limit.MinTextSize = math.min(minSize, scaledMax)
 	limit.Parent = lbl
 	return lbl
 end
 
 local function makeSectionHeader(parent: Instance, order: number, text: string)
+	local headerH = math.max(22, UiKit.fontSize(16) + 6)
 	local lbl = makeText(
 		parent,
 		string.upper(text),
-		UDim2.new(1, -8, 0, 22),
+		UDim2.new(1, -8, 0, headerH),
 		UDim2.new(),
 		F.BOLD,
 		UiKit.PALETTE.GOLD,
@@ -781,8 +784,9 @@ local function makeActionButton(
 	corner.CornerRadius = UDim.new(0, 6)
 	corner.Parent = btn
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = maxTextSize
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	local scaledBtnMax = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(maxTextSize))
+	limit.MaxTextSize = scaledBtnMax
+	limit.MinTextSize = math.min(UiKit.MIN_READABLE_TEXT, scaledBtnMax)
 	limit.Parent = btn
 	UiKit.wireFeedback(btn, "click")
 	return btn
@@ -1646,7 +1650,7 @@ local function renderRenameSection(
 	makeSectionHeader(body, 50, tr("GARAGE_RENAME_HEADER"))
 	local renameCard = Instance.new("Frame")
 	renameCard.LayoutOrder = 55
-	renameCard.Size = UDim2.new(1, -8, 0, 84)
+	renameCard.Size = UDim2.new(1, -8, 0, math.max(84, 56 + UiKit.fontSize(14) + 14))
 	renameCard.BackgroundColor3 = P.CARD
 	renameCard.Parent = body
 	local rcCorner = Instance.new("UICorner")
@@ -1670,7 +1674,7 @@ local function renderRenameSection(
 	nbCorner.CornerRadius = UDim.new(0, 6)
 	nbCorner.Parent = nameBox
 	local nbLim = Instance.new("UITextSizeConstraint")
-	nbLim.MaxTextSize = 15
+	nbLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(15))
 	nbLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	nbLim.Parent = nameBox
 
@@ -1754,9 +1758,10 @@ local function renderSeasonMenusSection(
 	pad.Parent = holder
 
 	local grid = Instance.new("UIGridLayout")
+	local menuCellH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(26) + 14)
 	grid.CellSize = if compact
-		then UDim2.fromOffset(124, GarageInspect.MIN_TOUCH_TARGET)
-		else UDim2.fromOffset(136, GarageInspect.MIN_TOUCH_TARGET)
+		then UDim2.fromOffset(124, menuCellH)
+		else UDim2.fromOffset(136, menuCellH)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = holder
@@ -1966,6 +1971,7 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	body.CanvasSize = UDim2.new()
 	body.Parent = panel
+	ShopCardHelper.connectScrollIntoView(body, false, 8)
 
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 8)
@@ -2106,6 +2112,20 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 			end
 		end)
 	end
+
+	GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(function()
+		local titleLim = title:FindFirstChildOfClass("UITextSizeConstraint")
+		if titleLim then
+			titleLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(20))
+		end
+		local closeLim = close:FindFirstChildOfClass("UITextSizeConstraint")
+		if closeLim then
+			closeLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(16))
+		end
+		if panel.Visible then
+			refresh()
+		end
+	end)
 end
 
 return GarageInspect
