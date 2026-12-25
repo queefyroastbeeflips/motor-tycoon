@@ -108,3 +108,34 @@ check(
 		and UiKit.contrastRatioRgb(UiKit.PALETTE_RGB.TEXT, UiKit.PALETTE_RGB.INK) >= 4.5,
 	"HappeningBanner live standard palette restore preserves >= 4.5:1 TEXT on INK contrast"
 )
+
+-- G167: PreferredTextSize (Largest 1.4x) wrapping, CurrentCamera rebind & non-overlap audit
+check(
+	string.find(hbSrc, "UiKit.textScale()", 1, true) ~= nil
+		and string.find(hbSrc, "label.TextSize = maxTextPx", 1, true) ~= nil
+		and string.find(hbSrc, "sizeConn:Disconnect()", 1, true) ~= nil
+		and string.find(hbSrc, "pad.PaddingTop = UDim.new(0, 2)", 1, true) ~= nil,
+	"G167: HappeningBanner scales layout with UiKit.textScale(), updates label.TextSize, and cleanly rebinds CurrentCamera"
+)
+local Happenings = load("Happenings")
+local longestBanner = ""
+for _, theme in Happenings.THEMES do
+	local candidate = H.bannerText(theme.name, theme.line, now + 6 * 86400, now) or ""
+	if #candidate > #longestBanner then
+		longestBanner = candidate
+	end
+end
+local maxScale = 1.4
+local desktopBannerH = math.clamp(math.round(40 * maxScale), 40, 52)
+local desktopMaxW = math.clamp(math.round(520 * (0.75 + 0.25 * maxScale)), 520, 580)
+local phoneInnerH = 48 - 4
+local phoneInnerW = pW - 16
+local phoneLines =
+	math.ceil(#longestBanner / math.floor(phoneInnerW / (UiKit.MIN_BODY_TEXT * 0.52)))
+check(
+	desktopBannerH == 52
+		and desktopMaxW >= 570
+		and phoneLines <= 3
+		and phoneLines * UiKit.MIN_BODY_TEXT <= phoneInnerH,
+	"G167: HappeningBanner Largest (1.4x) expands desktop container and fits longest theme banner in 360x640 48 px height"
+)

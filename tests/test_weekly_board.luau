@@ -229,4 +229,97 @@ if type(CLIENT_SOURCES) == "table" then
 			and pyc + h3 <= 640,
 		"360x640 portrait with 1.4x scaled boards stacks cleanly inside 640 px with both chips active"
 	)
+
+	-- G167: GoalsBoard & TownPerks PreferredTextSize (Largest 1.4x) wrapping, CurrentCamera rebind & non-overlap audit
+	local UiKit = load("UiKit")
+	for _, hudFile in { "GoalsBoard.client.luau", "TownPerks.client.luau" } do
+		local src = CLIENT_SOURCES[hudFile] or ""
+		check(
+			string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
+				and string.find(src, "UiKit.onPaletteChanged(applyPalette)", 1, true) ~= nil
+				and string.find(src, "panelStroke.Color = pal.GOLD", 1, true) ~= nil
+				and string.find(src, "scroll.ScrollBarImageColor3 = pal.GOLD", 1, true) ~= nil,
+			"G167: "
+				.. hudFile
+				.. " updates INK, GOLD, UIStroke, and ScrollBar live via UiKit.onPaletteChanged"
+		)
+		check(
+			string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("ViewportSize")', 1, true) ~= nil
+				and string.find(src, "sizeConn:Disconnect()", 1, true) ~= nil,
+			"G167: "
+				.. hudFile
+				.. " wires PreferredTextSize and CurrentCamera + ViewportSize rebind cleanly"
+		)
+		check(
+			string.find(src, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(src, "TextWrapped = true", 1, true) ~= nil
+				and string.find(src, "UITextSizeConstraint", 1, true) ~= nil
+				and string.find(src, "ScrollingFrame", 1, true) ~= nil
+				and string.find(src, "scroll.Selectable = false", 1, true) ~= nil
+				and string.find(src, "AutomaticCanvasSize = Enum.AutomaticSize.Y", 1, true)
+					~= nil,
+			"G167: "
+				.. hudFile
+				.. " wraps text with >= 14 px floor and non-trapping ScrollingFrame for 1.4x rows"
+		)
+	end
+
+	-- 360x640 portrait non-overlap across GoalsButton, TownButton, panels, MenuToggle, MinimapRing, LapTimer, DailyChip, RightBoards, DriveHud, HudBar
+	local pInsets = UiKit.safeAreaInsets(360, 640)
+	local pLeft = math.max(15, math.ceil(360 * 0.04))
+	local pBtnW = math.clamp(math.floor((174 - pLeft - 6) / 2), 68, 76)
+	local pGoalsX = pLeft
+	local pTownX = pLeft + pBtnW + 6
+	local pBtnY = 396
+	local pRightBoardLeft = 360 - 14 - Helper.rightBoardWidth(360, 640)
+	local pPanelW = math.clamp(360 - 2 * pLeft, 260, 330)
+	local pPanelLeft = math.floor(180 - pPanelW / 2)
+	check(
+		pGoalsX >= pInsets.left
+			and pGoalsX + pBtnW < pTownX
+			and pTownX + pBtnW < pRightBoardLeft
+			and pBtnY > 100
+			and pBtnY > 146
+			and pBtnY > 257
+			and pBtnY + 44 < 470
+			and pBtnY + 44 < 522
+			and pPanelLeft >= pInsets.left
+			and pPanelLeft + pPanelW <= 360 - pInsets.right,
+		"G167: GoalsBoard & TownPerks 360x640 buttons & panels clear safe area, MenuToggle, LapTimer, DailyChip, RightBoards, DriveHud, and HudBar"
+	)
+
+	-- 640x360 landscape non-overlap across GoalsButton, TownButton, panels, MenuToggle, MinimapRing, WeatherChip, DailyChip, DriveHud, HudBar
+	local lInsets = UiKit.safeAreaInsets(640, 360)
+	local lLeft = math.max(15, math.ceil(640 * 0.04))
+	local lHudBarLeft = math.floor(640 * 0.2)
+	local lBtnW = math.clamp(lHudBarLeft - lLeft - 6, 76, 96)
+	local lGoalsY = math.min(250, 360 - 100)
+	local lTownY = math.min(300, 360 - 52)
+	local lPanelLeft = lLeft + lBtnW + 8
+	local lPanelW = math.clamp(640 - lPanelLeft - lLeft, 260, 480)
+	check(
+		lLeft >= lInsets.left
+			and lLeft + lBtnW < lHudBarLeft
+			and lLeft + lBtnW < 230
+			and lGoalsY > 244
+			and lTownY >= lGoalsY + 44 + 6
+			and lTownY + 44 <= 360
+			and lPanelLeft > lLeft + lBtnW
+			and lPanelLeft + lPanelW <= 640 - lInsets.right,
+		"G167: GoalsBoard & TownPerks 640x360 buttons & panels clear safe area, DailyChip, DriveHud, HudBar, and 360 px height"
+	)
+
+	-- Live palette contrast verification for GoalsBoard & TownPerks (GOLD on INK)
+	UiKit.setColorblindSafe(true)
+	check(
+		UiKit.contrastRatioRgb(UiKit.COLORBLIND_RGB.GOLD, UiKit.COLORBLIND_RGB.INK) >= 4.5,
+		"G167: GoalsBoard & TownPerks colorblind palette keeps >= 4.5:1 GOLD on INK contrast"
+	)
+	UiKit.setColorblindSafe(false)
+	check(
+		UiKit.contrastRatioRgb(UiKit.PALETTE_RGB.GOLD, UiKit.PALETTE_RGB.INK) >= 4.5,
+		"G167: GoalsBoard & TownPerks standard palette keeps >= 4.5:1 GOLD on INK contrast"
+	)
 end

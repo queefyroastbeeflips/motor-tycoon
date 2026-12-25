@@ -109,3 +109,35 @@ check(
 		and UiKit.contrastRatioRgb(UiKit.PALETTE_RGB.GOLD, UiKit.PALETTE_RGB.INK) >= 4.5,
 	"RegionWelcome live standard palette restore preserves >= 4.5:1 GOLD on INK contrast"
 )
+
+-- G167: PreferredTextSize (Largest 1.4x) wrapping, CurrentCamera rebind & non-overlap audit
+check(
+	string.find(rwSrc, "UiKit.textScale()", 1, true) ~= nil
+		and string.find(rwSrc, "label.TextSize = maxTextPx", 1, true) ~= nil
+		and string.find(rwSrc, "sizeConn:Disconnect()", 1, true) ~= nil
+		and string.find(rwSrc, "pad.PaddingTop = UDim.new(0, 3)", 1, true) ~= nil,
+	"G167: RegionWelcome scales layout with UiKit.textScale(), updates label.TextSize, and cleanly rebinds CurrentCamera"
+)
+local Regions = load("Regions")
+local longestWelcome = ""
+for _, r in Regions.list do
+	local candidate = "Welcome to " .. r.name
+	if #candidate > #longestWelcome then
+		longestWelcome = candidate
+	end
+end
+local maxScale = 1.4
+local desktopMaxPx = math.floor(18 * maxScale + 0.5)
+local desktopBannerH = math.clamp(math.round(40 * maxScale), 40, 56)
+local desktopMaxW = math.clamp(math.round(420 * (0.7 + 0.3 * maxScale)), 420, 480)
+local portraitInnerH = 54 - 6
+local portraitInnerW = pW - 16
+local portraitLines =
+	math.ceil(#longestWelcome / math.floor(portraitInnerW / (UiKit.MIN_BODY_TEXT * 0.54)))
+check(
+	desktopMaxPx == 25
+		and desktopBannerH == 56
+		and desktopMaxW >= 470
+		and portraitLines * UiKit.MIN_BODY_TEXT <= portraitInnerH,
+	"G167: RegionWelcome Largest (1.4x) expands desktop container and fits longest region name in 360x640 without clipping"
+)

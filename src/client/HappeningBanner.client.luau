@@ -72,30 +72,43 @@ do
 	local function layoutBanner()
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 		local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		local minimapSize = if view.Y < 500 then 100 elseif isPhone or view.X < 500 then 120 else 170
+		local maxTextPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
-		textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+		textLimit.MaxTextSize = maxTextPx
+		label.TextSize = maxTextPx
 		if view.X < 500 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
 			local bannerW = math.clamp(view.X - leftMargin - minimapSize - 25, 180, 204)
+			local bannerH = if scale > 1 then 48 else 44
+			pad.PaddingTop = UDim.new(0, 2)
+			pad.PaddingBottom = UDim.new(0, 2)
 			label.AnchorPoint = Vector2.new(0, 0)
 			label.Position = UDim2.fromOffset(leftMargin, 4)
-			label.Size = UDim2.fromOffset(bannerW, 44)
+			label.Size = UDim2.fromOffset(bannerW, bannerH)
 			limit.MaxSize = Vector2.new(bannerW, 48)
 		elseif view.X < 1220 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
 			local rightReserved = 14 + minimapSize + 10 + 146 + 12
 			local bannerW = math.clamp(view.X - leftMargin - rightReserved, 240, 520)
+			local bannerH = if scale > 1 then 48 else 44
+			pad.PaddingTop = UDim.new(0, 2)
+			pad.PaddingBottom = UDim.new(0, 2)
 			label.AnchorPoint = Vector2.new(0, 0)
 			label.Position = UDim2.fromOffset(leftMargin, 4)
-			label.Size = UDim2.fromOffset(bannerW, 44)
+			label.Size = UDim2.fromOffset(bannerW, bannerH)
 			limit.MaxSize = Vector2.new(bannerW, 48)
 		else
+			local maxW = math.clamp(math.round(520 * (0.75 + 0.25 * scale)), 520, 580)
+			local bannerH = math.clamp(math.round(40 * scale), 40, 52)
+			pad.PaddingTop = UDim.new(0, 3)
+			pad.PaddingBottom = UDim.new(0, 3)
 			label.AnchorPoint = Vector2.new(0.5, 0)
 			label.Position = UDim2.new(0.5, 0, 0, 4)
-			label.Size = UDim2.new(0.9, 0, 0, 40)
-			limit.MaxSize = Vector2.new(520, 48)
+			label.Size = UDim2.new(0.9, 0, 0, bannerH)
+			limit.MaxSize = Vector2.new(maxW, 52)
 		end
 	end
 	local function bindCamera(camera: Camera?)
