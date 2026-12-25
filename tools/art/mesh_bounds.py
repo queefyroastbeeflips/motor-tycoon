@@ -5,6 +5,7 @@ Usage:
   python tools/art/mesh_bounds.py --audit-clearance [folder ...]
   python tools/art/mesh_bounds.py --audit-wrecks
   python tools/art/mesh_bounds.py --compare-lite
+  python tools/art/mesh_bounds.py --audit-geometry [folder ...]
 """
 import argparse
 import collections
@@ -22,6 +23,12 @@ DEFAULT_VEHICLE_FOLDERS = (
     "assets/meshes/cars_narrow",
     "assets/meshes/cars_narrow_lite",
 )
+DEFAULT_GEOMETRY_FOLDERS = DEFAULT_VEHICLE_FOLDERS + (
+    "assets/meshes/parts",
+    "assets/meshes/wrecks",
+)
+DEFAULT_DUP_VERT_TOL = 1e-4
+DEFAULT_DEGEN_AREA_EPS = 1e-8
 LUAU_SUFFIX_BY_FOLDER = {
     "cars": "",
     "work": "",
@@ -427,6 +434,131 @@ def audit_wrecks(wrecks_dir="assets/meshes/wrecks", lod_dir="assets/meshes/lod")
     return errors
 
 
+def audit_obj_geometry(path, dup_tol=DEFAULT_DUP_VERT_TOL, area_eps=DEFAULT_DEGEN_AREA_EPS):
+    """Inspect a single OBJ for duplicate vertices within dup_tol, degenerate faces (< area_eps), and zero normals."""
+    verts = []
+    normals = []
+    faces = []
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("v "):
+                parts = line.split()[1:4]
+                if len(parts) != 3:
+                    raise ValueError(f"Malformed vertex in {path}: {line.strip()}")
+                coords = tuple(map(float, parts))
+                if not all(math.isfinite(c) for c in coords):
+                    raise ValueError(f"Non-finite vertex in {path}: {line.strip()}")
+                verts.append(coords)
+            elif line.startswith("vn "):
+                parts = line.split()[1:4]
+                if len(parts) == 3:
+                    normals.append(tuple(map(float, parts)))
+            elif line.startswith("f "):
+                tokens = line.split()[1:]
+                idx = []
+                for tok in tokens:
+                    vi = int(tok.split("/")[0])
+                    idx.append(vi - 1 if vi > 0 else len(verts) + vi)
+                faces.append(idx)
+    if not verts:
+        raise ValueError(f"Empty mesh (no vertices): {path}")
+
+    cell = max(dup_tol, 1e-9)
+    tol_sq = dup_tol * dup_tol
+    grid = collections.defaultdict(list)
+    dup_verts = 0
+    for i, (x, y, z) in enumerate(verts):
+        gx, gy, gz = round(x / cell), round(y / cell), round(z / cell)
+        found = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for j in grid.get((gx + dx, gy + dy, gz + dz), ()):
+                        vx, vy, vz = verts[j]
+                        if (x - vx) ** 2 + (y - vy) ** 2 + (z - vz) ** 2 <= tol_sq:
+                            found = True
+                            break
+                    if found:
+                        break
+                if found:
+                    break
+            if found:
+                break
+        if found:
+            dup_verts += 1
+        else:
+            grid[(gx, gy, gz)].append(i)
+
+    degen_faces = 0
+    for face in faces:
+        if len(set(face)) < 3:
+            degen_faces += 1
+            continue
+        ax, ay, az = verts[face[0]]
+        area = 0.0
+        for k in range(1, len(face) - 1):
+            bx, by, bz = verts[face[k]]
+            cx, cy, cz = verts[face[k + 1]]
+            ux, uy, uz = bx - ax, by - ay, bz - az
+            vx, vy, vz = cx - ax, cy - ay, cz - az
+            cxp = uy * vz - uz * vy
+            cyp = uz * vx - ux * vz
+            czp = ux * vy - uy * vx
+            area += 0.5 * math.sqrt(cxp * cxp + cyp * cyp + czp * czp)
+        if area < area_eps:
+            degen_faces += 1
+
+    zero_normals = sum(1 for nx, ny, nz in normals if nx * nx + ny * ny + nz * nz < 1e-12)
+    return {
+        "path": path,
+        "verts": len(verts),
+        "dup_verts": dup_verts,
+        "faces": len(faces),
+        "degen_faces": degen_faces,
+        "zero_normals": zero_normals,
+    }
+
+
+def audit_geometry(folders, dup_tol=DEFAULT_DUP_VERT_TOL, area_eps=DEFAULT_DEGEN_AREA_EPS):
+    """Audit OBJ folders for duplicate vertices, degenerate zero-area faces, and zero normals."""
+    errors = []
+    print("=== Mesh Geometry Cleanup Audit (Duplicate Verts & Degenerate Faces) ===")
+    print(f"Thresholds: dup_tol <= {dup_tol:.1e}, min_face_area >= {area_eps:.1e}")
+    print(f"  {'Folder':20s} {'OBJs':>5s} {'Verts':>8s} {'DupV':>6s} {'Faces':>8s} {'DegenF':>7s} {'ZeroVn':>7s} {'Affected':>8s}")
+
+    for folder in folders:
+        abs_folder = folder if os.path.isabs(folder) else os.path.join(REPO_ROOT, folder)
+        if not os.path.isdir(abs_folder):
+            errors.append(f"Mesh folder not found: {abs_folder}")
+            continue
+        files = sorted(glob.glob(os.path.join(abs_folder, "*.obj")))
+        folder_name = os.path.basename(os.path.normpath(abs_folder))
+        tot_v = tot_dv = tot_f = tot_df = tot_zn = affected = 0
+        for fpath in files:
+            stats = audit_obj_geometry(fpath, dup_tol=dup_tol, area_eps=area_eps)
+            tot_v += stats["verts"]
+            tot_dv += stats["dup_verts"]
+            tot_f += stats["faces"]
+            tot_df += stats["degen_faces"]
+            tot_zn += stats["zero_normals"]
+            if stats["dup_verts"] or stats["degen_faces"] or stats["zero_normals"]:
+                affected += 1
+                errors.append(
+                    f"{folder_name}/{os.path.basename(fpath)}: dup_verts={stats['dup_verts']}, "
+                    f"degen_faces={stats['degen_faces']}, zero_normals={stats['zero_normals']}"
+                )
+        print(
+            f"  {folder_name:20s} {len(files):5d} {tot_v:8d} {tot_dv:6d} {tot_f:8d} {tot_df:7d} {tot_zn:7d} {affected:8d}"
+        )
+
+    print(f"\nGeometry audit result: {'OK (0 errors)' if not errors else f'FAILED ({len(errors)} file(s))'}")
+    for err in errors[:30]:
+        print(f"  ERROR: {err}")
+    if len(errors) > 30:
+        print(f"  ... ({len(errors) - 30} more)")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Measure CarMeshes bounds and audit vehicle clearance / lite parity.")
     parser.add_argument("paths", nargs="*", help="Optional mesh folder(s) (defaults to assets/meshes/cars)")
@@ -434,9 +566,12 @@ def main(argv=None):
     parser.add_argument("--audit-clearance", action="store_true", help="Audit ground clearance, wheel arches, and CarMeshes.luau parity")
     parser.add_argument("--audit-wrecks", action="store_true", help="Audit wreck kits, D1/D2/D3 variants, Lite shells, and Wreck_*_LOD bounds")
     parser.add_argument("--compare-lite", action="store_true", help="Compare full vs lite vehicle kits for vertical/bounds drift")
+    parser.add_argument("--audit-geometry", action="store_true", help="Audit OBJs for duplicate vertices, degenerate faces, and zero normals")
+    parser.add_argument("--dup-tol", type=float, default=DEFAULT_DUP_VERT_TOL, help="Duplicate vertex distance threshold (default: 1e-4)")
+    parser.add_argument("--area-eps", type=float, default=DEFAULT_DEGEN_AREA_EPS, help="Minimum valid face area threshold (default: 1e-8)")
     args = parser.parse_args(argv)
 
-    if args.audit_clearance or args.audit_wrecks or args.compare_lite:
+    if args.audit_clearance or args.audit_wrecks or args.compare_lite or args.audit_geometry:
         errors = []
         if args.audit_clearance:
             folders = args.paths if args.paths else list(DEFAULT_VEHICLE_FOLDERS)
@@ -446,6 +581,9 @@ def main(argv=None):
             errors.extend(audit_wrecks())
         if args.compare_lite:
             errors.extend(compare_lite())
+        if args.audit_geometry:
+            folders = args.paths if args.paths else list(DEFAULT_GEOMETRY_FOLDERS)
+            errors.extend(audit_geometry(folders, dup_tol=args.dup_tol, area_eps=args.area_eps))
         if errors:
             sys.exit(1)
         return

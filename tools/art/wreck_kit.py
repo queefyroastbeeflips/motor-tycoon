@@ -58,8 +58,12 @@ def build(name, car, seed, out, variant=None):
         if key not in keep:
             bpy.data.objects.remove(obj, do_unlink=True)
     deform(keep["Body"], seed, body_lvl, crush_start, sag, jitter)
+    ck.clean_mesh(keep["Body"], smooth=True)
     if "Trim" in keep:
         deform(keep["Trim"], seed + 1, trim_lvl, crush_start, sag * 0.75, jitter * 0.75)
+        ck.clean_mesh(keep["Trim"], smooth=True)
+    if "Interior" in keep:
+        ck.clean_mesh(keep["Interior"])
     keep["Body"].data.materials.clear()
     keep["Body"].data.materials.append(ck.material("rust", RUST[seed % len(RUST)], 0.9, 0.2))
     tri = ck.export({f"{export_name}_{k}": o for k, o in keep.items()}, out, "Wreck")
@@ -72,6 +76,7 @@ def build(name, car, seed, out, variant=None):
     mod.ratio = 0.3
     bpy.context.view_layer.objects.active = lite
     bpy.ops.object.modifier_apply(modifier="d")
+    ck.clean_mesh(lite, smooth=True)
     tri += ck.export({f"{export_name}_Lite": lite}, out, "Wreck")
     bpy.data.objects.remove(lite, do_unlink=True)
     return keep, tri

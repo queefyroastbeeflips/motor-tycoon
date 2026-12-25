@@ -712,7 +712,90 @@ def lamps(car, front):
     return bm
 
 
-def finish(obj, bevel=0.0, smooth=False):
+def _face_is_degenerate(face, area_eps=1e-8):
+    if not face.is_valid or len(face.verts) < 3 or face.calc_area() < area_eps:
+        return True
+    # Check at OBJ %.6f precision so bevel/boolean slivers cannot collapse to zero area on export.
+    pts = [(round(v.co.x, 6), round(v.co.y, 6), round(v.co.z, 6)) for v in face.verts]
+    ax, ay, az = pts[0]
+    q_area = 0.0
+    for k in range(1, len(pts) - 1):
+        bx, by, bz = pts[k]
+        cx, cy, cz = pts[k + 1]
+        ux, uy, uz = bx - ax, by - ay, bz - az
+        vx, vy, vz = cx - ax, cy - ay, cz - az
+        q_area += 0.5 * math.sqrt(
+            (uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2
+        )
+    return q_area < area_eps
+
+
+def clean_bmesh(bm, merge_dist=1e-4, area_eps=1e-8, triangulate=True, recalc_normals=True):
+    """Deterministically merge duplicate verts, dissolve degenerate edges/faces, drop zero-area faces & loose geometry."""
+    verts_before = len(bm.verts)
+    faces_before = len(bm.faces)
+    if not verts_before or not faces_before:
+        return {
+            "verts_before": verts_before,
+            "verts_after": verts_before,
+            "faces_before": faces_before,
+            "faces_after": faces_before,
+        }
+
+    bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=merge_dist)
+    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=merge_dist)
+
+    bad_faces = [f for f in bm.faces if _face_is_degenerate(f, area_eps=area_eps)]
+    if bad_faces:
+        bmesh.ops.delete(bm, geom=bad_faces, context="FACES")
+
+    if triangulate and len(bm.faces):
+        bmesh.ops.triangulate(bm, faces=list(bm.faces))
+        bad_tris = [f for f in bm.faces if _face_is_degenerate(f, area_eps=area_eps)]
+        if bad_tris:
+            bmesh.ops.delete(bm, geom=bad_tris, context="FACES")
+
+    loose_edges = [e for e in bm.edges if not e.link_faces]
+    if loose_edges:
+        bmesh.ops.delete(bm, geom=loose_edges, context="EDGES")
+    loose_verts = [v for v in bm.verts if not v.link_faces]
+    if loose_verts:
+        bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
+
+    if recalc_normals and len(bm.faces):
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+
+    return {
+        "verts_before": verts_before,
+        "verts_after": len(bm.verts),
+        "faces_before": faces_before,
+        "faces_after": len(bm.faces),
+    }
+
+
+def clean_mesh(obj, merge_dist=1e-4, area_eps=1e-8, triangulate=True, recalc_normals=True, smooth=False):
+    """Run clean_bmesh in-place on a Blender mesh object and optionally reapply angle-based smooth shading."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    stats = clean_bmesh(
+        bm,
+        merge_dist=merge_dist,
+        area_eps=area_eps,
+        triangulate=triangulate,
+        recalc_normals=recalc_normals,
+    )
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    if smooth:
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+        obj.select_set(False)
+    return stats
+
+
+def finish(obj, bevel=0.0, smooth=False, recalc_normals=True):
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
     if bevel:
@@ -724,9 +807,8 @@ def finish(obj, bevel=0.0, smooth=False):
         bpy.ops.object.modifier_apply(modifier="b")
     tri = obj.modifiers.new("t", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="t")
-    if smooth:
-        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
     obj.select_set(False)
+    clean_mesh(obj, recalc_normals=recalc_normals, smooth=smooth)
 
 
 def material(name, rgb, rough=0.55, metal=0.0, alpha=1.0, emit=0.0):
@@ -802,8 +884,11 @@ def split_roof(body_obj, name):
     idx = {f.index for f in roof_faces}
     bmesh.ops.delete(keep, geom=[f for f in keep.faces if f.index in idx], context="FACES")  # body without the roof
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in idx], context="FACES")  # roof alone
+    clean_bmesh(keep, recalc_normals=False)
+    clean_bmesh(bm, recalc_normals=False)
     keep.to_mesh(body_obj.data)
     keep.free()
+    body_obj.data.update()
     roof = new_obj(f"{name}_Roof", bm)
     roof.data.materials.append(material("roof", (0.9, 0.88, 0.8), 0.45, 0.1))
     return roof
@@ -833,7 +918,7 @@ def build_car(name, car, clear=True):
         obj.data.materials.append(mat)
         if key == "Body":
             cut_arches(obj)
-        finish(obj, bevel, smooth=key in ("Body", "Trim"))
+        finish(obj, bevel, smooth=key in ("Body", "Trim"), recalc_normals=key not in ("Glass", "Stripe"))
         if key == "Body" and ("bed" in car or car.get("wrecker") or car.get("fins") or car.get("spoiler") == "wing"):
             extra = new_obj(f"{name}_bed", bed_walls(car) if ("bed" in car or car.get("wrecker")) else tail_fins(car))
             extra.data.materials.append(mat)
@@ -843,6 +928,7 @@ def build_car(name, car, clear=True):
             obj.select_set(True)
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.join()
+            clean_mesh(obj, smooth=True)
         objs[key] = obj
     if name in TWO_TONE and "Body" in objs and not os.environ.get("NOTWOTONE"):
         roof = split_roof(objs["Body"], name)
