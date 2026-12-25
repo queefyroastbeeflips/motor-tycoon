@@ -49,6 +49,8 @@ COLORBLIND_RARITY_BORDER = {
 MIN_LUMINANCE_CONTRAST = 4.0
 CARD_BG_RGB = (36, 41, 52)
 INK_BG_RGB = (24, 28, 36)
+DECAL_BG_RGB = (28, 32, 42)
+DECAL_RIM_RGB = (255, 205, 60)
 
 SKINS = [
     ("base_red", "Fire Red", "base", 0, (190, 45, 45), "gloss", None, None),
@@ -139,12 +141,28 @@ def contrast_ratio(rgb_a, rgb_b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def get_flattened_pixels(im):
+    if hasattr(im, "get_flattened_data"):
+        return im.get_flattened_data()
+    return im.getdata()
+
+
+def resize_straight_rgba(im, size):
+    """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges suffer no bleed."""
+    rgb = im.convert("RGB").resize(size, Image.LANCZOS)
+    alpha = im.split()[3].resize(size, Image.LANCZOS)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
+
+
 def render_swatch(skin_tuple, out_dir):
     sid, name, group, rarity, rgb, finish, stripe, glow = skin_tuple
     size = 256
     ss = 4
     n = size * ss
-    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    border_col = glow or RARITY_BORDER[rarity]
+    im = Image.new("RGBA", (size, size), (*border_col, 0))
     body = Image.new("RGBA", (size, size), (*rgb, 255))
     px = body.load()
 
@@ -189,7 +207,15 @@ def render_swatch(skin_tuple, out_dir):
             px[x, y] = (*clamp_rgb(r, g, b), 255)
 
     # 4x supersampled AA overlay for stars, cracks, diagonal racing stripe, mask & border
-    hi_overlay = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    if sid == "m_galaxy":
+        overlay_bg = (245, 248, 255, 0)
+    elif sid == "m_lava":
+        overlay_bg = (255, 115, 25, 0)
+    elif stripe:
+        overlay_bg = (*stripe, 0)
+    else:
+        overlay_bg = (0, 0, 0, 0)
+    hi_overlay = Image.new("RGBA", (n, n), overlay_bg)
     hd = ImageDraw.Draw(hi_overlay)
     if sid == "m_galaxy":
         for _ in range(42):
@@ -206,7 +232,7 @@ def render_swatch(skin_tuple, out_dir):
             fill=(*stripe, 240),
         )
     if sid in ("m_galaxy", "m_lava") or stripe:
-        body.alpha_composite(hi_overlay.resize((size, size), Image.LANCZOS))
+        body.alpha_composite(resize_straight_rgba(hi_overlay, (size, size)))
 
     hi_mask = Image.new("L", (n, n), 0)
     ImageDraw.Draw(hi_mask).rounded_rectangle(
@@ -215,15 +241,14 @@ def render_swatch(skin_tuple, out_dir):
     mask = hi_mask.resize((size, size), Image.LANCZOS)
     im.paste(body, (0, 0), mask)
 
-    border_col = glow or RARITY_BORDER[rarity]
-    hi_border = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    hi_border = Image.new("RGBA", (n, n), (*border_col, 0))
     ImageDraw.Draw(hi_border).rounded_rectangle(
         [14 * ss, 14 * ss, (size - 14) * ss, (size - 14) * ss],
         radius=34 * ss,
         outline=(*border_col, 255),
         width=7 * ss,
     )
-    im.alpha_composite(hi_border.resize((size, size), Image.LANCZOS))
+    im.alpha_composite(resize_straight_rgba(hi_border, (size, size)))
 
     # Bottom finish tag pill (>= 4:1 luminance contrast text + subtle rim)
     od = ImageDraw.Draw(im)
@@ -371,15 +396,15 @@ def render_decal(did, label, out_dir):
     ImageDraw.Draw(hi_mask).rounded_rectangle(
         [14 * s, 14 * s, (size - 14) * s, (size - 14) * s], radius=28 * s, fill=255
     )
-    hi_out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    hi_out = Image.new("RGBA", (n, n), (*DECAL_RIM_RGB, 0))
     hi_out.paste(hi, (0, 0), hi_mask)
     ImageDraw.Draw(hi_out).rounded_rectangle(
         [14 * s, 14 * s, (size - 14) * s, (size - 14) * s],
         radius=28 * s,
-        outline=(255, 205, 60, 220),
+        outline=(*DECAL_RIM_RGB, 220),
         width=5 * s,
     )
-    out = hi_out.resize((size, size), Image.LANCZOS)
+    out = resize_straight_rgba(hi_out, (size, size))
     fname = f"{did}.png"
     out.save(os.path.join(out_dir, fname))
     return fname, out
@@ -388,7 +413,7 @@ def render_decal(did, label, out_dir):
 def render_plate(pid, title, code, subtitle, bg, fg, out_dir):
     w, h = 512, 256
     s = 4
-    hi = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    hi = Image.new("RGBA", (w * s, h * s), (*fg, 0))
     hd = ImageDraw.Draw(hi)
     hd.rounded_rectangle(
         [14 * s, 24 * s, (w - 14) * s, (h - 24) * s],
@@ -402,7 +427,7 @@ def render_plate(pid, title, code, subtitle, bg, fg, out_dir):
             hd.ellipse([bx - 8 * s, by - 8 * s, bx + 8 * s, by + 8 * s], fill=(80, 86, 98, 255))
     hd.text((w * s * 0.5, 62 * s), subtitle, font=load_font(26 * s, bold=True), fill=(*fg, 255), anchor="mm")
     hd.text((w * s * 0.5, 146 * s), code, font=load_font(78 * s, bold=True), fill=(*fg, 255), anchor="mm")
-    im = hi.resize((w, h), Image.LANCZOS)
+    im = resize_straight_rgba(hi, (w, h))
     fname = f"{pid}.png"
     im.save(os.path.join(out_dir, fname))
     return fname, im
@@ -429,7 +454,7 @@ def build_contact_sheet(swatch_imgs, decal_imgs, plate_imgs, out_dir):
     for idx, (label, img) in enumerate(swatch_imgs):
         cx = pad + (idx % cols) * (tile + pad)
         cy = y + (idx // cols) * (tile + pad)
-        thumb = img.resize((tile - 16, tile - 24), Image.LANCZOS)
+        thumb = resize_straight_rgba(img, (tile - 16, tile - 24))
         sheet.alpha_composite(thumb, (cx + 8, cy))
         d.text((cx + tile // 2, cy + tile - 10), label[:18], font=cap_font, fill=(235, 236, 240, 255), anchor="mm")
 
@@ -439,7 +464,7 @@ def build_contact_sheet(swatch_imgs, decal_imgs, plate_imgs, out_dir):
     for idx, (label, img) in enumerate(decal_imgs):
         cx = pad + (idx % cols) * (tile + pad)
         cy = y + (idx // cols) * (tile + pad)
-        thumb = img.resize((tile - 16, tile - 24), Image.LANCZOS)
+        thumb = resize_straight_rgba(img, (tile - 16, tile - 24))
         sheet.alpha_composite(thumb, (cx + 8, cy))
         d.text((cx + tile // 2, cy + tile - 10), label[:18], font=cap_font, fill=(235, 236, 240, 255), anchor="mm")
 
@@ -450,7 +475,7 @@ def build_contact_sheet(swatch_imgs, decal_imgs, plate_imgs, out_dir):
     for idx, (label, img) in enumerate(plate_imgs):
         cx = pad + (idx % 4) * (pw + pad)
         cy = y + (idx // 4) * (120 + pad)
-        thumb = img.resize((pw, int(pw * 0.5)), Image.LANCZOS)
+        thumb = resize_straight_rgba(img, (pw, int(pw * 0.5)))
         sheet.alpha_composite(thumb, (cx, cy))
 
     sheet.save(os.path.join(out_dir, "skins_sheet.png"))
@@ -506,10 +531,10 @@ def main(out_dir=DEFAULT_OUT, force=False):
     prev_decals = {e.get("id"): e for e in prev_manifest.get("decals", []) if isinstance(e, dict)}
     prev_plates = {e.get("id"): e for e in prev_manifest.get("plates", []) if isinstance(e, dict)}
 
-    swatch_sig = func_sig(render_swatch, clamp_rgb, load_font)
-    decal_sig = func_sig(render_decal, load_font)
-    plate_sig = func_sig(render_plate, load_font)
-    sheet_sig = func_sig(build_contact_sheet, load_font)
+    swatch_sig = func_sig(render_swatch, clamp_rgb, load_font, resize_straight_rgba)
+    decal_sig = func_sig(render_decal, load_font, resize_straight_rgba)
+    plate_sig = func_sig(render_plate, load_font, resize_straight_rgba)
+    sheet_sig = func_sig(build_contact_sheet, load_font, resize_straight_rgba)
 
     rendered = 0
     skipped = 0
@@ -698,20 +723,42 @@ def audit_skin_assets(out_dir):
         ratio = contrast_ratio(fg, bg)
         if ratio < MIN_LUMINANCE_CONTRAST:
             errors.append(f"Plate {pid} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
-    for did, _label in DECALS:
-        path = os.path.join(out_dir, f"{did}.png")
-        with Image.open(path) as img:
-            if img.mode != "RGBA" or img.size != (256, 256):
-                errors.append(f"Decal {did} unexpected mode/size {img.mode} {img.size}")
-            else:
-                aa_edges = sum(1 for _, _, _, a in img.getdata() if 0 < a < 255)
-                if aa_edges < 100:
-                    errors.append(f"Decal {did} has insufficient AA edge pixels ({aa_edges})")
+    for bg_name, bg_rgb in (("DECAL_BG", DECAL_BG_RGB), ("CARD", CARD_BG_RGB), ("INK", INK_BG_RGB)):
+        ratio = contrast_ratio(DECAL_RIM_RGB, bg_rgb)
+        if ratio < MIN_LUMINANCE_CONTRAST:
+            errors.append(f"DECAL_RIM_RGB on {bg_name} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+
+    total_aa_edges = 0
+    asset_groups = (
+        ("Swatch", (256, 256), [(s[0], f"swatch_{s[0]}.png") for s in SKINS]),
+        ("Decal", (256, 256), [(did, f"{did}.png") for did, _label in DECALS]),
+        ("Plate", (512, 256), [(pid, f"{pid}.png") for pid, _title, _code, _sub, _bg, _fg in PLATES]),
+    )
+    for kind_label, expected_size, entries in asset_groups:
+        for asset_id, fname in entries:
+            path = os.path.join(out_dir, fname)
+            with Image.open(path) as img:
+                if img.mode != "RGBA" or img.size != expected_size:
+                    errors.append(f"{kind_label} {asset_id} unexpected mode/size {img.mode} {img.size}")
+                    continue
+                data = list(get_flattened_pixels(img))
+                aa = [(r, g, b, a) for r, g, b, a in data if 0 < a < 255]
+                total_aa_edges += len(aa)
+                if len(aa) < 100:
+                    errors.append(f"{kind_label} {asset_id} has insufficient AA edge pixels ({len(aa)})")
+                dark_bleed = sum(1 for r, g, b, _a in aa if r < 10 and g < 10 and b < 10)
+                white_bleed = sum(1 for r, g, b, _a in aa if r == 255 and g == 255 and b == 255)
+                if dark_bleed > 0 or white_bleed > 0:
+                    errors.append(
+                        f"{kind_label} {asset_id} alpha-bleed (dark={dark_bleed}, white={white_bleed})"
+                    )
     if errors:
         raise RuntimeError("Skin texture audit failed: " + "; ".join(errors))
     print(
         f"Audit OK: {len(RARITY_BORDER)} rarity + {len(COLORBLIND_RARITY_BORDER)} colorblind borders, "
-        f"{len(PLATES)} plates >= {MIN_LUMINANCE_CONTRAST:.1f}:1 contrast; {len(DECALS)} decals 4x supersampled AA verified."
+        f"{len(PLATES)} plates >= {MIN_LUMINANCE_CONTRAST:.1f}:1 contrast; "
+        f"{len(SKINS)} swatches, {len(DECALS)} decals, {len(PLATES)} plates 4x supersampled straight-alpha AA verified "
+        f"(0 dark/white bleed across {total_aa_edges} AA edge pixels)."
     )
 
 

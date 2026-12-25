@@ -1,5 +1,7 @@
 --!strict
 -- Paint, finish, decal, and plate metadata matching assets/ui/skins/manifest.json & Config/VehicleSkins (G21/G34).
+local GuiService = game:GetService("GuiService")
+
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local SkinSwatches = {}
@@ -245,6 +247,73 @@ function SkinSwatches.matchPaint(paintName: string, vehicleSkins: any): any?
 	return nil
 end
 
+type DecoratedSwatchEntry = {
+	stroke: UIStroke,
+	badge: TextLabel,
+	textLim: UITextSizeConstraint,
+	rarity: number?,
+	glowColor: Color3?,
+	selected: boolean?,
+}
+
+type PickerRowEntry = {
+	applyPalette: () -> (),
+	applyTextScale: () -> (),
+}
+
+local decoratedSwatches: { [GuiButton]: DecoratedSwatchEntry } = setmetatable({}, { __mode = "k" }) :: any
+local pickerRows: { [Frame]: PickerRowEntry } = setmetatable({}, { __mode = "k" }) :: any
+local liveHooksBound = false
+
+local function applySwatchPalette(entry: DecoratedSwatchEntry)
+	local pal = UiKit.PALETTE
+	entry.stroke.Color = if entry.selected
+		then pal.GOLD
+		else (entry.glowColor or SkinSwatches.rarityColor(entry.rarity))
+	entry.badge.BackgroundColor3 = pal.TRACK
+	entry.badge.TextColor3 = pal.TEXT
+end
+
+local function applySwatchTextScale(entry: DecoratedSwatchEntry)
+	local badgeW = math.max(48, UiKit.fontSize(48))
+	local badgeH = math.max(18, UiKit.fontSize(14) + 4)
+	local maxText = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+	entry.badge.Size = UDim2.fromOffset(badgeW, badgeH)
+	entry.textLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	entry.textLim.MaxTextSize = maxText
+end
+
+local function syncAllPalettes()
+	for _, entry in decoratedSwatches do
+		applySwatchPalette(entry)
+	end
+	for _, rowEntry in pickerRows do
+		rowEntry.applyPalette()
+	end
+end
+
+local function syncAllTextScale()
+	for _, entry in decoratedSwatches do
+		applySwatchTextScale(entry)
+	end
+	for _, rowEntry in pickerRows do
+		rowEntry.applyTextScale()
+	end
+end
+
+local function ensureLiveHooks()
+	if liveHooksBound then
+		return
+	end
+	liveHooksBound = true
+	UiKit.onPaletteChanged(function(_enabled: boolean)
+		syncAllPalettes()
+	end)
+	pcall(function()
+		GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(syncAllTextScale)
+	end)
+end
+
 function SkinSwatches.decorateSwatch(
 	button: GuiButton,
 	finish: string?,
@@ -253,11 +322,10 @@ function SkinSwatches.decorateSwatch(
 	glowColor: Color3?,
 	selected: boolean?
 )
-	local P = UiKit.PALETTE
+	ensureLiveHooks()
 	local stroke = button:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Thickness = if selected then 2.5 else 1.5
-	stroke.Color = if selected then P.GOLD else (glowColor or SkinSwatches.rarityColor(rarity))
 	stroke.Transparency = if selected then 0 else 0.15
 	stroke.Parent = button
 
@@ -276,18 +344,35 @@ function SkinSwatches.decorateSwatch(
 	badge.Name = "FinishTag"
 	badge.AnchorPoint = Vector2.new(1, 1)
 	badge.Position = UDim2.new(1, -2, 1, -2)
-	badge.Size = UDim2.fromOffset(44, 14)
-	badge.BackgroundColor3 = P.TRACK
 	badge.BackgroundTransparency = 0.1
 	badge.Font = UiKit.FONTS.BOLD
-	badge.TextColor3 = P.TEXT
 	badge.TextScaled = true
+	badge.TextWrapped = false
+	badge.TextTruncate = Enum.TextTruncate.AtEnd
 	badge.Text = SkinSwatches.finishLabel(finish)
 	badge.ZIndex = button.ZIndex + 2
 	badge.Parent = button
+	local textLim = Instance.new("UITextSizeConstraint")
+	textLim.Parent = badge
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 3)
+	pad.PaddingRight = UDim.new(0, 3)
+	pad.Parent = badge
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, 4)
 	c.Parent = badge
+
+	local entry: DecoratedSwatchEntry = {
+		stroke = stroke,
+		badge = badge,
+		textLim = textLim,
+		rarity = rarity,
+		glowColor = glowColor,
+		selected = selected,
+	}
+	decoratedSwatches[button] = entry
+	applySwatchTextScale(entry)
+	applySwatchPalette(entry)
 end
 
 function SkinSwatches.decalById(decalId: string?): DecalPreset?
@@ -302,20 +387,19 @@ function SkinSwatches.decalById(decalId: string?): DecalPreset?
 	return nil
 end
 
--- Client-only 44 px decal picker row using UiKit.PALETTE dark ink + gold selection ring.
+-- Client-only >= 44 px decal picker row using live UiKit.PALETTE dark ink + gold selection ring.
 function SkinSwatches.createDecalPickerRow(
 	parent: Instance?,
 	selectedDecalId: string?,
 	onSelect: ((DecalPreset) -> ())?
 ): Frame
-	local P = UiKit.PALETTE
+	ensureLiveHooks()
 	local F = UiKit.FONTS
 
 	local row = Instance.new("Frame")
 	row.Name = "DecalPickerRow"
 	row.Size = UDim2.fromScale(1, 0)
 	row.AutomaticSize = Enum.AutomaticSize.Y
-	row.BackgroundColor3 = P.INK
 	row.BorderSizePixel = 0
 
 	local rowCorner = Instance.new("UICorner")
@@ -330,21 +414,46 @@ function SkinSwatches.createDecalPickerRow(
 	pad.Parent = row
 
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.fromOffset(44, 44)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 
+	local buttons: { TextButton } = {}
+	local textLimits: { UITextSizeConstraint } = {}
 	local strokesById: { [string]: UIStroke } = {}
 	local activeId = selectedDecalId
 
 	local function applySelection(nextId: string?)
 		activeId = nextId
+		local pal = UiKit.PALETTE
 		for id, stroke in strokesById do
 			local picked = id == activeId
-			stroke.Color = if picked then P.GOLD else P.MUTED
+			stroke.Color = if picked then pal.GOLD else pal.MUTED
 			stroke.Thickness = if picked then 2.5 else 1.5
 			stroke.Transparency = if picked then 0 else 0.45
+		end
+	end
+
+	local function applyPalette()
+		local pal = UiKit.PALETTE
+		row.BackgroundColor3 = pal.INK
+		for _, btn in buttons do
+			btn.BackgroundColor3 = pal.CARD
+			btn.TextColor3 = pal.TEXT
+		end
+		applySelection(activeId)
+	end
+
+	local function applyTextScale()
+		local cellSide = math.max(44, math.floor(44 * UiKit.textScale() + 0.5))
+		local maxText = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+		grid.CellSize = UDim2.fromOffset(cellSide, cellSide)
+		for _, btn in buttons do
+			btn.Size = UDim2.fromOffset(cellSide, cellSide)
+		end
+		for _, lim in textLimits do
+			lim.MinTextSize = UiKit.MIN_BODY_TEXT
+			lim.MaxTextSize = maxText
 		end
 	end
 
@@ -352,26 +461,25 @@ function SkinSwatches.createDecalPickerRow(
 		local btn = Instance.new("TextButton")
 		btn.Name = "Decal_" .. decal.id
 		btn.LayoutOrder = idx
-		btn.Size = UDim2.fromOffset(44, 44)
-		btn.BackgroundColor3 = P.CARD
 		btn.BorderSizePixel = 0
 		btn.AutoButtonColor = true
 		btn.Font = F.BOLD
-		btn.TextColor3 = P.TEXT
 		btn.TextScaled = true
+		btn.TextWrapped = true
+		btn.TextTruncate = Enum.TextTruncate.AtEnd
 		btn.Text = decal.tag
 		btn:SetAttribute("DecalId", decal.id)
 		btn:SetAttribute("DecalFile", decal.file)
 		btn.Parent = row
+		table.insert(buttons, btn)
 
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 6)
 		corner.Parent = btn
 
 		local textLim = Instance.new("UITextSizeConstraint")
-		textLim.MinTextSize = UiKit.MIN_READABLE_TEXT
-		textLim.MaxTextSize = 12
 		textLim.Parent = btn
+		table.insert(textLimits, textLim)
 
 		local accent = Instance.new("Frame")
 		accent.Name = "Accent"
@@ -398,7 +506,12 @@ function SkinSwatches.createDecalPickerRow(
 		end)
 	end
 
-	applySelection(activeId)
+	pickerRows[row] = {
+		applyPalette = applyPalette,
+		applyTextScale = applyTextScale,
+	}
+	applyTextScale()
+	applyPalette()
 	if parent then
 		row.Parent = parent
 	end

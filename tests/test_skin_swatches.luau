@@ -83,6 +83,14 @@ local function makeSpyEnv()
 			_children = children,
 			_attrs = attrs,
 			_listeners = listeners,
+			FindFirstChildOfClass = function(_, targetClass: string)
+				for _, ch in children do
+					if ch.ClassName == targetClass then
+						return ch
+					end
+				end
+				return nil
+			end,
 			Activated = {
 				Connect = function(_, fn: () -> ())
 					table.insert(listeners, fn)
@@ -157,12 +165,25 @@ local ok, err = pcall(function()
 		)
 		check(btn.BackgroundColor3 == UiKit.PALETTE.CARD, "button uses UiKit.PALETTE.CARD: " .. id)
 		local stroke: any = nil
+		local textLim: any = nil
 		for _, sub in btn._children do
 			if sub.ClassName == "UIStroke" then
 				stroke = sub
+			elseif sub.ClassName == "UITextSizeConstraint" then
+				textLim = sub
 			end
 		end
 		check(stroke ~= nil, "UIStroke selection ring present: " .. id)
+		check(
+			textLim ~= nil
+				and textLim.MinTextSize >= UiKit.MIN_BODY_TEXT
+				and textLim.MaxTextSize >= UiKit.MIN_BODY_TEXT,
+			"decal button text constraint >= 14 px MIN_BODY_TEXT: " .. id
+		)
+		check(
+			btn.TextWrapped == true and btn.TextTruncate == Enum.TextTruncate.AtEnd,
+			"decal button wraps and truncates cleanly: " .. id
+		)
 		strokesById[id] = stroke
 		btnsById[id] = btn
 	end
@@ -203,6 +224,57 @@ local ok, err = pcall(function()
 			break
 		end
 	end
+
+	-- G175: decorateSwatch FinishTag >= 14 px constraint + live palette sync on row & swatch
+	local swatchBtn: any = newObj("TextButton")
+	SkinSwatches.decorateSwatch(swatchBtn, "metallic", 2, nil, nil, false)
+	local swStroke = swatchBtn:FindFirstChildOfClass("UIStroke")
+	local finishTag: any = nil
+	for _, ch in swatchBtn._children do
+		if ch.Name == "FinishTag" then
+			finishTag = ch
+		end
+	end
+	check(
+		swStroke ~= nil and swStroke.Color == SkinSwatches.RARITY_COLORS[2],
+		"decorateSwatch applies rarity stroke"
+	)
+	check(finishTag ~= nil and finishTag.Text == "METALLIC", "decorateSwatch adds FinishTag")
+	check(
+		finishTag.Size.X.Offset >= 48 and finishTag.Size.Y.Offset >= 18,
+		"FinishTag sized for >= 14 px text"
+	)
+	local finishLim: any = nil
+	for _, ch in finishTag._children do
+		if ch.ClassName == "UITextSizeConstraint" then
+			finishLim = ch
+		end
+	end
+	check(
+		finishLim ~= nil and finishLim.MinTextSize >= UiKit.MIN_BODY_TEXT,
+		"FinishTag enforces >= 14 px UiKit.MIN_BODY_TEXT"
+	)
+
+	UiKit.setColorblindSafe(true)
+	check(
+		row.BackgroundColor3 == UiKit.COLORBLIND_PALETTE.INK
+			and btnsById["decal_number_roundel"].BackgroundColor3 == UiKit.COLORBLIND_PALETTE.CARD
+			and strokesById["decal_number_roundel"].Color == UiKit.COLORBLIND_PALETTE.GOLD
+			and strokesById["decal_flames_side"].Color == UiKit.COLORBLIND_PALETTE.MUTED,
+		"G175: DecalPickerRow syncs live to COLORBLIND_PALETTE"
+	)
+	check(
+		swStroke.Color == SkinSwatches.COLORBLIND_RARITY_COLORS[2]
+			and finishTag.BackgroundColor3 == UiKit.COLORBLIND_PALETTE.TRACK
+			and finishTag.TextColor3 == UiKit.COLORBLIND_PALETTE.TEXT,
+		"G175: decorateSwatch syncs live to COLORBLIND_PALETTE"
+	)
+	UiKit.setColorblindSafe(false)
+	check(
+		row.BackgroundColor3 == UiKit.STANDARD_PALETTE.INK
+			and swStroke.Color == SkinSwatches.RARITY_COLORS[2],
+		"G175: DecalPickerRow & decorateSwatch restore STANDARD_PALETTE"
+	)
 end)
 
 Instance.new = origNew
@@ -262,3 +334,105 @@ check(
 	math.sqrt(dr * dr + dg * dg + db * db) >= 90,
 	"colorblind Uncommon vs Mythic swatch border maintains strong separation"
 )
+
+-- G175: Static source audit & runtime PreferredTextSize (1.4x) scaling
+local allClientSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+check(typeof(allClientSources) == "table", "ALL_CLIENT_SOURCES injected by run_tests")
+local skinSrc = allClientSources["SkinSwatches.luau"] or ""
+check(
+	string.find(skinSrc, "MIN_READABLE_TEXT", 1, true) == nil
+		and string.find(skinSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+	"G175: SkinSwatches removes 11 px MIN_READABLE_TEXT and enforces 14 px UiKit.MIN_BODY_TEXT"
+)
+check(
+	string.find(skinSrc, "local P = UiKit.PALETTE", 1, true) == nil
+		and string.find(skinSrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+		and string.find(skinSrc, "PreferredTextSize", 1, true) ~= nil,
+	"G175: SkinSwatches removes stale P cache and binds UiKit.onPaletteChanged + PreferredTextSize"
+)
+
+do
+	local prefListeners: { () -> () } = {}
+	local mockGuiService: any = {
+		PreferredTextSize = "Medium",
+		GetPropertyChangedSignal = function(_, prop: string)
+			return {
+				Connect = function(_, fn: () -> ())
+					if prop == "PreferredTextSize" then
+						table.insert(prefListeners, fn)
+					end
+					return { Disconnect = function() end }
+				end,
+			}
+		end,
+	}
+	local scaledLoad = newServer({}, { GuiService = mockGuiService })
+	local ScaledUiKit = scaledLoad("UiKit")
+	local ScaledSwatches = scaledLoad("SkinSwatches")
+
+	local _, spyNew = makeSpyEnv()
+	Instance.new = spyNew :: any
+	UDim2.fromOffset = function(x: number, y: number)
+		return { X = { Offset = x }, Y = { Offset = y } } :: any
+	end
+	local scaleOk, scaleErr = pcall(function()
+		local scaledRow: any = ScaledSwatches.createDecalPickerRow(nil, "decal_flames_side", nil)
+		local scaledBtn: any = spyNew("TextButton")
+		ScaledSwatches.decorateSwatch(scaledBtn, "gloss", 3, nil, nil, false)
+
+		mockGuiService.PreferredTextSize = "Largest"
+		for _, fn in prefListeners do
+			fn()
+		end
+
+		local scaledGrid: any = nil
+		local firstDecalBtn: any = nil
+		for _, ch in scaledRow._children do
+			if ch.ClassName == "UIGridLayout" then
+				scaledGrid = ch
+			elseif ch.ClassName == "TextButton" and not firstDecalBtn then
+				firstDecalBtn = ch
+			end
+		end
+		local decalLim: any = nil
+		for _, ch in firstDecalBtn._children do
+			if ch.ClassName == "UITextSizeConstraint" then
+				decalLim = ch
+			end
+		end
+		local tag: any = nil
+		for _, ch in scaledBtn._children do
+			if ch.Name == "FinishTag" then
+				tag = ch
+			end
+		end
+		local tagLim: any = nil
+		for _, ch in tag._children do
+			if ch.ClassName == "UITextSizeConstraint" then
+				tagLim = ch
+			end
+		end
+		check(
+			ScaledUiKit.textScale() == 1.4
+				and scaledGrid.CellSize.X.Offset >= 62
+				and firstDecalBtn.Size.X.Offset >= 62
+				and decalLim.MinTextSize == 14
+				and decalLim.MaxTextSize == 20,
+			"G175: DecalPickerRow scales cell size (>= 62 px) and text constraint (20 px) at 1.4x"
+		)
+		check(
+			tag.Size.X.Offset >= 67
+				and tag.Size.Y.Offset >= 24
+				and tagLim.MinTextSize == 14
+				and tagLim.MaxTextSize == 20,
+			"G175: decorateSwatch FinishTag scales badge (67x24) and text constraint (20 px) at 1.4x"
+		)
+	end)
+	Instance.new = origNew
+	UDim2.fromOffset = origFromOffset
+	if not scaleOk then
+		error(scaleErr)
+	end
+end
