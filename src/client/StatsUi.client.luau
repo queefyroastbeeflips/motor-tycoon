@@ -29,8 +29,6 @@ local button = Instance.new("TextButton")
 button.AnchorPoint = Vector2.new(0, 0)
 button.Position = UDim2.fromOffset(12, 240)
 button.Size = UDim2.fromOffset(110, 44)
-button.BackgroundColor3 = Color3.fromRGB(70, 90, 140)
-button.TextColor3 = Color3.new(1, 1, 1)
 button.Font = Enum.Font.GothamBold
 button.TextSize = 18
 button.Text = "Stats"
@@ -53,8 +51,9 @@ buttonCorner.Parent = button
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local BadgeHelper = require(script.Parent:WaitForChild("BadgeHelper"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
+button.BackgroundColor3 = UiKit.PALETTE.BLUE
+button.TextColor3 = UiKit.PALETTE.TEXT
 
 local function round(parent: Instance, radius: number?)
 	local c = Instance.new("UICorner")
@@ -80,7 +79,7 @@ end
 local backdrop = Instance.new("Frame")
 backdrop.Name = "ModalBackdrop"
 backdrop.Size = UDim2.fromScale(1, 1)
-backdrop.BackgroundColor3 = P.INK
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
 backdrop.BackgroundTransparency = 0.45
 backdrop.BorderSizePixel = 0
 backdrop.Active = true
@@ -93,7 +92,7 @@ local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(480, 440)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.ZIndex = 5
 -- While open, draw above the main HUD's bottom buttons (short phones, QA 51). Closed, leave the order alone so the
@@ -104,7 +103,7 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 frame.Parent = gui
 round(frame, 10)
-addStroke(frame, P.GOLD, 1.5, 0.35)
+local frameStroke = addStroke(frame, UiKit.PALETTE.GOLD, 1.5, 0.35)
 UiKit.fit(frame, 480, 440)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -120,7 +119,7 @@ local function text(
 	l.BackgroundTransparency = 1
 	l.Size = size
 	l.Position = pos
-	l.TextColor3 = P.TEXT
+	l.TextColor3 = UiKit.PALETTE.TEXT
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.Font = if bold then F.BOLD else F.REGULAR
 	l.TextSize = UiKit.fontSize(textSize)
@@ -134,7 +133,7 @@ titleLabel.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
-	limit.MinTextSize = 12
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = titleLabel
 end
 
@@ -142,10 +141,10 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = P.RED
+close.BackgroundColor3 = UiKit.PALETTE.RED
 close.BackgroundTransparency = 0
 close.BorderSizePixel = 0
-close.TextColor3 = P.TEXT
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.Font = Enum.Font.GothamBold
 close.TextSize = 22
 close.Text = Strings.t("CLOSE")
@@ -156,12 +155,12 @@ UiKit.wireFeedback(close, "click")
 -- This session's time sits in the title row; cards and titles scroll together so short phone screens keep both usable.
 local stats = text(frame, UDim2.new(0.45, -54, 0, 24), UDim2.new(0.55, 0, 0, 13), 14, false)
 stats.TextXAlignment = Enum.TextXAlignment.Right
-stats.TextColor3 = P.MUTED
+stats.TextColor3 = UiKit.PALETTE.MUTED
 stats.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = stats
 end
 
@@ -174,12 +173,13 @@ tabBar.BackgroundTransparency = 1
 tabBar.Parent = frame
 
 local function makeTabButton(name: string, labelText: string, pos: UDim2): TextButton
+	local pal = UiKit.PALETTE
 	local tabBtn = Instance.new("TextButton")
 	tabBtn.Name = name
 	tabBtn.Size = UDim2.new(0.5, -4, 0, 44)
 	tabBtn.Position = pos
-	tabBtn.BackgroundColor3 = P.CARD
-	tabBtn.TextColor3 = P.TEXT
+	tabBtn.BackgroundColor3 = pal.CARD
+	tabBtn.TextColor3 = pal.TEXT
 	tabBtn.Font = F.BOLD
 	tabBtn.TextScaled = true
 	tabBtn.Text = labelText
@@ -194,9 +194,9 @@ local function makeTabButton(name: string, labelText: string, pos: UDim2): TextB
 end
 
 local statsTabBtn = makeTabButton("StatsTab", "Stats", UDim2.fromOffset(0, 0))
-local statsTabStroke = addStroke(statsTabBtn, P.GOLD, 1.5, 0.2)
+local statsTabStroke = addStroke(statsTabBtn, UiKit.PALETTE.GOLD, 1.5, 0.2)
 local badgesTabBtn = makeTabButton("BadgesTab", "Badges", UDim2.new(0.5, 4, 0, 0))
-local badgesTabStroke = addStroke(badgesTabBtn, P.ROW, 1, 0.4)
+local badgesTabStroke = addStroke(badgesTabBtn, UiKit.PALETTE.ROW, 1, 0.4)
 
 statsTabBtn.NextSelectionLeft = statsTabBtn
 statsTabBtn.NextSelectionRight = badgesTabBtn
@@ -242,7 +242,9 @@ cardGrid.CellSize = UDim2.new(0.333, -6, 0, 60)
 cardGrid.CellPadding = UDim2.fromOffset(6, 8)
 cardGrid.SortOrder = Enum.SortOrder.LayoutOrder
 cardGrid.Parent = cards
+local cardFrames: { Frame } = {}
 local cardValues: { TextLabel } = {}
+local cardCaptions: { TextLabel } = {}
 for index, caption in
 	{
 		"Total earned",
@@ -256,9 +258,10 @@ for index, caption in
 		"Biggest sale",
 	}
 do
+	local pal = UiKit.PALETTE
 	local card = Instance.new("Frame")
 	card.LayoutOrder = index
-	card.BackgroundColor3 = P.CARD
+	card.BackgroundColor3 = pal.CARD
 	card.Parent = cards
 	round(card, 8)
 	local value = Instance.new("TextLabel")
@@ -266,7 +269,7 @@ do
 	value.Size = UDim2.new(1, -12, 0, 30)
 	value.BackgroundTransparency = 1
 	value.Font = F.TITLE
-	value.TextColor3 = P.GOLD
+	value.TextColor3 = pal.GOLD
 	value.TextScaled = true
 	value.Text = "-"
 	value.Parent = card
@@ -278,14 +281,17 @@ do
 	label.Size = UDim2.new(1, -12, 0, 18)
 	label.BackgroundTransparency = 1
 	label.Font = F.BODY
-	label.TextColor3 = P.MUTED
+	label.TextColor3 = pal.MUTED
 	label.TextScaled = true
 	label.Text = caption
 	label.Parent = card
 	local captionLimit = Instance.new("UITextSizeConstraint")
-	captionLimit.MaxTextSize = 13
+	captionLimit.MaxTextSize = UiKit.MIN_READABLE_TEXT
+	captionLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	captionLimit.Parent = label
+	table.insert(cardFrames, card)
 	table.insert(cardValues, value)
+	table.insert(cardCaptions, label)
 end
 
 local seasonSection = Instance.new("Frame")
@@ -305,15 +311,15 @@ local seasonHeader = Instance.new("Frame")
 seasonHeader.Name = "SeasonHeader"
 seasonHeader.LayoutOrder = 0
 seasonHeader.Size = UDim2.new(1, 0, 0, 50)
-seasonHeader.BackgroundColor3 = P.CARD
+seasonHeader.BackgroundColor3 = UiKit.PALETTE.CARD
 seasonHeader.BorderSizePixel = 0
 seasonHeader.Parent = seasonSection
 round(seasonHeader, 8)
-addStroke(seasonHeader, P.GOLD, 1, 0.35)
+local seasonHeaderStroke = addStroke(seasonHeader, UiKit.PALETTE.GOLD, 1, 0.35)
 
 local seasonHeaderLabel =
 	text(seasonHeader, UDim2.new(1, -166, 0, 42), UDim2.fromOffset(10, 4), 14, true)
-seasonHeaderLabel.TextColor3 = P.GOLD
+seasonHeaderLabel.TextColor3 = UiKit.PALETTE.GOLD
 seasonHeaderLabel.TextWrapped = true
 seasonHeaderLabel.TextScaled = true
 do
@@ -330,13 +336,14 @@ local function makeSeasonQuickBtn(
 	guiName: string,
 	eventName: string
 ): TextButton
+	local pal = UiKit.PALETTE
 	local btn = Instance.new("TextButton")
 	btn.Name = name
 	btn.Position = pos
 	btn.Size = UDim2.fromOffset(72, 44)
-	btn.BackgroundColor3 = P.BLUE
+	btn.BackgroundColor3 = pal.BLUE
 	btn.BorderSizePixel = 0
-	btn.TextColor3 = P.TEXT
+	btn.TextColor3 = pal.TEXT
 	btn.Font = F.BOLD
 	btn.TextSize = 14
 	btn.Text = labelText
@@ -380,34 +387,42 @@ type SkillRowRefs = {
 	stroke: UIStroke,
 	titleLabel: TextLabel,
 	countLabel: TextLabel,
+	track: Frame,
 	fill: Frame,
 }
 local skillRows: { SkillRowRefs } = {}
 for idx, skill in SkillRanks.SKILLS do
+	local pal = UiKit.PALETTE
 	local row = Instance.new("Frame")
 	row.Name = "SkillRow_" .. skill.id
 	row.LayoutOrder = idx
 	row.Size = UDim2.new(1, 0, 0, 44)
-	row.BackgroundColor3 = P.CARD
+	row.BackgroundColor3 = pal.CARD
 	row.BorderSizePixel = 0
 	row.Parent = seasonSection
 	round(row, 8)
-	local rowStroke = addStroke(row, P.ROW, 1, 0.35)
+	local rowStroke = addStroke(row, pal.ROW, 1, 0.35)
 
 	local sTitle = text(row, UDim2.new(0.55, -12, 0, 20), UDim2.fromOffset(10, 4), 14, true)
 	sTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	sTitle.Text = skill.name
 
-	local sCount = text(row, UDim2.new(0.45, -12, 0, 20), UDim2.new(0.55, 2, 0, 4), 13, false)
+	local sCount = text(
+		row,
+		UDim2.new(0.45, -12, 0, 20),
+		UDim2.new(0.55, 2, 0, 4),
+		UiKit.MIN_READABLE_TEXT,
+		false
+	)
 	sCount.TextXAlignment = Enum.TextXAlignment.Right
-	sCount.TextColor3 = P.MUTED
+	sCount.TextColor3 = pal.MUTED
 	sCount.TextTruncate = Enum.TextTruncate.AtEnd
 	sCount.Text = "0"
 
 	local track = Instance.new("Frame")
 	track.Position = UDim2.fromOffset(10, 28)
 	track.Size = UDim2.new(1, -20, 0, 8)
-	track.BackgroundColor3 = P.TRACK
+	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
 	track.ClipsDescendants = true
 	track.Parent = row
@@ -415,7 +430,7 @@ for idx, skill in SkillRanks.SKILLS do
 
 	local sFill = Instance.new("Frame")
 	sFill.Size = UDim2.fromScale(0, 1)
-	sFill.BackgroundColor3 = P.GOLD
+	sFill.BackgroundColor3 = pal.GOLD
 	sFill.BorderSizePixel = 0
 	sFill.Parent = track
 	round(sFill, 4)
@@ -426,6 +441,7 @@ for idx, skill in SkillRanks.SKILLS do
 		stroke = rowStroke,
 		titleLabel = sTitle,
 		countLabel = sCount,
+		track = track,
 		fill = sFill,
 	})
 end
@@ -489,9 +505,11 @@ local function refreshSeasonSection()
 			then math.floor(rawRank)
 			else SkillRanks.rank(entry.skill, count)
 		local prog = SkillRanks.progress(entry.skill, count)
+		local pal = UiKit.PALETTE
 		local maxed = entry.skill.thresholds[rank + 1] == nil
+		entry.row.BackgroundColor3 = pal.CARD
 		entry.titleLabel.Text = SkillRanks.title(entry.skill, rank)
-		entry.titleLabel.TextColor3 = if maxed then P.GOLD else P.TEXT
+		entry.titleLabel.TextColor3 = if maxed then pal.GOLD else pal.TEXT
 		entry.countLabel.Text = if maxed
 			then string.format("%s (Max)", formatCount(count))
 			else string.format(
@@ -499,8 +517,11 @@ local function refreshSeasonSection()
 				formatCount(count),
 				formatCount(entry.skill.thresholds[rank + 1])
 			)
+		entry.countLabel.TextColor3 = pal.MUTED
+		entry.track.BackgroundColor3 = pal.TRACK
+		entry.fill.BackgroundColor3 = pal.GOLD
 		entry.fill.Size = UDim2.fromScale(prog, 1)
-		entry.stroke.Color = if maxed then P.GOLD else P.ROW
+		entry.stroke.Color = if maxed then pal.GOLD else pal.ROW
 	end
 end
 
@@ -543,14 +564,14 @@ local badgeSummary = Instance.new("Frame")
 badgeSummary.Name = "BadgeSummary"
 badgeSummary.LayoutOrder = 1
 badgeSummary.Size = UDim2.new(1, -8, 0, 36)
-badgeSummary.BackgroundColor3 = P.CARD
+badgeSummary.BackgroundColor3 = UiKit.PALETTE.CARD
 badgeSummary.Parent = badgeScroll
 round(badgeSummary, 8)
-addStroke(badgeSummary, P.ROW, 1, 0.35)
+local badgeSummaryStroke = addStroke(badgeSummary, UiKit.PALETTE.ROW, 1, 0.35)
 
 local badgeSummaryText =
-	text(badgeSummary, UDim2.new(0.55, -10, 1, 0), UDim2.fromOffset(10, 0), 13, true)
-badgeSummaryText.TextColor3 = P.GOLD
+	text(badgeSummary, UDim2.new(0.55, -10, 1, 0), UDim2.fromOffset(10, 0), 14, true)
+badgeSummaryText.TextColor3 = UiKit.PALETTE.GOLD
 badgeSummaryText.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
@@ -563,13 +584,13 @@ local summaryTrack = Instance.new("Frame")
 summaryTrack.AnchorPoint = Vector2.new(1, 0.5)
 summaryTrack.Position = UDim2.new(1, -10, 0.5, 0)
 summaryTrack.Size = UDim2.new(0.42, -10, 0, 10)
-summaryTrack.BackgroundColor3 = P.TRACK
+summaryTrack.BackgroundColor3 = UiKit.PALETTE.TRACK
 summaryTrack.BorderSizePixel = 0
 summaryTrack.Parent = badgeSummary
 round(summaryTrack, 5)
 local summaryFill = Instance.new("Frame")
 summaryFill.Size = UDim2.fromScale(0, 1)
-summaryFill.BackgroundColor3 = P.GOLD
+summaryFill.BackgroundColor3 = UiKit.PALETTE.GOLD
 summaryFill.BorderSizePixel = 0
 summaryFill.Parent = summaryTrack
 round(summaryFill, 5)
@@ -662,6 +683,7 @@ local render: (state: any) -> ()
 local pumpBadgeToasts: () -> ()
 
 local function showBadgeToast(key: string)
+	local pal = UiKit.PALETTE
 	local payload = BadgeHelper.earnedToast(key)
 	toastShowing = true
 	UiKit.playFeedback("success")
@@ -671,13 +693,13 @@ local function showBadgeToast(key: string)
 	banner.AnchorPoint = Vector2.new(0.5, 1)
 	banner.Position = UDim2.new(0.5, 0, 1, -106)
 	banner.Size = UDim2.new(0.86, 0, 0, 56)
-	banner.BackgroundColor3 = P.INK
+	banner.BackgroundColor3 = pal.INK
 	banner.BackgroundTransparency = 0.06
 	banner.Active = false
 	banner.ZIndex = 20
 	banner.Parent = gui
 	round(banner, 10)
-	addStroke(banner, P.GOLD, 2, 0.1)
+	addStroke(banner, pal.GOLD, 2, 0.1)
 
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(340, 56)
@@ -687,10 +709,10 @@ local function showBadgeToast(key: string)
 	local emblem = Instance.new("Frame")
 	emblem.Position = UDim2.fromOffset(8, 8)
 	emblem.Size = UDim2.fromOffset(40, 40)
-	emblem.BackgroundColor3 = P.CARD
+	emblem.BackgroundColor3 = pal.CARD
 	emblem.Parent = banner
 	round(emblem, 8)
-	addStroke(emblem, P.GOLD, 1.5, 0.15)
+	addStroke(emblem, pal.GOLD, 1.5, 0.15)
 
 	if payload.rbxassetid ~= "" then
 		local img = Instance.new("ImageLabel")
@@ -706,18 +728,18 @@ local function showBadgeToast(key: string)
 		tagLbl.BackgroundTransparency = 1
 		tagLbl.Size = UDim2.fromScale(1, 1)
 		tagLbl.Font = F.TITLE
-		tagLbl.TextColor3 = P.GOLD
+		tagLbl.TextColor3 = pal.GOLD
 		tagLbl.TextScaled = true
 		tagLbl.Text = payload.tag
 		tagLbl.Parent = emblem
 		local tagLim = Instance.new("UITextSizeConstraint")
 		tagLim.MaxTextSize = 15
-		tagLim.MinTextSize = 10
+		tagLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		tagLim.Parent = tagLbl
 	end
 
 	local toastTitle = text(banner, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(56, 6), 14, true)
-	toastTitle.TextColor3 = P.GOLD
+	toastTitle.TextColor3 = pal.GOLD
 	toastTitle.TextScaled = true
 	toastTitle.Text = payload.title
 	local ttLim = Instance.new("UITextSizeConstraint")
@@ -725,13 +747,19 @@ local function showBadgeToast(key: string)
 	ttLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	ttLim.Parent = toastTitle
 
-	local toastSub = text(banner, UDim2.new(1, -64, 0, 22), UDim2.fromOffset(56, 26), 12, false)
-	toastSub.TextColor3 = P.TEXT
+	local toastSub = text(
+		banner,
+		UDim2.new(1, -64, 0, 22),
+		UDim2.fromOffset(56, 26),
+		UiKit.MIN_READABLE_TEXT,
+		false
+	)
+	toastSub.TextColor3 = pal.TEXT
 	toastSub.TextScaled = true
 	toastSub.TextTruncate = Enum.TextTruncate.AtEnd
 	toastSub.Text = payload.subtitle
 	local tsLim = Instance.new("UITextSizeConstraint")
-	tsLim.MaxTextSize = 12
+	tsLim.MaxTextSize = UiKit.MIN_READABLE_TEXT
 	tsLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	tsLim.Parent = toastSub
 
@@ -896,9 +924,10 @@ local function clearContainer(container: Instance)
 end
 
 local function addMessageRow(message: string, color: Color3, showRetry: boolean)
+	local pal = UiKit.PALETTE
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, if showRetry then 96 else 52)
-	box.BackgroundColor3 = P.ROW
+	box.BackgroundColor3 = pal.ROW
 	box.Parent = list
 	round(box, 6)
 
@@ -912,8 +941,8 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 		local retry = Instance.new("TextButton")
 		retry.Size = UDim2.fromOffset(140, 44)
 		retry.Position = UDim2.new(0.5, -70, 0, 46)
-		retry.BackgroundColor3 = P.BLUE
-		retry.TextColor3 = P.TEXT
+		retry.BackgroundColor3 = pal.BLUE
+		retry.TextColor3 = pal.TEXT
 		retry.Font = F.BOLD
 		retry.TextSize = 15
 		retry.Text = Strings.t("RETRY")
@@ -929,23 +958,22 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 end
 
 local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
+	local pal = UiKit.PALETTE
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(1, 0, 0, if descriptor.showRetry then 128 else 82)
-	card.BackgroundColor3 = if descriptor.tone == "error"
-		then Color3.fromRGB(52, 28, 34)
-		else P.CARD
+	card.BackgroundColor3 = if descriptor.tone == "error" then pal.ROW else pal.CARD
 	card.Parent = badgeStateHost
 	round(card, 8)
 	addStroke(
 		card,
-		if descriptor.tone == "error" then P.ERROR else P.ROW,
+		if descriptor.tone == "error" then pal.ERROR else pal.ROW,
 		1.5,
 		if descriptor.tone == "error" then 0.25 else 0.4
 	)
 
 	local heading = text(card, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8), 15, true)
 	heading.TextXAlignment = Enum.TextXAlignment.Center
-	heading.TextColor3 = if descriptor.tone == "error" then P.ERROR else P.TEXT
+	heading.TextColor3 = if descriptor.tone == "error" then pal.ERROR else pal.TEXT
 	heading.TextScaled = true
 	heading.Text = descriptor.title
 	local hLim = Instance.new("UITextSizeConstraint")
@@ -953,9 +981,15 @@ local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
 	hLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	hLim.Parent = heading
 
-	local detail = text(card, UDim2.new(1, -20, 0, 36), UDim2.fromOffset(10, 32), 13, false)
+	local detail = text(
+		card,
+		UDim2.new(1, -20, 0, 36),
+		UDim2.fromOffset(10, 32),
+		UiKit.MIN_READABLE_TEXT,
+		false
+	)
 	detail.TextXAlignment = Enum.TextXAlignment.Center
-	detail.TextColor3 = P.MUTED
+	detail.TextColor3 = pal.MUTED
 	detail.TextWrapped = true
 	detail.Text = descriptor.detail
 
@@ -964,8 +998,8 @@ local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
 		retry.Name = "Retry"
 		retry.Size = UDim2.fromOffset(140, 44)
 		retry.Position = UDim2.new(0.5, -70, 0, 74)
-		retry.BackgroundColor3 = P.BLUE
-		retry.TextColor3 = P.TEXT
+		retry.BackgroundColor3 = pal.BLUE
+		retry.TextColor3 = pal.TEXT
 		retry.Font = F.BOLD
 		retry.TextSize = 15
 		retry.Text = descriptor.retryLabel
@@ -982,6 +1016,7 @@ local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
 end
 
 local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [string]: any })
+	local pal = UiKit.PALETTE
 	local detail = BadgeHelper.progressDetail(meta.key, badgeStats)
 	local vis = BadgeHelper.visualFor(detail.earned)
 
@@ -998,7 +1033,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	iconBox.AnchorPoint = Vector2.new(0.5, 0)
 	iconBox.Position = UDim2.new(0.5, 0, 0, 8)
 	iconBox.Size = UDim2.fromOffset(44, 44)
-	iconBox.BackgroundColor3 = if detail.earned then P.CARD else P.TRACK
+	iconBox.BackgroundColor3 = if detail.earned then pal.CARD else pal.TRACK
 	iconBox.Parent = card
 	round(iconBox, 8)
 	addStroke(
@@ -1031,12 +1066,12 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		emblem.Font = F.TITLE
 		emblem.TextScaled = true
 		emblem.Text = meta.tag
-		emblem.TextColor3 = if detail.earned then P.GOLD else P.MUTED
+		emblem.TextColor3 = if detail.earned then pal.GOLD else pal.MUTED
 		emblem.TextTransparency = if detail.earned then 0 else 0.55
 		emblem.Parent = iconBox
 		local embLim = Instance.new("UITextSizeConstraint")
 		embLim.MaxTextSize = 16
-		embLim.MinTextSize = 10
+		embLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		embLim.Parent = emblem
 	end
 
@@ -1046,10 +1081,10 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		lockPill.AnchorPoint = Vector2.new(1, 0)
 		lockPill.Position = UDim2.new(1, -5, 0, 5)
 		lockPill.Size = UDim2.fromOffset(42, 14)
-		lockPill.BackgroundColor3 = P.INK
+		lockPill.BackgroundColor3 = pal.INK
 		lockPill.BackgroundTransparency = 0.1
 		lockPill.Font = F.BOLD
-		lockPill.TextColor3 = P.MUTED
+		lockPill.TextColor3 = pal.MUTED
 		lockPill.TextScaled = true
 		lockPill.Text = vis.lockText
 		lockPill.ZIndex = 3
@@ -1062,20 +1097,21 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		lockLim.Parent = lockPill
 	end
 
-	local nameLbl = text(card, UDim2.new(1, -10, 0, 18), UDim2.fromOffset(5, 55), 13, true)
+	local nameLbl =
+		text(card, UDim2.new(1, -10, 0, 18), UDim2.fromOffset(5, 55), UiKit.MIN_READABLE_TEXT, true)
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Center
 	nameLbl.TextColor3 = vis.titleColor
 	nameLbl.TextScaled = true
 	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLbl.Text = meta.title
 	local nameLim = Instance.new("UITextSizeConstraint")
-	nameLim.MaxTextSize = 13
+	nameLim.MaxTextSize = UiKit.MIN_READABLE_TEXT
 	nameLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	nameLim.Parent = nameLbl
 
 	local descLbl = text(card, UDim2.new(1, -10, 0, 26), UDim2.fromOffset(5, 74), 11, false)
 	descLbl.TextXAlignment = Enum.TextXAlignment.Center
-	descLbl.TextColor3 = P.MUTED
+	descLbl.TextColor3 = pal.MUTED
 	descLbl.TextWrapped = true
 	descLbl.TextScaled = true
 	descLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1089,7 +1125,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	track.AnchorPoint = Vector2.new(0, 1)
 	track.Position = UDim2.new(0, 8, 1, -20)
 	track.Size = UDim2.new(1, -16, 0, 6)
-	track.BackgroundColor3 = P.TRACK
+	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
 	track.Parent = card
 	round(track, 3)
@@ -1103,7 +1139,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 
 	local progLbl = text(card, UDim2.new(1, -12, 0, 14), UDim2.new(0, 6, 1, -17), 11, detail.earned)
 	progLbl.TextXAlignment = Enum.TextXAlignment.Center
-	progLbl.TextColor3 = if detail.earned then P.GOLD else P.MUTED
+	progLbl.TextColor3 = if detail.earned then pal.GOLD else pal.MUTED
 	progLbl.TextScaled = true
 	progLbl.Text = detail.label
 	local progLim = Instance.new("UITextSizeConstraint")
@@ -1113,21 +1149,22 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 end
 
 local function updateTabChrome(badgeStats: { [string]: any }?)
+	local pal = UiKit.PALETTE
 	local onStats = activeTab == "Stats"
 	bodyScroll.Visible = onStats
 	badgeScroll.Visible = not onStats
 
 	titleLabel.Text = if onStats then "Stats and Titles" else "Badges"
 
-	statsTabBtn.BackgroundColor3 = if onStats then P.ROW_ACTIVE else P.CARD
-	statsTabBtn.TextColor3 = if onStats then P.TEXT else P.MUTED
-	statsTabStroke.Color = if onStats then P.GOLD else P.ROW
+	statsTabBtn.BackgroundColor3 = if onStats then pal.ROW_ACTIVE else pal.CARD
+	statsTabBtn.TextColor3 = if onStats then pal.TEXT else pal.MUTED
+	statsTabStroke.Color = if onStats then pal.GOLD else pal.ROW
 	statsTabStroke.Thickness = if onStats then 1.5 else 1
 	statsTabStroke.Transparency = if onStats then 0.2 else 0.45
 
-	badgesTabBtn.BackgroundColor3 = if not onStats then P.ROW_ACTIVE else P.CARD
-	badgesTabBtn.TextColor3 = if not onStats then P.TEXT else P.MUTED
-	badgesTabStroke.Color = if not onStats then P.GOLD else P.ROW
+	badgesTabBtn.BackgroundColor3 = if not onStats then pal.ROW_ACTIVE else pal.CARD
+	badgesTabBtn.TextColor3 = if not onStats then pal.TEXT else pal.MUTED
+	badgesTabStroke.Color = if not onStats then pal.GOLD else pal.ROW
 	badgesTabStroke.Thickness = if not onStats then 1.5 else 1
 	badgesTabStroke.Transparency = if not onStats then 0.2 else 0.45
 
@@ -1161,16 +1198,17 @@ render = function(state: any)
 	updateTabChrome(badgeStats)
 	refreshSeasonSection()
 
+	local pal = UiKit.PALETTE
 	if activeTab == "Stats" then
 		if errorText then
 			stats.Text = Strings.t("UNAVAILABLE")
-			addMessageRow(Strings.fmt("STATS_ERROR_PREFIX_FMT", errorText), P.ERROR, true)
+			addMessageRow(Strings.fmt("STATS_ERROR_PREFIX_FMT", errorText), pal.ERROR, true)
 		elseif isLoading and not state then
 			stats.Text = Strings.t("LOADING")
-			addMessageRow(Strings.t("STATS_LOADING_LIST"), P.MUTED, false)
+			addMessageRow(Strings.t("STATS_LOADING_LIST"), pal.MUTED, false)
 		elseif not state then
 			stats.Text = "-"
-			addMessageRow(Strings.t("STATS_EMPTY"), P.MUTED, true)
+			addMessageRow(Strings.t("STATS_EMPTY"), pal.MUTED, true)
 		else
 			stats.Text = Strings.fmt("STATS_SESSION_FMT", minutes(state.session or 0))
 			local numbers = {
@@ -1191,7 +1229,7 @@ render = function(state: any)
 			end
 			local titles = if typeof(state.titles) == "table" then state.titles else {}
 			if #titles == 0 then
-				addMessageRow(Strings.t("TITLES_EMPTY"), P.MUTED, false)
+				addMessageRow(Strings.t("TITLES_EMPTY"), pal.MUTED, false)
 			else
 				for i, title in titles do
 					local row = Instance.new("TextButton")
@@ -1199,10 +1237,10 @@ render = function(state: any)
 					row.Size = UDim2.new(1, 0, 0, 44)
 					row.AutoButtonColor = title.earned
 					row.BackgroundColor3 = if title.id == state.selected
-						then Color3.fromRGB(60, 110, 70)
-						elseif title.earned then P.ROW
-						else P.INK
-					row.TextColor3 = if title.earned then P.TEXT else P.MUTED
+						then pal.GREEN
+						elseif title.earned then pal.ROW
+						else pal.INK
+					row.TextColor3 = if title.earned then pal.TEXT else pal.MUTED
 					row.Font = F.BODY
 					row.TextScaled = true
 					row.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1385,4 +1423,48 @@ button.Activated:Connect(function()
 end)
 close.Activated:Connect(function()
 	frame.Visible = false
+end)
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	button.BackgroundColor3 = pal.BLUE
+	button.TextColor3 = pal.TEXT
+	backdrop.BackgroundColor3 = pal.INK
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	titleLabel.TextColor3 = pal.TEXT
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	stats.TextColor3 = pal.MUTED
+	for _, card in cardFrames do
+		card.BackgroundColor3 = pal.CARD
+	end
+	for _, value in cardValues do
+		value.TextColor3 = pal.GOLD
+	end
+	for _, caption in cardCaptions do
+		caption.TextColor3 = pal.MUTED
+	end
+	seasonHeader.BackgroundColor3 = pal.CARD
+	seasonHeaderStroke.Color = pal.GOLD
+	seasonHeaderLabel.TextColor3 = pal.GOLD
+	skillsQuickBtn.BackgroundColor3 = pal.BLUE
+	skillsQuickBtn.TextColor3 = pal.TEXT
+	legacyQuickBtn.BackgroundColor3 = pal.BLUE
+	legacyQuickBtn.TextColor3 = pal.TEXT
+	badgeSummary.BackgroundColor3 = pal.CARD
+	badgeSummaryStroke.Color = pal.ROW
+	badgeSummaryText.TextColor3 = pal.GOLD
+	summaryTrack.BackgroundColor3 = pal.TRACK
+	summaryFill.BackgroundColor3 = pal.GOLD
+	if frame.Visible then
+		render(lastState)
+	else
+		updateTabChrome(if lastState then currentBadgeStats() else nil)
+		refreshSeasonSection()
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
 end)

@@ -14,7 +14,6 @@ local Helper = require(script.Parent:WaitForChild("PassHelper"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local SeasonPass = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPass"))
-local P = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -32,7 +31,7 @@ local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
 frame.Size = UDim2.fromOffset(460, 400)
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
@@ -43,7 +42,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = P.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -65,14 +64,14 @@ local function label(y: number, h: number, size: number, color: Color3): TextLab
 	return l
 end
 
-local title = label(8, 28, 20, P.GOLD)
-local levelText = label(40, 20, 15, P.TEXT)
-local countdown = label(60, 20, 14, P.MUTED)
+local title = label(8, 28, 20, UiKit.PALETTE.GOLD)
+local levelText = label(40, 20, 15, UiKit.PALETTE.TEXT)
+local countdown = label(60, 20, 14, UiKit.PALETTE.MUTED)
 
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(12, 84)
 bar.Size = UDim2.new(1, -24, 0, 10)
-bar.BackgroundColor3 = P.TRACK
+bar.BackgroundColor3 = UiKit.PALETTE.TRACK
 bar.BorderSizePixel = 0
 bar.ClipsDescendants = true
 bar.Parent = frame
@@ -80,7 +79,7 @@ local barCorner = Instance.new("UICorner")
 barCorner.CornerRadius = UDim.new(1, 0)
 barCorner.Parent = bar
 local fill = Instance.new("Frame")
-fill.BackgroundColor3 = P.GOLD
+fill.BackgroundColor3 = UiKit.PALETTE.GOLD
 fill.BorderSizePixel = 0
 fill.Size = UDim2.fromScale(0, 1)
 fill.Parent = bar
@@ -91,8 +90,8 @@ fillCorner.Parent = fill
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
 close.Size = UDim2.fromOffset(44, 44)
-close.BackgroundColor3 = P.RED
-close.TextColor3 = P.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.BorderSizePixel = 0
 close.Text = Strings.t("CLOSE")
 close.Font = UiKit.FONTS.BODY
@@ -133,6 +132,7 @@ local function cellButton(
 	track: string,
 	c: Helper.Cell
 )
+	local pal = UiKit.PALETTE
 	local isPremium = track == "premium"
 	local hasReward = IconSheet.hasSeasonReward(level, isPremium, c.bolts, c.coins)
 	local iconKey = IconSheet.keyForSeasonReward(level, isPremium, c.bolts, c.coins)
@@ -146,13 +146,13 @@ local function cellButton(
 	b.Text = ""
 	b.BorderSizePixel = 0
 	b.BackgroundColor3 = if c.state == "ready"
-		then P.ROW_ACTIVE
-		elseif c.state == "claimed" then P.ROW
-		else P.INK
+		then pal.ROW_ACTIVE
+		elseif c.state == "claimed" then pal.ROW
+		else pal.INK
 	local textColor = if c.state == "ready"
-		then P.GOLD
-		elseif c.state == "claimed" then P.TEXT
-		else P.MUTED
+		then pal.GOLD
+		elseif c.state == "claimed" then pal.TEXT
+		else pal.MUTED
 	b.TextColor3 = textColor
 	b:SetAttribute("RewardIcon", if hasReward then iconKey else "")
 	b.Active = c.state == "ready"
@@ -166,17 +166,17 @@ local function cellButton(
 	bStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	bStroke.Thickness = 1.5
 	bStroke.Color = if c.state == "ready"
-		then P.GOLD
-		elseif c.state == "claimed" then P.GREEN
-		else P.ROW
+		then pal.GOLD
+		elseif c.state == "claimed" then pal.GREEN
+		else pal.ROW
 	bStroke.Transparency = if c.state == "ready" then 0.1 else 0.3
 	bStroke.Parent = b
 
 	if hasReward then
 		local iconAccent = if c.state == "ready"
-			then P.GOLD
-			elseif c.state == "claimed" then P.GREEN
-			else P.MUTED
+			then pal.GOLD
+			elseif c.state == "claimed" then pal.GREEN
+			else pal.MUTED
 		IconSheet.createIconBadge(b, iconKey, 30, UDim2.new(0, 5, 0.5, -15), iconAccent, locked)
 	end
 
@@ -236,11 +236,12 @@ local function render()
 	else
 		Motion.tween(fill, TweenInfo.new(0.3), { Size = size }, { player = player })
 	end
+	local pal = UiKit.PALETTE
 	for _, row in Helper.rows(SeasonPass, xp, tier, attr("PassPremium") == true, attr("PassClaims")) do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
 		item.Size = UDim2.new(1, -8, 0, 58)
-		item.BackgroundColor3 = P.CARD
+		item.BackgroundColor3 = pal.CARD
 		item.BorderSizePixel = 0
 		item.Parent = list
 		local itemCorner = Instance.new("UICorner")
@@ -248,7 +249,7 @@ local function render()
 		itemCorner.Parent = item
 		local itemStroke = Instance.new("UIStroke")
 		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		itemStroke.Color = P.ROW
+		itemStroke.Color = pal.ROW
 		itemStroke.Thickness = 1
 		itemStroke.Transparency = 0.35
 		itemStroke.Parent = item
@@ -259,7 +260,7 @@ local function render()
 		num.Size = UDim2.new(0, 26, 1, -8)
 		num.Font = UiKit.FONTS.BOLD
 		num.TextSize = 14
-		num.TextColor3 = P.GOLD
+		num.TextColor3 = pal.GOLD
 		num.Text = tostring(row.level)
 		num.ZIndex = 5
 		num.Parent = item
@@ -312,6 +313,26 @@ for _, k in { "PassOn", "PassXp", "PassClaims", "PassPremium", "PassWeekEnds" } 
 		end
 	end)
 end
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	frame.BackgroundColor3 = pal.INK
+	frameStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	levelText.TextColor3 = pal.TEXT
+	countdown.TextColor3 = pal.MUTED
+	bar.BackgroundColor3 = pal.TRACK
+	fill.BackgroundColor3 = pal.GOLD
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	if frame.Visible then
+		render()
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
+
 UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return if firstReady and firstReady.Parent and firstReady.Visible then firstReady else close

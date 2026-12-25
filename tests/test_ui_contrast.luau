@@ -671,4 +671,24 @@ do
 		string.find(winchMarkerSrc, 'Instance.new("UIStroke")', 1, true) ~= nil,
 		"WinchMarkers adds high-contrast UIStroke border on StuckTag"
 	)
+
+	-- G110: PassUi, StatsUi, and Starter remaining live palette & >=14 px audit
+	for _, scriptName in { "PassUi.client.luau", "StatsUi.client.luau", "Starter.client.luau" } do
+		local src = CLIENT_SOURCES[scriptName]
+		check(src ~= nil, "G110 source present: " .. scriptName)
+		if src then
+			check(
+				string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses live UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+	local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"] or ""
+	check(
+		string.find(statsSrc, "captionLimit.MaxTextSize = 13", 1, true) == nil
+			and string.find(statsSrc, "tsLim.MaxTextSize = 12", 1, true) == nil
+			and string.find(statsSrc, "Color3.fromRGB(60, 110, 70)", 1, true) == nil,
+		"StatsUi raises card caption / toast subtitle to >= 14 px and uses live palette for worn titles"
+	)
 end

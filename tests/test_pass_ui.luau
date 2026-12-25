@@ -81,8 +81,18 @@ if type(CLIENT_SOURCES) == "table" then
 	local passSrc = CLIENT_SOURCES["PassUi.client.luau"]
 	check(type(passSrc) == "string", "PassUi.client.luau source available")
 	if type(passSrc) == "string" then
-		check(string.find(passSrc, "P.RED", 1, true) ~= nil, "PassUi styles close with P.RED")
-		check(string.find(passSrc, "P.TRACK", 1, true) ~= nil, "PassUi styles bar with P.TRACK")
+		check(
+			string.find(passSrc, "UiKit.PALETTE.RED", 1, true) ~= nil
+				or string.find(passSrc, "pal.RED", 1, true) ~= nil
+				or string.find(passSrc, "P.RED", 1, true) ~= nil,
+			"PassUi styles close with UiKit palette RED"
+		)
+		check(
+			string.find(passSrc, "UiKit.PALETTE.TRACK", 1, true) ~= nil
+				or string.find(passSrc, "pal.TRACK", 1, true) ~= nil
+				or string.find(passSrc, "P.TRACK", 1, true) ~= nil,
+			"PassUi styles bar with UiKit palette TRACK"
+		)
 		check(string.find(passSrc, "wireFeedback", 1, true) ~= nil, "PassUi wires feedback")
 		check(
 			string.find(passSrc, "PanelScale", 1, true) ~= nil

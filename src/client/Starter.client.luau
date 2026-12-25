@@ -528,7 +528,7 @@ local help = Instance.new("TextButton")
 help.Name = "HelpButton"
 help.Position = UDim2.fromOffset(12, 52)
 help.Size = UDim2.fromOffset(44, 44)
-help.BackgroundColor3 = Color3.fromRGB(45, 60, 95)
+help.BackgroundColor3 = UiKit.PALETTE.BLUE
 help.Font = F.TITLE
 help.TextSize = 24
 help.Text = "?"
@@ -538,7 +538,9 @@ helpLimit.MinSize = Vector2.new(44, 44)
 helpLimit.Parent = help
 Instance.new("UICorner").Parent = help
 local function refreshHelpPalette()
-	help.TextColor3 = UiKit.PALETTE.TEXT
+	local pal = UiKit.PALETTE
+	help.BackgroundColor3 = pal.BLUE
+	help.TextColor3 = pal.TEXT
 end
 applyHelpPalette = refreshHelpPalette
 refreshHelpPalette()
