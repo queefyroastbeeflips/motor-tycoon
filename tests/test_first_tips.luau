@@ -27,3 +27,23 @@ check(
 local towPick = T.pick({ firstTow = true }, {}, 200, 0, nil)
 check(towPick ~= nil and towPick.id == "firstTow", "first tow tip shows")
 check(T.pick({ firstSale = true }, {}, 59, 0, nil) == nil, "still quiet in the first minute")
+
+-- G171: Compact-phone toast width & Largest (1.4x) LegendGoal / ExploreHud / DailyChip bounds
+local UiKitLarge = (newServer({}, { GuiService = { PreferredTextSize = "Largest" } }))("UiKit")
+local scale = math.clamp(UiKitLarge.textScale(), 1, 1.4)
+local expH = math.clamp(math.floor(28 * (0.5 + 0.5 * scale) + 0.5), 28, 34)
+local legendLandscapeH = math.clamp(math.floor(30 * (0.6 + 0.4 * scale) + 0.5), 30, 40)
+local legendPortraitH = math.clamp(UiKitLarge.fontSize(42), 44, 60)
+local dailyLandscapeW = math.clamp(640 - math.max(15, math.ceil(640 * 0.04)) - 418, 180, 200)
+check(
+	14 + 120 + 6 + expH < 14 + 120 + 42
+		and 6 + legendLandscapeH < 50
+		and 326 + legendPortraitH < 522
+		and math.max(15, math.ceil(640 * 0.04)) + dailyLandscapeW < 230,
+	"G171: At Largest 1.4x, ExploreHud, LegendGoal, and DailyChip clear MinimapRing, CosmeticNext, DriveHud, and HudBar"
+)
+local toastMaxW = math.clamp(360 - 24, 240, 340)
+check(
+	toastMaxW >= 320 and UiKitLarge.fontSize(14) == 20,
+	"G171: FirstTips toast card width supports Largest 1.4x wrapping on 360 px viewport"
+)

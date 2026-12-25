@@ -65,7 +65,7 @@ do
 			label.Position = UDim2.fromOffset(leftMargin, 205)
 		elseif view.Y < 500 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
-			local chipW = math.clamp(view.X - leftMargin - 404, 180, 210)
+			local chipW = math.clamp(view.X - leftMargin - 418, 180, 200)
 			local chipH = math.clamp(UiKit.fontSize(32), 42, 46)
 			label.Size = UDim2.fromOffset(chipW, chipH)
 			label.Position = UDim2.fromOffset(leftMargin, 198)
@@ -130,6 +130,7 @@ local function applyPalette()
 	stroke.Color = pal.GOLD
 end
 
+applyPalette()
 UiKit.onPaletteChanged(applyPalette)
 
 for _, name in { "DailyStreak", "DailyBest", "DailyNext" } do

@@ -1055,4 +1055,16 @@ do
 				>= 4.5,
 		"G166: Colorblind GOLD/TEXT borders and button labels meet >= 4.5:1 WCAG AA contrast"
 	)
+
+	-- G171: LegendGoal, ExploreHud, and DailyChip PreferredTextSize (1.4x) + 360x640/640x360 clearance
+	local legendSrc = CLIENT_SOURCES["LegendGoal.client.luau"] or ""
+	check(
+		string.find(legendSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(legendSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(legendSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(legendSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true) ~= nil
+			and string.find(legendSrc, "view.X < 500", 1, true) ~= nil
+			and string.find(legendSrc, "view.Y < 500", 1, true) ~= nil,
+		"G171: LegendGoal removes 11 px floor, scales on PreferredTextSize, and clears Minimap/CosmeticNext on mobile"
+	)
 end

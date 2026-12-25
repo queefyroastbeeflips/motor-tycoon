@@ -74,14 +74,20 @@ do
 	local function layoutChip()
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 		local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		local minimapSize = if view.Y < 500 then 100 elseif isPhone or view.X < 500 then 120 else 170
 		local chipW = if view.X < 500
 			then math.clamp(view.X - 236, 120, 148)
-			elseif view.Y < 500 then 140
-			else 150
+			elseif view.Y < 500 then math.clamp(
+				math.floor(140 * (0.65 + 0.35 * scale) + 0.5),
+				140,
+				162
+			)
+			else math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 188)
+		local chipH = math.clamp(math.floor(28 * (0.5 + 0.5 * scale) + 0.5), 28, 34)
 		label.Position = UDim2.new(1, -14, 0, 14 + minimapSize + 6)
-		label.Size = UDim2.fromOffset(chipW, 28)
+		label.Size = UDim2.fromOffset(chipW, chipH)
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
 	end
