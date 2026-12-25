@@ -598,12 +598,20 @@ if type(CLIENT_SOURCES) == "table" then
 	end
 end
 
--- G153: Zone-fill contrast separation & >= 14 px map-label layout legibility
+-- G153 + G157: Zone-fill contrast separation, unique patterns & >= 14 px map-label layout legibility
 do
 	local visibleG153 = MapZones.visibleRegions()
+	local seenPatterns: { [string]: boolean } = {}
 	for i = 1, #visibleG153 do
 		local za = MapZones.get(visibleG153[i].id)
 		check(za ~= nil, "G153 MapZones.get present for " .. visibleG153[i].id)
+		check(
+			typeof(za.pattern) == "string" and za.pattern ~= "" and not seenPatterns[za.pattern],
+			"G157 unique non-color zone pattern for " .. za.id
+		)
+		seenPatterns[za.pattern] = true
+		local spec = MapZones.patternSpec(za.pattern)
+		check(spec.step >= 8 and spec.barHeight >= 1, "G157 patternSpec valid for " .. za.pattern)
 		for j = i + 1, #visibleG153 do
 			local zb = MapZones.get(visibleG153[j].id)
 			local a, b = za.fillRgb, zb.fillRgb
@@ -611,8 +619,8 @@ do
 			local ba, bb = za.bandRgb, zb.bandRgb
 			local bandDistSq = (ba[1] - bb[1]) ^ 2 + (ba[2] - bb[2]) ^ 2 + (ba[3] - bb[3]) ^ 2
 			check(
-				fillDistSq >= 20 * 20 and math.max(fillDistSq, bandDistSq) >= 40 * 40,
-				string.format("G153 zone fill/band separation: %s vs %s", za.id, zb.id)
+				fillDistSq >= 25 * 25 and math.max(fillDistSq, bandDistSq) >= 40 * 40,
+				string.format("G157 synced zone fill/band separation >= 25: %s vs %s", za.id, zb.id)
 			)
 		end
 	end

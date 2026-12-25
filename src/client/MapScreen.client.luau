@@ -323,11 +323,31 @@ local function renderRegionTile(
 	band.Parent = tile
 
 	if not state.lockedOverlay then
-		tile.BackgroundColor3 = region.groundColor
-		tile.BackgroundTransparency = 0.22
+		tile.BackgroundColor3 = if zone then zone.fillColor else region.groundColor
+		tile.BackgroundTransparency = 0.2
 		stroke.Color = bandColor
-		stroke.Transparency = 0.25
-		band.BackgroundTransparency = 0.08
+		stroke.Transparency = 0.2
+		band.BackgroundTransparency = 0.06
+
+		if zone and tileW >= 24 and tileH >= 24 then
+			local patSpec = MapZones.patternSpec(zone.pattern)
+			local patSpan = math.max(tileW, tileH) * 2
+			local count = math.clamp(math.floor(patSpan / math.max(8, patSpec.step)), 2, 10)
+			local half = math.floor(count / 2)
+			for idx = -half, half do
+				local hatch = Instance.new("Frame")
+				hatch.Name = "ZonePattern"
+				hatch.AnchorPoint = Vector2.new(0.5, 0.5)
+				hatch.Position = UDim2.new(0.5, 0, 0.5, idx * patSpec.step)
+				hatch.Size = UDim2.fromOffset(patSpan, patSpec.barHeight)
+				hatch.Rotation = patSpec.rotation
+				hatch.BackgroundColor3 = bandColor
+				hatch.BackgroundTransparency = 0.86
+				hatch.BorderSizePixel = 0
+				hatch.ZIndex = 2
+				hatch.Parent = tile
+			end
+		end
 
 		if zone and tileW >= 28 and tileH >= 28 then
 			local badgeH = if MAP_SIZE >= 340 then 16 else 15
@@ -361,15 +381,22 @@ local function renderRegionTile(
 				img.ZIndex = 5
 				img.Parent = badge
 			else
+				local patSpec = MapZones.patternSpec(zone.pattern)
 				local swatch = Instance.new("Frame")
 				swatch.AnchorPoint = Vector2.new(0, 0.5)
 				swatch.Position = UDim2.new(0, 4, 0.5, 0)
-				swatch.Size = UDim2.fromOffset(6, 6)
+				swatch.Size = UDim2.fromOffset(patSpec.badgeWidth, patSpec.badgeHeight)
+				swatch.Rotation = patSpec.badgeRotation
 				swatch.BackgroundColor3 = bandColor
 				swatch.BorderSizePixel = 0
 				swatch.ZIndex = 5
 				swatch.Parent = badge
-				Instance.new("UICorner", swatch).CornerRadius = UDim.new(1, 0)
+				if patSpec.badgeRadius > 0 then
+					local radiusScale = if patSpec.badgeRadius < 1 then patSpec.badgeRadius else 0
+					local radiusOffset = if patSpec.badgeRadius >= 1 then patSpec.badgeRadius else 0
+					Instance.new("UICorner", swatch).CornerRadius =
+						UDim.new(radiusScale, radiusOffset)
+				end
 			end
 
 			local tag = Instance.new("TextLabel")

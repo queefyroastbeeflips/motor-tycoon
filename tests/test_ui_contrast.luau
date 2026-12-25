@@ -1013,4 +1013,13 @@ do
 				.. " scales text constraints on PreferredTextSize and truncates overflow"
 		)
 	end
+
+	-- G157: MapScreen renders colorblind-synced zone.fillColor + non-color ZonePattern & patternSpec badges
+	local mapSrcG157 = CLIENT_SOURCES["MapScreen.client.luau"] or ""
+	check(
+		string.find(mapSrcG157, "zone.fillColor", 1, true) ~= nil
+			and string.find(mapSrcG157, "ZonePattern", 1, true) ~= nil
+			and string.find(mapSrcG157, "MapZones.patternSpec", 1, true) ~= nil,
+		"G157: MapScreen renders synced colorblind zone.fillColor and non-color pattern badges"
+	)
 end

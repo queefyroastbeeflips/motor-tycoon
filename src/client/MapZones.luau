@@ -20,6 +20,7 @@ export type ZoneMeta = {
 	bandColor: Color3,
 	fillRgb: { number },
 	fillColor: Color3,
+	pattern: string,
 	surface: string?,
 }
 
@@ -109,6 +110,7 @@ local function makeZone(
 	fillR: number,
 	fillG: number,
 	fillB: number,
+	pattern: string,
 	surface: string?
 ): ZoneMeta
 	local bandRgb, bandColor = rgb(bandR, bandG, bandB)
@@ -124,33 +126,84 @@ local function makeZone(
 		bandColor = bandColor,
 		fillRgb = fillRgb,
 		fillColor = fillColor,
+		pattern = pattern,
 		surface = surface,
 	}
 end
 
+-- Synced with tools/art/make_map_art.py colorblind-safe fills, bands & non-color interior patterns (G153/G157).
 MapZones.ZONES = {
-	Westfield = makeZone("Westfield", "Westfield", "WF", 82, 138, 224, 116, 146, 90, nil),
-	Ironworks = makeZone("Ironworks", "Ironworks District", "IW", 230, 138, 46, 104, 106, 110, nil),
-	PineRidge = makeZone("PineRidge", "Pine Ridge", "PR", 88, 168, 96, 58, 92, 54, nil),
+	Westfield = makeZone("Westfield", "Westfield", "WF", 82, 138, 224, 96, 136, 72, "fields", nil),
+	Ironworks = makeZone(
+		"Ironworks",
+		"Ironworks District",
+		"IW",
+		238,
+		132,
+		42,
+		68,
+		82,
+		102,
+		"rivets",
+		nil
+	),
+	PineRidge = makeZone(
+		"PineRidge",
+		"Pine Ridge",
+		"PR",
+		74,
+		182,
+		118,
+		36,
+		82,
+		76,
+		"chevrons",
+		nil
+	),
 	CrusherQuarry = makeZone(
 		"CrusherQuarry",
 		"Crusher Quarry",
 		"CQ",
-		235,
-		186,
-		48,
-		140,
-		134,
-		124,
+		244,
+		194,
+		52,
+		126,
+		122,
+		114,
+		"terraces",
 		"Rock"
 	),
-	OldSmokey = makeZone("OldSmokey", "Old Smokey", "OS", 255, 114, 42, 52, 48, 48, "Rock"),
-	Dustbowl = makeZone("Dustbowl", "The Dustbowl", "DB", 214, 136, 68, 196, 168, 112, "Sand"),
-	Bogwater = makeZone("Bogwater", "Bogwater", "BW", 154, 212, 88, 70, 74, 52, "Mud"),
+	OldSmokey = makeZone(
+		"OldSmokey",
+		"Old Smokey",
+		"OS",
+		255,
+		116,
+		46,
+		38,
+		36,
+		44,
+		"basalt",
+		"Rock"
+	),
+	Dustbowl = makeZone(
+		"Dustbowl",
+		"The Dustbowl",
+		"DB",
+		216,
+		126,
+		58,
+		202,
+		174,
+		118,
+		"dunes",
+		"Sand"
+	),
+	Bogwater = makeZone("Bogwater", "Bogwater", "BW", 162, 224, 84, 50, 58, 44, "marsh", "Mud"),
 } :: { [string]: ZoneMeta }
 
-local lockTintRgb, lockTintColor = rgb(26, 30, 38)
-local lockBorderRgb, lockBorderColor = rgb(215, 145, 45)
+local lockTintRgb, lockTintColor = rgb(24, 28, 36)
+local lockBorderRgb, lockBorderColor = rgb(242, 168, 52)
 
 MapZones.LOCKED_OVERLAY = {
 	assetFile = "assets/ui/map/zone_locked_overlay.png",
@@ -237,6 +290,96 @@ end
 local sessionFilters: { [string]: boolean }? = nil
 
 function MapZones.pinTypes(): { PinType }
+	export type PatternSpec = {
+		rotation: number,
+		step: number,
+		barWidth: number,
+		barHeight: number,
+		badgeRotation: number,
+		badgeRadius: number,
+		badgeWidth: number,
+		badgeHeight: number,
+	}
+
+	local PATTERN_SPECS: { [string]: PatternSpec } = {
+		fields = {
+			rotation = 0,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		rivets = {
+			rotation = 90,
+			step = 16,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		chevrons = {
+			rotation = -30,
+			step = 15,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 0,
+			badgeWidth = 5,
+			badgeHeight = 5,
+		},
+		terraces = {
+			rotation = 0,
+			step = 11,
+			barWidth = 0,
+			barHeight = 3,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 7,
+			badgeHeight = 4,
+		},
+		basalt = {
+			rotation = 55,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		dunes = {
+			rotation = 14,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 7,
+			badgeHeight = 5,
+		},
+		marsh = {
+			rotation = -14,
+			step = 12,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+	}
+
+	-- Returns deterministic non-color pattern and badge shape parameters for colorblind zone distinction (G157).
+	function MapZones.patternSpec(pattern: string?): PatternSpec
+		local spec = if pattern then PATTERN_SPECS[pattern] else nil
+		return spec or PATTERN_SPECS.fields
+	end
+
 	return MapZones.PIN_TYPES
 end
 
@@ -369,6 +512,96 @@ function MapZones.isPinVisible(state: { [string]: boolean }, pinType: string): b
 end
 
 function MapZones.get(id: string): ZoneMeta?
+	export type PatternSpec = {
+		rotation: number,
+		step: number,
+		barWidth: number,
+		barHeight: number,
+		badgeRotation: number,
+		badgeRadius: number,
+		badgeWidth: number,
+		badgeHeight: number,
+	}
+
+	local PATTERN_SPECS: { [string]: PatternSpec } = {
+		fields = {
+			rotation = 0,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		rivets = {
+			rotation = 90,
+			step = 16,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		chevrons = {
+			rotation = -30,
+			step = 15,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 0,
+			badgeWidth = 5,
+			badgeHeight = 5,
+		},
+		terraces = {
+			rotation = 0,
+			step = 11,
+			barWidth = 0,
+			barHeight = 3,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 7,
+			badgeHeight = 4,
+		},
+		basalt = {
+			rotation = 55,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		dunes = {
+			rotation = 14,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 7,
+			badgeHeight = 5,
+		},
+		marsh = {
+			rotation = -14,
+			step = 12,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+	}
+
+	-- Returns deterministic non-color pattern and badge shape parameters for colorblind zone distinction (G157).
+	function MapZones.patternSpec(pattern: string?): PatternSpec
+		local spec = if pattern then PATTERN_SPECS[pattern] else nil
+		return spec or PATTERN_SPECS.fields
+	end
+
 	return MapZones.ZONES[id]
 end
 
@@ -410,6 +643,96 @@ function MapZones.hasLockedFrontier(frontierOn: boolean): boolean
 end
 
 function MapZones.legendItems(): { LegendItem }
+	export type PatternSpec = {
+		rotation: number,
+		step: number,
+		barWidth: number,
+		barHeight: number,
+		badgeRotation: number,
+		badgeRadius: number,
+		badgeWidth: number,
+		badgeHeight: number,
+	}
+
+	local PATTERN_SPECS: { [string]: PatternSpec } = {
+		fields = {
+			rotation = 0,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		rivets = {
+			rotation = 90,
+			step = 16,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		chevrons = {
+			rotation = -30,
+			step = 15,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 0,
+			badgeWidth = 5,
+			badgeHeight = 5,
+		},
+		terraces = {
+			rotation = 0,
+			step = 11,
+			barWidth = 0,
+			barHeight = 3,
+			badgeRotation = 0,
+			badgeRadius = 0,
+			badgeWidth = 7,
+			badgeHeight = 4,
+		},
+		basalt = {
+			rotation = 55,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 45,
+			badgeRadius = 1,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+		dunes = {
+			rotation = 14,
+			step = 14,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 7,
+			badgeHeight = 5,
+		},
+		marsh = {
+			rotation = -14,
+			step = 12,
+			barWidth = 0,
+			barHeight = 2,
+			badgeRotation = 0,
+			badgeRadius = 0.5,
+			badgeWidth = 6,
+			badgeHeight = 6,
+		},
+	}
+
+	-- Returns deterministic non-color pattern and badge shape parameters for colorblind zone distinction (G157).
+	function MapZones.patternSpec(pattern: string?): PatternSpec
+		local spec = if pattern then PATTERN_SPECS[pattern] else nil
+		return spec or PATTERN_SPECS.fields
+	end
+
 	return MapZones.LEGEND
 end
 
@@ -861,6 +1184,96 @@ function MapZones.clampedMinimapOffset(
 	end
 
 	return bestX, bestY
+end
+
+export type PatternSpec = {
+	rotation: number,
+	step: number,
+	barWidth: number,
+	barHeight: number,
+	badgeRotation: number,
+	badgeRadius: number,
+	badgeWidth: number,
+	badgeHeight: number,
+}
+
+local PATTERN_SPECS: { [string]: PatternSpec } = {
+	fields = {
+		rotation = 0,
+		step = 14,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 0,
+		badgeRadius = 1,
+		badgeWidth = 6,
+		badgeHeight = 6,
+	},
+	rivets = {
+		rotation = 90,
+		step = 16,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 0,
+		badgeRadius = 0,
+		badgeWidth = 6,
+		badgeHeight = 6,
+	},
+	chevrons = {
+		rotation = -30,
+		step = 15,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 45,
+		badgeRadius = 0,
+		badgeWidth = 5,
+		badgeHeight = 5,
+	},
+	terraces = {
+		rotation = 0,
+		step = 11,
+		barWidth = 0,
+		barHeight = 3,
+		badgeRotation = 0,
+		badgeRadius = 0,
+		badgeWidth = 7,
+		badgeHeight = 4,
+	},
+	basalt = {
+		rotation = 55,
+		step = 14,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 45,
+		badgeRadius = 1,
+		badgeWidth = 6,
+		badgeHeight = 6,
+	},
+	dunes = {
+		rotation = 14,
+		step = 14,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 0,
+		badgeRadius = 0.5,
+		badgeWidth = 7,
+		badgeHeight = 5,
+	},
+	marsh = {
+		rotation = -14,
+		step = 12,
+		barWidth = 0,
+		barHeight = 2,
+		badgeRotation = 0,
+		badgeRadius = 0.5,
+		badgeWidth = 6,
+		badgeHeight = 6,
+	},
+}
+
+-- Returns deterministic non-color pattern and badge shape parameters for colorblind zone distinction (G157).
+function MapZones.patternSpec(pattern: string?): PatternSpec
+	local spec = if pattern then PATTERN_SPECS[pattern] else nil
+	return spec or PATTERN_SPECS.fields
 end
 
 return MapZones
