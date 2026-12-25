@@ -1,14 +1,16 @@
-# Studio QA — 2026-12-24T21:42Z
+# Studio QA — 2026-12-25T00:40Z
 
-**Commit verified:** `b8c3a446` (G101 — harden LegacyUi & SkillsUi mobile 360×640, live palette, reduced motion, gamepad traps)
-**Previous report base:** 2026-12-24T15:40Z (pre-G101)
+**Commit verified:** `312efcd1` (G103 — live-sync HUD notifications & ambient banners)
+**Previous report base:** `b8c3a446` (G101 LegacyUi & SkillsUi)
+**New commits checked:** G100 (`98f9e344`), G102 (`8c15e72b`), G103 (`312efcd1`)
 **Place:** 104536036654705 / universe 10780541589
 **Studio:** afbf3422 (Edit + Play)
+**Build sync:** Rojo serve running (PID 16416, port 34880); all 14 client scripts present and have onPaletteChanged — build is current.
 
 ## DevQA — Play server context
 
 ```
-[DevQA] 17 of 17 passed. NOT covered: DataStore round trip, live remotes, UI.
+[DevQA] 17 of 17 passed. NOT covered: DataStore rejoin round trip, live remotes, real viewport UI.
 ```
 
 All 17 headless checks PASS:
@@ -18,7 +20,7 @@ All 17 headless checks PASS:
 - Rope strain higher in rain (clear 1 rain 1.15) ✅
 - Town rep earns on a real sale only ✅
 - Retention comeback bonus (away 1000 same-day 0) ✅
-- Trading kill switch covers trade and auction ✅
+- Trading kill switch covers trade and auction (Flags.killed present) ✅
 - Good Samaritan reward and title at 10 (bonus 40) ✅
 - MoveGuard grace silences a jump ✅
 - Happenings theme this week (Big Haul Week) ✅
@@ -30,25 +32,47 @@ All 17 headless checks PASS:
 - Yard crew hire needs tier 3, free slot and fee ($25,000) ✅
 - Next goal line (Next: Tier 1 at $1,500) ✅
 
-## MapAudit
+## G100 — Shop & Garage Secondary Chips/Swatches ≥14px & Live Palette (`98f9e344`)
 
-```
-[MapAudit] SUMMARY ALL PASS: pass 572, fail 0, parts 25364, busiest chunk 364, road parts 921
-```
+Source-verified in Studio Edit mode:
 
-✅ 572 pass, 0 fail.
-
-## G101 script verification (LegacyUi + SkillsUi)
-
-Checked via `.Source` grep in Edit-mode Studio and confirmed in Play:
-
-| Feature | LegacyUi | SkillsUi |
+| Script | ≥14px MaxTextSize | onPaletteChanged |
 |---|---|---|
-| ModalBackdrop (syncs to frame.Visible) | ✅ line 31 | ✅ line 30 |
-| Close button 44×44 (UDim2.fromOffset(44,44)) | ✅ | ✅ |
-| D-pad focus trap (NextSelection* self-loop) | ✅ | ✅ |
-| Live palette (onPaletteChanged) | ✅ | ✅ |
-| Reduced motion snap (isReduced / Setting_reducedMotion) | ✅ | ✅ |
+| init.client (ShopUi) | ✅ (lines 254, 419, 538, 559, 713, 744, 840, 1834) | ✅ (line 790, 843) |
+| GarageInspect | ✅ | ✅ |
+
+**Result: VERIFIED** — ≥14px enforcement and live palette hooks present in both scripts.
+
+## G102 — Yard & Route Utility Screens Live Palette & ≥14px Text (`8c15e72b`)
+
+Source-verified in Studio Edit mode:
+
+| Script | onPaletteChanged |
+|---|---|
+| BuildUi | ✅ line 238 |
+| DecorUi | ✅ line 280 |
+| RouteUi | ✅ line 232 |
+| PlotAccessUi | ✅ |
+| PartsUi | ✅ |
+
+**Result: VERIFIED** — All 5 utility screens have live palette hooks.
+
+## G103 — HUD Notification & Ambient Banner Live Palette (`312efcd1`)
+
+Source-verified in Studio Edit mode:
+
+| Script | onPaletteChanged |
+|---|---|
+| GoalsBoard | ✅ |
+| HappeningBanner | ✅ line 43 |
+| TownPerks | ✅ |
+| CosmeticNext | ✅ |
+| DailyChip | ✅ |
+| ExploreHud | ✅ |
+| RegionWelcome | ✅ line 44 |
+| TrialUi | ✅ |
+
+**Result: VERIFIED** — All 8 HUD notification/ambient scripts have live palette hooks.
 
 ## Money-rule grep
 
@@ -56,21 +80,41 @@ Checked via `.Source` grep in Edit-mode Studio and confirmed in Play:
 grep -rn '\.money = ' src/ (outside Ledger/DataService/WorldService) → 0 hits ✅
 ```
 
-## DataStore access
+## Offline test suite
 
-DataStore access in Play: `true` (PlayerData_v1_TEST reachable, AutomaticRetry=true) ✅
-Players in session: 1 ✅
-No DataStore errors in console ✅
+```
+compile: 382 ok, 0 failed | require cycles: 0 | types: 0 new | all tests PASS ✅
+```
 
-## NOT COVERED this run (needs Parker's screen)
+## Console / Output (Play session)
 
-- Real 360×640 viewport resize (mobile layout)
-- Live UI panel open/close at 360px
-- Phone/controller input walkthrough
+- Errors: 0 ✅
+- Audio asset-type warnings (uiClick/toggle/celebrate/impact): 0 ✅
+- DataStore access (PlayerData_v1_TEST): true, AutomaticRetry=true ✅
+- Players in session: 1 ✅
+
+## NOT TESTED this run (needs Parker's screen / screen control)
+
+- Real viewport pixel size checks (MCP viewport is 1×1; listed under "Needs screen control")
+- Live UI panel open/close at 360×640 (colorblind toggle while panels open)
+- Phone/controller input walkthrough for Season 1 panels
 - DataStore rejoin round trip with real player data
 
-## Next suggested QA items
+## Needs screen control (Claude chat with screen control when Parker approves)
 
-- C98: Run offline test suite `python tools/run_tests.py --require-types` after any shared-system change
-- G102 (if Gemini queues it): verify live palette swap visible in-game with `GuiService.PreferredTextSize`
-- Mobile 360×640 panel check when Parker is on screen
+- G66/G90/G91: SeasonPassUi, QuestUi, CrewUi at 360×640/640×360/1920×1080 — verify ≥44px targets, ≥14px text, live palette swap
+- G82/G83: Gamepad D-pad through StatsUi → Skills/Legacy quick buttons; B dismisses TownPerks/GoalsBoard
+- G93: ConvoyUi/StatsUi gamepad — ModalBackdrop blocks HUD, D-pad trapped, B closes
+- G97: TradeUi/AuctionUi/ConvoyUi gamepad — ModalBackdrop + B-dismiss + ≥44px targets
+
+## Failures for lanes
+
+None — no failures this run.
+
+## Suggested next checks
+
+- G105 (Claude/Gemini): GameplayHUD live palette audit — JobsUi, RollUi, SettingsUi, ReportMenu, WinchUi
+- G106 (Gemini): Driving & overlay HUD live palette + reduced motion
+- G107 (Gemini): World marker/prompt/label contrast & live palette
+- G108 (Gemini): UiKit.enforce gamepad NextSelection* & B-dismiss completeness across remaining modals
+- C97 (ongoing): DevQA 17/17 — still all passing; no new server-side failures

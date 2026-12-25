@@ -1,1 +1,3 @@
-owner: none, since: 2026-12-25T00:45Z (UTC-06:00 / 00:40 UTC+00)
+# Roblox Studio Lock
+
+owner: none
