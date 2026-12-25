@@ -2,8 +2,8 @@
 
 Generated and visually verified contact sheets:
 - [icons_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/icons/icons_sheet.png) — 33 icons (28 core + 5 bespoke vehicles; `256x256` RGBA PNGs on a 7x5 sheet) from `tools/art/make_icons.py`
-- [badges_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/badges/badges_sheet.png) — 33 badges (`512x512` circular RGBA PNGs: 28 core + 5 Season 1 feature badges `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`) from `tools/art/make_badges.py`
-- [minimap_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/minimap/minimap_sheet.png) — 8 minimap/map markers (`128x128` RGBA PNGs) from `tools/art/make_minimap_icons.py`
+- [badges_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/badges/badges_sheet.png) — 33 badges (`512x512` circular RGBA PNGs: 28 core + 5 Season 1 feature badges `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss`; `9 px` symmetrical padding) from `tools/art/make_badges.py`
+- [minimap_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/minimap/minimap_sheet.png) — 8 minimap/map markers (`128x128` RGBA PNGs; `>= 12 px` padding) from `tools/art/make_minimap_icons.py`
 - Manifest: `assets/ui/icons/manifest.json`
 
 ## What Is Real (Meshy Art, Ready for Parker Upload)
@@ -23,10 +23,10 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
 - **Vehicles (`Config/Vehicles.luau`):** 5 bespoke vehicle silhouettes (`RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy` on row 4 of the 7x5 sheet).
 - **Badges (`Config/Badges.luau`):** All 33 circular `512x512` badges (`badge_<key>.png`: 28 core + 5 Season 1 `FEATURE_IDS`). Visually inspected: all 33 are distinct (`rush_hour` uses a stopwatch motif separate from `storm_chaser`; `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss` have dedicated Season 1 emblems).
 - **Minimap & map markers (`Minimap.client.luau`, `MapScreen.client.luau`):** All 8 `128x128` markers (`you`, `truck`, `dealer`, `yard`, `goal_star`, `wreck_dot`, `gold_wreck_dot`, `unknown`). Visually inspected: `dealer` renders as a crisp `$` on green.
-- **Map regions, legend & locked-frontier overlays (`MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, G20):** Generated under `assets/ui/map/` via `tools/art/make_map_art.py` (`assets/ui/map/manifest.json`):
-  - **Region icons (`256x256` RGBA):** `region_Westfield.png`, `region_Ironworks.png`, `region_PineRidge.png`, `region_CrusherQuarry.png`, `region_OldSmokey.png`, `region_Dustbowl.png`, `region_Bogwater.png` (all 7 non-secret regions; `WhiteoutValley` stays secret).
-  - **Locked-frontier overlays:** `zone_locked_overlay.png` (`256x256` hatched amber overlay with padlock) and `zone_lock_badge.png` (`128x128` padlock badge).
-  - **Map legend tiles (`128x128` RGBA):** `legend_you.png`, `legend_highway.png`, `legend_dirt_road.png`, `legend_open_zone.png`, `legend_locked_zone.png`, `legend_region_hub.png`, `legend_mystery.png`.
+- **Map regions, legend & locked-frontier overlays (`MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, G20, G127):** Generated under `assets/ui/map/` via `tools/art/make_map_art.py` (`assets/ui/map/manifest.json`) with padded rim/drop-shadow safe margins (`0` edge clipping):
+  - **Region icons (`256x256` RGBA):** `region_Westfield.png`, `region_Ironworks.png`, `region_PineRidge.png`, `region_CrusherQuarry.png`, `region_OldSmokey.png`, `region_Dustbowl.png`, `region_Bogwater.png` (all 7 non-secret regions; `11 px` symmetrical rim/shadow margins; `WhiteoutValley` stays secret).
+  - **Locked-frontier overlays:** `zone_locked_overlay.png` (`256x256` intentionally full-bleed hatched amber overlay with padlock) and `zone_lock_badge.png` (`128x128` padlock badge; `9 px` symmetrical margins).
+  - **Map legend tiles (`128x128` RGBA):** `legend_you.png`, `legend_highway.png`, `legend_dirt_road.png`, `legend_open_zone.png`, `legend_locked_zone.png`, `legend_region_hub.png`, `legend_mystery.png` (`>= 9 px` margins on all sides).
   - **Contact sheets:** [map_zones_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_zones_sheet.png) and [map_legend_sheet.png](file:///C:/Users/Parker/Documents/MotorTycoon/assets/ui/map/map_legend_sheet.png).
 
 ## Fallback Icon Mappings (G37)

@@ -108,18 +108,50 @@ def shade_256(im: Image.Image) -> Image.Image:
     return out
 
 
+def clamp_offset(pos: int, span: int, margin: int, total: int) -> int:
+    return max(margin, min(total - margin - span, pos))
+
+
 def finish_icon(im: Image.Image, path: str, target_px: int, add_rim: bool = True) -> Image.Image:
     im = shade_256(im)
+    canvas_px = im.size[0]
     if add_rim:
-        canvas_px = im.size[0]
-        sh = Image.new("RGBA", (canvas_px, canvas_px), (0, 0, 0, 0))
+        pad = 24 * S
+        work_px = canvas_px + 2 * pad
+        sh = Image.new("RGBA", (work_px, work_px), (0, 0, 0, 0))
         a0 = im.split()[3]
         blur = a0.filter(ImageFilter.GaussianBlur(8 * S))
-        sh.paste((0, 0, 0, 95), (0, 6 * S), blur)
+        a_work = Image.new("L", (work_px, work_px), 0)
+        a_work.paste(blur, (pad, pad))
+        sh.paste((0, 0, 0, 95), (0, 6 * S), a_work)
         rim = a0.filter(ImageFilter.MaxFilter(2 * 3 * S + 1)).point(lambda v: 255 if v > 40 else 0)
-        sh.paste((238, 242, 248, 255), (0, 0), rim)
-        sh.alpha_composite(im)
-        im = sh
+        sh.paste((238, 242, 248, 255), (pad, pad), rim)
+        sh.alpha_composite(im, (pad, pad))
+
+        # Keep every tile's rim and drop shadow inside a safe margin on the output PNG
+        # (>= 10 px on 256x256, >= 8 px on 128x128; +1 px guard absorbs Lanczos bleed).
+        out_margin = 10 if target_px >= 256 else 8
+        scale_factor = canvas_px // target_px
+        safe_margin = (out_margin + 1) * scale_factor
+        max_span = canvas_px - 2 * safe_margin
+        bbox = sh.getbbox()
+        out_im = Image.new("RGBA", (canvas_px, canvas_px), (0, 0, 0, 0))
+        if bbox:
+            cropped = sh.crop(bbox)
+            cw, ch = cropped.size
+            scale = min(1.0, max_span / max(1, cw), max_span / max(1, ch))
+            if scale < 1.0:
+                cropped = cropped.resize(
+                    (max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))),
+                    Image.LANCZOS,
+                )
+                cw, ch = cropped.size
+            orig_x = bbox[0] - pad + (int(round((cw * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else 0)
+            orig_y = bbox[1] - pad + (int(round((ch * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else 0)
+            dx = clamp_offset(orig_x, cw, safe_margin, canvas_px)
+            dy = clamp_offset(orig_y, ch, safe_margin, canvas_px)
+            out_im.alpha_composite(cropped, (dx, dy))
+        im = out_im
     small = im.resize((target_px, target_px), Image.LANCZOS)
     small.save(path)
     return small
@@ -343,9 +375,9 @@ def draw_legend_locked_zone(im: Image.Image, d: ImageDraw.ImageDraw):
 
 def draw_legend_region_hub(d: ImageDraw.ImageDraw):
     # Pin/shield representing a region badge
-    d.polygon([(u(128), u(218)), (u(66), u(146)), (u(66), u(52)), (u(190), u(52)), (u(190), u(146))], fill=(235, 186, 48), outline=DARK, width=u(10))
-    d.ellipse([u(96), u(82), u(160), u(146)], fill=DARK)
-    d.ellipse([u(110), u(96), u(146), u(132)], fill=LIGHT)
+    d.polygon([(u(128), u(211)), (u(66), u(139)), (u(66), u(45)), (u(190), u(45)), (u(190), u(139))], fill=(235, 186, 48), outline=DARK, width=u(10))
+    d.ellipse([u(96), u(75), u(160), u(139)], fill=DARK)
+    d.ellipse([u(110), u(89), u(146), u(125)], fill=LIGHT)
 
 
 def draw_legend_mystery(d: ImageDraw.ImageDraw):
