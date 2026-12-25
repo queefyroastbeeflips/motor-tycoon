@@ -1328,4 +1328,13 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(buildSrc, "MIN_READABLE_TEXT", 1, true) == nil,
 		"BuildUi clears 360x640 bottom-left thumb zone and enforces >= 14 px minimum text"
 	)
+
+	-- 19. G150: StatsUi PreferredTextSize scaling & D-pad scroll-into-view wiring.
+	local statsG150 = CLIENT_SOURCES["StatsUi.client.luau"] or ""
+	check(
+		string.find(statsG150, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(statsG150, "connectScrollIntoView(bodyScroll", 1, true) ~= nil
+			and string.find(statsG150, "connectScrollIntoView(badgeScroll", 1, true) ~= nil,
+		"StatsUi scales text/cells on PreferredTextSize and wires scrollIntoView on both scroll panels"
+	)
 end

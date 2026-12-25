@@ -87,3 +87,28 @@ local featureStats = BadgeHelper.buildStats({
 check(BadgeHelper.isEarned("rescuer", featureStats), "ach_rescuer unlocks rescuer badge")
 check(BadgeHelper.isEarned("skilled", featureStats), "ach_skilled unlocks skilled badge")
 check(not BadgeHelper.isEarned("crew_boss", featureStats), "unearned feature badge stays locked")
+
+-- G150: StatsUi live PreferredTextSize scaling & scrollIntoView contracts on badge/title/stats lists
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["StatsUi.client.luau"]) == "string" then
+	local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"]
+	check(
+		string.find(statsSrc, "ShopCardHelper.connectScrollIntoView(bodyScroll", 1, true) ~= nil
+			and string.find(
+					statsSrc,
+					"ShopCardHelper.connectScrollIntoView(badgeScroll",
+					1,
+					true
+				)
+				~= nil,
+		"G150: StatsUi connects scrollIntoView on bodyScroll and badgeScroll"
+	)
+	check(
+		string.find(statsSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(statsSrc, "applyTextScale()", 1, true) ~= nil
+			and string.find(statsSrc, "scaledCellH", 1, true) ~= nil,
+		"G150: StatsUi rescales tabs, cards, titles, and badge cells live on PreferredTextSize"
+	)
+end

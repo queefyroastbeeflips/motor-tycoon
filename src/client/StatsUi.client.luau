@@ -50,6 +50,7 @@ buttonCorner.Parent = button
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local BadgeHelper = require(script.Parent:WaitForChild("BadgeHelper"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local F = UiKit.FONTS
 button.Text = Strings.t("STATS_BUTTON")
 button.BackgroundColor3 = UiKit.PALETTE.BLUE
@@ -228,6 +229,7 @@ bodyScroll.Selectable = false
 bodyScroll.CanvasSize = UDim2.new()
 bodyScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 bodyScroll.Parent = frame
+ShopCardHelper.connectScrollIntoView(bodyScroll, false, 8)
 local bodyLayout = Instance.new("UIListLayout")
 bodyLayout.Padding = UDim.new(0, 8)
 bodyLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -556,6 +558,7 @@ badgeScroll.CanvasSize = UDim2.new()
 badgeScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 badgeScroll.Visible = false
 badgeScroll.Parent = frame
+ShopCardHelper.connectScrollIntoView(badgeScroll, false, 8)
 local badgeScrollLayout = Instance.new("UIListLayout")
 badgeScrollLayout.Padding = UDim.new(0, 8)
 badgeScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -625,8 +628,12 @@ local function applyBadgeGridMetrics()
 	local camera = Workspace.CurrentCamera
 	local viewportWidth = if camera then camera.ViewportSize.X else 1280
 	local metrics = BadgeHelper.gridMetrics(viewportWidth)
+	local scaledCellH = math.max(
+		metrics.cellHeight,
+		math.floor(metrics.cellHeight * math.max(1, UiKit.textScale() * 0.85) + 0.5)
+	)
 	badgeGrid.CellPadding = UDim2.fromOffset(metrics.padding, metrics.padding)
-	badgeGrid.CellSize = UDim2.new(1 / metrics.columns, -metrics.padding, 0, metrics.cellHeight)
+	badgeGrid.CellSize = UDim2.new(1 / metrics.columns, -metrics.padding, 0, scaledCellH)
 end
 
 do
@@ -1072,7 +1079,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		emblem.TextTransparency = if detail.earned then 0 else 0.55
 		emblem.Parent = iconBox
 		local embLim = Instance.new("UITextSizeConstraint")
-		embLim.MaxTextSize = 16
+		embLim.MaxTextSize = math.max(16, UiKit.fontSize(16))
 		embLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		embLim.Parent = emblem
 	end
@@ -1094,7 +1101,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		round(lockPill, 4)
 		addStroke(lockPill, vis.frameColor, 1, 0.4)
 		local lockLim = Instance.new("UITextSizeConstraint")
-		lockLim.MaxTextSize = 10
+		lockLim.MaxTextSize = math.max(10, math.min(14, UiKit.fontSize(10)))
 		lockLim.MinTextSize = 8
 		lockLim.Parent = lockPill
 	end
@@ -1107,7 +1114,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLbl.Text = meta.title
 	local nameLim = Instance.new("UITextSizeConstraint")
-	nameLim.MaxTextSize = UiKit.MIN_READABLE_TEXT
+	nameLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(UiKit.MIN_READABLE_TEXT))
 	nameLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	nameLim.Parent = nameLbl
 
@@ -1119,7 +1126,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	descLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	descLbl.Text = meta.description
 	local descLim = Instance.new("UITextSizeConstraint")
-	descLim.MaxTextSize = 11
+	descLim.MaxTextSize = math.max(11, math.min(16, UiKit.fontSize(11)))
 	descLim.MinTextSize = 9
 	descLim.Parent = descLbl
 
@@ -1145,7 +1152,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	progLbl.TextScaled = true
 	progLbl.Text = detail.label
 	local progLim = Instance.new("UITextSizeConstraint")
-	progLim.MaxTextSize = 11
+	progLim.MaxTextSize = math.max(11, math.min(15, UiKit.fontSize(11)))
 	progLim.MinTextSize = 9
 	progLim.Parent = progLbl
 end
@@ -1233,10 +1240,11 @@ render = function(state: any)
 			if #titles == 0 then
 				addMessageRow(Strings.t("TITLES_EMPTY"), pal.MUTED, false)
 			else
+				local titleRowH = math.max(44, UiKit.fontSize(26) + 16)
 				for i, title in titles do
 					local row = Instance.new("TextButton")
 					row.LayoutOrder = i
-					row.Size = UDim2.new(1, 0, 0, 44)
+					row.Size = UDim2.new(1, 0, 0, titleRowH)
 					row.AutoButtonColor = title.earned
 					row.BackgroundColor3 = if title.id == state.selected
 						then pal.GREEN
@@ -1263,7 +1271,7 @@ render = function(state: any)
 					row:SetAttribute("TitleId", title.id)
 					row.Parent = list
 					local rowLimit = Instance.new("UITextSizeConstraint")
-					rowLimit.MaxTextSize = 15
+					rowLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
 					rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 					rowLimit.Parent = row
 					round(row, 6)
@@ -1473,3 +1481,40 @@ end
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
+
+local function setMax(inst: GuiObject, basePx: number)
+	local lim = inst:FindFirstChildOfClass("UITextSizeConstraint")
+	if lim then
+		lim.MaxTextSize = math.max(basePx, UiKit.fontSize(basePx))
+	end
+end
+
+local function applyTextScale()
+	button.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
+	close.TextSize = math.clamp(UiKit.fontSize(22), UiKit.MIN_READABLE_TEXT, 26)
+	setMax(titleLabel, 22)
+	setMax(stats, 14)
+	setMax(statsTabBtn, 16)
+	setMax(badgesTabBtn, 16)
+	setMax(badgeSummaryText, 14)
+	setMax(seasonHeaderLabel, 14)
+	for _, value in cardValues do
+		setMax(value, 24)
+	end
+	for _, caption in cardCaptions do
+		setMax(caption, UiKit.MIN_READABLE_TEXT)
+	end
+	local cardCellH = math.max(60, UiKit.fontSize(42) + 14)
+	cardGrid.CellSize = UDim2.new(0.333, -6, 0, cardCellH)
+	cards.Size = UDim2.new(1, -8, 0, math.max(196, (cardCellH + 8) * 3 - 8))
+	local quickPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	skillsQuickBtn.TextSize = quickPx
+	legacyQuickBtn.TextSize = quickPx
+	applyBadgeGridMetrics()
+	if frame.Visible then
+		render(lastState)
+	end
+end
+
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
