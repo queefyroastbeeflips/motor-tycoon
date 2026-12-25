@@ -568,4 +568,10 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) 
 				~= nil,
 		"init.client.luau Pin and Close buttons are >= 44x44 px"
 	)
+	check(
+		string.find(initSrc, "UiKit.wireFeedback(closeButton", 1, true) ~= nil
+			and string.find(initSrc, "closeButton.NextSelectionDown", 1, true) ~= nil
+			and string.find(initSrc, "resetEmptyBtn.NextSelectionUp", 1, true) ~= nil,
+		"init.client.luau Shop closeButton wires SFX and NextSelection* across filters and reset"
+	)
 end

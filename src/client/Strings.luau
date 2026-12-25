@@ -267,6 +267,7 @@ Strings.TEXT = {
 	PASS_LOAD_ERROR = "Could not load Pass rewards. Please try again.",
 	CONTRACT_EMPTY = "No active contracts right now. Check back soon.",
 	CONTRACT_LOAD_ERROR = "Could not load contracts. Please try again.",
+	CONTRACT_TITLE = "Contract Board",
 	STARTER_HOW_TO_PLAY = "HOW TO PLAY",
 	STARTER_WELCOME = "WELCOME TO MOTOR TYCOON",
 	STARTER_TAGLINE = "Turn junk into money, then into a bigger yard and better trucks.",

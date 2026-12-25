@@ -1185,4 +1185,31 @@ if type(CLIENT_SOURCES) == "table" then
 			boardName .. " stays non-modal (Selectable/Active false) with >= 14 px text"
 		)
 	end
+
+	-- 16. G117: ShopUi, GaragePanel, and ContractsUi 360x640 fit, empty state, NextSelection* & gamepad focus return.
+	local initSrc = CLIENT_SOURCES["init.client.luau"] or ""
+	check(
+		UiKit.fitRect(360, 640, 460, 380).fitsSafeArea == true
+			and UiKit.fitRect(360, 640, 420, 330).fitsSafeArea == true,
+		"ShopFrame (460x380) and ContractFrame (420x330) fit 360x640 mobile safe area"
+	)
+	check(
+		string.find(initSrc, "EmptyContractsCard", 1, true) ~= nil
+			and string.find(initSrc, 'Strings.t("CONTRACT_EMPTY")', 1, true) ~= nil,
+		"ContractsUi renders EmptyContractsCard with CONTRACT_EMPTY when #contractRows == 0"
+	)
+	check(
+		string.find(initSrc, "UiKit.wireFeedback(contractClose", 1, true) ~= nil
+			and string.find(initSrc, "UiKit.wireFeedback(closeButton", 1, true) ~= nil
+			and string.find(initSrc, "chip.NextSelectionDown", 1, true) ~= nil
+			and string.find(initSrc, "contractClose.NextSelectionDown", 1, true) ~= nil,
+		"ShopUi and ContractsUi wire close SFX and D-pad NextSelection* links"
+	)
+	if type(ALL_SOURCES) == "table" and type(ALL_SOURCES["GarageInspect.luau"]) == "string" then
+		local garageSrc = ALL_SOURCES["GarageInspect.luau"]
+		check(
+			string.find(garageSrc, "GuiService.SelectedObject = button", 1, true) ~= nil,
+			"GarageInspect restores gamepad focus to HUD Garage toggle button on panel hide"
+		)
+	end
 end

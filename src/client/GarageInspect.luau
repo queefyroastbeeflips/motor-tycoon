@@ -2062,6 +2062,13 @@ function GarageInspect.mount(panel: Frame, button: TextButton)
 		else
 			priorRatiosByBody[body] = nil
 			panelScale.Scale = 1
+			if
+				button
+				and button.Visible
+				and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			then
+				GuiService.SelectedObject = button
+			end
 		end
 	end)
 

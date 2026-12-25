@@ -273,6 +273,7 @@ do
 	limit.MaxTextSize = 22
 	limit.Parent = closeButton
 end
+UiKit.wireFeedback(closeButton, "click")
 
 local filterBar = Instance.new("ScrollingFrame")
 filterBar.Name = "ShopFilterBar"
@@ -392,6 +393,8 @@ local function renderShop(shopId: string)
 		activeShopFilter = "all"
 	end
 
+	local chipButtons: { TextButton } = {}
+	local activeChipBtn: TextButton? = nil
 	for idx, def in filterDefs do
 		local isSelected = def.key == activeShopFilter
 		local pal = UiKit.PALETTE
@@ -426,8 +429,15 @@ local function renderShop(shopId: string)
 				renderShop(shopId)
 			end
 		end)
+		table.insert(chipButtons, chip)
+		if isSelected then
+			activeChipBtn = chip
+		end
 	end
 
+	type ShopRowFocus = { order: number, btn: TextButton }
+	local cardFocusRows: { ShopRowFocus } = {}
+	local resetEmptyBtn: TextButton? = nil
 	local rowIndex = 0
 	local shownCount = 0
 	for _, item in visibleCatalog do
@@ -658,6 +668,7 @@ local function renderShop(shopId: string)
 				end
 			end)
 		end
+		table.insert(cardFocusRows, { order = row.LayoutOrder, btn = buy })
 	end
 	local summary = ShopCardHelper.summarizeVisible(#visibleCatalog, shownCount, activeShopFilter)
 	shopCount.Text = summary.countText
@@ -718,7 +729,42 @@ local function renderShop(shopId: string)
 				activeShopFilter = "all"
 				renderShop(shopId)
 			end)
+			resetEmptyBtn = resetBtn
 		end
+	end
+
+	-- Wire D-pad NextSelection* cleanly across closeButton, filter chips, and sorted shop rows / reset CTA.
+	table.sort(cardFocusRows, function(a, b)
+		return a.order < b.order
+	end)
+	local firstBodyBtn: TextButton? = if #cardFocusRows > 0
+		then cardFocusRows[1].btn
+		else resetEmptyBtn
+	for idx, chip in chipButtons do
+		chip.NextSelectionUp = closeButton
+		chip.NextSelectionDown = firstBodyBtn or chip
+		chip.NextSelectionLeft = if idx > 1 then chipButtons[idx - 1] else chip
+		chip.NextSelectionRight = if idx < #chipButtons then chipButtons[idx + 1] else closeButton
+	end
+	closeButton.NextSelectionUp = closeButton
+	closeButton.NextSelectionDown = activeChipBtn or chipButtons[1] or firstBodyBtn or closeButton
+	closeButton.NextSelectionLeft = if #chipButtons > 0
+		then chipButtons[#chipButtons]
+		else closeButton
+	closeButton.NextSelectionRight = closeButton
+	for idx, entry in cardFocusRows do
+		local b = entry.btn
+		b.NextSelectionUp = if idx > 1
+			then cardFocusRows[idx - 1].btn
+			else (activeChipBtn or chipButtons[1] or closeButton)
+		b.NextSelectionDown = if idx < #cardFocusRows then cardFocusRows[idx + 1].btn else b
+		b.NextSelectionRight = b
+	end
+	if resetEmptyBtn then
+		resetEmptyBtn.NextSelectionUp = activeChipBtn or chipButtons[1] or closeButton
+		resetEmptyBtn.NextSelectionDown = resetEmptyBtn
+		resetEmptyBtn.NextSelectionLeft = resetEmptyBtn
+		resetEmptyBtn.NextSelectionRight = resetEmptyBtn
 	end
 
 	-- This week's counter gossip, last in the list (display only; destroyed with the other rows on the next render).
@@ -1538,13 +1584,14 @@ end)
 local Materials = require(Config:WaitForChild("Materials"))
 
 local contractFrame = Instance.new("Frame")
+contractFrame.Name = "ContractPanel"
 contractFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 contractFrame.Position = UDim2.fromScale(0.5, 0.5)
 contractFrame.Size = UDim2.fromOffset(420, 330)
-contractFrame.BackgroundColor3 = Color3.fromRGB(32, 34, 40)
+contractFrame.BackgroundColor3 = P.INK
 contractFrame.Visible = false
 contractFrame.Parent = gui
-panelLook(contractFrame)
+local contractStroke = panelLook(contractFrame)
 local contractCorner = Instance.new("UICorner")
 contractCorner.CornerRadius = UDim.new(0, 10)
 contractCorner.Parent = contractFrame
@@ -1554,16 +1601,18 @@ contractTitle.Size = UDim2.new(1, -60, 0, 44)
 contractTitle.Position = UDim2.fromOffset(12, 4)
 contractTitle.BackgroundTransparency = 1
 contractTitle.TextXAlignment = Enum.TextXAlignment.Left
-contractTitle.TextColor3 = Color3.fromRGB(255, 205, 60)
+contractTitle.TextColor3 = P.GOLD
 contractTitle.TextScaled = true
-contractTitle.Font = Enum.Font.GothamBlack
-contractTitle.Text = "Contract Board"
+contractTitle.Font = F.TITLE
+contractTitle.Text = Strings.t("CONTRACT_TITLE")
 contractTitle.Parent = contractFrame
 local contractTitleLimit = Instance.new("UITextSizeConstraint")
 contractTitleLimit.MaxTextSize = 24
+contractTitleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 contractTitleLimit.Parent = contractTitle
 
 local contractClose = Instance.new("TextButton")
+contractClose.Name = "Close"
 contractClose.Size = UDim2.fromOffset(44, 44)
 contractClose.Position = UDim2.new(1, -50, 0, 4)
 contractClose.BackgroundColor3 = P.RED
@@ -1580,6 +1629,7 @@ do
 	limit.MaxTextSize = 22
 	limit.Parent = contractClose
 end
+UiKit.wireFeedback(contractClose, "click")
 contractClose.Activated:Connect(function()
 	contractFrame.Visible = false
 end)
@@ -1606,6 +1656,7 @@ local function formatTime(seconds: number): string
 end
 
 local function renderContracts()
+	local pal = UiKit.PALETTE
 	local selected = GuiService.SelectedObject
 	local keep = if selected and selected:IsDescendantOf(contractList) then selected.Name else nil
 	for _, child in contractList:GetChildren() do
@@ -1613,6 +1664,42 @@ local function renderContracts()
 			child:Destroy()
 		end
 	end
+	if #contractRows == 0 then
+		local emptyCard = Instance.new("Frame")
+		emptyCard.Name = "EmptyContractsCard"
+		emptyCard.Size = UDim2.new(1, -6, 0, 84)
+		emptyCard.BackgroundColor3 = pal.CARD
+		emptyCard.Parent = contractList
+		local ecCorner = Instance.new("UICorner")
+		ecCorner.CornerRadius = UDim.new(0, 8)
+		ecCorner.Parent = emptyCard
+		local ecStroke = Instance.new("UIStroke")
+		ecStroke.Thickness = 1
+		ecStroke.Color = pal.GOLD
+		ecStroke.Transparency = 0.4
+		ecStroke.Parent = emptyCard
+		local ecLabel = Instance.new("TextLabel")
+		ecLabel.Position = UDim2.fromOffset(12, 10)
+		ecLabel.Size = UDim2.new(1, -24, 1, -20)
+		ecLabel.BackgroundTransparency = 1
+		ecLabel.TextWrapped = true
+		ecLabel.TextScaled = true
+		ecLabel.TextXAlignment = Enum.TextXAlignment.Left
+		ecLabel.Font = F.BODY
+		ecLabel.TextColor3 = pal.TEXT
+		ecLabel.Text = Strings.t("CONTRACT_EMPTY")
+		ecLabel.Parent = emptyCard
+		local ecLimit = Instance.new("UITextSizeConstraint")
+		ecLimit.MaxTextSize = 15
+		ecLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		ecLimit.Parent = ecLabel
+		contractClose.NextSelectionUp = contractClose
+		contractClose.NextSelectionDown = contractClose
+		contractClose.NextSelectionLeft = contractClose
+		contractClose.NextSelectionRight = contractClose
+		return
+	end
+	local deliverButtons: { TextButton } = {}
 	local elapsed = math.floor(os.clock() - contractStamp)
 	for index, row in contractRows do
 		local def = Materials[row.materialId]
@@ -1623,7 +1710,7 @@ local function renderContracts()
 
 		local frame = Instance.new("Frame")
 		frame.Size = UDim2.new(1, -6, 0, 78)
-		frame.BackgroundColor3 = Color3.fromRGB(46, 52, 66)
+		frame.BackgroundColor3 = pal.CARD
 		frame.Parent = contractList
 		local frameCorner = Instance.new("UICorner")
 		frameCorner.CornerRadius = UDim.new(0, 8)
@@ -1636,39 +1723,40 @@ local function renderContracts()
 			label.Size = UDim2.new(1, -138, 0, height)
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextColor3 = pal.TEXT
 			label.TextScaled = true
 			label.Font = font
 			label.Parent = frame
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = size
+			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			limit.Parent = label
 			return label
 		end
-		line(8, 22, 17, Enum.Font.GothamBold).Text =
+		line(8, 22, 17, F.BOLD).Text =
 			string.format("%d x %s", row.qty, if def then def.displayName else row.materialId)
-		local pay = line(32, 20, 17, Enum.Font.GothamBlack)
-		pay.TextColor3 = Color3.fromRGB(255, 205, 60)
+		local pay = line(32, 20, 17, F.TITLE)
+		pay.TextColor3 = pal.GOLD
 		pay.Text = "$" .. row.reward
-		local sub = line(54, 18, 14, Enum.Font.Gotham)
-		sub.TextColor3 = Color3.fromRGB(170, 175, 190)
+		local sub = line(54, 18, 14, F.REGULAR)
+		sub.TextColor3 = pal.MUTED
 		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
 		if left <= 0 then
 			sub.Text = string.format("You have %d  |  expired", haveNumber)
-			sub.TextColor3 = Color3.fromRGB(220, 110, 110)
+			sub.TextColor3 = pal.ERROR
 		elseif left < 60 then
-			sub.TextColor3 = Color3.fromRGB(240, 170, 90)
+			sub.TextColor3 = pal.WARN_TEXT
 		end
 		local deliver = Instance.new("TextButton")
 		deliver.Size = UDim2.fromOffset(110, 56)
 		deliver.Position = UDim2.new(1, -118, 0, 11)
-		deliver.TextColor3 = Color3.new(1, 1, 1)
+		deliver.TextColor3 = pal.TEXT
 		deliver.TextScaled = true
 		deliver.Text = if left <= 0
 			then "Expired"
 			elseif canDeliver then "Deliver"
 			else string.format("Need %d", row.qty - haveNumber)
-		deliver.Font = Enum.Font.GothamBold
+		deliver.Font = F.BOLD
 		deliver.Name = "Deliver" .. index
 		deliver.Parent = frame
 		local deliverRound = Instance.new("UICorner")
@@ -1676,21 +1764,47 @@ local function renderContracts()
 		deliverRound.Parent = deliver
 		local deliverLimit = Instance.new("UITextSizeConstraint")
 		deliverLimit.MaxTextSize = 20
+		deliverLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		deliverLimit.Parent = deliver
 		if keep == deliver.Name then
 			GuiService.SelectedObject = deliver
 		end
 		if canDeliver and left > 0 then
-			deliver.BackgroundColor3 = Color3.fromRGB(50, 140, 80)
+			deliver.BackgroundColor3 = pal.GREEN
+			UiKit.wireFeedback(deliver, "click")
 			deliver.Activated:Connect(function()
 				Remotes.get("DeliverContract"):FireServer(index)
 			end)
 		else
-			deliver.BackgroundColor3 = Color3.fromRGB(85, 85, 90)
+			deliver.BackgroundColor3 = pal.DISABLED
 			deliver.AutoButtonColor = false
+			UiKit.wireFeedback(deliver, "error")
 		end
+		table.insert(deliverButtons, deliver)
+	end
+	contractClose.NextSelectionUp = contractClose
+	contractClose.NextSelectionRight = contractClose
+	contractClose.NextSelectionLeft = deliverButtons[1] or contractClose
+	contractClose.NextSelectionDown = deliverButtons[1] or contractClose
+	for idx, dBtn in deliverButtons do
+		dBtn.NextSelectionUp = if idx > 1 then deliverButtons[idx - 1] else contractClose
+		dBtn.NextSelectionDown = if idx < #deliverButtons then deliverButtons[idx + 1] else dBtn
+		dBtn.NextSelectionLeft = contractClose
+		dBtn.NextSelectionRight = dBtn
 	end
 end
+
+UiKit.onPaletteChanged(function()
+	local pal = UiKit.PALETTE
+	contractFrame.BackgroundColor3 = pal.INK
+	contractStroke.Color = pal.GOLD
+	contractTitle.TextColor3 = pal.GOLD
+	contractClose.BackgroundColor3 = pal.RED
+	contractClose.TextColor3 = pal.TEXT
+	if contractFrame.Visible then
+		renderContracts()
+	end
+end)
 
 Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) ~= "table" then
@@ -1703,6 +1817,7 @@ Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
 	contractRows = s.contracts
 	contractStamp = os.clock()
 	if s.open == true then
+		renderContracts()
 		contractFrame.Visible = true
 	end
 	if contractFrame.Visible then
