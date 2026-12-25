@@ -27,14 +27,28 @@ RARITY_NAMES = {
 }
 
 RARITY_BORDER = {
-    0: (95, 105, 125),
-    1: (130, 140, 155),
+    0: (126, 136, 152),
+    1: (150, 160, 175),
     2: (65, 175, 95),
-    3: (60, 130, 230),
-    4: (170, 90, 230),
+    3: (68, 140, 240),
+    4: (178, 102, 238),
     5: (255, 170, 30),
     6: (255, 80, 120),
 }
+
+COLORBLIND_RARITY_BORDER = {
+    0: (126, 136, 152),
+    1: (145, 155, 170),
+    2: (0, 168, 150),
+    3: (70, 150, 240),
+    4: (185, 130, 245),
+    5: (245, 200, 55),
+    6: (230, 95, 45),
+}
+
+MIN_LUMINANCE_CONTRAST = 4.0
+CARD_BG_RGB = (36, 41, 52)
+INK_BG_RGB = (24, 28, 36)
 
 SKINS = [
     ("base_red", "Fire Red", "base", 0, (190, 45, 45), "gloss", None, None),
@@ -109,9 +123,27 @@ def clamp_rgb(r, g, b):
     return (max(0, min(255, int(r))), max(0, min(255, int(g))), max(0, min(255, int(b))))
 
 
+def srgb_to_linear(channel):
+    x = channel / 255.0
+    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb):
+    r, g, b = (srgb_to_linear(c) for c in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(rgb_a, rgb_b):
+    la, lb = luminance(rgb_a), luminance(rgb_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def render_swatch(skin_tuple, out_dir):
     sid, name, group, rarity, rgb, finish, stripe, glow = skin_tuple
     size = 256
+    ss = 4
+    n = size * ss
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     body = Image.new("RGBA", (size, size), (*rgb, 255))
     px = body.load()
@@ -156,36 +188,57 @@ def render_swatch(skin_tuple, out_dir):
                 continue
             px[x, y] = (*clamp_rgb(r, g, b), 255)
 
-    d = ImageDraw.Draw(body)
+    # 4x supersampled AA overlay for stars, cracks, diagonal racing stripe, mask & border
+    hi_overlay = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hi_overlay)
     if sid == "m_galaxy":
         for _ in range(42):
-            sx, sy = rng.randint(24, 232), rng.randint(24, 232)
-            sr = rng.choice([1, 2, 3])
-            d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(245, 248, 255, 240))
+            sx, sy = rng.randint(24, 232) * ss, rng.randint(24, 232) * ss
+            sr = rng.choice([1, 2, 3]) * ss
+            hd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(245, 248, 255, 240))
     elif sid == "m_lava":
         for _ in range(6):
-            pts = [(rng.randint(24, 232), rng.randint(24, 232)) for _ in range(4)]
-            d.line(pts, fill=(255, 115, 25, 235), width=4)
+            pts = [(rng.randint(24, 232) * ss, rng.randint(24, 232) * ss) for _ in range(4)]
+            hd.line(pts, fill=(255, 115, 25, 235), width=4 * ss)
     elif stripe:
-        # Clean diagonal racing/accent stripe
-        d.polygon([(142, 0), (186, 0), (114, size), (70, size)], fill=(*stripe, 240))
+        hd.polygon(
+            [(142 * ss, 0), (186 * ss, 0), (114 * ss, n), (70 * ss, n)],
+            fill=(*stripe, 240),
+        )
+    if sid in ("m_galaxy", "m_lava") or stripe:
+        body.alpha_composite(hi_overlay.resize((size, size), Image.LANCZOS))
 
-    # Rounded mask + rarity border ring
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([14, 14, size - 14, size - 14], radius=34, fill=255)
+    hi_mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(hi_mask).rounded_rectangle(
+        [14 * ss, 14 * ss, (size - 14) * ss, (size - 14) * ss], radius=34 * ss, fill=255
+    )
+    mask = hi_mask.resize((size, size), Image.LANCZOS)
     im.paste(body, (0, 0), mask)
 
     border_col = glow or RARITY_BORDER[rarity]
-    od = ImageDraw.Draw(im)
-    od.rounded_rectangle([14, 14, size - 14, size - 14], radius=34, outline=(*border_col, 255), width=7)
+    hi_border = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    ImageDraw.Draw(hi_border).rounded_rectangle(
+        [14 * ss, 14 * ss, (size - 14) * ss, (size - 14) * ss],
+        radius=34 * ss,
+        outline=(*border_col, 255),
+        width=7 * ss,
+    )
+    im.alpha_composite(hi_border.resize((size, size), Image.LANCZOS))
 
-    # Bottom finish tag pill
+    # Bottom finish tag pill (>= 4:1 luminance contrast text + subtle rim)
+    od = ImageDraw.Draw(im)
     font = load_font(18, bold=True)
     tag = finish.upper()
     tw = od.textlength(tag, font=font)
     px0 = int(size * 0.5 - tw * 0.5 - 12)
     px1 = int(size * 0.5 + tw * 0.5 + 12)
-    od.rounded_rectangle([px0, size - 52, px1, size - 24], radius=10, fill=(20, 24, 32, 215))
+    od.rounded_rectangle(
+        [px0, size - 52, px1, size - 24],
+        radius=10,
+        fill=(20, 24, 32, 232),
+        outline=(*border_col, 190),
+        width=1,
+    )
     od.text((size * 0.5, size - 38), tag, font=font, fill=(246, 246, 240, 255), anchor="mm")
 
     fname = f"swatch_{sid}.png"
@@ -195,35 +248,73 @@ def render_swatch(skin_tuple, out_dir):
 
 def render_decal(did, label, out_dir):
     size = 256
-    im = Image.new("RGBA", (size, size), (28, 32, 42, 255))
-    d = ImageDraw.Draw(im)
+    s = 4
+    n = size * s
+    hi = Image.new("RGBA", (n, n), (28, 32, 42, 255))
+    hd = ImageDraw.Draw(hi)
     if did == "decal_racing_double":
-        d.rectangle([86, 18, 118, size - 18], fill=(242, 240, 230, 255))
-        d.rectangle([138, 18, 170, size - 18], fill=(242, 240, 230, 255))
+        hd.rectangle([86 * s, 18 * s, 118 * s, (size - 18) * s], fill=(242, 240, 230, 255))
+        hd.rectangle([138 * s, 18 * s, 170 * s, (size - 18) * s], fill=(242, 240, 230, 255))
     elif did == "decal_hazard_chevron":
-        for offset in range(-size, size * 2, 48):
-            pts = [(offset, 0), (offset + 24, 0), (offset - 120, size), (offset - 144, size)]
-            d.polygon(pts, fill=(255, 195, 35, 255))
+        for offset in range(-n, n * 2, 48 * s):
+            pts = [
+                (offset, 0),
+                (offset + 24 * s, 0),
+                (offset - 120 * s, n),
+                (offset - 144 * s, n),
+            ]
+            hd.polygon(pts, fill=(255, 195, 35, 255))
     elif did == "decal_twotone_roof":
-        d.rounded_rectangle([32, 32, size - 32, size - 32], radius=24, fill=(240, 236, 224, 255))
-        d.rounded_rectangle([54, 54, size - 54, size - 54], radius=16, fill=(170, 60, 40, 255))
+        hd.rounded_rectangle(
+            [32 * s, 32 * s, (size - 32) * s, (size - 32) * s],
+            radius=24 * s,
+            fill=(240, 236, 224, 255),
+        )
+        hd.rounded_rectangle(
+            [54 * s, 54 * s, (size - 54) * s, (size - 54) * s],
+            radius=16 * s,
+            fill=(170, 60, 40, 255),
+        )
     elif did == "decal_guild_emblem":
-        d.polygon([(128, 34), (206, 70), (190, 166), (128, 222), (66, 166), (50, 70)], fill=(40, 90, 60, 255), outline=(212, 175, 55, 255), width=8)
-        d.ellipse([96, 94, 160, 158], fill=(255, 205, 60, 255))
+        outer_shield = [
+            (128 * s, 26 * s),
+            (214 * s, 66 * s),
+            (196 * s, 170 * s),
+            (128 * s, 230 * s),
+            (60 * s, 170 * s),
+            (42 * s, 66 * s),
+        ]
+        inner_shield = [
+            (128 * s, 38 * s),
+            (202 * s, 74 * s),
+            (186 * s, 162 * s),
+            (128 * s, 214 * s),
+            (70 * s, 162 * s),
+            (54 * s, 74 * s),
+        ]
+        hd.polygon(outer_shield, fill=(212, 175, 55, 255))
+        hd.polygon(inner_shield, fill=(40, 90, 60, 255))
+        hd.ellipse([96 * s, 94 * s, 160 * s, 158 * s], fill=(255, 205, 60, 255))
     elif did == "decal_star_sprinkle":
         rng = random.Random(did)
         for _ in range(40):
-            x, y = rng.randint(24, size - 24), rng.randint(24, size - 24)
-            r = rng.choice([2, 3, 5])
-            d.ellipse([x - r, y - r, x + r, y + r], fill=(160, 235, 255, 245))
+            x, y = rng.randint(24, size - 24) * s, rng.randint(24, size - 24) * s
+            r = rng.choice([2, 3, 5]) * s
+            hd.ellipse([x - r, y - r, x + r, y + r], fill=(160, 235, 255, 245))
     elif did == "decal_crack_ember":
-        d.line([(28, 42), (96, 110), (74, 170), (144, 224)], fill=(255, 110, 20, 255), width=10)
-        d.line([(160, 32), (132, 98), (202, 152), (220, 212)], fill=(255, 185, 55, 255), width=6)
+        hd.line(
+            [(28 * s, 42 * s), (96 * s, 110 * s), (74 * s, 170 * s), (144 * s, 224 * s)],
+            fill=(255, 110, 20, 255),
+            width=10 * s,
+            joint="curve",
+        )
+        hd.line(
+            [(160 * s, 32 * s), (132 * s, 98 * s), (202 * s, 152 * s), (220 * s, 212 * s)],
+            fill=(255, 185, 55, 255),
+            width=6 * s,
+            joint="curve",
+        )
     elif did == "decal_flames_side":
-        s = 4
-        hi = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
-        hd = ImageDraw.Draw(hi)
-
         def quad_arc(p0, p1, p2, steps=18):
             pts = []
             for i in range(steps + 1):
@@ -265,30 +356,30 @@ def render_decal(did, label, out_dir):
         hd.polygon(outer_pts, fill=(232, 54, 24, 255))
         hd.polygon(mid_pts, fill=(255, 162, 30, 255))
         hd.polygon(core_pts, fill=(255, 232, 140, 255))
-        im.alpha_composite(hi.resize((size, size), Image.LANCZOS))
     elif did == "decal_number_roundel":
-        s = 4
-        n = size * s
-        hi = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        hd = ImageDraw.Draw(hi)
-        # Twin cream pinstripes flanking a crimson speedway band
         hd.rectangle([56, 416, n - 56, 430], fill=(242, 236, 220, 255))
         hd.rectangle([56, 438, n - 56, 586], fill=(195, 42, 42, 255))
         hd.rectangle([56, 594, n - 56, 608], fill=(242, 236, 220, 255))
-        # Outer dark ink + crimson ring + cream roundel disc
         cx, cy = n // 2, n // 2
         hd.ellipse([cx - 356, cy - 356, cx + 356, cy + 356], fill=(24, 28, 36, 255))
         hd.ellipse([cx - 340, cy - 340, cx + 340, cy + 340], fill=(215, 52, 42, 255))
         hd.ellipse([cx - 314, cy - 314, cx + 314, cy + 314], fill=(244, 240, 228, 255))
         hd.ellipse([cx - 286, cy - 286, cx + 286, cy + 286], outline=(24, 28, 36, 255), width=12)
         hd.text((cx, cy + 12), "07", font=load_font(360, bold=True), fill=(24, 28, 36, 255), anchor="mm")
-        im.alpha_composite(hi.resize((size, size), Image.LANCZOS))
 
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([14, 14, size - 14, size - 14], radius=28, fill=255)
-    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    out.paste(im, (0, 0), mask)
-    ImageDraw.Draw(out).rounded_rectangle([14, 14, size - 14, size - 14], radius=28, outline=(255, 205, 60, 200), width=5)
+    hi_mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(hi_mask).rounded_rectangle(
+        [14 * s, 14 * s, (size - 14) * s, (size - 14) * s], radius=28 * s, fill=255
+    )
+    hi_out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    hi_out.paste(hi, (0, 0), hi_mask)
+    ImageDraw.Draw(hi_out).rounded_rectangle(
+        [14 * s, 14 * s, (size - 14) * s, (size - 14) * s],
+        radius=28 * s,
+        outline=(255, 205, 60, 220),
+        width=5 * s,
+    )
+    out = hi_out.resize((size, size), Image.LANCZOS)
     fname = f"{did}.png"
     out.save(os.path.join(out_dir, fname))
     return fname, out
@@ -296,15 +387,22 @@ def render_decal(did, label, out_dir):
 
 def render_plate(pid, title, code, subtitle, bg, fg, out_dir):
     w, h = 512, 256
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([14, 24, w - 14, h - 24], radius=24, fill=(*bg, 255), outline=(*fg, 255), width=8)
-    # Bolt holes
-    for bx in (44, w - 44):
-        for by in (52, h - 52):
-            d.ellipse([bx - 8, by - 8, bx + 8, by + 8], fill=(80, 86, 98, 255))
-    d.text((w * 0.5, 62), subtitle, font=load_font(26, bold=True), fill=(*fg, 255), anchor="mm")
-    d.text((w * 0.5, 146), code, font=load_font(78, bold=True), fill=(*fg, 255), anchor="mm")
+    s = 4
+    hi = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hi)
+    hd.rounded_rectangle(
+        [14 * s, 24 * s, (w - 14) * s, (h - 24) * s],
+        radius=24 * s,
+        fill=(*bg, 255),
+        outline=(*fg, 255),
+        width=8 * s,
+    )
+    for bx in (44 * s, (w - 44) * s):
+        for by in (52 * s, (h - 52) * s):
+            hd.ellipse([bx - 8 * s, by - 8 * s, bx + 8 * s, by + 8 * s], fill=(80, 86, 98, 255))
+    hd.text((w * s * 0.5, 62 * s), subtitle, font=load_font(26 * s, bold=True), fill=(*fg, 255), anchor="mm")
+    hd.text((w * s * 0.5, 146 * s), code, font=load_font(78 * s, bold=True), fill=(*fg, 255), anchor="mm")
+    im = hi.resize((w, h), Image.LANCZOS)
     fname = f"{pid}.png"
     im.save(os.path.join(out_dir, fname))
     return fname, im
@@ -572,6 +670,48 @@ def main(out_dir=DEFAULT_OUT, force=False):
     print(
         f"Rendered {rendered}, skipped {skipped} unchanged files "
         f"({len(swatch_items)} swatches, {len(decal_items)} decals, {len(plate_items)} plates) in {out_dir}"
+    )
+    audit_skin_assets(out_dir)
+
+
+def audit_skin_assets(out_dir):
+    errors = []
+    for rarity, col in RARITY_BORDER.items():
+        for bg_name, bg_rgb in (("CARD", CARD_BG_RGB), ("INK", INK_BG_RGB)):
+            ratio = contrast_ratio(col, bg_rgb)
+            if ratio < MIN_LUMINANCE_CONTRAST:
+                errors.append(f"RARITY_BORDER[{rarity}] on {bg_name} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    for rarity, col in COLORBLIND_RARITY_BORDER.items():
+        for bg_name, bg_rgb in (("CARD", CARD_BG_RGB), ("INK", INK_BG_RGB)):
+            ratio = contrast_ratio(col, bg_rgb)
+            if ratio < MIN_LUMINANCE_CONTRAST:
+                errors.append(f"COLORBLIND_RARITY_BORDER[{rarity}] on {bg_name} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    for a, b in ((2, 6), (2, 5), (3, 4)):
+        ca, cb = COLORBLIND_RARITY_BORDER[a], COLORBLIND_RARITY_BORDER[b]
+        dist = math.sqrt(sum((x - y) ** 2 for x, y in zip(ca, cb)))
+        if dist < 90.0:
+            errors.append(f"Colorblind rarity pair ({a},{b}) separation {dist:.1f} < 90")
+    pill_ratio = contrast_ratio((246, 246, 240), (20, 24, 32))
+    if pill_ratio < MIN_LUMINANCE_CONTRAST:
+        errors.append(f"Finish tag pill contrast {pill_ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    for pid, _title, _code, _sub, bg, fg in PLATES:
+        ratio = contrast_ratio(fg, bg)
+        if ratio < MIN_LUMINANCE_CONTRAST:
+            errors.append(f"Plate {pid} contrast {ratio:.2f} < {MIN_LUMINANCE_CONTRAST}")
+    for did, _label in DECALS:
+        path = os.path.join(out_dir, f"{did}.png")
+        with Image.open(path) as img:
+            if img.mode != "RGBA" or img.size != (256, 256):
+                errors.append(f"Decal {did} unexpected mode/size {img.mode} {img.size}")
+            else:
+                aa_edges = sum(1 for _, _, _, a in img.getdata() if 0 < a < 255)
+                if aa_edges < 100:
+                    errors.append(f"Decal {did} has insufficient AA edge pixels ({aa_edges})")
+    if errors:
+        raise RuntimeError("Skin texture audit failed: " + "; ".join(errors))
+    print(
+        f"Audit OK: {len(RARITY_BORDER)} rarity + {len(COLORBLIND_RARITY_BORDER)} colorblind borders, "
+        f"{len(PLATES)} plates >= {MIN_LUMINANCE_CONTRAST:.1f}:1 contrast; {len(DECALS)} decals 4x supersampled AA verified."
     )
 
 

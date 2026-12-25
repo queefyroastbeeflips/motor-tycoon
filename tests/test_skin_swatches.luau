@@ -231,3 +231,34 @@ check(
 	SkinSwatches.rarityColor(3, false) == SkinSwatches.RARITY_COLORS[3],
 	"standard palette rarityColor(3, false) stays unchanged"
 )
+
+-- G163: 4:1 luminance contrast across rarity borders, colorblind borders, and plate presets
+local darkCardBg = UiKit.PALETTE_RGB.CARD
+local darkInkBg = UiKit.PALETTE_RGB.INK
+for rarity = 0, 6 do
+	local stdCol = SkinSwatches.RARITY_RGB[rarity]
+	local cbCol = SkinSwatches.COLORBLIND_RARITY_RGB[rarity]
+	check(
+		SkinSwatches.meetsContrast(stdCol, darkCardBg, 4.0)
+			and SkinSwatches.meetsContrast(stdCol, darkInkBg, 4.0),
+		string.format("standard rarity %d border meets >= 4.0:1 luminance contrast", rarity)
+	)
+	check(
+		SkinSwatches.meetsContrast(cbCol, darkCardBg, 4.0)
+			and SkinSwatches.meetsContrast(cbCol, darkInkBg, 4.0),
+		string.format("colorblind rarity %d border meets >= 4.0:1 luminance contrast", rarity)
+	)
+end
+for _, plate in SkinSwatches.PLATES do
+	check(
+		SkinSwatches.meetsContrast(plate.fgRgb, plate.bgRgb, 4.0),
+		"plate " .. plate.id .. " foreground/background meets >= 4.0:1 luminance contrast"
+	)
+end
+local cbU = SkinSwatches.COLORBLIND_RARITY_RGB[2]
+local cbM = SkinSwatches.COLORBLIND_RARITY_RGB[6]
+local dr, dg, db = cbU[1] - cbM[1], cbU[2] - cbM[2], cbU[3] - cbM[3]
+check(
+	math.sqrt(dr * dr + dg * dg + db * db) >= 90,
+	"colorblind Uncommon vs Mythic swatch border maintains strong separation"
+)

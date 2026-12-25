@@ -4,27 +4,41 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local SkinSwatches = {}
 
-local BASE_COLOR = Color3.fromRGB(95, 105, 125)
+local BASE_RGB: UiKit.RgbTriplet = { 126, 136, 152 }
+local BASE_COLOR = Color3.fromRGB(BASE_RGB[1], BASE_RGB[2], BASE_RGB[3])
 
-SkinSwatches.RARITY_COLORS = {
-	[0] = BASE_COLOR,
-	[1] = Color3.fromRGB(130, 140, 155), -- Common
-	[2] = Color3.fromRGB(65, 175, 95), -- Uncommon
-	[3] = Color3.fromRGB(60, 130, 230), -- Rare
-	[4] = Color3.fromRGB(170, 90, 230), -- Epic
-	[5] = Color3.fromRGB(255, 170, 30), -- Legendary
-	[6] = Color3.fromRGB(255, 80, 120), -- Mythic
-} :: { [number]: Color3 }
+SkinSwatches.MIN_CONTRAST = 4.0
 
-SkinSwatches.COLORBLIND_RARITY_COLORS = {
-	[0] = BASE_COLOR,
-	[1] = Color3.fromRGB(145, 155, 170), -- Common
-	[2] = Color3.fromRGB(0, 168, 150), -- Uncommon (teal-cyan distinct from red/orange)
-	[3] = Color3.fromRGB(70, 150, 240), -- Rare (high-luminance cerulean)
-	[4] = Color3.fromRGB(185, 130, 245), -- Epic
-	[5] = Color3.fromRGB(245, 200, 55), -- Legendary (gold)
-	[6] = Color3.fromRGB(230, 95, 45), -- Mythic (vermilion distinct from teal-cyan)
-} :: { [number]: Color3 }
+SkinSwatches.RARITY_RGB = {
+	[0] = BASE_RGB,
+	[1] = { 150, 160, 175 }, -- Common
+	[2] = { 65, 175, 95 }, -- Uncommon
+	[3] = { 68, 140, 240 }, -- Rare
+	[4] = { 178, 102, 238 }, -- Epic
+	[5] = { 255, 170, 30 }, -- Legendary
+	[6] = { 255, 80, 120 }, -- Mythic
+} :: { [number]: UiKit.RgbTriplet }
+
+SkinSwatches.COLORBLIND_RARITY_RGB = {
+	[0] = BASE_RGB,
+	[1] = { 145, 155, 170 }, -- Common
+	[2] = { 0, 168, 150 }, -- Uncommon (teal-cyan distinct from red/orange)
+	[3] = { 70, 150, 240 }, -- Rare (high-luminance cerulean)
+	[4] = { 185, 130, 245 }, -- Epic
+	[5] = { 245, 200, 55 }, -- Legendary (gold)
+	[6] = { 230, 95, 45 }, -- Mythic (vermilion distinct from teal-cyan)
+} :: { [number]: UiKit.RgbTriplet }
+
+local function buildRarityColors(src: { [number]: UiKit.RgbTriplet }): { [number]: Color3 }
+	local out: { [number]: Color3 } = {}
+	for k, rgb in src do
+		out[k] = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	end
+	return out
+end
+
+SkinSwatches.RARITY_COLORS = buildRarityColors(SkinSwatches.RARITY_RGB)
+SkinSwatches.COLORBLIND_RARITY_COLORS = buildRarityColors(SkinSwatches.COLORBLIND_RARITY_RGB)
 
 SkinSwatches.RARITY_LABELS = {
 	[0] = "Standard",
@@ -36,7 +50,15 @@ SkinSwatches.RARITY_LABELS = {
 	[6] = "Mythic",
 } :: { [number]: string }
 
-export type PlatePreset = { id: string, code: string, tag: string, bg: Color3, fg: Color3 }
+export type PlatePreset = {
+	id: string,
+	code: string,
+	tag: string,
+	bg: Color3,
+	fg: Color3,
+	bgRgb: UiKit.RgbTriplet,
+	fgRgb: UiKit.RgbTriplet,
+}
 export type DecalPreset = { id: string, name: string, tag: string, file: string, accent: Color3 }
 
 SkinSwatches.DECALS = {
@@ -105,6 +127,8 @@ SkinSwatches.PLATES = {
 		tag = "SALVAGE",
 		bg = Color3.fromRGB(236, 232, 216),
 		fg = Color3.fromRGB(36, 54, 110),
+		bgRgb = { 236, 232, 216 },
+		fgRgb = { 36, 54, 110 },
 	},
 	{
 		id = "plate_ironworks",
@@ -112,6 +136,8 @@ SkinSwatches.PLATES = {
 		tag = "HEAVY",
 		bg = Color3.fromRGB(215, 108, 36),
 		fg = Color3.fromRGB(26, 28, 34),
+		bgRgb = { 215, 108, 36 },
+		fgRgb = { 26, 28, 34 },
 	},
 	{
 		id = "plate_pineridge",
@@ -119,6 +145,8 @@ SkinSwatches.PLATES = {
 		tag = "TIMBER",
 		bg = Color3.fromRGB(52, 92, 54),
 		fg = Color3.fromRGB(242, 236, 214),
+		bgRgb = { 52, 92, 54 },
+		fgRgb = { 242, 236, 214 },
 	},
 	{
 		id = "plate_gold",
@@ -126,6 +154,8 @@ SkinSwatches.PLATES = {
 		tag = "CODEX",
 		bg = Color3.fromRGB(212, 175, 55),
 		fg = Color3.fromRGB(28, 24, 16),
+		bgRgb = { 212, 175, 55 },
+		fgRgb = { 28, 24, 16 },
 	},
 	{
 		id = "plate_founder",
@@ -133,8 +163,43 @@ SkinSwatches.PLATES = {
 		tag = "LAUNCH",
 		bg = Color3.fromRGB(24, 28, 36),
 		fg = Color3.fromRGB(255, 205, 60),
+		bgRgb = { 24, 28, 36 },
+		fgRgb = { 255, 205, 60 },
 	},
 } :: { PlatePreset }
+
+local function toRgbTriplet(c: Color3 | UiKit.RgbTriplet): UiKit.RgbTriplet
+	if typeof(c) == "table" then
+		local t = c :: { number }
+		if typeof(t[1]) == "number" and typeof(t[2]) == "number" and typeof(t[3]) == "number" then
+			return t :: UiKit.RgbTriplet
+		end
+	end
+	local col = c :: Color3
+	return {
+		math.round(col.R * 255),
+		math.round(col.G * 255),
+		math.round(col.B * 255),
+	}
+end
+
+function SkinSwatches.contrastRatio(
+	a: Color3 | UiKit.RgbTriplet,
+	b: Color3 | UiKit.RgbTriplet
+): number
+	return UiKit.contrastRatioRgb(toRgbTriplet(a), toRgbTriplet(b))
+end
+
+function SkinSwatches.meetsContrast(
+	fg: Color3 | UiKit.RgbTriplet,
+	bg: Color3 | UiKit.RgbTriplet,
+	minRatio: number?
+): boolean
+	local target = if typeof(minRatio) == "number" and minRatio > 0
+		then minRatio
+		else SkinSwatches.MIN_CONTRAST
+	return SkinSwatches.contrastRatio(fg, bg) >= target
+end
 
 function SkinSwatches.rarityColor(rarity: number?, colorblindSafe: boolean?): Color3
 	local useCb = if typeof(colorblindSafe) == "boolean"
@@ -213,7 +278,7 @@ function SkinSwatches.decorateSwatch(
 	badge.Position = UDim2.new(1, -2, 1, -2)
 	badge.Size = UDim2.fromOffset(44, 14)
 	badge.BackgroundColor3 = P.TRACK
-	badge.BackgroundTransparency = 0.2
+	badge.BackgroundTransparency = 0.1
 	badge.Font = UiKit.FONTS.BOLD
 	badge.TextColor3 = P.TEXT
 	badge.TextScaled = true
