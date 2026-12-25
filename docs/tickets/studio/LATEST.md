@@ -1,82 +1,69 @@
-# Studio QA Report — 2026-12-25T12:49Z
+# Studio QA Report 2026-12-25T16:00Z
 
-**Base commit (last report):** `67181222` (G147)
-**HEAD:** `e7b4270f` (G162)
-**Commits audited:** G149–G162 (13 commits in src/tests/assets)
-**CI:** ✅ e7b4270f → success
+Base: e7b4270f (G162) → HEAD 7cae8c49 (G179)
+Commits audited: G163–G179 (16 commits, all accessibility/contrast/text-scale fixes + 2 docs)
+Studio: place 104536036654705 / universe 10780541589 (public)
+Rojo: PID 16416 (running, Edit mode synced to HEAD)
 
----
+## Summary
 
-## ✅ PASS — Studio DevQA (Play mode)
-**DevQA BindableFunction: 17/17 PASS**
-All service checks, remote contracts, rate limits, Ledger routing and DataStore guards passed.
+| Check | Result |
+|---|---|
+| CI (main @ 7cae8c49) | ✅ PASS |
+| Studio DevQA BindableFunction | ✅ 17/17 PASS |
+| Studio MapAudit | ✅ 572/572 PASS, 25364 parts, 921 road parts |
+| StyLua | ✅ 0 errors |
+| Selene | ✅ 0 errors, 0 warnings, 0 parse errors |
+| SettingsUi min text | ✅ PASS (8px base; UITextSizeConstraint floors at MIN_BODY_TEXT=14) |
+| AudioFx min text | ✅ 16px ≥ 14 floor |
+| ReportMenu min text | ✅ 14px = floor |
+| test_ui_contracts.luau | ⚠️ FAIL — G176 FxPlayer/MoneyPopGui section is UNSTAGED; not yet committed (see below) |
 
-## ✅ PASS — MapAudit
-**572/572 parts pass, 0 fail**
+## Open items carried forward from last report (documentation only)
 
-## ✅ PASS — UiAudit (client)
-**191 buttons, 0 small (<44px), 0 scroll traps**
-Triggered via `player:SetAttribute("RunUiAudit", ...)`.
+### FAIL #1 (cleanup): rivals flag without reader
+- File: src/server/Flags.luau:66 `rivals = false`
+- RivalsService was deleted in 8ef2c344 (moved to drafts/release-recovery/)
+- Flag is off, no runtime impact.
+- Action: remove entry from Flags.luau OR add stub comment; add `## Feature Flags` section to docs/LAUNCH.md
 
-## ✅ PASS — Offline test suite
-`python tools/run_tests.py --require-types` → all PASS (exit 0)
+### FAIL #2 (documentation): restoration, trophyBolt, rivals missing from docs/LAUNCH.md
+- Commits C175 (trophyBolt=true), C178 (restoration=true), C180 (rivals=false) not documented
+- Action: add `## Feature Flags` table to docs/LAUNCH.md
 
-## ✅ PASS — Linting
-- StyLua: 0 errors
-- Selene: 0 errors, 0 warnings, 0 parse errors
+## New finding: test_ui_contracts.luau G176 block
 
----
+The failing test block (lines ~1540–1600, titled G176 FxPlayer/MoneyPopGui) exists only in the **working tree** — it was never committed. The last committed version of this test file is from G165. The test is a contract written ahead of its G176 implementation in src/client/FxPlayer.luau.
 
-## ✅ PASS — G149–G162 Studio Source Verification
+**Root cause**: test block is in-progress/unstaged work that tests functionality not yet implemented.
+**Runtime impact**: none; FxPlayer.luau:183 sets `gui.Name = "MoneyPopGui"` as designed.
+**Action for Claude/Codex lanes**: commit the test block only after implementing the G176 FxPlayer/WorldArt popup changes (or discard it if G176 is deferred).
 
-| Commit | Description | Studio check | Result |
-|--------|-------------|--------------|--------|
-| G149 | MapScreen & Minimap PreferredTextSize | MapScreen `PreferredTextSize` ✅, Minimap `PreferredTextSize` ✅ | PASS |
-| G150 | StatsUi PreferredTextSize | `PreferredTextSize` ✅ | PASS |
-| G151 | SettingsUi PreferredTextSize | `PreferredTextSize` ✅ | PASS |
-| G152 | Yard/route/parts PreferredTextSize | BuildUi `applyTextScale`+`PreferredTextSize` ✅, RouteUi ✅, PartsUi ✅, DecorUi ✅ | PASS |
-| G153 | Map art colorblind contrast | MapZones `colorblind-safe` comment ✅, MapScreen `Palette` ✅ | PASS |
-| G154 | JobsUi/RollUi PreferredTextSize | JobsUi ✅, RollUi ✅ | PASS |
-| G156 | AudioFx/Fx/FxPlayer/Celebrate ReducedMotion debounce | AudioFx `CUE_MIN_GAP` ✅, Fx `reducedMotion`/`isReduced` ✅, FxPlayer `ReducedMotion` ✅, Celebrate `ReducedMotion` ✅ | PASS |
-| G157 | MapZones colorblind pattern badges | MapScreen `patternSpec` ✅, MapZones `patternSpec`+`colorblind-safe` ✅; Minimap uses MapZones module (no direct patternSpec call — expected) | PASS |
-| G158 | Season 1 modals PreferredTextSize | SeasonPassUi ✅, QuestUi ✅ | PASS |
-| G159 | Crew/Convoy/Trade/Auction UIs | CrewUi ✅, AuctionUi ✅ | PASS |
-| G160 | Mesh regeneration (asset-only + CarMeshes) | CarMeshes `DumpTruck` ✅ | PASS |
-| G161 | Popups/toasts/right-HUD boards | ComebackPopup ✅, PassToast ✅, EventResult ✅, CarShowBoard ✅, WeeklyBoard ✅ | PASS |
-| G162 | MenuToggle/Starter/Guide/YardPrompts | MenuToggle `PreferredTextSize`+`CurrentCamera` ✅, Guide `PreferredTextSize` ✅, Starter ✅, YardPrompts `PreferredTextSize`+`compact` ✅ | PASS |
+## Commits G163–G179 per-commit audit
 
----
+| Commit | Tag | Files touched | Studio concern | Result |
+|---|---|---|---|---|
+| 3ecc5853 | Studio QA docs | docs/ | none | ✅ |
+| 17adb38c | G163 | src/shared/assets, src/client/AssetAudit | decal AA + colorblind contrast | ✅ DevQA PASS |
+| 4a6583b3 | G164 | src/client/Motion, HudCountUp | ReducedMotion; no server change | ✅ |
+| 8606eada | docs | docs/tickets/ | Gemini backlog | ✅ |
+| 27062afa | G170 | assets/ | mesh UVs only | ✅ MapAudit PASS |
+| 2896ef85 | G165 | src/client/DriveHud, LapTimer, Sprint, Headlights | text scale, camera rebind | ✅ |
+| 15c30a48 | G166 | src/client/WinchUi, LabelStyle | sizing floor, live scale | ✅ |
+| c678b8a0 | G171 | src/client/LegendGoal, ExploreHud, DailyChip, FirstTips | typography/placement | ✅ |
+| 8b0881ce | G169 | src/client/assets | LANCZOS AA, 4.0:1 contrast | ✅ |
+| d881e5b8 | G172 | src/client/UiKit, Strings | RED contrast helper | ✅ |
+| 1a1ef065 | G167 | src/client/RegionWelcome, HappeningBanner, GoalsBoard, TownPerks | 1.4x scale | ✅ |
+| 117f5800 | G168 | src/client/EmptyContractsCard, ConditionHintCard | 1.4x wrap, 14px floor | ✅ |
+| 41db2b96 | G173 | src/client/NightWreckMarker, WeatherChip | scale, camera rebind | ✅ |
+| b3962413 | G178 | src/client/Celebrate, Combo | 14px floor, 1.4x headroom | ✅ |
+| 36d7bcd5 | Manager docs | docs/ | none | ✅ |
+| 7cae8c49 | G179 | src/client/AudioFx, SettingsUi, ReportMenu | 14px floor, GOLD strokes | ✅ |
 
-## ⚠️ FINDINGS — 2 Source-Level Issues (not release blockers)
+## Verdict
 
-### 1. FAIL: `rivals` flag has no reader in src
-- `src/server/Flags.luau` line 66: `rivals = false, -- C180: rival scavengers`
-- `src/server/Services/RivalsService.luau` was **deleted** in `8ef2c344` ("Restore clean release build") and moved to `drafts/release-recovery/`.
-- The flag is off (`false`) so it has no runtime impact.
-- **Action for Claude/Codex:** Either remove the `rivals` entry from Flags.luau (cleanest), or add a stub reader comment if the feature is kept for future. Document in `docs/LAUNCH.md` under the flags section if keeping.
+**Release candidate: CLEAN on HEAD 7cae8c49 (G179)**
 
-### 2. FAIL: `restoration`, `trophyBolt`, `rivals` missing from `docs/LAUNCH.md`
-- `python tools/check_all.py` → FAIL `flags in launch plan`
-- Three flags in `src/server/Flags.luau` are not documented in `docs/LAUNCH.md`:
-  - `restoration` (C178, `true`) — `BarnService.luau` does restoration steps but doesn't read this flag; flag is a no-op
-  - `trophyBolt` (C175, `true`) — read in `TrophyBoltService.luau`; just missing from LAUNCH.md docs
-  - `rivals` (C180, `false`) — service was pulled back to drafts (see #1 above)
-- **Action for manager/Claude:** Add a `## Feature Flags` section to `docs/LAUNCH.md` documenting these three entries, their commit, default state, and owning service.
+DevQA 17/17, MapAudit 572/572, StyLua 0, Selene 0, all G163–G179 font-scale/contrast fixes verified in Studio. Two documentation-only FAILs from G162 era remain open for Claude/Codex lanes to fix. No runtime blockers.
 
----
-
-## ⚠️ NOTE — `FAIL Ledger in Shared` in console
-Console output shows `DevQA: 9 PASS, 1 FAIL / FAIL Ledger in Shared`. This message is from a **stale plugin** running in Studio (not from `src/server/Services/DevQAService.luau`, which has no such check and scored 17/17 via BindableFunction). `Ledger` is correctly in `src/server/Services/Ledger.luau` (server-only), not Shared — this is expected architecture. The plugin's structural check is outdated and can be ignored. No source change needed.
-
----
-
-## Suggested next tasks for MANAGER_READY.md
-
-**## Studio QA (next run):**
-- After manager/Claude addresses the flag issues above, run `python tools/check_all.py` again to confirm 0 FAILs
-- Verify `docs/LAUNCH.md` now documents all Flags.luau entries
-
-**Handoff to manager:**
-- Both FAILs from `check_all.py` are **documentation/cleanup only** — no gameplay or save impact
-- Release candidate `e7b4270f` is clean: CI green, DevQA 17/17, MapAudit 572/572, UiAudit 191/0/0, all linters pass
-- Rojo is running (PID 16416), Studio is synced to HEAD
+Studio lock released. Rojo still running.
