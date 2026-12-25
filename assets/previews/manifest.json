@@ -96,7 +96,7 @@
     ]
   },
   "Forklift.png": {
-    "hash": "ceef5692fb145f130d14de31d7681048c6dc078ac390d8a9cab16468f66e1d28",
+    "hash": "39374822478066830120ba79caba9e9add63d11714f9bae3a3486e1f18d69f95",
     "kind": "work",
     "sources": [
       "assets/meshes/work/Forklift_Body.obj",
@@ -253,7 +253,7 @@
     ]
   },
   "Prop_Billboard.png": {
-    "hash": "7d83dc6bc692f5bce1b48df06bce22999d8f3d14b1e8a50f0e9f932772c03be1",
+    "hash": "e81ce6c382a764cedb8de58befb41a72316b8a9fb5ec53fb35582c313b656300",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Billboard_Frame.obj",
@@ -657,7 +657,7 @@
     ]
   },
   "UtilityTrailer.png": {
-    "hash": "c676e8f56a320298d7c4e39d10400c6a5952919dbdee26914c4d7d580a36b6f4",
+    "hash": "85cc7a30eefe334e869d1f637c63bb29fd596f527c9ac104201ecf8a9096207d",
     "kind": "work",
     "sources": [
       "assets/meshes/work/UtilityTrailer_Body.obj",

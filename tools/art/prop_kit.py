@@ -294,7 +294,7 @@ def water_tank():
 def billboard():
     bm = bmesh.new()
     for sx in (-4.5, 4.5):
-        box(bm, sx - 0.4, sx + 0.4, 0, 12.0, -0.4, 0.4)
+        box(bm, sx - 0.4, sx + 0.4, 0, 9.55, -0.4, 0.4)  # stop posts under sign frame so sign face stays unobstructed
     box(bm, -5.6, 5.6, 9.5, 13.0, -0.7, -0.3)
     frame = obj_of("Frame", bm, (0.25, 0.27, 0.3), 0.6, 0.5, 0.04)
     bm2 = bmesh.new()

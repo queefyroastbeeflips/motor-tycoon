@@ -123,6 +123,9 @@ PROP_COLORS = {
     "CrewTrophy_Trophy": (0.96, 0.76, 0.18, 0.24, 0.88),
     "DustBeacon_Mast": (0.44, 0.41, 0.36, 0.62, 0.55),
     "DustBeacon_Dome": (1.00, 0.46, 0.03, 0.20, 0.00),
+    "UtilityTrailer_Body": (0.45, 0.47, 0.52, 0.42, 0.25),
+    "UtilityTrailer_Trim": (0.14, 0.15, 0.18, 0.55, 0.45),
+    "UtilityTrailer_LampR": (0.88, 0.08, 0.08, 0.30, 0.00),
 }
 
 RUST_PALETTE = [
@@ -258,7 +261,7 @@ def discover_models(meshes_root, prefer_game_lite=False, prefer_narrow=False, pr
                 }
             )
 
-    # 3. Work vehicles (already include wheels / deck)
+    # 3. Work vehicles (add matching studio wheels: Forklift on 4 wheels, UtilityTrailer on single mid-axle)
     work_dir = os.path.join(meshes_root, "work")
     if os.path.isdir(work_dir):
         work_names = sorted({f.split("_")[0] for f in os.listdir(work_dir) if f.endswith(".obj")})
@@ -267,7 +270,8 @@ def discover_models(meshes_root, prefer_game_lite=False, prefer_narrow=False, pr
                 {
                     "name": name,
                     "kind": "work",
-                    "add_wheels": False,
+                    "track": 3.5 if name == "UtilityTrailer" else 3.9,
+                    "add_wheels": True,
                     "files": files_for("work", lambda f, n=name: f.startswith(n + "_")),
                 }
             )
@@ -419,32 +423,32 @@ def material_for_obj(filename, target):
     return make_mat(stem, (0.62, 0.64, 0.68), 0.55, 0.2)
 
 
-def add_wheels(track, created):
+def add_wheels(track, created, wheel_positions=None, radius=1.5):
     tyre_mat = make_mat("WheelTyre", (0.04, 0.04, 0.045), 0.9, 0.0)
     rim_mat = make_mat("WheelRim", (0.70, 0.73, 0.77), 0.28, 0.8)
-    for sx in (-1, 1):
-        for zc in (-4.0, 4.0):
-            bpy.ops.mesh.primitive_cylinder_add(
-                vertices=24,
-                radius=1.5,
-                depth=1.0,
-                location=ck.B(sx * track, -1.0, zc),
-                rotation=(0, math.radians(90), 0),
-            )
-            t = bpy.context.object
-            t.data.materials.append(tyre_mat)
-            created.append(t)
+    positions = wheel_positions or [(sx * track, -1.0, zc) for sx in (-1, 1) for zc in (-4.0, 4.0)]
+    for x, y, zc in positions:
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=24,
+            radius=radius,
+            depth=1.0,
+            location=ck.B(x, y, zc),
+            rotation=(0, math.radians(90), 0),
+        )
+        t = bpy.context.object
+        t.data.materials.append(tyre_mat)
+        created.append(t)
 
-            bpy.ops.mesh.primitive_cylinder_add(
-                vertices=16,
-                radius=0.84,
-                depth=1.05,
-                location=ck.B(sx * track, -1.0, zc),
-                rotation=(0, math.radians(90), 0),
-            )
-            r = bpy.context.object
-            r.data.materials.append(rim_mat)
-            created.append(r)
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=16,
+            radius=radius * 0.56,
+            depth=1.05,
+            location=ck.B(x, y, zc),
+            rotation=(0, math.radians(90), 0),
+        )
+        r = bpy.context.object
+        r.data.materials.append(rim_mat)
+        created.append(r)
 
 
 def setup_studio(samples):
@@ -528,9 +532,11 @@ def frame_target(ground, cam_obj, lights, objs, name=""):
     # Sit studio floor right beneath lowest point
     ground.location.z = bb_min.z - 0.01
 
-    # Front-3/4 direction in Blender frame (+Y is game front -Z). Flip X for parts whose hero face is -X (Wheel spokes, Door, PassRigTire).
+    # Front-3/4 direction in Blender frame (+Y is game front -Z).
+    # Flip X for parts whose hero face is -X; flip Y for props whose hero face is +Z (-Y in Blender).
     x_sign = -1.0 if name in ("Part_Wheel", "Part_Door", "Part_PassRigTire") else 1.0
-    view_dir = Vector((0.72 * x_sign, 0.62, 0.32)).normalized()
+    y_sign = -1.0 if name in ("Prop_Billboard", "Prop_Shack", "Prop_ToolChest", "Prop_FuelPump", "Prop_Container") else 1.0
+    view_dir = Vector((0.72 * x_sign, 0.62 * y_sign, 0.32)).normalized()
     fwd = -view_dir
     world_up = Vector((0.0, 0.0, 1.0))
     right = fwd.cross(world_up).normalized()
@@ -558,12 +564,12 @@ def frame_target(ground, cam_obj, lights, objs, name=""):
     cam_obj.location = center + view_dir * dist
     cam_obj.rotation_euler = (center - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 
-    # Scale soft lights proportionally around the subject
+    # Scale soft lights proportionally around the subject (aligned with camera quadrant)
     d = max(radius * 3.0, 4.0)
     specs = [
-        (center + Vector((0.9, 1.1, 1.35)).normalized() * d, radius * 2.2, 22.0 * radius * radius),
-        (center + Vector((-1.1, 0.7, 0.75)).normalized() * d, radius * 2.6, 10.0 * radius * radius),
-        (center + Vector((-0.4, -1.2, 1.0)).normalized() * d, radius * 2.0, 12.0 * radius * radius),
+        (center + Vector((0.9 * x_sign, 1.1 * y_sign, 1.35)).normalized() * d, radius * 2.2, 22.0 * radius * radius),
+        (center + Vector((-1.1 * x_sign, 0.7 * y_sign, 0.75)).normalized() * d, radius * 2.6, 10.0 * radius * radius),
+        (center + Vector((-0.4 * x_sign, -1.2 * y_sign, 1.0)).normalized() * d, radius * 2.0, 12.0 * radius * radius),
     ]
     for lobj, (pos, lsize, power) in zip(lights, specs):
         lobj.location = pos
@@ -586,7 +592,10 @@ def _spawn_target(target):
             created.append(obj)
 
     if target.get("add_wheels"):
-        add_wheels(target.get("track", 3.9), created)
+        if target["name"] == "UtilityTrailer":
+            add_wheels(target.get("track", 3.5), created, wheel_positions=[(-3.5, -1.1, 0.0), (3.5, -1.1, 0.0)], radius=1.2)
+        else:
+            add_wheels(target.get("track", 3.9), created)
     return created
 
 
@@ -687,13 +696,14 @@ def main(argv=None):
     parser.add_argument("--only", default="", help="Comma-separated model names or prefixes (e.g. Coupe,Prop_Crane)")
     parser.add_argument("--sheet", default="", help="Optional PNG path to render a multi-vehicle wheel-arch/clearance sheet")
     parser.add_argument("--prefer-game-lite", action="store_true", help="Prefer cars_game_lite / cars_lite over cars/")
+    parser.add_argument("--prefer-cars", action="store_true", help="Prefer base cars/ over lite folders for sheets")
     parser.add_argument("--prefer-narrow", action="store_true", help="Prefer cars_narrow/ over cars/")
     parser.add_argument("--prefer-narrow-lite", action="store_true", help="Prefer cars_narrow_lite/ over cars/")
     args = parser.parse_args(argv)
 
     filters = [s.strip() for s in args.only.split(",") if s.strip()]
     use_game_lite = args.prefer_game_lite or (
-        bool(args.sheet) and not (args.prefer_narrow or args.prefer_narrow_lite)
+        bool(args.sheet) and not (args.prefer_cars or args.prefer_narrow or args.prefer_narrow_lite)
     )
     targets = discover_models(
         args.meshes,

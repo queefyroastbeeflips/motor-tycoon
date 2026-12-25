@@ -219,3 +219,15 @@ Headlights (2026-12-09): wider front lamps with a thin daytime strip toward the 
   - Added `--prefer-narrow` and `--prefer-narrow-lite` flags to `tools/art/render_previews.py` so narrow kits render at their per-car narrow `nt` track (`3.00–3.90`).
   - Rendered and inspected Cycles clearance sheets for all 19 `cars_narrow` and all 19 `cars_narrow_lite` kits sitting on `y = -2.505`: every wheel is centered cleanly inside its arch opening with visible clearance and zero sunken body or trim vertices.
 
+---
+
+## `cars/`, `cars_lite/`, `work/` & Preview Orientation Audit (G115, 2026-12-25)
+
+- **Base & Lite Fleet Bounds (`tools/art/mesh_bounds.py --audit-clearance --compare-lite assets/meshes/cars assets/meshes/cars_lite`):**
+  - `cars/` (**11** kits, `63` OBJs) and `cars_lite/` (**2** kits, `14` OBJs — `Flatbed`, `TowTruck`): all kits pass at `BodyMinY = -1.250`, `KitMinY = -1.250`, `Clearance = 1.250` studs, `ArchMinR >= 1.789` (`1.789–1.994`), `BodyIntr = 0`, `Luau = OK`, and `0` unexpected parity drifts.
+  - Added `--prefer-cars` to `tools/art/render_previews.py` and visually inspected the 13-vehicle `cars/` + `work/` clearance sheet (`g115_cars_work.png`).
+- **Work Fleet & Hero-Face Preview Fixes:**
+  - `tools/art/work_kit.py`: eliminated coplanar Z-fighting on `Forklift` carriage/fork shanks/elbows (`z = [-11.6, -7.02]` / `[-7.02, -6.70]`) and `UtilityTrailer` headboard/side-rail corners (`z = -3.70..4.0`, tailgate `[-2.55, 2.55]`), added `--` CLI parsing & `NOPREVIEW=1`, re-exported `assets/meshes/work/*.obj`, and updated `Work_Forklift_LOD.obj` / `Work_UtilityTrailer_LOD.obj`.
+  - `tools/art/prop_kit.py` & `tools/art/render_previews.py`: stopped `Prop_Billboard` posts beneath the frame (`y = 9.55`), added `UtilityTrailer_*` materials & work-vehicle studio wheels, and flipped preview camera/key lights (`y_sign = -1.0`) for `+Z`-facing props (`Prop_Billboard`, `Prop_Shack`, `Prop_ToolChest`, `Prop_FuelPump`, `Prop_Container`). All 7 re-rendered previews inspected cleanly.
+
+

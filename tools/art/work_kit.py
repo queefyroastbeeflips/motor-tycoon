@@ -37,9 +37,9 @@ def forklift():
     for y in (0.6, 3.4, 6.3):
         box(trim, -1.5, 1.5, y, y + 0.3, -6.4, -6.0)
     box(trim, -2.0, 2.0, 0.0, 1.4, -6.7, -6.4)  # carriage
-    for sx in (-1.3, 1.3):  # forks
-        box(trim, sx - 0.3, sx + 0.3, -0.95, -0.5, -11.6, -6.4)
-        box(trim, sx - 0.3, sx + 0.3, -0.95, 1.2, -6.7, -6.4)
+    for sx in (-1.3, 1.3):  # forks cleanly in front of carriage (-6.7..-6.4) so faces never coincide
+        box(trim, sx - 0.3, sx + 0.3, -0.95, -0.5, -11.6, -7.02)
+        box(trim, sx - 0.3, sx + 0.3, -0.95, 1.2, -7.02, -6.70)
     box(trim, -1.6, 1.6, 0.9, 1.5, -5.15, -4.95)  # grille
     return {"Body": (body, 0.2), "Trim": (trim, 0.0)}
 
@@ -47,13 +47,13 @@ def forklift():
 def trailer():
     body, trim, lamp = bmesh.new(), bmesh.new(), bmesh.new()
     box(body, -3.0, 3.0, -0.3, 0.3, -4.0, 4.0)  # deck
-    for sx in (-1, 1):  # side rails
-        box(body, sx * 2.8 - 0.25, sx * 2.8 + 0.25, 0.3, 1.5, -4.0, 4.0)
+    for sx in (-1, 1):  # side rails start behind headboard (-3.70) so corners do not z-fight
+        box(body, sx * 2.8 - 0.25, sx * 2.8 + 0.25, 0.3, 1.5, -3.70, 4.0)
         box(body, sx * 3.6 - 0.55, sx * 3.6 + 0.55, 1.0, 1.3, -1.8, 1.8)  # flat mudguard over the wheel
         box(body, sx * 3.6 - 0.55, sx * 3.6 + 0.55, 0.3, 1.3, -1.8, -1.6)
         box(body, sx * 3.6 - 0.55, sx * 3.6 + 0.55, 0.3, 1.3, 1.6, 1.8)
     box(body, -3.0, 3.0, 0.3, 2.2, -4.0, -3.7)  # headboard
-    box(body, -2.6, 2.6, 0.3, 1.2, 3.75, 4.0)  # tailgate
+    box(body, -2.55, 2.55, 0.3, 1.2, 3.75, 4.0)  # tailgate tucked cleanly between side rails
     for sx in (-1, 1):  # A-frame drawbar
         beam(trim, (sx * 2.2, -0.2, -4.0), (0.0, -0.2, -7.0), 0.18)
     box(trim, -0.4, 0.4, -0.5, 0.2, -7.4, -6.6)  # coupler
@@ -125,14 +125,17 @@ def preview(name, outdir, angle):
     bpy.ops.render.render(write_still=True)
 
 
-def main():
-    out = sys.argv[1]
+def main(argv=None):
+    args = argv if argv is not None else (sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:])
+    out = args[0] if args else "work_out"
     os.makedirs(out, exist_ok=True)
-    for name in sys.argv[2:] or list(BUILDERS):
+    for name in args[1:] or list(BUILDERS):
         tris = ck.export(build(name), out, name)
         print(name, "triangles", tris)
+        if os.environ.get("NOPREVIEW") == "1":
+            continue
         for angle in ("front", "side"):
-            objs = build(name)  # fresh scene per view
+            build(name)  # fresh scene per view
             preview(name, out, angle)
 
 
