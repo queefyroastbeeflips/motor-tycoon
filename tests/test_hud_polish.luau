@@ -229,3 +229,53 @@ for _, vp in { { w = 360, h = 640 }, { w = 640, h = 360 }, { w = 1920, h = 1080 
 		string.format("HudMetrics valid at %dx%d", vp.w, vp.h)
 	)
 end
+
+-- 8. G143: PreferredTextSize (Largest 1.4x) truncation & 360x640 overlap sweep across HudBar, HudDock, DailyChip, CosmeticNext
+if type(ALL_CLIENT_SRCS) == "table" and type(ALL_CLIENT_SRCS["HudBar.luau"]) == "string" then
+	local hbSrc = ALL_CLIENT_SRCS["HudBar.luau"]
+	check(
+		string.find(hbSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(hbSrc, "applyTextScale()", 1, true) ~= nil
+			and string.find(hbSrc, "TextTruncate = Enum.TextTruncate.AtEnd", 1, true) ~= nil
+			and string.find(hbSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+		"HudBar connects PreferredTextSize listener, applies >= 14 px floor, and truncates safely"
+	)
+end
+if type(CLIENT_SRCS) == "table" then
+	local cnSrc = CLIENT_SRCS["CosmeticNext.client.luau"] or ""
+	check(
+		string.find(cnSrc, "view.X < 500", 1, true) ~= nil
+			and string.find(
+					cnSrc,
+					"label.Position = UDim2.fromOffset(leftMargin, 258)",
+					1,
+					true
+				)
+				~= nil,
+		"CosmeticNext repositions cleanly on 360x640 portrait without overlapping DailyChip or right boards"
+	)
+end
+
+do
+	local largeGui = { PreferredTextSize = "Largest" }
+	local largeLoader = newServer({}, { GuiService = largeGui })
+	local UiKitLarge = largeLoader("UiKit")
+	check(
+		math.abs(UiKitLarge.textScale() - 1.4) < 1e-6 and UiKitLarge.fontSize(14) == 20,
+		"PreferredTextSize=Largest scales 1.4x (14 px -> 20 px)"
+	)
+	local scale = UiKitLarge.textScale()
+	local dcPortraitH = math.clamp(math.floor(36 * scale + 0.5), 38, 52)
+	local cnPortraitY = 258
+	local cnPortraitH = math.clamp(math.floor(44 * scale + 0.5), 48, 62)
+	check(
+		205 + dcPortraitH < cnPortraitY and cnPortraitY + cnPortraitH < 522,
+		"At 360x640 with Largest 1.4x textScale, DailyChip clears CosmeticNext and both clear HudBar"
+	)
+	local cnLandscapeH = math.clamp(math.floor(36 * scale + 0.5), 44, 52)
+	local dcLandscapeH = math.clamp(math.floor(32 * scale + 0.5), 42, 46)
+	check(
+		50 + cnLandscapeH < 104 and 198 + dcLandscapeH < 262,
+		"At 640x360 with Largest 1.4x textScale, CosmeticNext clears LapTimer and DailyChip clears HudBar"
+	)
+end

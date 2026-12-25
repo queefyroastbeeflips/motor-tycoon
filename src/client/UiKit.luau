@@ -499,10 +499,10 @@ function UiKit.textScale(): number
 		return 1
 	end
 	local name = tostring(size)
-	if name:find("Large") then
-		return 1.2
-	elseif name:find("Larger") or name:find("Largest") then
+	if name:find("Larger") or name:find("Largest") then
 		return 1.4
+	elseif name:find("Large") then
+		return 1.2
 	end
 	return 1
 end

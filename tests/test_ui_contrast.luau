@@ -551,8 +551,8 @@ do
 	)
 	local dailySrc = CLIENT_SOURCES["DailyChip.client.luau"] or ""
 	check(
-		string.find(dailySrc, "MinTextSize = UiKit.MIN_READABLE_TEXT", 1, true) ~= nil,
-		"DailyChip sets MinTextSize = UiKit.MIN_READABLE_TEXT"
+		string.find(dailySrc, "MinTextSize = UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+		"DailyChip sets MinTextSize = UiKit.MIN_BODY_TEXT (>= 14 px)"
 	)
 
 	-- G105: Remaining gameplay HUD & modal UIs live palette + >=14 px audit
@@ -913,5 +913,28 @@ do
 			and UiKit.PALETTE.TEXT == UiKit.STANDARD_PALETTE.TEXT
 			and UiKit.PALETTE.GOLD == UiKit.STANDARD_PALETTE.GOLD,
 		"G139 live palette switch restores INK, TEXT, and GOLD to STANDARD_PALETTE"
+	)
+
+	-- G143: HudBar, HudDock, DailyChip, and CosmeticNext PreferredTextSize (1.4x) & 360x640 contrast/sizing
+	local hudDockSrc = CLIENT_SOURCES["HudDock.client.luau"] or ""
+	check(
+		string.find(hudDockSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(hudDockSrc, "limit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(hudDockSrc, "TextTruncate = Enum.TextTruncate.AtEnd", 1, true)
+				~= nil,
+		"HudDock scales buttons & ExploredLabel with PreferredTextSize, >= 14 px floor, and AtEnd truncation"
+	)
+	check(
+		string.find(dailySrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(dailySrc, "TextWrapped = true", 1, true) ~= nil
+			and string.find(dailySrc, "TextTruncate = Enum.TextTruncate.AtEnd", 1, true) ~= nil,
+		"DailyChip wraps, truncates, and resizes on PreferredTextSize with >= 14 px floor"
+	)
+	check(
+		string.find(cosmeticSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(cosmeticSrc, "textLimit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(cosmeticSrc, "TextTruncate = Enum.TextTruncate.AtEnd", 1, true)
+				~= nil,
+		"CosmeticNext wraps, truncates, and resizes on PreferredTextSize with >= 14 px floor"
 	)
 end

@@ -2,6 +2,7 @@
 -- HudBar: the bottom bar. Money in its own chip with smoothly stepped counter, fill meters for what you carry and
 -- what the truck holds, and an animated XP/Tier progress indicator. Supports compact vs large HUD sizing. Display only.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -31,21 +32,29 @@ local function round(object: GuiObject, radius: number)
 	corner.Parent = object
 end
 
-local function words(parent: Instance, font: Enum.Font, colour: Color3): TextLabel
+local function words(
+	parent: Instance,
+	font: Enum.Font,
+	colour: Color3
+): (TextLabel, UITextSizeConstraint)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
-	label.Size = UDim2.new(1, -10, 1, -6)
-	label.Position = UDim2.fromOffset(5, 3)
+	label.Size = UDim2.new(1, -6, 1, -4)
+	label.Position = UDim2.fromOffset(3, 2)
 	label.Font = font
 	label.TextColor3 = colour
 	label.TextScaled = true
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextStrokeTransparency = 0.6
+	label.Active = false
+	label.Selectable = false
 	label.ZIndex = 2 -- over the meter's fill
 	label.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 18
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	limit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(18))
 	limit.Parent = label
-	return label
+	return label, limit
 end
 
 local function meterColour(pal: { [string]: Color3 }, load: Load): Color3
@@ -53,7 +62,7 @@ local function meterColour(pal: { [string]: Color3 }, load: Load): Color3
 	return if share >= 0.98 then pal.RED elseif share >= 0.75 then pal.AMBER else pal.GREEN
 end
 
-local function cell(parent: Instance): (Frame, Frame, TextLabel)
+local function cell(parent: Instance): (Frame, Frame, TextLabel, UITextSizeConstraint)
 	local pal = UiKit.PALETTE
 	local box = Instance.new("Frame")
 	box.BackgroundColor3 = pal.ROW
@@ -67,7 +76,8 @@ local function cell(parent: Instance): (Frame, Frame, TextLabel)
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.Parent = box
 	round(fill, 7)
-	return box, fill, words(box, F.BOLD, pal.TEXT)
+	local textLabel, textLimit = words(box, F.BOLD, pal.TEXT)
+	return box, fill, textLabel, textLimit
 end
 
 local SMOOTH = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -148,22 +158,28 @@ function HudBar.build(frame: Frame): (State) -> ()
 	money.Position = UDim2.fromOffset(4, 4)
 	money.Size = UDim2.new(0.24, -4, 1, -8)
 	money.Parent = mainRow
-	local moneyText = words(money, F.TITLE, pal.GOLD)
+	local moneyText, moneyLimit = words(money, F.TITLE, pal.GOLD)
 
 	local moneyCount: HudCountUp.CountUpState? = nil
 
 	local function floatDelta(change: number)
 		local currentPal = UiKit.PALETTE
+		local noteSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
+		local noteW = math.max(120, math.floor(120 * UiKit.textScale() + 0.5))
+		local noteH = math.max(20, noteSize + 4)
 		local note = Instance.new("TextLabel")
 		note.BackgroundTransparency = 1
 		note.AnchorPoint = Vector2.new(0, 1)
 		note.Position = UDim2.fromOffset(8, -2)
-		note.Size = UDim2.fromOffset(120, 20)
+		note.Size = UDim2.fromOffset(noteW, noteH)
 		note.Font = F.TITLE
-		note.TextSize = UiKit.fontSize(16)
+		note.TextSize = noteSize
+		note.TextTruncate = Enum.TextTruncate.AtEnd
 		note.TextXAlignment = Enum.TextXAlignment.Left
 		note.TextColor3 = if change > 0 then currentPal.SUCCESS_TEXT else currentPal.ERROR
 		note.TextStrokeTransparency = 0.5
+		note.Active = false
+		note.Selectable = false
 		note.Text = (if change > 0 then "+" else "-") .. UiKit.money(math.abs(change))
 		note.ZIndex = 3
 		note.Parent = frame
@@ -207,8 +223,8 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 	end
 
-	local carry, carryFill, carryText = cell(mainRow)
-	local truck, truckFill, truckText = cell(mainRow)
+	local carry, carryFill, carryText, carryLimit = cell(mainRow)
+	local truck, truckFill, truckText, truckLimit = cell(mainRow)
 
 	-- XP / Tier progress bar along the bottom of the HUD bar.
 	local xpBox = Instance.new("Frame")
@@ -239,12 +255,15 @@ function HudBar.build(frame: Frame): (State) -> ()
 	xpLabel.TextColor3 = pal.TEXT
 	xpLabel.TextStrokeTransparency = 0.55
 	xpLabel.TextScaled = true
+	xpLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	xpLabel.Active = false
+	xpLabel.Selectable = false
 	xpLabel.ZIndex = 2
 	xpLabel.Visible = false
 	xpLabel.Parent = xpBox
 	local xpLimit = Instance.new("UITextSizeConstraint")
-	xpLimit.MaxTextSize = 14
-	xpLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	xpLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+	xpLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	xpLimit.Parent = xpLabel
 
 	local xpCount = HudCountUp.new(0)
@@ -265,19 +284,83 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 	end)
 
+	local extraMinH = math.max(22, UiKit.fontSize(14) + 6)
 	local extra = Instance.new("TextLabel")
 	extra.Name = "Extra"
 	extra.AnchorPoint = Vector2.new(0.5, 1)
 	extra.Position = UDim2.new(0.5, 0, 0, -4)
-	extra.Size = UDim2.new(1, 0, 0, 22)
+	extra.Size = UDim2.new(1, 0, 0, extraMinH)
+	extra.AutomaticSize = Enum.AutomaticSize.Y
 	extra.BackgroundColor3 = pal.INK
 	extra.BackgroundTransparency = 0.2
 	extra.Font = F.BODY
 	extra.TextColor3 = pal.TEXT
 	extra.TextScaled = true
+	extra.TextWrapped = true
+	extra.TextTruncate = Enum.TextTruncate.AtEnd
+	extra.Active = false
+	extra.Selectable = false
 	extra.Visible = false
 	extra.Parent = frame
 	round(extra, 7)
+	local extraPad = Instance.new("UIPadding")
+	extraPad.PaddingLeft = UDim.new(0, 6)
+	extraPad.PaddingRight = UDim.new(0, 6)
+	extraPad.PaddingTop = UDim.new(0, 2)
+	extraPad.PaddingBottom = UDim.new(0, 2)
+	extraPad.Parent = extra
+	local extraSizeLimit = Instance.new("UISizeConstraint")
+	extraSizeLimit.MinSize = Vector2.new(0, extraMinH)
+	extraSizeLimit.MaxSize = Vector2.new(math.huge, 50)
+	extraSizeLimit.Parent = extra
+	local extraLimit = Instance.new("UITextSizeConstraint")
+	extraLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	extraLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+	extraLimit.Parent = extra
+
+	local function applyRowHeights(isCompact: boolean)
+		if isCompact then
+			mainRow.Size = UDim2.new(1, 0, 1, -4)
+			xpBox.Position = UDim2.new(0, 4, 1, -5)
+			xpBox.Size = UDim2.new(1, -8, 0, 3)
+			xpLabel.Visible = false
+		else
+			local xpRowH = math.clamp(UiKit.fontSize(14) + 2, 18, 22)
+			mainRow.Size = UDim2.new(1, 0, 1, -(xpRowH + 6))
+			xpBox.Position = UDim2.new(0, 4, 1, -(xpRowH + 4))
+			xpBox.Size = UDim2.new(1, -8, 0, xpRowH)
+			xpLabel.Visible = true
+		end
+	end
+
+	local function applyTextScale()
+		local wordMax = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(18))
+		local bodyMax = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+		for _, lim in { moneyLimit, carryLimit, truckLimit } do
+			lim.MinTextSize = UiKit.MIN_BODY_TEXT
+			lim.MaxTextSize = wordMax
+		end
+		xpLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		xpLimit.MaxTextSize = bodyMax
+		extraLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		extraLimit.MaxTextSize = bodyMax
+		local minH = math.max(22, bodyMax + 6)
+		extraSizeLimit.MinSize = Vector2.new(0, minH)
+		extra.Size = UDim2.new(1, 0, 0, minH)
+		if lastState ~= nil then
+			local isCompact = if lastState.compact ~= nil
+				then lastState.compact
+				else (frame.Size.Y.Offset > 0 and frame.Size.Y.Offset < 50)
+			applyRowHeights(isCompact)
+		end
+	end
+
+	local prefConn = GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(function()
+		if not destroyed then
+			applyTextScale()
+		end
+	end)
+	applyTextScale()
 
 	local function applyPalette()
 		local currentPal = UiKit.PALETTE
@@ -326,6 +409,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 	frame.Destroying:Connect(function()
 		destroyed = true
 		stepper:Disconnect()
+		prefConn:Disconnect()
 		for _, tw in activeTweens do
 			tw:Cancel()
 		end
@@ -339,17 +423,7 @@ function HudBar.build(frame: Frame): (State) -> ()
 			then state.compact
 			else (frame.Size.Y.Offset > 0 and frame.Size.Y.Offset < 50)
 
-		if isCompact then
-			mainRow.Size = UDim2.new(1, 0, 1, -4)
-			xpBox.Position = UDim2.new(0, 4, 1, -5)
-			xpBox.Size = UDim2.new(1, -8, 0, 3)
-			xpLabel.Visible = false
-		else
-			mainRow.Size = UDim2.new(1, 0, 1, -24)
-			xpBox.Position = UDim2.new(0, 4, 1, -22)
-			xpBox.Size = UDim2.new(1, -8, 0, 18)
-			xpLabel.Visible = true
-		end
+		applyRowHeights(isCompact)
 
 		money.Visible = state.money ~= nil
 		if state.money then
