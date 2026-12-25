@@ -37,8 +37,13 @@ function LegacyHelper.briefing(
 	if active ~= true then
 		return Strings.t("LEGACY_NO_TEARDOWN")
 	end
-	local done = if type(steps) == "number" then math.clamp(math.floor(steps), 0, LC.STEPS) else 0
-	local left = if type(ends) == "number" then math.max(0, math.floor(ends - now)) else 0
+	local done = if type(steps) == "number" and steps == steps
+		then math.clamp(math.floor(steps), 0, LC.STEPS)
+		else 0
+	local safeNow = if type(now) == "number" and now == now then now else 0
+	local left = if type(ends) == "number" and ends == ends
+		then math.max(0, math.floor(ends - safeNow))
+		else 0
 	return Strings.fmt(
 		"LEGACY_BRIEFING_FMT",
 		done,

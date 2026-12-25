@@ -122,3 +122,21 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 	end
 end
+
+-- G148: SkillsHelper NaN/corrupt recovery and multi-rank transition checks
+check(
+	H.rows(S, { salvage = 0 / 0, hauling = "bad" :: any })[1].count == 0
+		and H.rows(S, { salvage = 0 / 0, hauling = "bad" :: any })[2].count == 0,
+	"SkillsHelper rows recover NaN and non-number counts to 0"
+)
+check(
+	H.rankUpText(S, "salvage", 0 / 0, 2) == nil
+		and H.rankUpText(S, "salvage", 1, 0 / 0) == nil
+		and H.rankUpText(S, "salvage", 1, math.huge) == nil,
+	"SkillsHelper.rankUpText ignores NaN and inf without error"
+)
+local tiedRows = H.rows(S, { salvage = 10, hauling = 10 })
+check(
+	H.topLine(S, tiedRows) == H.topLine(S, { tiedRows[1] }),
+	"SkillsHelper.topLine deterministically picks first tied skill"
+)

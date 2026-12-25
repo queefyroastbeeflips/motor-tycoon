@@ -136,3 +136,26 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 	end
 end
+
+-- G148: LegacyHelper NaN/corrupt input recovery & contract state transitions
+local nanBriefing = H.briefing(LC, true, 0 / 0, 0 / 0, 0 / 0)
+check(
+	string.find(nanBriefing, "nan", 1, true) == nil
+		and string.find(nanBriefing, "0 / 60", 1, true) ~= nil,
+	"LegacyHelper.briefing recovers NaN steps/time safely"
+)
+check(
+	H.starsLine(Legacy, 0 / 0) == H.starsLine(Legacy, 0)
+		and H.starsLine(Legacy, -5) == H.starsLine(Legacy, 0),
+	"LegacyHelper.starsLine treats NaN and negative stars as 0"
+)
+check(
+	H.result("2|8|1200") == "" and H.result("1|8|") == "" and H.result("") == "",
+	"LegacyHelper.result rejects malformed status strings cleanly"
+)
+check(
+	H.starBadge(0 / 0) == ""
+		and H.formatNameplate("Parker", 0 / 0) == "Parker"
+		and H.formatYardSign("Yard", -1) == "Yard",
+	"LegacyHelper badge helpers handle NaN and negative stars safely"
+)

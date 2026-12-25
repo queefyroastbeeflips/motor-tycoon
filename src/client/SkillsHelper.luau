@@ -79,7 +79,14 @@ end
 
 -- C149: toast text when a skill rank rises. nil for unknown skills, no change, a drop, or no earlier value.
 function SkillsHelper.rankUpText(S: any, skillId: string, before: number?, after: number?): string?
-	if before == nil or after == nil or after <= before then
+	if
+		type(before) ~= "number"
+		or type(after) ~= "number"
+		or before ~= before
+		or after ~= after
+		or after <= before
+		or after == math.huge
+	then
 		return nil
 	end
 	local skill = S.get(skillId)

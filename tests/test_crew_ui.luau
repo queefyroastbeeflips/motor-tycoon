@@ -56,3 +56,36 @@ check(H.view({ CrewStore = -4, CrewStoreCap = 10 }, 0).storeRatio == 0, "negativ
 check(H.paidText(3, 4500) == "Crew paid $4,500 (3 workers)", tostring(H.paidText(3, 4500)))
 check(H.paidText(1, 20) == "Crew paid $20 (1 worker)", "singular")
 check(H.paidText(0, 20) == nil and H.paidText(2, 0) == nil, "nothing paid")
+
+-- G148: CrewHelper state transitions & NaN/corrupt attribute recovery
+check(
+	not H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 25000 }, 0 / 0).canHire
+		and not H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 25000 }, -500).canHire,
+	"NaN/negative money never enables hiring"
+)
+local corruptCrew = H.view({
+	CrewCount = 0 / 0,
+	CrewSlots = 2,
+	CrewFee = 25000,
+	CrewStore = 0 / 0,
+	CrewStoreCap = 0 / 0,
+	CrewWaiting = true,
+	CrewNextAt = 0 / 0,
+}, 50000, 0 / 0)
+check(
+	corruptCrew.canHire and corruptCrew.storeRatio == 0 and corruptCrew.waitText == "",
+	"NaN CrewCount/Store/NextAt recovers cleanly"
+)
+check(
+	H.paidText(0 / 0, 100) == nil
+		and H.paidText(2, 0 / 0) == nil
+		and H.paidText(math.huge, 100) == nil,
+	"paidText guards NaN and huge inputs safely"
+)
+local hireStep0 = H.view({ CrewCount = 0, CrewSlots = 2, CrewFee = 10000 }, 15000)
+local hireStep1 = H.view({ CrewCount = 1, CrewSlots = 2, CrewFee = 25000 }, 5000)
+local hireStep2 = H.view({ CrewCount = 2, CrewSlots = 2, CrewFee = 25000 }, 99999)
+check(
+	hireStep0.canHire and not hireStep1.canHire and not hireStep2.canHire,
+	"crew hiring transitions open -> short funds -> tier full cleanly"
+)

@@ -137,3 +137,31 @@ if type(CLIENT_SOURCES) == "table" then
 		)
 	end
 end
+
+-- G148: PassHelper NaN/corrupt recovery & claim state transitions
+check(
+	H.progress(P, 0 / 0) == 0 and H.progress(P, -50) == 0 and H.progress(P, math.huge) == 1,
+	"PassHelper.progress guards NaN, negative, and huge XP safely"
+)
+check(
+	H.countdown(0 / 0, 1000) == "0h 0m left this week"
+		and H.countdown(100, 0 / 0) == "0h 0m left this week",
+	"PassHelper.countdown recovers from NaN timestamps without nan text"
+)
+check(
+	H.toastText(0 / 0) == nil
+		and H.toastText(-10) == nil
+		and H.toastText(math.huge) == nil
+		and H.toastText(49.9) == "+49 pass XP",
+	"PassHelper.toastText floors valid gains and ignores invalid values"
+)
+local passBefore = H.rows(P, P.xpToReach(3), 2, false, "f1,f2")
+local passAfter = H.rows(P, P.xpToReach(3), 2, true, "f1,f2,p3")
+check(
+	passBefore[3].free.state == "ready"
+		and passBefore[3].premium.state == "premium"
+		and passAfter[3].premium.state == "claimed"
+		and H.claimToast(P, 2, "f1,f2", "f1,f2,p3") ~= nil
+		and H.claimToast(P, 2, "f1", "f1,f1") == nil,
+	"PassHelper transitions ready/premium -> claimed cleanly without duplicate claim toasts"
+)

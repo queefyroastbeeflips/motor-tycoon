@@ -76,17 +76,31 @@ end
 
 -- Progress to the next level, 0..1 (1 at max level).
 function PassHelper.progress(P: any, xp: number): number
-	local level: number = P.levelFor(xp)
+	if type(xp) ~= "number" or xp ~= xp or xp <= 0 then
+		return 0
+	end
+	local safeXp = if xp == math.huge then P.xpToReach(P.MAX_LEVEL) else xp
+	local level: number = P.levelFor(safeXp)
 	if level >= P.MAX_LEVEL then
 		return 1
 	end
 	local base: number = P.xpToReach(level)
 	local nxt: number = P.xpToReach(level + 1)
-	return math.clamp((xp - base) / math.max(1, nxt - base), 0, 1)
+	return math.clamp((safeXp - base) / math.max(1, nxt - base), 0, 1)
 end
 
 function PassHelper.countdown(now: number, endsAt: number): string
-	local left = math.max(0, math.floor(endsAt - now))
+	local left = 0
+	if
+		type(now) == "number"
+		and now == now
+		and type(endsAt) == "number"
+		and endsAt == endsAt
+		and now < math.huge
+		and endsAt < math.huge
+	then
+		left = math.max(0, math.floor(endsAt - now))
+	end
 	local d, h = math.floor(left / 86400), math.floor((left % 86400) / 3600)
 	if d > 0 then
 		return Strings.fmt("PASS_COUNTDOWN_DAYS_FMT", d, h)
