@@ -43,8 +43,8 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	made.Parent = parent
 	Instance.new("UICorner").Parent = made
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 20
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MaxTextSize = UiKit.fontSize(20)
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = made
 	return made
 end
@@ -67,26 +67,44 @@ Instance.new("UICorner").Parent = bar
 local barLimit = Instance.new("UISizeConstraint")
 barLimit.Parent = bar
 
--- Same rule as the other HUD buttons: on a short touch screen they sit under the goal banner (Build after Map; the
--- left end of that row is the Stats button) and the bottom corners
--- belong to the thumbstick and jump button, so the bar stays narrow.
+-- Same rule as the other HUD buttons: on a short or portrait touch screen they sit under the goal banner
+-- (Build after Menu; the left end of that row is the Stats button) and the bottom corners belong to the
+-- thumbstick and jump button, so the bar stays clear of thumb zones.
 local function layout()
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
 	end
 	local size = camera.ViewportSize
-	local compact = UserInputService.TouchEnabled and size.Y < 500
+	local compact = UserInputService.TouchEnabled and (size.Y < 500 or size.X < 500)
 	local narrow = size.X < 1530
 	open.AnchorPoint = Vector2.new(0, if compact then 0 else 1)
 	open.Position = if compact
-		then UDim2.fromOffset(162, 56)
+		then UDim2.fromOffset(160, 56)
 		elseif narrow then UDim2.new(0, 10, 1, -102)
 		else UDim2.new(0, 10, 1, -64) -- above Yard: the bottom row is full
-	open.Size = if compact then UDim2.fromOffset(100, 44) else UDim2.fromOffset(110, 44)
-	barLimit.MaxSize = Vector2.new(if compact then 460 else 560, 130)
+	open.Size = if compact then UDim2.fromOffset(92, 44) else UDim2.fromOffset(110, 44)
+	bar.Position = UDim2.new(0.5, 0, 1, if compact then -12 else -8)
+	barLimit.MaxSize = Vector2.new(
+		math.min(if compact then 460 else 560, math.max(280, math.floor(size.X - 16))),
+		130
+	)
 end
-Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+local camConn: RBXScriptConnection? = nil
+local function bindCamera(camera: Camera?)
+	if camConn then
+		camConn:Disconnect()
+		camConn = nil
+	end
+	if camera then
+		camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+	end
+end
+bindCamera(Workspace.CurrentCamera)
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	bindCamera(Workspace.CurrentCamera)
+	layout()
+end)
 layout()
 
 local hint = Instance.new("TextLabel")
@@ -98,8 +116,8 @@ hint.TextScaled = true
 hint.Font = Enum.Font.Gotham
 hint.Parent = bar
 local hintLimit = Instance.new("UITextSizeConstraint")
-hintLimit.MaxTextSize = 16
-hintLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+hintLimit.MaxTextSize = UiKit.fontSize(16)
+hintLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 hintLimit.Parent = hint
 
 local function row(y: number): Frame
@@ -185,6 +203,28 @@ local function clearBoxes()
 	table.clear(ghosts)
 end
 
+local function wireBarFocus(shown: { number })
+	local topRow: { GuiObject } = {}
+	for _, index in shown do
+		table.insert(topRow, pieceButtons[index])
+	end
+	table.insert(topRow, moreButton)
+	table.insert(topRow, removeButton)
+	UiKit.wireFocusOrder(topRow, #topRow, false)
+	local bottomRow: { GuiObject } = { turnButton, levelButton, placeButton, doneButton }
+	UiKit.wireFocusOrder(bottomRow, #bottomRow, false)
+	for i, topBtn in topRow do
+		local bIdx = math.clamp(math.ceil(i * #bottomRow / math.max(1, #topRow)), 1, #bottomRow)
+		topBtn.NextSelectionDown = bottomRow[bIdx]
+	end
+	for i, botBtn in bottomRow do
+		local tIdx = math.clamp(math.ceil(i * #topRow / #bottomRow), 1, math.max(1, #topRow))
+		if topRow[tIdx] then
+			botBtn.NextSelectionUp = topRow[tIdx]
+		end
+	end
+end
+
 local function refresh()
 	local pal = UiKit.PALETTE
 	local shown: { number } = {}
@@ -213,6 +253,7 @@ local function refresh()
 	hint.Text = if removing
 		then "Pick a piece to take down. You get the materials back."
 		else def.name .. ": " .. needText(def)
+	wireBarFocus(shown)
 end
 
 local function applyPalette()
@@ -300,6 +341,19 @@ local function showHud(shown: boolean)
 	end
 end
 
+local priorFocus: GuiObject? = nil
+
+local function isGamepadOrKeyboard(): boolean
+	local last = UserInputService:GetLastInputType()
+	return UserInputService.GamepadEnabled
+		or string.sub(last.Name, 1, 7) == "Gamepad"
+		or last == Enum.UserInputType.Keyboard
+end
+
+UiKit.focusOnOpen(bar, function(): GuiObject?
+	return doneButton
+end)
+
 local function stop()
 	if not building then
 		return
@@ -310,6 +364,15 @@ local function stop()
 	bar.Visible = false
 	clearGhosts()
 	showHud(true)
+	if isGamepadOrKeyboard() then
+		task.defer(function()
+			if priorFocus and priorFocus:IsDescendantOf(playerGui) and priorFocus.Visible then
+				GuiService.SelectedObject = priorFocus
+			elseif open.Visible then
+				GuiService.SelectedObject = open
+			end
+		end)
+	end
 end
 
 -- The saved number of the aimed piece, or the request to place one.
@@ -345,8 +408,8 @@ local function start()
 	end
 	building = true
 	touchPoint = nil
+	priorFocus = GuiService.SelectedObject
 	ProximityPromptService.Enabled = false
-	GuiService.SelectedObject = nil
 	bar.Visible = true
 	showHud(false)
 	refresh()

@@ -289,11 +289,18 @@ local function welcome(again: boolean?)
 
 	refreshLayout()
 
+	local priorFocus: GuiObject? = nil
+
 	local function close()
 		if card.Parent and card.Visible then
 			card.Visible = false
 		end
 	end
+
+	go.NextSelectionUp = go
+	go.NextSelectionDown = go
+	go.NextSelectionLeft = go
+	go.NextSelectionRight = go
 
 	UiKit.focusOnOpen(card, function(): GuiObject?
 		return go
@@ -301,7 +308,25 @@ local function welcome(again: boolean?)
 	UiKit.closeOnB(card)
 
 	card:GetPropertyChangedSignal("Visible"):Connect(function()
-		if not card.Visible then
+		if card.Visible then
+			priorFocus = GuiService.SelectedObject
+		else
+			local last = UserInputService:GetLastInputType()
+			local isNav = UserInputService.GamepadEnabled
+				or string.sub(last.Name, 1, 7) == "Gamepad"
+				or last == Enum.UserInputType.Keyboard
+			if isNav then
+				task.defer(function()
+					if priorFocus and priorFocus:IsDescendantOf(playerGui) then
+						GuiService.SelectedObject = priorFocus
+					else
+						local helpBtn = gui:FindFirstChild("HelpButton")
+						if helpBtn and helpBtn:IsA("GuiObject") and helpBtn.Visible then
+							GuiService.SelectedObject = helpBtn
+						end
+					end
+				end)
+			end
 			task.defer(function()
 				if card.Parent then
 					card:Destroy()
@@ -359,21 +384,31 @@ task.spawn(function()
 	end
 end)
 
+local function isCompactViewport(camera: Camera?): boolean
+	return UserInputService.TouchEnabled
+		and camera ~= nil
+		and (camera.ViewportSize.Y < 500 or camera.ViewportSize.X < 500)
+end
+
 local function pop(amount: number)
+	local camera = Workspace.CurrentCamera
+	local compactTouch = isCompactViewport(camera)
+	local startOffset = if compactTouch then -156 else -110
+	local endOffset = startOffset - 70
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.new(0.5, 0, 1, -110)
+	label.Position = UDim2.new(0.5, 0, 1, startOffset)
 	label.Size = UDim2.fromOffset(200, 36)
 	label.BackgroundTransparency = 1
 	label.Font = F.TITLE
-	label.TextSize = 30
+	label.TextSize = UiKit.fontSize(30)
 	label.TextColor3 = UiKit.PALETTE.SUCCESS_TEXT
 	label.TextStrokeTransparency = 0.3
 	label.Text = "+$" .. amount
 	label.Parent = gui
 	Motion.burst(function()
 		Motion.tween(label, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0.5, 0, 1, -180),
+			Position = UDim2.new(0.5, 0, 1, endOffset),
 			TextTransparency = 1,
 			TextStrokeTransparency = 1,
 		}, {
@@ -428,9 +463,7 @@ local LATER = {
 task.spawn(function()
 	while true do
 		local camera = Workspace.CurrentCamera
-		local compact = UserInputService.TouchEnabled
-			and camera ~= nil
-			and camera.ViewportSize.Y < 500
+		local compact = isCompactViewport(camera)
 		local hide = compact and player:GetAttribute("NewDriver") == true
 		-- Behind the wheel a phone also drops the menus you would not open while driving, and the RUN button.
 		local character = player.Character
@@ -530,8 +563,9 @@ help.Position = UDim2.fromOffset(12, 52)
 help.Size = UDim2.fromOffset(44, 44)
 help.BackgroundColor3 = UiKit.PALETTE.BLUE
 help.Font = F.TITLE
-help.TextSize = 24
+help.TextSize = UiKit.fontSize(24)
 help.Text = "?"
+help.NextSelectionUp = help
 help.Parent = gui
 local helpLimit = Instance.new("UISizeConstraint")
 helpLimit.MinSize = Vector2.new(44, 44)

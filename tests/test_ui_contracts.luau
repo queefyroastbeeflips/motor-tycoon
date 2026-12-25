@@ -1283,4 +1283,49 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(routeSrc, "GuiService.SelectedObject = openButton", 1, true) ~= nil,
 		"RouteUi wires openButton SFX, deterministic close NextSelection*, and focus return"
 	)
+
+	-- 18. G137: Starter, MenuToggle, and BuildUi gamepad D-pad focus restore & 360x640 thumb-zone clearance.
+	if starterSrc then
+		check(
+			string.find(starterSrc, "priorFocus = GuiService.SelectedObject", 1, true) ~= nil
+				and string.find(starterSrc, "GuiService.SelectedObject = priorFocus", 1, true) ~= nil
+				and string.find(starterSrc, "go.NextSelectionUp = go", 1, true) ~= nil,
+			"Starter wires Welcome D-pad focus lock and restores SelectedObject on close"
+		)
+		check(
+			string.find(starterSrc, "ViewportSize.Y < 500 or camera.ViewportSize.X < 500", 1, true)
+					~= nil
+				and string.find(starterSrc, "if compactTouch then -156 else -110", 1, true)
+					~= nil,
+			"Starter includes 360x640 portrait in compact phone check and clears bottom thumb zone for popups"
+		)
+	end
+	if menuSrc then
+		check(
+			string.find(menuSrc, "UiKit.wireFocusOrder", 1, true) ~= nil
+				and string.find(menuSrc, "priorFocus = GuiService.SelectedObject", 1, true) ~= nil
+				and string.find(menuSrc, "GuiService.SelectedObject = menu", 1, true) ~= nil
+				and string.find(menuSrc, "menu.NextSelectionDown", 1, true) ~= nil,
+			"MenuToggle wires sorted D-pad focus grid and restores SelectedObject on close"
+		)
+		check(
+			string.find(menuSrc, "textLimit.MinTextSize = UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(menuSrc, "vh < 500 and vw >= 500", 1, true) ~= nil,
+			"MenuToggle enforces >= 14 px tile MinTextSize and adapts grid columns for 640x360 thumb clearance"
+		)
+	end
+	local buildSrc = CLIENT_SOURCES["BuildUi.client.luau"] or ""
+	check(
+		string.find(buildSrc, "UiKit.focusOnOpen(bar", 1, true) ~= nil
+			and string.find(buildSrc, "UiKit.wireFocusOrder", 1, true) ~= nil
+			and string.find(buildSrc, "GuiService.SelectedObject = open", 1, true) ~= nil,
+		"BuildUi wires SelectionGroup focus, row D-pad navigation, and focus restore on stop"
+	)
+	check(
+		string.find(buildSrc, "size.Y < 500 or size.X < 500", 1, true) ~= nil
+			and string.find(buildSrc, "UDim2.fromOffset(160, 56)", 1, true) ~= nil
+			and string.find(buildSrc, "MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(buildSrc, "MIN_READABLE_TEXT", 1, true) == nil,
+		"BuildUi clears 360x640 bottom-left thumb zone and enforces >= 14 px minimum text"
+	)
 end

@@ -2,9 +2,11 @@
 -- MenuToggle: clean phone screen. On a short touch screen the six corner buttons (Stats, Sound, Yard, Codex, Paint, Map)
 -- hide behind one "Menu" button, so the middle of the view stays clear. Tap Menu to show them, tap again to hide.
 -- Desktop and tablets are untouched. This only flips Visible on buttons other scripts build and place; it never moves them.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
@@ -24,8 +26,9 @@ menu.Size = UDim2.fromOffset(84, 44)
 menu.BackgroundColor3 = UiKit.PALETTE.BLUE
 menu.TextColor3 = UiKit.PALETTE.TEXT
 menu.Font = UiKit.FONTS.BOLD
-menu.TextSize = 18
+menu.TextSize = UiKit.fontSize(18)
 menu.Text = "Menu"
+menu.NextSelectionUp = menu
 menu.Visible = false
 menu.Parent = gui
 local corner = Instance.new("UICorner")
@@ -65,12 +68,19 @@ local function compact(): boolean
 	if RunService:IsStudio() and player:GetAttribute("ForceCompact") == true then
 		return true
 	end
-	local camera = workspace.CurrentCamera
+	local camera = Workspace.CurrentCamera
 	if not UserInputService.TouchEnabled or camera == nil then
 		return false
 	end
 	-- Short (landscape phone) or narrow (portrait phone): six 110 px buttons will not fit along the bottom.
 	return camera.ViewportSize.Y < 500 or camera.ViewportSize.X < 500
+end
+
+local function isGamepadActive(): boolean
+	local last = UserInputService:GetLastInputType()
+	return UserInputService.GamepadEnabled
+		or string.sub(last.Name, 1, 7) == "Gamepad"
+		or last == Enum.UserInputType.Keyboard
 end
 
 -- Open menu: the corner buttons and active Season 1 quick-open tiles sit in one tidy grid under the Menu button.
@@ -160,6 +170,39 @@ local SEASON_TILES: { SeasonTileSpec } = {
 }
 
 local seasonButtons: { { button: TextButton, stroke: UIStroke, isEnabled: () -> boolean } } = {}
+local priorFocus: GuiObject? = nil
+
+local function sortedVisibleTiles(): { GuiButton }
+	local visible: { GuiButton } = {}
+	for _, child in grid:GetChildren() do
+		if child:IsA("GuiButton") and child.Visible then
+			table.insert(visible, child)
+		end
+	end
+	table.sort(visible, function(a: GuiButton, b: GuiButton): boolean
+		return a.Name < b.Name
+	end)
+	return visible
+end
+
+local function gridColumns(): number
+	local camera = Workspace.CurrentCamera
+	local vw = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 360
+	local vh = if camera and camera.ViewportSize.Y > 100 then camera.ViewportSize.Y else 640
+	-- Landscape short viewports (640x360) spread into 5 columns so MenuGrid stays above the bottom thumb zone.
+	local maxCols = if vh < 500 and vw >= 500 then 5 else 3
+	local availW = math.max(182, vw - 82)
+	grid.Size = UDim2.fromOffset(math.min(maxCols * 94 - 6, availW), 0)
+	local cellStep = 94
+	return math.max(1, math.min(maxCols, math.floor((availW + 6) / cellStep)))
+end
+
+local function wireGridFocus()
+	local cols = gridColumns()
+	local tiles = sortedVisibleTiles()
+	UiKit.wireFocusOrder(tiles :: any, cols, false)
+	menu.NextSelectionDown = (if grid.Visible and #tiles > 0 then tiles[1] else nil) :: any
+end
 
 local function refreshSeasonButtons()
 	for _, entry in seasonButtons do
@@ -167,12 +210,35 @@ local function refreshSeasonButtons()
 	end
 end
 
+local function restoreFocusOnClose()
+	if isGamepadActive() then
+		task.defer(function()
+			if not grid.Visible then
+				if priorFocus and priorFocus:IsDescendantOf(playerGui) and priorFocus ~= menu then
+					if (priorFocus :: GuiObject).Visible then
+						GuiService.SelectedObject = priorFocus
+						return
+					end
+				end
+				if menu.Visible then
+					GuiService.SelectedObject = menu
+				end
+			end
+		end)
+	end
+end
+
 local function apply()
 	refreshSeasonButtons()
 	local isCompact = compact()
+	local wasGridVisible = grid.Visible
 	menu.Visible = isCompact
 	menu.Text = if collapsed then "Menu" else "Close"
-	grid.Visible = isCompact and not collapsed
+	local showGrid = isCompact and not collapsed
+	if showGrid and not wasGridVisible then
+		priorFocus = GuiService.SelectedObject
+	end
+	grid.Visible = showGrid
 	if isCompact then
 		local target: Instance = if collapsed then stash else grid
 		for _, screen in playerGui:GetChildren() do
@@ -209,6 +275,10 @@ local function apply()
 			home[button] = nil
 			button.Parent = screen
 		end
+	end
+	wireGridFocus()
+	if wasGridVisible and not grid.Visible then
+		restoreFocusOnClose()
 	end
 end
 
@@ -248,8 +318,8 @@ for _, spec in SEASON_TILES do
 	btnPad.Parent = btn
 
 	local textLimit = Instance.new("UITextSizeConstraint")
-	textLimit.MinTextSize = 11
-	textLimit.MaxTextSize = 14
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = UiKit.fontSize(15)
 	textLimit.Parent = btn
 
 	UiKit.wireFeedback(btn, "click")
@@ -304,10 +374,9 @@ end)
 
 UiKit.enforce(gui)
 UiKit.focusOnOpen(grid, function(): GuiObject?
-	for _, child in grid:GetChildren() do
-		if child:IsA("GuiButton") and child.Visible then
-			return child
-		end
+	local tiles = sortedVisibleTiles()
+	if #tiles > 0 then
+		return tiles[1] :: GuiObject
 	end
 	return menu
 end)
@@ -316,6 +385,7 @@ grid:GetPropertyChangedSignal("Visible"):Connect(function()
 	if not grid.Visible and not collapsed then
 		collapsed = true
 		apply()
+		restoreFocusOnClose()
 	end
 end)
 
