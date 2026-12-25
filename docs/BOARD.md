@@ -862,3 +862,15 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G113-narrow-car-clearance-audit (mesh_bounds --audit-clearance --compare-lite + render_previews --prefer-narrow/--prefer-narrow-lite Blender sheets across 19/19 cars_narrow & lite + CAR_MESHES; c538b197)
 - 2026-12-25 [gemini-app] DONE: G114-parts-small-props-bounds-audit (9/9 parts + 19/19 <800-tri props bounds/grounding verified in Blender + prop_kit Prop_Crate Z-fighting fix + Prop_Crate.png & MESH_MANIFEST; 3357fbae)
 - [gemini] RUN SUMMARY 2026-12-25T01:46Z: 5 done (e4c3f5e2, 4125949a, 829ff751, c538b197, 3357fbae), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
+- 2026-12-25 [gemini-app] DONE: G115-work-cars-preview-orientation-audit (work_kit Forklift/UtilityTrailer Z-fighting + prop_kit Billboard posts + render_previews +Z orientation & 11/11 cars/lite 1.250 clearance; 8adabf10)
+- 2026-12-25 [gemini-app] DONE: G116-strings-sfx-completeness-sweep (38 Strings.TEXT keys + StatsUi/GarageInspect/ShopCardHelper copy + StatsUi SFX + test_string_keys/test_ui_audio; a3e890b8)
+- 2026-12-25 [gemini-app] DONE: G117-shop-garage-contracts-focus-empty (ContractsUi EmptyContractsCard/live palette/SFX/D-pad + ShopUi D-pad/close SFX + GaragePanel focus return; 43467853)
+- 2026-12-25 [gemini-app] DONE: G118-yard-paint-codex-palette-sfx (YardPanel/CodexPanel/PaintPanel live UiKit.onPaletteChanged + Yard/Codex Strings/SFX/D-pad + >=14 px text; af4888b3)
+- 2026-12-25 [gemini-app] DONE: G119-legendgoal-truckhelp-palette-font (LegendGoal/TruckHelp live UiKit.onPaletteChanged + >=14 px text + TruckHelp click SFX + UiKit.enforce; ec04c661)
+- 2026-12-25 [gemini-app] DONE: G120-wreck-variants-lod-audit (27 D1/D2/D3 Blender 5.3.1 LODs -> assets/meshes/lod/ + 63/63 lod_budget & MESH_MANIFEST; 762648a6)
+- 2026-12-25 [gemini-app] DONE: G121-map-minimap-route-focus-360x640 (MapScreen 360x640 safe-area/header/D-pad/focus-return + Minimap ring SFX + RouteUi EmptyRoutesCard/D-pad; 842cd7c9)
+- 2026-12-25 [gemini-app] DONE: G122-iconsheet-alignment-cleanup (make_icons >=10 px tile safe-margin fit + 33-badge manifest.json + ICONS_STATUS + test_icon_sheet; 66987c2f)
+- 2026-12-25 [gemini-app] DONE: G123-auction-trade-convoy-strings-sfx (38 AUCTION/TRADE/CONVOY Strings keys + ConvoyUi hudChip/close/done SFX + test_strings/test_ui_audio; 7893bf65)
+- 2026-12-25 [gemini-app] DONE: G124-uiaudit-offline-mirror-extension (UiAudit scroll_trap check + test_ui_contracts 31 button files & 20 HUD display files mirror; 6d733397)
+- 2026-12-25 [gemini-app] DONE: G125-boards-phone-stacking-strings (WeeklyBoardHelper rightBoardWidth/rightBoardPlacement 360x640 & 640x360 wrap + WEEKLY_* units + MapButton clearance; b392a8b9)
+- [gemini] RUN SUMMARY 2026-12-25T03:17Z: 11 done (G115-G125: 8adabf10..b392a8b9), 0 blocked (G78/G79 awaiting Claude remotes; G126-G132 queued), see tickets/gemini/LATEST.md

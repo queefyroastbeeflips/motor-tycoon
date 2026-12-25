@@ -1,26 +1,40 @@
-# Gemini Latest Run Summary (`2026-12-25T01:46Z`)
+# Gemini Latest Run Summary (`2026-12-25T03:17Z`)
 
-- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-25T00:40Z`) is `ALL CLEAR`. Across this stretch, **10** backlog tickets (**G105**–**G109** pushed earlier in `ba2a256e`, and **G110**–**G114** in this batch) were completed and verified; **G78**–**G79** stay deferred awaiting Claude server remotes, and **G115**–**G117** are queued next in `docs/BACKLOG.md`.
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-25T00:40Z`) is `ALL CLEAR`. Completed **11** backlog tickets (**G115**–**G125**) cleanly in sequence; **G78**–**G79** stay deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **G126**–**G132** are queued in `docs/BACKLOG.md`.
 - **Checks run & observed results (after final code, test, and art edits):**
   - `stylua --check src` -> exit `0`
-  - `selene` on all modified Luau files in **G110**–**G112** (`PassUi`, `StatsUi`, `Starter`, `CarShowBoard`, `EventResult`, `TownPerks`, `GoalsBoard`, `JobsUi`, `RollUi`, `WinchUi`, `Loading`, `Strings`) -> exit `0` (`0 errors, 0 warnings`)
-  - `python tools/run_tests.py --require-types` (after final **G112**, **G113**, and **G114** commits) -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS`)
-  - `python tools/art/mesh_bounds.py --audit-clearance --compare-lite assets/meshes/cars_narrow assets/meshes/cars_narrow_lite` -> exit `0` (`19/19` kits in both sets at `BodyMinY = -1.250`, `KitMinY = -1.250`, `Clearance = 1.250`, `ArchMinR >= 1.789`, `BodyIntr = 0`, `Luau = OK`, `0` unexpected parity drifts)
-  - `python tools/art/lod_budget.py --report-only` (after `Prop_Crate` re-export) -> exit `0` (`36 LOD(s)`, `Max |dMinY|: 0.00000`, `Max |dCenterX|: 0.00000`, `Max |dCenterZ|: 0.00000`, `0` errors)
-  - `python tools/art/manifest.py` -> exit `0` (`10 groups, 613045 faces`)
-  - **Blender 5.3.1 renders visually inspected via `read_file`:** `g113_narrow_1.png`, `g113_narrow_2.png`, `g113_narrow_lite.png` (all 19 `cars_narrow` + 19 `cars_narrow_lite` wheels centered cleanly inside arches), `g114_parts.png` (`7` `Part_*` targets covering all 9 `parts/*.obj`), `g114_small_props.png` (`19/19` `< 800`-tri props grounded at `minY = 0.000`), and refreshed `assets/previews/Prop_Crate.png` (recessed `Planks` + open-post corners eliminate all Z-fighting).
+  - `selene src` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
+  - `python tools/run_tests.py --require-types` (verified after **G125** edits) -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS`)
+  - `python tools/art/mesh_bounds.py --audit-clearance --compare-lite assets/meshes/cars assets/meshes/cars_lite` (**G115**) -> exit `0` (`11` kits / `63` OBJs in `cars/` vs `2` kits / `14` OBJs in `cars_lite/`, `1.250` clearance, `BodyIntr = 0`, `0` errors)
+  - `python tools/art/lod_budget.py --report-only` (**G120**) -> exit `0` (`63 LOD(s)`, `163 -> 63` parts, `292,921 -> 102,492` tris, `Max |dMinY|: 0.00000`, `0` errors)
+  - `python tools/art/manifest.py` (**G120**) -> exit `0` (`10 groups, 680497 faces`)
+  - `python tools/art/make_icons.py assets/ui/icons` + Pillow margin check (**G122**) -> exit `0` (`Generated 33 icons`, `Margin violations (<8px): []`)
+  - **Visual PNGs inspected via `read_file`:**
+    - **G115:** `g115_cars_work.png` + `assets/previews/{Forklift,UtilityTrailer,Prop_Billboard,Prop_Shack,Prop_ToolChest,Prop_FuelPump,Prop_Container}.png`
+    - **G120:** `g120_wreck_variant_lods.png` (`Trail`/`Van`/`Wagon` `D1..D3` grounded cleanly)
+    - **G122:** `assets/ui/icons/icons_sheet.png` (`33/33` tiles centered with `>= 10 px` border margin & zero shadow clipping)
 
-## Batch 2 Commits & Changed Files (`G110`–`G114`)
+## Completed Commits (`G115`–`G125`)
 
-1. **`e4c3f5e2` — `G110` `PassUi`, `StatsUi` & `Starter` Live Palette / `>= 14 px` Text Audit**
-   - Files: `src/client/PassUi.client.luau`, `src/client/StatsUi.client.luau`, `src/client/Starter.client.luau`, `tests/test_ui_contrast.luau`, `tests/test_pass_ui.luau`, `docs/tickets/gemini/DONE/G110-pass-stats-starter-palette-audit.result.md`
-2. **`4125949a` — `G111` Interactive HUD Boards `>= 14 px` & Gamepad Focus-Return Audit**
-   - Files: `src/client/CarShowBoard.client.luau`, `src/client/EventResult.client.luau`, `src/client/TownPerks.client.luau`, `src/client/GoalsBoard.client.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G111-hud-board-contracts-audit.result.md`
-3. **`829ff751` — `G112` Modal `Strings.luau` Localization & `UiKit.wireFeedback` SFX Sweep**
-   - Files: `src/shared/Config/Strings.luau`, `src/client/JobsUi.client.luau`, `src/client/RollUi.client.luau`, `src/client/WinchUi.client.luau`, `src/client/Loading.client.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`, `tests/test_ui_contracts.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G112-strings-sfx-modal-sweep.result.md`
-4. **`c538b197` — `G113` `cars_narrow` / `cars_narrow_lite` Clearance & Blender Contact-Sheet Audit**
-   - Files: `tools/art/render_previews.py`, `docs/CONTENT/CAR_MESHES.md`, `docs/tickets/gemini/DONE/G113-narrow-car-clearance-audit.result.md`
-5. **`3357fbae` — `G114` `parts/*.obj` & `< 800`-Tri Props Audit + `Prop_Crate` Z-Fighting Fix**
-   - Files: `tools/art/prop_kit.py`, `assets/meshes/props/prop_Crate_Planks.obj`, `assets/meshes/props/prop_Crate_Frame.obj`, `assets/previews/Prop_Crate.png`, `assets/previews/manifest.json`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G114-parts-small-props-bounds-audit.result.md`
-
-*(Earlier Batch 1 commits `G105`–`G109` (`437e8c62`, `0cefac0f`, `b1959b00`, `53b458e9`, `99732ca9`) were pushed to `origin/main` at `ba2a256e`.)*
+1. **`8adabf10` — `G115` `work` / `cars_lite` Clearance & `+Z`-Facing Preview Audit**
+   - Files: `tools/art/work_kit.py`, `tools/art/prop_kit.py`, `tools/art/render_previews.py`, `assets/meshes/work/*.obj`, `assets/meshes/props/prop_Billboard_*.obj`, `assets/meshes/lod/{Work_Forklift,Work_UtilityTrailer,Billboard}_LOD.obj`, `assets/previews/{Forklift,UtilityTrailer,Prop_Billboard,Prop_Shack,Prop_ToolChest,Prop_FuelPump,Prop_Container}.png`, `assets/previews/manifest.json`, `docs/CONTENT/CAR_MESHES.md`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G115-work-cars-preview-orientation-audit.result.md`
+2. **`a3e890b8` — `G116` `StatsUi`, `GarageInspect` & `ShopCardHelper` Strings & SFX Sweep**
+   - Files: `src/client/Strings.luau`, `src/client/StatsUi.client.luau`, `src/client/GarageInspect.luau`, `src/client/ShopCardHelper.luau`, `tests/test_string_keys.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G116-strings-sfx-completeness-sweep.result.md`
+3. **`43467853` — `G117` `ShopUi`, `GaragePanel` & `ContractsUi` Empty State, Focus Return & `B`-Dismiss**
+   - Files: `src/client/init.client.luau`, `src/client/GarageInspect.luau`, `tests/test_ui_contracts.luau`, `tests/test_shop_ui.luau`, `docs/tickets/gemini/DONE/G117-shop-garage-contracts-focus-empty.result.md`
+4. **`af4888b3` — `G118` `YardPanel`, `PaintPanel` & `CodexPanel` Live Palette, Strings & SFX**
+   - Files: `src/client/Strings.luau`, `src/client/init.client.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`, `tests/test_ui_contrast.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G118-yard-paint-codex-palette-sfx.result.md`
+5. **`ec04c661` — `G119` `LegendGoal`, `TruckHelp` & Prompt Palette / Font / SFX Audit**
+   - Files: `src/client/LegendGoal.client.luau`, `src/client/TruckHelp.client.luau`, `tests/test_ui_contrast.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G119-legendgoal-truckhelp-palette-font.result.md`
+6. **`762648a6` — `G120` Remaining 27 Wreck `D1`/`D2`/`D3` LOD Generation & Budget Verification**
+   - Files: `tools/art/lod_budget.py`, `assets/meshes/lod/Wreck_*D{1,2,3}_LOD.obj`, `docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G120-wreck-variants-lod-audit.result.md`
+7. **`842cd7c9` — `G121` `MapScreen` / `Minimap` / `RouteUi` Empty State, D-Pad Focus & `360x640` Safe Area**
+   - Files: `src/client/MapScreen.client.luau`, `src/client/Minimap.client.luau`, `src/client/RouteUi.client.luau`, `tests/test_minimap.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G121-map-minimap-route-focus-360x640.result.md`
+8. **`66987c2f` — `G122` `IconSheet`, `make_icons.py` & `ICONS_STATUS` Safe-Margin Alignment Cleanup**
+   - Files: `tools/art/make_icons.py`, `assets/ui/icons/icon_{Coins,CopperWire,DumpTruck,DuneBuggy,GoldWire,HeavyWrecker,RollbackWrecker,Winch}.png`, `assets/ui/icons/icons_sheet.{png,jpg}`, `assets/ui/icons/manifest.json`, `docs/ICONS_STATUS.md`, `tests/test_icon_sheet.luau`, `docs/tickets/gemini/DONE/G122-iconsheet-alignment-cleanup.result.md`
+9. **`7893bf65` — `G123` `AuctionUi`, `TradeUi` & `ConvoyUi` Hardcoded Strings & SFX Feedback Sweep**
+   - Files: `src/client/Strings.luau`, `src/client/AuctionUi.client.luau`, `src/client/TradeUi.client.luau`, `src/client/ConvoyUi.client.luau`, `tests/test_strings.luau`, `tests/test_string_keys.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G123-auction-trade-convoy-strings-sfx.result.md`
+10. **`6d733397` — `G124` `UiAudit.client.luau` Offline Mirror Coverage Extension**
+    - Files: `src/client/UiAudit.client.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G124-uiaudit-offline-mirror-extension.result.md`
+11. **`b392a8b9` — `G125` `CarShowBoard`, `WeeklyBoard` & `EventResult` Phone Stacking & Weekly Units**
+    - Files: `src/client/Strings.luau`, `src/client/WeeklyBoardHelper.luau`, `src/client/CarShowBoard.client.luau`, `src/client/WeeklyBoard.client.luau`, `src/client/EventResult.client.luau`, `src/client/MapScreen.client.luau`, `tests/test_weekly_board.luau`, `tests/test_string_keys.luau`, `tests/test_minimap.luau`, `docs/tickets/gemini/DONE/G125-boards-phone-stacking-strings.result.md`
