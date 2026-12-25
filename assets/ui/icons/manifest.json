@@ -62,7 +62,8 @@
     "lucky_find", "purple_haze", "gold_rush", "tow_pro", "night_shift",
     "storm_chaser", "i_believe", "tuned_in", "grave_digger", "barn_finder",
     "team_player", "week_warrior", "rush_hour", "bookworm", "full_load",
-    "combo_king", "sky_high", "last_hauler"
+    "combo_king", "sky_high", "last_hauler",
+    "rescuer", "good_neighbour", "story_start", "skilled", "crew_boss"
   ],
   "minimap": [
     "you", "truck", "dealer", "yard", "goal_star", "wreck_dot", "gold_wreck_dot", "unknown"

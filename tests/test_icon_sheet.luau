@@ -70,3 +70,81 @@ for _, vehicleId in { "RecoveryBuggy", "HeavyWrecker", "RollbackWrecker", "DumpT
 		vehicleId .. " rect sits on row 4 of 7x5 sheet"
 	)
 end
+
+-- G122: Verify all 33 tiles occupy unique grid coordinates without overlaps or gaps in slots 0..32
+local seenSlots: { [string]: string } = {}
+local slotCount = 0
+for tileKey, coord in IconSheet.TILES do
+	slotCount += 1
+	local slotId = tostring(coord.col) .. "," .. tostring(coord.row)
+	check(
+		coord.col >= 0 and coord.col < 7 and coord.row >= 0 and coord.row < 5,
+		tileKey .. " coordinate inside 7x5 sheet"
+	)
+	check(
+		seenSlots[slotId] == nil,
+		"unique tile slot " .. slotId .. " for " .. tileKey .. " vs " .. tostring(seenSlots[slotId])
+	)
+	seenSlots[slotId] = tileKey
+end
+check(slotCount == 33, "IconSheet.TILES contains exactly 33 entries")
+for idx = 0, 32 do
+	local slotId = tostring(idx % 7) .. "," .. tostring(math.floor(idx / 7))
+	check(seenSlots[slotId] ~= nil, "contiguous 7x5 slot occupied at (" .. slotId .. ")")
+end
+
+-- Fallback vs SHEET_ID badge toggle check
+do
+	local created: { [string]: any } = {}
+	local savedNew = (Instance :: any).new
+	local savedV2New = (Vector2 :: any).new;
+	(Instance :: any).new = function(_cls: string)
+		local obj: any = {}
+		return setmetatable(obj, {
+			__newindex = function(t, k, v)
+				rawset(t, k, v)
+				if k == "Name" and type(v) == "string" then
+					created[v] = t
+				end
+			end,
+			__index = function()
+				return nil
+			end,
+		})
+	end
+	(Vector2 :: any).new = function(vx: number?, vy: number?)
+		return { X = vx or 0, Y = vy or 0 }
+	end
+
+	local parent = Instance.new("Frame")
+	IconSheet.createIconBadge(parent, "Coins", 44, UDim2.fromOffset(0, 0), Color3.new(1, 1, 1))
+	local imgOff = created.SheetIcon
+	local tagOff = created.FallbackTag
+	check(
+		imgOff ~= nil
+			and tagOff ~= nil
+			and imgOff.Visible == false
+			and tagOff.Visible == true
+			and tagOff.Text == "CSH",
+		"createIconBadge shows fallback glyph when SHEET_ID is empty"
+	)
+
+	created = {}
+	local savedId = IconSheet.SHEET_ID
+	IconSheet.SHEET_ID = "rbxassetid://123456789"
+	IconSheet.createIconBadge(parent, "Coins", 44, UDim2.fromOffset(0, 0), Color3.new(1, 1, 1))
+	local imgOn = created.SheetIcon
+	local tagOn = created.FallbackTag
+	IconSheet.SHEET_ID = savedId;
+	(Instance :: any).new = savedNew;
+	(Vector2 :: any).new = savedV2New
+	check(
+		imgOn ~= nil
+			and tagOn ~= nil
+			and imgOn.Visible == true
+			and tagOn.Visible == false
+			and imgOn.ImageRectOffset.X == 768
+			and imgOn.ImageRectOffset.Y == 256,
+		"createIconBadge shows aligned SheetIcon when SHEET_ID is set"
+	)
+end

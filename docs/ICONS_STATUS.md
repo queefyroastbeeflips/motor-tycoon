@@ -13,7 +13,7 @@ Located in `assets/ui/icons/meshy/` (`512x512` PNGs):
 - **Paint cans (6):** `paint-barn-red`, `paint-gold`, `paint-hazard-orange`, `paint-matte-olive`, `paint-ocean-blue`, `paint-sandstorm`.
 - **Currency (1):** `gold-bolt`.
 
-**Upload status:** None of the Meshy or Pillow icons are uploaded to Roblox Creator Hub yet (`rbxassetid://` IDs are not wired in `src/client/*`, and all 28 keys in `src/shared/Config/Badges.luau` still have id `0`).
+**Upload status:** None of the Meshy or Pillow icons are uploaded to Roblox Creator Hub yet (`rbxassetid://` IDs are not wired in `src/client/*`, and all 33 keys in `src/shared/Config/Badges.luau` — 28 `IDS` + 5 Season 1 `FEATURE_IDS` — still have id `0`).
 
 ## What Is Still a Vector Placeholder (Pillow Generated)
 Generated cleanly for immediate prototyping / Studio upload until replaced by Meshy renders:
@@ -21,7 +21,7 @@ Generated cleanly for immediate prototyping / Studio upload until replaced by Me
 - **Truck slots & wreck part categories (`Config/Parts.luau`, `Config/PartCatalog.luau`):** `Glass`, `Cube`, `Bed`, `Bumper`, `Rack`, `Frame`, `Electrical` (while `Engine`, `Door`, `Hood`, `Wheel`, `Seats` have Meshy equivalents in `meshy/`).
 - **Tools & UI (`Config/Tools.luau`):** `Coins`, `Gear`, `Torch`, `Winch`, `Bolts` (Meshy has `gold-bolt.png`).
 - **Vehicles (`Config/Vehicles.luau`):** 5 bespoke vehicle silhouettes (`RecoveryBuggy`, `HeavyWrecker`, `RollbackWrecker`, `DumpTruck`, `DuneBuggy` on row 4 of the 7x5 sheet).
-- **Badges (`Config/Badges.luau`):** All 28 circular `512x512` badges (`badge_<key>.png`). Visually inspected: all 28 are unique after giving `rush_hour` a distinct stopwatch motif separate from `storm_chaser`.
+- **Badges (`Config/Badges.luau`):** All 33 circular `512x512` badges (`badge_<key>.png`: 28 core + 5 Season 1 `FEATURE_IDS`). Visually inspected: all 33 are distinct (`rush_hour` uses a stopwatch motif separate from `storm_chaser`; `rescuer`, `good_neighbour`, `story_start`, `skilled`, `crew_boss` have dedicated Season 1 emblems).
 - **Minimap & map markers (`Minimap.client.luau`, `MapScreen.client.luau`):** All 8 `128x128` markers (`you`, `truck`, `dealer`, `yard`, `goal_star`, `wreck_dot`, `gold_wreck_dot`, `unknown`). Visually inspected: `dealer` renders as a crisp `$` on green.
 - **Map regions, legend & locked-frontier overlays (`MapZones.luau`, `MapScreen.client.luau`, `Minimap.client.luau`, G20):** Generated under `assets/ui/map/` via `tools/art/make_map_art.py` (`assets/ui/map/manifest.json`):
   - **Region icons (`256x256` RGBA):** `region_Westfield.png`, `region_Ironworks.png`, `region_PineRidge.png`, `region_CrusherQuarry.png`, `region_OldSmokey.png`, `region_Dustbowl.png`, `region_Bogwater.png` (all 7 non-secret regions; `WhiteoutValley` stays secret).
@@ -106,6 +106,7 @@ Added explicit domain lookup tables and helpers (`hasPart`/`keyForPart`, `hasToo
 - **Unknown / missing keys (`fallbackGlyph`):** resolves any atlas tile, part/slot, tool, machine, vehicle, inventory kind, pass kind, badge, or region to its short non-empty readable tag, and safely returns `"ITM"` (`FALLBACK_TAG.Bolts`) for unknown, empty, or `nil` keys.
 
 ## Next Owner (Parker) Steps
-1. Upload the 21 `assets/ui/icons/meshy/*.png` assets and desired `assets/ui/icons/icon_*.png` / `assets/ui/minimap/minimap_*.png` assets in Roblox Studio Asset Manager.
-2. Upload `assets/ui/map/region_*.png`, `assets/ui/map/zone_locked_overlay.png`, `assets/ui/map/zone_lock_badge.png`, and `assets/ui/map/legend_*.png` in Studio Asset Manager and paste the resulting `rbxassetid://` strings into `src/client/MapZones.luau` (`assetId` slots; procedural vector badges/overlays remain active whenever `assetId == ""`).
-3. Create the 28 badges in Creator Hub using `assets/ui/badges/badge_<key>.png` and paste the badge IDs into `src/shared/Config/Badges.luau`.
+1. Upload `assets/ui/icons/icons_sheet.png` (`7x5`, `1792x1280`, 33 aligned `256x256` tiles with `>= 10 px` safe padding and zero shadow clipping) in Roblox Studio Asset Manager and paste `rbxassetid://...` into `IconSheet.SHEET_ID` (`src/client/IconSheet.luau`).
+2. Upload any desired `assets/ui/icons/meshy/*.png` (`21` files), `assets/ui/icons/icon_*.png`, and `assets/ui/minimap/minimap_*.png` assets in Studio Asset Manager.
+3. Upload `assets/ui/map/region_*.png`, `assets/ui/map/zone_locked_overlay.png`, `assets/ui/map/zone_lock_badge.png`, and `assets/ui/map/legend_*.png` in Studio Asset Manager and paste the resulting `rbxassetid://` strings into `src/client/MapZones.luau` (`assetId` slots; procedural vector badges/overlays remain active whenever `assetId == ""`).
+4. Create all 33 badges in Creator Hub using `assets/ui/badges/badge_<key>.png` and paste the badge IDs into `src/shared/Config/Badges.luau` (`IDS` + `FEATURE_IDS`).
