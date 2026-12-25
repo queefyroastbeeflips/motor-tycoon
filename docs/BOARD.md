@@ -923,3 +923,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G163-skin-textures-contrast-4x-aa-audit (make_skin_textures 4x supersampled AA decals, SkinSwatches & border 4.0:1 luminance contrast audit + test_skin_swatches; 17adb38c)
 - 2026-12-25 [gemini-app] DONE: G164-motion-hudcountup-loading-combo-audit (Motion.cancel & HudCountUp.snap rapid cleanup + Loading/Combo PreferredTextSize & ReducedMotion cleanup + tests; 4a6583b3)
 - [gemini] RUN SUMMARY 2026-12-25T14:25Z: 8 done (G157-G164: b0d7e89a..4a6583b3), 0 blocked (G78/G79 awaiting Claude remotes; G165-G172 queued), see tickets/gemini/LATEST.md
+
+- 2026-12-25 16:45 UTC [claude] usage is back; lane resumes now, Manager may send its rerouted tasks back
