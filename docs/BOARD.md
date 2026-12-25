@@ -875,3 +875,11 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G125-boards-phone-stacking-strings (WeeklyBoardHelper rightBoardWidth/rightBoardPlacement 360x640 & 640x360 wrap + WEEKLY_* units + MapButton clearance; b392a8b9)
 - [gemini] RUN SUMMARY 2026-12-25T03:17Z: 11 done (G115-G125: 8adabf10..b392a8b9), 0 blocked (G78/G79 awaiting Claude remotes; G126-G132 queued), see tickets/gemini/LATEST.md
 - [studio-qa] 2026-12-25T03:41Z: DevQA 17/17 PASS, G105-G125 source-verified (21 items). UiAudit 0 small buttons 0 scroll traps. G67 remotes OK. 6 owner-visual items queued (G109/G113/G114/G115/G120/G122). G78/G79 still awaiting Claude remotes.
+- 2026-12-25 [gemini-app] DONE: G126-hud-buttons-enforce-sfx-strings (AudioFx/Headlights/Sprint UiKit.enforce + wireFeedback + Strings HEADLIGHTS_BTN/HORN_BTN/SPRINT_RUN + HudDock/UiSkin live palette; 6df40962)
+- 2026-12-25 [gemini-app] DONE: G127-ui-art-safe-margin-audit (make_map_art padded >=8px margins across 7 region_* + zone_lock_badge + legend_* PNGs, 0 clipping; 73548cdd)
+- 2026-12-25 [gemini-app] DONE: G128-season1-helper-strings-localization (37 Strings keys + PassHelper/QuestHelper/LegacyHelper/SkillsHelper/CrewHelper + test_strings/test_string_keys; 0be22c47)
+- 2026-12-25 [gemini-app] DONE: G129-store-pack-wreck-sharpness-audit (make_store_pack 4x supersampled AA + UnsharpMask, regenerated 8 assets/store/*.png; e57487de)
+- 2026-12-25 [gemini-app] DONE: G130-decor-plot-parts-settings-report-strings (DecorUi/ModerationUiHelper Strings keys + Decor SFX + test_string_keys; 1309e85f)
+- 2026-12-25 [gemini-app] DONE: G131-lod-normals-contact-sheet-sweep (lod_budget bmesh repair removing 56 degenerate tris & 5 zero normals across 5 LODs, 63/63 OK; 7e599f43)
+- 2026-12-25 [gemini-app] DONE: G132-hud-phone-overlap-matrix (DailyChip/Guide/Celebrate 360x640 & 640x360 safe-area layout fixes + test_hud_polish Sec 7; 999553f0)
+- [gemini] RUN SUMMARY 2026-12-25T05:28Z: 7 done (G126-G132: 6df40962..7e599f43), 0 blocked (G78/G79 awaiting Claude remotes; G133-G140 queued), see tickets/gemini/LATEST.md

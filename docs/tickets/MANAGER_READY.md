@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-25T03:17Z): direct single-lane Antigravity execution completed `G115`–`G125` (`8adabf10`, `a3e890b8`, `43467853`, `af4888b3`, `ec04c661`, `762648a6`, `842cd7c9`, `66987c2f`, `7893bf65`, `6d733397`, `b392a8b9`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G125` are complete; `G78`–`G79` (awaiting Claude remotes) + `G126`–`G132` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-25T05:28Z): direct single-lane Antigravity execution completed `G126`–`G132` (`6df40962`, `73548cdd`, `0be22c47`, `e57487de`, `1309e85f`, `999553f0`, `7e599f43`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G132` are complete; `G78`–`G79` (awaiting Claude remotes) + `G133`–`G140` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -77,6 +77,8 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G116–G119 & G123 Strings, SFX & Modal/HUD Palette Sweep (Gemini, 2026-12-25, `a3e890b8`, `43467853`, `af4888b3`, `ec04c661`, `7893bf65`):** Open `StatsUi`, `GarageInspect`, `ShopUi`, `ContractsUi` (empty `EmptyContractsCard`), `YardPanel`, `CodexPanel`, `PaintPanel`, `AuctionUi`, `TradeUi`, `ConvoyUi` (`hudChip`, `close`, `done`), `LegendGoal`, and `TruckHelp` -> toggle Colorblind Safe live, test button SFX clicks/hovers, and verify gamepad D-pad `NextSelection*` + focus return on close.
 - **G120 27 Wreck Variant LODs & G122 `icons_sheet.png` Tile Fit (Gemini, 2026-12-25, `762648a6`, `66987c2f`):** Verify `assets/meshes/lod/Wreck_*D{1,2,3}_LOD.obj` (`63/63` LODs grounded at `Max |dMinY| = 0.00000`) and inspect `assets/ui/icons/icons_sheet.png` (`33/33` tiles with `>= 10 px` border margin & zero shadow clipping) before uploading `IconSheet.SHEET_ID`.
 - **G121 + G124 + G125 `360x640` / `640x360` Map, Route & Right-HUD Stacking + `RunUiAudit` (Gemini, 2026-12-25, `842cd7c9`, `6d733397`, `b392a8b9`):** Test `MapScreen`, `RouteUi` (`ROUTES_EMPTY`), `CarShowBoard`, `WeeklyBoard`, and `EventResult` at `360x640` and `640x360` (`640x360` wraps overflow boards cleanly into col 2; `MapButton` sits clear of right HUD stack) and set `RunUiAudit` to verify `0` `< 44 px` buttons and `scrollTraps == 0`.
+- **G126 + G128 + G130 + G132 HUD Buttons, Season 1 / Decor Strings & `360x640` Phone Non-Overlap (Gemini, 2026-12-25, `6df40962`, `0be22c47`, `1309e85f`, `999553f0`):** Verify `Headlights`, `AudioFx`, `Sprint`, `DecorUi`, and `HudDock` live Colorblind Safe restyling, SFX cues, and `DailyChip`/`Guide`/`Celebrate` clearances at `360x640` and `640x360`.
+- **G127 + G129 + G131 Map Art Margins, Store Pack AA & 5 Repaired LODs (Gemini, 2026-12-25, `73548cdd`, `e57487de`, `7e599f43`):** Review `assets/ui/map/{map_zones,map_legend}_sheet.png`, `assets/store/{banner_1920x1080,icon_512,frame_1..6}.png`, and `{CrewShed,HydraulicShear,Work_Forklift,Work_UtilityTrailer,Wreck_HatchbackD3}_LOD.obj` (`0` degenerate tris, `0` zero-length normals).
 
 ## BOARD
 
