@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-25T09:47Z): completed `G141`–`G148` (`bb6f3416`, `d943c4e5`, `d8791017`, `4ea73fa2`, `c5b63c4c`, `95d90f85`, `8ea1da54`, `53ec6653`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G148` are complete; `G78`–`G79` remain deferred awaiting Claude remotes, and `G149`–`G156` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-25T10:47Z): completed `G149`–`G156` (`4636831f`, `ea2a88c7`, `a85e0c30`, `b93126fc`, `a755465b`, `01be33e9`, `ae859829`, `8f3b3956`) on top of prior `G141`–`G148`; `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G156` are complete; `G78`–`G79` remain deferred awaiting Claude remotes, and `G157`–`G164` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
