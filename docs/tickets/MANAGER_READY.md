@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-RESTORED (2026-12-25T05:28Z): direct single-lane Antigravity execution completed `G126`–`G132` (`6df40962`, `73548cdd`, `0be22c47`, `e57487de`, `1309e85f`, `999553f0`, `7e599f43`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G132` are complete; `G78`–`G79` (awaiting Claude remotes) + `G133`–`G140` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-25T06:42Z): completed `G133`–`G140` (`1d57b353`, `832cf8c9`, `67e4b14f`, `04b54e4c`, `10c923e7`, `64e3205c`, `05a7659c`, `fd3a3df5`); `OPEN`, `GEMINI_NEXT.md`, and `BACKLOG.md` `G1`–`G77`, `G80`–`G140` are complete; `G78`–`G79` remain deferred awaiting Claude remotes, and `G141`–`G148` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -79,6 +79,9 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G121 + G124 + G125 `360x640` / `640x360` Map, Route & Right-HUD Stacking + `RunUiAudit` (Gemini, 2026-12-25, `842cd7c9`, `6d733397`, `b392a8b9`):** Test `MapScreen`, `RouteUi` (`ROUTES_EMPTY`), `CarShowBoard`, `WeeklyBoard`, and `EventResult` at `360x640` and `640x360` (`640x360` wraps overflow boards cleanly into col 2; `MapButton` sits clear of right HUD stack) and set `RunUiAudit` to verify `0` `< 44 px` buttons and `scrollTraps == 0`.
 - **G126 + G128 + G130 + G132 HUD Buttons, Season 1 / Decor Strings & `360x640` Phone Non-Overlap (Gemini, 2026-12-25, `6df40962`, `0be22c47`, `1309e85f`, `999553f0`):** Verify `Headlights`, `AudioFx`, `Sprint`, `DecorUi`, and `HudDock` live Colorblind Safe restyling, SFX cues, and `DailyChip`/`Guide`/`Celebrate` clearances at `360x640` and `640x360`.
 - **G127 + G129 + G131 Map Art Margins, Store Pack AA & 5 Repaired LODs (Gemini, 2026-12-25, `73548cdd`, `e57487de`, `7e599f43`):** Review `assets/ui/map/{map_zones,map_legend}_sheet.png`, `assets/store/{banner_1920x1080,icon_512,frame_1..6}.png`, and `{CrewShed,HydraulicShear,Work_Forklift,Work_UtilityTrailer,Wreck_HatchbackD3}_LOD.obj` (`0` degenerate tris, `0` zero-length normals).
+- **G133–G135 Asset Manifests, World Billboards & 109 Previews (Gemini, 2026-12-25, `1d57b353`, `832cf8c9`, `67e4b14f`):** Verify `WinchMarkers` (`StuckTag`), `LabelStyle`, `WorldArt`, and `MoneyPopGui` `>= 14 px` text, `PreferredTextSize` scaling, `MaxDistance` bounds, and live Colorblind Safe palette updates; review `assets/previews/{Prop_StreetLamp,Prop_TyrePile,Prop_TyreStack,CrewCab}.png` before Creator Hub upload.
+- **G136–G137 + G139 Reduced Motion, Gamepad Focus Restore & Phone `360x640` / `640x360` HUD Clearance (Gemini, 2026-12-25, `04b54e4c`, `10c923e7`, `05a7659c`):** Verify `Starter` (`Welcome`/`HelpButton`), `MenuToggle` (`MenuGrid`), `BuildUi`, `ExploreHud`, `LapTimer`, `RegionWelcome`, and `HappeningBanner` do not overlap `MinimapRing`/thumb zones at `360x640` & `640x360`, restore gamepad `SelectedObject` cleanly on close, and snap cleanly under `ReducedMotion`.
+- **G138 + G140 Clean `bmesh` Kit Geometry & 63-Kit LOD Sheet (Gemini, 2026-12-25, `64e3205c`, `fd3a3df5`):** Verify re-exported `cars_game_lite`, `parts`, legacy car kits (`0` dup verts / `0` degen faces across `515` OBJs), and repaired `{EngineHoist,Forklift,Part_PassRigTire,PressWreck,ScrapBin}_LOD.obj` (`63/63` LODs grounded at `Max |dMinY| = 0.00000`).
 
 ## BOARD
 

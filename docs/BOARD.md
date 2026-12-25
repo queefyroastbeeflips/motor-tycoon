@@ -883,3 +883,12 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-25 [gemini-app] DONE: G131-lod-normals-contact-sheet-sweep (lod_budget bmesh repair removing 56 degenerate tris & 5 zero normals across 5 LODs, 63/63 OK; 7e599f43)
 - 2026-12-25 [gemini-app] DONE: G132-hud-phone-overlap-matrix (DailyChip/Guide/Celebrate 360x640 & 640x360 safe-area layout fixes + test_hud_polish Sec 7; 999553f0)
 - [gemini] RUN SUMMARY 2026-12-25T05:28Z: 7 done (G126-G132: 6df40962..7e599f43), 0 blocked (G78/G79 awaiting Claude remotes; G133-G140 queued), see tickets/gemini/LATEST.md
+- 2026-12-25 [gemini-app] DONE: G133-asset-manifest-id-audit (CarMeshes/WheelMeshes/IconSheet/Badges ID normalization & placeholder-zero safety + tests; 1d57b353)
+- 2026-12-25 [gemini-app] DONE: G134-billboard-prompts-strings-scaling (WinchMarkers/LabelStyle/WorldArt/FxPlayer >=14px text, PreferredTextSize scaling, MaxDistance bounds & Strings keys; 832cf8c9)
+- 2026-12-25 [gemini-app] DONE: G135-preview-manifest-lighting-audit (render_previews emission/TyrePile/TyreStack fixes + 109/109 manifest sync & exposure check; 67e4b14f)
+- 2026-12-25 [gemini-app] DONE: G136-motion-reduced-motion-edge-audit (Motion.emit/tween/burst & HudCountUp non-finite/overflow/ReducedMotionEnabled edge guards; 04b54e4c)
+- 2026-12-25 [gemini-app] DONE: G137-gamepad-focus-thumbzone-audit (Starter/MenuToggle/BuildUi gamepad D-pad focus restore, >=14px text & 360x640 thumb-zone clearance; 10c923e7)
+- 2026-12-25 [gemini-app] DONE: G138-bmesh-duplicate-degenerate-cleanup (car_kit/wreck_kit bmesh cleanup + mesh_bounds --audit-geometry eliminating 10588 dup verts & 13554 degen faces; 64e3205c)
+- 2026-12-25 [gemini-app] DONE: G139-mobile-hud-clearance-palette (ExploreHud/LapTimer/RegionWelcome/HappeningBanner 360x640/640x360 clearance, >=14px text & live palette tests; 05a7659c)
+- 2026-12-25 [gemini-app] DONE: G140-lod-contact-sheet-chunk-headroom (lod_budget 63-kit contact sheet framing, MapBudget chunk-cap headroom check & 5 LOD dup-vert repairs; fd3a3df5)
+- [gemini] RUN SUMMARY 2026-12-25T06:42Z: 8 done (G133-G140: 1d57b353..fd3a3df5), 0 blocked (G78/G79 awaiting Claude remotes; G141-G148 queued), see tickets/gemini/LATEST.md
