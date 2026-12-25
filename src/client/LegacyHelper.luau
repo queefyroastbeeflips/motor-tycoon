@@ -1,6 +1,7 @@
 --!strict
 -- C114: pure text for the Legacy stars line and the Ironworks Teardown briefing/result. Inputs are the attributes the
 -- server publishes; nothing here trusts or changes game state.
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local LegacyHelper = {}
 
 function LegacyHelper.starsLine(Legacy: any, stars: unknown): string
@@ -10,7 +11,7 @@ function LegacyHelper.starsLine(Legacy: any, stars: unknown): string
 		then math.floor(stars)
 		else 0
 	if n == 0 then
-		return "Legacy stars: 0 (first star at $" .. Legacy.START .. " earned)"
+		return Strings.fmt("LEGACY_STARS_ZERO_FMT", tostring(Legacy.START))
 	end
 	local nextMark = 0
 	for _, m in Legacy.MILESTONES do
@@ -19,9 +20,10 @@ function LegacyHelper.starsLine(Legacy: any, stars: unknown): string
 			break
 		end
 	end
-	return "Legacy stars: "
-		.. n
-		.. (if nextMark > 0 then " (next milestone " .. nextMark .. ")" else " (top milestone)")
+	if nextMark > 0 then
+		return Strings.fmt("LEGACY_STARS_NEXT_FMT", n, nextMark)
+	end
+	return Strings.fmt("LEGACY_STARS_TOP_FMT", n)
 end
 
 -- Briefing while the contract is open. secondsLeft is clamped at 0.
@@ -33,11 +35,12 @@ function LegacyHelper.briefing(
 	now: number
 ): string
 	if active ~= true then
-		return "No Ironworks Teardown right now. It appears once a day, 18:00-22:00 UTC."
+		return Strings.t("LEGACY_NO_TEARDOWN")
 	end
 	local done = if type(steps) == "number" then math.clamp(math.floor(steps), 0, LC.STEPS) else 0
 	local left = if type(ends) == "number" then math.max(0, math.floor(ends - now)) else 0
-	return ("Ironworks Teardown: %d / %d steps, %d min %02d s left. Needs tool tier %d. %d+ steps earns the Epic part."):format(
+	return Strings.fmt(
+		"LEGACY_BRIEFING_FMT",
 		done,
 		LC.STEPS,
 		left // 60,
@@ -56,11 +59,8 @@ function LegacyHelper.result(raw: unknown): string
 	if not f or not steps or not coins then
 		return ""
 	end
-	return (if f == "1" then "Teardown finished" else "Teardown timed out (half pool)")
-		.. ": your steps "
-		.. steps
-		.. ", paid $"
-		.. coins
+	local key = if f == "1" then "LEGACY_RESULT_DONE_FMT" else "LEGACY_RESULT_TIMEOUT_FMT"
+	return Strings.fmt(key, steps, coins)
 end
 
 function LegacyHelper.starCount(stars: unknown): number

@@ -1,5 +1,6 @@
 --!strict
 -- C111: pure text and state for the Yard Crew screen. Inputs are the Crew* player attributes the server publishes.
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local CrewHelper = {}
 
 export type View = {
@@ -31,13 +32,13 @@ local function waitLine(a: { [string]: any }, nowSec: number?): string
 	if a.CrewWaiting ~= true or n(a.CrewCount) == 0 then
 		return ""
 	end
-	local text = "Waiting for wages: $" .. comma(n(a.CrewWage)) .. " due"
+	local wageText = comma(n(a.CrewWage))
 	local nextAt = n(a.CrewNextAt)
 	if nowSec and nextAt > 0 then
 		local left = math.max(0, math.ceil(nextAt - nowSec))
-		text ..= string.format(" in %d:%02d", left // 60, left % 60)
+		return Strings.fmt("CREW_WAIT_IN_FMT", wageText, left // 60, left % 60)
 	end
-	return text
+	return Strings.fmt("CREW_WAIT_DUE_FMT", wageText)
 end
 
 function CrewHelper.view(a: { [string]: any }, money: number, nowSec: number?): View
@@ -46,20 +47,22 @@ function CrewHelper.view(a: { [string]: any }, money: number, nowSec: number?): 
 	local hint = ""
 	local can = false
 	if slots == 0 then
-		hint = "Crew open at tier 3."
+		hint = Strings.t("CREW_NEED_TIER3")
 	elseif crew >= slots then
-		hint = "Crew full for this tier."
+		hint = Strings.t("CREW_TIER_FULL")
 	elseif money < fee then
-		hint = "Need $" .. comma(fee) .. " to hire."
+		hint = Strings.fmt("CREW_NEED_CASH_FMT", comma(fee))
 	else
 		can = true
 	end
 	return {
 		canHire = can,
-		hireText = if slots == 0 then "Locked" else "Hire - $" .. comma(fee),
-		summary = crew .. " of " .. slots .. " crew",
-		wageText = "Wages $" .. comma(n(a.CrewWage)) .. " per 10 min",
-		storeText = "Stored scrap " .. comma(store) .. " / " .. comma(cap) .. " kg",
+		hireText = if slots == 0
+			then Strings.t("CREW_LOCKED_BTN")
+			else Strings.fmt("CREW_HIRE_FMT", comma(fee)),
+		summary = Strings.fmt("CREW_SUMMARY_FMT", crew, slots),
+		wageText = Strings.fmt("CREW_WAGES_FMT", comma(n(a.CrewWage))),
+		storeText = Strings.fmt("CREW_STORED_FMT", comma(store), comma(cap)),
 		storeRatio = if cap > 0 then math.clamp(store / cap, 0, 1) else 0,
 		hint = hint,
 		waitText = waitLine(a, nowSec),
@@ -71,11 +74,10 @@ function CrewHelper.paidText(crew: number, wage: number): string?
 	if crew <= 0 or wage <= 0 then
 		return nil
 	end
-	return "Crew paid $"
-		.. comma(wage)
-		.. " ("
-		.. crew
-		.. (if crew == 1 then " worker)" else " workers)")
+	if crew == 1 then
+		return Strings.fmt("CREW_PAID_SINGULAR_FMT", comma(wage), crew)
+	end
+	return Strings.fmt("CREW_PAID_PLURAL_FMT", comma(wage), crew)
 end
 
 return CrewHelper

@@ -1,6 +1,7 @@
 --!strict
 -- C110: pure row builder for the Skill Ranks screen. The UI passes in the shared SkillRanks module and the
 -- counts/ranks it read from the player attributes the server publishes (SkillCount_<id>, SkillRank_<id>).
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local SkillsHelper = {}
 
 export type Row = {
@@ -15,10 +16,10 @@ export type Row = {
 }
 
 SkillsHelper.PERK_TEXT = {
-	stripHold = "stripping holds the part longer",
-	bedCapacity = "bigger bed capacity",
-	machineSpeed = "faster machines",
-	offroadSpeed = "faster off-road",
+	stripHold = Strings.t("SKILLS_PERK_STRIP_HOLD"),
+	bedCapacity = Strings.t("SKILLS_PERK_BED_CAPACITY"),
+	machineSpeed = Strings.t("SKILLS_PERK_MACHINE_SPEED"),
+	offroadSpeed = Strings.t("SKILLS_PERK_OFFROAD_SPEED"),
 } :: { [string]: string }
 
 local function comma(n: number): string
@@ -47,7 +48,9 @@ function SkillsHelper.rows(S: any, counts: { [string]: number }): { Row }
 			count = count,
 			progress = S.progress(skill, count),
 			maxed = nxt == nil,
-			nextText = if nxt then comma(count) .. " / " .. comma(nxt) else "Max rank",
+			nextText = if nxt
+				then comma(count) .. " / " .. comma(nxt)
+				else Strings.t("SKILLS_MAX_RANK"),
 			perkText = "+" .. pct .. "% " .. (SkillsHelper.PERK_TEXT[skill.perk] or skill.perk),
 		})
 	end
@@ -68,15 +71,10 @@ function SkillsHelper.topLine(S: any, rows: { Row }): string
 	local skill = S.get(best.id)
 	local nxt: number? = if skill then skill.thresholds[best.rank + 1] else nil
 	if best.maxed or nxt == nil then
-		return "Top skill: " .. best.title .. " - max rank"
+		return Strings.fmt("SKILLS_TOP_MAX_FMT", best.title)
 	end
 	local nextTitle = if skill then S.title(skill, best.rank + 1) else ""
-	return "Top skill: "
-		.. best.title
-		.. " - "
-		.. comma(nxt - best.count)
-		.. " more for "
-		.. nextTitle
+	return Strings.fmt("SKILLS_TOP_NEXT_FMT", best.title, comma(nxt - best.count), nextTitle)
 end
 
 -- C149: toast text when a skill rank rises. nil for unknown skills, no change, a drop, or no earlier value.
@@ -88,7 +86,7 @@ function SkillsHelper.rankUpText(S: any, skillId: string, before: number?, after
 	if not skill then
 		return nil
 	end
-	return "Rank up: " .. S.title(skill, after)
+	return Strings.fmt("SKILLS_RANK_UP_FMT", S.title(skill, after))
 end
 
 return SkillsHelper

@@ -1,5 +1,6 @@
 --!strict
 -- C112: pure rows and text for the Season pass screen. Inputs: SeasonPass config and the Pass* player attributes.
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local PassHelper = {}
 
 export type Cell = { state: string, text: string, bolts: number, coins: number }
@@ -41,10 +42,10 @@ local function cell(
 		table.insert(parts, "$" .. comma(coins))
 	end
 	if bolts > 0 then
-		table.insert(parts, bolts .. " bolts")
+		table.insert(parts, Strings.fmt("PASS_BOLTS_FMT", bolts))
 	end
 	if level % 5 == 0 and #parts == 0 then
-		table.insert(parts, "Keepsake")
+		table.insert(parts, Strings.t("PASS_KEEPSAKE"))
 	end
 	local state = if done
 		then "claimed"
@@ -88,9 +89,9 @@ function PassHelper.countdown(now: number, endsAt: number): string
 	local left = math.max(0, math.floor(endsAt - now))
 	local d, h = math.floor(left / 86400), math.floor((left % 86400) / 3600)
 	if d > 0 then
-		return d .. "d " .. h .. "h left this week"
+		return Strings.fmt("PASS_COUNTDOWN_DAYS_FMT", d, h)
 	end
-	return h .. "h " .. math.floor((left % 3600) / 60) .. "m left this week"
+	return Strings.fmt("PASS_COUNTDOWN_HOURS_FMT", h, math.floor((left % 3600) / 60))
 end
 
 -- C131: text for the small "+N pass XP" toast. Gains within `gap` seconds merge; nil when nothing to show.
@@ -98,7 +99,7 @@ function PassHelper.toastText(gained: number): string?
 	if gained ~= gained or gained <= 0 or gained == math.huge then
 		return nil
 	end
-	return "+" .. math.floor(gained) .. " pass XP"
+	return Strings.fmt("PASS_XP_GAIN_FMT", math.floor(gained))
 end
 
 -- C147: one line for rewards newly claimed between two PassClaims lists. nil when nothing new.
@@ -116,11 +117,11 @@ function PassHelper.claimToast(P: any, tier: number, before: string?, after: str
 		return nil
 	end
 	if #found > 1 then
-		return "Claimed " .. #found .. " rewards"
+		return Strings.fmt("PASS_CLAIMED_MANY_FMT", #found)
 	end
 	local one = found[1]
 	local c = cell(P, one.level, P.MAX_LEVEL, one.premium, true, true, tier)
-	return "Claimed level " .. one.level .. ": " .. c.text
+	return Strings.fmt("PASS_CLAIMED_ONE_FMT", one.level, c.text)
 end
 
 return PassHelper

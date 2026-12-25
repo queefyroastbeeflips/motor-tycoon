@@ -1,6 +1,7 @@
 --!strict
 -- C113: pure rows for the quest journal and the HUD line. Input is the Story config, QuestRewards and the QuestLog
 -- player attribute the server publishes ("id:step:count;id2:step:count", step 0 = finished).
+local Strings = require(script.Parent:WaitForChild("Strings"))
 local QuestHelper = {}
 
 export type Row = {
@@ -48,7 +49,7 @@ function QuestHelper.rows(Story: any, Rewards: any, log: unknown): { Row }
 				table.insert(out, {
 					id = e.id,
 					title = quest.title,
-					stepText = "Done",
+					stepText = Strings.t("QUEST_STEP_DONE_LABEL"),
 					progress = "",
 					done = true,
 					rewardText = rewardText,
@@ -105,9 +106,9 @@ function QuestHelper.stepToast(Story: any, before: unknown, after: unknown): str
 		local quest = Story.quests[e.id]
 		if prev and quest and prev.step ~= 0 then
 			if e.step == 0 then
-				return "Quest done: " .. quest.title
+				return Strings.fmt("QUEST_TOAST_DONE_FMT", quest.title)
 			elseif e.step > prev.step then
-				return "Step done: " .. quest.title
+				return Strings.fmt("QUEST_TOAST_STEP_FMT", quest.title)
 			end
 		end
 	end

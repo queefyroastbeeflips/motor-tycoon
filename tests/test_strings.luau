@@ -64,6 +64,11 @@ local SENTENCE_KEYS: { [string]: boolean } = {
 	YARD_EMPTY = true,
 	CODEX_TAP_FLAVOR = true,
 	CODEX_NOT_FOUND = true,
+	LEGACY_NO_TEARDOWN = true,
+	LEGACY_BRIEFING_FMT = true,
+	CREW_NEED_TIER3 = true,
+	CREW_TIER_FULL = true,
+	CREW_NEED_CASH_FMT = true,
 }
 
 local ELLIPSIS_OR_SPECIAL_END: { [string]: boolean } = {
