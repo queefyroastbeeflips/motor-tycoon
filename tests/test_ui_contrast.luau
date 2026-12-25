@@ -992,4 +992,25 @@ do
 			"G149: " .. scriptName .. " connects live PreferredTextSize scaling with UiKit.fontSize"
 		)
 	end
+
+	-- G152: BuildUi, DecorUi, PlotAccessUi, RouteUi, PartsUi live PreferredTextSize scaling with >= 14 px floor
+	for _, scriptName in
+		{
+			"BuildUi.client.luau",
+			"DecorUi.client.luau",
+			"PlotAccessUi.client.luau",
+			"RouteUi.client.luau",
+			"PartsUi.client.luau",
+		}
+	do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(src, "UiKit.fontSize(", 1, true) ~= nil
+				and string.find(src, "TextTruncate.AtEnd", 1, true) ~= nil,
+			"G152: "
+				.. scriptName
+				.. " scales text constraints on PreferredTextSize and truncates overflow"
+		)
+	end
 end

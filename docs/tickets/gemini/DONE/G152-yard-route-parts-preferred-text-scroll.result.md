@@ -1,0 +1,12 @@
+# G152 Result: Yard, Route, and Parts `PreferredTextSize` & Gamepad Scroll-Into-View Audit
+
+## Summary
+Audited `BuildUi.client.luau`, `DecorUi.client.luau`, `PlotAccessUi.client.luau`, `RouteUi.client.luau`, and `PartsUi.client.luau` for live `GuiService.PreferredTextSize` (`Largest` 1.4x) scaling and gamepad D-pad scroll-into-view behavior.
+
+## Changes
+- `src/client/BuildUi.client.luau`: Tracked dynamic `UITextSizeConstraint` instances across `open`, piece/action row buttons, and `hint`; added `AtEnd` truncation and `applyTextScale()` on `PreferredTextSize` changes to rescale constraints, `hint`, `pieceRow`, `actionRow`, and `bar` / `barLimit.MaxSize` height cleanly while keeping `UiKit.MIN_BODY_TEXT` and compact `360x640` thumb-zone clearance.
+- `src/client/DecorUi.client.luau`: Wired `ShopCardHelper.connectScrollIntoView(list, false, 8)`, routed label/chip/clear/button `UITextSizeConstraint` limits through `UiKit.fontSize(...)`, added `AtEnd` truncation, scaled chip grid/status/row heights dynamically, and connected `GuiService:GetPropertyChangedSignal("PreferredTextSize")` to re-layout and re-render.
+- `src/client/PlotAccessUi.client.luau`: Wired `ShopCardHelper.connectScrollIntoView(list, false, 8)`, deterministic D-pad focus navigation (`UiKit.wireFocusOrder(rowButtons, 2, false)` plus `close` <-> row buttons <-> `clear` links), scaled `text()` / `button()` constraints and row heights via `UiKit.fontSize(...)`, and connected `GuiService:GetPropertyChangedSignal("PreferredTextSize")`.
+- `src/client/RouteUi.client.luau`: Wired `ShopCardHelper.connectScrollIntoView(list, false, 8)`, tracked `openLimit`/`titleLimit`/`subLimit`/`closeLimit` through `UiKit.fontSize(...)`, scaled card/line vertical spacing dynamically on `PreferredTextSize`, and connected `GuiService:GetPropertyChangedSignal("PreferredTextSize")`.
+- `src/client/PartsUi.client.luau`: Wired `ShopCardHelper.connectScrollIntoView(list, false, 8)`, routed `titleLimit`, `label()`, and action button `bLimit` constraints through `UiKit.fontSize(...)`, scaled badge/header/recipe/part row heights and line offsets on `PreferredTextSize`, added `AtEnd` truncation on action buttons, and connected `GuiService:GetPropertyChangedSignal("PreferredTextSize")`.
+- `tests/test_ui_contracts.luau` & `tests/test_ui_contrast.luau`: Added G152 contract and contrast checks covering scroll-into-view wiring, `PlotAccessUi` focus links, live `PreferredTextSize` listeners, `UiKit.fontSize(...)`, and `TextTruncate.AtEnd`.

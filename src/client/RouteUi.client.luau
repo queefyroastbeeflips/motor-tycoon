@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local PartRoutes = require(Shared:WaitForChild("Config"):WaitForChild("PartRoutes"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
@@ -59,9 +60,9 @@ local openButton = make("TextButton", {
 }, gui)
 round(openButton, 8)
 UiKit.wireFeedback(openButton, "click")
-make(
+local openLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 18 },
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(18) },
 	openButton
 )
 do
@@ -118,9 +119,9 @@ local titleLabel = make("TextLabel", {
 	Font = F.BOLD,
 	Text = Strings.t("ROUTES_TITLE"),
 }, frame)
-make(
+local titleLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 20 },
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(20) },
 	titleLabel
 )
 local subLabel = make("TextLabel", {
@@ -134,7 +135,11 @@ local subLabel = make("TextLabel", {
 	Font = F.REGULAR,
 	Text = Strings.t("ROUTES_SUB"),
 }, frame)
-make("UITextSizeConstraint", { MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 15 }, subLabel)
+local subLimit: UITextSizeConstraint = make(
+	"UITextSizeConstraint",
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(15) },
+	subLabel
+)
 
 local close = make("TextButton", {
 	Name = "Close",
@@ -147,7 +152,11 @@ local close = make("TextButton", {
 	Text = "X",
 }, frame)
 round(close, 8)
-make("UITextSizeConstraint", { MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = 20 }, close)
+local closeLimit: UITextSizeConstraint = make(
+	"UITextSizeConstraint",
+	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(20) },
+	close
+)
 UiKit.wireFeedback(close, "click")
 close.NextSelectionUp = close
 close.NextSelectionDown = close
@@ -164,11 +173,17 @@ local list = make("ScrollingFrame", {
 	CanvasSize = UDim2.new(),
 	Selectable = false,
 }, frame)
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 
+local function routeLineHeight(): number
+	return math.max(18, UiKit.fontSize(UiKit.TYPE_SCALE.BODY) + 4)
+end
+
 local function line(parent: Instance, y: number, text: string, color: Color3, bold: boolean?)
+	local lineH = routeLineHeight()
 	make("TextLabel", {
-		Size = UDim2.new(1, -16, 0, 18),
+		Size = UDim2.new(1, -16, 0, lineH),
 		Position = UDim2.fromOffset(8, y),
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -191,11 +206,12 @@ local function render(rows: { PartRoutes.Row })
 			child:Destroy()
 		end
 	end
+	local lineH = routeLineHeight()
 	if #rows == 0 then
 		local emptyCard = make("Frame", {
 			Name = "EmptyRoutesCard",
 			LayoutOrder = 1,
-			Size = UDim2.new(1, -8, 0, 56),
+			Size = UDim2.new(1, -8, 0, math.max(56, lineH * 2 + 20)),
 			BackgroundColor3 = pal.ROW,
 		}, list)
 		round(emptyCard, 6)
@@ -214,17 +230,18 @@ local function render(rows: { PartRoutes.Row })
 		}, emptyCard)
 		return
 	end
+	local cardH = math.max(64, lineH * 3 + 12)
 	for order, row in rows do
 		local card = make("Frame", {
 			LayoutOrder = order,
-			Size = UDim2.new(1, -8, 0, 64),
+			Size = UDim2.new(1, -8, 0, cardH),
 			BackgroundColor3 = pal.ROW,
 		}, list)
 		round(card, 6)
 		line(card, 4, PartRoutes.nameplate(row), rColors[row.rarity] or rColors[1], true)
 		line(
 			card,
-			23,
+			4 + lineH,
 			string.format(
 				"Sell %s | Refine about %s (%s)",
 				UiKit.money(row.sell),
@@ -235,7 +252,7 @@ local function render(rows: { PartRoutes.Row })
 		)
 		line(
 			card,
-			42,
+			4 + lineH * 2,
 			if #row.neededFor > 0
 				then "Needed for: " .. table.concat(row.neededFor, ", ")
 				else "No recipe uses this",
@@ -260,6 +277,26 @@ local function applyPalette()
 end
 
 UiKit.onPaletteChanged(applyPalette)
+
+local function applyTextScale()
+	openLimit.MaxTextSize = UiKit.fontSize(18)
+	titleLimit.MaxTextSize = UiKit.fontSize(20)
+	subLimit.MaxTextSize = UiKit.fontSize(15)
+	closeLimit.MaxTextSize = UiKit.fontSize(20)
+	local titleH = math.max(28, UiKit.fontSize(20) + 6)
+	local subH = math.max(20, UiKit.fontSize(15) + 5)
+	titleLabel.Size = UDim2.new(1, -70, 0, titleH)
+	subLabel.Size = UDim2.new(1, -70, 0, subH)
+	subLabel.Position = UDim2.fromOffset(12, 8 + titleH)
+	local listTop = 8 + titleH + subH + 6
+	list.Position = UDim2.fromOffset(10, listTop)
+	list.Size = UDim2.new(1, -20, 1, -(listTop + 8))
+	if frame.Visible then
+		render(lastRows)
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)

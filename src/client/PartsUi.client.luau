@@ -22,9 +22,10 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 5 -- over the HUD: on phones the Yard / Codex / Paint row covered the title
 gui.Parent = playerGui
 
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local IconSheet = require(script.Parent:WaitForChild("IconSheet"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
 local initPal = UiKit.PALETTE
 
@@ -64,7 +65,7 @@ title.Font = F.BOLD
 title.Text = Strings.t("PARTS_TITLE")
 title.Parent = frame
 local titleLimit = Instance.new("UITextSizeConstraint")
-titleLimit.MaxTextSize = 22
+titleLimit.MaxTextSize = UiKit.fontSize(22)
 titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 titleLimit.Parent = title
 
@@ -93,6 +94,7 @@ list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
@@ -126,7 +128,7 @@ local function label(
 	l.Text = text
 	l.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = maxTextSize or 16
+	limit.MaxTextSize = UiKit.fontSize(maxTextSize or 16)
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = l
 	return l
@@ -149,12 +151,14 @@ local function render()
 	local order = 0
 	local focusItems: { GuiObject } = { close }
 	local firstActionControl: GuiObject? = nil
+	local titleH = math.max(20, UiKit.fontSize(16) + 4)
+	local subH = math.max(18, UiKit.fontSize(14) + 4)
 	-- Upgrades built from wreck parts (flag recipes; the server sends no rows while it is off). Shown first.
 	local keyValue = player:GetAttribute("BarnKeys")
 	if typeof(keyValue) == "number" then
 		local badge = Instance.new("Frame")
 		badge.LayoutOrder = 0
-		badge.Size = UDim2.new(1, -8, 0, if compact then 54 else 44)
+		badge.Size = UDim2.new(1, -8, 0, math.max(if compact then 54 else 44, titleH + subH + 10))
 		badge.BackgroundColor3 = if keyValue > 0 then pal.ROW_ACTIVE else pal.CARD
 		badge.Parent = list
 		local badgeCorner = Instance.new("UICorner")
@@ -180,7 +184,8 @@ local function render()
 		)
 	end
 	for i, recipe in state.recipes do
-		local rowHeight = if compact then 104 else 68
+		local rowHeight =
+			math.max(if compact then 104 else 68, 14 + titleH + subH + (if compact then 50 else 8))
 		local row = Instance.new("Frame")
 		row.LayoutOrder = i
 		row.Size = UDim2.new(1, -8, 0, rowHeight)
@@ -203,7 +208,7 @@ local function render()
 		label(
 			row,
 			recipe.name,
-			UDim2.new(1, textW, 0, 20),
+			UDim2.new(1, textW, 0, titleH),
 			UDim2.fromOffset(textX, 6),
 			pal.TEXT,
 			true,
@@ -212,8 +217,8 @@ local function render()
 		label(
 			row,
 			recipe.text .. (if recipe.done then "  \u{00B7}  Built: 1/1" else ""),
-			UDim2.new(1, textW, 0, 20),
-			UDim2.fromOffset(textX, 28),
+			UDim2.new(1, textW, 0, subH),
+			UDim2.fromOffset(textX, 8 + titleH),
 			pal.MUTED,
 			false,
 			14
@@ -224,13 +229,14 @@ local function render()
 		button.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
 		button.TextColor3 = pal.TEXT
 		button.TextScaled = true
+		button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Font = F.BOLD
 		button.Text = if recipe.done then Strings.t("PARTS_BUILT") else Strings.t("PARTS_BUILD")
 		button.BackgroundColor3 = if recipe.done then pal.DISABLED else pal.AMBER
 		button.AutoButtonColor = not recipe.done
 		button.Parent = row
 		local bLimit = Instance.new("UITextSizeConstraint")
-		bLimit.MaxTextSize = 15
+		bLimit.MaxTextSize = UiKit.fontSize(15)
 		bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 		bLimit.Parent = button
 		local buttonCorner = Instance.new("UICorner")
@@ -257,7 +263,7 @@ local function render()
 		end
 		local header = Instance.new("Frame")
 		header.LayoutOrder = order * 100
-		header.Size = UDim2.new(1, -8, 0, 26)
+		header.Size = UDim2.new(1, -8, 0, math.max(26, subH + 6))
 		header.BackgroundTransparency = 1
 		header.Parent = list
 		label(
@@ -297,7 +303,10 @@ local function render()
 				elseif locked then pal.AMBER
 				else pal.GOLD
 
-			local rowHeight = if compact then 112 else 78
+			local rowHeight = math.max(
+				if compact then 112 else 78,
+				14 + titleH + subH * 2 + (if compact then 50 else 10)
+			)
 			local row = Instance.new("Frame")
 			row.LayoutOrder = order * 100 + i
 			row.Size = UDim2.new(1, -8, 0, rowHeight)
@@ -322,7 +331,7 @@ local function render()
 			label(
 				row,
 				part.name,
-				UDim2.new(1, textW, 0, 20),
+				UDim2.new(1, textW, 0, titleH),
 				UDim2.fromOffset(textX, 6),
 				pal.TEXT,
 				true,
@@ -331,8 +340,8 @@ local function render()
 			label(
 				row,
 				string.format("%s  \u{00B7}  %s", priceText, ownedText),
-				UDim2.new(1, textW, 0, 18),
-				UDim2.fromOffset(textX, 27),
+				UDim2.new(1, textW, 0, subH),
+				UDim2.fromOffset(textX, 7 + titleH),
 				if fitted then pal.SUCCESS_TEXT elseif locked then pal.MUTED else pal.GOLD,
 				false,
 				14
@@ -340,8 +349,8 @@ local function render()
 			label(
 				row,
 				unlockText or part.blurb,
-				UDim2.new(1, textW, 0, 18),
-				UDim2.fromOffset(textX, 46),
+				UDim2.new(1, textW, 0, subH),
+				UDim2.fromOffset(textX, 8 + titleH + subH),
 				if unlockText then pal.WARN_TEXT else pal.MUTED,
 				unlockText ~= nil,
 				14
@@ -353,10 +362,11 @@ local function render()
 			button.Position = if compact then UDim2.new(1, -8, 1, -4) else UDim2.new(1, -8, 0.5, 0)
 			button.TextColor3 = pal.TEXT
 			button.TextScaled = true
+			button.TextTruncate = Enum.TextTruncate.AtEnd
 			button.Font = F.BOLD
 			button.Parent = row
 			local bLimit = Instance.new("UITextSizeConstraint")
-			bLimit.MaxTextSize = 15
+			bLimit.MaxTextSize = UiKit.fontSize(15)
 			bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
 			bLimit.Parent = button
 			local buttonCorner = Instance.new("UICorner")
@@ -461,6 +471,15 @@ local function applyPalette()
 end
 
 UiKit.onPaletteChanged(applyPalette)
+
+local function applyTextScale()
+	titleLimit.MaxTextSize = UiKit.fontSize(22)
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 if Workspace.CurrentCamera then
 	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()

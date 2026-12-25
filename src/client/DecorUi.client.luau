@@ -17,8 +17,9 @@ gui.Name = "DecorUi"
 gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
-local UiKit = require(script.Parent:WaitForChild("UiKit"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
 
 local initPal = UiKit.PALETTE
@@ -69,7 +70,7 @@ local function text(
 	l.Text = content
 	l.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = if bold then 20 else 16
+	limit.MaxTextSize = UiKit.fontSize(if bold then 20 else 16)
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = l
 	return l
@@ -121,6 +122,7 @@ list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
@@ -158,8 +160,9 @@ local function renderChips(): { GuiObject }
 		local chipCorner = Instance.new("UICorner")
 		chipCorner.CornerRadius = UDim.new(0, 6)
 		chipCorner.Parent = chip
+		chip.TextTruncate = Enum.TextTruncate.AtEnd
 		local chipLim = Instance.new("UITextSizeConstraint")
-		chipLim.MaxTextSize = 15
+		chipLim.MaxTextSize = UiKit.fontSize(15)
 		chipLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		chipLim.Parent = chip
 		UiKit.wireFeedback(chip, "click")
@@ -188,10 +191,11 @@ function render()
 
 	local clear = Instance.new("TextButton")
 	clear.LayoutOrder = 0
-	clear.Size = UDim2.new(1, -8, 0, 44)
+	clear.Size = UDim2.new(1, -8, 0, math.max(44, UiKit.fontSize(16) + 26))
 	clear.BackgroundColor3 = pal.ROW
 	clear.TextColor3 = pal.TEXT
 	clear.TextScaled = true
+	clear.TextTruncate = Enum.TextTruncate.AtEnd
 	clear.Font = F.BOLD
 	clear.Text = Strings.t("DECOR_CLEAR_SPOT")
 	clear.Parent = list
@@ -199,7 +203,7 @@ function render()
 	clearCorner.CornerRadius = UDim.new(0, 6)
 	clearCorner.Parent = clear
 	local clearLim = Instance.new("UITextSizeConstraint")
-	clearLim.MaxTextSize = 16
+	clearLim.MaxTextSize = UiKit.fontSize(16)
 	clearLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 	clearLim.Parent = clear
 	UiKit.wireFeedback(clear, "click")
@@ -208,13 +212,14 @@ function render()
 	end)
 	table.insert(listButtons, clear)
 
+	local rowH = math.max(52, math.floor(52 * math.min(UiKit.textScale(), 1.35) + 0.5))
 	for i, item in Decor.LIST do
 		local owned = state.owned[item.id] == true
 		local here = state.placed[selected] == item.id
 		local locked = not owned and tier < item.unlockTier
 		local row = Instance.new("Frame")
 		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -8, 0, 52)
+		row.Size = UDim2.new(1, -8, 0, rowH)
 		row.BackgroundColor3 = if here then pal.ROW_ACTIVE else pal.CARD
 		row.Parent = list
 		local rowCorner = Instance.new("UICorner")
@@ -225,16 +230,17 @@ function render()
 
 		local button = Instance.new("TextButton")
 		button.Size = UDim2.fromOffset(110, 44)
-		button.Position = UDim2.new(1, -118, 0, 4)
+		button.Position = UDim2.new(1, -118, 0.5, -22)
 		button.TextColor3 = pal.TEXT
 		button.TextScaled = true
+		button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Font = F.BOLD
 		button.Parent = row
 		local buttonCorner = Instance.new("UICorner")
 		buttonCorner.CornerRadius = UDim.new(0, 6)
 		buttonCorner.Parent = button
 		local btnLim = Instance.new("UITextSizeConstraint")
-		btnLim.MaxTextSize = 15
+		btnLim.MaxTextSize = UiKit.fontSize(15)
 		btnLim.MinTextSize = UiKit.MIN_READABLE_TEXT
 		btnLim.Parent = button
 		if here then
@@ -299,6 +305,32 @@ local function applyPalette()
 end
 
 UiKit.onPaletteChanged(applyPalette)
+
+local function applyTextScale()
+	local titleLim = titleLabel:FindFirstChildOfClass("UITextSizeConstraint")
+	if titleLim then
+		titleLim.MaxTextSize = UiKit.fontSize(20)
+	end
+	local statusLim = status:FindFirstChildOfClass("UITextSizeConstraint")
+	if statusLim then
+		statusLim.MaxTextSize = UiKit.fontSize(16)
+	end
+	local chipCellH = math.max(44, math.floor(44 * math.min(UiKit.textScale(), 1.25) + 0.5))
+	local chipsH = chipCellH * 2 + 6
+	chipGrid.CellSize = UDim2.new(0.25, -6, 0, chipCellH)
+	chips.Size = UDim2.new(1, -20, 0, chipsH)
+	local statusH = math.max(24, UiKit.fontSize(16) + 6)
+	status.Size = UDim2.new(1, -20, 0, statusH)
+	status.Position = UDim2.new(0, 10, 1, -(statusH + 4))
+	local listTop = 50 + chipsH + 6
+	list.Position = UDim2.fromOffset(10, listTop)
+	list.Size = UDim2.new(1, -20, 1, -(listTop + statusH + 10))
+	if frame.Visible then
+		render()
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 Remotes.get("DecorState").OnClientEvent:Connect(function(payload: unknown)
 	if typeof(payload) ~= "table" then

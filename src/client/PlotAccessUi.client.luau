@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
@@ -48,7 +49,7 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.Text = value
 	label.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 18
+	limit.MaxTextSize = UiKit.fontSize(18)
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = label
 	return label
@@ -62,12 +63,13 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	made.BackgroundColor3 = pal.DISABLED
 	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
+	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
 	Instance.new("UICorner", made).CornerRadius = UDim.new(0, 8)
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 16
+	limit.MaxTextSize = UiKit.fontSize(16)
 	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = made
 	UiKit.wireFeedback(made, "click")
@@ -97,6 +99,7 @@ list.Selectable = false
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
+ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
@@ -122,17 +125,31 @@ local function render(rows)
 		end
 	end
 	if #rows == 0 then
-		local emptyLbl = text(list, Strings.t("PLOT_EMPTY"), UDim2.new(1, -8, 0, 30), UDim2.new())
+		local emptyLbl = text(
+			list,
+			Strings.t("PLOT_EMPTY"),
+			UDim2.new(1, -8, 0, math.max(30, UiKit.fontSize(18) + 8)),
+			UDim2.new()
+		)
 		emptyLbl.TextColor3 = pal.MUTED
+		close.NextSelectionDown = clear
+		clear.NextSelectionUp = close
 		return
 	end
+	local rowH = math.max(48, UiKit.fontSize(18) + 28)
+	local rowButtons: { GuiObject } = {}
 	for _, row in rows do
 		local line = Instance.new("Frame")
-		line.Size = UDim2.new(1, -8, 0, 48)
+		line.Size = UDim2.new(1, -8, 0, rowH)
 		line.BackgroundColor3 = pal.ROW
 		line.Parent = list
 		Instance.new("UICorner", line).CornerRadius = UDim.new(0, 8)
-		text(line, row.name, UDim2.new(1, -200, 0, 26), UDim2.fromOffset(8, 11))
+		text(
+			line,
+			row.name,
+			UDim2.new(1, -200, 0, math.max(26, UiKit.fontSize(18) + 6)),
+			UDim2.new(0, 8, 0.5, -math.floor(math.max(26, UiKit.fontSize(18) + 6) / 2))
+		)
 		for i, choice in
 			{ { "trusted", Strings.t("PLOT_TRUST") }, { "blocked", Strings.t("PLOT_BLOCK") } }
 		do
@@ -142,7 +159,7 @@ local function render(rows)
 				line,
 				if on then Strings.t("PLOT_UNDO") else word,
 				UDim2.fromOffset(88, 44),
-				UDim2.new(1, -190 + (i - 1) * 94, 0, 2)
+				UDim2.new(1, -190 + (i - 1) * 94, 0.5, -22)
 			)
 			if on then
 				made.BackgroundColor3 = if role == "trusted" then pal.GREEN else pal.RED
@@ -154,7 +171,19 @@ local function render(rows)
 				Remotes.get("PlotAccess")
 					:FireServer("set", row.userId, if on then "visitor" else role)
 			end)
+			table.insert(rowButtons, made)
 		end
+	end
+	UiKit.wireFocusOrder(rowButtons, 2, false)
+	if #rowButtons > 0 then
+		close.NextSelectionDown = rowButtons[1]
+		for i = 1, math.min(2, #rowButtons) do
+			rowButtons[i].NextSelectionUp = close
+		end
+		for i = math.max(1, #rowButtons - 1), #rowButtons do
+			rowButtons[i].NextSelectionDown = clear
+		end
+		clear.NextSelectionUp = rowButtons[#rowButtons]
 	end
 	if
 		frame.Visible
@@ -181,6 +210,25 @@ local function applyPalette()
 end
 
 UiKit.onPaletteChanged(applyPalette)
+
+local function setMax(inst: GuiObject, basePx: number)
+	local limit = inst:FindFirstChildOfClass("UITextSizeConstraint")
+	if limit then
+		limit.MaxTextSize = UiKit.fontSize(basePx)
+	end
+end
+
+local function applyTextScale()
+	setMax(titleLabel, 18)
+	setMax(descLabel, 18)
+	setMax(close, 16)
+	setMax(clear, 16)
+	if frame.Visible then
+		render(lastRows)
+	end
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 Remotes.get("PlotAccessState").OnClientEvent:Connect(function(payload: any)
 	if typeof(payload) ~= "table" or typeof(payload.rows) ~= "table" then

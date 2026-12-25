@@ -1337,4 +1337,30 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(statsG150, "connectScrollIntoView(badgeScroll", 1, true) ~= nil,
 		"StatsUi scales text/cells on PreferredTextSize and wires scrollIntoView on both scroll panels"
 	)
+
+	-- 20. G152: Yard, Route, and Parts modals PreferredTextSize live resize & scroll-into-view audit.
+	for _, scriptName in
+		{
+			"DecorUi.client.luau",
+			"PlotAccessUi.client.luau",
+			"RouteUi.client.luau",
+			"PartsUi.client.luau",
+		}
+	do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, "ShopCardHelper.connectScrollIntoView(list", 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true)
+					~= nil,
+			scriptName
+				.. " wires ShopCardHelper.connectScrollIntoView(list) and live PreferredTextSize scaling"
+		)
+	end
+	local accessSrc = CLIENT_SOURCES["PlotAccessUi.client.luau"] or ""
+	check(
+		string.find(accessSrc, "UiKit.wireFocusOrder(rowButtons", 1, true) ~= nil
+			and string.find(accessSrc, "close.NextSelectionDown", 1, true) ~= nil
+			and string.find(accessSrc, "clear.NextSelectionUp", 1, true) ~= nil,
+		"PlotAccessUi wires deterministic D-pad focus order between close, row buttons, and clear"
+	)
 end

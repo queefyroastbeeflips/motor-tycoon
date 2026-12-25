@@ -32,12 +32,15 @@ gui.DisplayOrder = 2
 gui.Parent = playerGui
 UiKit.enforce(gui)
 
+local buttonLimits: { UITextSizeConstraint } = {}
+
 local function button(parent: Instance, value: string, color: Color3): TextButton
 	local pal = UiKit.PALETTE
 	local made = Instance.new("TextButton")
 	made.BackgroundColor3 = color
 	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
+	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Font = F.BOLD
 	made.Text = value
 	made.Parent = parent
@@ -46,6 +49,7 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	limit.MaxTextSize = UiKit.fontSize(20)
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = made
+	table.insert(buttonLimits, limit)
 	return made
 end
 
@@ -87,7 +91,7 @@ local function layout()
 	bar.Position = UDim2.new(0.5, 0, 1, if compact then -12 else -8)
 	barLimit.MaxSize = Vector2.new(
 		math.min(if compact then 460 else 560, math.max(280, math.floor(size.X - 16))),
-		130
+		math.max(130, bar.Size.Y.Offset)
 	)
 end
 local camConn: RBXScriptConnection? = nil
@@ -113,6 +117,7 @@ hint.Position = UDim2.fromOffset(6, 3)
 hint.BackgroundTransparency = 1
 hint.TextColor3 = UiKit.PALETTE.TEXT
 hint.TextScaled = true
+hint.TextTruncate = Enum.TextTruncate.AtEnd
 hint.Font = Enum.Font.Gotham
 hint.Parent = bar
 local hintLimit = Instance.new("UITextSizeConstraint")
@@ -129,6 +134,26 @@ local function row(y: number): Frame
 	return made
 end
 local pieceRow, actionRow = row(27), row(79)
+
+local function applyTextScale()
+	local hintH = math.max(22, UiKit.fontSize(16) + 6)
+	local rowH = math.max(48, math.floor(48 * math.min(UiKit.textScale(), 1.2) + 0.5))
+	local barH = hintH + rowH * 2 + 12
+	for _, limit in buttonLimits do
+		limit.MaxTextSize = UiKit.fontSize(20)
+	end
+	hintLimit.MaxTextSize = UiKit.fontSize(16)
+	hint.Size = UDim2.new(1, -12, 0, hintH)
+	pieceRow.Size = UDim2.new(1, -8, 0, rowH)
+	pieceRow.Position = UDim2.fromOffset(4, 5 + hintH)
+	actionRow.Size = UDim2.new(1, -8, 0, rowH)
+	actionRow.Position = UDim2.fromOffset(4, 5 + hintH + rowH + 4)
+	bar.Size = UDim2.new(0.96, 0, 0, barH)
+	local prevMax = barLimit.MaxSize
+	barLimit.MaxSize = Vector2.new(prevMax.X, barH)
+end
+applyTextScale()
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 -- Buttons share a row equally.
 local function slot(made: TextButton, index: number, count: number)
