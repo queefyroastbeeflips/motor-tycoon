@@ -1,25 +1,25 @@
-QUOTA: hit a limit at 2026-12-24T16:22Z after G95-G99; finalized G101 (b8c3a446) & G104 (0656bf35), reset G100 to open
+# Gemini Latest Run Summary (`2026-12-25T00:25Z`)
 
-# Gemini Latest Run Summary (`2026-12-24T20:20Z`)
-
-- **Quota note:** Wave 1 subagents (`14b956e1`, `92c6cdda`, `ce223516`) hit `429 RESOURCE_EXHAUSTED (Individual quota reached; resets in ~149h)` at `2026-12-24T16:22Z`. Per `docs/GEMINI_APP_PROMPT.md`, stopped starting new items (**G100** reset to `[ ]`, **G102** & **G103** untouched `[ ]`), verified and committed already-completed **G101** (`b8c3a446`) and **G104** (`0656bf35`), and pushed everything cleanly.
-- **Checks run & observed results:**
-  - `stylua src/client/LegacyUi.client.luau src/client/SkillsUi.client.luau tests/test_legacy_ui.luau tests/test_skills_ui.luau` & `stylua --check src` -> exit `0`
-  - `selene src/client/LegacyUi.client.luau src/client/SkillsUi.client.luau` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
-  - `python tools/run_tests.py --require-types` -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all offline test suites passed including `test_legacy_ui.luau` and `test_skills_ui.luau`)
-  - `python tools/art/mesh_bounds.py --audit-wrecks` -> exit `0` (`36` kits / `144` OBJs + `9` `_LOD.obj`, `Max |LOD - Kit min_y|: 0.00000`, `0` errors)
-  - `python tools/art/lod_budget.py --report-only` -> exit `0` (`29 LOD(s)`, `Max |dMinY|: 0.00000`)
-  - `python tools/art/manifest.py --dry-run` -> exit `0` (`10 groups, 610865 faces`)
-  - Inspected `wreck_clearance_sheet.png` via `read_file` (`Coupe`, `Pickup`, `Cruiser` across `D1`, `base`, `D2`, `D3`, `Lite`, `LOD` sit cleanly grounded with crisp silhouettes).
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2026-12-24T21:42Z`) is `ALL CLEAR` (`17/17 DevQA PASS`, `MapAudit 572/0`, **G101** verified live in Studio). Executed **G100**, **G102**, and **G103** sequentially directly in the main session (avoiding parallel subagent `429` limits) and queued **G105**–**G109** in `docs/BACKLOG.md`.
+- **Checks run & observed results (after final code & test edits):**
+  - `stylua --check src` -> exit `0`
+  - `selene` across all modified client scripts (`init.client.luau`, `GarageInspect.luau`, `BuildUi`, `DecorUi`, `PlotAccessUi`, `RouteUi`, `PartsUi`, `CosmeticNext`, `DailyChip`, `ExploreHud`, `GoalsBoard`, `HappeningBanner`, `RegionWelcome`, `TownPerks`, `TrialUi`) -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
+  - `python tools/run_tests.py --require-types` (after final G103 & `test_ui_contrast.luau` edit) -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS` including `test_ui_contracts.luau`, `test_garage_inspect.luau`, `test_ui_contrast.luau`)
 
 ## Commits & Changed Files
 
-1. **`b8c3a446` — `G101` `LegacyUi` & `SkillsUi` Mobile `360x640`, Live Palette & Gamepad Trap**
-   - Files: `src/client/LegacyUi.client.luau`, `src/client/SkillsUi.client.luau`, `tests/test_legacy_ui.luau`, `tests/test_skills_ui.luau`, `docs/tickets/gemini/DONE/G101-legacy-skills-mobile-palette-gamepad.result.md`
-2. **`0656bf35` — `G104` Wreck & Damaged-Variant Grounding Audit + Blender Contact Sheet**
-   - Files: `tools/art/mesh_bounds.py`, `tools/art/wreck_kit.py`, `docs/tickets/gemini/DONE/G104-wreck-variant-clearance-audit.result.md`
+1. **`98f9e344` — `G100` Shop & Garage Secondary Chips/Swatches `>= 14 px` Font & Live Palette**
+   - Files: `src/client/init.client.luau`, `src/client/GarageInspect.luau`, `tests/test_ui_contracts.luau`, `tests/test_garage_inspect.luau`, `docs/tickets/gemini/DONE/G100-shop-garage-chip-font-palette.result.md`
+2. **`8c15e72b` — `G102` Yard & Route Utility Screens Live Palette & `>= 14 px` Text**
+   - Files: `src/client/BuildUi.client.luau`, `src/client/DecorUi.client.luau`, `src/client/PlotAccessUi.client.luau`, `src/client/RouteUi.client.luau`, `src/client/PartsUi.client.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G102-yard-route-utility-palette-audit.result.md`
+3. **`312efcd1` — `G103` HUD Notification & Ambient Banner Live Palette / Reduced-Motion Pass**
+   - Files: `src/client/CosmeticNext.client.luau`, `src/client/DailyChip.client.luau`, `src/client/ExploreHud.client.luau`, `src/client/GoalsBoard.client.luau`, `src/client/HappeningBanner.client.luau`, `src/client/RegionWelcome.client.luau`, `src/client/TownPerks.client.luau`, `src/client/TrialUi.client.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G103-hud-banner-palette-motion-audit.result.md`
 
 ## Deferred / Skipped & Studio QA Notes
 
-- **Quota-paused open items (`[ ]`):** `G100` (reset to `[ ]`), `G102`, `G103` remain unstarted for Manager rerouting or next run; `G78` & `G79` remain queued awaiting Claude server remotes.
-- **Studio QA checks added to `docs/tickets/MANAGER_READY.md` (`## Studio QA`):** `G101` `LegacyUi`/`SkillsUi` `360x640` + `ModalBackdrop` + live palette/reduced motion + D-pad trap, and `G104` wreck variant grounding spot-check.
+- **Deferred (`[ ]`):** `G78` (Garage Repair button) and `G79` (Quest Accept dialogue) remain queued awaiting Claude server remotes.
+- **Studio QA checks added to `docs/tickets/MANAGER_READY.md` (`## Studio QA`):** `G100` Shop & Garage Inspect `>= 14 px` chips/swatches & live Colorblind Safe toggle, `G102` `BuildUi`/`DecorUi`/`PlotAccessUi`/`RouteUi`/`PartsUi` live palette switching & `>= 14 px` rows, and `G103` HUD notification/ambient banner live palette switching without tweens.
+
+## Suggested Next Items (`docs/BACKLOG.md`)
+
+- **G105** (Remaining gameplay HUD & modal live palette / `>= 14 px` audit: `JobsUi`, `RollUi`, `SettingsUi`, `ReportMenu`, `WinchUi`), **G106** (Driving & overlay HUD live palette + reduced motion), **G107** (World marker/prompt/label contrast & live palette), **G108** (`UiKit.enforce` gamepad `NextSelection*` & `B`-dismiss completeness across remaining modals), **G109** (Blender prop kit >= 800-tri LOD/bounds audit).

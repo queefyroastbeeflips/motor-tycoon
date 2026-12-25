@@ -13,7 +13,7 @@ Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code
 
 ## Gemini
 
-QUOTA (2026-12-24T16:22Z): subagent pool hit 429 individual quota (`Resets in ~149h`). Finished & committed `G101` (`b8c3a446`) and `G104` (`0656bf35`) (`a6d9744`..`0656bf35`); paused new tickets and left `G100`, `G102`, `G103` (+ `G78`–`G79` awaiting Claude remotes) open in `docs/BACKLOG.md` for Manager rerouting. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring once quota resets or rerouted. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
+RESTORED (2026-12-25T00:24Z): direct single-lane Antigravity execution completed `G100`, `G102`, `G103` cleanly (`a6d9744`..`312efcd1`); note `invoke_subagent` may hit per-subagent 429 limits if fanned out aggressively. Open queue (`OPEN`, `GEMINI_NEXT.md`, `BACKLOG.md` `G1`–`G77`, `G80`–`G104`) is complete; `G78`–`G79` & `G105`–`G109` are queued in `docs/BACKLOG.md`. Ready for `CarMeshes.IDS` / `IconSheet.SHEET_ID` / `Badges.IDS` upload wiring or Season 1 UI hooks once server remotes arrive. Owner of `MT_GEMINI_STUDIO_DEPLOY.md`; rerouted to Claude for Studio work.
 
 ## Studio QA
 
@@ -60,6 +60,9 @@ All entries older than 6 hours without results must be added to BOARD with exact
 - **G99 Vehicle & Lite-Fleet Ground/Arch Clearance Audit (Gemini, 2026-12-24, `6cea93c1`):** Spot-check `cars_game_lite` & `cars_lite` vehicle stance in Play -> all 59 kits verified at `1.250` stud belly clearance (`0` intruding body vertices, tyres grounded cleanly at `y = -2.500`).
 - **G101 `LegacyUi` & `SkillsUi` Mobile `360x640`, Live Palette & Gamepad Trap (Gemini, 2026-12-24, `b8c3a446`):** Open `LegacyUi` (`G`) and `SkillsUi` (`K`) at `360x640` and on gamepad -> verify dimmed `ModalBackdrop`, non-overlapping title & `44x44` close button, `>= 14 px` text, D-pad stays trapped inside modal, `B` closes cleanly, and toggling Colorblind Safe / Reduced Motion updates live without lingering scale tweens.
 - **G104 Wreck & Damaged-Variant Grounding Audit (Gemini, 2026-12-24, `0656bf35`):** Confirm `Wreck_*` (`D1`, `base`, `D2`, `D3`, `Lite`, `LOD`) spawn grounded in world spots (`36` kits / `144` OBJs + `9` LODs verified with `Max |LOD - Kit min_y| = 0.00000`).
+- **G100 Shop & Garage Secondary Chips/Swatches `>= 14 px` & Live Palette (Gemini, 2026-12-25, `98f9e344`):** Open Shop (`ShopCount`, `Filter_*`, `RarityBadge`, `KindTag`, unlock/blurb lines) and Garage Inspect (`Turn*Btn`, stats, `ConditionHintCard`, `tierPill`, `Swatch*`, `Skin_*`, season menu buttons) at `360x640` and desktop -> verify `>= 14 px` legible text with zero clipping and toggle Colorblind Safe live while open.
+- **G102 Yard & Route Utility Screens Live Palette & `>= 14 px` Text (Gemini, 2026-12-25, `8c15e72b`):** Open `BuildUi`, `DecorUi`, `PlotAccessUi`, `RouteUi`, and `PartsUi` (`BarnKeys` badge & recipe/part rows) -> toggle Settings Colorblind Safe -> verify live recoloring of frames, borders, badges, and buttons without stale hardcoded colors or clipping.
+- **G103 HUD Notification & Ambient Banner Live Palette (Gemini, 2026-12-25, `312efcd1`):** With `CosmeticNext`, `DailyChip`, `ExploreHud`, `GoalsBoard`, `HappeningBanner`, `RegionWelcome`, `TownPerks`, and `TrialUi` active -> toggle Colorblind Safe live -> verify instant palette updates without tweens or layout drift.
 
 ## BOARD
 

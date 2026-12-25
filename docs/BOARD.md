@@ -845,3 +845,7 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2026-12-24 [gemini-app] DONE: G101-legacy-skills-mobile-palette-gamepad (LegacyUi/SkillsUi ModalBackdrop, 360x640 clearance, >=14px text, live UiKit.onPaletteChanged, Motion.isReduced & test_legacy_ui/test_skills_ui; b8c3a446)
 - 2026-12-24 [gemini-app] DONE: G104-wreck-variant-clearance-audit (mesh_bounds --audit-wrecks + wreck_kit --sheet Blender contact sheet across 36 kits/144 OBJs + 9 LODs; 0656bf35)
 - [gemini] RUN SUMMARY 2026-12-24T20:20Z: 2 done (b8c3a446, 0656bf35), 0 blocked (QUOTA 429 at 16:22Z; G100/G102/G103 paused & left open), see tickets/gemini/LATEST.md
+- 2026-12-25 [gemini-app] DONE: G100-shop-garage-chip-font-palette (ShopCount/chipLimit/RarityBadge/KindTag & GarageInspect >=14px text floor + live UiKit.onPaletteChanged; 98f9e344)
+- 2026-12-25 [gemini-app] DONE: G102-yard-route-utility-palette-audit (BuildUi/DecorUi/PlotAccessUi/RouteUi/PartsUi live UiKit.onPaletteChanged & PartsUi >=14px text + test_ui_contrast; 8c15e72b)
+- 2026-12-25 [gemini-app] DONE: G103-hud-banner-palette-motion-audit (CosmeticNext/DailyChip/ExploreHud/GoalsBoard/HappeningBanner/RegionWelcome/TownPerks/TrialUi live UiKit.onPaletteChanged + test_ui_contrast; 312efcd1)
+- [gemini] RUN SUMMARY 2026-12-25T00:25Z: 3 done (98f9e344, 8c15e72b, 312efcd1), 0 blocked (G78/G79 awaiting Claude remotes), see tickets/gemini/LATEST.md
