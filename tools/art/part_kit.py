@@ -12,10 +12,10 @@ import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 
-def part(name, bm, bevel, rgb, rough=0.5, metal=0.0, smooth=False):
+def part(name, bm, bevel, rgb, rough=0.5, metal=0.0, smooth=False, recalc_normals=True):
     obj = ck.new_obj(name, bm)
     obj.data.materials.append(ck.material(name, rgb, rough, metal))
-    ck.finish(obj, bevel, smooth=smooth)
+    ck.finish(obj, bevel, smooth=smooth, recalc_normals=recalc_normals)
     return obj
 
 
@@ -58,8 +58,8 @@ def pane():
     return part("GlassPane", bm, 0.02, (0.55, 0.75, 0.85), 0.05, 0.1)
 
 
-def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False):
-    return part(name, bm, bevel, rgb, rough, metal, smooth)
+def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False, recalc_normals=True):
+    return part(name, bm, bevel, rgb, rough, metal, smooth, recalc_normals=recalc_normals)
 
 
 def ring_x(bm, x, r, n, phase=0.0):

@@ -16,10 +16,10 @@ from mathutils import Vector  # noqa: E402
 box = ck.box  # box(bm, x0, x1, y0, y1, z0, z1) in the game frame
 
 
-def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False):
+def obj_of(name, bm, rgb, rough=0.6, metal=0.0, bevel=0.04, smooth=False, recalc_normals=True):
     o = ck.new_obj(name, bm)
     o.data.materials.append(ck.material(name, rgb, rough, metal))
-    ck.finish(o, bevel, smooth=smooth)
+    ck.finish(o, bevel, smooth=smooth, recalc_normals=recalc_normals)
     return o
 
 
@@ -455,6 +455,7 @@ def wreck():
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
     bpy.ops.object.transform_apply(location=True)
+    ck.clean_mesh(shell, smooth=True)
     bm2 = bmesh.new()
     for sx in (-2.6, 2.6):
         for z in (-3.8, 3.8):
@@ -494,6 +495,8 @@ def rust_patches(shell, seed=7, blobs=9, lift=0.03):
     obj = bpy.data.objects.new("Rust", mesh)
     bpy.context.scene.collection.objects.link(obj)
     obj.data.materials.append(ck.material("Rust", (0.1, 0.04, 0.025), 0.95, 0.1))
+    # Rust patches are open lifted sheets; preserve outward shell normals while merging duplicates.
+    ck.clean_mesh(obj, recalc_normals=False, smooth=False)
     return obj
 
 
