@@ -38,40 +38,76 @@ def shade(im):
     return out
 
 
+RIM_RGB = (236, 240, 247)
+
+
+def unpremul_fg(im: Image.Image) -> Image.Image:
+    """Restore straight-alpha RGB on foreground edges so LANCZOS / bilinear filtering adds no dark fringe."""
+    out = im.copy()
+    px = out.load()
+    w, h = out.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                px[x, y] = (RIM_RGB[0], RIM_RGB[1], RIM_RGB[2], 0)
+            elif a < 255:
+                inv = 255.0 / a
+                px[x, y] = (
+                    min(255, int(round(r * inv))),
+                    min(255, int(round(g * inv))),
+                    min(255, int(round(b * inv))),
+                    a,
+                )
+    return out
+
+
 def finish(im, name, out):
     im = shade(im)
     pad = 24 * S
     work_n = N + 2 * pad
-    sh = Image.new("RGBA", (work_n, work_n), (0, 0, 0, 0))
     a0 = im.split()[3]
     a = a0.filter(ImageFilter.GaussianBlur(10 * S))
     a_work = Image.new("L", (work_n, work_n), 0)
     a_work.paste(a, (pad, pad))
-    sh.paste((0, 0, 0, 110), (0, 8 * S), a_work)
+
+    # Render drop shadow and rimmed foreground on separate layers so bright outer rim AA never blends with (0,0,0,0).
+    shadow_work = Image.new("RGBA", (work_n, work_n), (0, 0, 0, 0))
+    shadow_work.paste((0, 0, 0, 110), (0, 8 * S), a_work)
+
+    fg_work = Image.new("RGBA", (work_n, work_n), (RIM_RGB[0], RIM_RGB[1], RIM_RGB[2], 0))
     rim = a0.filter(ImageFilter.MaxFilter(2 * 3 * S + 1)).point(lambda v: 255 if v > 40 else 0)
-    sh.paste((236, 240, 247, 255), (pad, pad), rim)  # light rim so dark outlines read on dark UI
-    sh.alpha_composite(im, (pad, pad))
+    fg_work.paste((RIM_RGB[0], RIM_RGB[1], RIM_RGB[2], 255), (pad, pad), rim)
+    fg_work.alpha_composite(im, (pad, pad))
+
+    combined_work = shadow_work.copy()
+    combined_work.alpha_composite(fg_work, (0, 0))
 
     # Keep every tile's rim and drop shadow safely inside a >=10 px border on the 256x256 output.
     safe_margin = 10 * S
     max_span = N - 2 * safe_margin
-    bbox = sh.getbbox()
-    out_im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    bbox = combined_work.getbbox()
+    shadow_out = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    fg_out = Image.new("RGBA", (N, N), (RIM_RGB[0], RIM_RGB[1], RIM_RGB[2], 0))
     if bbox:
-        cropped = sh.crop(bbox)
-        cw, ch = cropped.size
+        sh_crop = shadow_work.crop(bbox)
+        fg_crop = fg_work.crop(bbox)
+        cw, ch = fg_crop.size
         scale = min(1.0, max_span / max(1, cw), max_span / max(1, ch))
         if scale < 1.0:
-            cropped = cropped.resize(
-                (max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))),
-                Image.LANCZOS,
-            )
-            cw, ch = cropped.size
+            new_sz = (max(1, int(round(cw * scale))), max(1, int(round(ch * scale))))
+            sh_crop = sh_crop.resize(new_sz, Image.LANCZOS)
+            fg_crop = fg_crop.resize(new_sz, Image.LANCZOS)
+            cw, ch = fg_crop.size
         dx = clamp_offset(bbox[0] - pad + int(round((cw * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else bbox[0] - pad, cw, safe_margin, N)
         dy = clamp_offset(bbox[1] - pad + int(round((ch * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else bbox[1] - pad, ch, safe_margin, N)
-        out_im.alpha_composite(cropped, (dx, dy))
+        shadow_out.alpha_composite(sh_crop, (dx, dy))
+        fg_out.alpha_composite(fg_crop, (dx, dy))
 
-    out_im = out_im.resize((256, 256), Image.LANCZOS)
+    sh_small = shadow_out.resize((256, 256), Image.LANCZOS)
+    fg_small = unpremul_fg(fg_out.resize((256, 256), Image.LANCZOS))
+    out_im = sh_small
+    out_im.alpha_composite(fg_small, (0, 0))
     out_im.save(os.path.join(out, name + ".png"))
     return out_im
 

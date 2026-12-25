@@ -16,10 +16,10 @@ ORANGE = (255, 140, 40)
 GOLD = (255, 205, 60)
 STEEL = (150, 160, 175)
 LIGHT = (236, 240, 247)
-GREEN = (76, 217, 100)
+GREEN = (76, 224, 150)  # teal-shifted green for clear deuteranopia separation
 BLUE = (77, 166, 255)
-PURPLE = (180, 92, 255)
-RED = (220, 65, 65)
+PURPLE = (196, 128, 255)  # raised luminance contrast >= 4.5:1 against SLATE
+RED = (242, 82, 82)
 COPPER = (200, 110, 50)
 CYAN = (90, 235, 245)
 
@@ -46,7 +46,7 @@ def star(d: ImageDraw.ImageDraw, cx: float, cy: float, r_out: float, r_in: float
 
 
 def base_badge(ring_color, bg_color=SLATE):
-    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    im = Image.new("RGBA", (N, N), (DARK[0], DARK[1], DARK[2], 0))
     d = ImageDraw.Draw(im)
     circle(d, 256, 256, 244, ring_color, DARK, 10)
     circle(d, 256, 256, 216, bg_color, DARK, 8)
@@ -54,11 +54,17 @@ def base_badge(ring_color, bg_color=SLATE):
 
 
 def finish(im: Image.Image, key: str, out: str) -> Image.Image:
-    # Clip strictly to outer circle so Roblox circular crop stays clean.
+    # Clip strictly to outer circle and initialize transparent RGB to DARK so Roblox edge sampling stays clean.
     mask = Image.new("L", (N, N), 0)
     ImageDraw.Draw(mask).ellipse([u(10), u(10), u(502), u(502)], fill=255)
     im.putalpha(Image.composite(im.split()[3], Image.new("L", (N, N), 0), mask))
     small = im.resize((512, 512), Image.LANCZOS)
+    px = small.load()
+    for y in range(512):
+        for x in range(512):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                px[x, y] = (DARK[0], DARK[1], DARK[2], 0)
     small.save(os.path.join(out, f"badge_{key}.png"))
     return small
 
@@ -162,7 +168,7 @@ def draw_shovel(d):
 
 def draw_barn(d):
     d.polygon([(u(128), u(236)), (u(256), u(132)), (u(384), u(236)), (u(384), u(368)), (u(128), u(368))], fill=RED, outline=DARK, width=u(8))
-    rrect(d, 208, 260, 304, 368, 6, COPPER, DARK, 6)
+    rrect(d, 208, 260, 304, 368, 6, GOLD, DARK, 6)
 
 
 def draw_convoy(d):

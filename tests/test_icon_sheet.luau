@@ -147,4 +147,54 @@ do
 			and imgOn.ImageRectOffset.Y == 256,
 		"createIconBadge shows aligned SheetIcon when SHEET_ID is set"
 	)
+
+	-- G144: verify every tile has a short crisp fallback glyph and locked badge state preserves legible dim transparency.
+	for tileKey, _ in IconSheet.TILES do
+		local glyph = IconSheet.fallbackGlyph(tileKey)
+		check(
+			type(glyph) == "string" and #glyph >= 2 and #glyph <= 3,
+			tileKey .. " fallback glyph is 2-3 chars: " .. tostring(glyph)
+		)
+	end
+
+	created = {}
+	savedNew = (Instance :: any).new
+	savedV2New = (Vector2 :: any).new;
+	(Instance :: any).new = function(_cls: string)
+		local obj: any = {}
+		return setmetatable(obj, {
+			__newindex = function(t, k, v)
+				rawset(t, k, v)
+				if k == "Name" and type(v) == "string" then
+					created[v] = t
+				end
+			end,
+			__index = function()
+				return nil
+			end,
+		})
+	end
+	(Vector2 :: any).new = function(vx: number?, vy: number?)
+		return { X = vx or 0, Y = vy or 0 }
+	end
+	IconSheet.createIconBadge(
+		parent,
+		"Coins",
+		44,
+		UDim2.fromOffset(0, 0),
+		Color3.new(1, 1, 1),
+		true
+	)
+	local lockedImg = created.SheetIcon
+	local lockedTag = created.FallbackTag;
+	(Instance :: any).new = savedNew;
+	(Vector2 :: any).new = savedV2New
+	check(
+		lockedImg ~= nil
+			and lockedImg.ImageTransparency == 0.45
+			and lockedTag ~= nil
+			and lockedTag.Text == "LCK\nCSH"
+			and lockedTag.TextTransparency == 0.35,
+		"createIconBadge locked state sets legible dimmed transparency and LCK prefix"
+	)
 end

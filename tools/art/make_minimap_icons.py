@@ -13,7 +13,7 @@ N = 128 * S
 DARK = (24, 28, 36)
 LIGHT = (242, 245, 250)
 BLUE = (90, 170, 255)
-GREEN = (90, 210, 120)
+GREEN = (72, 224, 165)  # teal-green tint separates cleanly from GOLD under deuteranopia
 GOLD = (255, 205, 60)
 STEEL = (170, 175, 185)
 ORANGE = (255, 140, 40)
@@ -25,6 +25,15 @@ def u(v: float) -> int:
 
 def finish(im: Image.Image, name: str, out: str) -> Image.Image:
     small = im.resize((128, 128), Image.LANCZOS)
+    px = small.load()
+    for y in range(128):
+        for x in range(128):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                px[x, y] = (DARK[0], DARK[1], DARK[2], 0)
+            elif a < 255:
+                # Preserve dark outline RGB without pure (0,0,0) bleed.
+                px[x, y] = (max(DARK[0], r), max(DARK[1], g), max(DARK[2], b), a)
     small.save(os.path.join(out, f"minimap_{name}.png"))
     return small
 
@@ -96,7 +105,7 @@ def main(out: str):
     os.makedirs(out, exist_ok=True)
     tiles = []
     for name, fn in ICONS:
-        im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        im = Image.new("RGBA", (N, N), (DARK[0], DARK[1], DARK[2], 0))
         fn(ImageDraw.Draw(im))
         tiles.append(finish(im, name, out))
     sheet = Image.new("RGBA", (128 * len(tiles), 128), (32, 36, 46, 255))
