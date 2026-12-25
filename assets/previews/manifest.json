@@ -295,7 +295,7 @@
     ]
   },
   "Prop_Crate.png": {
-    "hash": "d924a9748eae0d447e5a553290f57422ff69bf2b966afddec0242161141b55ca",
+    "hash": "861075d0d05c6b1e107d78a3d75d2659495386985f90e85f43254a45ffcfc1b5",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Crate_Frame.obj",

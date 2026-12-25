@@ -75,14 +75,14 @@ def barrel():
 
 def crate():
     bm = bmesh.new()
-    box(bm, -2, 2, 0, 3.6, -2, 2)
+    box(bm, -1.96, 1.96, 0.04, 3.56, -1.96, 1.96)
     wood = obj_of("Crate", bm, (0.55, 0.4, 0.22), 0.85, 0.0, 0.06)
     bm2 = bmesh.new()
-    for y0, y1 in ((0.0, 0.35), (3.25, 3.6)):  # frame battens
+    for y0, y1 in ((0.0, 0.35), (3.25, 3.6)):  # top/bottom frame caps proud of planks (no coplanar Z-fighting)
         box(bm2, -2.06, 2.06, y0, y1, -2.06, 2.06)
-    for sx in (-1.8, 1.8):
-        for sz in (-1.8, 1.8):
-            box(bm2, sx - 0.2, sx + 0.2, 0, 3.6, sz - 0.2, sz + 0.2)
+    for sx in (-1.88, 1.88):
+        for sz in (-1.88, 1.88):
+            box(bm2, sx - 0.18, sx + 0.18, 0.35, 3.25, sz - 0.18, sz + 0.18)
     return {"Planks": wood, "Frame": obj_of("Frame", bm2, (0.4, 0.28, 0.14), 0.9, 0.0, 0.04)}
 
 
