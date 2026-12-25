@@ -14,10 +14,7 @@ local Strings = require(script.Parent:WaitForChild("Strings"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
-local WHITE = P.TEXT
-local GOLD = P.GOLD
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RollUi"
@@ -41,7 +38,7 @@ local function makeButton(
 	button.Size = size
 	button.Position = pos
 	button.BackgroundColor3 = color
-	button.TextColor3 = WHITE
+	button.TextColor3 = UiKit.PALETTE.TEXT
 	button.Font = F.BOLD
 	button.TextSize = UiKit.fontSize(18)
 	button.Text = label
@@ -74,7 +71,7 @@ end
 local openButton = makeButton(
 	gui,
 	"Rolls",
-	Color3.fromRGB(150, 110, 40),
+	UiKit.PALETTE.AMBER,
 	UDim2.fromOffset(100, 44),
 	UDim2.fromOffset(130, 240)
 )
@@ -95,7 +92,7 @@ do
 end
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.Parent = gui
 round(frame, 10)
@@ -109,27 +106,23 @@ for i = 1, 2 do
 	local tab = makeButton(
 		frame,
 		"",
-		Color3.fromRGB(46, 49, 58),
+		UiKit.PALETTE.ROW,
 		UDim2.fromOffset(92, 44),
 		UDim2.fromOffset(14 + (i - 1) * 98, 6)
 	)
 	tab.Name = "Tab" .. i
 	tabs[i] = tab
 end
-local close = makeButton(
-	frame,
-	"X",
-	Color3.fromRGB(140, 55, 55),
-	UDim2.fromOffset(44, 44),
-	UDim2.new(1, -52, 0, 6)
-)
+local close =
+	makeButton(frame, "X", UiKit.PALETTE.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 6))
 close.Name = "Close"
-local bolts = makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 54), 18, GOLD)
+local bolts =
+	makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 54), 18, UiKit.PALETTE.GOLD)
 
 local list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -28, 1, -188)
 list.Position = UDim2.fromOffset(14, 82)
-list.BackgroundColor3 = Color3.fromRGB(40, 43, 52)
+list.BackgroundColor3 = UiKit.PALETTE.CARD
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 8
 list.Selectable = false
@@ -138,20 +131,21 @@ list.CanvasSize = UDim2.new()
 list.Parent = frame
 round(list, 8)
 
-local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16, WHITE)
+local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16, UiKit.PALETTE.TEXT)
 odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
 
 local retryButton = makeButton(
 	list,
 	Strings.t("RETRY"),
-	P.BLUE,
+	UiKit.PALETTE.BLUE,
 	UDim2.fromOffset(140, 44),
 	UDim2.new(0.5, -70, 0, 52)
 )
 retryButton.Visible = false
 
-local result = makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, GOLD)
+local result =
+	makeText(frame, UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -102), 16, UiKit.PALETTE.GOLD)
 result.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
@@ -162,7 +156,7 @@ end
 local rollButton = makeButton(
 	frame,
 	"Roll",
-	Color3.fromRGB(50, 140, 80),
+	UiKit.PALETTE.GREEN,
 	UDim2.new(1, -28, 0, 48),
 	UDim2.new(0, 14, 1, -56)
 )
@@ -256,6 +250,7 @@ rollButton.Activated:Connect(function()
 end)
 
 render = function()
+	local pal = UiKit.PALETTE
 	retryButton.Visible = false
 	if errorText then
 		crateId = nil
@@ -263,12 +258,12 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = Strings.t("ROLL_BOLTS_NONE")
-		odds.TextColor3 = P.ERROR
+		odds.TextColor3 = pal.ERROR
 		odds.Text = "Error: " .. errorText
 		retryButton.Visible = true
 		rollButton.Text = "Unavailable"
 		rollButton.AutoButtonColor = false
-		rollButton.BackgroundColor3 = P.DISABLED
+		rollButton.BackgroundColor3 = pal.DISABLED
 		if
 			frame.Visible
 			and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
@@ -283,11 +278,11 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = "Gold Bolts: ..."
-		odds.TextColor3 = P.MUTED
+		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("LOADING")
 		rollButton.Text = Strings.t("LOADING")
 		rollButton.AutoButtonColor = false
-		rollButton.BackgroundColor3 = P.DISABLED
+		rollButton.BackgroundColor3 = pal.DISABLED
 		return
 	end
 	local state = last
@@ -299,11 +294,11 @@ render = function()
 		bolts.Text = if state and typeof(state.bolts) == "number"
 			then string.format("Gold Bolts: %d", state.bolts)
 			else "Gold Bolts: 0"
-		odds.TextColor3 = P.MUTED
+		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("ROLL_EMPTY")
 		rollButton.Text = "No crates"
 		rollButton.AutoButtonColor = false
-		rollButton.BackgroundColor3 = P.DISABLED
+		rollButton.BackgroundColor3 = pal.DISABLED
 		return
 	end
 	local crate = state.crates[selected] or state.crates[1]
@@ -312,12 +307,11 @@ render = function()
 		local other = state.crates[i]
 		tab.Visible = other ~= nil
 		tab.Text = if other then other.tab else ""
-		tab.BackgroundColor3 = if i == selected
-			then Color3.fromRGB(60, 110, 170)
-			else Color3.fromRGB(46, 49, 58)
+		tab.BackgroundColor3 = if i == selected then pal.BLUE else pal.ROW
+		tab.TextColor3 = pal.TEXT
 	end
 	bolts.Text = string.format("Gold Bolts: %d", state.bolts)
-	odds.TextColor3 = WHITE
+	odds.TextColor3 = pal.TEXT
 	odds.Text = table.concat(crate.lines, "\n")
 	local canRoll = state.allowed == true and state.bolts >= crate.price
 	rollButton.Text = if state.allowed ~= true
@@ -330,8 +324,28 @@ render = function()
 		)
 		else string.format("Roll %s (%d Bolts)", crate.name, crate.price)
 	rollButton.AutoButtonColor = canRoll
-	rollButton.BackgroundColor3 = if canRoll then P.GREEN else P.DISABLED
+	rollButton.BackgroundColor3 = if canRoll then pal.GREEN else pal.DISABLED
 end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	openButton.BackgroundColor3 = pal.AMBER
+	openButton.TextColor3 = pal.TEXT
+	frame.BackgroundColor3 = pal.INK
+	close.BackgroundColor3 = pal.RED
+	close.TextColor3 = pal.TEXT
+	bolts.TextColor3 = pal.GOLD
+	list.BackgroundColor3 = pal.CARD
+	retryButton.BackgroundColor3 = pal.BLUE
+	retryButton.TextColor3 = pal.TEXT
+	result.TextColor3 = pal.GOLD
+	rollButton.TextColor3 = pal.TEXT
+	render()
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 for i, tab in tabs do
 	tab.Activated:Connect(function()

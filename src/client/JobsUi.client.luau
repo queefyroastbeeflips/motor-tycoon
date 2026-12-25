@@ -25,16 +25,7 @@ type JobPayload = {
 	error: string?,
 }
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
-local WHITE = P.TEXT
-local MUTED = P.MUTED
-local DARK = P.INK
-local ROW = P.ROW
-local TRACK = P.TRACK
-local GOLD = P.GOLD
-local BLUE = P.BLUE
-local RED = P.RED
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "JobsUi"
@@ -59,7 +50,7 @@ local function makeButton(
 	btn.Size = size
 	btn.Position = pos
 	btn.BackgroundColor3 = color
-	btn.TextColor3 = WHITE
+	btn.TextColor3 = UiKit.PALETTE.TEXT
 	btn.Font = F.BOLD
 	btn.TextScaled = true
 	btn.Text = labelText
@@ -102,7 +93,7 @@ end
 local openButton = makeButton(
 	gui,
 	"Jobs",
-	Color3.fromRGB(70, 125, 95),
+	UiKit.PALETTE.GREEN,
 	UDim2.fromOffset(100, 44),
 	UDim2.fromOffset(130, 340)
 )
@@ -138,19 +129,17 @@ end
 
 local frame = Instance.new("Frame")
 frame.Name = "JobsPanel"
-frame.BackgroundColor3 = DARK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
 round(frame, 10)
-do
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = GOLD
-	edge.Transparency = 0.45
-	edge.Thickness = 1.5
-	edge.Parent = frame
-end
+local edge = Instance.new("UIStroke")
+edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+edge.Color = UiKit.PALETTE.GOLD
+edge.Transparency = 0.45
+edge.Thickness = 1.5
+edge.Parent = frame
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 end)
@@ -162,11 +151,12 @@ local titleLabel = makeLabel(
 	UDim2.fromOffset(14, 4),
 	UiKit.TYPE_SCALE.TITLE,
 	F.TITLE,
-	GOLD
+	UiKit.PALETTE.GOLD
 )
 titleLabel.Text = "Mayor Cho's Daily Jobs"
 
-local closeButton = makeButton(frame, "X", RED, UDim2.fromOffset(44, 44), UDim2.new(1, -50, 0, 4))
+local closeButton =
+	makeButton(frame, "X", UiKit.PALETTE.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -50, 0, 4))
 closeButton.Name = "Close"
 
 local list = Instance.new("ScrollingFrame")
@@ -189,9 +179,9 @@ local footerLabel = makeLabel(
 	frame,
 	UDim2.new(1, -20, 0, 28),
 	UDim2.new(0, 10, 1, -34),
-	12,
+	UiKit.MIN_READABLE_TEXT,
 	Enum.Font.GothamMedium,
-	MUTED,
+	UiKit.PALETTE.MUTED,
 	Enum.TextXAlignment.Center
 )
 
@@ -244,9 +234,10 @@ local function addMessageCard(
 	actionLabel: string?,
 	onAction: (() -> ())?
 )
+	local pal = UiKit.PALETTE
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(1, -6, 0, if onAction then 112 else 68)
-	card.BackgroundColor3 = ROW
+	card.BackgroundColor3 = pal.ROW
 	card.BorderSizePixel = 0
 	card.Parent = list
 	round(card, 8)
@@ -267,7 +258,7 @@ local function addMessageCard(
 		local btn = makeButton(
 			card,
 			actionLabel,
-			BLUE,
+			pal.BLUE,
 			UDim2.fromOffset(140, 44),
 			UDim2.new(0.5, -70, 0, 58)
 		)
@@ -277,11 +268,12 @@ local function addMessageCard(
 end
 
 local function addJobRow(row: JobRow, canReroll: boolean)
+	local pal = UiKit.PALETTE
 	local card = Instance.new("Frame")
 	card.Name = "Job" .. row.index
 	card.LayoutOrder = row.index
 	card.Size = UDim2.new(1, -6, 0, 82)
-	card.BackgroundColor3 = ROW
+	card.BackgroundColor3 = pal.ROW
 	card.BorderSizePixel = 0
 	card.Parent = list
 	round(card, 8)
@@ -292,7 +284,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		UDim2.fromOffset(8, 6),
 		15,
 		Enum.Font.GothamBold,
-		WHITE
+		pal.TEXT
 	)
 	title.Text = row.label
 
@@ -302,7 +294,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		UDim2.new(1, -92, 0, 6),
 		15,
 		Enum.Font.GothamBlack,
-		GOLD,
+		pal.GOLD,
 		Enum.TextXAlignment.Right
 	)
 	reward.Text = "+" .. UiKit.money(row.reward)
@@ -312,7 +304,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	local track = Instance.new("Frame")
 	track.Position = UDim2.fromOffset(8, 42)
 	track.Size = UDim2.new(1, -196, 0, 20)
-	track.BackgroundColor3 = TRACK
+	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
 	track.ClipsDescendants = true
 	track.Parent = card
@@ -329,9 +321,9 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		track,
 		UDim2.fromScale(1, 1),
 		UDim2.new(),
-		12,
+		UiKit.MIN_READABLE_TEXT,
 		Enum.Font.GothamBold,
-		WHITE,
+		pal.TEXT,
 		Enum.TextXAlignment.Center
 	)
 	pctLabel.ZIndex = 2
@@ -402,20 +394,26 @@ render = function()
 		canReroll = if jobsState then jobsState.canReroll else nil,
 	})
 
+	local pal = UiKit.PALETTE
 	if boardState == "error" then
-		addMessageCard("Error: " .. (errorText :: string), P.ERROR, Strings.t("RETRY"), function()
+		addMessageCard("Error: " .. (errorText :: string), pal.ERROR, Strings.t("RETRY"), function()
 			requestOpen()
 			render()
 		end)
 		footerLabel.Text = formatResetCountdown()
 	elseif boardState == "loading" then
-		addMessageCard(Strings.t("LOADING"), MUTED, nil, nil)
+		addMessageCard(Strings.t("LOADING"), pal.MUTED, nil, nil)
 		footerLabel.Text = formatResetCountdown()
 	elseif boardState == "empty" then
-		addMessageCard("No daily jobs available right now.", MUTED, Strings.t("RETRY"), function()
-			requestOpen()
-			render()
-		end)
+		addMessageCard(
+			"No daily jobs available right now.",
+			pal.MUTED,
+			Strings.t("RETRY"),
+			function()
+				requestOpen()
+				render()
+			end
+		)
 		footerLabel.Text = formatResetCountdown()
 	else
 		local state = jobsState :: JobPayload
@@ -546,6 +544,25 @@ task.spawn(function()
 			footerLabel.Text = formatResetCountdown() .. "  •  " .. rerollNote
 		end
 	end
+end)
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	openButton.BackgroundColor3 = pal.GREEN
+	openButton.TextColor3 = pal.TEXT
+	frame.BackgroundColor3 = pal.INK
+	edge.Color = pal.GOLD
+	titleLabel.TextColor3 = pal.GOLD
+	closeButton.BackgroundColor3 = pal.RED
+	closeButton.TextColor3 = pal.TEXT
+	footerLabel.TextColor3 = pal.MUTED
+	if frame.Visible then
+		render()
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
 end)
 
 UiKit.enforce(gui)

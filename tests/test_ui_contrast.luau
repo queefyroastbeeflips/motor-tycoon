@@ -554,4 +554,55 @@ do
 		string.find(dailySrc, "MinTextSize = UiKit.MIN_READABLE_TEXT", 1, true) ~= nil,
 		"DailyChip sets MinTextSize = UiKit.MIN_READABLE_TEXT"
 	)
+
+	-- G105: Remaining gameplay HUD & modal UIs live palette + >=14 px audit
+	for _, scriptName in
+		{
+			"JobsUi.client.luau",
+			"RollUi.client.luau",
+			"SettingsUi.client.luau",
+			"ReportMenu.client.luau",
+			"WinchUi.client.luau",
+		}
+	do
+		local modSrc = CLIENT_SOURCES[scriptName]
+		check(modSrc ~= nil, "G105 source present: " .. scriptName)
+		if modSrc then
+			check(
+				string.find(modSrc, "local P = UiKit.PALETTE", 1, true) == nil
+					and string.find(modSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				scriptName .. " uses live UiKit.PALETTE + UiKit.onPaletteChanged"
+			)
+		end
+	end
+
+	local JobsHelper = load("JobsHelper")
+	UiKit.setColorblindSafe(true)
+	local cbJobRow = JobsHelper.buildRowState({
+		index = 1,
+		label = "Tow Wrecks",
+		target = 5,
+		progress = 5,
+		claimed = false,
+		reward = 500,
+	}, true, nil)
+	check(
+		cbJobRow.claimState.backgroundColor == UiKit.COLORBLIND_PALETTE.GREEN
+			and cbJobRow.fillColor == UiKit.COLORBLIND_PALETTE.GREEN,
+		"JobsHelper.buildRowState uses live COLORBLIND_PALETTE tokens"
+	)
+	UiKit.setColorblindSafe(false)
+
+	local settingsSrc = CLIENT_SOURCES["SettingsUi.client.luau"] or ""
+	check(
+		string.find(settingsSrc, "fontSize(13)", 1, true) == nil,
+		"SettingsUi does not use sub-14px TextSize"
+	)
+
+	local winchSrc = CLIENT_SOURCES["WinchUi.client.luau"] or ""
+	check(
+		string.find(winchSrc, "MinTextSize = 10", 1, true) == nil
+			and string.find(winchSrc, "drop.TextSize = 13", 1, true) == nil,
+		"WinchUi enforces >= 14 px minimum readable text"
+	)
 end

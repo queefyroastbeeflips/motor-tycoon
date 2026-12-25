@@ -13,7 +13,6 @@ local ModerationUiHelper = require(script.Parent:WaitForChild("ModerationUiHelpe
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local player = Players.LocalPlayer
@@ -37,7 +36,7 @@ card.Name = "ReportCard"
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.5)
 card.Size = UDim2.fromOffset(460, 400)
-card.BackgroundColor3 = P.INK
+card.BackgroundColor3 = UiKit.PALETTE.INK
 card.Visible = false
 card.Parent = gui
 local corner = Instance.new("UICorner")
@@ -45,7 +44,7 @@ corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = card
 local cardStroke = Instance.new("UIStroke")
 cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-cardStroke.Color = P.GOLD
+cardStroke.Color = UiKit.PALETTE.GOLD
 cardStroke.Thickness = 1.5
 cardStroke.Transparency = 0.45
 cardStroke.Parent = card
@@ -63,7 +62,7 @@ local function button(
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.fromOffset(math.max(ModerationUiHelper.MIN_TOUCH_TARGET, w), 44)
 	b.BackgroundColor3 = color
-	b.TextColor3 = textColor or P.INK
+	b.TextColor3 = textColor or UiKit.PALETTE.INK
 	b.Font = F.BOLD
 	b.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	b.Text = text
@@ -83,7 +82,7 @@ title.Position = UDim2.fromOffset(12, 8)
 title.Size = UDim2.new(1, -24, 0, 32)
 title.Font = F.TITLE
 title.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.TITLE)
-title.TextColor3 = P.GOLD
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Text = Strings.t("REPORT_TITLE")
 title.Parent = card
@@ -92,7 +91,7 @@ local statusBanner = Instance.new("Frame")
 statusBanner.Name = "StatusBanner"
 statusBanner.Position = UDim2.fromOffset(10, 44)
 statusBanner.Size = UDim2.new(1, -20, 0, 32)
-statusBanner.BackgroundColor3 = P.CARD
+statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 statusBanner.BackgroundTransparency = 0.1
 statusBanner.Visible = false
 statusBanner.Parent = card
@@ -101,7 +100,7 @@ statusCorner.CornerRadius = UDim.new(0, 8)
 statusCorner.Parent = statusBanner
 local statusStroke = Instance.new("UIStroke")
 statusStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-statusStroke.Color = P.GOLD
+statusStroke.Color = UiKit.PALETTE.GOLD
 statusStroke.Thickness = 1
 statusStroke.Transparency = 0.35
 statusStroke.Parent = statusBanner
@@ -113,7 +112,7 @@ statusLabel.Position = UDim2.fromOffset(10, 0)
 statusLabel.Size = UDim2.new(1, -20, 1, 0)
 statusLabel.Font = F.BODY
 statusLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
-statusLabel.TextColor3 = P.TEXT
+statusLabel.TextColor3 = UiKit.PALETTE.TEXT
 statusLabel.TextXAlignment = Enum.TextXAlignment.Left
 statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 statusLabel.Text = ""
@@ -121,7 +120,7 @@ statusLabel.Parent = statusBanner
 
 local list = Instance.new("ScrollingFrame")
 list.Name = "PlayerList"
-list.BackgroundColor3 = P.TRACK
+list.BackgroundColor3 = UiKit.PALETTE.TRACK
 list.BackgroundTransparency = 0.3
 list.BorderSizePixel = 0
 list.Position = UDim2.fromOffset(10, 46)
@@ -144,7 +143,8 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
-local close = button(card, Strings.t("REPORT_CLOSE"), 140, P.GOLD, P.ON_GOLD)
+local close =
+	button(card, Strings.t("REPORT_CLOSE"), 140, UiKit.PALETTE.GOLD, UiKit.PALETTE.ON_GOLD)
 close.Name = "CloseButton"
 close.AnchorPoint = Vector2.new(0.5, 1)
 close.Position = UDim2.new(0.5, 0, 1, -10)
@@ -157,6 +157,7 @@ local REASON_KEYS: { [string]: string } = {
 	other = Strings.t("REPORT_other"),
 }
 
+local statusAccentKey = "GOLD"
 local firstFocusControl: GuiObject? = nil
 local render: () -> ()
 
@@ -176,13 +177,14 @@ local function clearStatus()
 	syncListBounds()
 end
 
-local function showStatus(text: string, accent: Color3?)
+local function showStatus(text: string, accentKey: string?)
 	if text == "" then
 		clearStatus()
 		return
 	end
+	statusAccentKey = accentKey or "GOLD"
 	statusLabel.Text = text
-	statusStroke.Color = accent or P.GOLD
+	statusStroke.Color = UiKit.PALETTE[statusAccentKey] or UiKit.PALETTE.GOLD
 	statusBanner.Visible = true
 	syncListBounds()
 	statusBanner.BackgroundTransparency = 1
@@ -213,6 +215,7 @@ local function currentRowWidth(): number
 end
 
 function render()
+	local pal = UiKit.PALETTE
 	for _, child in list:GetChildren() do
 		if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
 			child:Destroy()
@@ -229,26 +232,26 @@ function render()
 		label.TextWrapped = true
 		label.Font = F.BOLD
 		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
-		label.TextColor3 = P.TEXT
+		label.TextColor3 = pal.TEXT
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.Text = Strings.fmt("REPORT_CONFIRM", targetName)
 		label.Parent = list
 
 		for _, reason in Moderation.REASONS do
-			local b = button(list, REASON_KEYS[reason] or reason, 300, P.GOLD, P.ON_GOLD)
+			local b = button(list, REASON_KEYS[reason] or reason, 300, pal.GOLD, pal.ON_GOLD)
 			b.Size = UDim2.new(1, -4, 0, 44)
 			b.Activated:Connect(function()
 				local ok, uid, validReason = ModerationUiHelper.confirmReport(confirmState, reason)
 				if ok and uid and validReason then
 					remote:FireServer("report", uid, validReason)
-					showStatus(ModerationUiHelper.statusMessage("reported", targetName), P.GOLD)
+					showStatus(ModerationUiHelper.statusMessage("reported", targetName), "GOLD")
 				end
 				render()
 			end)
 			table.insert(focusItems, b)
 		end
 
-		local no = button(list, Strings.t("REPORT_NO"), 300, P.ROW, P.TEXT)
+		local no = button(list, Strings.t("REPORT_NO"), 300, pal.ROW, pal.TEXT)
 		no.Size = UDim2.new(1, -4, 0, 44)
 		no.Activated:Connect(function()
 			ModerationUiHelper.cancelConfirm(confirmState)
@@ -269,24 +272,24 @@ function render()
 		label.TextWrapped = true
 		label.Font = F.BOLD
 		label.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
-		label.TextColor3 = P.TEXT
+		label.TextColor3 = pal.TEXT
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.Text = Strings.fmt("REPORT_BLOCK_CONFIRM", targetName)
 		label.Parent = list
 
-		local yes = button(list, Strings.t("REPORT_BLOCK_YES"), 300, P.RED, P.TEXT)
+		local yes = button(list, Strings.t("REPORT_BLOCK_YES"), 300, pal.RED, pal.TEXT)
 		yes.Size = UDim2.new(1, -4, 0, 44)
 		yes.Activated:Connect(function()
 			local ok, uid = ModerationUiHelper.confirmBlock(confirmState)
 			if ok and uid then
 				remote:FireServer("block", uid)
-				showStatus(ModerationUiHelper.statusMessage("blocked", targetName), P.ERROR)
+				showStatus(ModerationUiHelper.statusMessage("blocked", targetName), "ERROR")
 			end
 			render()
 		end)
 		table.insert(focusItems, yes)
 
-		local no = button(list, Strings.t("REPORT_NO"), 300, P.ROW, P.TEXT)
+		local no = button(list, Strings.t("REPORT_NO"), 300, pal.ROW, pal.TEXT)
 		no.Size = UDim2.new(1, -4, 0, 44)
 		no.Activated:Connect(function()
 			ModerationUiHelper.cancelConfirm(confirmState)
@@ -307,7 +310,7 @@ function render()
 		if other ~= player then
 			shown += 1
 			local row = Instance.new("Frame")
-			row.BackgroundColor3 = P.CARD
+			row.BackgroundColor3 = pal.CARD
 			row.Size = UDim2.new(1, -4, 0, rl.rowHeight)
 			row.Parent = list
 			local rowCorner = Instance.new("UICorner")
@@ -321,12 +324,12 @@ function render()
 			nameLabel.TextXAlignment = Enum.TextXAlignment.Left
 			nameLabel.Font = F.BOLD
 			nameLabel.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
-			nameLabel.TextColor3 = P.TEXT
+			nameLabel.TextColor3 = pal.TEXT
 			nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			nameLabel.Text = other.DisplayName
 			nameLabel.Parent = row
 
-			local rep = button(row, Strings.t("REPORT_REPORT"), rl.report.w, P.GOLD, P.ON_GOLD)
+			local rep = button(row, Strings.t("REPORT_REPORT"), rl.report.w, pal.GOLD, pal.ON_GOLD)
 			rep.Position = UDim2.fromOffset(rl.report.x, rl.report.y)
 			rep.Size = UDim2.fromOffset(rl.report.w, rl.report.h)
 			rep.Activated:Connect(function()
@@ -339,8 +342,8 @@ function render()
 				row,
 				Strings.t(if muted then "REPORT_UNMUTE" else "REPORT_MUTE"),
 				rl.mute.w,
-				if muted then P.ROW_ACTIVE else P.BLUE,
-				P.TEXT
+				if muted then pal.ROW_ACTIVE else pal.BLUE,
+				pal.TEXT
 			)
 			muteBtn.Position = UDim2.fromOffset(rl.mute.x, rl.mute.y)
 			muteBtn.Size = UDim2.fromOffset(rl.mute.w, rl.mute.h)
@@ -352,7 +355,7 @@ function render()
 						if nowMuted then "muted" else "unmuted",
 						other.DisplayName
 					),
-					P.INFO_TEXT
+					"INFO_TEXT"
 				)
 				render()
 			end)
@@ -362,8 +365,8 @@ function render()
 				row,
 				Strings.t(if isBlocked then "REPORT_UNBLOCK" else "REPORT_BLOCK"),
 				rl.block.w,
-				if isBlocked then P.ROW else P.RED,
-				P.TEXT
+				if isBlocked then pal.ROW else pal.RED,
+				pal.TEXT
 			)
 			blk.Position = UDim2.fromOffset(rl.block.x, rl.block.y)
 			blk.Size = UDim2.fromOffset(rl.block.w, rl.block.h)
@@ -372,7 +375,7 @@ function render()
 					remote:FireServer("unblock", other.UserId)
 					showStatus(
 						ModerationUiHelper.statusMessage("unblocked", other.DisplayName),
-						P.GOLD
+						"GOLD"
 					)
 				else
 					ModerationUiHelper.beginBlock(confirmState, other.UserId, other.DisplayName)
@@ -392,7 +395,7 @@ function render()
 		none.Size = UDim2.new(1, -8, 0, 44)
 		none.Font = F.BODY
 		none.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
-		none.TextColor3 = P.MUTED
+		none.TextColor3 = pal.MUTED
 		none.Text = Strings.t("REPORT_NONE")
 		none.Parent = list
 	end
@@ -433,15 +436,38 @@ openGui.Enabled = false
 openGui.Parent = playerGui
 UiKit.enforce(openGui)
 
-local open = button(openGui, Strings.t("REPORT_OPEN"), 84, P.INK, P.TEXT)
+local open = button(openGui, Strings.t("REPORT_OPEN"), 84, UiKit.PALETTE.INK, UiKit.PALETTE.TEXT)
 open.Name = "OpenButton"
 open.Size = UDim2.fromOffset(84, 44)
 local openStroke = Instance.new("UIStroke")
 openStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-openStroke.Color = P.GOLD
+openStroke.Color = UiKit.PALETTE.GOLD
 openStroke.Thickness = 1.5
 openStroke.Transparency = 0.45
 openStroke.Parent = open
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	card.BackgroundColor3 = pal.INK
+	cardStroke.Color = pal.GOLD
+	title.TextColor3 = pal.GOLD
+	statusBanner.BackgroundColor3 = pal.CARD
+	statusStroke.Color = pal[statusAccentKey] or pal.GOLD
+	statusLabel.TextColor3 = pal.TEXT
+	list.BackgroundColor3 = pal.TRACK
+	close.BackgroundColor3 = pal.GOLD
+	close.TextColor3 = pal.ON_GOLD
+	open.BackgroundColor3 = pal.INK
+	open.TextColor3 = pal.TEXT
+	openStroke.Color = pal.GOLD
+	if card.Visible then
+		render()
+	end
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function layoutOpener()
 	local camera = Workspace.CurrentCamera

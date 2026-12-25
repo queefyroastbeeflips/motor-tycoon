@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local WinchHelper = require(script.Parent:WaitForChild("WinchHelper"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local Workspace = game:GetService("Workspace")
 
@@ -31,7 +30,7 @@ end
 local function button(parent: Instance, text: string, color: Color3): TextButton
 	local made = Instance.new("TextButton")
 	made.BackgroundColor3 = color
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(18)
 	made.Text = text
@@ -40,7 +39,7 @@ local function button(parent: Instance, text: string, color: Color3): TextButton
 	return made
 end
 
-local hook = button(gui, "WINCH (Z)", Color3.fromRGB(200, 130, 30))
+local hook = button(gui, "WINCH (Z)", UiKit.PALETTE.AMBER)
 hook.AnchorPoint = Vector2.new(0.5, 1)
 hook.Position = UDim2.new(0.5, 0, 1, -150)
 hook.Size = UDim2.fromOffset(150, 48)
@@ -50,7 +49,7 @@ local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.new(0.5, 0, 1, -110)
 panel.Size = UDim2.fromOffset(260, 106)
-panel.BackgroundColor3 = P.INK
+panel.BackgroundColor3 = UiKit.PALETTE.INK
 panel.BackgroundTransparency = 0.15
 panel.Visible = false
 panel.Parent = gui
@@ -60,7 +59,7 @@ local title = Instance.new("TextLabel")
 title.BackgroundTransparency = 1
 title.Position = UDim2.fromOffset(8, 4)
 title.Size = UDim2.new(1, -16, 0, 22)
-title.TextColor3 = Color3.new(1, 1, 1)
+title.TextColor3 = UiKit.PALETTE.TEXT
 title.Font = Enum.Font.GothamMedium
 title.TextScaled = true
 title.TextTruncate = Enum.TextTruncate.AtEnd
@@ -69,7 +68,7 @@ title.Parent = panel
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
 	limit.Parent = title
 end
 
@@ -100,7 +99,7 @@ end
 local bar = Instance.new("Frame")
 bar.Position = UDim2.fromOffset(10, 30)
 bar.Size = UDim2.new(1, -20, 0, 14)
-bar.BackgroundColor3 = Color3.fromRGB(55, 58, 68)
+bar.BackgroundColor3 = UiKit.PALETTE.TRACK
 bar.BorderSizePixel = 0
 bar.Parent = panel
 local fill = Instance.new("Frame")
@@ -108,17 +107,45 @@ fill.Size = UDim2.fromScale(0, 1)
 fill.BorderSizePixel = 0
 fill.Parent = bar
 
-local reel = button(panel, "REEL (C)", P.GREEN)
+local reel = button(panel, "REEL (C)", UiKit.PALETTE.GREEN)
 reel.Position = UDim2.fromOffset(10, 52)
 reel.Size = UDim2.fromOffset(150, 46)
-local drop = button(panel, "LET GO (Z)", P.RED)
+local drop = button(panel, "LET GO (Z)", UiKit.PALETTE.RED)
 drop.Position = UDim2.fromOffset(168, 52)
 drop.Size = UDim2.fromOffset(82, 46)
-drop.TextSize = 13
+drop.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+drop.TextTruncate = Enum.TextTruncate.AtEnd
 
 local active = false
 local pullStart: number? = nil
 local reeling = false
+local lastTension = 0
+
+local function syncMeters()
+	local pal = UiKit.PALETTE
+	fill.BackgroundColor3 = if lastTension < 0.6
+		then pal.GREEN
+		elseif lastTension < 0.85 then pal.AMBER
+		else pal.RED
+	reel.BackgroundColor3 = if reeling then pal.BLUE else pal.GREEN
+	reel.TextColor3 = pal.TEXT
+end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	hook.BackgroundColor3 = pal.AMBER
+	hook.TextColor3 = pal.TEXT
+	panel.BackgroundColor3 = pal.INK
+	title.TextColor3 = pal.TEXT
+	bar.BackgroundColor3 = pal.TRACK
+	drop.BackgroundColor3 = pal.RED
+	drop.TextColor3 = pal.TEXT
+	syncMeters()
+end
+
+UiKit.onPaletteChanged(function()
+	applyPalette()
+end)
 
 local function toggleHook()
 	if active then
@@ -171,19 +198,14 @@ Remotes.get("WinchState").OnClientEvent:Connect(function(state: any)
 	panel.Visible = active
 	if active then
 		local tension = math.clamp((tonumber(state.tension) or 0) / 100, 0, 1)
+		lastTension = tension
 		fill.Size = UDim2.fromScale(tension, 1)
-		fill.BackgroundColor3 = if tension < 0.6
-			then Color3.fromRGB(110, 210, 120)
-			elseif tension < 0.85 then Color3.fromRGB(240, 180, 60)
-			else Color3.fromRGB(235, 80, 70)
 		title.Text = if state.overload == true
 			then "TOO HEAVY for your " .. tostring(state.cable)
 			elseif tension >= 0.85 then "Groaning! Rest the winch"
 			else WinchHelper.title(tostring(state.cable), pullStart, tonumber(state.left))
 		reel.Text = if reeling then "REST (C)" else "REEL (C)"
-		reel.BackgroundColor3 = if reeling
-			then Color3.fromRGB(60, 110, 170)
-			else Color3.fromRGB(50, 140, 80)
+		syncMeters()
 	end
 	showHook()
 end)

@@ -5,8 +5,6 @@
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local P = UiKit.PALETTE
-
 local JobsHelper = {}
 
 JobsHelper.TIMEOUT_SECONDS = 4
@@ -80,6 +78,7 @@ function JobsHelper.resolveBoardState(opts: BoardResolveOpts): BoardState
 end
 
 function JobsHelper.buildRowState(row: JobRow, canReroll: boolean, armedReroll: number?): RowState
+	local pal = UiKit.PALETTE
 	local done = row.target > 0 and row.progress >= row.target
 	local ratio = math.clamp(row.progress / math.max(1, row.target), 0, 1)
 	local p = math.floor(row.progress)
@@ -94,7 +93,7 @@ function JobsHelper.buildRowState(row: JobRow, canReroll: boolean, armedReroll: 
 		ready = claimReady,
 		claimed = row.claimed,
 		label = if row.claimed then "Claimed" elseif claimReady then "Claim" else "In Progress",
-		backgroundColor = if claimReady then P.GREEN else P.DISABLED,
+		backgroundColor = if claimReady then pal.GREEN else pal.DISABLED,
 		autoButtonColor = claimReady,
 	}
 
@@ -104,8 +103,8 @@ function JobsHelper.buildRowState(row: JobRow, canReroll: boolean, armedReroll: 
 		canSwap = canSwap,
 		armed = armed,
 		label = if armed then "Confirm?" else "Reroll",
-		backgroundColor = if armed then P.AMBER elseif canSwap then P.BLUE else P.DISABLED,
-		textColor = if armed then P.ON_GOLD else P.TEXT,
+		backgroundColor = if armed then pal.AMBER elseif canSwap then pal.BLUE else pal.DISABLED,
+		textColor = if armed then pal.ON_GOLD else pal.TEXT,
 		autoButtonColor = canSwap,
 	}
 
@@ -114,7 +113,7 @@ function JobsHelper.buildRowState(row: JobRow, canReroll: boolean, armedReroll: 
 		done = done,
 		ratio = ratio,
 		progressText = progressText,
-		fillColor = if row.claimed then P.DISABLED elseif done then P.GREEN else P.BLUE,
+		fillColor = if row.claimed then pal.DISABLED elseif done then pal.GREEN else pal.BLUE,
 		claimState = claimState,
 		rerollState = rerollState,
 	}
