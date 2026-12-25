@@ -161,8 +161,7 @@ def select_lod_targets(summary):
 
     wreck_kits = summary.get("wrecks", {})
     for kit, data in sorted(wreck_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
-        if is_base_wreck(kit):
-            targets.append(data)
+        targets.append(data)
 
     work_kits = summary.get("work", {})
     for kit, data in sorted(work_kits.items(), key=lambda kv: (-kv[1]["tris"], kv[0])):
