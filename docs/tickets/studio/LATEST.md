@@ -1,7 +1,7 @@
-# Studio QA Report 2026-12-26T00:40Z
+# Studio QA Report 2026-12-26T03:40Z
 
-- **Run:** 2026-12-25 18:40 CST.
-- **Main checked:** `38a6419cf537426706eba55400813bd874becca1`; CI passed ([run 51852166776](https://github.com/queefyroastbeeflips/motor-tycoon/actions/runs/51852166776)). Last gameplay baseline: `2fcf8033`; no committed changes under `src/`, `tests/`, or `assets/` since that baseline. Uncommitted lane work was left alone.
+- **Run:** 2026-12-25 21:40 CST.
+- **Main checked:** `fc2941af790f609b6b3bb425bf9ac7e536c17931`; CI passed ([run 51872397430](https://github.com/queefyroastbeeflips/motor-tycoon/actions/runs/51872397430)). Last gameplay baseline: `2fcf8033`; no committed changes under `src/`, `tests/`, or `assets/` since that baseline. Uncommitted lane work was left alone.
 - **Studio:** Not opened; lock not taken. The loaded build was not checked.
 
 ## Checks
