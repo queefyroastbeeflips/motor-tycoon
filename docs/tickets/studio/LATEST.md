@@ -1,12 +1,12 @@
-# Studio QA Report 2026-12-27T15:40Z
+# Studio QA Report 2026-12-27T18:40Z
 
-- **Scheduled run:** 2026-12-27 09:40 CST.
-- **Main reviewed:** `169c336dfba1d91aa143f13c22cde99dd092dd23`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report. Uncommitted gameplay edits were left untouched and were not tested.
-- **Studio build:** Not checked; no Play session and no lock taken.
+- **Scheduled run:** 2026-12-27 12:40 CST.
+- **Main reviewed:** `48db96b35a07590cd3f74218c172234b0f17716e`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report.
+- **Studio build:** Not verified against main. Rojo was running on port 34880, but the shared checkout had uncommitted edits in four client scripts and one test file. Studio was left in Edit; no lock was taken and no Play session ran.
 
 ## Checks
 
-No new committed gameplay build. No checks attempted; the existing Studio QA queue is unchanged.
+No gameplay checks attempted. The existing Studio QA queue is unchanged.
 
 ## Failures for lanes
 
@@ -14,4 +14,4 @@ None observed; no checks ran.
 
 ## Suggested next checks
 
-On the next committed gameplay build, confirm Rojo sync and run DevQA first. Then verify X70 (cash deducted and vehicle appears after purchase), X71 (paint selection and vehicle finish persist on reopen), and X80 (adjacency arrows clear when a part moves out of range). Device layout checks still require real viewport evidence.
+Confirm Studio is synced to a clean, committed gameplay build and run DevQA first. Then verify X70 (cash deducted and vehicle appears after purchase), X71 (paint selection and vehicle finish persist on reopen), and X80 (adjacency arrows clear when a part moves out of range). Device layout checks still require real viewport evidence.
