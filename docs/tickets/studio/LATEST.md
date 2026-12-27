@@ -1,12 +1,12 @@
-# Studio QA Report 2026-12-27T03:40Z
+# Studio QA Report 2026-12-27T06:40Z
 
-- **Run:** 2026-12-26 21:40 CST.
-- **Main checked:** `48a164b89131715643716106e3f468bf29538f53`. No commits under `src/`, `tests/`, or `assets/` since the last report (575e5ca). The unchanged-build skip rule applied.
-- **Studio:** Not opened. Lock not taken.
+- **Run:** 2026-12-27 00:40 CST.
+- **Main checked:** `84fc34842e828347d675d0259d5cc8a56898767b`. No commits under `src/`, `tests/`, or `assets/` since `48a164b89131715643716106e3f468bf29538f53`. Uncommitted work was not part of the comparison.
+- **Studio:** No Play session. Loaded revision not checked; lock not taken.
 
 ## Checks
 
-No Studio items for a new build. The unchanged-build skip rule applied: 0 verified, 0 failed, 0 attempted checks.
+No Studio items for a new build. Unchanged-build skip: 0 verified, 0 failed, 0 attempted. Existing queue unchanged.
 
 ## Failures for lanes
 
@@ -14,4 +14,4 @@ None this run.
 
 ## Suggested next checks
 
-When a new gameplay build lands, run DevQA in Studio Play first, then pick up the queued checks in MANAGER_READY.md (X70 first purchase, X71 paint selection, X80 adjacency drag-out, audio preload, Season 1 UI panel checks). Device-size checks still require a real device/emulated viewport; do not count source checks as device evidence.
+When a new gameplay build lands, run DevQA first, then check the affected items in MANAGER_READY.md. Use screen control or the Studio device emulator for size checks; source inspection does not count as viewport evidence.
