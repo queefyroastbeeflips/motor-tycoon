@@ -941,3 +941,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 
 - 2026-12-27 04:15 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
 [studio-qa] 2026-12-27T06:40Z verified 0, failed 0, not tested 0 (no committed src/tests/assets changes since the last QA report; no Play session)
+
+[studio-qa] 2026-12-27T09:40Z verified 0, failed 0, not tested 0 (no committed src/tests/assets changes since G175; unchanged-build skip applied)
