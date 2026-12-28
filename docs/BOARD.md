@@ -954,3 +954,5 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 [studio-qa] 2026-12-27T21:40Z verified 0, failed 0, not tested 0 (no new committed gameplay; shared Rojo checkout still has uncommitted edits; queue unchanged, no Play session)
 [studio-qa] 2026-12-28T00:41Z verified 0, failed 0, not tested 0 (no checks attempted; no new committed gameplay; shared Rojo checkout still has uncommitted edits; queue unchanged)
 [studio-qa] 2026-12-28T03:41Z verified 3, failed 1, not tested 3+ (DevQA 17/17 PASS; MapAudit 572/0 PASS; startup audio clean; DataStore save/rejoin FAILED — DataService.get() nil after 55s across 3 runs; UI checks need screen control)
+
+- 2026-12-28 04:15 UTC [codex] usage is back; lane resumes now, Manager may send its rerouted tasks back
