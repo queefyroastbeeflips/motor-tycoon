@@ -1,12 +1,14 @@
-# Studio QA Report 2026-12-28T18:41Z
+# Studio QA Report 2026-12-28T21:40Z
 
-- **Scheduled run:** 2026-12-28 12:40 CST.
-- **Main reviewed:** `1e51c8a30162fed628bffd2adcb2b44c30deeef3`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report or the last gameplay baseline (`2fcf8033`).
-- **Studio build:** Not checked. The shared Rojo checkout still has uncommitted edits in `FxPlayer`, `PassUi`, `SeasonPassUi`, `WorldArt`, and `test_ui_contracts`. No lock was taken and no Play session was started.
+- **Scheduled run:** 2026-12-28 15:40 CST.
+- **Main reviewed:** `1246a240d539ceb277cee53a7d423409053537d9`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report or the last gameplay baseline (`2fcf8033`).
+- **Studio build:** Not checked. No lock was taken and no Play session was started.
 
 ## Checks
 
-No gameplay checks attempted. The Studio QA queue is unchanged. The [last playtest report](https://github.com/queefyroastbeeflips/motor-tycoon/blob/828d1b9a/docs/tickets/studio/LATEST.md) contains the DevQA and MapAudit passes and the Studio session-load failure.
+No gameplay checks attempted. Per the skip rule: no player-facing changes since the last QA report (last src/tests/assets commit is `2fcf8033`, G175, 2026-12-25). The Studio QA queue is unchanged.
+
+**Still pending:** C149 (`DataService.get()` returns nil throughout Play) has not been merged. All Studio checks are deferred until C149 is fixed and a new src commit lands.
 
 ## Failures for lanes
 
@@ -14,4 +16,14 @@ None newly observed. The Claude lane's existing C149 task is still open; `DataSe
 
 ## Suggested next checks
 
-Once a clean committed build includes the session-load fix, run DevQA first, then confirm a Studio test-store save/rejoin round trip. If the session loads, verify X70 (cash deducted and vehicle owned), X71 (paint persists on reopening the panel), and X80 (adjacency arrows clear when parts move out of range). Mobile layout checks still require real viewport evidence.
+Once Claude merges C149 (DataService session-load fix):
+1. Run `game.ServerStorage.DevQA:Invoke()` in Studio Command Bar (server context) — expect 17/17 PASS.
+2. Confirm `DataService.get(Players:GetPlayers()[1])` returns non-nil within 30s of Play start.
+3. Run the save/rejoin round trip: Play, earn cash, buy something, stop, Play again, confirm cash and vehicles persisted.
+4. Test a fresh profile via `ServerStorage.FreshProfile` attribute.
+5. Verify X70 (first purchase: cash deducted, vehicle in owned list), X71 (paint persists on reopen), X80 (no stale adjacency arrows after move).
+
+## Needs screen control
+
+Mobile layout checks (G55, G66, G90–G91, G141–G148, G157–G164 `360x640` / `640x360` pixel verification) require real viewport evidence — list for Parker's next screen-control session.
+
