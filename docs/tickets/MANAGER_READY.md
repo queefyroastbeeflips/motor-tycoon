@@ -7,6 +7,8 @@ the previous claim only after its process has stopped.
 
 CI green. C143 done; next: C148-C155 from BACKLOG.
 
+**C149 (new, from Studio QA 2026-12-28T03:41Z — fix BEFORE merge):** `DataService.get(player)` returns `nil` throughout Play (observed 3 runs, 55s each). No warn, no kick. Player never receives session. `src/server/Services/DataService.luau` → `loadWithRetry` / `onPlayerAdded`. Repro in Studio: start Play, wait 30s, `DataService.get(Players:GetPlayers()[1])` → nil. Expected: session populated, data loaded. Fix: (1) after `loadWithRetry` returns nil and player is still present, `warn("[DataService] giving up on %s after all retries", p.Name)` + `p:Kick("Could not load save. Please rejoin.")` so the failure is visible; (2) investigate whether Studio `game.JobId=""` causes `loadWithRetry` to loop past `LOAD_ATTEMPTS` without returning — add a timeout guard. Files: `src/server/Services/DataService.luau`. Run `python tools/run_tests.py --require-types` after. Studio re-verify: start Play, observe `[DataService]` warn in Output within 30s and player kicked, then `DataService.get()` returns nil gracefully.
+
 ## Codex
 
 Quota COOLDOWN until Sat Dec 26 04:30 PM local per health.md. Reroute plain code/text tickets to Claude. Work preserved in /c/Users/Parker/Documents/MotorTycoon/docs/drafts/ — no re-queueing allowed until RESTORED line appears.

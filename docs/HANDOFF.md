@@ -2448,3 +2448,11 @@ Queue totals: 1 verified, 0 failed, 5 not tested.
 
 ## 2026-12-24 claude C143
 Legend Teardown now caps each helper at 3000 x tier per contract (LegendContract.capPay, used in LegendContractService.finish). VERIFIED offline: full suite with --require-types, money-rule grep clean. Not Studio-tested. Owner may tune PLAYER_CAP_PER_TIER.
+
+## 2026-12-28T03:41Z Studio QA (cron, build 6fec0a2c on aaf070c1)
+
+- **VERIFIED — DevQA:** 17/17 PASS (all headless config/migration/antiexploit checks). No FAIL rows.
+- **VERIFIED — MapAudit:** ALL PASS: pass 572, fail 0, parts 25364, road parts 921, busiest chunk 364.
+- **VERIFIED — Startup audio:** No `"Asset type does not match requested type"` warnings for uiClick / toggle / celebrate / impact (G55 audio preload check clean).
+- **FAILED — DataStore save/rejoin:** `DataService.get(player)` returns `nil` for 55+ seconds across 3 play runs. Player is never kicked; no `[DataService]` warning appears. DataStore is accessible (`GetAsync` returns `schema=17, money=505818`). `DataService._loadProfile(player)` called manually returns valid data. The `sessions[player]` table is never populated by `onPlayerAdded`. Likely cause: `UpdateAsync` in `loadWithRetry` throttles/blocks indefinitely in Studio after prior DataStore calls; also the stale `lockJobId=""` from the previous play session may cause the loop to stall. Fix task: `C149` for Claude — add explicit warn + kick fallback when `loadWithRetry` returns nil after all retries; investigate whether Studio `game.JobId=""` causes silent infinite loops in `loadWithRetry`.
+- **NOT TESTED — UI/screen checks:** X70 (purchase), X71 (paint persist), X80 (adjacency arrows), Season 1 modal fit, colorblind toggle, gamepad focus — all require screen control. See `docs/tickets/studio/LATEST.md` for full list.
