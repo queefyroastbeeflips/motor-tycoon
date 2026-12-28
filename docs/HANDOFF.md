@@ -1,3 +1,12 @@
+## Studio QA 2026-12-28T06:42Z (00:40 CST run)
+- Build: `2fcf8033` (G175 FxPlayer/PassUi/SeasonPassUi/WorldArt), Rojo synced.
+- DevQA 17/17 PASS (identical to 03:41Z run).
+- MapAudit ALL PASS: 572 pass, 0 fail, 25364 parts, 921 road parts.
+- Output clean: zero asset-type errors (G175 changes benign).
+- G175 scripts confirmed in Studio: FxPlayer 458 lines, PassUi 424, SeasonPassUi 416, WorldArt 839.
+- DataStore save/rejoin: **STILL FAILED** — C149 not yet merged. `DataService.get()` = nil after 35s, no warn/kick. JobId="" bug unchanged.
+- UI/X-checks blocked by C149 and viewport limitation.
+
 # Handoff / Dev Log
 
 ## 2026-12-24 06:20 UTC — Gemini Scheduled QA & Pipeline Verification
