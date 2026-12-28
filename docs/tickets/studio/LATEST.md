@@ -1,8 +1,8 @@
-# Studio QA Report 2026-12-27T21:40Z
+# Studio QA Report 2026-12-28T00:41Z
 
-- **Scheduled run:** 2026-12-27 15:40 CST.
-- **Main reviewed:** `825d08f90861675fbf20d2797e001619833c15de`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report's baseline (`48db96b35a07590cd3f74218c172234b0f17716e`).
-- **Studio build:** Not checked. The shared Rojo source checkout still has uncommitted edits in `FxPlayer`, `PassUi`, `SeasonPassUi`, `WorldArt`, and `test_ui_contracts`. A Play session from that checkout would not verify committed `main`. No lock was taken and Studio was not opened or changed.
+- **Scheduled run:** 2026-12-27 18:40 CST.
+- **Main reviewed:** `aaf070c1c48c9710f0dc9dda39c31063933bc4c4`, confirmed on `origin/main`. No commits under `src/`, `tests/`, or `assets/` since the previous report's baseline (`825d08f90861675fbf20d2797e001619833c15de`).
+- **Studio build:** Not verified. Read-only discovery found place `104536036654705` in Edit mode. The shared Rojo checkout still has uncommitted changes in `FxPlayer`, `PassUi`, `SeasonPassUi`, `WorldArt`, and `test_ui_contracts`; it was not used as a clean `main` QA target. No lock was taken and no Play session started.
 
 ## Checks
 
