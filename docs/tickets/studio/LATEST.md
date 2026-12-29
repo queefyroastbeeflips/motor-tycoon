@@ -1,29 +1,21 @@
-# Studio QA Report 2026-12-28T21:40Z
+# Studio QA Report 2026-12-29T00:40Z
 
-- **Scheduled run:** 2026-12-28 15:40 CST.
-- **Main reviewed:** `1246a240d539ceb277cee53a7d423409053537d9`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report or the last gameplay baseline (`2fcf8033`).
+- **Scheduled run:** 2026-12-28 18:40 CST.
+- **Main reviewed:** `136a125ee197cb32d468d10899eedad69233ec75`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report. Latest gameplay commit remains `2fcf8033` (G175). Uncommitted changes in the shared checkout were excluded.
 - **Studio build:** Not checked. No lock was taken and no Play session was started.
 
 ## Checks
 
-No gameplay checks attempted. Per the skip rule: no player-facing changes since the last QA report (last src/tests/assets commit is `2fcf8033`, G175, 2026-12-25). The Studio QA queue is unchanged.
-
-**Still pending:** C149 (`DataService.get()` returns nil throughout Play) has not been merged. All Studio checks are deferred until C149 is fixed and a new src commit lands.
+No player-facing changes since the last QA report. No checks attempted; the Studio QA queue was left unchanged.
 
 ## Failures for lanes
 
-None newly observed. The Claude lane's existing C149 task is still open; `DataService.luau` has not changed since that failure was recorded.
+None newly observed. The existing Claude lane blocker, C149 (`DataService.get()` stayed nil during Play), has no subsequent `DataService.luau` commit on main.
 
 ## Suggested next checks
 
-Once Claude merges C149 (DataService session-load fix):
-1. Run `game.ServerStorage.DevQA:Invoke()` in Studio Command Bar (server context) — expect 17/17 PASS.
-2. Confirm `DataService.get(Players:GetPlayers()[1])` returns non-nil within 30s of Play start.
-3. Run the save/rejoin round trip: Play, earn cash, buy something, stop, Play again, confirm cash and vehicles persisted.
-4. Test a fresh profile via `ServerStorage.FreshProfile` attribute.
-5. Verify X70 (first purchase: cash deducted, vehicle in owned list), X71 (paint persists on reopen), X80 (no stale adjacency arrows after move).
+After C149 lands, confirm Studio is synced to main. Invoke `game.ServerStorage.DevQA:Invoke()` in server Play, confirm the player profile loads, then run the Studio test-store save/rejoin and fresh-profile checks. Follow with X70 (purchase deducts cash and adds the vehicle), X71 (paint matches when the panel reopens), and X80 (adjacency arrows clear after a move).
 
 ## Needs screen control
 
-Mobile layout checks (G55, G66, G90–G91, G141–G148, G157–G164 `360x640` / `640x360` pixel verification) require real viewport evidence — list for Parker's next screen-control session.
-
+Verify queued mobile panel layouts at `360x640` and `640x360` with the device emulator; script-only viewport evidence does not verify layout.
