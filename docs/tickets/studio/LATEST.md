@@ -1,7 +1,7 @@
-# Studio QA Report 2026-12-29T12:42Z
+# Studio QA Report 2026-12-29T15:41Z
 
-- **Scheduled run:** 2026-12-29 06:40 CST.
-- **Main reviewed:** `5f861187c83cfce4524a5f514f645b42c19bf167`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report. Latest gameplay commit remains `2fcf8033` (G175). Uncommitted changes in the shared checkout were excluded.
+- **Scheduled run:** 2026-12-29 09:40 CST.
+- **Main reviewed:** `196f89b698c4a36202fc5d535a6158eafdca68c9`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report. Latest gameplay commit remains `2fcf8033` (G175). Uncommitted changes in the shared checkout were excluded.
 - **Studio build:** Not checked. No lock was taken and no Play session was started.
 
 ## Checks
