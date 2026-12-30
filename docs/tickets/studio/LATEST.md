@@ -1,8 +1,8 @@
-# Studio QA Report 2026-12-30T03:41Z
+# Studio QA Report 2026-12-30T09:43Z
 
-- **Scheduled run:** 2026-12-29 21:40 CST.
-- **Main reviewed:** `9ef19b81`. No committed changes under `src/`, `tests/`, or `assets/` since the prior report (`1ad6bfdb`); last Studio-tested gameplay revision remains `2fcf8033`. [GitHub CI for `9ef19b81` passed](https://github.com/queefyroastbeeflips/motor-tycoon/actions/runs/52648172657).
-- **Studio build:** Open in Edit mode. Not synced or verified against the reviewed revision this run; the shared checkout has uncommitted source changes. No Play session.
+- **Scheduled run:** 2026-12-30 03:40 CST.
+- **Main reviewed:** `4c6d4269`. No committed changes under `src/`, `tests/`, or `assets/` since the prior report (`9ef19b81`); last Studio-tested gameplay revision remains `2fcf8033`. [GitHub CI for `4c6d4269` passed](https://github.com/queefyroastbeeflips/motor-tycoon/actions/runs/52673138494).
+- **Studio build:** Not checked against the reviewed revision. The shared checkout has uncommitted source changes. No Play session.
 - **Studio lock:** Unowned; no lock taken.
 
 ## Checks
