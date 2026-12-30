@@ -1,28 +1,19 @@
-# Studio QA Report 2026-12-29T15:42Z
+# Studio QA Report 2026-12-30T00:41Z
 
-- **Scheduled run:** 2026-12-29 15:40 CST.
-- **Main reviewed:** `3d9b06ac`. No commits under `src/`, `tests/`, or `assets/` since the previous QA report (`25de19d1`). Same gameplay commit remains.
-- **Studio build:** Studio is open (placeId 104536036654705) and connected to Rojo port 34880; build sync not verified due to no new commits since last check.
-- **Rojo server:** Running on port 34880 in background.
-- **Studio lock:** Taken by QA.
+- **Scheduled run:** 2026-12-29 18:40 CST.
+- **Main reviewed:** `1ad6bfdb`. No committed changes under `src/`, `tests/`, or `assets/` since the prior report (`3d9b06ac`); last Studio-tested gameplay revision remains `2fcf8033`. GitHub CI for `1ad6bfdb` passed.
+- **Studio build:** Open in Edit mode. Not synced or verified against the reviewed revision this run; the shared checkout has uncommitted source changes. No Play session.
+- **Studio lock:** Cleared the expired QA lock left by the prior run. No new lock taken.
 
 ## Checks
 
-No player-facing changes since the last QA report. No checks attempted; the Studio QA queue is unchanged.
+No player-facing changes since the last QA report. No checks attempted; the existing Studio QA queue remains pending.
 
 ## Failures for lanes
 
-None newly observed. The existing CI type errors and C149 (`DataService.get()` nil) persist without new commits to fix.
+None newly observed. C149 remains open from the prior Studio save/rejoin failure (`DataService.get()` returned nil); no fix landed and it was not retested.
 
 ## Suggested next checks
 
-After C149 lands, verify C143's tier cap in studio (not possible offline). Re-verify DevQA save/rejoin round-trip and X-series checks if changes land. Follow with UI contrast, phone clearance, and gamepad focus tests.
-
-## Needs screen control
-
-Mobile panel layouts (`360x640`, `640x360`) at `uiKit.PreferredTextSize` require device emulator or actual playback in the Studio Player. Size checks cannot pass as "VERIFIED" without real viewport data.
-
-## BOARD
-
-[studio-qa] 2026-12-29T15:42Z verified 0, failed 0, not tested N/A
-No gameplay commits since last report; no checks needed yet.
+- Once C149 lands, verify that a fresh profile loads and that cash and a vehicle purchase survive Stop and Play again in Studio's test store. Actual server shutdown and real client rejoin require a separately verified private test universe; none is configured.
+- On a clean, synced build, verify the queued first-purchase (X70), paint (X71), and machine-adjacency (X80) flows. Use the Studio device emulator or screen control for phone layout checks; MCP viewport readings cannot establish phone clearance.
