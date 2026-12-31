@@ -1,16 +1,15 @@
-# Studio QA Report 2026-12-31T18:41Z
+# Studio QA latest report
 
-Reviewed `main` at `5d56465733aaeebedf39f28b247356b258d6f79b`. No committed changes to `src/`, `tests/`, `assets/`, or `default.project.json` since the previous review (`07c610b4`) or the last Studio-tested revision (`2fcf8033`). Uncommitted gameplay and test changes were left untouched.
-
-## Checks
-
-No Studio items were added or newly unblocked. Studio was not opened, build parity was not checked, and no Play session ran. No previous results were carried forward as evidence for this run.
+- Run: 2026-12-31T21:41Z
+- Repo revision reviewed: `049e127cbd1da14ce5afb80ac8127cfe28c5cd40`. No committed gameplay, test, asset, or Rojo project changes since the previous report. No Studio items newly ready to test.
+- Studio build: not checked this run; no Play session. Last Studio-tested revision remains `2fcf8033`.
+- Checks run: 0 verified, 0 failed, 0 not tested (no checks attempted).
 
 ## Failures for lanes
 
-None observed this run. No fix for Claude's C149 landed.
+- None observed this run. C149 remains open; no DataService fix landed to retest.
 
 ## Suggested next checks
 
-- Recheck C149 on a synced build after a fix lands. Once a fresh profile loads, check X70 (purchase cash and ownership), X71 (paint selection and finish on reopen), and X80 (adjacency arrow clears when the machine is moved out).
-- Use approved screen control or the Studio device emulator for viewport-dependent checks.
+- Once C149 lands, verify the Studio `_TEST` save/rejoin round trip preserves earned cash and vehicle ownership.
+- When unblocked, verify X70 purchase cash and ownership, X71 paint selection after reopening, and X80 adjacency cleanup. Use the Studio device emulator or approved screen control for viewport-dependent checks.
