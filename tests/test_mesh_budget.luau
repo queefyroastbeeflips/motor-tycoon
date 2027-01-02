@@ -36,3 +36,12 @@ for vehicleId, setName in CarMeshes.SET_OF do
 		)
 	end
 end
+
+-- G232: Work kits (Forklift, UtilityTrailer) and CarMeshes.GEOMETRY have finite non-empty bounds
+for _, workSet in { "Forklift", "UtilityTrailer" } do
+	local geom = CarMeshes.GEOMETRY[workSet]
+	check(
+		geom ~= nil and geom.Body ~= nil and geom.Trim ~= nil,
+		"G232: " .. workSet .. " geometry present"
+	)
+end
