@@ -170,7 +170,7 @@ listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 listLayout.Parent = list
 
-local odds = makeText(list, UDim2.new(1, 0, 0, 0), UDim2.new(), 16, UiKit.PALETTE.TEXT)
+local odds = makeText(list, UDim2.fromScale(1, 0), UDim2.new(), 16, UiKit.PALETTE.TEXT)
 odds.LayoutOrder = 1
 odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
