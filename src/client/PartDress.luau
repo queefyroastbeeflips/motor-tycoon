@@ -1,4 +1,4 @@
---!nonstrict
+--!strict
 -- PartDress: purely visual detail that follows a gray-box part on this screen only. Nothing here collides, can be
 -- hit by a raycast or is seen by the server, so handling, prompts, towing and audits are unchanged.
 --   PartDress.add(root, pieces)   pieces: { size, at (CFrame in root space), color | tint, material, shape, alpha }
@@ -6,13 +6,32 @@
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+export type PieceSpec = {
+	size: Vector3,
+	at: CFrame,
+	color: Color3?,
+	tint: number?,
+	material: Enum.Material?,
+	shape: Enum.PartType?,
+	alpha: number?,
+	shadow: boolean?,
+	paletteKey: string?,
+}
+
+type DressedEntry = {
+	parts: { BasePart },
+	specs: { PieceSpec },
+	connections: { RBXScriptConnection },
+	last: CFrame?,
+}
+
 local PartDress = {}
 
 local folder = Instance.new("Folder")
 folder.Name = "ClientDressing"
 folder.Parent = Workspace
 
-local dressed = {} -- [root] = { parts, specs, last, size }
+local dressed: { [BasePart]: DressedEntry } = {}
 
 local function shade(color: Color3, tint: number): Color3
 	if tint < 0 then
@@ -21,7 +40,7 @@ local function shade(color: Color3, tint: number): Color3
 	return color:Lerp(Color3.new(1, 1, 1), tint)
 end
 
-local function paint(entry, root: BasePart)
+local function paint(entry: DressedEntry, root: BasePart)
 	local hidden = root.Transparency >= 0.99
 	for i, part in entry.parts do
 		local spec = entry.specs[i]
@@ -32,9 +51,9 @@ local function paint(entry, root: BasePart)
 	end
 end
 
-local function place(entry, root: BasePart)
+local function place(entry: DressedEntry, root: BasePart)
 	local base = root.CFrame
-	local frames = table.create(#entry.parts)
+	local frames: { CFrame } = table.create(#entry.parts)
 	for i, spec in entry.specs do
 		frames[i] = base * spec.at
 	end
@@ -56,9 +75,14 @@ function PartDress.remove(root: BasePart)
 	end
 end
 
-function PartDress.add(root: BasePart, specs)
+function PartDress.add(root: BasePart, specs: { PieceSpec }): { BasePart }
 	PartDress.remove(root)
-	local entry = { parts = {}, specs = specs, connections = {}, last = nil }
+	local entry: DressedEntry = {
+		parts = {},
+		specs = specs,
+		connections = {},
+		last = nil,
+	}
 	for i, spec in specs do
 		local part = Instance.new("Part")
 		part.Name = "Dressing"
@@ -95,6 +119,7 @@ function PartDress.add(root: BasePart, specs)
 	)
 	paint(entry, root)
 	place(entry, root)
+	return entry.parts
 end
 
 RunService.PreRender:Connect(function()

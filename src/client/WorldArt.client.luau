@@ -1,4 +1,4 @@
---!nonstrict
+--!strict
 -- WorldArt: turns the gray boxes a new player sees first (salvage, shop stands, the pickup) into readable objects
 -- and gives their floating names one style. Cosmetic and client-only; see PartDress.
 local CollectionService = game:GetService("CollectionService")
@@ -8,6 +8,21 @@ local Workspace = game:GetService("Workspace")
 
 local PartDress = require(script.Parent:WaitForChild("PartDress"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
+type PieceSpec = PartDress.PieceSpec
+type PieceOptions = {
+	color: Color3?,
+	tint: number?,
+	material: Enum.Material?,
+	shape: Enum.PartType?,
+	alpha: number?,
+	shadow: boolean?,
+	paletteKey: string?,
+}
+type PalettePart = {
+	part: BasePart,
+	key: string,
+}
 
 type StyledWorldGui = {
 	gui: BillboardGui,
@@ -21,7 +36,9 @@ type StyledWorldGui = {
 
 local DEFAULT_MAX_DISTANCE = 120
 local styledWorldGuis: { StyledWorldGui } = {}
+local paletteParts: { PalettePart } = {}
 
+-- Legitimate 3D PBR material / physical prop colors (glass, rubber, metal, rust, bulbs, cork, beacon, awnings).
 local GLASS = Color3.fromRGB(60, 90, 115)
 local DARK = Color3.fromRGB(30, 32, 36)
 local STEEL = Color3.fromRGB(165, 170, 178)
@@ -29,17 +46,44 @@ local RUST = Color3.fromRGB(145, 80, 40)
 local LAMP = Color3.fromRGB(255, 240, 190)
 local RED = Color3.fromRGB(215, 50, 40)
 local CREAM = Color3.fromRGB(240, 232, 210)
+local CORK = Color3.fromRGB(175, 135, 90)
+local AMBER_BEACON = Color3.fromRGB(255, 170, 30)
+local SHOP_AWNING = Color3.fromRGB(60, 95, 185)
 
-local function box(x, y, z, sx, sy, sz, extra)
-	local spec = { size = Vector3.new(sx, sy, sz), at = CFrame.new(x, y, z) }
-	for key, value in extra or {} do
-		spec[key] = value
+local function box(
+	x: number,
+	y: number,
+	z: number,
+	sx: number,
+	sy: number,
+	sz: number,
+	extra: PieceOptions?
+): PieceSpec
+	local spec: PieceSpec = {
+		size = Vector3.new(sx, sy, sz),
+		at = CFrame.new(x, y, z),
+	}
+	if extra then
+		spec.color = extra.color
+		spec.tint = extra.tint
+		spec.material = extra.material
+		spec.shape = extra.shape
+		spec.alpha = extra.alpha
+		spec.shadow = extra.shadow
+		spec.paletteKey = extra.paletteKey
 	end
 	return spec
 end
 
 -- A wheel: a cylinder whose round faces look along X.
-local function wheel(list, x, y, z, diameter, width)
+local function wheel(
+	list: { PieceSpec },
+	x: number,
+	y: number,
+	z: number,
+	diameter: number,
+	width: number
+)
 	table.insert(
 		list,
 		box(x, y, z, width, diameter, diameter, {
@@ -58,7 +102,7 @@ local function wheel(list, x, y, z, diameter, width)
 	)
 end
 
-local function wreck(s: Vector3)
+local function wreck(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local top = h / 2
 	local list = {
@@ -126,7 +170,7 @@ local function wreck(s: Vector3)
 	return list
 end
 
-local function appliance(s: Vector3)
+local function appliance(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local front = d / 2 + 0.04
 	return {
@@ -156,7 +200,7 @@ local function appliance(s: Vector3)
 	}
 end
 
-local function crate(s: Vector3)
+local function crate(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local list = {}
 	local extra = { tint = -0.45, material = Enum.Material.DiamondPlate }
@@ -177,7 +221,7 @@ local function crate(s: Vector3)
 	return list
 end
 
-local function cabinet(s: Vector3)
+local function cabinet(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local front = d / 2 + 0.04
 	local list = {
@@ -198,7 +242,7 @@ local function cabinet(s: Vector3)
 			w * 0.3,
 			w * 0.3,
 			0.08,
-			{ color = Color3.fromRGB(245, 200, 40) }
+			{ color = UiKit.PALETTE.GOLD, paletteKey = "GOLD" }
 		),
 		box(
 			-0.25,
@@ -220,7 +264,7 @@ local function cabinet(s: Vector3)
 end
 
 -- A stall: roof cap, striped awning and a counter on its +Z face (turned for the shop row, see dressStand).
-local function stall(s: Vector3, accent: Color3)
+local function stall(s: Vector3, accent: Color3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local list = {
 		box(
@@ -271,7 +315,7 @@ local function stall(s: Vector3, accent: Color3)
 	return list
 end
 
-local function garage(s: Vector3)
+local function garage(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local front = d / 2 + 0.05
 	local list = {
@@ -293,7 +337,15 @@ local function garage(s: Vector3)
 			0.1,
 			{ color = STEEL, material = Enum.Material.Metal }
 		),
-		box(0, h * 0.36, front + 0.1, w * 0.8, 0.45, 0.2, { color = Color3.fromRGB(245, 190, 40) }),
+		box(
+			0,
+			h * 0.36,
+			front + 0.1,
+			w * 0.8,
+			0.45,
+			0.2,
+			{ color = UiKit.PALETTE.GOLD, paletteKey = "GOLD" }
+		),
 	}
 	for i = 0, 5 do
 		table.insert(
@@ -310,7 +362,7 @@ local function garage(s: Vector3)
 	return list
 end
 
-local function noticeBoard(s: Vector3)
+local function noticeBoard(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local front = d / 2 + 0.05
 	local list = {
@@ -322,7 +374,7 @@ local function noticeBoard(s: Vector3)
 			w * 0.9,
 			h * 0.82,
 			0.05,
-			{ color = Color3.fromRGB(175, 135, 90), material = Enum.Material.Fabric }
+			{ color = CORK, material = Enum.Material.Fabric }
 		),
 	}
 	for i = 0, 5 do
@@ -335,7 +387,7 @@ local function noticeBoard(s: Vector3)
 end
 
 -- The pickup, in chassis space (front is -Z). Matches the boxes VehicleService builds.
-local function pickup(w: number, flatbed: boolean)
+local function pickup(w: number, flatbed: boolean): { PieceSpec }
 	local half = w / 2
 	local list = {
 		box(0, 4.1, -3, w + 0.15, 0.22, 5.15, { tint = -0.15 }),
@@ -361,7 +413,7 @@ local function pickup(w: number, flatbed: boolean)
 			w * 0.5,
 			0.25,
 			0.5,
-			{ color = Color3.fromRGB(255, 170, 30), material = Enum.Material.Neon }
+			{ color = AMBER_BEACON, material = Enum.Material.Neon }
 		),
 	}
 	for _, side in { -1, 1 } do
@@ -396,7 +448,7 @@ local function pickup(w: number, flatbed: boolean)
 end
 
 -- A processing station: a feed hopper on top and an outfeed belt with rollers toward the street.
-local function station(s: Vector3)
+local function station(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local list = {
 		box(
@@ -427,15 +479,11 @@ local function station(s: Vector3)
 			{ color = DARK, material = Enum.Material.Rubber }
 		),
 		box(0, h * 0.14, d / 2 + 0.05, w * 0.64, h * 0.3, 0.1, { color = DARK }),
-		box(
-			w * 0.38,
-			h * 0.32,
-			d / 2 + 0.1,
-			0.45,
-			0.45,
-			0.12,
-			{ color = Color3.fromRGB(80, 230, 120), material = Enum.Material.Neon }
-		),
+		box(w * 0.38, h * 0.32, d / 2 + 0.1, 0.45, 0.45, 0.12, {
+			color = UiKit.PALETTE.SUCCESS_TEXT,
+			material = Enum.Material.Neon,
+			paletteKey = "SUCCESS_TEXT",
+		}),
 	}
 	for i = 0, 3 do
 		table.insert(
@@ -461,7 +509,7 @@ local function station(s: Vector3)
 				0.4,
 				h,
 				0.1,
-				{ color = Color3.fromRGB(245, 190, 40) }
+				{ color = UiKit.PALETTE.GOLD, paletteKey = "GOLD" }
 			)
 		)
 	end
@@ -496,6 +544,22 @@ local function applyTextScale()
 	end
 end
 
+local function dress(root: BasePart, specs: { PieceSpec })
+	local parts = PartDress.add(root, specs)
+	local pal = UiKit.PALETTE
+	for i, part in parts do
+		local spec = specs[i]
+		local key = if spec then spec.paletteKey else nil
+		if key then
+			local col = pal[key]
+			if col then
+				part.Color = col
+			end
+			table.insert(paletteParts, { part = part, key = key })
+		end
+	end
+end
+
 local function applyPalette()
 	local pal = UiKit.PALETTE
 	for i = #styledWorldGuis, 1, -1 do
@@ -508,6 +572,17 @@ local function applyPalette()
 			end
 		else
 			table.remove(styledWorldGuis, i)
+		end
+	end
+	for i = #paletteParts, 1, -1 do
+		local item = paletteParts[i]
+		if item.part.Parent then
+			local col = pal[item.key]
+			if col then
+				item.part.Color = col
+			end
+		else
+			table.remove(paletteParts, i)
 		end
 	end
 end
@@ -606,20 +681,16 @@ end
 
 -- A machine placed in a yard: panel, lamp strip and corner posts, kept inside its grid cells. The fan and
 -- status lamp the server puts on top stay clear.
-local function yardMachine(s: Vector3)
+local function yardMachine(s: Vector3): { PieceSpec }
 	local w, h, d = s.X, s.Y, s.Z
 	local front = d / 2 + 0.04
 	local list = {
 		box(0, h * 0.08, front, w * 0.62, h * 0.4, 0.08, { color = DARK }),
-		box(
-			w * 0.2,
-			h * 0.16,
-			front + 0.06,
-			0.4,
-			0.4,
-			0.08,
-			{ color = Color3.fromRGB(80, 230, 120), material = Enum.Material.Neon }
-		),
+		box(w * 0.2, h * 0.16, front + 0.06, 0.4, 0.4, 0.08, {
+			color = UiKit.PALETTE.SUCCESS_TEXT,
+			material = Enum.Material.Neon,
+			paletteKey = "SUCCESS_TEXT",
+		}),
 		box(
 			-w * 0.1,
 			h * 0.16,
@@ -658,41 +729,39 @@ local function yardMachine(s: Vector3)
 		for _, z in { -d / 2, d / 2 } do
 			table.insert(
 				list,
-				box(
-					x,
-					0,
-					z,
-					0.35,
-					h + 0.1,
-					0.35,
-					{ color = Color3.fromRGB(245, 190, 40), material = Enum.Material.Metal }
-				)
+				box(x, 0, z, 0.35, h + 0.1, 0.35, {
+					color = UiKit.PALETTE.GOLD,
+					material = Enum.Material.Metal,
+					paletteKey = "GOLD",
+				})
 			)
 		end
 	end
 	return list
 end
 
-local dressedMachines = setmetatable({}, { __mode = "k" })
+local dressedMachines: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local function dressYard(yard: Instance)
 	for _, model in yard:GetChildren() do
 		if model:IsA("Model") and string.sub(model.Name, 1, 8) == "Machine_" then
 			for _, part in model:GetChildren() do
-				local id = part:IsA("BasePart") and part:GetAttribute("MachineId")
-				-- The Dismantle Bay is a flat pad a wreck sits on: leave it bare.
-				if id and id ~= "DismantleBay" and not dressedMachines[part] then
-					dressedMachines[part] = true
-					PartDress.add(part, yardMachine(part.Size))
-					styleName(part)
-					liftTags(part)
+				if part:IsA("BasePart") then
+					local id = part:GetAttribute("MachineId")
+					-- The Dismantle Bay is a flat pad a wreck sits on: leave it bare.
+					if id and id ~= "DismantleBay" and not dressedMachines[part] then
+						dressedMachines[part] = true
+						dress(part, yardMachine(part.Size))
+						styleName(part)
+						liftTags(part)
+					end
 				end
 			end
 		end
 	end
 end
 
-local SALVAGE = {
+local SALVAGE: { [string]: (Vector3) -> { PieceSpec } } = {
 	Appliance = appliance,
 	MetalCrate = crate,
 	SpillCrate = crate,
@@ -706,7 +775,9 @@ local function dressSalvage(model: Instance)
 			return
 		end
 		local kind = model:GetAttribute("SalvageType")
-		local maker = SALVAGE[kind]
+		local maker: ((Vector3) -> { PieceSpec })? = if typeof(kind) == "string"
+			then SALVAGE[kind]
+			else nil
 		if
 			not maker
 			and typeof(kind) == "string"
@@ -716,10 +787,11 @@ local function dressSalvage(model: Instance)
 			maker = wreck
 		end
 		if maker then
-			PartDress.add(body, maker(body.Size))
+			local activeMaker = maker
+			dress(body, activeMaker(body.Size))
 			-- Wreck classes change the size after spawning.
 			body:GetPropertyChangedSignal("Size"):Connect(function()
-				PartDress.add(body, maker(body.Size))
+				dress(body, activeMaker(body.Size))
 			end)
 		end
 		body:WaitForChild("BillboardGui", 5)
@@ -732,13 +804,13 @@ for _, model in CollectionService:GetTagged("Salvage") do
 	dressSalvage(model)
 end
 
-local STALLS = {
+local STALLS: { [string]: Color3 } = {
 	LocalScrapDealer = Color3.fromRGB(45, 140, 75),
 	YardOffice = Color3.fromRGB(95, 125, 80),
 }
 
 -- Half a turn, for stands whose street is on their -Z side (the shop row backs onto the buildings).
-local function turned(specs)
+local function turned(specs: { PieceSpec }): { PieceSpec }
 	for _, spec in specs do
 		spec.at = CFrame.Angles(0, math.pi, 0) * spec.at
 	end
@@ -746,7 +818,7 @@ local function turned(specs)
 end
 
 -- The same face on both sides, for boards people walk up to from either way.
-local function bothFaces(specs)
+local function bothFaces(specs: { PieceSpec }): { PieceSpec }
 	for i = 1, #specs do
 		local copy = table.clone(specs[i])
 		copy.at = CFrame.Angles(0, math.pi, 0) * copy.at
@@ -755,30 +827,31 @@ local function bothFaces(specs)
 	return specs
 end
 
-local done = setmetatable({}, { __mode = "k" })
+local done: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local function dressStand(part: Instance)
 	if not part:IsA("BasePart") or done[part] then
 		return
 	end
-	local specs
+	local specs: { PieceSpec }? = nil
 	if part.Name == "StarterGarage" then
 		specs = garage(part.Size)
 	elseif part.Name == "ContractBoard" then
 		specs = bothFaces(noticeBoard(part.Size))
 	elseif STALLS[part.Name] then
-		specs = stall(part.Size, STALLS[part.Name])
+		local stallSpecs = stall(part.Size, STALLS[part.Name])
 		if part.Name == "LocalScrapDealer" then
-			turned(specs)
+			turned(stallSpecs)
 		end
+		specs = stallSpecs
 	elseif string.find(part.Name, "_%d+$") then
 		specs = station(part.Size)
 	elseif part:GetAttribute("ShopId") then
-		specs = turned(stall(part.Size, Color3.fromRGB(60, 95, 185)))
+		specs = turned(stall(part.Size, SHOP_AWNING))
 	end
 	if specs then
 		done[part] = true
-		PartDress.add(part, specs)
+		dress(part, specs)
 		task.delay(1, styleName, part)
 	end
 end
@@ -798,7 +871,7 @@ local function dressVehicle(model: Instance)
 			and kind ~= "TowTruck"
 			and model:WaitForChild("Cab", 10)
 		then
-			PartDress.add(chassis, pickup(chassis.Size.X, kind == "Flatbed"))
+			dress(chassis, pickup(chassis.Size.X, kind == "Flatbed"))
 		end
 	end)
 end
@@ -822,7 +895,7 @@ local function dressConvoy(part: Instance)
 		return
 	end
 	done[part] = true
-	PartDress.add(part, bothFaces(noticeBoard(part.Size)))
+	dress(part, bothFaces(noticeBoard(part.Size)))
 	local gui = part:FindFirstChildOfClass("BillboardGui")
 	if gui then
 		gui.Size = UDim2.fromOffset(230, 48)
@@ -850,9 +923,9 @@ while true do
 		end
 	end
 	-- Your own name and title tag is for other players; over your own head it only crowds the town view.
-	local ownHead = Players.LocalPlayer.Character
-		and Players.LocalPlayer.Character:FindFirstChild("Head")
-	local ownTag = ownHead and ownHead:FindFirstChild("TitleTag")
+	local character = Players.LocalPlayer.Character
+	local ownHead = if character then character:FindFirstChild("Head") else nil
+	local ownTag = if ownHead then ownHead:FindFirstChild("TitleTag") else nil
 	if ownTag and ownTag:IsA("BillboardGui") then
 		ownTag.Enabled = false
 	end

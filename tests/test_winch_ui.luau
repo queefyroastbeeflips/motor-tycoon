@@ -83,5 +83,21 @@ do
 				and string.find(wmSrc, "applyPalette()", 1, true) ~= nil,
 			"G222: WinchMarkers clamps 1.4x billboard size, sets MAX_DISTANCE, syncs live applyPalette(), and has zero raw RGB"
 		)
+		local allSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+			or _G.ALL_CLIENT_SOURCES
+			or ALL_CLIENT_SOURCES
+		if type(allSources) == "table" then
+			local tpSrc = allSources["TowPrompts.client.luau"] or ""
+			local pdSrc = allSources["PartDress.luau"] or ""
+			check(
+				(
+					string.sub(tpSrc, 1, 10) == "--!strict\n"
+					or string.sub(tpSrc, 1, 11) == "--!strict\r\n"
+				)
+					and (string.sub(pdSrc, 1, 10) == "--!strict\n" or string.sub(pdSrc, 1, 11) == "--!strict\r\n")
+					and string.find(pdSrc, "paletteKey", 1, true) ~= nil,
+				"G229: TowPrompts and PartDress declare --!strict and PartDress exposes paletteKey specs"
+			)
+		end
 	end
 end

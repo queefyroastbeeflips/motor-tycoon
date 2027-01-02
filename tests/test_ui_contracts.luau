@@ -1763,5 +1763,49 @@ if type(CLIENT_SOURCES) == "table" then
 				and string.find(worldArtG210, "local function applyPalette()", 1, true) ~= nil,
 			"G210: WorldArt clamps textScale [1, 1.4] and separates live applyPalette()"
 		)
+
+		-- G228: BuildUi, DecorUi, PlotAccessUi, and RouteUi declare --!strict, rebind CurrentCamera, and wrap at 1.4x
+		for _, g228File in
+			{
+				"BuildUi.client.luau",
+				"DecorUi.client.luau",
+				"PlotAccessUi.client.luau",
+				"RouteUi.client.luau",
+			}
+		do
+			local gsrc = allClientSources[g228File] or ""
+			check(
+				(
+					string.sub(gsrc, 1, 10) == "--!strict\n"
+					or string.sub(gsrc, 1, 11) == "--!strict\r\n"
+				)
+					and string.find(gsrc, "TextWrapped = true", 1, true) ~= nil
+					and string.find(gsrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+				"G228: " .. g228File .. " declares --!strict and enables 1.4x text wrapping"
+			)
+		end
+
+		-- G229: TowPrompts, PartDress, Visuals, and WorldArt declare --!strict with ReducedMotion & signage palette sync
+		for _, g229File in
+			{
+				"TowPrompts.client.luau",
+				"PartDress.luau",
+				"Visuals.client.luau",
+				"WorldArt.client.luau",
+			}
+		do
+			local gsrc = allClientSources[g229File] or ""
+			check(
+				string.sub(gsrc, 1, 10) == "--!strict\n"
+					or string.sub(gsrc, 1, 11) == "--!strict\r\n",
+				"G229: " .. g229File .. " declares --!strict"
+			)
+		end
+		local visSrc229 = allClientSources["Visuals.client.luau"] or ""
+		check(
+			string.find(visSrc229, "Motion.isReduced", 1, true) ~= nil
+				and string.find(visSrc229, "syncReducedMotion", 1, true) ~= nil,
+			"G229: Visuals guards BloomEffect/SunRaysEffect under ReducedMotion"
+		)
 	end
 end

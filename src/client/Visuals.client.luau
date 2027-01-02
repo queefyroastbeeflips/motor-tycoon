@@ -1,7 +1,17 @@
---!nonstrict
+--!strict
 -- Visuals: softer light on this screen only. Subtle sun rays and glow, warmer sunlight and a night that stays
 -- readable. Fog and colour grade belong to RegionAtmosphere; the time of day belongs to LightingService.
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+)
+local Motion = require(script.Parent:WaitForChild("Motion"))
+
+local player: Player? = Players.LocalPlayer
 
 Lighting.Brightness = 2.4
 Lighting.GlobalShadows = true
@@ -12,17 +22,39 @@ Lighting.ColorShift_Top = Color3.fromRGB(30, 22, 8)
 Lighting.EnvironmentDiffuseScale = 0.5
 Lighting.EnvironmentSpecularScale = 0.5
 
-local function effect(class: string, name: string, properties)
+local function effect(
+	class: "BloomEffect" | "SunRaysEffect",
+	name: string,
+	properties: { [string]: number }
+): PostEffect?
 	if Lighting:FindFirstChildOfClass(class) then
-		return -- a hand-made look in the place wins
+		return nil -- a hand-made look in the place wins
 	end
 	local made = Instance.new(class)
 	made.Name = name
 	for key, value in properties do
-		made[key] = value
+		(made :: any)[key] = value
 	end
 	made.Parent = Lighting
+	return made :: PostEffect
 end
 
-effect("BloomEffect", "SoftGlow", { Intensity = 0.35, Size = 18, Threshold = 1.6 })
-effect("SunRaysEffect", "SunShafts", { Intensity = 0.04, Spread = 0.6 })
+local softGlow = effect("BloomEffect", "SoftGlow", { Intensity = 0.35, Size = 18, Threshold = 1.6 })
+local sunShafts = effect("SunRaysEffect", "SunShafts", { Intensity = 0.04, Spread = 0.6 })
+
+local function syncReducedMotion()
+	local reduced = Motion.isReduced(player)
+	if softGlow then
+		softGlow.Enabled = not reduced
+	end
+	if sunShafts then
+		sunShafts.Enabled = not reduced
+	end
+end
+
+syncReducedMotion()
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(syncReducedMotion)
+if player then
+	player:GetAttributeChangedSignal(Settings.ATTR .. "reducedMotion"):Connect(syncReducedMotion)
+	player:GetAttributeChangedSignal("ReducedMotion"):Connect(syncReducedMotion)
+end
