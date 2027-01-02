@@ -64,10 +64,17 @@ UiKit.COLORBLIND_RGB = {
 	WARN_TEXT = { 255, 192, 96 },
 } :: { [string]: RgbTriplet }
 
+UiKit.MIN_TEXT_CONTRAST = 4.5
+UiKit.MIN_CHROME_CONTRAST = 3.0
+
+local color3ToRgb: { [Color3]: RgbTriplet } = setmetatable({}, { __mode = "k" }) :: any
+
 local function buildPalette(rgbMap: { [string]: RgbTriplet }): { [string]: Color3 }
 	local out: { [string]: Color3 } = {}
 	for key, c in rgbMap do
-		out[key] = Color3.fromRGB(c[1], c[2], c[3])
+		local col = Color3.fromRGB(c[1], c[2], c[3])
+		color3ToRgb[col] = c
+		out[key] = col
 	end
 	return out
 end
@@ -95,23 +102,118 @@ function UiKit.contrastRatioRgb(a: RgbTriplet, b: RgbTriplet): number
 	return (hi + 0.05) / (lo + 0.05)
 end
 
+local function resolveRgb(c: Color3): RgbTriplet?
+	local raw = c :: any
+	local r, g, b = raw.R, raw.G, raw.B
+	if typeof(r) == "number" and typeof(g) == "number" and typeof(b) == "number" then
+		return { math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5) }
+	end
+	return color3ToRgb[c]
+end
+
 function UiKit.contrastRatioColor3(a: Color3, b: Color3): number
-	local ar, ag, ab = (a :: any).R, (a :: any).G, (a :: any).B
-	local br, bg, bb = (b :: any).R, (b :: any).G, (b :: any).B
-	if
-		typeof(ar) ~= "number"
-		or typeof(ag) ~= "number"
-		or typeof(ab) ~= "number"
-		or typeof(br) ~= "number"
-		or typeof(bg) ~= "number"
-		or typeof(bb) ~= "number"
-	then
+	local ar = resolveRgb(a)
+	local br = resolveRgb(b)
+	if not ar or not br then
 		return 1
 	end
-	return UiKit.contrastRatioRgb(
-		{ math.floor(ar * 255 + 0.5), math.floor(ag * 255 + 0.5), math.floor(ab * 255 + 0.5) },
-		{ math.floor(br * 255 + 0.5), math.floor(bg * 255 + 0.5), math.floor(bb * 255 + 0.5) }
-	)
+	return UiKit.contrastRatioRgb(ar, br)
+end
+
+function UiKit.meetsTextContrast(fg: Color3, bg: Color3): boolean
+	return UiKit.contrastRatioColor3(fg, bg) >= UiKit.MIN_TEXT_CONTRAST
+end
+
+function UiKit.meetsChromeContrast(fg: Color3, bg: Color3): boolean
+	return UiKit.contrastRatioColor3(fg, bg) >= UiKit.MIN_CHROME_CONTRAST
+end
+
+function UiKit.auditPaletteContrast(palette: { [string]: Color3 }?): (boolean, { string })
+	local pal = palette or UiKit.PALETTE
+	local errors: { string } = {}
+	local surfaces = { "INK", "CARD", "ROW", "ROW_ALT", "ROW_ACTIVE", "TRACK" }
+	local textFgs = { "TEXT", "MUTED", "GOLD", "ERROR", "SUCCESS_TEXT", "INFO_TEXT", "WARN_TEXT" }
+	local buttonBgs = { "GREEN", "BLUE", "AMBER", "RED", "DISABLED" }
+	local chromeAccents = {
+		"GOLD",
+		"GREEN",
+		"BLUE",
+		"AMBER",
+		"RED",
+		"ERROR",
+		"SUCCESS_TEXT",
+		"INFO_TEXT",
+		"WARN_TEXT",
+	}
+	for _, bgKey in surfaces do
+		local bg = pal[bgKey]
+		for _, fgKey in textFgs do
+			local fg = pal[fgKey]
+			if bg and fg then
+				local ratio = UiKit.contrastRatioColor3(fg, bg)
+				if ratio < UiKit.MIN_TEXT_CONTRAST then
+					table.insert(
+						errors,
+						string.format(
+							"%s on %s = %.2f < %.1f",
+							fgKey,
+							bgKey,
+							ratio,
+							UiKit.MIN_TEXT_CONTRAST
+						)
+					)
+				end
+			end
+		end
+	end
+	for _, btnKey in buttonBgs do
+		local btn = pal[btnKey]
+		if btn and pal.TEXT then
+			local ratio = UiKit.contrastRatioColor3(pal.TEXT, btn)
+			if ratio < UiKit.MIN_TEXT_CONTRAST then
+				table.insert(
+					errors,
+					string.format(
+						"TEXT on %s = %.2f < %.1f",
+						btnKey,
+						ratio,
+						UiKit.MIN_TEXT_CONTRAST
+					)
+				)
+			end
+		end
+	end
+	if pal.ON_GOLD and pal.GOLD then
+		local ratio = UiKit.contrastRatioColor3(pal.ON_GOLD, pal.GOLD)
+		if ratio < UiKit.MIN_TEXT_CONTRAST then
+			table.insert(
+				errors,
+				string.format("ON_GOLD on GOLD = %.2f < %.1f", ratio, UiKit.MIN_TEXT_CONTRAST)
+			)
+		end
+	end
+	for _, bgKey in { "INK", "TRACK" } do
+		local bg = pal[bgKey]
+		for _, chKey in chromeAccents do
+			local ch = pal[chKey]
+			if bg and ch then
+				local ratio = UiKit.contrastRatioColor3(ch, bg)
+				if ratio < UiKit.MIN_CHROME_CONTRAST then
+					table.insert(
+						errors,
+						string.format(
+							"chrome %s on %s = %.2f < %.1f",
+							chKey,
+							bgKey,
+							ratio,
+							UiKit.MIN_CHROME_CONTRAST
+						)
+					)
+				end
+			end
+		end
+	end
+	return #errors == 0, errors
 end
 
 local colorblindEnabled = false

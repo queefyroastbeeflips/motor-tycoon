@@ -1224,3 +1224,81 @@ do
 		)
 	end
 end
+
+-- G202: Global UiKit.contrastRatioColor3 (>= 4.5:1 primary text, >= 3.0:1 UI chrome) across Standard & Colorblind Safe palettes
+check(
+	UiKit.MIN_TEXT_CONTRAST == 4.5 and UiKit.MIN_CHROME_CONTRAST == 3.0,
+	"G202: UiKit defines MIN_TEXT_CONTRAST = 4.5 and MIN_CHROME_CONTRAST = 3.0"
+)
+do
+	local textFgs = { "TEXT", "MUTED", "GOLD", "ERROR", "SUCCESS_TEXT", "INFO_TEXT", "WARN_TEXT" }
+	local surfaces = { "INK", "CARD", "ROW", "ROW_ALT", "ROW_ACTIVE", "TRACK" }
+	local chromeAccents = {
+		"GOLD",
+		"GREEN",
+		"BLUE",
+		"AMBER",
+		"RED",
+		"ERROR",
+		"SUCCESS_TEXT",
+		"INFO_TEXT",
+		"WARN_TEXT",
+	}
+	for _, spec in
+		{
+			{ label = "STANDARD", cb = false, palette = UiKit.STANDARD_PALETTE },
+			{ label = "COLORBLIND_SAFE", cb = true, palette = UiKit.COLORBLIND_PALETTE },
+		}
+	do
+		local okAudit, errs = UiKit.auditPaletteContrast(spec.palette)
+		check(
+			okAudit and #errs == 0,
+			string.format(
+				"G202: auditPaletteContrast(%s) passes (%s)",
+				spec.label,
+				table.concat(errs, "; ")
+			)
+		)
+		UiKit.setColorblindSafe(spec.cb)
+		for _, bgKey in surfaces do
+			for _, fgKey in textFgs do
+				local ratio = UiKit.contrastRatioColor3(UiKit.PALETTE[fgKey], UiKit.PALETTE[bgKey])
+				check(
+					ratio >= 4.5
+						and UiKit.meetsTextContrast(UiKit.PALETTE[fgKey], UiKit.PALETTE[bgKey]),
+					string.format(
+						"G202: live %s %s on %s %.2f >= 4.5",
+						spec.label,
+						fgKey,
+						bgKey,
+						ratio
+					)
+				)
+			end
+		end
+		for _, btnKey in BUTTONS do
+			local ratio = UiKit.contrastRatioColor3(UiKit.PALETTE.TEXT, UiKit.PALETTE[btnKey])
+			check(
+				ratio >= 4.5,
+				string.format("G202: live %s TEXT on %s %.2f >= 4.5", spec.label, btnKey, ratio)
+			)
+		end
+		for _, chKey in chromeAccents do
+			for _, bgKey in { "INK", "TRACK" } do
+				local ratio = UiKit.contrastRatioColor3(UiKit.PALETTE[chKey], UiKit.PALETTE[bgKey])
+				check(
+					ratio >= 3.0
+						and UiKit.meetsChromeContrast(UiKit.PALETTE[chKey], UiKit.PALETTE[bgKey]),
+					string.format(
+						"G202: live %s chrome %s on %s %.2f >= 3.0",
+						spec.label,
+						chKey,
+						bgKey,
+						ratio
+					)
+				)
+			end
+		end
+	end
+	UiKit.setColorblindSafe(false)
+end
