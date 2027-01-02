@@ -27,13 +27,12 @@ local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
-local initPal = UiKit.PALETTE
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(520, 420)
-frame.BackgroundColor3 = initPal.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.Parent = gui
 local firstFocusControl: GuiObject? = nil
@@ -48,7 +47,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = initPal.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -59,22 +58,22 @@ title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextTruncate = Enum.TextTruncate.AtEnd
-title.TextColor3 = initPal.GOLD
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.TextScaled = true
 title.Font = F.BOLD
 title.Text = Strings.t("PARTS_TITLE")
 title.Parent = frame
 local titleLimit = Instance.new("UITextSizeConstraint")
 titleLimit.MaxTextSize = UiKit.fontSize(22)
-titleLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 titleLimit.Parent = title
 
 local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = initPal.RED
-close.TextColor3 = initPal.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.Font = F.BOLD
 close.TextScaled = true
 close.Text = Strings.t("CLOSE")
@@ -129,7 +128,7 @@ local function label(
 	l.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(maxTextSize or 16)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = l
 	return l
 end
@@ -237,7 +236,7 @@ local function render()
 		button.Parent = row
 		local bLimit = Instance.new("UITextSizeConstraint")
 		bLimit.MaxTextSize = UiKit.fontSize(15)
-		bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		bLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		bLimit.Parent = button
 		local buttonCorner = Instance.new("UICorner")
 		buttonCorner.CornerRadius = UDim.new(0, 6)
@@ -367,7 +366,7 @@ local function render()
 			button.Parent = row
 			local bLimit = Instance.new("UITextSizeConstraint")
 			bLimit.MaxTextSize = UiKit.fontSize(15)
-			bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			bLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 			bLimit.Parent = button
 			local buttonCorner = Instance.new("UICorner")
 			buttonCorner.CornerRadius = UDim.new(0, 6)

@@ -22,12 +22,11 @@ local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
 
-local initPal = UiKit.PALETTE
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(540, 470)
-frame.BackgroundColor3 = initPal.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.Parent = gui
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -45,7 +44,7 @@ corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = frame
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = initPal.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -71,7 +70,7 @@ local function text(
 	l.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(if bold then 20 else 16)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = l
 	return l
 end
@@ -81,7 +80,7 @@ local titleLabel = text(
 	Strings.t("DECOR_TITLE"),
 	UDim2.new(1, -70, 0, 36),
 	UDim2.fromOffset(12, 6),
-	initPal.GOLD,
+	UiKit.PALETTE.GOLD,
 	true
 )
 
@@ -89,8 +88,8 @@ local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(44, 44)
 close.Position = UDim2.new(1, -50, 0, 4)
-close.BackgroundColor3 = initPal.RED
-close.TextColor3 = initPal.TEXT
+close.BackgroundColor3 = UiKit.PALETTE.RED
+close.TextColor3 = UiKit.PALETTE.TEXT
 close.Font = F.BOLD
 close.TextScaled = true
 close.Text = "X"
@@ -127,7 +126,8 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
 
-local status = text(frame, "", UDim2.new(1, -20, 0, 24), UDim2.new(0, 10, 1, -28), initPal.MUTED)
+local status =
+	text(frame, "", UDim2.new(1, -20, 0, 24), UDim2.new(0, 10, 1, -28), UiKit.PALETTE.MUTED)
 
 type State = { owned: { [string]: boolean }, placed: { [number]: string } }
 local state: State = { owned = {}, placed = {} }
@@ -163,7 +163,7 @@ local function renderChips(): { GuiObject }
 		chip.TextTruncate = Enum.TextTruncate.AtEnd
 		local chipLim = Instance.new("UITextSizeConstraint")
 		chipLim.MaxTextSize = UiKit.fontSize(15)
-		chipLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		chipLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		chipLim.Parent = chip
 		UiKit.wireFeedback(chip, "click")
 		chip.Activated:Connect(function()
@@ -204,7 +204,7 @@ function render()
 	clearCorner.Parent = clear
 	local clearLim = Instance.new("UITextSizeConstraint")
 	clearLim.MaxTextSize = UiKit.fontSize(16)
-	clearLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	clearLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	clearLim.Parent = clear
 	UiKit.wireFeedback(clear, "click")
 	clear.Activated:Connect(function()
@@ -241,7 +241,7 @@ function render()
 		buttonCorner.Parent = button
 		local btnLim = Instance.new("UITextSizeConstraint")
 		btnLim.MaxTextSize = UiKit.fontSize(15)
-		btnLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		btnLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		btnLim.Parent = button
 		if here then
 			button.Text = Strings.t("DECOR_PLACED_BTN")

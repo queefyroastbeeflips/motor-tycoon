@@ -53,9 +53,7 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	return made
 end
 
-local initPal = UiKit.PALETTE
-
-local open = button(gui, "Build", initPal.AMBER)
+local open = button(gui, "Build", UiKit.PALETTE.AMBER)
 open.AnchorPoint = Vector2.new(0, 1)
 open.Visible = false
 
@@ -63,7 +61,7 @@ local bar = Instance.new("Frame")
 bar.AnchorPoint = Vector2.new(0.5, 1)
 bar.Position = UDim2.new(0.5, 0, 1, -8)
 bar.Size = UDim2.new(0.96, 0, 0, 130)
-bar.BackgroundColor3 = initPal.INK
+bar.BackgroundColor3 = UiKit.PALETTE.INK
 bar.BackgroundTransparency = 0.2
 bar.Visible = false
 bar.Parent = gui
@@ -174,18 +172,18 @@ local PAGE = 5
 local page = 1
 
 local mark = Instance.new("Highlight")
-mark.FillColor = initPal.RED
+mark.FillColor = UiKit.PALETTE.RED
 mark.Enabled = false
 mark.Parent = gui
 
 local pieceButtons: { TextButton } = {}
-local moreButton = button(pieceRow, "More", initPal.BLUE)
-local removeButton = button(pieceRow, "Remove", initPal.ROW)
+local moreButton = button(pieceRow, "More", UiKit.PALETTE.BLUE)
+local removeButton = button(pieceRow, "Remove", UiKit.PALETTE.ROW)
 
-local turnButton = button(actionRow, "Turn", initPal.BLUE)
-local levelButton = button(actionRow, "Level 1", initPal.BLUE)
-local placeButton = button(actionRow, "Place", initPal.GREEN)
-local doneButton = button(actionRow, "Done", initPal.RED)
+local turnButton = button(actionRow, "Turn", UiKit.PALETTE.BLUE)
+local levelButton = button(actionRow, "Level 1", UiKit.PALETTE.BLUE)
+local placeButton = button(actionRow, "Place", UiKit.PALETTE.GREEN)
+local doneButton = button(actionRow, "Done", UiKit.PALETTE.RED)
 for index, made in { turnButton, levelButton, placeButton, doneButton } do
 	slot(made, index, 4)
 end
@@ -311,7 +309,7 @@ local function choose(index: number)
 end
 
 for index, def in Build.LIST do
-	local made = button(pieceRow, def.name, initPal.ROW)
+	local made = button(pieceRow, def.name, UiKit.PALETTE.ROW)
 	made.Activated:Connect(function()
 		choose(index)
 	end)

@@ -1642,3 +1642,34 @@ if type(CLIENT_SOURCES) == "table" then
 	(UDim2 :: any).fromScale = savedUdim2FromScale
 	TweenInfo = savedTweenInfo
 end
+
+-- 25. G182: BuildUi, DecorUi, PartsUi, and PlotAccessUi remove MIN_READABLE_TEXT and initPal caches.
+if type(CLIENT_SOURCES) == "table" then
+	for _, fname in
+		{
+			"BuildUi.client.luau",
+			"DecorUi.client.luau",
+			"PartsUi.client.luau",
+			"PlotAccessUi.client.luau",
+		}
+	do
+		local src = CLIENT_SOURCES[fname] or ""
+		check(#src > 0, "G182: loaded " .. fname)
+		check(
+			string.find(src, "MIN_READABLE_TEXT", 1, true) == nil,
+			"G182: no MIN_READABLE_TEXT (11 px) in " .. fname
+		)
+		check(
+			string.find(src, "initPal", 1, true) == nil,
+			"G182: no load-time initPal cache in " .. fname
+		)
+		check(
+			string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+			"G182: UiKit.onPaletteChanged wired in " .. fname
+		)
+		check(
+			string.find(src, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G182: enforces UiKit.MIN_BODY_TEXT floor in " .. fname
+		)
+	end
+end

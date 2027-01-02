@@ -20,9 +20,8 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (QA 78)
 gui.Parent = playerGui
 
-local initPal = UiKit.PALETTE
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = initPal.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.Parent = gui
 UiKit.fit(frame, 520, 420)
@@ -31,7 +30,7 @@ UiKit.closeOnB(frame)
 Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 local frameStroke = Instance.new("UIStroke")
 frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-frameStroke.Color = initPal.GOLD
+frameStroke.Color = UiKit.PALETTE.GOLD
 frameStroke.Thickness = 1.5
 frameStroke.Transparency = 0.35
 frameStroke.Parent = frame
@@ -50,7 +49,7 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(18)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = label
 	return label
 end
@@ -70,7 +69,7 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	Instance.new("UICorner", made).CornerRadius = UDim.new(0, 8)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(16)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = made
 	UiKit.wireFeedback(made, "click")
 	return made
@@ -79,13 +78,13 @@ end
 local titleLabel =
 	text(frame, Strings.t("PLOT_TITLE"), UDim2.new(1, -70, 0, 30), UDim2.fromOffset(12, 6))
 titleLabel.Font = F.BOLD
-titleLabel.TextColor3 = initPal.GOLD
+titleLabel.TextColor3 = UiKit.PALETTE.GOLD
 local descLabel =
 	text(frame, Strings.t("PLOT_DESC"), UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 40))
-descLabel.TextColor3 = initPal.MUTED
+descLabel.TextColor3 = UiKit.PALETTE.MUTED
 local close = button(frame, Strings.t("CLOSE"), UDim2.fromOffset(44, 44), UDim2.new(1, -52, 0, 4))
 close.Name = "Close"
-close.BackgroundColor3 = initPal.RED
+close.BackgroundColor3 = UiKit.PALETTE.RED
 close.Activated:Connect(function()
 	frame.Visible = false
 end)
