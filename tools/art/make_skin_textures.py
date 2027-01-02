@@ -141,12 +141,6 @@ def contrast_ratio(rgb_a, rgb_b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def get_flattened_pixels(im):
-    if hasattr(im, "get_flattened_data"):
-        return im.get_flattened_data()
-    return im.getdata()
-
-
 def resize_straight_rgba(im, size):
     """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges suffer no bleed."""
     rgb = im.convert("RGB").resize(size, Image.LANCZOS)
@@ -741,7 +735,7 @@ def audit_skin_assets(out_dir):
                 if img.mode != "RGBA" or img.size != expected_size:
                     errors.append(f"{kind_label} {asset_id} unexpected mode/size {img.mode} {img.size}")
                     continue
-                data = list(get_flattened_pixels(img))
+                data = list(img.get_flattened_data())
                 aa = [(r, g, b, a) for r, g, b, a in data if 0 < a < 255]
                 total_aa_edges += len(aa)
                 if len(aa) < 100:

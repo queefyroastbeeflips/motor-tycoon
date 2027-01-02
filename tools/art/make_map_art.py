@@ -163,13 +163,6 @@ def shade_256(im: Image.Image) -> Image.Image:
     return out
 
 
-def get_flattened_pixels(im: Image.Image) -> list[tuple[int, ...]]:
-    """Return flattened RGBA tuples without triggering Pillow 13+ getdata() deprecation warnings."""
-    if hasattr(im, "get_flattened_data"):
-        return list(im.get_flattened_data())
-    return list(im.getdata())
-
-
 def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
     """Downsample RGBA channels independently with LANCZOS so transparent borders avoid RGB halo bleed."""
     r, g, b, a = im.convert("RGBA").split()
@@ -668,7 +661,7 @@ def main(out: str):
 
     aa_pixels = 0
     for tile in [*zone_tiles, badge_tile, *legend_tiles]:
-        for r, g, b, a in get_flattened_pixels(tile):
+        for r, g, b, a in tile.get_flattened_data():
             if 0 < a < 255:
                 aa_pixels += 1
     assert aa_pixels > 0, "expected anti-aliased edge pixels in map tiles"

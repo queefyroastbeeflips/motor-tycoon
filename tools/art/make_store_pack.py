@@ -225,13 +225,6 @@ def aa_rounded_mask(
     return hi.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def get_flattened_pixels(im: Image.Image) -> list[tuple[int, ...]]:
-    """Return flattened pixel tuples without Pillow 13+ getdata() deprecation warnings."""
-    if hasattr(im, "get_flattened_data"):
-        return list(im.get_flattened_data())
-    return list(im.getdata())
-
-
 def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
     """Resample RGB and Alpha independently so supersampled primitives never pull black into AA edges."""
     r, g, b, a = im.convert("RGBA").split()
@@ -355,7 +348,8 @@ def paste_icon(
     size: int,
     drop_shadow: bool = True,
 ) -> None:
-    icon = Image.open(asset(rel_path)).convert("RGBA")
+    with Image.open(asset(rel_path)) as opened:
+        icon = opened.convert("RGBA")
     icon = contain_fit(icon, size, size)
     iw, ih = icon.size
     x = box_center[0] - iw // 2
@@ -392,7 +386,8 @@ def paste_framed_photo(
 
     pad = 4
     inner_w, inner_h = bw - pad * 2, bh - pad * 2
-    src = Image.open(asset(rel_path)).convert("RGBA")
+    with Image.open(asset(rel_path)) as opened:
+        src = opened.convert("RGBA")
     if source_crop_norm is not None:
         sw, sh = src.size
         cx0, cy0, cx1, cy1 = source_crop_norm
@@ -500,7 +495,8 @@ def draw_progress_bar(
 def build_icon_512(out_dir: Path) -> Path:
     size = 512
     # Crop tightly to the TowTruck band so fit_studio_pad creates generous clean sky above for the title
-    raw = Image.open(asset("docs/LAUNCH_KIT/art/icon_512_3d.png")).convert("RGBA")
+    with Image.open(asset("docs/LAUNCH_KIT/art/icon_512_3d.png")) as opened:
+        raw = opened.convert("RGBA")
     rw, rh = raw.size
     cropped = raw.crop((int(rw * 0.03), int(rh * 0.21), int(rw * 0.96), int(rh * 0.80)))
     canvas = fit_studio_pad(cropped, size, size, y_bias=0.86)
@@ -549,7 +545,8 @@ def build_icon_512(out_dir: Path) -> Path:
 
 def build_banner_1920(out_dir: Path) -> Path:
     # Base: 3D Blender yard scene shifted right so vehicles & crane sit cleanly on the right two-thirds
-    yard = Image.open(asset("docs/CONTENT/art/yard_scene.jpg")).convert("RGBA")
+    with Image.open(asset("docs/CONTENT/art/yard_scene.jpg")) as opened:
+        yard = opened.convert("RGBA")
     yard_enh = ImageEnhance.Contrast(yard).enhance(1.08)
     yard_enh = ImageEnhance.Color(yard_enh).enhance(1.12)
     canvas = cover_crop(yard_enh, W, H, focus_x=0.72, focus_y=0.58)
@@ -837,7 +834,8 @@ def paste_studio_card(
     inner_w = bw - pad * 2
     photo_h = max(40, bh - pad * 2 - footer_h)
 
-    src = Image.open(asset(rel_path)).convert("RGBA")
+    with Image.open(asset(rel_path)) as opened:
+        src = opened.convert("RGBA")
     padded = fit_studio_pad(src, inner_w, photo_h, y_bias=y_bias)
 
     # Round only top corners of the photo area so it meets the footer bar cleanly
@@ -1342,9 +1340,20 @@ def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
     generated: list[Path] = []
     for builder in builders:
         path = builder(out_dir)
+        expected_size = (512, 512) if path.name == "icon_512.png" else (W, H)
         with Image.open(path) as im:
-            print(f"Generated {path.relative_to(ROOT)} ({im.size[0]}x{im.size[1]})")
+            if im.mode != "RGB" or im.size != expected_size:
+                raise RuntimeError(f"Store asset {path.name} unexpected mode/size {im.mode} {im.size}")
+            pixels = im.get_flattened_data()
+            if len(pixels) != expected_size[0] * expected_size[1]:
+                raise RuntimeError(f"Store asset {path.name} pixel count mismatch: {len(pixels)}")
+            try:
+                display_path = path.relative_to(ROOT)
+            except ValueError:
+                display_path = path
+            print(f"Generated {display_path} ({im.size[0]}x{im.size[1]})")
         generated.append(path)
+    print(f"Audit OK: {len(generated)} store pack PNGs verified via get_flattened_data().")
     return generated
 
 
