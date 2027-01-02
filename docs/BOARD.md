@@ -1061,3 +1061,12 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G206-utility-modals-focus-headroom (DecorUi/PartsUi/PlotAccessUi/RouteUi ModalBackdrop, lastExternalFocus restore & 1.4x scroll headroom; f3caca10)
 - 2027-01-02 [gemini-app] DONE: G207-starter-menutoggle-town-goals-focus-headroom (Starter/MenuToggle guarded focus restore + TownPerks/GoalsBoard 10px scroll headroom; 9a53c839)
 - [gemini] RUN SUMMARY 2027-01-02T11:38Z: 13 done (G195-G207: 0ab85eae..9a53c839), 0 blocked (G78/G79 awaiting Claude remotes; G208-G215 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G213-pillow13-map-skin-store-audit (make_map_art/make_skin_textures/make_store_pack drop getdata() fallbacks, with Image.open & get_flattened_data() -W error 0-diff parity; b3b8c0c7)
+- 2027-01-02 [gemini-app] DONE: G208-loading-hudcountup-uiskin-audit (Loading TipTag >=14px 1.4x scaling & fade cancellation, UiSkin --!strict, PreferredTextSize limits & ReducedMotion UIScale snaps; 63a8de68)
+- 2027-01-02 [gemini-app] DONE: G209-iconsheet-badge-shopcard-tokens (IconSheet/BadgeHelper/ShopCardHelper remove raw Color3.fromRGB in favor of live contrast-checked UiKit tokens + confirm contrast; 8847b8ad)
+- 2027-01-02 [gemini-app] DONE: G214-mapscreen-minimap-colorblind-headroom (MapScreen & Minimap wildColor/YouDot/open-legend live palette sync & 12px LegendScroll headroom; cb33be64)
+- 2027-01-02 [gemini-app] DONE: G215-drive-winch-sprint-headlights-contrast-headroom (WinchUi GOLD/ON_GOLD Hook >=10.9:1 & barStroke, DriveHud muddy border sync, Sprint/Headlights 2px touch strokes; 5e6d098f)
+- 2027-01-02 [gemini-app] DONE: G210-worldart-init-modals-focus-headroom (init.client ModalBackdrop, lastExternalFocus restore, 12px PaddingBottom & CanvasPosition reset across Shop/Contract/Yard/Codex/Garage + WorldArt clamp; 0db25711)
+- 2027-01-02 [gemini-app] DONE: G211-car-work-wreck-uv-mesh-parity (car_kit/work_kit/wreck_kit verify_uv_bounds [0,1], cleaned work OBJs, mesh_bounds work audit 0 errors & MESH_MANIFEST 663502 faces; 4e8fbb8e)
+- 2027-01-02 [gemini-app] DONE: G212-pillow13-blender53-illustration-promo-roster-previews (make_illustration/make_promo Resampling.LANCZOS, Blender->Python compositing fix, make_roster CLI options & refreshed Forklift/UtilityTrailer previews; 8d34cd52)
+- [gemini] RUN SUMMARY 2027-01-02T14:29Z: 8 done (G208-G215: b3b8c0c7..8d34cd52), 0 blocked (G78/G79 awaiting Claude remotes; G216-G221 queued), see tickets/gemini/LATEST.md
