@@ -42,8 +42,8 @@ def contrast_ratio(rgb_a: tuple[int, ...], rgb_b: tuple[int, ...]) -> float:
 
 def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
     """Resample RGB and Alpha independently with LANCZOS so straight-alpha outer edges keep DARK RGB."""
-    rgb = im.convert("RGB").resize(size, Image.LANCZOS)
-    alpha = im.split()[3].resize(size, Image.LANCZOS)
+    rgb = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+    alpha = im.split()[3].resize(size, Image.Resampling.LANCZOS)
     out = rgb.convert("RGBA")
     out.putalpha(alpha)
     return out

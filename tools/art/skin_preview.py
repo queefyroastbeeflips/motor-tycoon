@@ -59,7 +59,7 @@ def glow(obj, colour, strength):
         bsdf.inputs["Emission Strength"].default_value = strength
 
 
-def main(out, name="Sedan"):
+def main(out, name="Sedan", width=2000, height=1000, samples=40):
     ck.reset()
     sk.sky(top=(0.55, 0.65, 0.8), mid=(0.8, 0.8, 0.82), horizon=(0.95, 0.9, 0.82))
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
@@ -89,9 +89,32 @@ def main(out, name="Sedan"):
     sun.data.energy = 3.0
     sun.rotation_euler = (0.9, 0.3, 0.6)
     bpy.context.scene.collection.objects.link(sun)
-    sk.render(out, 2000, 1000, (0, -75, 36), (0, 0, 3), lens=34, samples=40)
+    sk.render(out, width, height, (0, -75, 36), (0, 0, 3), lens=34, samples=samples)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    main(args[0] if args else "skin_preview.png", args[1] if len(args) > 1 else "Sedan")
+    positional = []
+    width, height, samples = 2000, 1000, 40
+    idx = 0
+    while idx < len(args):
+        a = args[idx]
+        if a == "--samples" and idx + 1 < len(args):
+            samples = int(args[idx + 1])
+            idx += 2
+        elif a == "--width" and idx + 1 < len(args):
+            width = int(args[idx + 1])
+            idx += 2
+        elif a == "--height" and idx + 1 < len(args):
+            height = int(args[idx + 1])
+            idx += 2
+        else:
+            positional.append(a)
+            idx += 1
+    main(
+        positional[0] if positional else "skin_preview.png",
+        positional[1] if len(positional) > 1 else "Sedan",
+        width=width,
+        height=height,
+        samples=samples,
+    )

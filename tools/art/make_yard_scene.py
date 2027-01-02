@@ -16,7 +16,7 @@ def prop(name, x, y, yaw=0.0, scale=1.0):
     sk.move(objs, (x, y, 0), yaw, (scale, scale, scale))
 
 
-def main(out):
+def main(out, width=1800, height=1000, samples=48):
     ck.reset()
     rng = random.Random(11)
     sk.sky(strength=1.0)
@@ -66,9 +66,26 @@ def main(out):
     sun.data.energy = 3.4
     sun.rotation_euler = (1.0, 0.2, 0.9)
     bpy.context.scene.collection.objects.link(sun)
-    sk.render(out, 1800, 1000, (0, -78, 34), (0, 16, 5), lens=32, samples=48)
+    sk.render(out, width, height, (0, -78, 34), (0, 16, 5), lens=32, samples=samples)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-    main(args[0] if args else "yard_scene.png")
+    positional = []
+    width, height, samples = 1800, 1000, 48
+    idx = 0
+    while idx < len(args):
+        a = args[idx]
+        if a == "--samples" and idx + 1 < len(args):
+            samples = int(args[idx + 1])
+            idx += 2
+        elif a == "--width" and idx + 1 < len(args):
+            width = int(args[idx + 1])
+            idx += 2
+        elif a == "--height" and idx + 1 < len(args):
+            height = int(args[idx + 1])
+            idx += 2
+        else:
+            positional.append(a)
+            idx += 1
+    main(positional[0] if positional else "yard_scene.png", width=width, height=height, samples=samples)
