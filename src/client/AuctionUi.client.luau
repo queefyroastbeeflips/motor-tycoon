@@ -126,7 +126,7 @@ title.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 20
-	limit.MinTextSize = 13
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = title
 end
 local close =
@@ -146,7 +146,7 @@ for index, name in TAB_NAMES do
 	tabBtn.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = tabBtn
 	UiKit.wireFeedback(tabBtn, "click")
 	tabs[name] = tabBtn
@@ -192,7 +192,7 @@ note.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = note
 end
 
@@ -208,7 +208,7 @@ UiKit.wireFeedback(collect, "click")
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = collect
 end
 
@@ -393,7 +393,7 @@ local function addStatusCard(
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
 	hLimit.MaxTextSize = 14
-	hLimit.MinTextSize = 11
+	hLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	hLimit.Parent = heading
 	if UiKit.textScale() > 1 then
 		hLimit.MaxTextSize = UiKit.fontSize(14)
@@ -410,7 +410,7 @@ local function addStatusCard(
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
 	dLimit.MaxTextSize = 14
-	dLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	dLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	dLimit.Parent = detail
 	if UiKit.textScale() > 1 then
 		dLimit.MaxTextSize = UiKit.fontSize(14)
@@ -432,8 +432,8 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		TradeAuctionHelper.formatAuctionRow(tab, data, armed, state and state.fee or 0.1)
 	local selling = tab == "Sell"
 	local compact = isCompactViewport()
-	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 14) else 0
-	local rowHeight = (if compact then (if selling then 112 else 108) else 68) + scalePad
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 24) else 0
+	local rowHeight = (if compact then (if selling then 116 else 112) else 72) + scalePad
 
 	local holder = Instance.new("Frame")
 	holder.Selectable = false
@@ -462,26 +462,26 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	titleLbl.Text = tostring(data.name or "Item")
 	local tLimit = Instance.new("UITextSizeConstraint")
 	tLimit.MaxTextSize = 14
-	tLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	tLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	tLimit.Parent = titleLbl
 	if UiKit.textScale() > 1 then
 		tLimit.MaxTextSize = UiKit.fontSize(14)
 	end
 
-	local subLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, 25))
+	local subLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 20), UDim2.fromOffset(textX, 25))
 	subLbl.TextColor3 = P.TEXT
 	subLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	subLbl.TextScaled = true
 	subLbl.Text = rowMeta.subtitle
 	local sLimit = Instance.new("UITextSizeConstraint")
 	sLimit.MaxTextSize = 14
-	sLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	sLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	sLimit.Parent = subLbl
 	if UiKit.textScale() > 1 then
 		sLimit.MaxTextSize = UiKit.fontSize(14)
 	end
 
-	local metaLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 16), UDim2.fromOffset(textX, 44))
+	local metaLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, 46))
 	metaLbl.TextColor3 = if rowMeta.armed then P.GOLD else info.borderColor
 	metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	metaLbl.TextScaled = true
@@ -489,11 +489,11 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		then "Confirm action ->"
 		else string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
 	local mLimit = Instance.new("UITextSizeConstraint")
-	mLimit.MaxTextSize = 12
-	mLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	mLimit.MaxTextSize = UiKit.MIN_BODY_TEXT
+	mLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	mLimit.Parent = metaLbl
 	if UiKit.textScale() > 1 then
-		mLimit.MaxTextSize = UiKit.fontSize(12)
+		mLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	end
 
 	local goColor = if rowMeta.armed then P.AMBER elseif tab == "Mine" then P.RED else P.GREEN
@@ -507,7 +507,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	end
 	local goLimit = Instance.new("UITextSizeConstraint")
 	goLimit.MaxTextSize = 14
-	goLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	goLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	goLimit.Parent = go
 	if UiKit.textScale() > 1 then
 		goLimit.MaxTextSize = UiKit.fontSize(14)

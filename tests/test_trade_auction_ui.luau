@@ -578,3 +578,28 @@ check(
 		and string.find(auctionSrc, "UiKit.textScale()", 1, true) ~= nil,
 	"AuctionUi wires PreferredTextSize live resize, list connectScrollIntoView, and row height scaling"
 )
+
+-- G181: Enforce >= 14 px MIN_BODY_TEXT floor and zero MIN_READABLE_TEXT / initPal across AuctionUi & TradeUi.
+for _, entry in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
+	local name, src = entry[1], entry[2]
+	check(
+		string.find(src, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(src, "initPal", 1, true) == nil
+			and string.find(src, "MIN_BODY_TEXT", 1, true) ~= nil,
+		"G181: " .. name .. " removes MIN_READABLE_TEXT & initPal and uses MIN_BODY_TEXT"
+	)
+	for minStr in string.gmatch(src, "MinTextSize%s*=%s*(%d+)") do
+		local n = tonumber(minStr)
+		check(
+			n ~= nil and n >= 14,
+			"G181: " .. name .. " literal MinTextSize >= 14 (got " .. minStr .. ")"
+		)
+	end
+	for maxStr in string.gmatch(src, "MaxTextSize%s*=%s*(%d+)") do
+		local n = tonumber(maxStr)
+		check(
+			n ~= nil and n >= 14,
+			"G181: " .. name .. " literal MaxTextSize >= 14 (got " .. maxStr .. ")"
+		)
+	end
+end

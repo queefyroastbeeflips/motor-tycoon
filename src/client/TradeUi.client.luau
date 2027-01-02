@@ -142,7 +142,7 @@ title.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 20
-	limit.MinTextSize = 12
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = title
 end
 local cancelButton =
@@ -152,7 +152,7 @@ UiKit.wireFeedback(cancelButton, "click")
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = 11
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = cancelButton
 end
 
@@ -164,7 +164,7 @@ for _, header in { yoursTitle, theirsTitle } do
 	header.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = header
 end
 local yours = listIn(frame, UDim2.fromOffset(8, 72), UDim2.new(0.5, -12, 0, 112))
@@ -184,7 +184,7 @@ for index, tabDef in TABS do
 	tabBtn.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = 10
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = tabBtn
 	UiKit.wireFeedback(tabBtn, "click")
 	tabButtons[tabDef[1]] = tabBtn
@@ -206,7 +206,7 @@ note.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = note
 end
 for _, scroller in { yours, theirs, inventory } do
@@ -233,7 +233,7 @@ for _, btn in { lockButton, confirmButton } do
 	UiKit.wireFeedback(btn, "click")
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = 11
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = btn
 end
 
@@ -435,7 +435,7 @@ local function addStatusCard(
 	heading.Text = titleText
 	local hLimit = Instance.new("UITextSizeConstraint")
 	hLimit.MaxTextSize = 14
-	hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	hLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	hLimit.Parent = heading
 	if UiKit.textScale() > 1 then
 		hLimit.MaxTextSize = UiKit.fontSize(14)
@@ -452,7 +452,7 @@ local function addStatusCard(
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
 	dLimit.MaxTextSize = 14
-	dLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	dLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	dLimit.Parent = detail
 	if UiKit.textScale() > 1 then
 		dLimit.MaxTextSize = UiKit.fontSize(14)
@@ -464,7 +464,7 @@ local function addStatusCard(
 		retryBtn.TextScaled = true
 		local rLimit = Instance.new("UITextSizeConstraint")
 		rLimit.MaxTextSize = 14
-		rLimit.MinTextSize = 11
+		rLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		rLimit.Parent = retryBtn
 		if UiKit.textScale() > 1 then
 			rLimit.MaxTextSize = UiKit.fontSize(14)
@@ -486,8 +486,8 @@ local function addItemCard(
 	local info = TradeAuctionHelper.classifyItem(row)
 	local short = isShortViewport()
 	local compact = isCompactViewport()
-	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 14) else 0
-	local cardHeight = (if short then 48 else 54) + scalePad
+	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 22) else 0
+	local cardHeight = (if short then 52 else 58) + scalePad
 	local iconSize = if short or compact then 36 else 40
 
 	local card: GuiObject
@@ -524,7 +524,7 @@ local function addItemCard(
 
 	local showTag = actionTag ~= nil and not compact and not short
 	local textX = iconSize + 12
-	local textWidthOffset = -(textX + (if showTag then 72 else 8))
+	local textWidthOffset = -(textX + (if showTag then 80 else 8))
 
 	local nameLbl = label(card, UDim2.new(1, textWidthOffset, 0, 22), UDim2.fromOffset(textX, 5))
 	nameLbl.Font = F.BOLD
@@ -533,7 +533,7 @@ local function addItemCard(
 	nameLbl.Text = tostring(row.name or "Item")
 	local nLimit = Instance.new("UITextSizeConstraint")
 	nLimit.MaxTextSize = 14
-	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	nLimit.Parent = nameLbl
 	if UiKit.textScale() > 1 then
 		nLimit.MaxTextSize = UiKit.fontSize(14)
@@ -546,18 +546,18 @@ local function addItemCard(
 	metaLbl.TextScaled = true
 	metaLbl.Text = string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
 	local mLimit = Instance.new("UITextSizeConstraint")
-	mLimit.MaxTextSize = 12
-	mLimit.MinTextSize = 10
+	mLimit.MaxTextSize = UiKit.MIN_BODY_TEXT
+	mLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	mLimit.Parent = metaLbl
 	if UiKit.textScale() > 1 then
-		mLimit.MaxTextSize = UiKit.fontSize(12)
+		mLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	end
 
 	if showTag and actionTag then
 		local pill = Instance.new("TextLabel")
 		pill.AnchorPoint = Vector2.new(1, 0.5)
 		pill.Position = UDim2.new(1, -8, 0.5, 0)
-		pill.Size = UDim2.fromOffset(60, 24)
+		pill.Size = UDim2.fromOffset(68, 26)
 		pill.BackgroundColor3 = P.INK
 		pill.BackgroundTransparency = 0.25
 		pill.Font = F.BOLD
@@ -567,11 +567,11 @@ local function addItemCard(
 		pill.Parent = card
 		round(pill, 6)
 		local pLimit = Instance.new("UITextSizeConstraint")
-		pLimit.MaxTextSize = 11
-		pLimit.MinTextSize = 9
+		pLimit.MaxTextSize = UiKit.MIN_BODY_TEXT
+		pLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		pLimit.Parent = pill
 		if UiKit.textScale() > 1 then
-			pLimit.MaxTextSize = UiKit.fontSize(11)
+			pLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 		end
 	end
 
@@ -1118,7 +1118,7 @@ inviteText.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = inviteText
 end
 local accept = button(

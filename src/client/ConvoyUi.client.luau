@@ -182,12 +182,19 @@ local chipTop = makeLabel(
 )
 local chipBottom = makeLabel(
 	hudChip,
-	UDim2.new(1, -16, 0, 16),
-	UDim2.fromOffset(8, 23),
-	11,
+	UDim2.new(1, -16, 0, 18),
+	UDim2.fromOffset(8, 22),
+	UiKit.MIN_BODY_TEXT,
 	Enum.Font.GothamMedium,
 	P.GOLD
 )
+chipBottom.TextScaled = true
+do
+	local chipLim = Instance.new("UITextSizeConstraint")
+	chipLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	chipLim.MaxTextSize = scaledSize(UiKit.MIN_BODY_TEXT)
+	chipLim.Parent = chipBottom
+end
 local chipTrack = Instance.new("Frame")
 chipTrack.BackgroundColor3 = P.TRACK
 chipTrack.BorderSizePixel = 0
@@ -614,48 +621,52 @@ local function addReceiptHeader()
 	header.LayoutOrder = 0
 	header.BackgroundTransparency = 1
 	header.Selectable = false
-	header.Size = UDim2.new(1, 0, 0, 24)
+	header.Size = UDim2.new(1, 0, 0, math.max(24, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 6))
 	header.Parent = scrollList
 
-	makeLabel(
-		header,
-		UDim2.new(0.44, -6, 1, 0),
-		UDim2.fromOffset(8, 0),
-		12,
-		Enum.Font.GothamBold,
-		P.MUTED
-	).Text =
-		Strings.t("CONVOY_COL_CONTRIBUTOR")
-	makeLabel(
-		header,
-		UDim2.fromScale(0.18, 1),
-		UDim2.fromScale(0.44, 0),
-		12,
-		Enum.Font.GothamBold,
-		P.MUTED,
-		Enum.TextXAlignment.Right
-	).Text =
-		Strings.t("CONVOY_COL_WEIGHT")
-	makeLabel(
-		header,
-		UDim2.fromScale(0.14, 1),
-		UDim2.fromScale(0.62, 0),
-		12,
-		Enum.Font.GothamBold,
-		P.MUTED,
-		Enum.TextXAlignment.Right
-	).Text =
-		Strings.t("CONVOY_COL_SHARE")
-	makeLabel(
-		header,
-		UDim2.new(0.24, -8, 1, 0),
-		UDim2.fromScale(0.76, 0),
-		12,
-		Enum.Font.GothamBold,
-		P.MUTED,
-		Enum.TextXAlignment.Right
-	).Text =
-		Strings.t("CONVOY_COL_PAYOUT")
+	local cols = {
+		{
+			size = UDim2.new(0.44, -6, 1, 0),
+			pos = UDim2.fromOffset(8, 0),
+			text = Strings.t("CONVOY_COL_CONTRIBUTOR"),
+			align = nil :: Enum.TextXAlignment?,
+		},
+		{
+			size = UDim2.fromScale(0.18, 1),
+			pos = UDim2.fromScale(0.44, 0),
+			text = Strings.t("CONVOY_COL_WEIGHT"),
+			align = Enum.TextXAlignment.Right,
+		},
+		{
+			size = UDim2.fromScale(0.14, 1),
+			pos = UDim2.fromScale(0.62, 0),
+			text = Strings.t("CONVOY_COL_SHARE"),
+			align = Enum.TextXAlignment.Right,
+		},
+		{
+			size = UDim2.new(0.24, -8, 1, 0),
+			pos = UDim2.fromScale(0.76, 0),
+			text = Strings.t("CONVOY_COL_PAYOUT"),
+			align = Enum.TextXAlignment.Right,
+		},
+	}
+	for _, col in cols do
+		local lbl = makeLabel(
+			header,
+			col.size,
+			col.pos,
+			UiKit.MIN_BODY_TEXT,
+			Enum.Font.GothamBold,
+			P.MUTED,
+			col.align
+		)
+		lbl.TextScaled = true
+		local colLim = Instance.new("UITextSizeConstraint")
+		colLim.MinTextSize = UiKit.MIN_BODY_TEXT
+		colLim.MaxTextSize = scaledSize(UiKit.MIN_BODY_TEXT)
+		colLim.Parent = lbl
+		lbl.Text = col.text
+	end
 end
 
 local function addReceiptRow(entry: ReceiptRow, index: number)
@@ -969,8 +980,12 @@ UiKit.onPaletteChanged(function()
 end)
 
 local function applyTextScale()
-	chipTop.TextSize = scaledSize(14)
-	chipBottom.TextSize = scaledSize(11)
+	chipTop.TextSize = scaledSize(UiKit.MIN_BODY_TEXT)
+	chipBottom.TextSize = scaledSize(UiKit.MIN_BODY_TEXT)
+	local chipLim = chipBottom:FindFirstChildOfClass("UITextSizeConstraint")
+	if chipLim then
+		chipLim.MaxTextSize = scaledSize(UiKit.MIN_BODY_TEXT)
+	end
 	titleLabel.TextSize = scaledSize(19)
 	closeButton.TextSize = scaledSize(15)
 	sumTopLeft.TextSize = scaledSize(14)

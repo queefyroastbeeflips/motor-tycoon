@@ -324,4 +324,14 @@ if type(CLIENT_SOURCES) == "table" then
 				~= nil,
 		"ConvoyUi wires PreferredTextSize live resize and scrollList connectScrollIntoView"
 	)
+
+	-- 9. G181: No MIN_READABLE_TEXT, initPal, or sub-14 text floors anywhere in ConvoyUi.
+	check(
+		string.find(src, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(src, "initPal", 1, true) == nil
+			and string.find(src, "scaledSize(11)", 1, true) == nil
+			and string.find(src, "scaledSize(12)", 1, true) == nil
+			and string.find(src, "MIN_BODY_TEXT", 1, true) ~= nil,
+		"G181: ConvoyUi removes sub-14 text sizes and enforces UiKit.MIN_BODY_TEXT"
+	)
 end
