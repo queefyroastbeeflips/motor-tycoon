@@ -16,8 +16,10 @@ type StyledWorldGui = {
 	limit: UITextSizeConstraint,
 	baseSize: UDim2,
 	baseTextSize: number,
+	syncText: boolean,
 }
 
+local DEFAULT_MAX_DISTANCE = 120
 local styledWorldGuis: { StyledWorldGui } = {}
 
 local GLASS = Color3.fromRGB(60, 90, 115)
@@ -501,15 +503,27 @@ local function applyPalette()
 		if entry.gui.Parent and entry.label.Parent and entry.stroke.Parent then
 			entry.label.BackgroundColor3 = pal.INK
 			entry.stroke.Color = pal.GOLD
+			if entry.syncText then
+				entry.label.TextColor3 = pal.TEXT
+			end
 		else
 			table.remove(styledWorldGuis, i)
 		end
 	end
 end
 
+local function isPlainWhiteOrBlack(c: Color3): boolean
+	local black = c.R < 0.08 and c.G < 0.08 and c.B < 0.08
+	local white = c.R > 0.92 and c.G > 0.92 and c.B > 0.92
+	return black or white
+end
+
 local function styleGui(gui: Instance?)
 	if not gui or not gui:IsA("BillboardGui") then
 		return
+	end
+	if gui.MaxDistance <= 0 or gui.MaxDistance == math.huge then
+		gui.MaxDistance = DEFAULT_MAX_DISTANCE
 	end
 	local label = gui:FindFirstChildOfClass("TextLabel")
 	if not label or label:FindFirstChildOfClass("UICorner") then
@@ -518,9 +532,15 @@ local function styleGui(gui: Instance?)
 	local pal = UiKit.PALETTE
 	local baseSize = gui.Size
 	local baseTextSize = math.max(UiKit.MIN_BODY_TEXT, label.TextSize)
+	local syncText = isPlainWhiteOrBlack(label.TextColor3)
 	label.Font = Enum.Font.GothamBold
+	label.TextWrapped = true
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.BackgroundColor3 = pal.INK
 	label.BackgroundTransparency = 0.2
+	if syncText then
+		label.TextColor3 = pal.TEXT
+	end
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = label
@@ -551,6 +571,7 @@ local function styleGui(gui: Instance?)
 		limit = limit,
 		baseSize = baseSize,
 		baseTextSize = baseTextSize,
+		syncText = syncText,
 	}
 	table.insert(styledWorldGuis, entry)
 	applyEntryTextScale(
@@ -562,9 +583,8 @@ end
 
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
-UiKit.onPaletteChanged(function()
-	applyPalette()
-end)
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local function styleName(part: BasePart)
 	for _, child in part:GetChildren() do

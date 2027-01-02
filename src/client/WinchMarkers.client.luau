@@ -31,7 +31,7 @@ local tags: {
 	{}
 
 local function tagPixelSize(): UDim2
-	local scale = UiKit.textScale()
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	return UDim2.fromOffset(math.ceil(BASE_TAG_WIDTH * scale), math.ceil(BASE_TAG_HEIGHT * scale))
 end
 
@@ -100,8 +100,8 @@ end
 
 local function applyTextScale()
 	local size = tagPixelSize()
-	local textPx = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
-	local maxPx = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
+	local textPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	local maxPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.TYPE_SCALE.HEADING))
 	for _, tag in tags do
 		tag.gui.Size = size
 		tag.label.TextSize = textPx
@@ -122,9 +122,8 @@ local function applyPalette()
 	end
 end
 
-UiKit.onPaletteChanged(function()
-	applyPalette()
-end)
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local function watch(folder: Instance)
 	for _, child in folder:GetChildren() do

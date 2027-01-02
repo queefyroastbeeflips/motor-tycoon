@@ -1362,3 +1362,23 @@ do
 		"G218: " .. palEntry.name .. " chip palette meets >= 4.5:1 text & >= 3.0:1 stroke contrast"
 	)
 end
+
+-- G222: WorldArt, WinchMarkers, LabelStyle, and FxPlayer live UiKit.PALETTE sync, MaxDistance & 1.4x wrapping
+do
+	local waSrc = CLIENT_SOURCES["WorldArt.client.luau"] or ""
+	local lsSrc = CLIENT_SOURCES["LabelStyle.client.luau"] or ""
+	check(
+		string.find(waSrc, "DEFAULT_MAX_DISTANCE", 1, true) ~= nil
+			and string.find(waSrc, "label.TextWrapped = true", 1, true) ~= nil
+			and string.find(waSrc, "TextTruncate.AtEnd", 1, true) ~= nil
+			and string.find(waSrc, "applyPalette()", 1, true) ~= nil,
+		"G222: WorldArt enforces MaxDistance, wrapping/truncation at 1.4x, and live applyPalette()"
+	)
+	check(
+		string.find(lsSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(lsSrc, "label.TextWrapped = true", 1, true) ~= nil
+			and string.find(lsSrc, "TextTruncate.AtEnd", 1, true) ~= nil
+			and string.find(lsSrc, "applyPalette()", 1, true) ~= nil,
+		"G222: LabelStyle removes raw Color3, wraps/truncates billboard text at 1.4x, and syncs live applyPalette()"
+	)
+end

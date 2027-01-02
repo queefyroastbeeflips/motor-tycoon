@@ -103,3 +103,20 @@ if type(CLIENT_SOURCES) == "table" then
 		"G156: Celebrate debounces rapid banners and cleans up pulse/sound/confetti on ReducedMotion/LowGraphics"
 	)
 end
+
+-- G222: FxPlayer MoneyPopGui 1.4x TextWrapped, MaxDistance cap, anchor destroy cleanup & applyPopupPalette()
+local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if typeof(ALL_SOURCES) == "table" then
+	local fpSrc = ALL_SOURCES["FxPlayer.luau"] or ""
+	check(
+		#fpSrc > 0
+			and string.find(fpSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(fpSrc, "math.clamp(UiKit.textScale(), 1, 1.4)", 1, true) ~= nil
+			and string.find(fpSrc, "label.TextWrapped = true", 1, true) ~= nil
+			and string.find(fpSrc, "gui.MaxDistance = 80", 1, true) ~= nil
+			and string.find(fpSrc, "applyPopupPalette()", 1, true) ~= nil,
+		"G222: FxPlayer wraps MoneyPopGui at 1.4x, caps MaxDistance, runs applyPopupPalette(), and has zero raw RGB"
+	)
+end

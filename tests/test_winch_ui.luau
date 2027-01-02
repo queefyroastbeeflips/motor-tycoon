@@ -71,4 +71,17 @@ do
 				.. palName
 		)
 	end
+
+	-- G222: WinchMarkers clamps 1.4x scale, enforces MAX_DISTANCE & live applyPalette() with zero raw RGB
+	if type(CLIENT_UI_SOURCES) == "table" then
+		local wmSrc = CLIENT_UI_SOURCES["WinchMarkers.client.luau"] or ""
+		check(
+			#wmSrc > 0
+				and string.find(wmSrc, "Color3.fromRGB", 1, true) == nil
+				and string.find(wmSrc, "math.clamp(UiKit.textScale(), 1, 1.4)", 1, true) ~= nil
+				and string.find(wmSrc, "gui.MaxDistance = MAX_DISTANCE", 1, true) ~= nil
+				and string.find(wmSrc, "applyPalette()", 1, true) ~= nil,
+			"G222: WinchMarkers clamps 1.4x billboard size, sets MAX_DISTANCE, syncs live applyPalette(), and has zero raw RGB"
+		)
+	end
 end

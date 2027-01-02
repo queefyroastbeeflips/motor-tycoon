@@ -141,7 +141,7 @@ local function spawnAnchor(pos: Vector3, ttl: number, maxAnchors: number): Part
 end
 
 local function popupBillboardSize(): UDim2
-	local scale = UiKit.textScale()
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	return UDim2.fromOffset(
 		math.ceil(POPUP_BASE_WIDTH * scale),
 		math.ceil(POPUP_BASE_HEIGHT * scale)
@@ -200,6 +200,7 @@ local function spawnMoneyBillboard(
 	label.BackgroundTransparency = 1
 	label.Font = UiKit.FONTS.TITLE
 	label.TextScaled = true
+	label.TextWrapped = true
 	label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextColor3 = colorOverride or pal.GOLD
@@ -431,6 +432,9 @@ function FxPlayer.clearAll()
 		if entry then
 			Motion.cancel(entry.gui)
 			Motion.cancel(entry.label)
+			if entry.gui.Parent then
+				entry.gui:Destroy()
+			end
 		end
 	end
 	for i = #activeAnchors, 1, -1 do
@@ -444,9 +448,8 @@ function FxPlayer.clearAll()
 end
 
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyPopupTextScale)
-UiKit.onPaletteChanged(function()
-	applyPopupPalette()
-end)
+applyPopupPalette()
+UiKit.onPaletteChanged(applyPopupPalette)
 
 local function purgeOnRestrictive()
 	local lowGraphics, reducedMotion = settingsState()

@@ -39,6 +39,8 @@ local function polish(label: TextLabel)
 	if label.Font == Enum.Font.SourceSans or label.Font == Enum.Font.Legacy then
 		label.Font = Enum.Font.GothamBold
 	end
+	label.TextWrapped = true
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	if not label.TextScaled then
 		local baseSize = math.max(UiKit.MIN_BODY_TEXT, label.TextSize)
 		label.TextSize = math.min(UiKit.fontSize(MAX_WORLD_TEXT_SIZE), UiKit.fontSize(baseSize))
@@ -78,6 +80,9 @@ local function polish(label: TextLabel)
 		if isInked then
 			label.BackgroundColor3 = UiKit.PALETTE.INK
 			label.BackgroundTransparency = math.min(label.BackgroundTransparency, 0.15)
+			if plainBlack(label.TextColor3) then
+				label.TextColor3 = UiKit.PALETTE.TEXT
+			end
 			table.insert(styledInkLabels, label)
 		end
 		if not label:FindFirstChildOfClass("UIStroke") then
@@ -105,7 +110,7 @@ local function polish(label: TextLabel)
 		end
 	end
 	if label.TextStrokeTransparency > 0.6 then
-		label.TextStrokeColor3 = Color3.new(0, 0, 0)
+		label.TextStrokeColor3 = UiKit.PALETTE.INK
 		label.TextStrokeTransparency = 0.6
 	end
 end
@@ -135,12 +140,15 @@ end
 
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
-UiKit.onPaletteChanged(function()
+local function applyPalette()
 	local pal = UiKit.PALETTE
 	for i = #styledInkLabels, 1, -1 do
 		local lbl = styledInkLabels[i]
 		if lbl.Parent then
 			lbl.BackgroundColor3 = pal.INK
+			if lbl.TextStrokeTransparency <= 0.61 then
+				lbl.TextStrokeColor3 = pal.INK
+			end
 		else
 			table.remove(styledInkLabels, i)
 		end
@@ -153,7 +161,10 @@ UiKit.onPaletteChanged(function()
 			table.remove(styledBorderStrokes, i)
 		end
 	end
-end)
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local function baseTextOf(label: TextLabel): string
 	local stored = label:GetAttribute("BaseLabelText")
