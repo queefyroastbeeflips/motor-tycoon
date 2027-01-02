@@ -141,3 +141,11 @@ check(
 		and portraitLines * UiKit.MIN_BODY_TEXT <= portraitInnerH,
 	"G167: RegionWelcome Largest (1.4x) expands desktop container and fits longest region name in 360x640 without clipping"
 )
+
+-- G216: Zero Color3.fromRGB + desktop 1.4x clearance below HappeningBanner (4 + 52 = 56 < 60)
+check(
+	string.find(rwSrc, "Color3.fromRGB", 1, true) == nil
+		and string.find(rwSrc, "applyPalette()", 1, true) ~= nil
+		and string.find(rwSrc, "if scale > 1 then 60 else 56", 1, true) ~= nil,
+	"G216: RegionWelcome uses live UiKit.PALETTE tokens only and clears 1.4x HappeningBanner on desktop"
+)

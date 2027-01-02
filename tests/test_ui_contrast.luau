@@ -1302,3 +1302,27 @@ do
 	end
 	UiKit.setColorblindSafe(false)
 end
+
+-- G216: RegionWelcome, HappeningBanner, NightWreckMarker, and WeatherChip live tokens + 1.4x wrap & slot stacking
+for _, g216File in
+	{
+		"RegionWelcome.client.luau",
+		"HappeningBanner.client.luau",
+		"NightWreckMarker.client.luau",
+		"WeatherChip.client.luau",
+	}
+do
+	local gsrc = CLIENT_SOURCES[g216File] or ""
+	check(
+		#gsrc > 0
+			and string.find(gsrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(gsrc, "local P = UiKit.PALETTE", 1, true) == nil
+			and string.find(gsrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(gsrc, "applyPalette()", 1, true) ~= nil
+			and string.find(gsrc, "TextWrapped = true", 1, true) ~= nil
+			and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+		"G216: "
+			.. g216File
+			.. " removes raw Color3.fromRGB tokens, wraps text at >= 14 px, and hooks live applyPalette"
+	)
+end

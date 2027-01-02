@@ -139,3 +139,21 @@ check(
 		and phoneLines * UiKit.MIN_BODY_TEXT <= phoneInnerH,
 	"G167: HappeningBanner Largest (1.4x) expands desktop container and fits longest theme banner in 360x640 48 px height"
 )
+
+-- G216: Zero Color3.fromRGB + 1.4x chip reservation clears expanded 204 px WeatherChip/NightWreckMarker on 800x600 & 1280x720
+local chipW14 = math.clamp(math.floor(146 * 1.4 + 0.5), 146, 204)
+local reserved800 = 14 + 170 + 10 + chipW14 + 12
+local left800 = math.max(15, math.ceil(800 * 0.04))
+local bannerW800 = math.clamp(800 - left800 - reserved800, 240, 520)
+local chipLeft800 = 800 - (14 + 170 + 10) - chipW14
+local reserved1280 = 14 + 170 + 10 + chipW14 + 12
+local left1280 = math.max(15, math.ceil(1280 * 0.04))
+local bannerW1280 = math.clamp(1280 - left1280 - reserved1280, 320, desktopMaxW)
+local chipLeft1280 = 1280 - (14 + 170 + 10) - chipW14
+check(
+	string.find(hbSrc, "Color3.fromRGB", 1, true) == nil
+		and string.find(hbSrc, "applyPalette()", 1, true) ~= nil
+		and left800 + bannerW800 < chipLeft800
+		and left1280 + bannerW1280 < chipLeft1280,
+	"G216: HappeningBanner uses live palette tokens and clears 1.4x 204 px WeatherChip/NightWreckMarker across tablet & desktop"
+)

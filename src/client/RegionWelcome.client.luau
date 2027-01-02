@@ -65,6 +65,7 @@ local function applyPalette()
 	stroke.Color = pal.GOLD
 end
 
+applyPalette()
 UiKit.onPaletteChanged(applyPalette)
 
 do
@@ -109,10 +110,11 @@ do
 		else
 			local maxW = math.clamp(math.round(420 * (0.7 + 0.3 * scale)), 420, 480)
 			local bannerH = math.clamp(math.round(40 * scale), 40, 56)
+			local topY = if scale > 1 then 60 else 56
 			pad.PaddingTop = UDim.new(0, 4)
 			pad.PaddingBottom = UDim.new(0, 4)
 			label.AnchorPoint = Vector2.new(0.5, 0)
-			label.Position = UDim2.new(0.5, 0, 0, 52)
+			label.Position = UDim2.new(0.5, 0, 0, topY)
 			label.Size = UDim2.new(0.8, 0, 0, bannerH)
 			limit.MaxSize = Vector2.new(maxW, 56)
 		end

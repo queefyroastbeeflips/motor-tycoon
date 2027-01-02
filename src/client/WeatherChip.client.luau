@@ -24,6 +24,7 @@ label.BackgroundTransparency = 0.18
 label.TextColor3 = UiKit.PALETTE.TEXT
 label.Font = UiKit.FONTS.BOLD
 label.TextSize = UiKit.MIN_BODY_TEXT
+label.TextWrapped = true
 label.TextScaled = true
 label.TextTruncate = Enum.TextTruncate.AtEnd
 label.Active = false
@@ -70,6 +71,9 @@ local function updateLayout()
 		else math.clamp(math.floor(146 * scale + 0.5), 146, 204)
 	local chipH = math.clamp(math.floor(28 * (0.75 + 0.25 * scale) + 0.5), 28, 30)
 	local maxPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+	local padY = if scale > 1 then 1 else 2
+	pad.PaddingTop = UDim.new(0, padY)
+	pad.PaddingBottom = UDim.new(0, padY)
 	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	textLimit.MaxTextSize = maxPx
 	label.TextSize = maxPx

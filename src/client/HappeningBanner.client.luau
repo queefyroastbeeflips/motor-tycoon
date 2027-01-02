@@ -64,6 +64,7 @@ local function applyPalette()
 	stroke.Color = pal.GOLD
 end
 
+applyPalette()
 UiKit.onPaletteChanged(applyPalette)
 
 do
@@ -74,6 +75,10 @@ do
 		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 		local isPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		local minimapSize = if view.Y < 500 then 100 elseif isPhone or view.X < 500 then 120 else 170
+		local chipW = if view.X < 520 or view.Y < 500
+			then 146
+			else math.clamp(math.floor(146 * scale + 0.5), 146, 204)
+		local rightReserved = 14 + minimapSize + 10 + chipW + 12
 		local maxTextPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		textLimit.MaxTextSize = maxTextPx
@@ -90,7 +95,6 @@ do
 			limit.MaxSize = Vector2.new(bannerW, 48)
 		elseif view.X < 1220 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
-			local rightReserved = 14 + minimapSize + 10 + 146 + 12
 			local bannerW = math.clamp(view.X - leftMargin - rightReserved, 240, 520)
 			local bannerH = if scale > 1 then 48 else 44
 			pad.PaddingTop = UDim.new(0, 2)
@@ -104,10 +108,19 @@ do
 			local bannerH = math.clamp(math.round(40 * scale), 40, 52)
 			pad.PaddingTop = UDim.new(0, 3)
 			pad.PaddingBottom = UDim.new(0, 3)
-			label.AnchorPoint = Vector2.new(0.5, 0)
-			label.Position = UDim2.new(0.5, 0, 0, 4)
-			label.Size = UDim2.new(0.9, 0, 0, bannerH)
-			limit.MaxSize = Vector2.new(maxW, 52)
+			if view.X * 0.5 + maxW * 0.5 > view.X - rightReserved then
+				local leftMargin = math.max(15, math.ceil(view.X * 0.04))
+				local bannerW = math.clamp(view.X - leftMargin - rightReserved, 320, maxW)
+				label.AnchorPoint = Vector2.new(0, 0)
+				label.Position = UDim2.fromOffset(leftMargin, 4)
+				label.Size = UDim2.fromOffset(bannerW, bannerH)
+				limit.MaxSize = Vector2.new(bannerW, 52)
+			else
+				label.AnchorPoint = Vector2.new(0.5, 0)
+				label.Position = UDim2.new(0.5, 0, 0, 4)
+				label.Size = UDim2.new(0.9, 0, 0, bannerH)
+				limit.MaxSize = Vector2.new(maxW, 52)
+			end
 		end
 	end
 	local function bindCamera(camera: Camera?)
