@@ -52,16 +52,14 @@ number.Position = UDim2.fromOffset(10, 3)
 number.Size = UDim2.fromOffset(44, 28)
 number.TextXAlignment = Enum.TextXAlignment.Right
 
-local unit =
-	words(F.BOLD, math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.GOLD)
+local unit = words(F.BOLD, math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.GOLD)
 unit.Position = UDim2.fromOffset(58, 9)
 unit.Size = UDim2.fromOffset(36, 18)
 unit.TextXAlignment = Enum.TextXAlignment.Left
 unit.TextTruncate = Enum.TextTruncate.AtEnd
 unit.Text = "MPH"
 
-local state =
-	words(F.BOLD, math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.MUTED)
+local state = words(F.BOLD, math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14)), UiKit.PALETTE.MUTED)
 state.Position = UDim2.fromOffset(94, 9)
 state.Size = UDim2.fromOffset(48, 18)
 state.TextXAlignment = Enum.TextXAlignment.Right
@@ -93,7 +91,7 @@ end
 
 local function applyTextScale()
 	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
-	local minLabelPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local minLabelPx = UiKit.MIN_BODY_TEXT
 	local numPx = math.clamp(UiKit.fontSize(22), 22, 28)
 	local bodyPx = math.clamp(UiKit.fontSize(minLabelPx), minLabelPx, 18)
 	local panelW = math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 180)

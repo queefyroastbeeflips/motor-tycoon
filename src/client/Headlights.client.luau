@@ -171,7 +171,7 @@ button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 18)
+button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 18)
 button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = Strings.t("HEADLIGHTS_BTN")
 button.Visible = false
@@ -217,7 +217,7 @@ local function layoutTouchButtons()
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
 	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local compactTouch = UserInputService.TouchEnabled and viewport.Y < 500
-	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local minText = UiKit.MIN_BODY_TEXT
 	local textPx = math.clamp(UiKit.fontSize(15), minText, 21)
 	local btnW = math.clamp(math.floor(64 * (0.65 + 0.35 * scale) + 0.5), 64, 74)
 	local btnH = math.clamp(math.floor(44 * (0.75 + 0.25 * scale) + 0.5), 44, 48)

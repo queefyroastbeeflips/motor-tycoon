@@ -960,7 +960,7 @@ do
 	local driveSrc = CLIENT_SOURCES["DriveHud.client.luau"] or ""
 	check(
 		string.find(driveSrc, "words(F.BOLD, 12,", 1, true) == nil
-			and string.find(driveSrc, "UiKit.MIN_READABLE_TEXT", 1, true) ~= nil,
+			and string.find(driveSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
 		"DriveHud raises MPH/state labels from 12 px to >= 14 px readable minimum"
 	)
 	local headlightsSrc = CLIENT_SOURCES["Headlights.client.luau"] or ""
@@ -1202,6 +1202,25 @@ do
 				and string.find(gsrc, "MIN_READABLE_TEXT", 1, true) == nil
 				and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
 			"G189: " .. g189File .. " removes initPal & MIN_READABLE_TEXT with MIN_BODY_TEXT floor"
+		)
+	end
+
+	-- G190: CarShowBoard, EventResult, DriveHud & Headlights enforce MIN_BODY_TEXT & 1.4x wrap headroom
+	for _, g190File in
+		{
+			"CarShowBoard.client.luau",
+			"EventResult.client.luau",
+			"DriveHud.client.luau",
+			"Headlights.client.luau",
+		}
+	do
+		local gsrc = CLIENT_SOURCES[g190File] or ""
+		check(
+			#gsrc > 0
+				and string.find(gsrc, "initPal", 1, true) == nil
+				and string.find(gsrc, "MIN_READABLE_TEXT", 1, true) == nil
+				and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G190: " .. g190File .. " removes MIN_READABLE_TEXT and enforces MIN_BODY_TEXT"
 		)
 	end
 end

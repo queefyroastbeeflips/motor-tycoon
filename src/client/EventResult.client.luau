@@ -23,7 +23,7 @@ label.Position = UDim2.new(1, -14, 0, Helper.rightBoardOffsetY(1280, 720, isPhon
 label.Size = UDim2.fromOffset(200, 72)
 label.BackgroundTransparency = 0.18
 label.Font = UiKit.FONTS.BODY
-label.TextSize = UiKit.MIN_READABLE_TEXT
+label.TextSize = UiKit.MIN_BODY_TEXT
 label.TextWrapped = true
 label.TextXAlignment = Enum.TextXAlignment.Left
 label.TextYAlignment = Enum.TextYAlignment.Top
@@ -74,8 +74,8 @@ local function updatePosition()
 			end
 		end
 	end
-	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.5
-	local minH = math.round(72 * scaleFactor)
+	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.75
+	local minH = math.round(80 * scaleFactor)
 	local selfH = math.max(minH, label.AbsoluteSize.Y)
 	local offsetX, topY, boardW = Helper.rightBoardPlacement(
 		vx,
@@ -91,7 +91,7 @@ local function updatePosition()
 end
 
 local function applyTextScale()
-	label.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+	label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
 	updatePosition()
 end
 
