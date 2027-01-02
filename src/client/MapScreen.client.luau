@@ -178,7 +178,9 @@ local canvas = Instance.new("Frame")
 canvas.Name = "Canvas"
 canvas.Position = UDim2.fromOffset(12, 12)
 canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
-canvas.BackgroundColor3 = Color3.fromRGB(104, 122, 86)
+canvas.BackgroundColor3 = if UiKit.isColorblindSafe()
+	then Color3.fromRGB(82, 108, 126)
+	else Color3.fromRGB(104, 122, 86)
 canvas.ClipsDescendants = true
 canvas.Parent = panel
 Instance.new("UICorner", canvas).CornerRadius = UDim.new(0, 6)
@@ -218,7 +220,7 @@ local function createLockGlyph(
 	shackle.Parent = holder
 	Instance.new("UICorner", shackle).CornerRadius = UDim.new(1, 0)
 	local shackleStroke = Instance.new("UIStroke")
-	shackleStroke.Color = Color3.fromRGB(235, 240, 248)
+	shackleStroke.Color = UiKit.PALETTE.TEXT
 	shackleStroke.Thickness = math.max(1.5, math.floor(sizePx * 0.14))
 	shackleStroke.Parent = shackle
 
@@ -582,7 +584,7 @@ local function build()
 			pin.Position = UDim2.fromOffset(at.X, at.Y)
 			pin.Size = UDim2.fromOffset(7, 7)
 			pin.Rotation = 45
-			pin.BackgroundColor3 = Color3.fromRGB(96, 200, 255)
+			pin.BackgroundColor3 = UiKit.PALETTE.INFO_TEXT
 			pin.BorderSizePixel = 0
 			pin.ZIndex = 5
 			pin.Parent = canvas
@@ -641,12 +643,12 @@ local dot = Instance.new("Frame")
 dot.Name = "YouDot"
 dot.AnchorPoint = Vector2.new(0.5, 0.5)
 dot.Size = UDim2.fromOffset(12, 12)
-dot.BackgroundColor3 = Color3.fromRGB(255, 80, 60)
+dot.BackgroundColor3 = UiKit.PALETTE.ERROR
 dot.ZIndex = 10
 dot.Parent = canvas
 Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 local dotStroke = Instance.new("UIStroke")
-dotStroke.Color = UiKit.PALETTE.TEXT
+dotStroke.Color = UiKit.PALETTE.INK
 dotStroke.Thickness = 2
 dotStroke.Parent = dot
 
@@ -842,7 +844,7 @@ for i = 1, MAX_WRECK_PINS do
 	wd.Name = "WreckMarker_" .. i
 	wd.AnchorPoint = Vector2.new(0.5, 0.5)
 	wd.Size = UDim2.fromOffset(6, 6)
-	wd.BackgroundColor3 = Color3.fromRGB(200, 204, 212)
+	wd.BackgroundColor3 = UiKit.PALETTE.MUTED
 	wd.BorderSizePixel = 0
 	wd.Visible = false
 	wd.ZIndex = 7
@@ -962,6 +964,9 @@ legendScrollLayout.FillDirection = Enum.FillDirection.Vertical
 legendScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
 legendScrollLayout.Padding = UDim.new(0, 6)
 legendScrollLayout.Parent = legendScroll
+local legendScrollPad = Instance.new("UIPadding")
+legendScrollPad.PaddingBottom = UDim.new(0, 12)
+legendScrollPad.Parent = legendScroll
 
 local filterContainer = Instance.new("Frame")
 filterContainer.Name = "PinFilters"
@@ -1086,7 +1091,7 @@ local function createLegendSwatch(
 		bar.Parent = box
 		Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 2)
 	elseif item.kind == "zone" then
-		box.BackgroundColor3 = Color3.fromRGB(92, 128, 76)
+		box.BackgroundColor3 = UiKit.PALETTE.GREEN
 		local band = Instance.new("Frame")
 		band.Size = UDim2.new(1, 0, 0, 4)
 		band.BackgroundColor3 = item.swatchColor
@@ -1336,7 +1341,7 @@ local function layoutPanel()
 	legendHeader.Size = UDim2.new(1, -78, 0, legHeaderH)
 	local scrollTopY = math.max(48, 24 + legHeaderH)
 	legendScroll.Position = UDim2.fromOffset(8, scrollTopY)
-	legendScroll.Size = UDim2.new(1, -16, 1, -(scrollTopY + 6))
+	legendScroll.Size = UDim2.new(1, -16, 1, -(scrollTopY + 12))
 	resetFiltersBtn.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 17)
 	keyHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	keyHeader.Size = UDim2.new(1, 0, 0, keyHeaderH)
@@ -1368,7 +1373,9 @@ local function layoutPanel()
 		end
 		filterH = filterCount * filterBtnH + math.max(0, filterCount - 1) * 4
 
-		local rowH = math.max(26, legendLblPx + 10)
+		local scaleText = math.clamp(UiKit.textScale(), 1, 1.4)
+		local rowH =
+			math.max(28, math.ceil(legendLblPx * (if scaleText > 1.05 then 2.1 else 1.3) + 8))
 		for _, row in legendRows do
 			row.Size = UDim2.new(1, 0, 0, rowH)
 		end
@@ -1398,7 +1405,7 @@ local function layoutPanel()
 	legendList.Size = UDim2.new(1, 0, 0, legendH)
 	local storyH = if storyRow.Visible then storyRow.Size.Y.Offset + 6 else 0
 	legendScroll.CanvasSize =
-		UDim2.fromOffset(0, filterH + 6 + keyHeaderH + 6 + legendH + storyH + 6)
+		UDim2.fromOffset(0, filterH + 6 + keyHeaderH + 6 + legendH + storyH + 12)
 	if sizeChanged and built and refreshAfterResize then
 		refreshAfterResize()
 	end
@@ -1610,9 +1617,7 @@ local function updateWreckDots()
 						math.clamp(at.Y, 0, MAP_SIZE)
 					)
 					wd.Size = if rare then UDim2.fromOffset(8, 8) else UDim2.fromOffset(6, 6)
-					wd.BackgroundColor3 = if rare
-						then UiKit.PALETTE.GOLD
-						else Color3.fromRGB(200, 204, 212)
+					wd.BackgroundColor3 = if rare then UiKit.PALETTE.GOLD else UiKit.PALETTE.MUTED
 					wd.Visible = true
 				end
 			end
@@ -1824,8 +1829,12 @@ local function applyPalette()
 	buttonStroke.Color = pal.INFO_TEXT
 	panel.BackgroundColor3 = pal.INK
 	panelStroke.Color = pal.ROW
+	canvas.BackgroundColor3 = if UiKit.isColorblindSafe()
+		then Color3.fromRGB(82, 108, 126)
+		else Color3.fromRGB(104, 122, 86)
 	title.TextColor3 = pal.MUTED
-	dotStroke.Color = pal.TEXT
+	dot.BackgroundColor3 = pal.ERROR
+	dotStroke.Color = pal.INK
 	legendToggle.BackgroundColor3 = if legendOpen then pal.ROW_ACTIVE else pal.ROW
 	legendToggle.TextColor3 = pal.TEXT
 	legendToggleStroke.Color = if legendOpen then pal.GOLD else pal.INFO_TEXT
@@ -1858,7 +1867,9 @@ local function applyPalette()
 	for _, rowUi in legendRowUis do
 		rowUi.row.BackgroundColor3 = pal.CARD
 		rowUi.label.TextColor3 = pal.TEXT
-		if rowUi.kind ~= "zone" and rowUi.kind ~= "locked" then
+		if rowUi.kind == "zone" then
+			rowUi.swatchBox.BackgroundColor3 = pal.GREEN
+		elseif rowUi.kind ~= "locked" then
 			rowUi.swatchBox.BackgroundColor3 = pal.CARD
 		end
 		if rowUi.dotStroke then
@@ -1906,6 +1917,7 @@ end)
 local function toggle()
 	panel.Visible = not panel.Visible
 	if panel.Visible then
+		legendScroll.CanvasPosition = Vector2.zero
 		pinFilters = MapZones.getSessionFilters(player)
 		updateFilterButtons()
 		if not built or builtOpen ~= (Workspace:GetAttribute("FrontierOpen") == true) then

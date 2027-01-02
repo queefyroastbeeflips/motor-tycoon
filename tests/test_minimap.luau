@@ -554,4 +554,39 @@ do
 		UiKit.contrastRatioRgb(palSpec.rgb.INK, MapZones.LOCKED_OVERLAY.borderRgb) >= 4.5,
 		"G199: Minimap frontierDot ! INK on borderColor contrast >= 4.5:1 (" .. palSpec.name .. ")"
 	)
+	check(
+		UiKit.contrastRatioRgb(palSpec.rgb.MUTED, palSpec.rgb.INK) >= 4.5,
+		"G214: Minimap wreck dot MUTED on INK contrast >= 4.5:1 (" .. palSpec.name .. ")"
+	)
+end
+
+-- G214: Minimap wildColor & MapScreen raw Color3 cleanup / 1.4x legend scroll headroom
+do
+	local clientSources = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+		or _G.CLIENT_UI_SOURCES
+		or CLIENT_UI_SOURCES
+	if type(clientSources) == "table" then
+		local minimapSrc = clientSources["Minimap.client.luau"] or ""
+		local mapSrc = clientSources["MapScreen.client.luau"] or ""
+		check(
+			string.find(minimapSrc, "wildColor", 1, true) ~= nil
+				and string.find(minimapSrc, "Color3.fromRGB(170, 170, 175)", 1, true) == nil
+				and string.find(minimapSrc, "Color3.fromRGB(28, 32, 42)", 1, true) == nil,
+			"G214: Minimap replaces raw ring/wreck colors with UiKit tokens and colorblind-safe wildColor()"
+		)
+		check(
+			string.find(mapSrc, "Color3.fromRGB(255, 80, 60)", 1, true) == nil
+				and string.find(mapSrc, "Color3.fromRGB(92, 128, 76)", 1, true) == nil
+				and string.find(mapSrc, "Color3.fromRGB(200, 204, 212)", 1, true) == nil
+				and string.find(mapSrc, "dot.BackgroundColor3 = pal.ERROR", 1, true) ~= nil
+				and string.find(
+						mapSrc,
+						"legendScrollPad.PaddingBottom = UDim.new(0, 12)",
+						1,
+						true
+					)
+					~= nil,
+			"G214: MapScreen updates YouDot/open-legend/canvas via live palette tokens and adds 12 px legend scroll headroom"
+		)
+	end
 end

@@ -38,7 +38,12 @@ end
 
 local SIZE = currentSize()
 local initialClearance = MapZones.minimapClearance(SIZE)
-local WILD_COLOR = Color3.fromRGB(140, 156, 108)
+
+local function wildColor(): Color3
+	return if UiKit.isColorblindSafe()
+		then Color3.fromRGB(110, 146, 178)
+		else Color3.fromRGB(140, 156, 108)
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Minimap"
@@ -52,7 +57,7 @@ ring.AutoButtonColor = false
 ring.AnchorPoint = Vector2.new(1, 0)
 ring.Position = UDim2.new(1, -14, 0, 14)
 ring.Size = UDim2.fromOffset(SIZE, SIZE)
-ring.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
+ring.BackgroundColor3 = UiKit.PALETTE.INK
 ring.BackgroundTransparency = 0.15
 ring.ClipsDescendants = true
 ring.Parent = gui
@@ -92,7 +97,7 @@ zoneBadge.ZIndex = 5
 zoneBadge.Parent = ring
 Instance.new("UICorner", zoneBadge).CornerRadius = UDim.new(1, 0)
 local zoneStroke = Instance.new("UIStroke")
-zoneStroke.Color = WILD_COLOR
+zoneStroke.Color = wildColor()
 zoneStroke.Thickness = 1
 zoneStroke.Transparency = 0.35
 zoneStroke.Parent = zoneBadge
@@ -102,7 +107,7 @@ zoneDot.Name = "ZoneDot"
 zoneDot.AnchorPoint = Vector2.new(0, 0.5)
 zoneDot.Position = UDim2.new(0, 5, 0.5, 0)
 zoneDot.Size = UDim2.fromOffset(6, 6)
-zoneDot.BackgroundColor3 = WILD_COLOR
+zoneDot.BackgroundColor3 = wildColor()
 zoneDot.BorderSizePixel = 0
 zoneDot.ZIndex = 6
 zoneDot.Parent = zoneBadge
@@ -280,7 +285,7 @@ barnScale.Name = "BarnScale"
 barnScale.Parent = barnIcon
 local dots: { GuiObject } = {}
 for i = 1, Minimap.MAX_DOTS do
-	dots[i] = marker("Wreck" .. i, 6, Color3.fromRGB(170, 170, 175), nil, 3)
+	dots[i] = marker("Wreck" .. i, 6, UiKit.PALETTE.MUTED, nil, 3)
 end
 local MAX_RESCUES = 8
 local rescueIcons: { GuiObject } = {}
@@ -435,9 +440,10 @@ local function updateZoneAccent(from: Vector3)
 		zoneDot.BackgroundColor3 = accent
 		zoneLabel.Text = if SIZE <= 105 then zone.shortTag else region.name
 	else
+		local wild = wildColor()
 		edge.Color = pal.GOLD
-		zoneStroke.Color = WILD_COLOR
-		zoneDot.BackgroundColor3 = WILD_COLOR
+		zoneStroke.Color = wild
+		zoneDot.BackgroundColor3 = wild
 		zoneLabel.Text = if SIZE <= 105 then "Wild" else "Open Country"
 	end
 
@@ -500,6 +506,9 @@ local function applyPalette()
 	styleTextMarker(pinIcon, pal.GOLD, pal.INK)
 	for _, icon in rescueIcons do
 		styleTextMarker(icon, pal.WARN_TEXT, pal.INK)
+	end
+	for _, dIcon in dots do
+		dIcon.BackgroundColor3 = pal.MUTED
 	end
 	if lastFrom then
 		updateZoneAccent(lastFrom)
@@ -635,11 +644,12 @@ while true do
 		return Vector3.new(w.p.X - from.X, 0, w.p.Z - from.Z).Magnitude
 	end)
 	local goldColor = UiKit.PALETTE.GOLD
+	local mutedColor = UiKit.PALETTE.MUTED
 	for i, icon in dots do
 		local w = near[i]
 		put(icon, from, if w then w.p else nil)
 		if w then
-			icon.BackgroundColor3 = if w.rare then goldColor else Color3.fromRGB(170, 170, 175)
+			icon.BackgroundColor3 = if w.rare then goldColor else mutedColor
 			icon.Size = if w.rare then UDim2.fromOffset(9, 9) else UDim2.fromOffset(6, 6)
 		end
 	end

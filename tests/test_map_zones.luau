@@ -692,4 +692,10 @@ do
 		)
 	end
 	check(string.find(mapSrc, "MapZones", 1, true) ~= nil, "G185: MapScreen consumes MapZones")
+	check(
+		string.find(mapSrc, "rowUi.swatchBox.BackgroundColor3 = pal.GREEN", 1, true) ~= nil
+			and string.find(mapSrc, "legendScroll.CanvasPosition = Vector2.zero", 1, true)
+				~= nil,
+		"G214: MapScreen refreshes open-region legend swatch on Colorblind toggle and resets LegendScroll on open"
+	)
 end
