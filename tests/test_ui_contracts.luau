@@ -1672,4 +1672,26 @@ if type(CLIENT_SOURCES) == "table" then
 			"G182: enforces UiKit.MIN_BODY_TEXT floor in " .. fname
 		)
 	end
+
+	-- 26. G183: StatsUi, RouteUi, and TruckHelp remove MIN_READABLE_TEXT & initPal and wrap at 1.4x.
+	for _, fname in { "StatsUi.client.luau", "RouteUi.client.luau", "TruckHelp.client.luau" } do
+		local src = CLIENT_SOURCES[fname] or ""
+		check(#src > 0, "G183: loaded " .. fname)
+		check(
+			string.find(src, "MIN_READABLE_TEXT", 1, true) == nil,
+			"G183: no MIN_READABLE_TEXT (11 px) in " .. fname
+		)
+		check(
+			string.find(src, "initPal", 1, true) == nil,
+			"G183: no load-time initPal cache in " .. fname
+		)
+		check(
+			string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+			"G183: UiKit.onPaletteChanged wired in " .. fname
+		)
+		check(
+			string.find(src, "TextWrapped = true", 1, true) ~= nil,
+			"G183: PreferredTextSize 1.4x wrapping enabled in " .. fname
+		)
+	end
 end

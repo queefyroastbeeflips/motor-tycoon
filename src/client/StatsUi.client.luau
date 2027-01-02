@@ -135,7 +135,7 @@ titleLabel.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = titleLabel
 end
 
@@ -162,7 +162,7 @@ stats.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = stats
 end
 
@@ -189,7 +189,7 @@ local function makeTabButton(name: string, labelText: string, pos: UDim2): TextB
 	round(tabBtn, 8)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 16
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = tabBtn
 	UiKit.wireFeedback(tabBtn, "toggle")
 	return tabBtn
@@ -289,8 +289,8 @@ do
 	label.Text = caption
 	label.Parent = card
 	local captionLimit = Instance.new("UITextSizeConstraint")
-	captionLimit.MaxTextSize = UiKit.MIN_READABLE_TEXT
-	captionLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	captionLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+	captionLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	captionLimit.Parent = label
 	table.insert(cardFrames, card)
 	table.insert(cardValues, value)
@@ -328,7 +328,7 @@ seasonHeaderLabel.TextScaled = true
 do
 	local hdrLimit = Instance.new("UITextSizeConstraint")
 	hdrLimit.MaxTextSize = 14
-	hdrLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	hdrLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	hdrLimit.Parent = seasonHeaderLabel
 end
 
@@ -410,13 +410,8 @@ for idx, skill in SkillRanks.SKILLS do
 	sTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	sTitle.Text = skill.name
 
-	local sCount = text(
-		row,
-		UDim2.new(0.45, -12, 0, 20),
-		UDim2.new(0.55, 2, 0, 4),
-		UiKit.MIN_READABLE_TEXT,
-		false
-	)
+	local sCount =
+		text(row, UDim2.new(0.45, -12, 0, 20), UDim2.new(0.55, 2, 0, 4), UiKit.MIN_BODY_TEXT, false)
 	sCount.TextXAlignment = Enum.TextXAlignment.Right
 	sCount.TextColor3 = pal.MUTED
 	sCount.TextTruncate = Enum.TextTruncate.AtEnd
@@ -580,7 +575,7 @@ badgeSummaryText.TextScaled = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = badgeSummaryText
 end
 
@@ -629,8 +624,8 @@ local function applyBadgeGridMetrics()
 	local viewportWidth = if camera then camera.ViewportSize.X else 1280
 	local metrics = BadgeHelper.gridMetrics(viewportWidth)
 	local scaledCellH = math.max(
-		metrics.cellHeight,
-		math.floor(metrics.cellHeight * math.max(1, UiKit.textScale() * 0.85) + 0.5)
+		metrics.cellHeight + 12,
+		math.floor(metrics.cellHeight * math.max(1, UiKit.textScale()) + 0.5)
 	)
 	badgeGrid.CellPadding = UDim2.fromOffset(metrics.padding, metrics.padding)
 	badgeGrid.CellSize = UDim2.new(1 / metrics.columns, -metrics.padding, 0, scaledCellH)
@@ -742,7 +737,7 @@ local function showBadgeToast(key: string)
 		tagLbl.Parent = emblem
 		local tagLim = Instance.new("UITextSizeConstraint")
 		tagLim.MaxTextSize = 15
-		tagLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		tagLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		tagLim.Parent = tagLbl
 	end
 
@@ -752,23 +747,19 @@ local function showBadgeToast(key: string)
 	toastTitle.Text = payload.title
 	local ttLim = Instance.new("UITextSizeConstraint")
 	ttLim.MaxTextSize = 14
-	ttLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ttLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	ttLim.Parent = toastTitle
 
-	local toastSub = text(
-		banner,
-		UDim2.new(1, -64, 0, 22),
-		UDim2.fromOffset(56, 26),
-		UiKit.MIN_READABLE_TEXT,
-		false
-	)
+	local toastSub =
+		text(banner, UDim2.new(1, -64, 0, 22), UDim2.fromOffset(56, 26), UiKit.MIN_BODY_TEXT, false)
 	toastSub.TextColor3 = pal.TEXT
 	toastSub.TextScaled = true
+	toastSub.TextWrapped = true
 	toastSub.TextTruncate = Enum.TextTruncate.AtEnd
 	toastSub.Text = payload.subtitle
 	local tsLim = Instance.new("UITextSizeConstraint")
-	tsLim.MaxTextSize = UiKit.MIN_READABLE_TEXT
-	tsLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	tsLim.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+	tsLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	tsLim.Parent = toastSub
 
 	if not Motion.isReduced(player) then
@@ -987,16 +978,11 @@ local function addBadgeStateCard(descriptor: BadgeHelper.StateDescriptor)
 	heading.Text = descriptor.title
 	local hLim = Instance.new("UITextSizeConstraint")
 	hLim.MaxTextSize = 15
-	hLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	hLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	hLim.Parent = heading
 
-	local detail = text(
-		card,
-		UDim2.new(1, -20, 0, 36),
-		UDim2.fromOffset(10, 32),
-		UiKit.MIN_READABLE_TEXT,
-		false
-	)
+	local detail =
+		text(card, UDim2.new(1, -20, 0, 36), UDim2.fromOffset(10, 32), UiKit.MIN_BODY_TEXT, false)
 	detail.TextXAlignment = Enum.TextXAlignment.Center
 	detail.TextColor3 = pal.MUTED
 	detail.TextWrapped = true
@@ -1080,7 +1066,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		emblem.Parent = iconBox
 		local embLim = Instance.new("UITextSizeConstraint")
 		embLim.MaxTextSize = math.max(16, UiKit.fontSize(16))
-		embLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+		embLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		embLim.Parent = emblem
 	end
 
@@ -1089,7 +1075,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		lockPill.Name = "LockIndicator"
 		lockPill.AnchorPoint = Vector2.new(1, 0)
 		lockPill.Position = UDim2.new(1, -5, 0, 5)
-		lockPill.Size = UDim2.fromOffset(42, 14)
+		lockPill.Size = UDim2.fromOffset(50, 18)
 		lockPill.BackgroundColor3 = pal.INK
 		lockPill.BackgroundTransparency = 0.1
 		lockPill.Font = F.BOLD
@@ -1101,24 +1087,26 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		round(lockPill, 4)
 		addStroke(lockPill, vis.frameColor, 1, 0.4)
 		local lockLim = Instance.new("UITextSizeConstraint")
-		lockLim.MaxTextSize = math.max(10, math.min(14, UiKit.fontSize(10)))
-		lockLim.MinTextSize = 8
+		lockLim.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+		lockLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		lockLim.Parent = lockPill
 	end
 
 	local nameLbl =
-		text(card, UDim2.new(1, -10, 0, 18), UDim2.fromOffset(5, 55), UiKit.MIN_READABLE_TEXT, true)
+		text(card, UDim2.new(1, -10, 0, 20), UDim2.fromOffset(5, 55), UiKit.MIN_BODY_TEXT, true)
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Center
 	nameLbl.TextColor3 = vis.titleColor
+	nameLbl.TextWrapped = true
 	nameLbl.TextScaled = true
 	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLbl.Text = meta.title
 	local nameLim = Instance.new("UITextSizeConstraint")
-	nameLim.MaxTextSize = math.max(UiKit.MIN_READABLE_TEXT, UiKit.fontSize(UiKit.MIN_READABLE_TEXT))
-	nameLim.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nameLim.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	nameLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	nameLim.Parent = nameLbl
 
-	local descLbl = text(card, UDim2.new(1, -10, 0, 26), UDim2.fromOffset(5, 74), 11, false)
+	local descLbl =
+		text(card, UDim2.new(1, -10, 0, 30), UDim2.fromOffset(5, 76), UiKit.MIN_BODY_TEXT, false)
 	descLbl.TextXAlignment = Enum.TextXAlignment.Center
 	descLbl.TextColor3 = pal.MUTED
 	descLbl.TextWrapped = true
@@ -1126,13 +1114,14 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	descLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	descLbl.Text = meta.description
 	local descLim = Instance.new("UITextSizeConstraint")
-	descLim.MaxTextSize = math.max(11, math.min(16, UiKit.fontSize(11)))
-	descLim.MinTextSize = 9
+	descLim.MaxTextSize =
+		math.max(UiKit.MIN_BODY_TEXT, math.min(18, UiKit.fontSize(UiKit.MIN_BODY_TEXT)))
+	descLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	descLim.Parent = descLbl
 
 	local track = Instance.new("Frame")
 	track.AnchorPoint = Vector2.new(0, 1)
-	track.Position = UDim2.new(0, 8, 1, -20)
+	track.Position = UDim2.new(0, 8, 1, -24)
 	track.Size = UDim2.new(1, -16, 0, 6)
 	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
@@ -1146,14 +1135,21 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	fill.Parent = track
 	round(fill, 3)
 
-	local progLbl = text(card, UDim2.new(1, -12, 0, 14), UDim2.new(0, 6, 1, -17), 11, detail.earned)
+	local progLbl = text(
+		card,
+		UDim2.new(1, -12, 0, 18),
+		UDim2.new(0, 6, 1, -20),
+		UiKit.MIN_BODY_TEXT,
+		detail.earned
+	)
 	progLbl.TextXAlignment = Enum.TextXAlignment.Center
 	progLbl.TextColor3 = if detail.earned then pal.GOLD else pal.MUTED
 	progLbl.TextScaled = true
 	progLbl.Text = detail.label
 	local progLim = Instance.new("UITextSizeConstraint")
-	progLim.MaxTextSize = math.max(11, math.min(15, UiKit.fontSize(11)))
-	progLim.MinTextSize = 9
+	progLim.MaxTextSize =
+		math.max(UiKit.MIN_BODY_TEXT, math.min(18, UiKit.fontSize(UiKit.MIN_BODY_TEXT)))
+	progLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	progLim.Parent = progLbl
 end
 
@@ -1272,7 +1268,7 @@ render = function(state: any)
 					row.Parent = list
 					local rowLimit = Instance.new("UITextSizeConstraint")
 					rowLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
-					rowLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+					rowLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 					rowLimit.Parent = row
 					round(row, 6)
 					if title.earned then
@@ -1490,8 +1486,8 @@ local function setMax(inst: GuiObject, basePx: number)
 end
 
 local function applyTextScale()
-	button.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
-	close.TextSize = math.clamp(UiKit.fontSize(22), UiKit.MIN_READABLE_TEXT, 26)
+	button.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_BODY_TEXT, 22)
+	close.TextSize = math.clamp(UiKit.fontSize(22), UiKit.MIN_BODY_TEXT, 26)
 	setMax(titleLabel, 22)
 	setMax(stats, 14)
 	setMax(statsTabBtn, 16)
@@ -1502,12 +1498,12 @@ local function applyTextScale()
 		setMax(value, 24)
 	end
 	for _, caption in cardCaptions do
-		setMax(caption, UiKit.MIN_READABLE_TEXT)
+		setMax(caption, UiKit.MIN_BODY_TEXT)
 	end
 	local cardCellH = math.max(60, UiKit.fontSize(42) + 14)
 	cardGrid.CellSize = UDim2.new(0.333, -6, 0, cardCellH)
 	cards.Size = UDim2.new(1, -8, 0, math.max(196, (cardCellH + 8) * 3 - 8))
-	local quickPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	local quickPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	skillsQuickBtn.TextSize = quickPx
 	legacyQuickBtn.TextSize = quickPx
 	applyBadgeGridMetrics()

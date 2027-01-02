@@ -14,7 +14,6 @@ local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
-local initPal = UiKit.PALETTE
 
 local function rarityColors(): { Color3 }
 	local pal = UiKit.PALETTE
@@ -51,8 +50,8 @@ local openButton = make("TextButton", {
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -10, 0.5, 30),
 	Size = UDim2.fromOffset(80, 44),
-	BackgroundColor3 = initPal.BLUE,
-	TextColor3 = initPal.TEXT,
+	BackgroundColor3 = UiKit.PALETTE.BLUE,
+	TextColor3 = UiKit.PALETTE.TEXT,
 	TextScaled = true,
 	Font = F.BOLD,
 	Text = Strings.t("ROUTES_BUTTON"),
@@ -62,7 +61,7 @@ round(openButton, 8)
 UiKit.wireFeedback(openButton, "click")
 local openLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(18) },
+	{ MinTextSize = UiKit.MIN_BODY_TEXT, MaxTextSize = UiKit.fontSize(18) },
 	openButton
 )
 do
@@ -96,13 +95,13 @@ end
 
 local frame = make("Frame", {
 	Name = "RoutePanel",
-	BackgroundColor3 = initPal.INK,
+	BackgroundColor3 = UiKit.PALETTE.INK,
 	Visible = false,
 }, gui)
 round(frame, 10)
 local frameStroke = make("UIStroke", {
 	ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	Color = initPal.GOLD,
+	Color = UiKit.PALETTE.GOLD,
 	Thickness = 1.5,
 	Transparency = 0.35,
 }, frame)
@@ -113,15 +112,16 @@ local titleLabel = make("TextLabel", {
 	Position = UDim2.fromOffset(12, 6),
 	BackgroundTransparency = 1,
 	TextXAlignment = Enum.TextXAlignment.Left,
+	TextWrapped = true,
 	TextTruncate = Enum.TextTruncate.AtEnd,
-	TextColor3 = initPal.GOLD,
+	TextColor3 = UiKit.PALETTE.GOLD,
 	TextScaled = true,
 	Font = F.BOLD,
 	Text = Strings.t("ROUTES_TITLE"),
 }, frame)
 local titleLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(20) },
+	{ MinTextSize = UiKit.MIN_BODY_TEXT, MaxTextSize = UiKit.fontSize(20) },
 	titleLabel
 )
 local subLabel = make("TextLabel", {
@@ -129,15 +129,16 @@ local subLabel = make("TextLabel", {
 	Position = UDim2.fromOffset(12, 36),
 	BackgroundTransparency = 1,
 	TextXAlignment = Enum.TextXAlignment.Left,
+	TextWrapped = true,
 	TextTruncate = Enum.TextTruncate.AtEnd,
-	TextColor3 = initPal.MUTED,
+	TextColor3 = UiKit.PALETTE.MUTED,
 	TextScaled = true,
 	Font = F.REGULAR,
 	Text = Strings.t("ROUTES_SUB"),
 }, frame)
 local subLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(15) },
+	{ MinTextSize = UiKit.MIN_BODY_TEXT, MaxTextSize = UiKit.fontSize(15) },
 	subLabel
 )
 
@@ -145,8 +146,8 @@ local close = make("TextButton", {
 	Name = "Close",
 	Size = UDim2.fromOffset(44, 44),
 	Position = UDim2.new(1, -52, 0, 6),
-	BackgroundColor3 = initPal.RED,
-	TextColor3 = initPal.TEXT,
+	BackgroundColor3 = UiKit.PALETTE.RED,
+	TextColor3 = UiKit.PALETTE.TEXT,
 	Font = F.BOLD,
 	TextScaled = true,
 	Text = "X",
@@ -154,7 +155,7 @@ local close = make("TextButton", {
 round(close, 8)
 local closeLimit: UITextSizeConstraint = make(
 	"UITextSizeConstraint",
-	{ MinTextSize = UiKit.MIN_READABLE_TEXT, MaxTextSize = UiKit.fontSize(20) },
+	{ MinTextSize = UiKit.MIN_BODY_TEXT, MaxTextSize = UiKit.fontSize(20) },
 	close
 )
 UiKit.wireFeedback(close, "click")
@@ -180,14 +181,15 @@ local function routeLineHeight(): number
 	return math.max(18, UiKit.fontSize(UiKit.TYPE_SCALE.BODY) + 4)
 end
 
-local function line(parent: Instance, y: number, text: string, color: Color3, bold: boolean?)
+local function line(parent: Instance, order: number, text: string, color: Color3, bold: boolean?)
 	local lineH = routeLineHeight()
 	make("TextLabel", {
-		Size = UDim2.new(1, -16, 0, lineH),
-		Position = UDim2.fromOffset(8, y),
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, lineH),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextWrapped = true,
 		TextColor3 = color,
 		TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY),
 		Font = if bold then F.BOLD else F.REGULAR,
@@ -235,13 +237,25 @@ local function render(rows: { PartRoutes.Row })
 		local card = make("Frame", {
 			LayoutOrder = order,
 			Size = UDim2.new(1, -8, 0, cardH),
+			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundColor3 = pal.ROW,
 		}, list)
 		round(card, 6)
-		line(card, 4, PartRoutes.nameplate(row), rColors[row.rarity] or rColors[1], true)
+		make("UIPadding", {
+			PaddingTop = UDim.new(0, 6),
+			PaddingBottom = UDim.new(0, 6),
+			PaddingLeft = UDim.new(0, 8),
+			PaddingRight = UDim.new(0, 8),
+		}, card)
+		make(
+			"UIListLayout",
+			{ Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder },
+			card
+		)
+		line(card, 1, PartRoutes.nameplate(row), rColors[row.rarity] or rColors[1], true)
 		line(
 			card,
-			4 + lineH,
+			2,
 			string.format(
 				"Sell %s | Refine about %s (%s)",
 				UiKit.money(row.sell),
@@ -252,7 +266,7 @@ local function render(rows: { PartRoutes.Row })
 		)
 		line(
 			card,
-			4 + lineH * 2,
+			3,
 			if #row.neededFor > 0
 				then "Needed for: " .. table.concat(row.neededFor, ", ")
 				else "No recipe uses this",

@@ -13,7 +13,6 @@ local TruckHelp = require(
 )
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -28,12 +27,13 @@ local button = Instance.new("TextButton")
 button.Name = "TruckHelpButton"
 button.Position = UDim2.fromOffset(130, 240) -- beside the Stats button (12, 240, 110 wide), not on top of it
 button.Size = UDim2.fromOffset(130, 44) -- 44 px minimum touch target (bible 26.2)
-button.BackgroundColor3 = initPal.INK
+button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.08
-button.TextColor3 = initPal.TEXT
+button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
+button.TextWrapped = true
 button.TextTruncate = Enum.TextTruncate.AtEnd
-button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 19)
+button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
 button.Text = Strings.t("TRUCK_BRING")
 button.Parent = gui
 local corner = Instance.new("UICorner")
@@ -43,10 +43,11 @@ corner.Parent = button
 local function applyLayout()
 	local camera = Workspace.CurrentCamera
 	local short = camera ~= nil and camera.ViewportSize.Y < 500
-	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_READABLE_TEXT, 19)
+	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
 	local btnW = math.clamp(math.floor(130 * math.min(UiKit.textScale(), 1.14) + 0.5), 130, 148)
+	local btnH = if UiKit.textScale() > 1 then math.max(44, textPx * 2 + 8) else 44
 	button.TextSize = textPx
-	button.Size = UDim2.fromOffset(btnW, 44)
+	button.Size = UDim2.fromOffset(btnW, btnH)
 	button.Position = UDim2.fromOffset(130, if short then 100 else 240)
 end
 do
@@ -69,7 +70,7 @@ end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyLayout)
 local edge = Instance.new("UIStroke")
 edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-edge.Color = initPal.GOLD
+edge.Color = UiKit.PALETTE.GOLD
 edge.Thickness = 1.5
 edge.Parent = button
 UiKit.wireFeedback(button, "click")
