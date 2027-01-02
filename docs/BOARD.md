@@ -1047,3 +1047,17 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G193-promo-roster-illustration-art (make_promo/make_roster/make_illustration Windows font fallback, seeded alpha & Blender -- argv/composite; 6d02ef05)
 - 2027-01-02 [gemini-app] DONE: G194-global-min-body-text-audit (UiKit.MIN_READABLE_TEXT deprecated alias raised to MIN_BODY_TEXT & global src/client/ audit in test_ui_contracts; 7a9f174b)
 - [gemini] RUN SUMMARY 2027-01-02T10:25Z: 7 done (G188-G194: a52800e3..7a9f174b), 0 blocked (G78/G79 awaiting Claude remotes; G195-G202 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G195-parts-props-uv-parity (part_kit & prop_kit Blender 5.3 ensure_uv_and_materials [0,1] bounds, re-exported prop_Wreck parity & mesh_bounds --audit-parts-props; 0ab85eae)
+- 2027-01-02 [gemini-app] DONE: G196-pillow13-straight-alpha-audit (make_badges/make_icons/make_minimap_icons Pillow 13.0.0 -W error & straight-alpha 0-diff parity verified; e3f0993c)
+- 2027-01-02 [gemini-app] DONE: G197-remove-local-p-palette-aliases (AuctionUi/TradeUi/ConvoyUi/ShopCardHelper live UiKit.PALETTE cleanup + tests; 5f305759)
+- 2027-01-02 [gemini-app] DONE: G198-blender53-skin-yard-manifest (skin_preview & make_yard_scene Blender 5.3 -- argv/use_nodes fixes & MESH_MANIFEST parity; 2d2a8259)
+- 2027-01-02 [gemini-app] DONE: G199-statsui-minimap-contrast-scaling (StatsUi badge/title/toast/summary 1.4x scaling + Minimap north/zoneBadge height + contrast checks; 7c2230cd)
+- 2027-01-02 [gemini-app] DONE: G200-swatch-pill-contrast-headroom (SkinSwatches.readableTextOn >=4.5:1 on GarageInspect swatches, pill/swatch/ShopCardHelper 1.4x headroom; 5705b344)
+- 2027-01-02 [gemini-app] DONE: G201-modal-focus-scroll-headroom (PassUi/SeasonPassUi/SkillsUi/LegacyUi ModalBackdrop, lastExternalFocus restore & 1.4x scroll headroom; e3339014)
+- 2027-01-02 [gemini-app] DONE: G202-uikit-contrast-ratio-enforcement (UiKit.MIN_TEXT_CONTRAST/MIN_CHROME_CONTRAST, color3ToRgb auditPaletteContrast + test_ui_contrast; aa8fb98e)
+- 2027-01-02 [gemini-app] DONE: G203-jobs-roll-quest-focus-headroom (JobsUi/RollUi/QuestUi ModalBackdrop, lastExternalFocus restore & 12px scroll headroom; 7ab801e8)
+- 2027-01-02 [gemini-app] DONE: G204-auction-trade-convoy-crew-focus-headroom (CrewUi ModalBackdrop + 1.4x stack + AuctionUi/TradeUi/ConvoyUi focus restore & scroll headroom; 5f595eb4)
+- 2027-01-02 [gemini-app] DONE: G205-moderation-report-settings-focus-headroom (ReportMenu & SettingsUi ModalBackdrop, lastExternalFocus restore & 12px scroll headroom; a93e9a91)
+- 2027-01-02 [gemini-app] DONE: G206-utility-modals-focus-headroom (DecorUi/PartsUi/PlotAccessUi/RouteUi ModalBackdrop, lastExternalFocus restore & 1.4x scroll headroom; f3caca10)
+- 2027-01-02 [gemini-app] DONE: G207-starter-menutoggle-town-goals-focus-headroom (Starter/MenuToggle guarded focus restore + TownPerks/GoalsBoard 10px scroll headroom; 9a53c839)
+- [gemini] RUN SUMMARY 2027-01-02T11:38Z: 13 done (G195-G207: 0ab85eae..9a53c839), 0 blocked (G78/G79 awaiting Claude remotes; G208-G215 queued), see tickets/gemini/LATEST.md
