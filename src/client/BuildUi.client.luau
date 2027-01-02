@@ -40,6 +40,7 @@ local function button(parent: Instance, value: string, color: Color3): TextButto
 	made.BackgroundColor3 = color
 	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
+	made.TextWrapped = true
 	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Font = F.BOLD
 	made.Text = value
@@ -115,6 +116,7 @@ hint.Position = UDim2.fromOffset(6, 3)
 hint.BackgroundTransparency = 1
 hint.TextColor3 = UiKit.PALETTE.TEXT
 hint.TextScaled = true
+hint.TextWrapped = true
 hint.TextTruncate = Enum.TextTruncate.AtEnd
 hint.Font = Enum.Font.Gotham
 hint.Parent = bar
@@ -134,7 +136,7 @@ end
 local pieceRow, actionRow = row(27), row(79)
 
 local function applyTextScale()
-	local hintH = math.max(22, UiKit.fontSize(16) + 6)
+	local hintH = math.max(22, UiKit.fontSize(16) * (if UiKit.textScale() > 1.1 then 2 else 1) + 6)
 	local rowH = math.max(48, math.floor(48 * math.min(UiKit.textScale(), 1.2) + 0.5))
 	local barH = hintH + rowH * 2 + 12
 	for _, limit in buttonLimits do
@@ -585,9 +587,8 @@ local function aimPlace(plot: Model, ray: Ray)
 	local z = math.clamp(math.floor((hit.Z - origin.Z) / Yard.CELL), 0, cells - 1)
 	target = { x = x, z = z }
 	local piece: Build.Piece = { id = def.id, x = x, z = z, y = level, r = turn }
-	local color = if valid(plot, piece)
-		then Color3.fromRGB(80, 220, 120)
-		else Color3.fromRGB(230, 70, 70)
+	local pal = UiKit.PALETTE
+	local color = if valid(plot, piece) then pal.SUCCESS_TEXT else pal.ERROR
 	local boxes = Build.boxes(piece)
 	while #ghosts > #boxes do
 		(table.remove(ghosts) :: Part):Destroy()

@@ -1041,10 +1041,10 @@ local function renderTurntableSection(
 	viewport.Active = true
 	viewport.Position = UDim2.fromOffset(8, 6)
 	viewport.Size = UDim2.new(1, -16, 1, -(btnH + 14))
-	viewport.BackgroundColor3 = Color3.fromRGB(22, 26, 36)
+	viewport.BackgroundColor3 = pal.INK
 	pcall(function()
-		viewport.Ambient = Color3.fromRGB(165, 175, 195)
-		viewport.LightColor = Color3.fromRGB(255, 245, 230)
+		viewport.Ambient = pal.MUTED
+		viewport.LightColor = pal.TEXT
 		viewport.LightDirection = Vector3.new(-1, -2, -1)
 	end)
 	viewport.Parent = card

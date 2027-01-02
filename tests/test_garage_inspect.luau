@@ -684,6 +684,13 @@ if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]
 				~= nil,
 		"G200: GarageInspect selects >=4.5:1 foreground on swatches and expands pill/swatch dimensions for 1.4x wrap headroom"
 	)
+	check(
+		string.find(giSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(giSrc, "viewport.BackgroundColor3 = pal.INK", 1, true) ~= nil
+			and string.find(giSrc, "viewport.Ambient = pal.MUTED", 1, true) ~= nil
+			and string.find(giSrc, "viewport.LightColor = pal.TEXT", 1, true) ~= nil,
+		"G226: GarageInspect migrates ViewportFrame background and lighting to live UiKit palette tokens"
+	)
 end
 local ShopCardHelperUi = load("ShopCardHelper")
 local m14 = ShopCardHelperUi.mobileMetrics(360, 640, 1.4)

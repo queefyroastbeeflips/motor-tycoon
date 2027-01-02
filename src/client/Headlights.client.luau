@@ -19,8 +19,16 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local BEAM = Color3.fromRGB(255, 244, 214)
 local LAMP_TAG = "MotorHeadlight" -- client-side markers, so beams are made once per vehicle
+
+local function beamColor(): Color3
+	return UiKit.PALETTE.TEXT
+end
+
+local function dustColor(kind: string): Color3
+	local pal = UiKit.PALETTE
+	return if kind == "mud" then pal.AMBER else pal.WARN_TEXT
+end
 
 local function isVehicle(m: Instance): boolean
 	return m:IsA("Model")
@@ -53,19 +61,20 @@ local function lampsFor(model: Model): { Light }
 		a.Name = "Headlight"
 		a.Position = Vector3.new(side * body.Size.X * 0.35, 0, -body.Size.Z / 2)
 		CollectionService:AddTag(a, LAMP_TAG)
+		local beam = beamColor()
 		local spot = Instance.new("SpotLight")
 		spot.Face = Enum.NormalId.Front
 		spot.Range = Headlights.RANGE
 		spot.Angle = Headlights.ANGLE
 		spot.Brightness = Headlights.BRIGHTNESS
-		spot.Color = BEAM
+		spot.Color = beam
 		spot.Shadows = false
 		spot.Enabled = false
 		spot.Parent = a
 		local glow = Instance.new("PointLight")
 		glow.Range = 4
 		glow.Brightness = 2
-		glow.Color = BEAM
+		glow.Color = beam
 		glow.Enabled = false
 		glow.Parent = a
 		a.Parent = body
@@ -172,6 +181,7 @@ button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
 button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 18)
+button.TextWrapped = true
 button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = Strings.t("HEADLIGHTS_BTN")
 button.Visible = false
@@ -211,6 +221,14 @@ local function applyPalette()
 	horn.TextColor3 = pal.TEXT
 	if hornStroke then
 		hornStroke.Color = pal.GOLD
+	end
+	local beam = beamColor()
+	for _, attach in CollectionService:GetTagged(LAMP_TAG) do
+		for _, child in attach:GetChildren() do
+			if child:IsA("Light") then
+				child.Color = beam
+			end
+		end
 	end
 end
 
@@ -332,8 +350,8 @@ while true do
 	dust = dust or emitterFor(model)
 	if dust then
 		dust.Rate = if kind then 40 else 0
-		dust.Color = ColorSequence.new(
-			if kind == "mud" then Color3.fromRGB(92, 70, 48) else Color3.fromRGB(196, 176, 140)
-		)
+		if kind then
+			dust.Color = ColorSequence.new(dustColor(kind))
+		end
 	end
 end

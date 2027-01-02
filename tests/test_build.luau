@@ -260,3 +260,19 @@ for r = 0, 3 do
 		"quarter turn"
 	)
 end
+
+-- G226: BuildUi ghost colors migrate to live colorblind-safe tokens and 1.4x bar/hint wrap headroom
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if type(CLIENT_SOURCES) == "table" then
+	local buildSrc = CLIENT_SOURCES["BuildUi.client.luau"] or ""
+	check(
+		#buildSrc > 0
+			and string.find(buildSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(buildSrc, "pal.SUCCESS_TEXT else pal.ERROR", 1, true) ~= nil
+			and string.find(buildSrc, "made.TextWrapped = true", 1, true) ~= nil
+			and string.find(buildSrc, "hint.TextWrapped = true", 1, true) ~= nil,
+		"G226: BuildUi eliminates raw Color3.fromRGB ghost colors and enables 1.4x wrapping on bar buttons & hint"
+	)
+end
