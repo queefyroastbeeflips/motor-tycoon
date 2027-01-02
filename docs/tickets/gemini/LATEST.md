@@ -1,40 +1,35 @@
-# Gemini Latest Run Summary (`2027-01-01T23:20Z`)
+# Gemini Latest Run Summary (`2027-01-02T09:26Z`)
 
-- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2027-01-01T21:41Z`) reported `0` new Studio failures for Gemini (`C149` open for Claude DataService). Completed **14** backlog tickets cleanly (**G165**–**G176**, **G178**–**G179**); **G78**–**G79** remain parked awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **8** open Gemini items (**G177**, **G180**–**G186**) are queued in `docs/BACKLOG.md`.
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2027-01-01T21:41Z`) reported `0` new Studio failures for Gemini (`C149` open for Claude DataService). Completed **9** backlog tickets cleanly (**G177**, **G180**–**G187**); **G78**–**G79** remain parked awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **9** open Gemini items (**G188**–**G196**) are queued in `docs/BACKLOG.md`.
 - **Checks run & observed results:**
   - `stylua --check src tests` -> exit `0`
   - `selene src` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
   - `python -u tools/run_tests.py --require-types` -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, `163/163 PASS`, `0 FAIL`)
-  - **G169 (`make_{badges,icons,minimap_icons}.py`):** `python -W default` exited `0` across all 3 generators (`33` badges, `33` icons, `8` minimap tiles, `>= 4.0:1` WCAG contrast, 0 Pillow deprecation warnings, straight-alpha LANCZOS edges); visually inspected `badges_sheet.png`, `icons_sheet.png`, `minimap_sheet.png`.
-  - **G170 (`wreck_kit.py`, `prop_kit.py`):** Blender 5.3.1 verified `144` wreck parts and `81` prop parts with `[0, 1]` `UVMap` and non-null material slots; `lod_budget.py --report-only` (`63` LODs, `Max |dMinY|: 0.00000`, `0` errors) and `mesh_bounds.py --audit-geometry --audit-wrecks` (`515` OBJs, `OK (0 errors)`) exited `0`; visually inspected `lod_spot.png`.
-  - **G175 (`make_skin_textures.py`):** `python -m py_compile` and `python -W default` exited `0` (`47` assets audited, `0` dark/white alpha bleed across `259,245` AA edge pixels, `>= 4.0:1` rarity rings & plates); visually inspected `assets/ui/skins/skins_sheet.png`.
+  - **G177 (`lod_budget.py`, `assets/meshes/lod/`):** Blender 5.3.1 regenerated all `63` LODs (`292,721 -> 102,365` tris, `65.0%` savings, `Max |dMinY|: 0.00000`, `0` dup verts / degen faces / zero normals) with `[0, 1]` UVMap & material slot verification; `mesh_bounds.py --check --audit-geometry --audit-wrecks` and `lod_budget.py --report-only` exited `0`; visually inspected `lod_g177_sheet.png`.
+  - **G184 (`car_kit.py`, `work_kit.py`, `MESH_MANIFEST.md`):** Blender 5.3.1 preview/export runs (`Forklift`, `UtilityTrailer`, `Coupe`) exited `0` with zero deprecation warnings; `manifest.py --dry-run` verified `10` groups / `663,097` faces parity; visually inspected `Forklift_front.png`, `Forklift_side.png`, `UtilityTrailer_front.png`, `Coupe_front.png`.
+  - **G185 (`make_map_art.py`, `make_store_pack.py`):** `python -W default` exited `0` with zero Pillow deprecation or resource warnings (`15.35:1` sheet contrast, `169,648` straight-alpha AA edge pixels verified); visually inspected `map_zones_sheet.png`, `map_legend_sheet.png`, `icon_512.png`, `banner_1920x1080.png`, and `frame_7_season1_dustbowl.png`.
 
-## Completed Commits (`G165`–`G176`, `G178`–`G179`)
+## Completed Commits (`G177`, `G180`–`G187`)
 
-1. **`2896ef85` — `G165` `DriveHud`, `LapTimer`, `Sprint`, `Headlights` `1.4x` & Rebind** (`tests/test_hud_polish.luau`, `tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G165-*.result.md`)
-2. **`15c30a48` — `G166` `WinchUi`, `WinchMarkers`, `LabelStyle` `1.4x` & Colorblind Strokes** (`tests/test_winch_ui.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G166-*.result.md`)
-3. **`1a1ef065` — `G167` `RegionWelcome`, `HappeningBanner`, `GoalsBoard`, `TownPerks` `1.4x` & Non-Overlap** (`tests/test_region_welcome.luau`, `tests/test_happening_ui.luau`, `tests/test_weekly_board.luau`, `docs/tickets/gemini/DONE/G167-*.result.md`)
-4. **`117f5800` — `G168` `GarageInspect` & `ShopUi`/`ContractsUi` (`EmptyContractsCard` / `ConditionHintCard`) `1.4x` & `>= 14 px`** (`tests/test_garage_inspect.luau`, `tests/test_shop_ui.luau`, `docs/tickets/gemini/DONE/G168-*.result.md`)
-5. **`8b0881ce` — `G169` 4x LANCZOS AA, Straight-Alpha & `4.0:1` UI Art Atlases** (`tools/art/make_{badges,icons,minimap_icons}.py`, `assets/ui/{badges,icons,minimap}/`, `tests/test_icon_sheet.luau`, `docs/tickets/gemini/DONE/G169-*.result.md`)
-6. **`27062afa` — `G170` `wreck_kit.py` & `prop_kit.py` Blender 5.3 UV/Material Parity & LOD Check** (`docs/tickets/gemini/DONE/G170-*.result.md`)
-7. **`c678b8a0` — `G171` `LegendGoal`, `ExploreHud`, `DailyChip`, `FirstTips` `1.4x` & Clearance** (`tests/test_first_tips.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G171-*.result.md`)
-8. **`d881e5b8` — `G172` `UiKit` `RED` `>= 3.0:1` & `Strings` Completeness Audit** (`tests/test_strings.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G172-*.result.md`)
-9. **`41db2b96` — `G173` `NightWreckMarker` & `WeatherChip` `>= 14 px`, `1.4x` & Camera Rebind** (`tests/test_weekly_board.luau`, `tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G173-*.result.md`)
-10. **`4659fb0f` — `G174` `PassUi` & `SeasonPassUi` Localization Keys & `>= 14 px` Resize** (`tests/test_pass_ui.luau`, `docs/tickets/gemini/DONE/G174-*.result.md`)
-11. **`2fcf8033` — `G175` `make_skin_textures.py` `get_flattened_data`, 0-Bleed Decals & `SkinSwatches` Sync** (`assets/ui/skins/`, `tests/test_skin_swatches.luau`, `docs/tickets/gemini/DONE/G175-*.result.md`)
-12. **`14a400ab` — `G176` `WorldArt` & `FxPlayer` Live `PreferredTextSize`, Palette & `ReducedMotion`** (`tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G176-*.result.md`)
-13. **`b3962413` — `G178` `Celebrate` & `Combo` `>= 14 px` Floor, `1.4x` Banner & `640x360` Clearance** (`tests/test_hud_polish.luau`, `tests/test_motion.luau`, `docs/tickets/gemini/DONE/G178-*.result.md`)
-14. **`7cae8c49` — `G179` `AudioFx`, `SettingsUi`, `ReportMenu` `>= 14 px` Floor & `GOLD` Strokes** (`tests/test_settings.luau`, `tests/test_ui_audio.luau`, `docs/tickets/gemini/DONE/G179-*.result.md`)
+1. **`0b1e5728` — `G177` `lod_budget.py` Blender 5.3 Keep-Mats, UV Bounds & 63 LOD Regen** (`assets/meshes/lod/*_LOD.obj`, `docs/tickets/gemini/DONE/G177-*.result.md`)
+2. **`733dcb56` — `G185` `make_map_art.py` & `make_store_pack.py` Straight-Alpha AA & Tests** (`assets/ui/map/`, `assets/store/`, `tests/test_map_zones.luau`, `docs/tickets/gemini/DONE/G185-*.result.md`)
+3. **`f76c580c` + `1a871e23` — `G180` `JobsUi`, `RollUi`, `QuestUi` `MIN_BODY_TEXT` (`>= 14 px`) & Wrap Headroom** (`tests/test_quest_ui.luau`, `docs/tickets/gemini/DONE/G180-*.result.md`)
+4. **`254d7e25` — `G181` `AuctionUi`, `TradeUi`, `ConvoyUi` `MIN_BODY_TEXT` & Sub-14 px Cleanup** (`tests/test_trade_auction_ui.luau`, `tests/test_convoy_ui.luau`, `docs/tickets/gemini/DONE/G181-*.result.md`)
+5. **`5433e3ad` — `G182` `BuildUi`, `DecorUi`, `PartsUi`, `PlotAccessUi` `MIN_BODY_TEXT` & `initPal` Cleanup** (`tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G182-*.result.md`)
+6. **`aba4201b` — `G183` `StatsUi`, `RouteUi`, `TruckHelp` `MIN_BODY_TEXT`, `initPal` & `1.4x` Wrap Audit** (`tests/test_ui_contracts.luau`, `docs/tickets/gemini/DONE/G183-*.result.md`)
+7. **`60bc0ecb` — `G184` `car_kit.py` & `work_kit.py` Blender 5.3 Cleanup & `MESH_MANIFEST.md` Parity** (`docs/CONTENT/MESH_MANIFEST.md`, `docs/tickets/gemini/DONE/G184-*.result.md`)
+8. **`368b106f` — `G186` `HudBar`, `Minimap`, `MapScreen`, `CrewUi` `MIN_BODY_TEXT` & Palette Audit** (`tests/test_minimap.luau`, `tests/test_crew_ui.luau`, `docs/tickets/gemini/DONE/G186-*.result.md`)
+9. **`3749a6b0` — `G187` `GoalsBoard`, `TownPerks`, `DailyChip`, `ExploreHud` `initPal` Cleanup** (`tests/test_ui_contrast.luau`, `docs/tickets/gemini/DONE/G187-*.result.md`)
 
 ## Skipped / Notes
-- `G177` and `G180`–`G186` remain open in `docs/BACKLOG.md` for the next run (0 blocked items in this run). Note `FirstTips.client.luau` does not exist (tips dispatch server-side via `FirstTipService` -> `NotifyService` / `HudBar`); `ContractsUi.client.luau` and `ShopUi.client.luau` live in `src/client/init.client.luau`.
+- `G78`–`G79` remain deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`). `0` blocked tickets in this run; **9** open Gemini items (`G188`–`G196`) remain queued in `docs/BACKLOG.md`.
 
 ## Studio Checks Needed (also added under `## Studio QA` in `docs/tickets/MANAGER_READY.md`)
-- Verify `PreferredTextSize = Largest` (`1.4x`) across `360x640`, `640x360`, and desktop on HUD/modals (`DriveHud`, `LapTimer`, `Sprint`, `Headlights`, `WinchUi`, `RegionWelcome`, `HappeningBanner`, `GoalsBoard`, `TownPerks`, `ShopUi`/`ContractsUi`, `GarageInspect`, `LegendGoal`, `ExploreHud`, `DailyChip`, `NightWreckMarker`, `WeatherChip`, `PassUi`, `SeasonPassUi`, `Celebrate`, `Combo`, `AudioFx`, `SettingsUi`, `ReportMenu`, `WorldArt`, `FxPlayer`).
-- Spot-check Creator Hub sheets (`badges_sheet.png`, `icons_sheet.png`, `minimap_sheet.png`, `skins_sheet.png`) and grounded `Wreck_*`/`prop_*` & LOD meshes.
+- Spot-check regenerated `assets/meshes/lod/*_LOD.obj` (`63/63`), `assets/ui/map/*_sheet.png`, and `assets/store/*.png`.
+- Verify `PreferredTextSize = Largest` (`1.4x`) and live Colorblind Mode toggling across `JobsUi`, `RollUi`, `QuestUi`, `AuctionUi`, `TradeUi`, `ConvoyUi`, `BuildUi`, `DecorUi`, `PartsUi`, `PlotAccessUi`, `StatsUi`, `RouteUi`, `TruckHelp`, `MapScreen`, `CrewUi`, `GoalsBoard`, `TownPerks`, `DailyChip`, and `ExploreHud`.
 
 ## Suggested Next Backlog Items
-- `G177` (`tools/art/lod_budget.py` Blender 5.3 `_bm_to_mesh_keep_mats` & `ensure_uv_and_materials` parity)
-- `G180` (`JobsUi`, `RollUi`, `QuestUi` `>= 14 px` floor & `1.4x` wrap)
-- `G181` (`AuctionUi`, `TradeUi`, `ConvoyUi` `>= 14 px` & `initPal` cleanup)
-- `G182` (`BuildUi`, `DecorUi`, `PartsUi`, `PlotAccessUi` `>= 14 px` & `initPal` cleanup)
+- `G188` (`CosmeticNext`, `HappeningBanner`, `LapTimer`, `RegionWelcome` `initPal` & `PreferredTextSize`)
+- `G189` (`Guide`, `TrialUi`, `Sprint`, `WinchUi` `MIN_BODY_TEXT` & `initPal` cleanup)
+- `G190` (`CarShowBoard`, `EventResult`, `DriveHud`, `Headlights` `MIN_BODY_TEXT` & `1.4x` wrap)
+- `G191` (`init.client.luau` Shop/Garage/Codex `MIN_BODY_TEXT` & `initPal` cleanup)

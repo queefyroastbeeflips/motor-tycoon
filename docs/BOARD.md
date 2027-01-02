@@ -1029,3 +1029,13 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-01 [gemini-app] DONE: G178-celebrate-combo-preferred-text-audit (Celebrate >=14 px bannerMetrics & CurrentCamera rebind + Combo 640x360 separation + test_hud_polish/test_motion; b3962413)
 - 2027-01-01 [gemini-app] DONE: G179-audiofx-settings-report-preferred-text-audit (AudioFx/SettingsUi/ReportMenu >=14 px floor, CurrentCamera button layout & GOLD strokes + test_settings/test_ui_audio; 7cae8c49)
 - [gemini] RUN SUMMARY 2027-01-01T23:18Z: 14 done (G165-G176, G178-G179: 2896ef85..14a400ab), 0 blocked (G78/G79 awaiting Claude remotes; G177, G180-G186 open), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G177-lod-blender-uv-parity (lod_budget.py Blender 5.3 _bm_to_mesh_keep_mats, ensure_uv_and_materials [0,1] bounds & 63 regenerated LODs + mesh_bounds; 0b1e5728)
+- 2027-01-02 [gemini-app] DONE: G185-map-store-art-aa (make_map_art & make_store_pack get_flattened_data, resize_straight_rgba, 15.35:1 contrast & test_map_zones; 733dcb56)
+- 2027-01-02 [gemini-app] DONE: G180-jobs-roll-quest-ui (JobsUi/RollUi/QuestUi MIN_BODY_TEXT >=14 px, 1.4x wrap headroom & UDim2.fromScale + test_quest_ui; f76c580c, 1a871e23)
+- 2027-01-02 [gemini-app] DONE: G181-auction-trade-convoy-ui (AuctionUi/TradeUi/ConvoyUi >=14 px MIN_BODY_TEXT floor cleanup + test_trade_auction_ui/test_convoy_ui; 254d7e25)
+- 2027-01-02 [gemini-app] DONE: G182-build-decor-parts-plot-ui (BuildUi/DecorUi/PartsUi/PlotAccessUi MIN_BODY_TEXT >=14 px & initPal cleanup + test_ui_contracts; 5433e3ad)
+- 2027-01-02 [gemini-app] DONE: G183-stats-route-truck-ui (StatsUi/RouteUi/TruckHelp MIN_BODY_TEXT >=14 px, initPal cleanup & 1.4x wrapping + test_ui_contracts; aba4201b)
+- 2027-01-02 [gemini-app] DONE: G184-car-work-kit-manifest-parity (car_kit & work_kit Blender 5.3 use_nodes guard, pre-export UV check & MESH_MANIFEST parity; 60bc0ecb)
+- 2027-01-02 [gemini-app] DONE: G186-hudbar-minimap-mapscreen-crew-ui (MapScreen/Minimap/CrewUi MIN_BODY_TEXT >=14 px & live palette audit + test_minimap/test_crew_ui; 368b106f)
+- 2027-01-02 [gemini-app] DONE: G187-goals-town-daily-explore-ui (GoalsBoard/TownPerks/DailyChip/ExploreHud initPal cleanup + test_ui_contrast; 3749a6b0)
+- [gemini] RUN SUMMARY 2027-01-02T09:26Z: 9 done (G177, G180-G187: 0b1e5728..1a871e23), 0 blocked (G78/G79 awaiting Claude remotes; G188-G196 queued), see tickets/gemini/LATEST.md
