@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -75,11 +76,17 @@ title.Position = UDim2.fromOffset(12, 8)
 title.Size = UDim2.new(1, -72, 0, 28)
 title.Font = UiKit.FONTS.BODY
 title.TextSize = UiKit.fontSize(20)
+title.TextScaled = true
+title.TextWrapped = true
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = UiKit.PALETTE.GOLD
 title.Text = Strings.t("QUEST_TITLE")
 title.Parent = frame
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+titleLimit.MaxTextSize = UiKit.fontSize(20)
+titleLimit.Parent = title
 
 local close = Instance.new("TextButton")
 close.Position = UDim2.new(1, -52, 0, 8)
@@ -108,7 +115,7 @@ track.TextScaled = true
 track.TextWrapped = true
 track.Parent = frame
 local trackTextConstraint = Instance.new("UITextSizeConstraint")
-trackTextConstraint.MinTextSize = UiKit.MIN_READABLE_TEXT
+trackTextConstraint.MinTextSize = UiKit.MIN_BODY_TEXT
 trackTextConstraint.MaxTextSize = UiKit.fontSize(14)
 trackTextConstraint.Parent = track
 local trackPad = Instance.new("UIPadding")
@@ -143,6 +150,7 @@ list.BorderSizePixel = 0
 list.Selectable = false
 list.Position = UDim2.fromOffset(12, 108)
 list.Size = UDim2.new(1, -24, 1, -116)
+list.ClipsDescendants = true
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.fromOffset(0, 0)
 list.ScrollBarThickness = 6
@@ -188,7 +196,7 @@ local function render()
 	for i, row in all do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = i
-		item.Size = UDim2.new(1, -8, 0, 64)
+		item.Size = UDim2.new(1, -8, 0, math.max(64, UiKit.fontSize(16) + UiKit.fontSize(14) + 28))
 		item.AutomaticSize = Enum.AutomaticSize.Y
 		item.BackgroundColor3 = pal.CARD
 		item.BorderSizePixel = 0
@@ -215,7 +223,7 @@ local function render()
 		local name = Instance.new("TextLabel")
 		name.LayoutOrder = 1
 		name.BackgroundTransparency = 1
-		name.Size = UDim2.new(1, 0, 0, 20)
+		name.Size = UDim2.new(1, 0, 0, math.max(20, UiKit.fontSize(16) + 4))
 		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
 		name.TextSize = UiKit.fontSize(16)
@@ -228,7 +236,7 @@ local function render()
 		local step = Instance.new("TextLabel")
 		step.LayoutOrder = 2
 		step.BackgroundTransparency = 1
-		step.Size = UDim2.new(1, 0, 0, 22)
+		step.Size = UDim2.new(1, 0, 0, math.max(22, UiKit.fontSize(14) + 4))
 		step.AutomaticSize = Enum.AutomaticSize.Y
 		step.Font = UiKit.FONTS.BODY
 		step.TextSize = UiKit.fontSize(14)
@@ -353,23 +361,41 @@ end)
 UiKit.enforce(gui)
 
 local function applyTextScale()
+	local scale = UiKit.textScale()
 	hud.TextSize = UiKit.fontSize(14)
-	title.TextSize = UiKit.fontSize(20)
+	hudSize.MaxSize = Vector2.new(420, math.max(48, UiKit.fontSize(14) * 3 + 8))
+	titleLimit.MaxTextSize = UiKit.fontSize(20)
+	title.TextSize = titleLimit.MaxTextSize
 	close.TextSize = UiKit.fontSize(18)
 	trackTextConstraint.MaxTextSize = UiKit.fontSize(14)
-	local trackH = math.max(44, UiKit.fontSize(14) + 30)
-	if UiKit.textScale() > 1 then
-		local titleH = math.max(28, UiKit.fontSize(20) + 8)
-		title.Size = UDim2.new(1, -72, 0, titleH)
-		track.Position = UDim2.fromOffset(12, math.max(56, titleH + 16))
-		track.Size = UDim2.new(1, -24, 0, trackH)
-		local listTop = math.max(108, track.Position.Y.Offset + trackH + 8)
-		list.Position = UDim2.fromOffset(12, listTop)
-		list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
-	end
+	local titleH = if scale > 1 then math.max(44, UiKit.fontSize(20) * 2 + 6) else 44
+	local trackH = if scale > 1 then math.max(44, UiKit.fontSize(14) * 2 + 16) else 44
+	local trackY = math.max(56, titleH + 16)
+	local listTop = math.max(108, trackY + trackH + 8)
+	title.Size = UDim2.new(1, -72, 0, titleH)
+	track.Position = UDim2.fromOffset(12, trackY)
+	track.Size = UDim2.new(1, -24, 0, trackH)
+	list.Position = UDim2.fromOffset(12, listTop)
+	list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
 	if frame.Visible then
 		render()
 	end
 end
-applyTextScale()
+do
+	local camConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		if camera then
+			camConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

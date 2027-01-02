@@ -54,13 +54,14 @@ local function makeButton(
 	btn.TextColor3 = UiKit.PALETTE.TEXT
 	btn.Font = F.BOLD
 	btn.TextScaled = true
+	btn.TextWrapped = true
 	btn.TextTruncate = Enum.TextTruncate.AtEnd
 	btn.Text = labelText
 	btn.Parent = parent
 	round(btn, 8)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(16)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = btn
 	UiKit.wireFeedback(btn, "click")
 	return btn
@@ -88,7 +89,7 @@ local function makeLabel(
 	lbl.Parent = parent
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(maxTextSize)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = lbl
 	return lbl
 end
@@ -103,9 +104,10 @@ local openButton = makeButton(
 openButton.Name = "JobsButton"
 openButton.Visible = false
 
+local layoutOpen: () -> ()
 do
 	local sizeConn: RBXScriptConnection? = nil
-	local function layoutOpen()
+	layoutOpen = function()
 		local camera = Workspace.CurrentCamera
 		local short = camera ~= nil and camera.ViewportSize.Y < 500
 		local openW = math.clamp(math.floor(92 * math.min(UiKit.textScale(), 1.15) + 0.5), 92, 106)
@@ -184,13 +186,14 @@ listLayout.Parent = list
 
 local footerLabel = makeLabel(
 	frame,
-	UDim2.new(1, -20, 0, 28),
-	UDim2.new(0, 10, 1, -34),
-	UiKit.MIN_READABLE_TEXT,
+	UDim2.new(1, -20, 0, 36),
+	UDim2.new(0, 10, 1, -42),
+	UiKit.MIN_BODY_TEXT,
 	Enum.Font.GothamMedium,
 	UiKit.PALETTE.MUTED,
 	Enum.TextXAlignment.Center
 )
+footerLabel.TextWrapped = true
 
 local jobsState: JobPayload? = nil
 local isLoading = false
@@ -244,7 +247,7 @@ local function addMessageCard(
 	onAction: (() -> ())?
 )
 	local pal = UiKit.PALETTE
-	local msgH = math.max(44, UiKit.fontSize(14) * 2 + 12)
+	local msgH = math.max(48, UiKit.fontSize(UiKit.MIN_BODY_TEXT) * 3 + 16)
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(1, -6, 0, if onAction then msgH + 68 else msgH + 24)
 	card.BackgroundColor3 = pal.ROW
@@ -256,7 +259,7 @@ local function addMessageCard(
 		card,
 		UDim2.new(1, -20, 0, msgH),
 		UDim2.fromOffset(10, 8),
-		14,
+		UiKit.MIN_BODY_TEXT,
 		Enum.Font.GothamMedium,
 		color,
 		Enum.TextXAlignment.Center
@@ -280,8 +283,11 @@ end
 
 local function addJobRow(row: JobRow, canReroll: boolean)
 	local pal = UiKit.PALETTE
-	local titleH = math.max(24, UiKit.fontSize(15) + 8)
-	local cardH = math.max(82, titleH + 58)
+	local titleH = math.max(28, UiKit.fontSize(15) * 2 + 6)
+	local trackH = math.max(22, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 8)
+	local trackY = 10 + titleH
+	local controlsY = trackY + trackH + 8
+	local cardH = controlsY + 44 + 8
 	local card = Instance.new("Frame")
 	card.Name = "Job" .. row.index
 	card.LayoutOrder = row.index
@@ -299,6 +305,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		Enum.Font.GothamBold,
 		pal.TEXT
 	)
+	title.TextWrapped = true
 	title.Text = row.label
 
 	local reward = makeLabel(
@@ -315,8 +322,8 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	local rowState = JobsHelper.buildRowState(row, canReroll, armedReroll)
 
 	local track = Instance.new("Frame")
-	track.Position = UDim2.fromOffset(8, 18 + titleH)
-	track.Size = UDim2.new(1, -196, 0, math.max(20, UiKit.fontSize(14) + 6))
+	track.Position = UDim2.fromOffset(8, trackY)
+	track.Size = UDim2.new(1, -16, 0, trackH)
 	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
 	track.ClipsDescendants = true
@@ -334,7 +341,7 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		track,
 		UDim2.fromScale(1, 1),
 		UDim2.new(),
-		UiKit.MIN_READABLE_TEXT,
+		UiKit.MIN_BODY_TEXT,
 		Enum.Font.GothamBold,
 		pal.TEXT,
 		Enum.TextXAlignment.Center
@@ -347,8 +354,8 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		card,
 		rerollState.label,
 		rerollState.backgroundColor,
-		UDim2.fromOffset(76, 44),
-		UDim2.new(1, -182, 0, 32)
+		UDim2.fromOffset(84, 44),
+		UDim2.new(1, -190, 0, controlsY)
 	)
 	rerollBtn.TextColor3 = rerollState.textColor
 	rerollBtn.AutoButtonColor = rerollState.autoButtonColor
@@ -369,8 +376,8 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 		card,
 		claimState.label,
 		claimState.backgroundColor,
-		UDim2.fromOffset(92, 44),
-		UDim2.new(1, -100, 0, 32)
+		UDim2.fromOffset(96, 44),
+		UDim2.new(1, -104, 0, controlsY)
 	)
 	claimBtn.AutoButtonColor = claimState.autoButtonColor
 	claimBtn.Activated:Connect(function()
@@ -608,7 +615,7 @@ local function applyTextScale()
 	end
 	local footerLim = footerLabel:FindFirstChildOfClass("UITextSizeConstraint")
 	if footerLim then
-		footerLim.MaxTextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+		footerLim.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	end
 	local openLim = openButton:FindFirstChildOfClass("UITextSizeConstraint")
 	if openLim then
@@ -619,13 +626,14 @@ local function applyTextScale()
 		closeLim.MaxTextSize = UiKit.fontSize(16)
 	end
 	local titleH = math.max(40, UiKit.fontSize(UiKit.TYPE_SCALE.TITLE) + 10)
-	local footerH = math.max(28, UiKit.fontSize(UiKit.MIN_READABLE_TEXT) + 8)
+	local footerH = math.max(36, UiKit.fontSize(UiKit.MIN_BODY_TEXT) * 2 + 12)
 	titleLabel.Size = UDim2.new(1, -64, 0, titleH)
 	footerLabel.Size = UDim2.new(1, -20, 0, footerH)
 	footerLabel.Position = UDim2.new(0, 10, 1, -(footerH + 6))
 	local listTop = math.max(54, titleH + 12)
 	list.Position = UDim2.fromOffset(10, listTop)
 	list.Size = UDim2.new(1, -20, 1, -(listTop + footerH + 12))
+	layoutOpen()
 	if frame.Visible then
 		render()
 	end

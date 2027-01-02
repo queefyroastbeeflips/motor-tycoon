@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 
@@ -41,11 +42,17 @@ local function makeButton(
 	button.BackgroundColor3 = color
 	button.TextColor3 = UiKit.PALETTE.TEXT
 	button.Font = F.BOLD
+	button.TextScaled = true
+	button.TextWrapped = true
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextSize = UiKit.fontSize(18)
 	button.Text = label
 	button.Parent = parent
 	round(button, 8)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	limit.MaxTextSize = UiKit.fontSize(18)
+	limit.Parent = button
 	UiKit.wireFeedback(button, "click")
 	return button
 end
@@ -132,6 +139,11 @@ local close =
 close.Name = "Close"
 local bolts =
 	makeText(frame, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 54), 18, UiKit.PALETTE.GOLD)
+bolts.TextScaled = true
+local boltsLimit = Instance.new("UITextSizeConstraint")
+boltsLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+boltsLimit.MaxTextSize = UiKit.fontSize(18)
+boltsLimit.Parent = bolts
 
 local list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -28, 1, -188)
@@ -140,22 +152,32 @@ list.BackgroundColor3 = UiKit.PALETTE.CARD
 list.BorderSizePixel = 0
 list.ScrollBarThickness = 8
 list.Selectable = false
+list.ClipsDescendants = true
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.Parent = frame
 round(list, 8)
+ShopCardHelper.connectScrollIntoView(list, false, 8)
+local listPad = Instance.new("UIPadding")
+listPad.PaddingTop = UDim.new(0, 6)
+listPad.PaddingBottom = UDim.new(0, 8)
+listPad.PaddingLeft = UDim.new(0, 8)
+listPad.PaddingRight = UDim.new(0, 12)
+listPad.Parent = list
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 8)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listLayout.Parent = list
 
-local odds = makeText(list, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(8, 4), 16, UiKit.PALETTE.TEXT)
+local odds = makeText(list, UDim2.new(1, 0, 0, 0), UDim2.new(), 16, UiKit.PALETTE.TEXT)
+odds.LayoutOrder = 1
 odds.AutomaticSize = Enum.AutomaticSize.Y
 odds.TextYAlignment = Enum.TextYAlignment.Top
 
-local retryButton = makeButton(
-	list,
-	Strings.t("RETRY"),
-	UiKit.PALETTE.BLUE,
-	UDim2.fromOffset(140, 44),
-	UDim2.new(0.5, -70, 0, 52)
-)
+local retryButton =
+	makeButton(list, Strings.t("RETRY"), UiKit.PALETTE.BLUE, UDim2.fromOffset(140, 44), UDim2.new())
+retryButton.LayoutOrder = 2
 retryButton.Visible = false
 
 local result =
@@ -163,7 +185,7 @@ local result =
 result.TextScaled = true
 local resultLimit = Instance.new("UITextSizeConstraint")
 resultLimit.MaxTextSize = UiKit.fontSize(16)
-resultLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+resultLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 resultLimit.Parent = result
 local rollButton = makeButton(
 	frame,
@@ -183,14 +205,19 @@ UiKit.fit(frame, 460, 440)
 local function layoutModal()
 	local camera = Workspace.CurrentCamera
 	local short = camera ~= nil and camera.ViewportSize.Y < 500
-	bolts.Position = if short then UDim2.new(0.5, 0, 0, 16) else UDim2.fromOffset(14, 54)
-	bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, 24)
-	local listTop = if short then 54 else 82
+	local boltsH = if short
+		then math.max(28, UiKit.fontSize(18) + 12)
+		else math.max(24, UiKit.fontSize(18) + 6)
+	bolts.Position = if short then UDim2.new(0.5, 0, 0, 14) else UDim2.fromOffset(14, 54)
+	bolts.Size = UDim2.new(if short then 0.35 else 1, if short then 0 else -28, 0, boltsH)
+	local listTop = if short then math.max(54, 14 + boltsH + 6) else 54 + boltsH + 4
+	local rollH = if short then 48 else math.max(48, UiKit.fontSize(18) * 2 + 8)
 	local resultH = if short
-		then math.max(30, UiKit.fontSize(14) + 10)
-		else math.max(44, UiKit.fontSize(16) + 16)
-	local rollH = 48
-	local resultBottom = rollH + 12 + resultH
+		then math.max(36, UiKit.fontSize(14) * 2 + 6)
+		else math.max(44, UiKit.fontSize(16) * 2 + 12)
+	rollButton.Size = UDim2.new(1, -28, 0, rollH)
+	rollButton.Position = UDim2.new(0, 14, 1, -(rollH + 8))
+	local resultBottom = rollH + 14 + resultH
 	result.Position = UDim2.new(0, 14, 1, -resultBottom)
 	result.Size = UDim2.new(1, -28, 0, resultH)
 	resultLimit.MaxTextSize = UiKit.fontSize(if short then 14 else 16)
@@ -448,16 +475,25 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("RollsActive"):Connect(showButton)
 showButton()
 
+local function syncButtonTextLimit(button: TextButton, px: number)
+	button.TextSize = px
+	local lim = button:FindFirstChildOfClass("UITextSizeConstraint")
+	if lim then
+		lim.MaxTextSize = px
+	end
+end
+
 local function applyTextScale()
 	local btnPx = UiKit.fontSize(18)
-	openButton.TextSize = btnPx
-	close.TextSize = btnPx
-	retryButton.TextSize = btnPx
-	rollButton.TextSize = btnPx
+	syncButtonTextLimit(openButton, btnPx)
+	syncButtonTextLimit(close, btnPx)
+	syncButtonTextLimit(retryButton, btnPx)
+	syncButtonTextLimit(rollButton, btnPx)
 	for _, tab in tabs do
-		tab.TextSize = btnPx
+		syncButtonTextLimit(tab, btnPx)
 	end
-	bolts.TextSize = UiKit.fontSize(18)
+	boltsLimit.MaxTextSize = UiKit.fontSize(18)
+	bolts.TextSize = boltsLimit.MaxTextSize
 	layoutOpen()
 	layoutModal()
 	if frame.Visible then

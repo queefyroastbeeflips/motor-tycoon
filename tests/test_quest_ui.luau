@@ -78,4 +78,26 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(questSrc, "UiKit.fontSize(", 1, true) ~= nil,
 		"G158: QuestUi connects scrollIntoView and live PreferredTextSize scaling"
 	)
+
+	-- G180: JobsUi, RollUi & QuestUi use MIN_BODY_TEXT (>= 14 px) floor, no MIN_READABLE_TEXT/initPal, and wrap headroom
+	for _, fname in { "JobsUi.client.luau", "RollUi.client.luau", "QuestUi.client.luau" } do
+		local src = CLIENT_SOURCES[fname] or ""
+		check(#src > 0, "G180: loaded " .. fname)
+		check(
+			string.find(src, "MIN_READABLE_TEXT", 1, true) == nil,
+			"G180: no MIN_READABLE_TEXT (11 px) in " .. fname
+		)
+		check(
+			string.find(src, "initPal", 1, true) == nil,
+			"G180: no initPal load-time cache in " .. fname
+		)
+		check(
+			string.find(src, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G180: enforces UiKit.MIN_BODY_TEXT in " .. fname
+		)
+		check(
+			string.find(src, "TextWrapped = true", 1, true) ~= nil,
+			"G180: wraps text cleanly in " .. fname
+		)
+	end
 end
