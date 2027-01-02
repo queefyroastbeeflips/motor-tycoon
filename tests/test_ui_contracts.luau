@@ -1446,4 +1446,199 @@ if type(CLIENT_SOURCES) == "table" then
 				.. " wires PreferredTextSize, CurrentCamera rebind, and >= 14 px MIN_BODY_TEXT"
 		)
 	end
+
+	-- 24. G176: WorldArt & FxPlayer live PreferredTextSize (1.4x) scaling, MIN_BODY_TEXT floor, live palette & ReducedMotion FX safety.
+	local worldArtSrc = CLIENT_SOURCES["WorldArt.client.luau"] or ""
+	check(
+		string.find(worldArtSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(worldArtSrc, "UiKit.textScale()", 1, true) ~= nil
+			and string.find(worldArtSrc, "UiKit.fontSize(20)", 1, true) ~= nil
+			and string.find(worldArtSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(worldArtSrc, "UITextSizeConstraint", 1, true) ~= nil
+			and string.find(worldArtSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+		"G176: WorldArt rescales BillboardGui, TextLabel, and UITextSizeConstraint on PreferredTextSize with live palette"
+	)
+
+	local allClientForFx = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+		or _G.ALL_CLIENT_SOURCES
+		or ALL_CLIENT_SOURCES
+	local fxPlayerSrc = if type(allClientForFx) == "table"
+		then (allClientForFx["FxPlayer.luau"] or "")
+		else ""
+	check(
+		string.find(fxPlayerSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.textScale()", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.fontSize(20)", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.fontSize(22)", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UITextSizeConstraint", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "Motion.isReduced(player)", 1, true) ~= nil
+			and string.find(fxPlayerSrc, "FxConfig.qualityMultiplier", 1, true) ~= nil
+			and string.find(fxPlayerSrc, 'Settings.ATTR .. "reducedMotion"', 1, true) ~= nil
+			and string.find(
+					fxPlayerSrc,
+					'GetPropertyChangedSignal("ReducedMotionEnabled")',
+					1,
+					true
+				)
+				~= nil,
+		"G176: FxPlayer scales MoneyPopGui on PreferredTextSize with MIN_BODY_TEXT floor, live palette, and ReducedMotion safety"
+	)
+
+	-- Runtime verification of FxPlayer live PreferredTextSize (1x -> 1.4x), live palette, and ReducedMotion safety.
+	local prefListeners: { () -> () } = {}
+	local reducedListeners: { () -> () } = {}
+	local mockGuiService: { [string]: any } = {
+		PreferredTextSize = "Enum.PreferredTextSize.Normal",
+		ReducedMotionEnabled = false,
+		GetPropertyChangedSignal = function(_self: any, prop: string)
+			return {
+				Connect = function(_s: any, cb: () -> ())
+					if prop == "PreferredTextSize" then
+						table.insert(prefListeners, cb)
+					elseif prop == "ReducedMotionEnabled" then
+						table.insert(reducedListeners, cb)
+					end
+					return { Disconnect = function() end }
+				end,
+			}
+		end,
+	}
+	local createdBillboards: { any } = {}
+	local createdLabels: { any } = {}
+	local createdLimits: { any } = {}
+	local savedInstNew = Instance.new
+	local savedUdim2FromOffset = (UDim2 :: any).fromOffset
+	local savedUdim2FromScale = (UDim2 :: any).fromScale
+	local savedTweenInfo = TweenInfo
+	local tweenCount = 0
+	(UDim2 :: any).fromOffset = function(x: number, y: number)
+		return { X = { Scale = 0, Offset = x }, Y = { Scale = 0, Offset = y } }
+	end
+	(UDim2 :: any).fromScale = function(x: number, y: number)
+		return { X = { Scale = x, Offset = 0 }, Y = { Scale = y, Offset = 0 } }
+	end
+	TweenInfo = ({
+		new = function(t: number)
+			return { Time = t }
+		end,
+	} :: any) :: any
+	Instance.new = function(cls: string)
+		local obj: any = {
+			ClassName = cls,
+			Name = "",
+			Parent = nil,
+			Destroy = function(self: any)
+				self.Parent = nil
+			end,
+			Emit = function() end,
+			GetAttribute = function()
+				return nil
+			end,
+			SetAttribute = function() end,
+			FindFirstChild = function()
+				return nil
+			end,
+			IsA = function(_s: any, target: string)
+				return cls == target
+			end,
+		}
+		if cls == "BillboardGui" then
+			table.insert(createdBillboards, obj)
+		elseif cls == "TextLabel" then
+			table.insert(createdLabels, obj)
+		elseif cls == "UITextSizeConstraint" then
+			table.insert(createdLimits, obj)
+		end
+		return obj
+	end
+	local mockPlayers: any = {
+		LocalPlayer = {
+			GetAttribute = function()
+				return nil
+			end,
+			SetAttribute = function() end,
+			GetAttributeChangedSignal = function()
+				return {
+					Connect = function()
+						return { Disconnect = function() end }
+					end,
+				}
+			end,
+		},
+	}
+	local mockTweenService: any = {
+		Create = function(_self: any, inst: any, _info: any, props: { [string]: any })
+			tweenCount += 1
+			return {
+				Completed = {
+					Once = function() end,
+				},
+				Play = function()
+					for k, v in props do
+						inst[k] = v
+					end
+				end,
+				Cancel = function() end,
+			}
+		end,
+	}
+	local fxLoad = newServer({}, {
+		GuiService = mockGuiService,
+		Players = mockPlayers,
+		TweenService = mockTweenService,
+	})
+	local fxUiKit = fxLoad("UiKit")
+	local fxMod = fxLoad("FxPlayer")
+	local fxCount1 = fxMod.play("moneyPop", Vector3.new(0, 4, 0), { amount = 250, force = true })
+	check(fxCount1 >= 1 and #createdBillboards == 1, "G176: FxPlayer spawns MoneyPopGui at 1x")
+	local bb = createdBillboards[1]
+	local lbl = createdLabels[1]
+	local lim = createdLimits[1]
+	check(
+		bb.Size.X.Offset == 140
+			and bb.Size.Y.Offset == 36
+			and lbl.TextSize == 20
+			and lim.MinTextSize == 14
+			and lim.MaxTextSize == 22,
+		"G176: MoneyPopGui initializes 140x36, TextSize=20, MinTextSize=14, MaxTextSize=22 at 1x"
+	)
+	mockGuiService.PreferredTextSize = "Enum.PreferredTextSize.Largest"
+	for _, cb in prefListeners do
+		cb()
+	end
+	check(
+		bb.Size.X.Offset == 196
+			and bb.Size.Y.Offset == 51
+			and lbl.TextSize == 28
+			and lim.MinTextSize == 14
+			and lim.MaxTextSize == 31,
+		"G176: MoneyPopGui rescales live to 196x51, TextSize=28, MaxTextSize=31 at 1.4x Largest"
+	)
+	fxUiKit.setColorblindSafe(true)
+	check(
+		lbl.TextColor3 == fxUiKit.PALETTE.GOLD and lbl.TextStrokeColor3 == fxUiKit.PALETTE.INK,
+		"G176: MoneyPopGui updates TextColor3 and TextStrokeColor3 on live palette change"
+	)
+	mockGuiService.ReducedMotionEnabled = true
+	for _, cb in reducedListeners do
+		cb()
+	end
+	local _, isRed, qMult = fxMod.quality()
+	check(
+		isRed == true and qMult == 0.4 and fxMod.activeAnchorCount() == 0,
+		"G176: ReducedMotionEnabled purges active anchors and scales FxConfig.qualityMultiplier to 0.4"
+	)
+	local tweensBefore = tweenCount
+	local fxCountRed = fxMod.play("moneyPop", Vector3.new(0, 4, 0), { amount = 100, force = true })
+	check(
+		fxCountRed >= 1 and tweenCount == tweensBefore,
+		"G176: moneyPop under ReducedMotion skips Motion.tween fade/lift and stays visible"
+	)
+	fxMod.clearAll()
+	Instance.new = savedInstNew;
+	(UDim2 :: any).fromOffset = savedUdim2FromOffset;
+	(UDim2 :: any).fromScale = savedUdim2FromScale
+	TweenInfo = savedTweenInfo
 end

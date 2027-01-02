@@ -1,6 +1,7 @@
 --!strict
 -- Client FX player (G22): renders Config/Fx presets in-world with Debris cleanup and low-end device scaling.
 local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -27,11 +28,21 @@ local DEBOUNCE_NORMAL = 0.08
 local DEBOUNCE_REDUCED = 0.22
 local MAX_ANCHORS_NORMAL = 18
 local MAX_ANCHORS_REDUCED = 8
+local POPUP_BASE_WIDTH = 140
+local POPUP_BASE_HEIGHT = 36
 local lastPresetPlayAt: { [string]: number } = {}
 local activeAnchors: { Part } = {}
 
+type ActivePopup = {
+	gui: BillboardGui,
+	label: TextLabel,
+	limit: UITextSizeConstraint,
+	hasColorOverride: boolean,
+}
+local activePopups: { ActivePopup } = {}
+
 local function settingsState(): (boolean, boolean)
-	local lowGraphics = Settings.get(player, "lowGraphics") == true
+	local lowGraphics = if player then Settings.get(player, "lowGraphics") == true else false
 	local reducedMotion = Motion.isReduced(player)
 	return lowGraphics, reducedMotion
 end
@@ -47,8 +58,16 @@ function FxPlayer.emitCountFor(id: string, scale: number?): number
 end
 
 local function resolvePosition(target: Vector3 | Instance | nil): Vector3?
-	if typeof(target) == "Vector3" then
-		return target
+	if
+		typeof(target) == "Vector3"
+		or (
+			typeof(target) == "table"
+			and typeof((target :: any).X) == "number"
+			and typeof((target :: any).Y) == "number"
+			and typeof((target :: any).Z) == "number"
+		)
+	then
+		return target :: Vector3
 	elseif typeof(target) == "Instance" then
 		if target:IsA("Model") then
 			return target:GetPivot().Position
@@ -121,11 +140,56 @@ local function spawnAnchor(pos: Vector3, ttl: number, maxAnchors: number): Part
 	return part
 end
 
-local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotion: boolean)
+local function popupBillboardSize(): UDim2
 	local scale = UiKit.textScale()
+	return UDim2.fromOffset(
+		math.ceil(POPUP_BASE_WIDTH * scale),
+		math.ceil(POPUP_BASE_HEIGHT * scale)
+	)
+end
+
+local function applyPopupTextScale()
+	local size = popupBillboardSize()
+	local textSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
+	local maxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(22))
+	for i = #activePopups, 1, -1 do
+		local entry = activePopups[i]
+		if entry.gui.Parent and entry.label.Parent and entry.limit.Parent then
+			entry.gui.Size = size
+			entry.label.TextSize = textSize
+			entry.limit.MinTextSize = UiKit.MIN_BODY_TEXT
+			entry.limit.MaxTextSize = maxTextSize
+		else
+			table.remove(activePopups, i)
+		end
+	end
+end
+
+local function applyPopupPalette()
+	local pal = UiKit.PALETTE
+	for i = #activePopups, 1, -1 do
+		local entry = activePopups[i]
+		if entry.gui.Parent and entry.label.Parent then
+			if not entry.hasColorOverride then
+				entry.label.TextColor3 = pal.GOLD
+			end
+			entry.label.TextStrokeColor3 = pal.INK
+		else
+			table.remove(activePopups, i)
+		end
+	end
+end
+
+local function spawnMoneyBillboard(
+	anchor: Part,
+	labelText: string,
+	reducedMotion: boolean,
+	colorOverride: Color3?
+)
+	local pal = UiKit.PALETTE
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "MoneyPopGui"
-	gui.Size = UDim2.fromOffset(math.ceil(140 * scale), math.ceil(36 * scale))
+	gui.Size = popupBillboardSize()
 	gui.StudsOffset = Vector3.new(0, 2.2, 0)
 	gui.MaxDistance = 80
 	gui.AlwaysOnTop = true
@@ -135,24 +199,56 @@ local function spawnMoneyBillboard(anchor: Part, labelText: string, reducedMotio
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.Font = UiKit.FONTS.TITLE
-	label.TextSize = UiKit.fontSize(20)
+	label.TextScaled = true
+	label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
 	label.TextTruncate = Enum.TextTruncate.AtEnd
-	label.TextColor3 = UiKit.PALETTE.GOLD
+	label.TextColor3 = colorOverride or pal.GOLD
 	label.TextStrokeTransparency = 0.25
-	label.TextStrokeColor3 = UiKit.PALETTE.INK
+	label.TextStrokeColor3 = pal.INK
 	label.Text = labelText
 	label.Parent = gui
+
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	limit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(22))
+	limit.Parent = label
+
+	local entry: ActivePopup = {
+		gui = gui,
+		label = label,
+		limit = limit,
+		hasColorOverride = colorOverride ~= nil,
+	}
+	for i = #activePopups, 1, -1 do
+		if not activePopups[i].gui.Parent then
+			table.remove(activePopups, i)
+		end
+	end
+	table.insert(activePopups, entry)
+	if gui.AncestryChanged then
+		gui.AncestryChanged:Connect(function(_, parent)
+			if not parent then
+				for i = #activePopups, 1, -1 do
+					if activePopups[i] == entry then
+						table.remove(activePopups, i)
+					end
+				end
+			end
+		end)
+	end
 
 	if not reducedMotion and TweenInfo then
 		Motion.tween(
 			gui,
 			TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ StudsOffset = Vector3.new(0, 5.2, 0) }
+			{ StudsOffset = Vector3.new(0, 5.2, 0) },
+			{ player = player }
 		)
 		Motion.tween(
 			label,
 			TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-			{ TextTransparency = 1, TextStrokeTransparency = 1 }
+			{ TextTransparency = 1, TextStrokeTransparency = 1 },
+			{ player = player }
 		)
 	end
 end
@@ -212,14 +308,23 @@ function FxPlayer.play(
 	Motion.emit(emitter, count, { player = player, alreadyScaled = true })
 
 	if preset.kind == "popup" then
-		local text = if options and options.text
+		local text = if options
+				and typeof(options.text) == "string"
+				and #options.text > 0
 			then options.text
-			elseif options and typeof(options.amount) == "number" then string.format(
-				"+$%d",
-				math.round(options.amount)
-			)
+			elseif
+				options
+				and typeof(options.amount) == "number"
+				and options.amount == options.amount
+				and math.abs(options.amount) < math.huge
+			then string.format("+$%d", math.round(options.amount))
 			else "+$"
-		spawnMoneyBillboard(anchor, text, reducedMotion)
+		spawnMoneyBillboard(
+			anchor,
+			text,
+			reducedMotion,
+			if options then options.colorOverride else nil
+		)
 	end
 
 	return count
@@ -321,6 +426,13 @@ function FxPlayer.resetCooldowns()
 end
 
 function FxPlayer.clearAll()
+	for i = #activePopups, 1, -1 do
+		local entry = table.remove(activePopups, i)
+		if entry then
+			Motion.cancel(entry.gui)
+			Motion.cancel(entry.label)
+		end
+	end
 	for i = #activeAnchors, 1, -1 do
 		local anchor = table.remove(activeAnchors, i)
 		if anchor and anchor.Parent then
@@ -331,14 +443,22 @@ function FxPlayer.clearAll()
 	FxPlayer.clearTowBeam()
 end
 
-if player then
-	local function purgeOnRestrictive()
-		local lowGraphics, reducedMotion = settingsState()
-		if lowGraphics or reducedMotion then
-			FxPlayer.clearAll()
-		end
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyPopupTextScale)
+UiKit.onPaletteChanged(function()
+	applyPopupPalette()
+end)
+
+local function purgeOnRestrictive()
+	local lowGraphics, reducedMotion = settingsState()
+	if lowGraphics or reducedMotion then
+		FxPlayer.clearAll()
 	end
+end
+
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(purgeOnRestrictive)
+if player then
 	player:GetAttributeChangedSignal("ReducedMotion"):Connect(purgeOnRestrictive)
+	player:GetAttributeChangedSignal(Settings.ATTR .. "reducedMotion"):Connect(purgeOnRestrictive)
 	player:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics"):Connect(purgeOnRestrictive)
 end
 

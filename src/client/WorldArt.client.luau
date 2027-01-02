@@ -2,13 +2,23 @@
 -- WorldArt: turns the gray boxes a new player sees first (salvage, shop stands, the pickup) into readable objects
 -- and gives their floating names one style. Cosmetic and client-only; see PartDress.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local PartDress = require(script.Parent:WaitForChild("PartDress"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local styledWorldGuis: { { label: TextLabel, stroke: UIStroke } } = {}
+type StyledWorldGui = {
+	gui: BillboardGui,
+	label: TextLabel,
+	stroke: UIStroke,
+	limit: UITextSizeConstraint,
+	baseSize: UDim2,
+	baseTextSize: number,
+}
+
+local styledWorldGuis: { StyledWorldGui } = {}
 
 local GLASS = Color3.fromRGB(60, 90, 115)
 local DARK = Color3.fromRGB(30, 32, 36)
@@ -456,12 +466,45 @@ local function station(s: Vector3)
 	return list
 end
 
+local function applyEntryTextScale(entry: StyledWorldGui, scale: number, maxTextSize: number)
+	local base = entry.baseSize
+	entry.gui.Size = UDim2.new(
+		base.X.Scale,
+		math.ceil(base.X.Offset * scale),
+		base.Y.Scale,
+		math.ceil(base.Y.Offset * scale)
+	)
+	entry.limit.MinTextSize = UiKit.MIN_BODY_TEXT
+	entry.limit.MaxTextSize = maxTextSize
+	if not entry.label.TextScaled then
+		entry.label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(entry.baseTextSize))
+	end
+end
+
+local function applyTextScale()
+	local scale = UiKit.textScale()
+	local maxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
+	for i = #styledWorldGuis, 1, -1 do
+		local entry = styledWorldGuis[i]
+		if entry.gui.Parent and entry.label.Parent and entry.limit.Parent then
+			applyEntryTextScale(entry, scale, maxTextSize)
+		else
+			table.remove(styledWorldGuis, i)
+		end
+	end
+end
+
 local function styleGui(gui: Instance?)
-	local label = gui and gui:FindFirstChildOfClass("TextLabel")
+	if not gui or not gui:IsA("BillboardGui") then
+		return
+	end
+	local label = gui:FindFirstChildOfClass("TextLabel")
 	if not label or label:FindFirstChildOfClass("UICorner") then
 		return
 	end
 	local pal = UiKit.PALETTE
+	local baseSize = gui.Size
+	local baseTextSize = math.max(UiKit.MIN_BODY_TEXT, label.TextSize)
 	label.Font = Enum.Font.GothamBold
 	label.BackgroundColor3 = pal.INK
 	label.BackgroundTransparency = 0.2
@@ -473,24 +516,40 @@ local function styleGui(gui: Instance?)
 	stroke.Color = pal.GOLD
 	stroke.Thickness = 1.5
 	stroke.Parent = label
-	table.insert(styledWorldGuis, { label = label, stroke = stroke })
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 8)
 	padding.PaddingRight = UDim.new(0, 8)
 	padding.PaddingTop = UDim.new(0, 5)
 	padding.PaddingBottom = UDim.new(0, 5)
 	padding.Parent = label
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MinTextSize = UiKit.MIN_BODY_TEXT
-	limit.MaxTextSize = UiKit.fontSize(18)
-	limit.Parent = label
+	local existingLimit = label:FindFirstChildOfClass("UITextSizeConstraint")
+	local limit: UITextSizeConstraint
+	if existingLimit then
+		limit = existingLimit
+	else
+		local created = Instance.new("UITextSizeConstraint")
+		created.Parent = label
+		limit = created
+	end
+	local entry: StyledWorldGui = {
+		gui = gui,
+		label = label,
+		stroke = stroke,
+		limit = limit,
+		baseSize = baseSize,
+		baseTextSize = baseTextSize,
+	}
+	table.insert(styledWorldGuis, entry)
+	applyEntryTextScale(entry, UiKit.textScale(), math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20)))
 end
+
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 UiKit.onPaletteChanged(function()
 	local pal = UiKit.PALETTE
 	for i = #styledWorldGuis, 1, -1 do
 		local entry = styledWorldGuis[i]
-		if entry.label.Parent then
+		if entry.gui.Parent and entry.label.Parent and entry.stroke.Parent then
 			entry.label.BackgroundColor3 = pal.INK
 			entry.stroke.Color = pal.GOLD
 		else
