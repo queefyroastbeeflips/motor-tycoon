@@ -42,7 +42,10 @@ def wheels(loc, yaw, zs=(-4.0, 4.0), track=3.9, scale=(1, 1, 1)):
                 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
                 out.append(o)
     for o in base:
+        mesh = o.data
         bpy.data.objects.remove(o, do_unlink=True)
+        if mesh and mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
     move(out, loc, yaw, scale)
     return out
 
@@ -111,6 +114,7 @@ def render(path, w, h, cam_loc, look_at, lens=40, samples=96, exposure=0.0):
     scene.cycles.samples = samples
     scene.cycles.device = "CPU"
     scene.render.resolution_x, scene.render.resolution_y = w, h
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     scene.render.filepath = path
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"

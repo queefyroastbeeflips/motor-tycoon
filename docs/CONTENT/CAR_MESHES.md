@@ -230,4 +230,21 @@ Headlights (2026-12-09): wider front lamps with a thin daytime strip toward the 
   - `tools/art/work_kit.py`: eliminated coplanar Z-fighting on `Forklift` carriage/fork shanks/elbows (`z = [-11.6, -7.02]` / `[-7.02, -6.70]`) and `UtilityTrailer` headboard/side-rail corners (`z = -3.70..4.0`, tailgate `[-2.55, 2.55]`), added `--` CLI parsing & `NOPREVIEW=1`, re-exported `assets/meshes/work/*.obj`, and updated `Work_Forklift_LOD.obj` / `Work_UtilityTrailer_LOD.obj`.
   - `tools/art/prop_kit.py` & `tools/art/render_previews.py`: stopped `Prop_Billboard` posts beneath the frame (`y = 9.55`), added `UtilityTrailer_*` materials & work-vehicle studio wheels, and flipped preview camera/key lights (`y_sign = -1.0`) for `+Z`-facing props (`Prop_Billboard`, `Prop_Shack`, `Prop_ToolChest`, `Prop_FuelPump`, `Prop_Container`). All 7 re-rendered previews inspected cleanly.
 
+---
+
+## G233 Preview Manifest & `CarMeshes` Geometry Sync Audit (2027-01-02)
+
+- **`CarMeshes.luau` sync (`python -W error tools/art/update_car_meshes.py --dry-run`):**
+  - `323` geometry lines, `76` seat entries, `changed=True`.
+  - Fixed `tools/art/update_car_meshes.py` docstring (now documents `work` and `cars_game_lite` / `GameLite`), normalized `Forklift` seat comment spacing to match StyLua (`CarMeshes.luau`), and added unified diff printing on `--dry-run`.
+  - Two `0.01`-stud geometry drifts remain in `src/shared/Config/CarMeshes.luau` vs current OBJs (within `mesh_bounds.LUAU_TOL = 0.02`, from post-G135 `bmesh` cleanup):
+    - `UTVLite.Body.center.y`: checked-in `0.88` vs generated `0.87`
+    - `PickupGameLite.Glass`: checked-in `size.y = 1.84, center.y = 2.70` vs generated `size.y = 1.83, center.y = 2.69`
+- **Preview manifest & Pillow `13.0.0` audit (`python -W error tools/art/render_previews.py --audit-manifest`):**
+  - Guarded top-level `bpy` / `mathutils` imports in `tools/art/render_previews.py` so `discover_models()`, `target_hash()`, and `--audit-manifest` run in pure Python without `bpy`, and added `--audit-manifest` using `get_flattened_data()` (no Pillow 14 `getdata()` deprecation warning under `-W error`).
+  - **Parity & PNG checks (`109/109`):** `109` `manifest.json` entries, `109` `*.png` files, `109` discovered targets (`25` `car`, `2` `work`, `7` `part`, `39` `prop`, `36` `wreck`), `0` missing/orphan/source/kind mismatches, `109/109` `800x500` `RGBA`, `0.000%` 2px-border clip delta (`< 0.5%`), `L` mean `181.8..224.2`, `p50` `212..233`, max near-black (`< 15`) `1.70%` (`Prop_ScrapBin.png`), max near-white (`> 250`) `1.10%` (`BoxTruck.png`).
+  - **Stale SHA-256 hashes (`34/109` at `samples=12`):** `75/109` match `target_hash(t, 12)`; `34` entries (`22` cars, `2` parts: `Part_PassRigTire`, `Part_Wheel`, and `10` props: `Prop_Crate`, `Prop_EngineHoist`, `Prop_Forklift`, `Prop_PressWreck`, `Prop_ScrapBin`, `Prop_Shack`, `Prop_SignPost`, `Prop_TyreStack`, `Prop_WaterTank`, `Prop_Wreck`) hold pre-G138/G142/G195 hashes and require an incremental `render_previews.py` run in Blender 5.3.1 to refresh.
+- **`scene_kit.py` Blender 5.3.1 headless smoke test:** Verified `sky()`, `ground()`, `car('Coupe', ...)` + `wheels()`, and `render()` (4 samples, `160x100`), plus mesh-datablock cleanup in `wheels()` and `os.makedirs` in `render()`.
+
+
 

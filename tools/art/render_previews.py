@@ -20,8 +20,12 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 sys.path.insert(0, SCRIPT_DIR)
 
-import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
+try:
+    import bpy  # noqa: E402
+    from mathutils import Vector  # noqa: E402
+except ImportError:
+    bpy = None
+    Vector = None
 import car_kit as ck  # noqa: E402
 
 RENDER_VERSION = "g16-v2"
@@ -246,6 +250,7 @@ def discover_models(meshes_root, prefer_game_lite=False, prefer_narrow=False, pr
         for name in narrow_names:
             if name in seen_cars:
                 continue
+            seen_cars.add(name)
             spec = ck.CARS.get(name, {})
             targets.append(
                 {
@@ -689,12 +694,167 @@ def render_clearance_sheet(targets, sheet_path, samples):
     bpy.ops.render.render(write_still=True)
 
 
+def _flat_pixels(img):
+    """Return pixel sequence without triggering Pillow 14 getdata() deprecation warnings."""
+    if hasattr(img, "get_flattened_data"):
+        return list(img.get_flattened_data())
+    return list(img.getdata())
+
+
+def audit_manifest(targets, out_dir, samples, allow_stale_hashes=False):
+    """Audit manifest.json parity, source existence, SHA-256 hashes, and PNG dimensions/exposure/borders."""
+    import statistics
+
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    if not os.path.isfile(manifest_path):
+        print(f"ERROR: manifest not found: {manifest_path}")
+        return 1
+
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        manifest = json.load(fh)
+
+    png_files = sorted(f for f in os.listdir(out_dir) if f.endswith(".png"))
+    expected = {f"{t['name']}.png": t for t in targets}
+    manifest_keys = set(manifest.keys())
+    png_set = set(png_files)
+    expected_keys = set(expected.keys())
+
+    errors = []
+    for k in sorted(expected_keys - manifest_keys):
+        errors.append(f"Missing in manifest: {k}")
+    for k in sorted(manifest_keys - expected_keys):
+        errors.append(f"Extra in manifest: {k}")
+    for k in sorted(expected_keys - png_set):
+        errors.append(f"Missing PNG: {k}")
+    for k in sorted(png_set - expected_keys):
+        errors.append(f"Orphan PNG: {k}")
+
+    hash_mismatches = []
+    source_mismatches = []
+    kind_mismatches = []
+    missing_sources = []
+    by_kind = {}
+
+    for out_name, t in sorted(expected.items()):
+        by_kind[t["kind"]] = by_kind.get(t["kind"], 0) + 1
+        if out_name not in manifest:
+            continue
+        entry = manifest[out_name]
+        if entry.get("kind") != t["kind"]:
+            kind_mismatches.append((out_name, entry.get("kind"), t["kind"]))
+        exp_sources = [os.path.relpath(f, REPO_ROOT).replace("\\", "/") for f in t["files"]]
+        if entry.get("sources") != exp_sources:
+            source_mismatches.append(out_name)
+        for rel in entry.get("sources", []):
+            if not os.path.isfile(os.path.join(REPO_ROOT, rel)):
+                missing_sources.append((out_name, rel))
+        digest = target_hash(t, samples)
+        if entry.get("hash") != digest:
+            hash_mismatches.append((out_name, entry.get("hash"), digest))
+
+    if kind_mismatches:
+        errors.append(f"Kind mismatches ({len(kind_mismatches)}): {[x[0] for x in kind_mismatches[:10]]}")
+    if source_mismatches:
+        errors.append(f"Source list mismatches ({len(source_mismatches)}): {source_mismatches[:10]}")
+    if missing_sources:
+        errors.append(f"Missing source OBJs ({len(missing_sources)}): {missing_sources[:10]}")
+    if hash_mismatches:
+        msg = f"Stale SHA-256 hashes at samples={samples} ({len(hash_mismatches)}): {[x[0] for x in hash_mismatches]}"
+        if allow_stale_hashes:
+            print(f"WARN: {msg}")
+        else:
+            errors.append(msg)
+
+    pixel_summary = "Pillow not installed (pixel audit skipped)"
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+
+    if Image is not None:
+        border_coords = [
+            (x, y)
+            for y in range(HEIGHT)
+            for x in range(WIDTH)
+            if x < 2 or x >= WIDTH - 2 or y < 2 or y >= HEIGHT - 2
+        ]
+        border_samples = {}
+        means = []
+        p50s = []
+        near_blacks = []
+        near_whites = []
+        bad_dims = []
+
+        for out_name in sorted(expected_keys & png_set):
+            png_path = os.path.join(out_dir, out_name)
+            with Image.open(png_path) as im:
+                if im.size != (WIDTH, HEIGHT) or im.mode != "RGBA":
+                    bad_dims.append((out_name, im.mode, im.size))
+                    continue
+                px = im.load()
+                border_samples[out_name] = [px[x, y][:3] for (x, y) in border_coords]
+                lums = _flat_pixels(im.convert("L"))
+                lums_sorted = sorted(lums)
+                means.append((sum(lums) / len(lums), out_name))
+                p50s.append((lums_sorted[len(lums_sorted) // 2], out_name))
+                near_blacks.append((sum(1 for v in lums if v < 15) / len(lums) * 100.0, out_name))
+                near_whites.append((sum(1 for v in lums if v > 250) / len(lums) * 100.0, out_name))
+
+        if bad_dims:
+            errors.append(f"Unexpected PNG mode/size ({len(bad_dims)}): {bad_dims[:10]}")
+
+        max_clip_pct = 0.0
+        worst_clip_name = ""
+        if border_samples:
+            names_ok = sorted(border_samples.keys())
+            n_b = len(border_coords)
+            ref = [
+                tuple(statistics.median(border_samples[n][i][c] for n in names_ok) for c in range(3))
+                for i in range(n_b)
+            ]
+            clipped = []
+            for n in names_ok:
+                pts = border_samples[n]
+                pct = sum(1 for a, b in zip(pts, ref) if max(abs(a[c] - b[c]) for c in range(3)) > 25) / n_b * 100.0
+                if pct > max_clip_pct:
+                    max_clip_pct = pct
+                    worst_clip_name = n
+                if pct >= 0.5:
+                    clipped.append((n, pct))
+            if clipped:
+                errors.append(f"Border-clipped previews (>=0.5% delta): {clipped[:10]}")
+
+        if means:
+            pixel_summary = (
+                f"RGBA {WIDTH}x{HEIGHT}: {len(means)}/{len(expected_keys)} checked | "
+                f"border clip max={max_clip_pct:.3f}% ({worst_clip_name or 'none'}) | "
+                f"L mean={min(means)[0]:.1f}..{max(means)[0]:.1f} | "
+                f"p50={min(p50s)[0]}..{max(p50s)[0]} | "
+                f"near-black(<15) max={max(near_blacks)[0]:.2f}% ({max(near_blacks)[1]}) | "
+                f"near-white(>250) max={max(near_whites)[0]:.2f}% ({max(near_whites)[1]})"
+            )
+
+    print(
+        f"Manifest audit: {len(manifest)} entries, {len(png_files)} PNGs, "
+        f"{len(targets)} discovered ({by_kind})"
+    )
+    print(f"Pixel audit: {pixel_summary}")
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}")
+        return 1
+    print("Audit result: OK (0 errors)")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Render 800x500 model previews into assets/previews/.")
     parser.add_argument("--meshes", default=os.path.join(REPO_ROOT, "assets", "meshes"))
     parser.add_argument("--out", default=os.path.join(REPO_ROOT, "assets", "previews"))
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--audit-manifest", action="store_true", help="Verify manifest.json parity, hashes, and PNG dimensions/exposure without rendering")
+    parser.add_argument("--allow-stale-hashes", action="store_true", help="Warn instead of failing on stale manifest SHA-256 hashes during parity/pixel audits")
     parser.add_argument("--only", default="", help="Comma-separated model names or prefixes (e.g. Coupe,Prop_Crane)")
     parser.add_argument("--sheet", default="", help="Optional PNG path to render a multi-vehicle wheel-arch/clearance sheet")
     parser.add_argument("--prefer-game-lite", action="store_true", help="Prefer cars_game_lite / cars_lite over cars/")
@@ -716,7 +876,15 @@ def main(argv=None):
     if filters:
         targets = [t for t in targets if any(t["name"].startswith(f) or t["name"] == f for f in filters)]
 
+    if args.audit_manifest:
+        rc = audit_manifest(targets, args.out, args.samples, allow_stale_hashes=args.allow_stale_hashes)
+        if rc != 0:
+            sys.exit(rc)
+        return
+
     if args.sheet:
+        if bpy is None:
+            raise RuntimeError("Blender 'bpy' is required to render clearance sheets")
         if not filters:
             if args.prefer_narrow or args.prefer_narrow_lite:
                 src = "cars_narrow_lite" if args.prefer_narrow_lite else "cars_narrow"
@@ -758,6 +926,12 @@ def main(argv=None):
     if not todo:
         print(f"All {len(targets)} previews up to date in {args.out}")
         return
+
+    if bpy is None:
+        raise RuntimeError(
+            f"Blender 'bpy' is required to render {len(todo)} preview(s); "
+            "run via Blender --background --python tools/art/render_previews.py"
+        )
 
     scene, ground, cam_obj, lights = setup_studio(args.samples)
     for idx, (t, out_name, out_png, digest) in enumerate(todo, 1):

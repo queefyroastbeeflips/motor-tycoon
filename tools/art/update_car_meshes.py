@@ -1,6 +1,7 @@
-"""Rewrites the GEOMETRY table in src/shared/Config/CarMeshes.luau from assets/meshes/cars, cars_lite and cars_narrow_lite (via mesh_bounds.py).
-Lite sets get the suffix Lite on the set name (TowTruckLite, SedanLite, ...), so SET_OF can point a vehicle at any of them.
+"""Rewrites the GEOMETRY and SEAT tables in src/shared/Config/CarMeshes.luau from assets/meshes/cars, work, cars_lite, cars_narrow_lite and cars_game_lite (via mesh_bounds.py and car_kit.py).
+Lite sets get the suffix Lite (or GameLite for cars_game_lite) on the set name (TowTruckLite, SedanLite, PickupGameLite, ...), so SET_OF can point a vehicle at any of them.
 Usage: python3 tools/art/update_car_meshes.py [--dry-run]   (keeps line endings; leaves IDS, SET_OF and LOOK alone)"""
+import difflib
 import os
 import re
 import sys
@@ -51,14 +52,18 @@ for name, spec in ck.CARS.items():
     rows.append("\t%s = { y = -0.7, z = %s }," % (name, z))
     rows.append("\t%sLite = { y = -0.7, z = %s }," % (name, z))
     rows.append("\t%sGameLite = { y = -0.7, z = %s }," % (name, z))
-rows.append("\tForklift = { y = 0.3, z = 0.6 },  -- open frame with a cage: seat on the frame, head under the cage roof")
+rows.append("\tForklift = { y = 0.3, z = 0.6 }, -- open frame with a cage: seat on the frame, head under the cage roof")
 seat = "CarMeshes.SEAT = {\n" + "\n".join(rows) + "\n} :: { [string]: { y: number, z: number } }\n"
 sa = src.index("CarMeshes.SEAT = {")
 sb = src.index("-- SEAT end")
 src = src[:sa] + seat + src[sb:]
 if dry_run:
-    changed = src != raw.replace("\r\n", "\n")
+    orig = raw.replace("\r\n", "\n")
+    changed = src != orig
     print(f"DRY RUN: {len(all_lines)} geometry lines, {len(rows)} seat entries, changed={changed}")
+    if changed:
+        for line in difflib.unified_diff(orig.splitlines(), src.splitlines(), fromfile="checked-in", tofile="generated", lineterm=""):
+            print(line)
 else:
     with open(path, "w", newline="") as fh:
         fh.write(src.replace("\n", "\r\n") if crlf else src)

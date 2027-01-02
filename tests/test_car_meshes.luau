@@ -157,3 +157,9 @@ for vehicleId, setName in M.SET_OF do
 		end
 	end
 end
+
+-- G233: Forklift SEAT entry and GEOMETRY coverage parity
+check(
+	M.GEOMETRY.Forklift ~= nil and M.SEAT.Forklift ~= nil and M.SEAT.Forklift.y < 0.5,
+	"G233: Forklift GEOMETRY and SEAT parity verified"
+)
