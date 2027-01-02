@@ -278,7 +278,7 @@ CarMeshes.GEOMETRY = {
 		Trim = { size = { 7.60, 5.97, 17.81 }, center = { 0.00, 1.73, -0.04 } },
 	},
 	UTVLite = {
-		Body = { size = { 7.08, 4.25, 16.36 }, center = { 0.00, 0.88, -0.07 } },
+		Body = { size = { 7.08, 4.25, 16.36 }, center = { 0.00, 0.87, -0.07 } },
 		Glass = { size = { 6.85, 0.57, 0.88 }, center = { 0.00, 1.99, -0.69 } },
 		LampF = { size = { 5.24, 0.80, 0.27 }, center = { 0.00, 0.55, -8.23 } },
 		LampR = { size = { 5.80, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
@@ -332,7 +332,7 @@ CarMeshes.GEOMETRY = {
 	},
 	PickupGameLite = {
 		Body = { size = { 8.20, 5.02, 16.36 }, center = { 0.00, 1.26, -0.07 } },
-		Glass = { size = { 8.00, 1.84, 5.03 }, center = { 0.00, 2.70, -1.31 } },
+		Glass = { size = { 8.00, 1.83, 5.03 }, center = { 0.00, 2.69, -1.31 } },
 		LampF = { size = { 6.44, 0.80, 0.27 }, center = { 0.00, 0.55, -8.23 } },
 		LampR = { size = { 7.00, 0.45, 0.28 }, center = { 0.00, 0.57, 8.05 } },
 		Trim = { size = { 8.60, 3.40, 17.81 }, center = { 0.00, 0.45, -0.04 } },

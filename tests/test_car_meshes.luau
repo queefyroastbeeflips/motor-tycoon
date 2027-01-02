@@ -163,3 +163,11 @@ check(
 	M.GEOMETRY.Forklift ~= nil and M.SEAT.Forklift ~= nil and M.SEAT.Forklift.y < 0.5,
 	"G233: Forklift GEOMETRY and SEAT parity verified"
 )
+
+-- G235: Synced UTVLite.Body and PickupGameLite.Glass OBJ bounds match update_car_meshes.py output
+check(
+	math.abs(M.GEOMETRY.UTVLite.Body.center[2] - 0.87) < 1e-4
+		and math.abs(M.GEOMETRY.PickupGameLite.Glass.size[2] - 1.83) < 1e-4
+		and math.abs(M.GEOMETRY.PickupGameLite.Glass.center[2] - 2.69) < 1e-4,
+	"G235: CarMeshes UTVLite.Body and PickupGameLite.Glass bounds synced to current OBJs"
+)
