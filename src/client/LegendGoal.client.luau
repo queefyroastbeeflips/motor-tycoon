@@ -85,9 +85,21 @@ do
 		else
 			local chipW = math.clamp(math.floor(320 * scale + 0.5), 320, 448)
 			local chipH = math.max(28, UiKit.fontSize(UiKit.TYPE_SCALE.BODY) + 8)
-			label.AnchorPoint = Vector2.new(0.5, 0)
-			label.Position = UDim2.new(0.5, 0, 0, 36)
-			label.Size = UDim2.fromOffset(chipW, chipH)
+			local rightChipW = if view.X >= 520
+				then math.clamp(math.floor(146 * scale + 0.5), 146, 204)
+				else 0
+			local rightReserved = 14 + 170 + 10 + rightChipW + 12
+			if view.X * 0.5 + chipW * 0.5 > view.X - rightReserved then
+				local leftMargin = math.max(15, math.ceil(view.X * 0.04))
+				local fittedW = math.clamp(view.X - leftMargin - rightReserved, 180, chipW)
+				label.AnchorPoint = Vector2.new(0, 0)
+				label.Position = UDim2.fromOffset(leftMargin, 36)
+				label.Size = UDim2.fromOffset(fittedW, chipH)
+			else
+				label.AnchorPoint = Vector2.new(0.5, 0)
+				label.Position = UDim2.new(0.5, 0, 0, 36)
+				label.Size = UDim2.fromOffset(chipW, chipH)
+			end
 		end
 	end
 	local function bindCamera(camera: Camera?)

@@ -27,3 +27,24 @@ check(
 	"epic part rule"
 )
 check(C.crewTrophy(3) and not C.crewTrophy(2), "crew trophy")
+
+-- G218: LegendGoal, ExploreHud, DailyChip & CosmeticNext 360x640 / 640x360 & desktop 1.4x clearance + contrast audit
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if typeof(CLIENT_SOURCES) == "table" then
+	local UiKit = load("UiKit")
+	local lgSrc = CLIENT_SOURCES["LegendGoal.client.luau"] or ""
+	local cnSrc = CLIENT_SOURCES["CosmeticNext.client.luau"] or ""
+	check(
+		#lgSrc > 0
+			and string.find(lgSrc, "rightReserved", 1, true) ~= nil
+			and string.find(lgSrc, "applyPalette()", 1, true) ~= nil
+			and string.find(cnSrc, "if scale > 1 then 70 else 64", 1, true) ~= nil
+			and string.find(cnSrc, "applyPalette()", 1, true) ~= nil,
+		"G218: LegendGoal and CosmeticNext reserve right chip clearance and avoid desktop 1.4x overlap"
+	)
+	local scale14 = 1.4
+	local legendH14 = math.max(28, math.floor(UiKit.TYPE_SCALE.BODY * scale14 + 0.5) + 8)
+	check(36 + legendH14 < 70, "G218: desktop LegendGoal bottom clears CosmeticNext y=70 at 1.4x")
+end

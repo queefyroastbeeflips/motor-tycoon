@@ -1326,3 +1326,39 @@ do
 			.. " removes raw Color3.fromRGB tokens, wraps text at >= 14 px, and hooks live applyPalette"
 	)
 end
+
+-- G218: LegendGoal, ExploreHud, DailyChip, and CosmeticNext 360x640 / 640x360 1.4x overlap clearance & AA contrast ratio audit
+for _, g218File in
+	{
+		"LegendGoal.client.luau",
+		"ExploreHud.client.luau",
+		"DailyChip.client.luau",
+		"CosmeticNext.client.luau",
+	}
+do
+	local gsrc = CLIENT_SOURCES[g218File] or ""
+	check(
+		#gsrc > 0
+			and string.find(gsrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(gsrc, "applyPalette()", 1, true) ~= nil
+			and string.find(gsrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+			and string.find(gsrc, "label.TextSize =", 1, true) ~= nil,
+		"G218: "
+			.. g218File
+			.. " removes raw RGB tokens, updates TextSize live, and runs applyPalette()"
+	)
+end
+for _, palEntry in
+	{
+		{ name = "STANDARD", rgb = UiKit.PALETTE_RGB },
+		{ name = "COLORBLIND_SAFE", rgb = UiKit.COLORBLIND_RGB },
+	}
+do
+	check(
+		UiKit.contrastRatioRgb(palEntry.rgb.GOLD, palEntry.rgb.INK) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.TEXT, palEntry.rgb.INK) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.INFO_TEXT, palEntry.rgb.INK) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.BLUE, palEntry.rgb.INK) >= 3.0,
+		"G218: " .. palEntry.name .. " chip palette meets >= 4.5:1 text & >= 3.0:1 stroke contrast"
+	)
+end

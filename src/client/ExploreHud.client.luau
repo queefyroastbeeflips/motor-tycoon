@@ -32,6 +32,7 @@ label.BackgroundTransparency = 0.3
 label.TextColor3 = UiKit.PALETTE.TEXT
 label.Font = UiKit.FONTS.BOLD
 label.TextSize = UiKit.fontSize(16)
+label.TextWrapped = true
 label.TextScaled = true
 label.TextTruncate = Enum.TextTruncate.AtEnd
 label.Active = false
@@ -66,6 +67,7 @@ local function applyPalette()
 	stroke.Color = pal.GOLD
 end
 
+applyPalette()
 UiKit.onPaletteChanged(applyPalette)
 
 do
@@ -85,10 +87,15 @@ do
 			)
 			else math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 188)
 		local chipH = math.clamp(math.floor(28 * (0.5 + 0.5 * scale) + 0.5), 28, 34)
+		local padY = if scale > 1 then 1 else 2
+		local maxPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
+		pad.PaddingTop = UDim.new(0, padY)
+		pad.PaddingBottom = UDim.new(0, padY)
 		label.Position = UDim2.new(1, -14, 0, 14 + minimapSize + 6)
 		label.Size = UDim2.fromOffset(chipW, chipH)
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
-		textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
+		textLimit.MaxTextSize = maxPx
+		label.TextSize = maxPx
 	end
 	local function bindCamera(camera: Camera?)
 		if sizeConn then

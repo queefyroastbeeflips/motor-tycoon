@@ -53,7 +53,10 @@ do
 	local function layoutChip()
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 		local bodySize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.TYPE_SCALE.BODY))
+		local rightChipW = math.clamp(math.floor(146 * scale + 0.5), 146, 204)
+		local rightReserved = 14 + 170 + 10 + rightChipW + 12
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		textLimit.MaxTextSize = bodySize
 		label.TextSize = bodySize
@@ -73,18 +76,26 @@ do
 			label.Size = UDim2.fromOffset(chipW, chipH)
 		elseif view.X < 1220 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
-			local rightReserved = 14 + 170 + 10 + 146 + 12
-			local chipW = math.clamp(view.X - leftMargin - rightReserved, 260, 440)
+			local chipW = math.clamp(view.X - leftMargin - rightReserved, 240, 440)
 			local chipH = math.max(30, UiKit.fontSize(26))
 			label.AnchorPoint = Vector2.new(0, 0)
-			label.Position = UDim2.fromOffset(leftMargin, 54)
+			label.Position = UDim2.fromOffset(leftMargin, if scale > 1 then 70 else 54)
 			label.Size = UDim2.fromOffset(chipW, chipH)
 		else
-			local chipW = math.clamp(math.floor(340 * UiKit.textScale() + 0.5), 340, 480)
+			local chipW = math.clamp(math.floor(340 * scale + 0.5), 340, 480)
 			local chipH = math.max(28, UiKit.fontSize(26))
-			label.AnchorPoint = Vector2.new(0.5, 0)
-			label.Position = UDim2.new(0.5, 0, 0, 62)
-			label.Size = UDim2.fromOffset(chipW, chipH)
+			local topY = if scale > 1 then 70 else 64
+			if view.X * 0.5 + chipW * 0.5 > view.X - rightReserved then
+				local leftMargin = math.max(15, math.ceil(view.X * 0.04))
+				local fittedW = math.clamp(view.X - leftMargin - rightReserved, 260, chipW)
+				label.AnchorPoint = Vector2.new(0, 0)
+				label.Position = UDim2.fromOffset(leftMargin, topY)
+				label.Size = UDim2.fromOffset(fittedW, chipH)
+			else
+				label.AnchorPoint = Vector2.new(0.5, 0)
+				label.Position = UDim2.new(0.5, 0, 0, topY)
+				label.Size = UDim2.fromOffset(chipW, chipH)
+			end
 		end
 	end
 	local function bindCamera(camera: Camera?)
@@ -111,6 +122,7 @@ local function applyPalette()
 	stroke.Color = pal.BLUE
 end
 
+applyPalette()
 UiKit.onPaletteChanged(applyPalette)
 
 local function refresh()

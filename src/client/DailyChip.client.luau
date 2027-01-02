@@ -54,8 +54,11 @@ do
 	local function layout()
 		local camera = Workspace.CurrentCamera
 		local view = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+		local scale = math.clamp(UiKit.textScale(), 1, 1.4)
+		local maxPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
 		textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
-		textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+		textLimit.MaxTextSize = maxPx
+		label.TextSize = maxPx
 		if view.X < 520 then
 			local leftMargin = math.max(15, math.ceil(view.X * 0.04))
 			local chipW = math.clamp(view.X - 200, 130, 158)
@@ -69,7 +72,10 @@ do
 			label.Size = UDim2.fromOffset(chipW, chipH)
 			label.Position = UDim2.fromOffset(leftMargin, 198)
 		else
-			local chipW = math.clamp(math.floor(230 * UiKit.textScale() + 0.5), 230, 322)
+			local maxW = math.clamp(math.floor(230 * scale + 0.5), 230, 322)
+			local chipW = if view.X < 700
+				then math.clamp(view.X - 12 - 14 - 200 - 12, 180, maxW)
+				else maxW
 			local chipH = math.max(30, UiKit.fontSize(26))
 			label.Size = UDim2.fromOffset(chipW, chipH)
 			label.Position = UDim2.fromOffset(12, 205)
