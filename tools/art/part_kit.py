@@ -12,10 +12,30 @@ import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 
+def verify_uv_bounds(obj, label):
+    """Verify ensure_uv_and_materials populated a valid [0, 1] UV layer and non-empty material slots."""
+    meta = ck.ensure_uv_and_materials(obj)
+    mesh = obj.data
+    if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
+        raise RuntimeError(f"{label}: invalid UV/material state: {meta}")
+    uv_layer = mesh.uv_layers[0]
+    if len(uv_layer.data) == 0:
+        raise RuntimeError(f"{label}: empty UV layer")
+    for entry in uv_layer.data:
+        u, v = entry.uv[0], entry.uv[1]
+        if not (math.isfinite(u) and math.isfinite(v)):
+            raise RuntimeError(f"{label}: non-finite UV ({u}, {v})")
+        if u < -1e-5 or u > 1.0 + 1e-5 or v < -1e-5 or v > 1.0 + 1e-5:
+            raise RuntimeError(f"{label}: UV out of [0, 1] bounds ({u:.6f}, {v:.6f})")
+    return meta
+
+
 def part(name, bm, bevel, rgb, rough=0.5, metal=0.0, smooth=False, recalc_normals=True):
     obj = ck.new_obj(name, bm)
-    obj.data.materials.append(ck.material(name, rgb, rough, metal))
+    mat = ck.material(name, rgb, rough, metal)
+    obj.data.materials.append(mat)
     ck.finish(obj, bevel, smooth=smooth, recalc_normals=recalc_normals)
+    ck.ensure_uv_and_materials(obj, mat)
     return obj
 
 
@@ -258,6 +278,7 @@ def main(out, only=None):
             continue
         ck.reset()
         obj = fn()
+        verify_uv_bounds(obj, f"part_{name}")
         total += ck.export({name: obj}, out, "part")
     wheel_parts = ("Tyre", "Rim", "Brake")
     if only_set is None or "Wheel" in only_set or any(p in only_set for p in wheel_parts):
@@ -268,6 +289,8 @@ def main(out, only=None):
             for k, v in (("Tyre", tyre), ("Rim", rim), ("Brake", disc))
             if only_set is None or "Wheel" in only_set or k in only_set
         }
+        for sub_name, sub_obj in export_map.items():
+            verify_uv_bounds(sub_obj, f"part_{sub_name}")
         total += ck.export(export_map, out, "part")
     print("part triangles", total)
 

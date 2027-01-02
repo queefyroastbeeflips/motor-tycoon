@@ -25,8 +25,11 @@ DEFAULT_VEHICLE_FOLDERS = (
 )
 DEFAULT_GEOMETRY_FOLDERS = DEFAULT_VEHICLE_FOLDERS + (
     "assets/meshes/parts",
+    "assets/meshes/props",
     "assets/meshes/wrecks",
 )
+EXPECTED_PART_NAMES = ("Brake", "Door", "Engine", "GlassPane", "Hood", "PassRigTire", "Rim", "Seat", "Tyre")
+PROP_GROUND_MIN_Y_TOL = -0.02
 DEFAULT_DUP_VERT_TOL = 1e-4
 DEFAULT_DEGEN_AREA_EPS = 1e-8
 LUAU_SUFFIX_BY_FOLDER = {
@@ -559,6 +562,74 @@ def audit_geometry(folders, dup_tol=DEFAULT_DUP_VERT_TOL, area_eps=DEFAULT_DEGEN
     return errors
 
 
+def audit_parts_props(
+    parts_dir="assets/meshes/parts",
+    props_dir="assets/meshes/props",
+    wrecks_dir="assets/meshes/wrecks",
+):
+    """Audit assets/meshes/parts and assets/meshes/props inventory, ground pivots, geometry, and Wreck parity."""
+    errors = []
+    abs_parts = parts_dir if os.path.isabs(parts_dir) else os.path.join(REPO_ROOT, parts_dir)
+    abs_props = props_dir if os.path.isabs(props_dir) else os.path.join(REPO_ROOT, props_dir)
+    abs_wrecks = wrecks_dir if os.path.isabs(wrecks_dir) else os.path.join(REPO_ROOT, wrecks_dir)
+
+    print("=== Parts & Props Mesh Parity Audit ===")
+    if not os.path.isdir(abs_parts):
+        errors.append(f"Parts folder not found: {abs_parts}")
+    else:
+        part_kits = inspect_folder(abs_parts)
+        actual_parts = sorted(part_kits.get("part", {}).keys())
+        expected_parts = sorted(EXPECTED_PART_NAMES)
+        if actual_parts != expected_parts:
+            missing = sorted(set(expected_parts) - set(actual_parts))
+            extra = sorted(set(actual_parts) - set(expected_parts))
+            errors.append(f"parts inventory mismatch: missing={missing}, extra={extra}")
+        print(f"  Parts: {len(actual_parts)} OBJs ({', '.join(actual_parts)})")
+
+    if not os.path.isdir(abs_props):
+        errors.append(f"Props folder not found: {abs_props}")
+    else:
+        prop_files = sorted(glob.glob(os.path.join(abs_props, "prop_*.obj")))
+        prop_groups = collections.defaultdict(dict)
+        for fpath in prop_files:
+            stem = os.path.basename(fpath)[:-4]
+            parts_tok = stem.split("_", 2)
+            if len(parts_tok) != 3:
+                errors.append(f"Malformed prop filename: {os.path.basename(fpath)}")
+                continue
+            _, prop_name, sub_name = parts_tok
+            verts = _read_obj_vertices(fpath)
+            mn = [min(c) for c in zip(*verts)]
+            mx = [max(c) for c in zip(*verts)]
+            prop_groups[prop_name][sub_name] = {"min": mn, "max": mx, "size": [b - a for a, b in zip(mn, mx)]}
+        ground_fails = 0
+        for prop_name, sub_map in sorted(prop_groups.items()):
+            min_y = min(info["min"][1] for info in sub_map.values())
+            if min_y < PROP_GROUND_MIN_Y_TOL or min_y > 0.25:
+                ground_fails += 1
+                errors.append(f"prop_{prop_name}: min_y={min_y:.4f} outside ground-pivot band [{PROP_GROUND_MIN_Y_TOL}, 0.25]")
+        wreck_lite_path = os.path.join(abs_wrecks, "Wreck_Sedan_Lite.obj")
+        if os.path.isfile(wreck_lite_path) and "Shell" in prop_groups.get("Wreck", {}):
+            wl_verts = _read_obj_vertices(wreck_lite_path)
+            wl_mn = [min(c) for c in zip(*wl_verts)]
+            wl_mx = [max(c) for c in zip(*wl_verts)]
+            wl_sz = [b - a for a, b in zip(wl_mn, wl_mx)]
+            pr_sz = prop_groups["Wreck"]["Shell"]["size"]
+            for axis, label in ((0, "X"), (2, "Z")):
+                diff = abs(wl_sz[axis] - pr_sz[axis])
+                if diff > 0.15:
+                    errors.append(
+                        f"prop_Wreck_Shell size_{label}={pr_sz[axis]:.3f} differs from Wreck_Sedan_Lite size_{label}={wl_sz[axis]:.3f} (diff={diff:.3f})"
+                    )
+        print(f"  Props: {len(prop_files)} OBJs across {len(prop_groups)} sets | ground_pivot_fails={ground_fails}")
+
+    errors.extend(audit_geometry([parts_dir, props_dir]))
+    print(f"\nParts & Props parity result: {'OK (0 errors)' if not errors else f'FAILED ({len(errors)} error(s))'}")
+    for err in errors:
+        print(f"  ERROR: {err}")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Measure CarMeshes bounds and audit vehicle clearance / lite parity.")
     parser.add_argument("paths", nargs="*", help="Optional mesh folder(s) (defaults to assets/meshes/cars)")
@@ -567,11 +638,12 @@ def main(argv=None):
     parser.add_argument("--audit-wrecks", action="store_true", help="Audit wreck kits, D1/D2/D3 variants, Lite shells, and Wreck_*_LOD bounds")
     parser.add_argument("--compare-lite", action="store_true", help="Compare full vs lite vehicle kits for vertical/bounds drift")
     parser.add_argument("--audit-geometry", action="store_true", help="Audit OBJs for duplicate vertices, degenerate faces, and zero normals")
+    parser.add_argument("--audit-parts-props", action="store_true", help="Audit assets/meshes/{parts,props} inventory, ground pivots, and Wreck parity")
     parser.add_argument("--dup-tol", type=float, default=DEFAULT_DUP_VERT_TOL, help="Duplicate vertex distance threshold (default: 1e-4)")
     parser.add_argument("--area-eps", type=float, default=DEFAULT_DEGEN_AREA_EPS, help="Minimum valid face area threshold (default: 1e-8)")
     args = parser.parse_args(argv)
 
-    if args.audit_clearance or args.audit_wrecks or args.compare_lite or args.audit_geometry:
+    if args.audit_clearance or args.audit_wrecks or args.compare_lite or args.audit_geometry or args.audit_parts_props:
         errors = []
         if args.audit_clearance:
             folders = args.paths if args.paths else list(DEFAULT_VEHICLE_FOLDERS)
@@ -584,6 +656,8 @@ def main(argv=None):
         if args.audit_geometry:
             folders = args.paths if args.paths else list(DEFAULT_GEOMETRY_FOLDERS)
             errors.extend(audit_geometry(folders, dup_tol=args.dup_tol, area_eps=args.area_eps))
+        if args.audit_parts_props:
+            errors.extend(audit_parts_props())
         if errors:
             sys.exit(1)
         return

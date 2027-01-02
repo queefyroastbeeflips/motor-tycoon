@@ -846,6 +846,24 @@ PROPS = dict(TyrePile=tire_pile, TyreStack=tire_stack, Barrel=barrel, Crate=crat
 
 
 
+def verify_uv_bounds(obj, label):
+    """Verify ensure_uv_and_materials populated a valid [0, 1] UV layer and non-empty material slots."""
+    meta = ck.ensure_uv_and_materials(obj)
+    mesh = obj.data
+    if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
+        raise RuntimeError(f"{label}: invalid UV/material state: {meta}")
+    uv_layer = mesh.uv_layers[0]
+    if len(uv_layer.data) == 0:
+        raise RuntimeError(f"{label}: empty UV layer")
+    for entry in uv_layer.data:
+        u, v = entry.uv[0], entry.uv[1]
+        if not (math.isfinite(u) and math.isfinite(v)):
+            raise RuntimeError(f"{label}: non-finite UV ({u}, {v})")
+        if u < -1e-5 or u > 1.0 + 1e-5 or v < -1e-5 or v > 1.0 + 1e-5:
+            raise RuntimeError(f"{label}: UV out of [0, 1] bounds ({u:.6f}, {v:.6f})")
+    return meta
+
+
 def main(out, only=None):
     os.makedirs(out, exist_ok=True)
     names = list(only) if only else list(PROPS)
@@ -854,6 +872,8 @@ def main(out, only=None):
         fn = PROPS[name]
         ck.reset()
         objs = fn()
+        for sub_name, sub_obj in objs.items():
+            verify_uv_bounds(sub_obj, f"prop_{name}_{sub_name}")
         tri = ck.export(objs, out, "prop_" + name)
         lines.append(f"{name}: {tri} triangles")
     print("\n".join(lines))
