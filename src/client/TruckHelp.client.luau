@@ -36,6 +36,10 @@ button.TextTruncate = Enum.TextTruncate.AtEnd
 button.TextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
 button.Text = Strings.t("TRUCK_BRING")
 button.Parent = gui
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+textLimit.MaxTextSize = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
+textLimit.Parent = button
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = button
@@ -46,6 +50,8 @@ local function applyLayout()
 	local textPx = math.clamp(UiKit.fontSize(15), UiKit.MIN_BODY_TEXT, 19)
 	local btnW = math.clamp(math.floor(130 * math.min(UiKit.textScale(), 1.14) + 0.5), 130, 148)
 	local btnH = if UiKit.textScale() > 1 then math.max(44, textPx * 2 + 8) else 44
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = textPx
 	button.TextSize = textPx
 	button.Size = UDim2.fromOffset(btnW, btnH)
 	button.Position = UDim2.fromOffset(130, if short then 100 else 240)
@@ -76,11 +82,20 @@ edge.Parent = button
 UiKit.wireFeedback(button, "click")
 UiKit.enforce(gui)
 
-UiKit.onPaletteChanged(function()
+local function applyPalette()
 	local pal = UiKit.PALETTE
 	button.BackgroundColor3 = pal.INK
 	button.TextColor3 = pal.TEXT
 	edge.Color = pal.GOLD
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
+
+gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+	if not gui.Enabled and GuiService.SelectedObject == button then
+		GuiService.SelectedObject = nil
+	end
 end)
 
 local mode = "recall"

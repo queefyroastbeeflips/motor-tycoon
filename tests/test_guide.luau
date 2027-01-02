@@ -230,3 +230,31 @@ check(
 		and string.find(guideClientSrc, "UiKit.textScale()", 1, true) ~= nil,
 	"G162: Guide.client.luau scales overlay/marker on PreferredTextSize and rebinds CurrentCamera"
 )
+
+-- G219: --!strict headers, gamepad SelectedObject guard on dismiss, and 1.4x wrap headroom
+check(
+	string.sub(guideClientSrc, 1, 10) == "--!strict\n"
+		or string.sub(guideClientSrc, 1, 11) == "--!strict\r\n",
+	"G219: Guide.client.luau declares --!strict"
+)
+check(
+	string.find(guideClientSrc, "Color3.fromRGB", 1, true) == nil
+		and string.find(guideClientSrc, "applyPalette()", 1, true) ~= nil
+		and string.find(
+			guideClientSrc,
+			"GuiService.SelectedObject:IsDescendantOf(overlay)",
+			1,
+			true
+		) ~= nil
+		and string.find(guideClientSrc, "GuiService.SelectedObject = nil", 1, true) ~= nil
+		and string.find(guideClientSrc, "stepLabel.TextSize = sPx", 1, true) ~= nil,
+	"G219: Guide clears SelectedObject on tutorial overlay hide and scales step/body headroom cleanly at 1.4x"
+)
+local guideBeamSrc = ALL_SOURCES["GuideBeam.client.luau"] or ""
+check(
+	#guideBeamSrc > 0
+		and (string.sub(guideBeamSrc, 1, 10) == "--!strict\n" or string.sub(guideBeamSrc, 1, 11) == "--!strict\r\n")
+		and string.find(guideBeamSrc, "Color3.fromRGB", 1, true) == nil
+		and string.find(guideBeamSrc, "applyPalette()", 1, true) ~= nil,
+	"G219: GuideBeam.client.luau declares --!strict and syncs GOLD via applyPalette()"
+)

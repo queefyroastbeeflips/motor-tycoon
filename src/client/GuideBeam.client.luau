@@ -42,9 +42,12 @@ beam.TextureLength = 4
 beam.Enabled = false
 beam.Parent = anchor
 
-UiKit.onPaletteChanged(function()
+local function applyPalette()
 	beam.Color = ColorSequence.new(UiKit.PALETTE.GOLD)
-end)
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local clock = 0
 RunService.Heartbeat:Connect(function(dt: number)

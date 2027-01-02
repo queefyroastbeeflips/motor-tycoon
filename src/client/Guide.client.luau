@@ -210,7 +210,11 @@ do
 		local view = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
 		local narrow = view.X < 460
 		local short = view.Y < 500
-		local extraH = math.round((UiKit.textScale() - 1) * 44)
+		local extraH = math.round((UiKit.textScale() - 1) * 56)
+		local stepH = math.max(22, UiKit.fontSize(15) + 4)
+		stepLabel.Size = UDim2.new(1, -112, 0, stepH)
+		bodyLabel.Position = UDim2.fromOffset(10, 6 + stepH + 2)
+		bodyLabel.Size = UDim2.new(1, -112, 1, -(24 + stepH))
 		if narrow then
 			overlay.AnchorPoint = Vector2.new(0, 0)
 			overlay.Size = UDim2.fromOffset(math.clamp(view.X - 156, 164, 212), 100 + extraH)
@@ -227,11 +231,22 @@ do
 	end
 
 	local function applyTextScale()
-		sLimit.MaxTextSize = UiKit.fontSize(15)
-		bLimit.MaxTextSize = UiKit.fontSize(14)
-		nLimit.MaxTextSize = UiKit.fontSize(14)
-		kLimit.MaxTextSize = UiKit.fontSize(14)
-		markerLimit.MaxTextSize = UiKit.fontSize(14)
+		local sPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+		local bPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
+		sLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		sLimit.MaxTextSize = sPx
+		bLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		bLimit.MaxTextSize = bPx
+		nLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		nLimit.MaxTextSize = bPx
+		kLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		kLimit.MaxTextSize = bPx
+		markerLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		markerLimit.MaxTextSize = bPx
+		stepLabel.TextSize = sPx
+		bodyLabel.TextSize = bPx
+		nextBtn.TextSize = bPx
+		skipBtn.TextSize = bPx
 		layoutOverlay()
 	end
 
@@ -320,6 +335,16 @@ do
 	skipBtn.Activated:Connect(function()
 		skipped = true
 		overlay.Visible = false
+	end)
+
+	overlay:GetPropertyChangedSignal("Visible"):Connect(function()
+		if
+			not overlay.Visible
+			and GuiService.SelectedObject
+			and GuiService.SelectedObject:IsDescendantOf(overlay)
+		then
+			GuiService.SelectedObject = nil
+		end
 	end)
 
 	Remotes.get("Objective").OnClientEvent:Connect(function(payload: unknown)
@@ -459,6 +484,7 @@ local function applyPalette()
 	end
 end
 
+applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)

@@ -24,3 +24,20 @@ check(TruckHelp.recallFee(1000) > TruckHelp.recallFee(300), "farther costs more"
 check(TruckHelp.recallAllowed(true, false), "inside a region is allowed")
 check(not TruckHelp.recallAllowed(false, false), "open country refuses")
 check(not TruckHelp.recallAllowed(true, true), "mud refuses")
+
+-- G219: TruckHelp --!strict, UITextSizeConstraint, SelectedObject guard & live palette
+local ALL_SOURCES = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+	or _G.ALL_CLIENT_SOURCES
+	or ALL_CLIENT_SOURCES
+if typeof(ALL_SOURCES) == "table" then
+	local thSrc = ALL_SOURCES["TruckHelp.client.luau"] or ""
+	check(
+		#thSrc > 0
+			and (string.sub(thSrc, 1, 10) == "--!strict\n" or string.sub(thSrc, 1, 11) == "--!strict\r\n")
+			and string.find(thSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(thSrc, "UITextSizeConstraint", 1, true) ~= nil
+			and string.find(thSrc, "applyPalette()", 1, true) ~= nil
+			and string.find(thSrc, "GuiService.SelectedObject == button", 1, true) ~= nil,
+		"G219: TruckHelp passes --!strict, enforces UITextSizeConstraint, syncs live palette, and clears SelectedObject on hide"
+	)
+end
