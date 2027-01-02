@@ -1163,4 +1163,25 @@ do
 				.. " removes initPal, enforces MIN_BODY_TEXT, and hooks live palette"
 		)
 	end
+
+	-- G188: CosmeticNext, HappeningBanner, LapTimer & RegionWelcome remove initPal caches and wire PreferredTextSize
+	for _, g188File in
+		{
+			"CosmeticNext.client.luau",
+			"HappeningBanner.client.luau",
+			"LapTimer.client.luau",
+			"RegionWelcome.client.luau",
+		}
+	do
+		local gsrc = CLIENT_SOURCES[g188File] or ""
+		check(
+			#gsrc > 0
+				and string.find(gsrc, "initPal", 1, true) == nil
+				and string.find(gsrc, "local P = UiKit.PALETTE", 1, true) == nil
+				and string.find(gsrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+				and string.find(gsrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+				and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G188: " .. g188File .. " removes initPal, wires PreferredTextSize & live palette"
+		)
+	end
 end

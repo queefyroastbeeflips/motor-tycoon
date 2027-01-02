@@ -6,7 +6,6 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -20,8 +19,8 @@ label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 62)
 label.Size = UDim2.fromOffset(340, 28)
 label.BackgroundTransparency = 0.25
-label.BackgroundColor3 = initPal.INK
-label.TextColor3 = initPal.INFO_TEXT
+label.BackgroundColor3 = UiKit.PALETTE.INK
+label.TextColor3 = UiKit.PALETTE.INFO_TEXT
 label.Font = UiKit.FONTS.BODY
 label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.TYPE_SCALE.BODY))
 label.TextScaled = true
@@ -34,7 +33,7 @@ label.Parent = gui
 Instance.new("UICorner", label).CornerRadius = UDim.new(0, 6)
 local stroke = Instance.new("UIStroke")
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-stroke.Color = initPal.BLUE
+stroke.Color = UiKit.PALETTE.BLUE
 stroke.Thickness = 1
 stroke.Transparency = 0.55
 stroke.Parent = label

@@ -11,7 +11,6 @@ local Regions = require(
 ) :: any
 local Helper = require(script.Parent:WaitForChild("RegionWelcomeHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -25,8 +24,8 @@ label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 52)
 label.Size = UDim2.new(0.8, 0, 0, 40)
 label.BackgroundTransparency = 0.25
-label.BackgroundColor3 = initPal.INK
-label.TextColor3 = initPal.GOLD
+label.BackgroundColor3 = UiKit.PALETTE.INK
+label.TextColor3 = UiKit.PALETTE.GOLD
 label.Font = UiKit.FONTS.BOLD
 label.TextSize = UiKit.fontSize(18)
 label.TextWrapped = true
@@ -44,7 +43,7 @@ corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
 local stroke = Instance.new("UIStroke")
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-stroke.Color = initPal.GOLD
+stroke.Color = UiKit.PALETTE.GOLD
 stroke.Thickness = 1
 stroke.Transparency = 0.45
 stroke.Parent = label

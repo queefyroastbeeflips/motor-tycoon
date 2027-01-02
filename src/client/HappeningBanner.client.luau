@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 
 local Helper = require(script.Parent:WaitForChild("HappeningHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
-local initPal = UiKit.PALETTE
 
 local player = Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -24,8 +23,8 @@ label.Position = UDim2.new(0.5, 0, 0, 4)
 label.Size = UDim2.new(0.9, 0, 0, 40)
 label.SizeConstraint = Enum.SizeConstraint.RelativeXY
 label.BackgroundTransparency = 0.3
-label.BackgroundColor3 = initPal.INK
-label.TextColor3 = initPal.TEXT
+label.BackgroundColor3 = UiKit.PALETTE.INK
+label.TextColor3 = UiKit.PALETTE.TEXT
 label.Font = UiKit.FONTS.BODY
 label.TextSize = UiKit.fontSize(14)
 label.TextWrapped = true
@@ -43,7 +42,7 @@ corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
 local stroke = Instance.new("UIStroke")
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-stroke.Color = initPal.GOLD
+stroke.Color = UiKit.PALETTE.GOLD
 stroke.Thickness = 1
 stroke.Transparency = 0.45
 stroke.Parent = label
