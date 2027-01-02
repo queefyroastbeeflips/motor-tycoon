@@ -670,3 +670,26 @@ do
 		check(p.size >= 14, "G153: placed label >= 14 px: " .. p.name)
 	end
 end
+
+-- G185: MapZones iconFile & legend asset parity with MapScreen contract
+do
+	local clientSources = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+		or _G.CLIENT_UI_SOURCES
+		or CLIENT_UI_SOURCES
+	local mapSrc = clientSources and clientSources["MapScreen.client.luau"] or ""
+	check(#mapSrc > 0, "G185: MapScreen.client.luau loaded")
+	for _, reg in MapZones.visibleRegions() do
+		local meta = MapZones.get(reg.id)
+		check(
+			meta ~= nil and string.sub(meta.iconFile, 1, 14) == "assets/ui/map/",
+			"G185: iconFile points to assets/ui/map/: " .. reg.id
+		)
+	end
+	for _, leg in MapZones.LEGEND do
+		check(
+			string.sub(leg.assetFile, 1, 14) == "assets/ui/map/",
+			"G185: legend assetFile points to assets/ui/map/: " .. leg.key
+		)
+	end
+	check(string.find(mapSrc, "MapZones", 1, true) ~= nil, "G185: MapScreen consumes MapZones")
+end

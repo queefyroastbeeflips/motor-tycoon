@@ -225,6 +225,27 @@ def aa_rounded_mask(
     return hi.resize((w, h), Image.Resampling.LANCZOS)
 
 
+def get_flattened_pixels(im: Image.Image) -> list[tuple[int, ...]]:
+    """Return flattened pixel tuples without Pillow 13+ getdata() deprecation warnings."""
+    if hasattr(im, "get_flattened_data"):
+        return list(im.get_flattened_data())
+    return list(im.getdata())
+
+
+def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Resample RGB and Alpha independently so supersampled primitives never pull black into AA edges."""
+    r, g, b, a = im.convert("RGBA").split()
+    return Image.merge(
+        "RGBA",
+        (
+            r.resize(size, Image.Resampling.LANCZOS),
+            g.resize(size, Image.Resampling.LANCZOS),
+            b.resize(size, Image.Resampling.LANCZOS),
+            a.resize(size, Image.Resampling.LANCZOS),
+        ),
+    )
+
+
 def aa_rounded_rectangle(
     canvas: Image.Image,
     box: tuple[int, int, int, int],
@@ -239,7 +260,8 @@ def aa_rounded_rectangle(
     pad = max(2, width)
     ox0, oy0 = x0 - pad, y0 - pad
     bw, bh = (x1 - x0) + pad * 2 + 1, (y1 - y0) + pad * 2 + 1
-    hi = Image.new("RGBA", (bw * scale, bh * scale), (0, 0, 0, 0))
+    seed = outline if outline is not None else (fill if fill is not None else (0, 0, 0, 0))
+    hi = Image.new("RGBA", (bw * scale, bh * scale), (seed[0], seed[1], seed[2], 0))
     hd = ImageDraw.Draw(hi)
     local_box = [pad * scale, pad * scale, (x1 - ox0) * scale, (y1 - oy0) * scale]
     hd.rounded_rectangle(
@@ -249,7 +271,7 @@ def aa_rounded_rectangle(
         outline=outline,
         width=width * scale,
     )
-    lo = hi.resize((bw, bh), Image.Resampling.LANCZOS)
+    lo = resize_straight_rgba(hi, (bw, bh))
     canvas.alpha_composite(lo, (ox0, oy0))
 
 
@@ -266,11 +288,12 @@ def aa_ellipse(
     pad = max(2, width)
     ox0, oy0 = x0 - pad, y0 - pad
     bw, bh = (x1 - x0) + pad * 2 + 1, (y1 - y0) + pad * 2 + 1
-    hi = Image.new("RGBA", (bw * scale, bh * scale), (0, 0, 0, 0))
+    seed = outline if outline is not None else (fill if fill is not None else (0, 0, 0, 0))
+    hi = Image.new("RGBA", (bw * scale, bh * scale), (seed[0], seed[1], seed[2], 0))
     hd = ImageDraw.Draw(hi)
     local_box = [pad * scale, pad * scale, (x1 - ox0) * scale, (y1 - oy0) * scale]
     hd.ellipse(local_box, fill=fill, outline=outline, width=width * scale)
-    lo = hi.resize((bw, bh), Image.Resampling.LANCZOS)
+    lo = resize_straight_rgba(hi, (bw, bh))
     canvas.alpha_composite(lo, (ox0, oy0))
 
 
@@ -1319,8 +1342,8 @@ def generate_all(out_dir: Path = DEFAULT_OUT) -> list[Path]:
     generated: list[Path] = []
     for builder in builders:
         path = builder(out_dir)
-        im = Image.open(path)
-        print(f"Generated {path.relative_to(ROOT)} ({im.size[0]}x{im.size[1]})")
+        with Image.open(path) as im:
+            print(f"Generated {path.relative_to(ROOT)} ({im.size[0]}x{im.size[1]})")
         generated.append(path)
     return generated
 

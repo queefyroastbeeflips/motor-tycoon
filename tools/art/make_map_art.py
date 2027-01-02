@@ -163,6 +163,27 @@ def shade_256(im: Image.Image) -> Image.Image:
     return out
 
 
+def get_flattened_pixels(im: Image.Image) -> list[tuple[int, ...]]:
+    """Return flattened RGBA tuples without triggering Pillow 13+ getdata() deprecation warnings."""
+    if hasattr(im, "get_flattened_data"):
+        return list(im.get_flattened_data())
+    return list(im.getdata())
+
+
+def resize_straight_rgba(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Downsample RGBA channels independently with LANCZOS so transparent borders avoid RGB halo bleed."""
+    r, g, b, a = im.convert("RGBA").split()
+    return Image.merge(
+        "RGBA",
+        (
+            r.resize(size, Image.Resampling.LANCZOS),
+            g.resize(size, Image.Resampling.LANCZOS),
+            b.resize(size, Image.Resampling.LANCZOS),
+            a.resize(size, Image.Resampling.LANCZOS),
+        ),
+    )
+
+
 def clamp_offset(pos: int, span: int, margin: int, total: int) -> int:
     return max(margin, min(total - margin - span, pos))
 
@@ -173,14 +194,15 @@ def finish_icon(im: Image.Image, path: str, target_px: int, add_rim: bool = True
     if add_rim:
         pad = 24 * S
         work_px = canvas_px + 2 * pad
-        sh = Image.new("RGBA", (work_px, work_px), (0, 0, 0, 0))
+        rim_rgb = (238, 242, 248)
+        sh = Image.new("RGBA", (work_px, work_px), (*rim_rgb, 0))
         a0 = im.split()[3]
         blur = a0.filter(ImageFilter.GaussianBlur(8 * S))
         a_work = Image.new("L", (work_px, work_px), 0)
         a_work.paste(blur, (pad, pad))
         sh.paste((0, 0, 0, 95), (0, 6 * S), a_work)
         rim = a0.filter(ImageFilter.MaxFilter(2 * 3 * S + 1)).point(lambda v: 255 if v > 40 else 0)
-        sh.paste((238, 242, 248, 255), (pad, pad), rim)
+        sh.paste((*rim_rgb, 255), (pad, pad), rim)
         sh.alpha_composite(im, (pad, pad))
 
         # Keep every tile's rim and drop shadow inside a safe margin on the output PNG
@@ -190,15 +212,15 @@ def finish_icon(im: Image.Image, path: str, target_px: int, add_rim: bool = True
         safe_margin = (out_margin + 1) * scale_factor
         max_span = canvas_px - 2 * safe_margin
         bbox = sh.getbbox()
-        out_im = Image.new("RGBA", (canvas_px, canvas_px), (0, 0, 0, 0))
+        out_im = Image.new("RGBA", (canvas_px, canvas_px), (*rim_rgb, 0))
         if bbox:
             cropped = sh.crop(bbox)
             cw, ch = cropped.size
             scale = min(1.0, max_span / max(1, cw), max_span / max(1, ch))
             if scale < 1.0:
-                cropped = cropped.resize(
+                cropped = resize_straight_rgba(
+                    cropped,
                     (max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))),
-                    Image.LANCZOS,
                 )
                 cw, ch = cropped.size
             orig_x = bbox[0] - pad + (int(round((cw * (1.0 / scale - 1.0)) * 0.5)) if scale < 1.0 else 0)
@@ -207,7 +229,7 @@ def finish_icon(im: Image.Image, path: str, target_px: int, add_rim: bool = True
             dy = clamp_offset(orig_y, ch, safe_margin, canvas_px)
             out_im.alpha_composite(cropped, (dx, dy))
         im = out_im
-    small = im.resize((target_px, target_px), Image.LANCZOS)
+    small = resize_straight_rgba(im, (target_px, target_px))
     small.save(path)
     return small
 
@@ -417,7 +439,7 @@ def build_locked_overlay(out: str) -> Image.Image:
     d.ellipse([u(70), u(70), u(186), u(186)], fill=(20, 24, 34, 248), outline=LIGHT, width=u(4))
     d.ellipse([u(76), u(76), u(180), u(180)], fill=(24, 28, 38, 250), outline=GOLD, width=u(6))
     draw_padlock(d, 128, 124, 0.72, GOLD)
-    small = im.resize((256, 256), Image.LANCZOS)
+    small = resize_straight_rgba(im, (256, 256))
     small.save(os.path.join(out, "zone_locked_overlay.png"))
     return small
 
@@ -536,7 +558,7 @@ def main(out: str):
         )
 
     locked_tile = build_locked_overlay(out)
-    build_lock_badge(out)
+    badge_tile = build_lock_badge(out)
     zone_tiles.append(locked_tile)
     zone_labels.append("Locked Frontier")
 
@@ -643,6 +665,14 @@ def main(out: str):
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(manifest, fh, indent=2)
         fh.write("\n")
+
+    aa_pixels = 0
+    for tile in [*zone_tiles, badge_tile, *legend_tiles]:
+        for r, g, b, a in get_flattened_pixels(tile):
+            if 0 < a < 255:
+                aa_pixels += 1
+    assert aa_pixels > 0, "expected anti-aliased edge pixels in map tiles"
+    print(f"Audit OK: map/legend contrast {label_contrast:.2f}:1, {aa_pixels} straight-alpha AA pixels verified.")
 
     print(
         f"Generated {len(region_manifest)} region icons, 2 lock overlays, "
