@@ -84,7 +84,7 @@ local titleLimit: UITextSizeConstraint
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = UiKit.fontSize(15)
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = title
 	titleLimit = limit
 end
@@ -202,7 +202,7 @@ local function applyPalette()
 end
 
 local function applyTextScale()
-	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local minText = UiKit.MIN_BODY_TEXT
 	hook.TextSize = math.clamp(UiKit.fontSize(18), minText, 24)
 	reel.TextSize = math.clamp(UiKit.fontSize(18), minText, 23)
 	drop.TextSize = math.clamp(UiKit.fontSize(minText), minText, 19)

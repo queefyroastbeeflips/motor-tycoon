@@ -53,7 +53,7 @@ markerStroke.Parent = marker
 GuideHelper.highlightTarget(marker, Motion.isReduced(player), UiKit.PALETTE.GOLD, 0, 2)
 local markerLimit = Instance.new("UITextSizeConstraint")
 markerLimit.MaxTextSize = 14
-markerLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+markerLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 markerLimit.Parent = marker
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
@@ -100,7 +100,7 @@ do
 	stepLabel.Parent = overlay
 	local sLimit = Instance.new("UITextSizeConstraint")
 	sLimit.MaxTextSize = 15
-	sLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	sLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	sLimit.Parent = stepLabel
 
 	local bodyLabel = Instance.new("TextLabel")
@@ -118,7 +118,7 @@ do
 	bodyLabel.Parent = overlay
 	local bLimit = Instance.new("UITextSizeConstraint")
 	bLimit.MaxTextSize = UiKit.fontSize(14)
-	bLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	bLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	bLimit.Parent = bodyLabel
 
 	local dotsRow = Instance.new("Frame")
@@ -158,7 +158,7 @@ do
 	nCorner.Parent = nextBtn
 	local nLimit = Instance.new("UITextSizeConstraint")
 	nLimit.MaxTextSize = UiKit.fontSize(14)
-	nLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	nLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	nLimit.Parent = nextBtn
 
 	local skipBtn = Instance.new("TextButton")
@@ -178,7 +178,7 @@ do
 	kCorner.Parent = skipBtn
 	local kLimit = Instance.new("UITextSizeConstraint")
 	kLimit.MaxTextSize = UiKit.fontSize(14)
-	kLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	kLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	kLimit.Parent = skipBtn
 
 	local currentStep = 1
@@ -536,11 +536,11 @@ RunService.RenderStepped:Connect(function()
 		arrow = if right then "\u{25BA}" else "\u{25C4}"
 	end
 	local short = size.Y < 500
-	local extraMarkerH = math.round((UiKit.textScale() - 1) * 14)
+	local extraMarkerH = math.round((UiKit.textScale() - 1) * 20)
 	marker.Size = if short
-		then UDim2.fromOffset(112, 38 + extraMarkerH)
-		else UDim2.fromOffset(128, 42 + extraMarkerH)
-	marker.TextSize = UiKit.fontSize(UiKit.MIN_READABLE_TEXT)
+		then UDim2.fromOffset(118, 42 + extraMarkerH)
+		else UDim2.fromOffset(132, 46 + extraMarkerH)
+	marker.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
 	if short then
 		-- Phones: the banner is at the top, the carry line and thumbstick at the bottom.
 		y = math.clamp(y, size.Y * 0.42, size.Y * 0.66)

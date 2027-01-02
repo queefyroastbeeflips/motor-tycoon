@@ -52,7 +52,7 @@ button.BackgroundColor3 = UiKit.PALETTE.INK
 button.BackgroundTransparency = 0.25
 button.TextColor3 = UiKit.PALETTE.TEXT
 button.Font = UiKit.FONTS.BOLD
-button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 19)
+button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 19)
 button.TextTruncate = Enum.TextTruncate.AtEnd
 button.Text = Strings.t("SPRINT_RUN")
 button.Visible = UserInputService.TouchEnabled
@@ -95,7 +95,7 @@ local function layoutSprint()
 	local btnPx = if compactTouch
 		then 64
 		else math.clamp(math.floor(64 * (0.75 + 0.25 * scale) + 0.5), 64, 70)
-	local minText = math.max(UiKit.MIN_BODY_TEXT, UiKit.MIN_READABLE_TEXT)
+	local minText = UiKit.MIN_BODY_TEXT
 	button.Size = UDim2.fromOffset(btnPx, btnPx)
 	button.TextSize = math.clamp(UiKit.fontSize(16), minText, if compactTouch then 20 else 22)
 	bar.Size =

@@ -1184,4 +1184,24 @@ do
 			"G188: " .. g188File .. " removes initPal, wires PreferredTextSize & live palette"
 		)
 	end
+
+	-- G189: Guide, TrialUi, Sprint & WinchUi remove initPal & MIN_READABLE_TEXT and enforce MIN_BODY_TEXT
+	for _, g189File in
+		{
+			"Guide.client.luau",
+			"TrialUi.client.luau",
+			"Sprint.client.luau",
+			"WinchUi.client.luau",
+		}
+	do
+		local gsrc = CLIENT_SOURCES[g189File] or ""
+		check(
+			#gsrc > 0
+				and string.find(gsrc, "initPal", 1, true) == nil
+				and string.find(gsrc, "local P = UiKit.PALETTE", 1, true) == nil
+				and string.find(gsrc, "MIN_READABLE_TEXT", 1, true) == nil
+				and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G189: " .. g189File .. " removes initPal & MIN_READABLE_TEXT with MIN_BODY_TEXT floor"
+		)
+	end
 end
