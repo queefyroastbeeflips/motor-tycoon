@@ -1,3 +1,4 @@
+--!strict
 -- Who can visit panel (V2-8), opened by the Yard Office prompt. Display only: every change goes to the server
 -- through PlotAccess and the server sends back the list in PlotAccessState.
 local GuiService = game:GetService("GuiService")
@@ -38,10 +39,12 @@ frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
+local list: ScrollingFrame
 local lastExternalFocus: GuiObject? = nil
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	backdrop.Visible = frame.Visible
 	if frame.Visible then
+		list.CanvasPosition = Vector2.zero
 		local currentSel = GuiService.SelectedObject
 		if currentSel and not currentSel:IsDescendantOf(frame) then
 			lastExternalFocus = currentSel
@@ -83,6 +86,7 @@ local function text(parent: Instance, value: string, size: UDim2, position: UDim
 	label.Position = position
 	label.BackgroundTransparency = 1
 	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextWrapped = true
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextColor3 = UiKit.PALETTE.TEXT
 	label.TextScaled = true
@@ -104,6 +108,7 @@ local function button(parent: Instance, value: string, size: UDim2, position: UD
 	made.BackgroundColor3 = pal.DISABLED
 	made.TextColor3 = pal.TEXT
 	made.TextScaled = true
+	made.TextWrapped = true
 	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Font = F.BOLD
 	made.Text = value
@@ -131,7 +136,7 @@ close.Activated:Connect(function()
 	frame.Visible = false
 end)
 
-local list = Instance.new("ScrollingFrame")
+list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -20, 1, -132)
 list.Position = UDim2.fromOffset(10, 76)
 list.BackgroundTransparency = 1
@@ -158,9 +163,10 @@ UiKit.focusOnOpen(frame, function()
 	return close
 end)
 
-local lastRows: { any } = {}
+type AccessRow = { userId: number, name: string, role: string }
+local lastRows: { AccessRow } = {}
 
-local function render(rows)
+local function render(rows: { AccessRow })
 	lastRows = rows
 	local pal = UiKit.PALETTE
 	for _, child in list:GetChildren() do
@@ -178,56 +184,58 @@ local function render(rows)
 		emptyLbl.TextColor3 = pal.MUTED
 		close.NextSelectionDown = clear
 		clear.NextSelectionUp = close
-		return
-	end
-	local rowH = math.max(48, UiKit.fontSize(18) + 28)
-	local rowButtons: { GuiObject } = {}
-	for _, row in rows do
-		local line = Instance.new("Frame")
-		line.Size = UDim2.new(1, -8, 0, rowH)
-		line.BackgroundColor3 = pal.ROW
-		line.Parent = list
-		Instance.new("UICorner", line).CornerRadius = UDim.new(0, 8)
-		text(
-			line,
-			row.name,
-			UDim2.new(1, -200, 0, math.max(26, UiKit.fontSize(18) + 6)),
-			UDim2.new(0, 8, 0.5, -math.floor(math.max(26, UiKit.fontSize(18) + 6) / 2))
-		)
-		for i, choice in
-			{ { "trusted", Strings.t("PLOT_TRUST") }, { "blocked", Strings.t("PLOT_BLOCK") } }
-		do
-			local role, word = choice[1], choice[2]
-			local on = row.role == role
-			local made = button(
+	else
+		local nameH =
+			math.max(26, UiKit.fontSize(18) * (if UiKit.textScale() > 1.1 then 2 else 1) + 6)
+		local rowH = math.max(48, nameH + 22)
+		local rowButtons: { GuiObject } = {}
+		for _, row in rows do
+			local line = Instance.new("Frame")
+			line.Size = UDim2.new(1, -8, 0, rowH)
+			line.BackgroundColor3 = pal.ROW
+			line.Parent = list
+			Instance.new("UICorner", line).CornerRadius = UDim.new(0, 8)
+			text(
 				line,
-				if on then Strings.t("PLOT_UNDO") else word,
-				UDim2.fromOffset(88, 44),
-				UDim2.new(1, -190 + (i - 1) * 94, 0.5, -22)
+				row.name,
+				UDim2.new(1, -200, 0, nameH),
+				UDim2.new(0, 8, 0.5, -math.floor(nameH / 2))
 			)
-			if on then
-				made.BackgroundColor3 = if role == "trusted" then pal.GREEN else pal.RED
-				made.Text = if role == "trusted"
-					then Strings.t("PLOT_TRUSTED")
-					else Strings.t("PLOT_BLOCKED")
+			for i, choice in
+				{ { "trusted", Strings.t("PLOT_TRUST") }, { "blocked", Strings.t("PLOT_BLOCK") } }
+			do
+				local role, word = choice[1], choice[2]
+				local on = row.role == role
+				local made = button(
+					line,
+					if on then Strings.t("PLOT_UNDO") else word,
+					UDim2.fromOffset(88, 44),
+					UDim2.new(1, -190 + (i - 1) * 94, 0.5, -22)
+				)
+				if on then
+					made.BackgroundColor3 = if role == "trusted" then pal.GREEN else pal.RED
+					made.Text = if role == "trusted"
+						then Strings.t("PLOT_TRUSTED")
+						else Strings.t("PLOT_BLOCKED")
+				end
+				made.Activated:Connect(function()
+					Remotes.get("PlotAccess")
+						:FireServer("set", row.userId, if on then "visitor" else role)
+				end)
+				table.insert(rowButtons, made)
 			end
-			made.Activated:Connect(function()
-				Remotes.get("PlotAccess")
-					:FireServer("set", row.userId, if on then "visitor" else role)
-			end)
-			table.insert(rowButtons, made)
 		end
-	end
-	UiKit.wireFocusOrder(rowButtons, 2, false)
-	if #rowButtons > 0 then
-		close.NextSelectionDown = rowButtons[1]
-		for i = 1, math.min(2, #rowButtons) do
-			rowButtons[i].NextSelectionUp = close
+		UiKit.wireFocusOrder(rowButtons, 2, false)
+		if #rowButtons > 0 then
+			close.NextSelectionDown = rowButtons[1]
+			for i = 1, math.min(2, #rowButtons) do
+				rowButtons[i].NextSelectionUp = close
+			end
+			for i = math.max(1, #rowButtons - 1), #rowButtons do
+				rowButtons[i].NextSelectionDown = clear
+			end
+			clear.NextSelectionUp = rowButtons[#rowButtons]
 		end
-		for i = math.max(1, #rowButtons - 1), #rowButtons do
-			rowButtons[i].NextSelectionDown = clear
-		end
-		clear.NextSelectionUp = rowButtons[#rowButtons]
 	end
 	if
 		frame.Visible
@@ -269,7 +277,10 @@ local function applyTextScale()
 	setMax(close, 16)
 	setMax(clear, 16)
 	local titleH = math.max(30, UiKit.fontSize(18) + 8)
-	local descH = math.max(30, UiKit.fontSize(18) + 8)
+	local descH = math.max(
+		34,
+		math.floor(UiKit.fontSize(18) * (if UiKit.textScale() > 1.1 then 2.4 else 1.8) + 8)
+	)
 	local descY = 6 + titleH + 4
 	local listTop = math.max(76, descY + descH + 6)
 	titleLabel.Size = UDim2.new(1, -70, 0, titleH)
@@ -284,14 +295,18 @@ end
 applyTextScale()
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
-Remotes.get("PlotAccessState").OnClientEvent:Connect(function(payload: any)
-	if typeof(payload) ~= "table" or typeof(payload.rows) ~= "table" then
+Remotes.get("PlotAccessState").OnClientEvent:Connect(function(payload: unknown)
+	if typeof(payload) ~= "table" then
 		return
 	end
-	if payload.open == true then
+	local data = payload :: { rows: unknown, open: unknown }
+	if typeof(data.rows) ~= "table" then
+		return
+	end
+	if data.open == true then
 		frame.Visible = true
 	end
 	if frame.Visible then
-		render(payload.rows)
+		render(data.rows :: { AccessRow })
 	end
 end)

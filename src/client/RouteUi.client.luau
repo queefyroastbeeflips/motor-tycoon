@@ -1,3 +1,4 @@
+--!strict
 -- Route panel (BUILD_QUEUE_V2 V2-2), read only. The server sends the parts of the last stripped wreck, with every
 -- price and recipe already worked out. The "Parts" button stays hidden until the first list arrives, so with the
 -- partRarity flag off a player never sees any of this.
@@ -48,7 +49,7 @@ local function round(target: Instance, radius: number)
 	make("UICorner", { CornerRadius = UDim.new(0, radius) }, target)
 end
 
-local openButton = make("TextButton", {
+local openButton: TextButton = make("TextButton", {
 	Name = "RoutesButton",
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -10, 0.5, 30),
@@ -56,6 +57,8 @@ local openButton = make("TextButton", {
 	BackgroundColor3 = UiKit.PALETTE.BLUE,
 	TextColor3 = UiKit.PALETTE.TEXT,
 	TextScaled = true,
+	TextWrapped = true,
+	TextTruncate = Enum.TextTruncate.AtEnd,
 	Font = F.BOLD,
 	Text = Strings.t("ROUTES_BUTTON"),
 	Visible = false,
@@ -96,7 +99,7 @@ do
 	end)
 end
 
-local backdrop = make("Frame", {
+local backdrop: Frame = make("Frame", {
 	Name = "ModalBackdrop",
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = UiKit.PALETTE.INK,
@@ -108,14 +111,14 @@ local backdrop = make("Frame", {
 	ZIndex = 4,
 }, gui)
 
-local frame = make("Frame", {
+local frame: Frame = make("Frame", {
 	Name = "RoutePanel",
 	BackgroundColor3 = UiKit.PALETTE.INK,
 	Visible = false,
 	ZIndex = 5,
 }, gui)
 round(frame, 10)
-local frameStroke = make("UIStroke", {
+local frameStroke: UIStroke = make("UIStroke", {
 	ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	Color = UiKit.PALETTE.GOLD,
 	Thickness = 1.5,
@@ -123,7 +126,7 @@ local frameStroke = make("UIStroke", {
 }, frame)
 UiKit.fit(frame, 520, 420)
 
-local titleLabel = make("TextLabel", {
+local titleLabel: TextLabel = make("TextLabel", {
 	Size = UDim2.new(1, -70, 0, 28),
 	Position = UDim2.fromOffset(12, 6),
 	BackgroundTransparency = 1,
@@ -140,7 +143,7 @@ local titleLimit: UITextSizeConstraint = make(
 	{ MinTextSize = UiKit.MIN_BODY_TEXT, MaxTextSize = UiKit.fontSize(20) },
 	titleLabel
 )
-local subLabel = make("TextLabel", {
+local subLabel: TextLabel = make("TextLabel", {
 	Size = UDim2.new(1, -70, 0, 20),
 	Position = UDim2.fromOffset(12, 36),
 	BackgroundTransparency = 1,
@@ -158,7 +161,7 @@ local subLimit: UITextSizeConstraint = make(
 	subLabel
 )
 
-local close = make("TextButton", {
+local close: TextButton = make("TextButton", {
 	Name = "Close",
 	Size = UDim2.fromOffset(44, 44),
 	Position = UDim2.new(1, -52, 0, 6),
@@ -166,6 +169,7 @@ local close = make("TextButton", {
 	TextColor3 = UiKit.PALETTE.TEXT,
 	Font = F.BOLD,
 	TextScaled = true,
+	TextWrapped = true,
 	Text = "X",
 }, frame)
 round(close, 8)
@@ -180,7 +184,7 @@ close.NextSelectionDown = close
 close.NextSelectionLeft = close
 close.NextSelectionRight = close
 
-local list = make("ScrollingFrame", {
+local list: ScrollingFrame = make("ScrollingFrame", {
 	Size = UDim2.new(1, -20, 1, -70),
 	Position = UDim2.fromOffset(10, 62),
 	BackgroundTransparency = 1,
@@ -315,8 +319,12 @@ local function applyTextScale()
 	titleLimit.MaxTextSize = UiKit.fontSize(20)
 	subLimit.MaxTextSize = UiKit.fontSize(15)
 	closeLimit.MaxTextSize = UiKit.fontSize(20)
-	local titleH = math.max(28, UiKit.fontSize(20) + 6)
-	local subH = math.max(20, UiKit.fontSize(15) + 5)
+	local scaleMult = if UiKit.textScale() > 1.1 then 1.8 else 1
+	local titleH = math.max(
+		28,
+		math.floor(UiKit.fontSize(20) * (if UiKit.textScale() > 1.1 then 1.4 else 1) + 6)
+	)
+	local subH = math.max(20, math.floor(UiKit.fontSize(15) * scaleMult + 6))
 	titleLabel.Size = UDim2.new(1, -70, 0, titleH)
 	subLabel.Size = UDim2.new(1, -70, 0, subH)
 	subLabel.Position = UDim2.fromOffset(12, 8 + titleH)

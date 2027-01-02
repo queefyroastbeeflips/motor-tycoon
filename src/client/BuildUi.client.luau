@@ -1,3 +1,4 @@
+--!strict
 -- Build mode (V2-9): the Build button shows while the server says building is on. Pick a piece, aim, place it, or
 -- switch to Remove and pick one up. The server checks every request; the ghost here only previews it.
 --   Mouse: click places, R turns, V changes level, X remove mode, B leaves.
@@ -491,7 +492,7 @@ removeButton.Activated:Connect(function()
 end)
 
 local function taken(plot: Model): { [string]: boolean }
-	local out = {}
+	local out: { [string]: boolean } = {}
 	local folder = plot:FindFirstChild("Pieces")
 	if folder then
 		for _, model in folder:GetChildren() do
@@ -519,16 +520,28 @@ local function valid(plot: Model, piece: Build.Piece): boolean
 	end
 	for _, inst in plot:GetDescendants() do
 		local machineId = inst:GetAttribute("MachineId")
-		if machineId then
-			local rect = {
-				cx = inst:GetAttribute("Cx"),
-				cz = inst:GetAttribute("Cz"),
-				w = inst:GetAttribute("W"),
-				d = inst:GetAttribute("D"),
-				flat = Machines[machineId] ~= nil and Machines[machineId].flat == true,
-			}
-			if Build.hitsMachine(piece, rect) then
-				return false
+		if typeof(machineId) == "string" then
+			local cx = inst:GetAttribute("Cx")
+			local cz = inst:GetAttribute("Cz")
+			local w = inst:GetAttribute("W")
+			local d = inst:GetAttribute("D")
+			if
+				typeof(cx) == "number"
+				and typeof(cz) == "number"
+				and typeof(w) == "number"
+				and typeof(d) == "number"
+			then
+				local machineDef = Machines[machineId]
+				local rect: Build.Rect = {
+					cx = cx,
+					cz = cz,
+					w = w,
+					d = d,
+					flat = machineDef ~= nil and machineDef.flat == true,
+				}
+				if Build.hitsMachine(piece, rect) then
+					return false
+				end
 			end
 		end
 	end
@@ -566,7 +579,11 @@ local function aimRemove(plot: Model, ray: Ray)
 end
 
 local function aimPlace(plot: Model, ray: Ray)
-	local origin = plot:GetAttribute("Origin") :: Vector3
+	local originAttr = plot:GetAttribute("Origin")
+	if typeof(originAttr) ~= "Vector3" then
+		return
+	end
+	local origin = originAttr
 	local def = Build.LIST[selected]
 	-- Aim at the plane the piece stands on (its top for a roof), so upper levels land where you point.
 	local height = Build.BASE + level * Build.LEVEL_HEIGHT
@@ -591,20 +608,26 @@ local function aimPlace(plot: Model, ray: Ray)
 	local color = if valid(plot, piece) then pal.SUCCESS_TEXT else pal.ERROR
 	local boxes = Build.boxes(piece)
 	while #ghosts > #boxes do
-		(table.remove(ghosts) :: Part):Destroy()
+		local removed = table.remove(ghosts)
+		if removed then
+			removed:Destroy()
+		end
 	end
 	for index, box in boxes do
 		local part = ghosts[index]
 		if not part then
-			part = if box.role == "wedge" then Instance.new("WedgePart") else Instance.new("Part")
-			part.Name = "BuildGhost"
-			part.Anchored = true
-			part.CanCollide = false
-			part.CanQuery = false
-			part.Transparency = 0.45
-			part.Material = Enum.Material.Neon
-			part.Parent = Workspace
-			ghosts[index] = part
+			local created: BasePart = if box.role == "wedge"
+				then Instance.new("WedgePart")
+				else Instance.new("Part")
+			created.Name = "BuildGhost"
+			created.Anchored = true
+			created.CanCollide = false
+			created.CanQuery = false
+			created.Transparency = 0.45
+			created.Material = Enum.Material.Neon
+			created.Parent = Workspace
+			ghosts[index] = created
+			part = created
 		end
 		part.Color = color
 		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3])

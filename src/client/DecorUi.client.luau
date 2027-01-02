@@ -1,3 +1,4 @@
+--!strict
 -- Yard decor panel (opened by the board beside your yard gate). Display only: Buy and Place go to the server through
 -- DecorAction and the server decides everything. State arrives in DecorState.
 local GuiService = game:GetService("GuiService")
@@ -44,10 +45,12 @@ frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
 local lastExternalFocus: GuiObject? = nil
+local list: ScrollingFrame
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 	backdrop.Visible = frame.Visible
 	if frame.Visible then
+		list.CanvasPosition = Vector2.zero
 		local currentSel = GuiService.SelectedObject
 		if currentSel and not currentSel:IsDescendantOf(frame) then
 			lastExternalFocus = currentSel
@@ -96,12 +99,13 @@ local function text(
 	pos: UDim2,
 	color: Color3,
 	bold: boolean?
-)
+): TextLabel
 	local l = Instance.new("TextLabel")
 	l.Size = size
 	l.Position = pos
 	l.BackgroundTransparency = 1
 	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
 	l.TextTruncate = Enum.TextTruncate.AtEnd
 	l.TextColor3 = color
 	l.TextScaled = true
@@ -132,8 +136,13 @@ close.BackgroundColor3 = UiKit.PALETTE.RED
 close.TextColor3 = UiKit.PALETTE.TEXT
 close.Font = F.BOLD
 close.TextScaled = true
+close.TextWrapped = true
 close.Text = "X"
 close.Parent = frame
+local closeLimit = Instance.new("UITextSizeConstraint")
+closeLimit.MaxTextSize = UiKit.fontSize(20)
+closeLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+closeLimit.Parent = close
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 UiKit.wireFeedback(close, "click")
 close.Activated:Connect(function()
@@ -151,7 +160,7 @@ chipGrid.CellSize = UDim2.new(0.25, -6, 0, 44)
 chipGrid.CellPadding = UDim2.fromOffset(6, 6)
 chipGrid.Parent = chips
 
-local list = Instance.new("ScrollingFrame")
+list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -20, 1, -184)
 list.Position = UDim2.fromOffset(10, 150)
 list.BackgroundTransparency = 1
@@ -181,7 +190,7 @@ local function nameOf(id: string?): string
 	return if item then item.name else Strings.t("DECOR_EMPTY")
 end
 
-local render
+local render: () -> ()
 
 local function renderChips(): { GuiObject }
 	local pal = UiKit.PALETTE
@@ -195,6 +204,7 @@ local function renderChips(): { GuiObject }
 		local chip = Instance.new("TextButton")
 		chip.LayoutOrder = slot
 		chip.TextScaled = true
+		chip.TextWrapped = true
 		chip.Font = F.REGULAR
 		chip.TextColor3 = pal.TEXT
 		chip.BackgroundColor3 = if slot == selected then pal.BLUE else pal.ROW
@@ -238,6 +248,7 @@ function render()
 	clear.BackgroundColor3 = pal.ROW
 	clear.TextColor3 = pal.TEXT
 	clear.TextScaled = true
+	clear.TextWrapped = true
 	clear.TextTruncate = Enum.TextTruncate.AtEnd
 	clear.Font = F.BOLD
 	clear.Text = Strings.t("DECOR_CLEAR_SPOT")
@@ -276,6 +287,7 @@ function render()
 		button.Position = UDim2.new(1, -118, 0.5, -22)
 		button.TextColor3 = pal.TEXT
 		button.TextScaled = true
+		button.TextWrapped = true
 		button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Font = F.BOLD
 		button.Parent = row
@@ -355,18 +367,23 @@ local function applyTextScale()
 	if titleLim then
 		titleLim.MaxTextSize = UiKit.fontSize(20)
 	end
+	closeLimit.MaxTextSize = UiKit.fontSize(20)
 	local statusLim = status:FindFirstChildOfClass("UITextSizeConstraint")
 	if statusLim then
 		statusLim.MaxTextSize = UiKit.fontSize(16)
 	end
+	local titleH = math.max(36, UiKit.fontSize(20) + 10)
+	titleLabel.Size = UDim2.new(1, -70, 0, titleH)
+	local chipsTop = 6 + titleH + 8
 	local chipCellH = math.max(44, math.floor(44 * math.min(UiKit.textScale(), 1.25) + 0.5))
 	local chipsH = chipCellH * 2 + 6
 	chipGrid.CellSize = UDim2.new(0.25, -6, 0, chipCellH)
+	chips.Position = UDim2.fromOffset(10, chipsTop)
 	chips.Size = UDim2.new(1, -20, 0, chipsH)
 	local statusH = math.max(24, UiKit.fontSize(16) + 6)
 	status.Size = UDim2.new(1, -20, 0, statusH)
 	status.Position = UDim2.new(0, 10, 1, -(statusH + 4))
-	local listTop = 50 + chipsH + 6
+	local listTop = chipsTop + chipsH + 6
 	list.Position = UDim2.fromOffset(10, listTop)
 	list.Size = UDim2.new(1, -20, 1, -(listTop + statusH + 10))
 	if frame.Visible then
