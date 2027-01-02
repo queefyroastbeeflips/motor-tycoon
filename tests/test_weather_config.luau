@@ -91,3 +91,26 @@ end
 for _, region in Regions.list do
 	check(coveredRegions[region.id] == true, "RegionAtmosphere covers region " .. region.id)
 end
+
+-- G223: DustStorm & RainStorm honor Settings lowGraphics, cap particle rates, and snap cleanly under ReducedMotion
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if typeof(CLIENT_SOURCES) == "table" then
+	local dsSrc = CLIENT_SOURCES["DustStorm.client.luau"] or ""
+	local rsSrc = CLIENT_SOURCES["RainStorm.client.luau"] or ""
+	check(
+		#dsSrc > 0
+			and string.find(dsSrc, 'Settings.get(player, "lowGraphics")', 1, true) ~= nil
+			and string.find(dsSrc, "rateCap", 1, true) ~= nil
+			and string.find(dsSrc, "onRestrictiveSettingChanged", 1, true) ~= nil,
+		"G223: DustStorm honors Settings.lowGraphics, caps particle rates, and snaps on restrictive settings"
+	)
+	check(
+		#rsSrc > 0
+			and string.find(rsSrc, 'Settings.get(player, "lowGraphics")', 1, true) ~= nil
+			and string.find(rsSrc, "MAX_RAIN_RATE", 1, true) ~= nil
+			and string.find(rsSrc, "onRestrictiveSettingChanged", 1, true) ~= nil,
+		"G223: RainStorm honors Settings.lowGraphics, caps storm particle rate, and suppresses flashes on snap"
+	)
+end

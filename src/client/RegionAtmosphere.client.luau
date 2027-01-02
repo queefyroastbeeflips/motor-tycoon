@@ -4,7 +4,9 @@
 -- (only when none exist, so a hand-made look from the build lane or a designer wins) and tweens them. Two tweens
 -- on a half-second check, nothing per frame.
 
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -12,7 +14,11 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local config = shared:WaitForChild("Config")
 local Data = require(config:WaitForChild("RegionAtmosphere") :: ModuleScript) :: any
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+) :: any
 local Motion = require(script.Parent:WaitForChild("Motion"))
+local player = Players.LocalPlayer
 
 -- Takes over the Atmosphere and ColorCorrection in Lighting (Studio's template ships an empty Atmosphere, which would
 -- otherwise hide the fog), creating them when missing. Both are client-side changes only.
@@ -35,6 +41,25 @@ if not grade then
 end
 
 local current = ""
+local currentLook: any = Data.open
+
+local function snapLook(look: any)
+	if ownAtmosphere and atmosphere then
+		local atmo = atmosphere :: Atmosphere
+		Motion.cancel(atmo)
+		atmo.Density = look.density
+		atmo.Haze = look.haze
+		atmo.Color = look.fogColor
+	end
+	if ownGrade and grade then
+		local cc = grade :: ColorCorrectionEffect
+		Motion.cancel(cc)
+		cc.Brightness = look.brightness
+		cc.Contrast = look.contrast
+		cc.Saturation = look.saturation
+		cc.TintColor = look.tint
+	end
+end
 
 local function zoneAt(x: number, z: number): (string, any)
 	for _, zone in Data.zones do
@@ -55,13 +80,18 @@ local function zoneAt(x: number, z: number): (string, any)
 end
 
 local function apply(look: any)
+	currentLook = look
+	if Motion.isReduced(player) then
+		snapLook(look)
+		return
+	end
 	local info = TweenInfo.new(Data.FADE_SECONDS, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 	if ownAtmosphere then
 		Motion.tween(atmosphere :: Atmosphere, info, {
 			Density = look.density,
 			Haze = look.haze,
 			Color = look.fogColor,
-		})
+		}, { player = player })
 	end
 	if ownGrade then
 		Motion.tween(grade :: ColorCorrectionEffect, info, {
@@ -69,25 +99,26 @@ local function apply(look: any)
 			Contrast = look.contrast,
 			Saturation = look.saturation,
 			TintColor = look.tint,
-		})
+		}, { player = player })
 	end
 end
 
--- Start at the open look instantly, then fade to wherever we are.
-do
-	local open = Data.open
-	if ownAtmosphere then
-		(atmosphere :: Atmosphere).Density = open.density;
-		(atmosphere :: Atmosphere).Haze = open.haze;
-		(atmosphere :: Atmosphere).Color = open.fogColor
-	end
-	if ownGrade then
-		(grade :: ColorCorrectionEffect).Brightness = open.brightness;
-		(grade :: ColorCorrectionEffect).Contrast = open.contrast;
-		(grade :: ColorCorrectionEffect).Saturation = open.saturation;
-		(grade :: ColorCorrectionEffect).TintColor = open.tint
+local function onReducedMotionChanged()
+	if Motion.isReduced(player) then
+		snapLook(currentLook)
 	end
 end
+
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(onReducedMotionChanged)
+if player then
+	player
+		:GetAttributeChangedSignal(Settings.ATTR .. "reducedMotion")
+		:Connect(onReducedMotionChanged)
+	player:GetAttributeChangedSignal("ReducedMotion"):Connect(onReducedMotionChanged)
+end
+
+-- Start at the open look instantly, then fade to wherever we are.
+snapLook(Data.open)
 
 while true do
 	local camera = Workspace.CurrentCamera

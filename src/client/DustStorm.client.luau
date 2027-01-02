@@ -7,6 +7,7 @@
 -- not pop. Outside the Dustbowl nothing happens, whatever the attribute says. It adds its own ColorCorrection and a
 -- particle part that follows the camera: it never touches the region Atmosphere that RegionAtmosphere tweens.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,6 +16,9 @@ local Workspace = game:GetService("Workspace")
 
 local config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Regions = require(config:WaitForChild("Regions") :: ModuleScript) :: any
+local Settings = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Settings")
+) :: any
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local player = Players.LocalPlayer
 
@@ -23,6 +27,9 @@ local MAX_RATE = 55
 local LOW_QUALITY = 4
 
 local function lowGraphics(): boolean
+	if player and Settings.get(player, "lowGraphics") == true then
+		return true
+	end
 	local ok, quality = pcall(function()
 		return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
 	end)
@@ -79,8 +86,9 @@ grit.Parent = part
 part.Parent = Workspace
 
 local level = 0
+local SAND_TINT = Color3.fromRGB(240, 200, 140)
 
-RunService.RenderStepped:Connect(function(dt: number)
+local function syncStormState(dt: number, snapOnRestrictive: boolean)
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
@@ -96,28 +104,57 @@ RunService.RenderStepped:Connect(function(dt: number)
 	if want > 0 and not Regions.contains(dustRegion, position.X, position.Z) then
 		want = 0
 	end
-	local step = FADE_PER_SECOND * dt
-	if level < want then
-		level = math.min(want, level + step)
-	elseif level > want then
-		level = math.max(want, level - step)
+	local reduced = Motion.isReduced(player)
+	local isLow = lowGraphics()
+	if reduced or snapOnRestrictive then
+		level = want
+	else
+		local step = FADE_PER_SECOND * dt
+		if level < want then
+			level = math.min(want, level + step)
+		elseif level > want then
+			level = math.max(want, level - step)
+		end
 	end
-	grade.TintColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(240, 200, 140), level * 0.55)
+	grade.TintColor = Color3.new(1, 1, 1):Lerp(SAND_TINT, level * 0.55)
 	grade.Contrast = -0.18 * level
 	grade.Brightness = -0.05 * level
 	grade.Saturation = -0.1 * level
-	local reduced = Motion.isReduced(player)
-	local rate = MAX_RATE * level
-	if lowGraphics() then
-		rate *= 0.5
+	local rateCap = MAX_RATE
+	if isLow then
+		rateCap *= 0.5
 	end
 	if reduced then
-		rate *= 0.55
+		rateCap *= 0.55
 		grit.RotSpeed = NumberRange.new(0, 0)
 	else
 		grit.RotSpeed = NumberRange.new(-20, 20)
 	end
-	grit.Rate = rate
+	grit.Rate = math.min(
+		rateCap,
+		MAX_RATE * level * (if isLow then 0.5 else 1) * (if reduced then 0.55 else 1)
+	)
 	-- The streaks start upwind (west) of the camera and blow east.
 	part.CFrame = CFrame.new(position + Vector3.new(-45, 6, 0))
+end
+
+local function onRestrictiveSettingChanged()
+	if Motion.isReduced(player) or lowGraphics() then
+		syncStormState(0, true)
+	end
+end
+
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(onRestrictiveSettingChanged)
+if player then
+	player
+		:GetAttributeChangedSignal(Settings.ATTR .. "reducedMotion")
+		:Connect(onRestrictiveSettingChanged)
+	player:GetAttributeChangedSignal("ReducedMotion"):Connect(onRestrictiveSettingChanged)
+	player
+		:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics")
+		:Connect(onRestrictiveSettingChanged)
+end
+
+RunService.RenderStepped:Connect(function(dt: number)
+	syncStormState(dt, false)
 end)

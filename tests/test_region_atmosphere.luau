@@ -28,3 +28,20 @@ for _, z in A.zones do
 		check(z.radius > 0, "circle has a radius: " .. z.id)
 	end
 end
+
+-- G223: RegionAtmosphere snaps look immediately under ReducedMotion without residual tweens
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if typeof(CLIENT_SOURCES) == "table" then
+	local raSrc = CLIENT_SOURCES["RegionAtmosphere.client.luau"] or ""
+	check(
+		#raSrc > 0
+			and string.find(raSrc, "snapLook", 1, true) ~= nil
+			and string.find(raSrc, "Motion.cancel(atmo)", 1, true) ~= nil
+			and string.find(raSrc, "Motion.cancel(cc)", 1, true) ~= nil
+			and string.find(raSrc, 'GetPropertyChangedSignal("ReducedMotionEnabled")', 1, true) ~= nil
+			and string.find(raSrc, 'Settings.ATTR .. "reducedMotion"', 1, true) ~= nil,
+		"G223: RegionAtmosphere cancels tweens and snaps immediately on ReducedMotion toggles"
+	)
+end
