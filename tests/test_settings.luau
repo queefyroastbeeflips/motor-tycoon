@@ -82,4 +82,11 @@ then
 			and string.find(settingsSrc, "buttonStroke.Color = pal.GOLD", 1, true) ~= nil,
 		"G179: SettingsUi enforces >= 14 px MIN_BODY_TEXT floor, CurrentCamera rebind, and GOLD button stroke"
 	)
+	check(
+		string.find(settingsSrc, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+			and string.find(settingsSrc, "backdrop.Selectable = false", 1, true) ~= nil
+			and string.find(settingsSrc, "lastExternalFocus", 1, true) ~= nil
+			and string.find(settingsSrc, "pad(list, 0, 0, 0, 12)", 1, true) ~= nil,
+		"G205: SettingsUi wires ModalBackdrop, focus restoration, and 12 px bottom scroll headroom"
+	)
 end

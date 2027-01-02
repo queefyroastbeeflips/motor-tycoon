@@ -321,6 +321,13 @@ if type(CLIENT_SOURCES) == "table" then
 				~= nil,
 		"G151: ReportMenu connects PreferredTextSize live scaling, scrollIntoView, and scaled rowLayout"
 	)
+	check(
+		string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+			and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+			and string.find(src, "lastExternalFocus", 1, true) ~= nil
+			and string.find(src, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+		"G205: ReportMenu wires ModalBackdrop, focus restoration, and 12 px bottom scroll headroom"
+	)
 end
 
 -- G151: ModerationUiHelper.rowLayout scales stacked & inline heights cleanly at PreferredTextSize Largest (1.4x)

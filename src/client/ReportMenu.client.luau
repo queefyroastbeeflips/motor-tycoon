@@ -29,9 +29,22 @@ local confirmState = ModerationUiHelper.newConfirmState()
 local gui = Instance.new("ScreenGui")
 gui.Name = "ReportMenu"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 18
 gui.Enabled = true
 gui.Parent = playerGui
+
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
 
 local card = Instance.new("Frame")
 card.Name = "ReportCard"
@@ -40,6 +53,7 @@ card.Position = UDim2.fromScale(0.5, 0.5)
 card.Size = UDim2.fromOffset(460, 400)
 card.BackgroundColor3 = UiKit.PALETTE.INK
 card.Visible = false
+card.ZIndex = 5
 card.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
@@ -138,7 +152,7 @@ listCorner.CornerRadius = UDim.new(0, 8)
 listCorner.Parent = list
 local listPad = Instance.new("UIPadding")
 listPad.PaddingTop = UDim.new(0, 4)
-listPad.PaddingBottom = UDim.new(0, 4)
+listPad.PaddingBottom = UDim.new(0, 12)
 listPad.PaddingLeft = UDim.new(0, 4)
 listPad.PaddingRight = UDim.new(0, 4)
 listPad.Parent = list
@@ -438,13 +452,6 @@ UiKit.focusOnOpen(card, function()
 end)
 UiKit.closeOnB(card)
 
-card:GetPropertyChangedSignal("Visible"):Connect(function()
-	if not card.Visible then
-		ModerationUiHelper.cancelConfirm(confirmState)
-		clearStatus()
-	end
-end)
-
 card:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	if card.Visible then
 		render()
@@ -474,8 +481,46 @@ openStroke.Thickness = 1.5
 openStroke.Transparency = 0.45
 openStroke.Parent = open
 
+local lastExternalFocus: GuiObject? = nil
+
+card:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = card.Visible
+	if card.Visible then
+		list.CanvasPosition = Vector2.zero
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(card) then
+			lastExternalFocus = currentSel
+		end
+	else
+		ModerationUiHelper.cancelConfirm(confirmState)
+		clearStatus()
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		task.defer(function()
+			if
+				not card.Visible
+				and (
+					GuiService.SelectedObject == nil
+					or GuiService.SelectedObject:IsDescendantOf(card)
+				)
+			then
+				if
+					restoreTarget
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+				then
+					GuiService.SelectedObject = restoreTarget
+				elseif openGui.Enabled and open.Visible then
+					GuiService.SelectedObject = open
+				end
+			end
+		end)
+	end
+end)
+
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	card.BackgroundColor3 = pal.INK
 	cardStroke.Color = pal.GOLD
 	title.TextColor3 = pal.GOLD

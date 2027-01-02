@@ -32,6 +32,7 @@ type NavRow = {
 local gui = Instance.new("ScreenGui")
 gui.Name = "SettingsUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 0
 gui.Parent = playerGui
 
@@ -126,10 +127,23 @@ do
 	end)
 end
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local panel = Instance.new("Frame")
 panel.Name = "SettingsPanel"
 panel.BackgroundColor3 = UiKit.PALETTE.INK
 panel.Visible = false
+panel.ZIndex = 5
 panel.Parent = gui
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 6 else 0
@@ -184,6 +198,7 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
+pad(list, 0, 0, 0, 12)
 
 local function current(key: string): number | boolean
 	return Settings.get(player, key, isPhone)
@@ -493,6 +508,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	button.BackgroundColor3 = pal.BLUE
 	button.TextColor3 = pal.TEXT
 	panel.BackgroundColor3 = pal.INK
@@ -579,10 +595,40 @@ UiKit.closeOnB(panel)
 
 refreshAll()
 
+local lastExternalFocus: GuiObject? = nil
+
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = panel.Visible
 	if panel.Visible then
+		list.CanvasPosition = Vector2.zero
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(panel) then
+			lastExternalFocus = currentSel
+		end
 		clearFeedback()
 		refreshAll()
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		task.defer(function()
+			if
+				not panel.Visible
+				and (
+					GuiService.SelectedObject == nil
+					or GuiService.SelectedObject:IsDescendantOf(panel)
+				)
+			then
+				if
+					restoreTarget
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+				then
+					GuiService.SelectedObject = restoreTarget
+				elseif button.Visible then
+					GuiService.SelectedObject = button
+				end
+			end
+		end)
 	end
 end)
 button.Activated:Connect(function()
