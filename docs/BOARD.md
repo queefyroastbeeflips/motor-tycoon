@@ -1084,3 +1084,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G226-garage-build-headlights-palette (GarageInspect viewport/ambient/light, BuildUi ghost SUCCESS_TEXT/ERROR + bar/hint 1.4x wrap, Headlights beamColor/dustColor & TextWrapped; 8d4c6f8e)
 - 2027-01-02 [gemini-app] DONE: G227-manifest-uv-policy-narrow-clearance (car_kit EXPORT_UV=False policy, manifest --audit-uv across 664 OBJs, render_previews 19-kit narrow clearance sheet & MESH_MANIFEST/CarMeshes tests; 433fc0c9)
 - [gemini] RUN SUMMARY 2027-01-02T16:30Z: 6 done (G222-G227: 9951c652..433fc0c9), 0 blocked (G78/G79 awaiting Claude remotes; G228-G233 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G228-utility-modals-strict-scroll (BuildUi/DecorUi/PlotAccessUi/RouteUi --!strict, CurrentCamera rebind audit, 1.4x wrapping & CanvasPosition reset; 7acdca93)
+- 2027-01-02 [gemini-app] DONE: G229-world-visuals-strict-palette (TowPrompts/PartDress/Visuals/WorldArt --!strict, Visuals Bloom/SunRays ReducedMotion sync & WorldArt signage paletteKeys; c224695e)
+- 2027-01-02 [gemini-app] DONE: G230-core-ui-palette-migration (init.client ObjectiveLine/StepToast/PlacementGhost/Pin, GuideHelper GOLD, MapZones tint/waypoint live sync & UiSkin sheen RGB removal; 6f2fb62c)
+- 2027-01-02 [gemini-app] DONE: G231-swatches-shopcard-stats-contrast (SkinSwatches rarity/decal >=4.5:1 AA & Colorblind tokens, ShopCardHelper chrome contrast & headroom, StatsUi 2-col narrow grid/lockPill clearance/1.4x wrap; bb29d4a7)
+- 2027-01-02 [gemini-app] DONE: G232-blender53-kit-wreck-audit (Blender 5.3.1 NOPREVIEW=1 car/work/wreck kit smoke sweeps + mesh_bounds --audit-wrecks --audit-geometry & lod_budget --report-only 0 errors; f4966342)
+- 2027-01-02 [gemini-app] DONE: G233-preview-manifest-car-meshes-sync (render_previews pure-Python --audit-manifest 109/109 PNG parity, update_car_meshes --dry-run diff, scene_kit smoke & CAR_MESHES.md sync; de630823)
+- [gemini] RUN SUMMARY 2027-01-02T19:20Z: 6 done (G228-G233: 7acdca93..de630823), 0 blocked (G78/G79 awaiting Claude remotes; G234-G239 queued), see tickets/gemini/LATEST.md
