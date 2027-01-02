@@ -180,3 +180,12 @@ check(
 		and string.find(jobsUiSrc, "applyTextScale", 1, true) ~= nil,
 	"JobsUi wires ShopCardHelper.connectScrollIntoView(list) and live PreferredTextSize scaling"
 )
+check(
+	string.find(jobsUiSrc, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+		and string.find(jobsUiSrc, "backdrop.Selectable = false", 1, true) ~= nil
+		and string.find(jobsUiSrc, "backdrop.Visible = frame.Visible", 1, true) ~= nil
+		and string.find(jobsUiSrc, "lastExternalFocus", 1, true) ~= nil
+		and string.find(jobsUiSrc, "GuiService.SelectedObject = restoreTarget", 1, true) ~= nil
+		and string.find(jobsUiSrc, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+	"G203: JobsUi wires ModalBackdrop, focus restoration, and 1.4x scroll headroom"
+)

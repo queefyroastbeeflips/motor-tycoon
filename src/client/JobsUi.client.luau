@@ -135,6 +135,18 @@ do
 	end)
 end
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.Name = "JobsPanel"
 frame.BackgroundColor3 = UiKit.PALETTE.INK
@@ -148,8 +160,34 @@ edge.Color = UiKit.PALETTE.GOLD
 edge.Transparency = 0.45
 edge.Thickness = 1.5
 edge.Parent = frame
+local lastExternalFocus: GuiObject? = nil
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
+	backdrop.Visible = frame.Visible
+	if frame.Visible then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
+	end
 end)
 UiKit.fit(frame, 480, 400)
 
@@ -183,6 +221,9 @@ local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 8)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 12)
+listPad.Parent = list
 
 local footerLabel = makeLabel(
 	frame,
@@ -585,6 +626,7 @@ end)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	openButton.BackgroundColor3 = pal.GREEN
 	openButton.TextColor3 = pal.TEXT
 	frame.BackgroundColor3 = pal.INK

@@ -23,6 +23,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "QuestUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local toggle = Instance.new("BindableEvent")
@@ -46,6 +47,18 @@ local hudSize = Instance.new("UISizeConstraint")
 hudSize.MaxSize = Vector2.new(420, 48)
 hudSize.Parent = hud
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.fromScale(0.5, 0.5)
@@ -54,6 +67,7 @@ frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 UiKit.fit(frame, 420, 360)
 local corner = Instance.new("UICorner")
@@ -159,6 +173,9 @@ ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 8)
 layout.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 12)
+listPad.Parent = list
 
 local showHint = false
 
@@ -257,6 +274,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	hud.TextColor3 = pal.TEXT
 	frame.BackgroundColor3 = pal.INK
 	frameStroke.Color = pal.GOLD
@@ -282,10 +300,19 @@ local function cancelScaleTween()
 	end
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 local function setOpen(open: boolean)
 	cancelScaleTween()
+	if open then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	end
 	frame.Visible = open
 	if open then
+		list.CanvasPosition = Vector2.zero
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
@@ -318,9 +345,27 @@ UiKit.onPaletteChanged(function()
 end)
 
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
 	if not frame.Visible then
 		cancelScaleTween()
 		panelScale.Scale = 1
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
 	end
 end)
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()

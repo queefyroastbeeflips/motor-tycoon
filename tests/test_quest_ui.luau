@@ -99,5 +99,14 @@ if type(CLIENT_SOURCES) == "table" then
 			string.find(src, "TextWrapped = true", 1, true) ~= nil,
 			"G180: wraps text cleanly in " .. fname
 		)
+		check(
+			string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(src, "backdrop.Visible = frame.Visible", 1, true) ~= nil
+				and string.find(src, "lastExternalFocus", 1, true) ~= nil
+				and string.find(src, "GuiService.SelectedObject = restoreTarget", 1, true) ~= nil
+				and string.find(src, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+			"G203: " .. fname .. " wires ModalBackdrop, focus restoration, and 1.4x scroll headroom"
+		)
 	end
 end

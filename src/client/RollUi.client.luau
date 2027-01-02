@@ -21,6 +21,7 @@ local F = UiKit.FONTS
 local gui = Instance.new("ScreenGui")
 gui.Name = "RollUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local function round(parent: Instance, radius: number)
@@ -112,13 +113,52 @@ do
 	end)
 end
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 round(frame, 10)
+local lastExternalFocus: GuiObject? = nil
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
+	backdrop.Visible = frame.Visible
+	if frame.Visible then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
+	end
 end)
 
 -- One tab per crate, in the order the server sends them.
@@ -160,7 +200,7 @@ round(list, 8)
 ShopCardHelper.connectScrollIntoView(list, false, 8)
 local listPad = Instance.new("UIPadding")
 listPad.PaddingTop = UDim.new(0, 6)
-listPad.PaddingBottom = UDim.new(0, 8)
+listPad.PaddingBottom = UDim.new(0, 12)
 listPad.PaddingLeft = UDim.new(0, 8)
 listPad.PaddingRight = UDim.new(0, 12)
 listPad.Parent = list
@@ -406,6 +446,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	openButton.BackgroundColor3 = pal.AMBER
 	openButton.TextColor3 = pal.TEXT
 	frame.BackgroundColor3 = pal.INK
