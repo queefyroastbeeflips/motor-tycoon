@@ -218,10 +218,17 @@ end
 local function restoreFocusOnClose()
 	if isGamepadActive() then
 		task.defer(function()
-			if not grid.Visible then
+			if
+				not grid.Visible
+				and (
+					GuiService.SelectedObject == nil
+					or GuiService.SelectedObject:IsDescendantOf(grid)
+				)
+			then
 				if priorFocus and priorFocus:IsDescendantOf(playerGui) and priorFocus ~= menu then
 					if (priorFocus :: GuiObject).Visible then
 						GuiService.SelectedObject = priorFocus
+						priorFocus = nil
 						return
 					end
 				end
@@ -229,7 +236,10 @@ local function restoreFocusOnClose()
 					GuiService.SelectedObject = menu
 				end
 			end
+			priorFocus = nil
 		end)
+	else
+		priorFocus = nil
 	end
 end
 
@@ -241,7 +251,9 @@ local function apply()
 	menu.Text = if collapsed then "Menu" else "Close"
 	local showGrid = isCompact and not collapsed
 	if showGrid and not wasGridVisible then
-		priorFocus = GuiService.SelectedObject
+		if not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(grid)) then
+			priorFocus = GuiService.SelectedObject
+		end
 	end
 	grid.Visible = showGrid
 	if isCompact then
@@ -364,8 +376,10 @@ end
 local function applyTextScale()
 	menu.TextSize = UiKit.fontSize(18)
 	menu.Size = UDim2.fromOffset(84 + math.round((UiKit.textScale() - 1) * 24), 44)
-	local cellH = 44 + math.round((UiKit.textScale() - 1) * 16)
-	gridLayout.CellSize = UDim2.fromOffset(88, cellH)
+	local scale = UiKit.textScale()
+	local cellW = 88 + math.round((scale - 1) * 18)
+	local cellH = 44 + math.round((scale - 1) * 16)
+	gridLayout.CellSize = UDim2.fromOffset(cellW, cellH)
 	for _, entry in seasonButtons do
 		local textLimit = entry.button:FindFirstChildOfClass("UITextSizeConstraint")
 		if textLimit then

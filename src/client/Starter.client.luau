@@ -309,7 +309,11 @@ local function welcome(again: boolean?)
 
 	card:GetPropertyChangedSignal("Visible"):Connect(function()
 		if card.Visible then
-			priorFocus = GuiService.SelectedObject
+			if
+				not (GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(card))
+			then
+				priorFocus = GuiService.SelectedObject
+			end
 		else
 			local last = UserInputService:GetLastInputType()
 			local isNav = UserInputService.GamepadEnabled
@@ -317,15 +321,26 @@ local function welcome(again: boolean?)
 				or last == Enum.UserInputType.Keyboard
 			if isNav then
 				task.defer(function()
-					if priorFocus and priorFocus:IsDescendantOf(playerGui) then
-						GuiService.SelectedObject = priorFocus
-					else
-						local helpBtn = gui:FindFirstChild("HelpButton")
-						if helpBtn and helpBtn:IsA("GuiObject") and helpBtn.Visible then
-							GuiService.SelectedObject = helpBtn
+					if
+						not card.Visible
+						and (
+							GuiService.SelectedObject == nil
+							or GuiService.SelectedObject:IsDescendantOf(card)
+						)
+					then
+						if priorFocus and priorFocus:IsDescendantOf(playerGui) then
+							GuiService.SelectedObject = priorFocus
+						else
+							local helpBtn = gui:FindFirstChild("HelpButton")
+							if helpBtn and helpBtn:IsA("GuiObject") and helpBtn.Visible then
+								GuiService.SelectedObject = helpBtn
+							end
 						end
 					end
+					priorFocus = nil
 				end)
+			else
+				priorFocus = nil
 			end
 			task.defer(function()
 				if card.Parent then

@@ -321,5 +321,17 @@ do
 					~= nil,
 			"G178: Celebrate & Combo enforce >= 14 px floor and 1.4x layout headroom"
 		)
+		local starterSrc = CLIENT_SRCS["Starter.client.luau"] or ""
+		local menuSrc = CLIENT_SRCS["MenuToggle.client.luau"] or ""
+		local townSrc = CLIENT_SRCS["TownPerks.client.luau"] or ""
+		local goalsSrc = CLIENT_SRCS["GoalsBoard.client.luau"] or ""
+		check(
+			string.find(starterSrc, "GuiService.SelectedObject:IsDescendantOf(card)", 1, true)
+					~= nil
+				and string.find(menuSrc, "GuiService.SelectedObject:IsDescendantOf(grid)", 1, true) ~= nil
+				and string.find(townSrc, "pad.PaddingBottom = UDim.new(0, 10)", 1, true) ~= nil
+				and string.find(goalsSrc, "pad.PaddingBottom = UDim.new(0, 10)", 1, true) ~= nil,
+			"G207: Starter/MenuToggle guard focus restoration and TownPerks/GoalsBoard add 10 px scroll headroom"
+		)
 	end
 end

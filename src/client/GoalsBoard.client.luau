@@ -85,7 +85,7 @@ local pad = Instance.new("UIPadding")
 pad.PaddingLeft = UDim.new(0, 4)
 pad.PaddingTop = UDim.new(0, 2)
 pad.PaddingRight = UDim.new(0, 6)
-pad.PaddingBottom = UDim.new(0, 2)
+pad.PaddingBottom = UDim.new(0, 10)
 pad.Parent = scroll
 
 local body = Instance.new("TextLabel")
@@ -255,14 +255,43 @@ button.Activated:Connect(function()
 		layout()
 	end
 end)
+local lastExternalFocus: GuiObject? = nil
+
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
-	if
-		not panel.Visible
-		and button.Visible
-		and string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
-	then
-		GuiService.SelectedObject = button
+	if panel.Visible then
+		scroll.CanvasPosition = Vector2.zero
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(panel) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if
+			string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+			or UserInputService.GamepadEnabled
+		then
+			task.defer(function()
+				if
+					not panel.Visible
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(panel)
+					)
+				then
+					if
+						restoreTarget
+						and restoreTarget.Parent
+						and restoreTarget:IsDescendantOf(playerGui)
+					then
+						GuiService.SelectedObject = restoreTarget
+					elseif button.Visible then
+						GuiService.SelectedObject = button
+					end
+				end
+			end)
+		end
 	end
 end)
 for _, name in { "GoalsDaily", "GoalsWeekly", "GoalsStreak" } do
