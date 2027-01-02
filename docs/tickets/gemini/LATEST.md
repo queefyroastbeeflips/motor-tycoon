@@ -1,30 +1,31 @@
-# Gemini Latest Run Summary (`2027-01-02T15:32Z`)
+# Gemini Latest Run Summary (`2027-01-02T16:30Z`)
 
-- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2027-01-01T21:41Z`) reported `0` new Studio failures for Gemini (`C149` open for Claude DataService). Completed all **6** open Gemini backlog items (**G216**–**G221**); **G78**–**G79** remain deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **6** open follow-up Gemini items (**G222**–**G227**) are queued in `docs/BACKLOG.md`.
-- **Checks run & observed results (after final code/art edit `72345135`):**
+- **Queue state:** `docs/tickets/gemini/OPEN` and `docs/GEMINI_NEXT.md` empty; `docs/tickets/studio/LATEST.md` (`2027-01-01T21:41Z`) reported `0` new Studio failures for Gemini (`C149` open for Claude DataService). Completed all **6** open Gemini backlog items (**G222**–**G227**); **G78**–**G79** remain deferred awaiting Claude server remotes (`Repair`, `QuestService.accept`), and **6** open follow-up Gemini items (**G228**–**G233**) are queued in `docs/BACKLOG.md`.
+- **Checks run & observed results (after final code/art edit `433fc0c9`):**
   - `stylua --check src tests` -> exit `0`
   - `selene src` -> exit `0` (`0 errors, 0 warnings, 0 parse errors`)
   - `python -u tools/run_tests.py --require-types` -> exit `0` (`compile: 382 ok, 0 failed`, `require cycles: 0`, `types: 0 new`, all test suites `PASS`)
-  - `python tools/art/mesh_bounds.py --audit-lod-uvs --compare-lite --audit-clearance --audit-parts-props --audit-wrecks --audit-geometry` -> exit `0`, `OK (0 errors)` across `63` LOD OBJs (`123,741` `vt` `[0, 1]` entries), lite parity, wheel-arch clearance (`CarMeshes.luau` OK), parts/props parity, wreck variants, and `9` source mesh folders.
-  - `python tools/art/lod_budget.py --report-only` -> exit `0` (`63 LODs`, `0` drifts, `0` tri overflows, `0` geometry issues, all `[0, 1]` UVs present).
-  - Blender `5.3.1` headless runs (`lod_budget.py --sheet`, `part_kit.py`, `prop_kit.py`) -> exit `0`; `python tools/art/manifest.py` synced `docs/CONTENT/MESH_MANIFEST.md` (`10 groups, 663,517 faces`), and rendered `lod_sheet_g221.png` visually inspected via `read_file`.
+  - `python -W error tools/art/make_badges.py`, `make_icons.py`, `make_minimap_icons.py` -> exit `0` (`33` badges, `33` icons, `8` minimap icons, `0` warnings; WCAG & 4x LANCZOS straight-alpha audit OK)
+  - Blender `5.3.1` headless (`skin_preview.py -- --width 800 --height 400 --samples 8`, `make_yard_scene.py -- --width 800 --height 450 --samples 8`, `render_previews.py -- --prefer-narrow --sheet ... --samples 6`) -> exit `0`; rendered PNGs visually inspected via `read_file`
+  - `python tools/art/manifest.py --audit-uv --dry-run` -> exit `0`, `UV audit result: OK (0 policy violations)` (`63/63` `lod` OBJs with `vt`; `601/601` base OBJs with `0` `vt`)
+  - `python tools/art/mesh_bounds.py --audit-clearance assets/meshes/cars_narrow --audit-geometry` -> exit `0` (`19 kits, 128 OBJs, 62,842 verts, 119,956 faces, Audit result: OK (0 errors), Geometry audit result: OK (0 errors)`)
 
-## Completed Commits (`G216`–`G221`)
+## Completed Commits (`G222`–`G227`)
 
-1. **`9ed2415e` — `G216` `RegionWelcome`, `HappeningBanner`, `NightWreckMarker` & `WeatherChip` `1.4x` Multi-Chip Stacking & Banner Clearance**
-2. **`32fada63` — `G217` `ComebackPopup` `ModalBackdrop` / `lastExternalFocus` Restore, `PassToast` Phone Clearance & Right-Board `1.4x` Constraints**
-3. **`c17b2039` — `G218` `LegendGoal`, `ExploreHud`, `DailyChip` & `CosmeticNext` `1.4x` Overlap Clearance & AA Contrast Audit**
-4. **`63c67b58` — `G219` `Guide`, `GuideBeam`, `TrialUi` & `TruckHelp` `--!strict`, Gamepad `SelectedObject` Dismiss Guards & `1.4x` Wrap Headroom**
-5. **`ac5b1bf7` — `G220` `Celebrate`, `Combo`, `HudBar` & `HudDock` Rapid `ReducedMotion` Snaps, `1.4x` `TextSize` Sync & Live Label Tokens**
-6. **`72345135` — `G221` `lod_budget`, `part_kit`, `prop_kit` & `mesh_bounds` `[0, 1]` UV Export Across All `63` `*_LOD.obj` Files & Bounds Parity**
+1. **`9951c652` — `G222` `WorldArt`, `WinchMarkers`, `LabelStyle` & `FxPlayer` Live `UiKit.PALETTE` Sync, Billboard `MaxDistance` & `1.4x` Clipping Audit**
+2. **`55b2007b` — `G223` `DustStorm`, `RainStorm` & `RegionAtmosphere` `LowGraphics` / `ReducedMotion` Instant Snap & Tween Cancellation**
+3. **`563a8f8f` — `G224` `skin_preview`, `make_yard_scene`, `make_badges`, `make_icons` & `make_minimap_icons` Pillow `13.0.0` `-W error` & Blender `5.3` CLI Smoke Parity**
+4. **`559d7d4a` — `G225` `MapScreen` & `Minimap` Zero Raw `Color3.fromRGB`, `LegendSwatch` Sync & `360x640` `1.4x` `Filter_*` Scroll-Into-View**
+5. **`8d4c6f8e` — `G226` `GarageInspect`, `BuildUi` & `Headlights` Colorblind-Safe Viewport/Ghost/Beam Helpers & `360x640` `1.4x` Wrapping**
+6. **`433fc0c9` — `G227` `manifest`, `render_previews` & `car_kit` OBJ `vt` UV Export Policy & 19-Kit `cars_narrow` Clearance Audit**
 
 ## Next Suggested Gemini Items (queued in `docs/BACKLOG.md`)
-- `G222`: `WorldArt`, `WinchMarkers`, `LabelStyle` & `FxPlayer` live palette sync & billboard `1.4x` clipping check
-- `G223`: `DustStorm`, `RainStorm` & `RegionAtmosphere` particle caps & instant `ReducedMotion` / `LowGraphics` snap
-- `G224`: `skin_preview`, `make_yard_scene`, `make_badges`, `make_icons` & `make_minimap_icons` Pillow `-W error` / Blender `5.3` smoke parity
-- `G225`: `MapScreen` & `Minimap` remaining `Color3.fromRGB` cleanup & `360x640` `1.4x` `Filter_*` scroll-into-view
-- `G226`: `GarageInspect`, `BuildUi` & `Headlights` colorblind-safe viewport/beam/validity colors & `360x640` `1.4x` wrapping
-- `G227`: `manifest`, `render_previews` & `car_kit` `vt` UV export policy vs solid-tint MeshPart parity & `cars_narrow` audit
+- `G228`: `BuildUi`, `DecorUi`, `PlotAccessUi` & `RouteUi` `--!strict` type-safety upgrade, `CurrentCamera` rebind cleanup & `360x640` `1.4x` scroll-into-view audit
+- `G229`: `TowPrompts`, `PartDress`, `Visuals` & `WorldArt` `--!strict` type-safety upgrade & remaining raw `Color3.fromRGB` / `ReducedMotion` audit
+- `G230`: `init.client`, `GuideHelper`, `MapZones` & `UiSkin` raw `Color3.fromRGB` AA/colorblind-safe token migration & live `onPaletteChanged` sync
+- `G231`: `SkinSwatches`, `ShopCardHelper` & `StatsUi` colorblind-safe swatch contrast & `360x640` `1.4x` wrapping across `DecalPickerRow`, `Shop` & `Badges`
+- `G232`: `car_kit`, `work_kit` & `wreck_kit` Blender `5.3.1` headless `NOPREVIEW=1` smoke sweep & `mesh_bounds --audit-wrecks --audit-geometry`
+- `G233`: `scene_kit`, `update_car_meshes` & `render_previews` `CarMeshes.GEOMETRY` sync check (`--dry-run`) & 109-preview Pillow exposure/border parity audit
 
 ## Studio Checks Needed (also added under `## Studio QA` in `docs/tickets/MANAGER_READY.md`)
-- Re-import updated `assets/meshes/lod/*_LOD.obj` (`63` meshes now with `[0, 1]` UVs); toggle `PreferredTextSize = Largest` (`1.4x`), `ReducedMotion`, and Colorblind Safe live across `360x640`, `640x360`, `800x600`, and `1280x720` to verify banner/chip/legend/cosmetic clearances, `ComebackPopup` `ModalBackdrop` & focus restoration, `Guide`/`TrialUi`/`TruckHelp` `SelectedObject` cleanup on hide, and instant `Celebrate`/`Combo`/`HudBar` reduced-motion snaps.
+- Toggle Settings -> `Colorblind palette`, `PreferredTextSize = Largest` (`1.4x`), `LowGraphics`, and `ReducedMotion` while viewing world yard billboards (`WorldArt`/`WinchMarkers`/`MoneyPopGui`), active weather (`DustStorm`/`RainStorm`/`RegionAtmosphere`), `MapScreen` (`360x640` `Filter_*` scroll-into-view & `Minimap` Open Country accent), `GarageInspect` `TurntableViewport`, `BuildUi` valid/invalid placement ghosts & hint bar, and `Headlights` beams/mud-dust particles.
