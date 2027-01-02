@@ -65,7 +65,8 @@ def sky(top=(0.16, 0.14, 0.32), mid=(0.85, 0.38, 0.3), horizon=(1.0, 0.62, 0.22)
     scene = bpy.context.scene
     world = bpy.data.worlds.new("sky")
     scene.world = world
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     nt = world.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)

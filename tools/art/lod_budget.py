@@ -364,7 +364,8 @@ def render_contact_sheet(lod_records, sheet_path):
         ck.ensure_uv_and_materials(obj, mat)
 
     world = bpy.data.worlds.new("w")
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.76, 0.80, 0.85, 1)
     bpy.context.scene.world = world
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))

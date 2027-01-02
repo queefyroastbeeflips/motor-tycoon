@@ -118,7 +118,8 @@ def main(out, names):
             o.location = Vector(ck.B(-28 + i * 14, 0.0, 0.0))
             o.rotation_euler[2] = math.radians(20 - i * 15)
     world = bpy.data.worlds.new("w")
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.72, 0.76, 0.82, 1)
     bpy.context.scene.world = world
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
@@ -182,7 +183,8 @@ def render_sheet(sheet_path, cars=None, samples=24, wrecks_dir=None, lod_dir=Non
                     _ensure_uv_and_materials(o, mat_by_part[part])
 
     world = bpy.data.worlds.new("w")
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.74, 0.78, 0.84, 1)
     bpy.context.scene.world = world
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))

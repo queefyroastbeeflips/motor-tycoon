@@ -368,7 +368,8 @@ def target_hash(target, samples):
 
 def make_mat(name, rgb, rough=0.55, metal=0.0, emit=0.0):
     m = bpy.data.materials.new(name)
-    m.use_nodes = True
+    if getattr(m, "node_tree", None) is None:
+        m.use_nodes = True
     bsdf = m.node_tree.nodes.get("Principled BSDF")
     if bsdf:
         bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
@@ -471,7 +472,8 @@ def setup_studio(samples):
     # Soft studio world backdrop
     world = bpy.data.worlds.new("StudioWorld")
     scene.world = world
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg:
         bg.inputs[0].default_value = (0.87, 0.89, 0.92, 1.0)

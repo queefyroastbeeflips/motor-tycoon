@@ -866,7 +866,8 @@ def main(out, only=None):
         for o in PROPS[name]().values():
             o.location = Vector(ck.B(-48 + col * 16, 0, -40 + row * 16))
     world = bpy.data.worlds.new("w")
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.72, 0.76, 0.82, 1)
     world.node_tree.nodes["Background"].inputs[1].default_value = 1.1
     bpy.context.scene.world = world
