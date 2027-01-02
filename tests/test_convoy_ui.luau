@@ -284,7 +284,7 @@ if type(CLIENT_SOURCES) == "table" then
 	)
 	check(
 		string.find(src, "scaledSize(15)", 1, true) ~= nil
-			and string.find(src, "14,\n\tEnum.Font.GothamMedium,\n\tP.MUTED", 1, true) ~= nil
+			and string.find(src, "14,\n\tEnum.Font.GothamMedium,\n\tUiKit.PALETTE.MUTED", 1, true) ~= nil
 			and string.find(
 					src,
 					"14,\n\t\tif isYou then Enum.Font.GothamBold else Enum.Font.GothamMedium",
@@ -297,6 +297,7 @@ if type(CLIENT_SOURCES) == "table" then
 	check(
 		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
 			and string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
 			and string.find(src, "local WHITE = P.TEXT", 1, true) == nil
 			and string.find(src, "local DARK = P.INK", 1, true) == nil,
 		"ConvoyUi removes stale color caches and hooks UiKit.onPaletteChanged"

@@ -547,6 +547,14 @@ check(
 )
 UiKit.setColorblindSafe(false)
 
+if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["ShopCardHelper.luau"]) == "string" then
+	check(
+		string.find(CLIENT_SOURCES["ShopCardHelper.luau"], "local P = UiKit.PALETTE", 1, true)
+			== nil,
+		"ShopCardHelper eliminates top-level local P = UiKit.PALETTE alias"
+	)
+end
+
 if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) == "string" then
 	local initSrc = CLIENT_SOURCES["init.client.luau"]
 	check(

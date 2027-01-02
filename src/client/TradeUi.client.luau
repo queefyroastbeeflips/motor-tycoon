@@ -20,7 +20,6 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local player = Players.LocalPlayer
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local TABS =
@@ -64,7 +63,7 @@ local function button(
 	made.Size = size
 	made.Position = pos
 	made.BackgroundColor3 = color
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
 	made.Text = labelText
@@ -78,7 +77,7 @@ local function label(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.BackgroundTransparency = 1
 	made.Size = size
 	made.Position = pos
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
 	made.Font = F.BODY
@@ -90,7 +89,7 @@ end
 
 local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	local list = Instance.new("ScrollingFrame")
-	list.BackgroundColor3 = P.TRACK
+	list.BackgroundColor3 = UiKit.PALETTE.TRACK
 	list.BorderSizePixel = 0
 	list.Position = pos
 	list.Size = size
@@ -117,7 +116,7 @@ end
 local backdrop = Instance.new("Frame")
 backdrop.Name = "ModalBackdrop"
 backdrop.Size = UDim2.fromScale(1, 1)
-backdrop.BackgroundColor3 = P.INK
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
 backdrop.BackgroundTransparency = 0.45
 backdrop.BorderSizePixel = 0
 backdrop.Active = true
@@ -127,13 +126,13 @@ backdrop.ZIndex = 4
 backdrop.Parent = gui
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Selectable = false
 frame.Visible = false
 frame.ZIndex = 5
 frame.Parent = gui
 round(frame, 10)
-local frameStroke = addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+local frameStroke = addStroke(frame, UiKit.PALETTE.ROW_ACTIVE, 1.5, 0.3)
 UiKit.fit(frame, 580, 480)
 
 local title = label(frame, UDim2.new(1, -108, 0, 40), UDim2.fromOffset(12, 4))
@@ -146,7 +145,7 @@ do
 	limit.Parent = title
 end
 local cancelButton =
-	button(frame, "Cancel", P.RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
+	button(frame, "Cancel", UiKit.PALETTE.RED, UDim2.fromOffset(92, 44), UDim2.new(1, -98, 0, 4))
 cancelButton.TextScaled = true
 UiKit.wireFeedback(cancelButton, "click")
 do
@@ -169,7 +168,7 @@ for _, header in { yoursTitle, theirsTitle } do
 end
 local yours = listIn(frame, UDim2.fromOffset(8, 72), UDim2.new(0.5, -12, 0, 112))
 local theirs = listIn(frame, UDim2.new(0.5, 4, 0, 72), UDim2.new(0.5, -12, 0, 112))
-local theirsStroke = addStroke(theirs, P.ROW, 1, 0.5)
+local theirsStroke = addStroke(theirs, UiKit.PALETTE.ROW, 1, 0.5)
 
 local tabButtons: { [string]: TextButton } = {}
 local tabOrder: { TextButton } = {}
@@ -177,7 +176,7 @@ for index, tabDef in TABS do
 	local tabBtn = button(
 		frame,
 		tabDef[2],
-		P.ROW,
+		UiKit.PALETTE.ROW,
 		UDim2.new(0.25, -8, 0, 44),
 		UDim2.new((index - 1) / 4, 8, 0, 190)
 	)
@@ -193,13 +192,13 @@ end
 local inventory = listIn(frame, UDim2.fromOffset(8, 240), UDim2.new(1, -16, 1, -338))
 
 local statusBanner = Instance.new("Frame")
-statusBanner.BackgroundColor3 = P.CARD
+statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 statusBanner.Selectable = false
 statusBanner.Size = UDim2.new(1, -16, 0, 40)
 statusBanner.Position = UDim2.new(0, 8, 1, -94)
 statusBanner.Parent = frame
 round(statusBanner)
-local statusStroke = addStroke(statusBanner, P.ROW, 1, 0.35)
+local statusStroke = addStroke(statusBanner, UiKit.PALETTE.ROW, 1, 0.35)
 
 local note = label(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2))
 note.TextScaled = true
@@ -216,7 +215,7 @@ end
 local lockButton = button(
 	frame,
 	Strings.t("TRADE_LOCK_OFFER"),
-	P.BLUE,
+	UiKit.PALETTE.BLUE,
 	UDim2.new(0.5, -12, 0, 44),
 	UDim2.new(0, 8, 1, -48)
 )
@@ -224,7 +223,7 @@ lockButton.TextScaled = true
 local confirmButton = button(
 	frame,
 	Strings.t("TRADE_LOCK_FIRST"),
-	P.ROW,
+	UiKit.PALETTE.ROW,
 	UDim2.new(0.5, -12, 0, 44),
 	UDim2.new(0.5, 4, 1, -48)
 )
@@ -324,39 +323,41 @@ end
 
 local function updateStatusBanner(confirmInfo: TradeAuctionHelper.ConfirmState?)
 	if tradeError then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.ERROR
-		note.TextColor3 = P.ERROR
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.ERROR
+		note.TextColor3 = UiKit.PALETTE.ERROR
 		note.Text = TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE"))
 		return
 	end
 	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
 	if cancelState.armed then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.WARN_TEXT
-		note.TextColor3 = P.WARN_TEXT
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.WARN_TEXT
+		note.TextColor3 = UiKit.PALETTE.WARN_TEXT
 		note.Text = cancelState.hint
 		return
 	end
 	if os.clock() < partnerFlashUntil then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.WARN_TEXT
-		note.TextColor3 = P.WARN_TEXT
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.WARN_TEXT
+		note.TextColor3 = UiKit.PALETTE.WARN_TEXT
 		note.Text = Strings.t("TRADE_PARTNER_CHANGED")
 		return
 	end
-	statusBanner.BackgroundColor3 = P.CARD
+	statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 	if serverMessage ~= "" then
-		statusStroke.Color = P.BLUE
-		note.TextColor3 = P.TEXT
+		statusStroke.Color = UiKit.PALETTE.BLUE
+		note.TextColor3 = UiKit.PALETTE.TEXT
 		note.Text = serverMessage
 	elseif confirmInfo then
-		statusStroke.Color = if confirmInfo.ready then P.GREEN else P.ROW
-		note.TextColor3 = if confirmInfo.ready then P.SUCCESS_TEXT else P.MUTED
+		statusStroke.Color = if confirmInfo.ready then UiKit.PALETTE.GREEN else UiKit.PALETTE.ROW
+		note.TextColor3 = if confirmInfo.ready
+			then UiKit.PALETTE.SUCCESS_TEXT
+			else UiKit.PALETTE.MUTED
 		note.Text = confirmInfo.sublabel
 	else
-		statusStroke.Color = P.ROW
-		note.TextColor3 = P.MUTED
+		statusStroke.Color = UiKit.PALETTE.ROW
+		note.TextColor3 = UiKit.PALETTE.MUTED
 		note.Text = Strings.t("TRADE_HINT_SELECT")
 	end
 end
@@ -412,7 +413,7 @@ local function addStatusCard(
 		0,
 		(if hasRetry then (if short then 104 else 110) else (if short then 52 else 60)) + scalePad
 	)
-	card.BackgroundColor3 = P.CARD
+	card.BackgroundColor3 = UiKit.PALETTE.CARD
 	card.Parent = list
 	round(card, 6)
 	addStroke(card, accentColor, 1.5, if hasRetry then 0.25 else 0.4)
@@ -446,7 +447,7 @@ local function addStatusCard(
 		UDim2.new(1, textW, 0, if hasRetry then 28 else 26),
 		UDim2.fromOffset(textX, 26)
 	)
-	detail.TextColor3 = P.MUTED
+	detail.TextColor3 = UiKit.PALETTE.MUTED
 	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextScaled = true
 	detail.Text = detailText
@@ -459,8 +460,13 @@ local function addStatusCard(
 	end
 
 	if retryLabel and onRetry then
-		local retryBtn =
-			button(card, retryLabel, P.BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
+		local retryBtn = button(
+			card,
+			retryLabel,
+			UiKit.PALETTE.BLUE,
+			UDim2.fromOffset(140, 44),
+			UDim2.new(0.5, -70, 1, -48)
+		)
 		retryBtn.TextScaled = true
 		local rLimit = Instance.new("UITextSizeConstraint")
 		rLimit.MaxTextSize = 14
@@ -558,10 +564,10 @@ local function addItemCard(
 		pill.AnchorPoint = Vector2.new(1, 0.5)
 		pill.Position = UDim2.new(1, -8, 0.5, 0)
 		pill.Size = UDim2.fromOffset(68, 26)
-		pill.BackgroundColor3 = P.INK
+		pill.BackgroundColor3 = UiKit.PALETTE.INK
 		pill.BackgroundTransparency = 0.25
 		pill.Font = F.BOLD
-		pill.TextColor3 = P.TEXT
+		pill.TextColor3 = UiKit.PALETTE.TEXT
 		pill.TextScaled = true
 		pill.Text = actionTag
 		pill.Parent = card
@@ -636,20 +642,20 @@ local function updateConfirmControls()
 	)
 	confirmButton.Text = state.label
 	if state.ready then
-		confirmButton.BackgroundColor3 = P.GREEN
-		confirmButton.TextColor3 = P.TEXT
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.GREEN
+		confirmButton.TextColor3 = UiKit.PALETTE.TEXT
 		confirmButton.AutoButtonColor = true
 	elseif state.tone == "countdown" then
-		confirmButton.BackgroundColor3 = P.AMBER
-		confirmButton.TextColor3 = P.ON_GOLD
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.AMBER
+		confirmButton.TextColor3 = UiKit.PALETTE.ON_GOLD
 		confirmButton.AutoButtonColor = false
 	elseif state.tone == "waiting" then
-		confirmButton.BackgroundColor3 = P.BLUE
-		confirmButton.TextColor3 = P.TEXT
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.BLUE
+		confirmButton.TextColor3 = UiKit.PALETTE.TEXT
 		confirmButton.AutoButtonColor = false
 	else
-		confirmButton.BackgroundColor3 = P.ROW
-		confirmButton.TextColor3 = P.MUTED
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.ROW
+		confirmButton.TextColor3 = UiKit.PALETTE.MUTED
 		confirmButton.AutoButtonColor = false
 	end
 	updateStatusBanner(state)
@@ -696,8 +702,12 @@ render = function()
 
 	local cancelState = TradeAuctionHelper.cancelPromptState(cancelArmed, session ~= nil)
 	cancelButton.Text = cancelState.label
-	cancelButton.BackgroundColor3 = if cancelState.armed then P.AMBER else P.RED
-	cancelButton.TextColor3 = if cancelState.armed then P.ON_GOLD else P.TEXT
+	cancelButton.BackgroundColor3 = if cancelState.armed
+		then UiKit.PALETTE.AMBER
+		else UiKit.PALETTE.RED
+	cancelButton.TextColor3 = if cancelState.armed
+		then UiKit.PALETTE.ON_GOLD
+		else UiKit.PALETTE.TEXT
 
 	local yourBtns: { TextButton } = {}
 	local invBtns: { TextButton } = {}
@@ -708,21 +718,21 @@ render = function()
 			yours,
 			Strings.t("TRADE_OFFER_UNAVAILABLE"),
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
-			P.ERROR,
+			UiKit.PALETTE.ERROR,
 			"error"
 		)
 		addStatusCard(
 			theirs,
 			Strings.t("TRADE_OFFER_UNAVAILABLE"),
 			Strings.t("TRADE_SESSION_LOAD_FAIL"),
-			P.ERROR,
+			UiKit.PALETTE.ERROR,
 			"error"
 		)
 		local retryBtn = addStatusCard(
 			inventory,
 			Strings.t("TRADE_ERROR_TITLE"),
 			TradeAuctionHelper.formatErrorBanner(tradeError, Strings.t("TRADE_INCOMPLETE")),
-			P.ERROR,
+			UiKit.PALETTE.ERROR,
 			"error",
 			Strings.t("RETRY"),
 			retryTrade
@@ -732,11 +742,11 @@ render = function()
 			table.insert(invBtns, retryBtn)
 		end
 		lockButton.Text = Strings.t("TRADE_LOCK_OFFER")
-		lockButton.BackgroundColor3 = P.DISABLED
-		lockButton.TextColor3 = P.MUTED
+		lockButton.BackgroundColor3 = UiKit.PALETTE.DISABLED
+		lockButton.TextColor3 = UiKit.PALETTE.MUTED
 		confirmButton.Text = Strings.t("UNAVAILABLE")
-		confirmButton.BackgroundColor3 = P.DISABLED
-		confirmButton.TextColor3 = P.MUTED
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.DISABLED
+		confirmButton.TextColor3 = UiKit.PALETTE.MUTED
 		updateStatusBanner(nil)
 		wireFocusOrder(yourBtns, invBtns)
 		if
@@ -753,45 +763,51 @@ render = function()
 	if not session then
 		title.Text = Strings.t("TRADE_TITLE")
 		for name, made in tabButtons do
-			made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
-			made.TextColor3 = P.TEXT
+			made.BackgroundColor3 = if name == tab then UiKit.PALETTE.BLUE else UiKit.PALETTE.ROW
+			made.TextColor3 = UiKit.PALETTE.TEXT
 		end
 		if isLoading then
 			addStatusCard(
 				yours,
 				Strings.t("LOADING"),
 				Strings.t("TRADE_WAIT_SESSION"),
-				P.INFO_TEXT,
+				UiKit.PALETTE.INFO_TEXT,
 				"loading"
 			)
 			addStatusCard(
 				theirs,
 				Strings.t("LOADING"),
 				Strings.t("TRADE_WAIT_PARTNER_DATA"),
-				P.INFO_TEXT,
+				UiKit.PALETTE.INFO_TEXT,
 				"loading"
 			)
 			addStatusCard(
 				inventory,
 				Strings.t("LOADING"),
 				Strings.t("TRADE_FETCHING_ITEMS"),
-				P.INFO_TEXT,
+				UiKit.PALETTE.INFO_TEXT,
 				"loading"
 			)
 		else
 			local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
-			addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED, "empty")
+			addStatusCard(yours, emptyYours.title, emptyYours.detail, UiKit.PALETTE.MUTED, "empty")
 			local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
-			addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED, "empty")
+			addStatusCard(
+				theirs,
+				emptyTheirs.title,
+				emptyTheirs.detail,
+				UiKit.PALETTE.MUTED,
+				"empty"
+			)
 			local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
-			addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
+			addStatusCard(inventory, emptyInv.title, emptyInv.detail, UiKit.PALETTE.MUTED, "empty")
 		end
 		lockButton.Text = Strings.t("TRADE_LOCK_OFFER")
-		lockButton.BackgroundColor3 = P.DISABLED
-		lockButton.TextColor3 = P.MUTED
+		lockButton.BackgroundColor3 = UiKit.PALETTE.DISABLED
+		lockButton.TextColor3 = UiKit.PALETTE.MUTED
 		confirmButton.Text = Strings.t("TRADE_WAIT")
-		confirmButton.BackgroundColor3 = P.DISABLED
-		confirmButton.TextColor3 = P.MUTED
+		confirmButton.BackgroundColor3 = UiKit.PALETTE.DISABLED
+		confirmButton.TextColor3 = UiKit.PALETTE.MUTED
 		updateStatusBanner(nil)
 		wireFocusOrder(yourBtns, invBtns)
 		if
@@ -808,40 +824,46 @@ render = function()
 	yoursTitle.Text = if session.you.locked
 		then Strings.t("TRADE_YOUR_OFFER_LOCKED")
 		else Strings.t("TRADE_YOUR_OFFER")
-	yoursTitle.TextColor3 = if session.you.locked then P.GOLD else P.TEXT
+	yoursTitle.TextColor3 = if session.you.locked then UiKit.PALETTE.GOLD else UiKit.PALETTE.TEXT
 	theirsTitle.Text = if session.them.locked
 		then Strings.fmt("TRADE_THEIR_OFFER_LOCKED_FMT", tostring(session.them.name))
 		else Strings.fmt("TRADE_THEIR_OFFER_FMT", tostring(session.them.name))
-	theirsTitle.TextColor3 = if session.them.locked then P.GOLD else P.TEXT
+	theirsTitle.TextColor3 = if session.them.locked then UiKit.PALETTE.GOLD else UiKit.PALETTE.TEXT
 
 	for idx, row in session.you.offer do
-		local btn = addItemCard(yours, row, Strings.t("TRADE_REMOVE_BTN"), P.ROW_ACTIVE, function()
-			lastFocusZone = "yours"
-			lastFocusIndex = idx
-			local rest = {}
-			for _, other in session.you.offer do
-				if other ~= row then
-					table.insert(rest, other)
+		local btn = addItemCard(
+			yours,
+			row,
+			Strings.t("TRADE_REMOVE_BTN"),
+			UiKit.PALETTE.ROW_ACTIVE,
+			function()
+				lastFocusZone = "yours"
+				lastFocusIndex = idx
+				local rest = {}
+				for _, other in session.you.offer do
+					if other ~= row then
+						table.insert(rest, other)
+					end
 				end
+				sendOffer(rest)
 			end
-			sendOffer(rest)
-		end)
+		)
 		if btn then
 			table.insert(yourBtns, btn)
 		end
 	end
 
 	for _, row in session.them.offer do
-		addItemCard(theirs, row, nil, P.ROW, nil)
+		addItemCard(theirs, row, nil, UiKit.PALETTE.ROW, nil)
 	end
 
 	if #session.you.offer == 0 then
 		local emptyYours = TradeAuctionHelper.emptyStateText("trade", "yours")
-		addStatusCard(yours, emptyYours.title, emptyYours.detail, P.MUTED, "empty")
+		addStatusCard(yours, emptyYours.title, emptyYours.detail, UiKit.PALETTE.MUTED, "empty")
 	end
 	if #session.them.offer == 0 then
 		local emptyTheirs = TradeAuctionHelper.emptyStateText("trade", "theirs")
-		addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, P.MUTED, "empty")
+		addStatusCard(theirs, emptyTheirs.title, emptyTheirs.detail, UiKit.PALETTE.MUTED, "empty")
 	end
 
 	local offered: { [string]: boolean } = {}
@@ -849,8 +871,8 @@ render = function()
 		offered[row.kind .. ":" .. row.id] = true
 	end
 	for name, made in tabButtons do
-		made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
-		made.TextColor3 = P.TEXT
+		made.BackgroundColor3 = if name == tab then UiKit.PALETTE.BLUE else UiKit.PALETTE.ROW
+		made.TextColor3 = UiKit.PALETTE.TEXT
 	end
 
 	local shown = 0
@@ -858,16 +880,22 @@ render = function()
 		if row.kind == tab and not offered[row.kind .. ":" .. row.id] then
 			shown += 1
 			local cardIndex = shown
-			local btn = addItemCard(inventory, row, Strings.t("TRADE_OFFER_BTN"), P.ROW, function()
-				lastFocusZone = "inv"
-				lastFocusIndex = cardIndex
-				local more = {}
-				for _, other in session.you.offer do
-					table.insert(more, other)
+			local btn = addItemCard(
+				inventory,
+				row,
+				Strings.t("TRADE_OFFER_BTN"),
+				UiKit.PALETTE.ROW,
+				function()
+					lastFocusZone = "inv"
+					lastFocusIndex = cardIndex
+					local more = {}
+					for _, other in session.you.offer do
+						table.insert(more, other)
+					end
+					table.insert(more, row)
+					sendOffer(more)
 				end
-				table.insert(more, row)
-				sendOffer(more)
-			end)
+			)
 			if btn then
 				table.insert(invBtns, btn)
 			end
@@ -875,14 +903,16 @@ render = function()
 	end
 	if shown == 0 then
 		local emptyInv = TradeAuctionHelper.emptyStateText("trade", tab)
-		addStatusCard(inventory, emptyInv.title, emptyInv.detail, P.MUTED, "empty")
+		addStatusCard(inventory, emptyInv.title, emptyInv.detail, UiKit.PALETTE.MUTED, "empty")
 	end
 
 	lockButton.Text = if session.you.locked
 		then Strings.t("TRADE_UNLOCK_OFFER")
 		else Strings.t("TRADE_LOCK_OFFER")
-	lockButton.BackgroundColor3 = if session.you.locked then P.GOLD else P.BLUE
-	lockButton.TextColor3 = if session.you.locked then P.ON_GOLD else P.TEXT
+	lockButton.BackgroundColor3 = if session.you.locked
+		then UiKit.PALETTE.GOLD
+		else UiKit.PALETTE.BLUE
+	lockButton.TextColor3 = if session.you.locked then UiKit.PALETTE.ON_GOLD else UiKit.PALETTE.TEXT
 
 	-- A changed offer from the other player flashes yellow and posts a clear text cue.
 	local sig = kindOf(session.them.offer)
@@ -891,12 +921,12 @@ render = function()
 		lastTheirs = sig
 		if hadPrev then
 			partnerFlashUntil = os.clock() + 1.4
-			theirs.BackgroundColor3 = P.ROW_ACTIVE
-			theirsStroke.Color = P.GOLD
+			theirs.BackgroundColor3 = UiKit.PALETTE.ROW_ACTIVE
+			theirsStroke.Color = UiKit.PALETTE.GOLD
 			theirsStroke.Transparency = 0
 			task.delay(1.0, function()
-				theirs.BackgroundColor3 = P.TRACK
-				theirsStroke.Color = P.ROW
+				theirs.BackgroundColor3 = UiKit.PALETTE.TRACK
+				theirsStroke.Color = UiKit.PALETTE.ROW
 				theirsStroke.Transparency = 0.5
 			end)
 		end
@@ -1096,7 +1126,7 @@ end)
 
 -- ---- an invite ----
 local invite = Instance.new("Frame")
-invite.BackgroundColor3 = P.INK
+invite.BackgroundColor3 = UiKit.PALETTE.INK
 invite.Selectable = false
 invite.Size = UDim2.fromOffset(296, 98)
 invite.AnchorPoint = Vector2.new(0.5, 0)
@@ -1110,7 +1140,7 @@ invite.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 invite.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 invite.Parent = gui
 round(invite, 10)
-local inviteStroke = addStroke(invite, P.BLUE, 1.5, 0.25)
+local inviteStroke = addStroke(invite, UiKit.PALETTE.BLUE, 1.5, 0.25)
 
 local inviteText = label(invite, UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 4))
 inviteText.Font = F.BOLD
@@ -1124,14 +1154,14 @@ end
 local accept = button(
 	invite,
 	Strings.t("ACCEPT"),
-	P.GREEN,
+	UiKit.PALETTE.GREEN,
 	UDim2.new(0.5, -12, 0, 44),
 	UDim2.fromOffset(8, 48)
 )
 local decline = button(
 	invite,
 	Strings.t("DECLINE"),
-	P.RED,
+	UiKit.PALETTE.RED,
 	UDim2.new(0.5, -12, 0, 44),
 	UDim2.new(0.5, 4, 0, 48)
 )
@@ -1244,23 +1274,26 @@ ReplicatedStorage:GetAttributeChangedSignal("TradingEnabled"):Connect(start)
 start()
 
 local function applyPalette()
-	P = UiKit.PALETTE
-	backdrop.BackgroundColor3 = P.INK
-	frame.BackgroundColor3 = P.INK
-	frameStroke.Color = P.ROW_ACTIVE
-	title.TextColor3 = P.TEXT
-	yours.BackgroundColor3 = P.TRACK
-	theirs.BackgroundColor3 = if os.clock() < partnerFlashUntil then P.ROW_ACTIVE else P.TRACK
-	theirsStroke.Color = if os.clock() < partnerFlashUntil then P.GOLD else P.ROW
-	inventory.BackgroundColor3 = P.TRACK
-	statusBanner.BackgroundColor3 = P.CARD
-	invite.BackgroundColor3 = P.INK
-	inviteStroke.Color = P.BLUE
-	inviteText.TextColor3 = P.TEXT
-	accept.BackgroundColor3 = P.GREEN
-	accept.TextColor3 = P.TEXT
-	decline.BackgroundColor3 = P.RED
-	decline.TextColor3 = P.TEXT
+	backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+	frame.BackgroundColor3 = UiKit.PALETTE.INK
+	frameStroke.Color = UiKit.PALETTE.ROW_ACTIVE
+	title.TextColor3 = UiKit.PALETTE.TEXT
+	yours.BackgroundColor3 = UiKit.PALETTE.TRACK
+	theirs.BackgroundColor3 = if os.clock() < partnerFlashUntil
+		then UiKit.PALETTE.ROW_ACTIVE
+		else UiKit.PALETTE.TRACK
+	theirsStroke.Color = if os.clock() < partnerFlashUntil
+		then UiKit.PALETTE.GOLD
+		else UiKit.PALETTE.ROW
+	inventory.BackgroundColor3 = UiKit.PALETTE.TRACK
+	statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+	invite.BackgroundColor3 = UiKit.PALETTE.INK
+	inviteStroke.Color = UiKit.PALETTE.BLUE
+	inviteText.TextColor3 = UiKit.PALETTE.TEXT
+	accept.BackgroundColor3 = UiKit.PALETTE.GREEN
+	accept.TextColor3 = UiKit.PALETTE.TEXT
+	decline.BackgroundColor3 = UiKit.PALETTE.RED
+	decline.TextColor3 = UiKit.PALETTE.TEXT
 	render()
 end
 

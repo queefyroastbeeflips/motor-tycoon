@@ -346,16 +346,32 @@ do
 	check(string.find(tradeSrc, badRgb, 1, true) == nil, "TradeUi avoids raw RGB: " .. badRgb)
 end
 
-for _, token in { "P.CARD", "P.ERROR", "P.WARN_TEXT", "P.GOLD", "P.ROW_ACTIVE" } do
+for _, token in
+	{
+		"UiKit.PALETTE.CARD",
+		"UiKit.PALETTE.ERROR",
+		"UiKit.PALETTE.WARN_TEXT",
+		"UiKit.PALETTE.GOLD",
+		"UiKit.PALETTE.ROW_ACTIVE",
+	}
+do
 	check(string.find(auctionSrc, token, 1, true) ~= nil, "AuctionUi uses palette token " .. token)
 end
-for _, token in { "P.CARD", "P.ERROR", "P.WARN_TEXT", "P.SUCCESS_TEXT", "P.ROW_ACTIVE" } do
+for _, token in
+	{
+		"UiKit.PALETTE.CARD",
+		"UiKit.PALETTE.ERROR",
+		"UiKit.PALETTE.WARN_TEXT",
+		"UiKit.PALETTE.SUCCESS_TEXT",
+		"UiKit.PALETTE.ROW_ACTIVE",
+	}
+do
 	check(string.find(tradeSrc, token, 1, true) ~= nil, "TradeUi uses palette token " .. token)
 end
 
 check(
-	string.find(auctionSrc, "addStroke(openButton, P.GOLD, 1.5, 0.35)", 1, true) ~= nil,
-	"AuctionUi openButton has P.GOLD UIStroke"
+	string.find(auctionSrc, "addStroke(openButton, UiKit.PALETTE.GOLD, 1.5, 0.35)", 1, true) ~= nil,
+	"AuctionUi openButton has UiKit.PALETTE.GOLD UIStroke"
 )
 check(
 	string.find(auctionSrc, 'UiKit.wireFeedback(openButton, "click")', 1, true) ~= nil,
@@ -498,6 +514,7 @@ for _, pair in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
 	check(
 		string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil
 			and string.find(src, "local function applyPalette()", 1, true) ~= nil
+			and string.find(src, "local P = UiKit.PALETTE", 1, true) == nil
 			and string.find(src, "local WHITE = P.TEXT", 1, true) == nil
 			and string.find(src, "local DARK = P.INK", 1, true) == nil,
 		name .. " removes stale color caches and hooks UiKit.onPaletteChanged"

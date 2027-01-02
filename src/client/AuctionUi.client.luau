@@ -18,7 +18,6 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local player = Players.LocalPlayer
 local action = Remotes.get("AuctionAction")
 
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 
 local TAB_NAMES = { "Buy", "Sell", "Mine" }
@@ -62,7 +61,7 @@ local function button(
 	made.Size = size
 	made.Position = pos
 	made.BackgroundColor3 = color
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.HEADING)
 	made.Text = labelText
@@ -76,7 +75,7 @@ local function text(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 	made.BackgroundTransparency = 1
 	made.Size = size
 	made.Position = pos
-	made.TextColor3 = P.TEXT
+	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.TextXAlignment = Enum.TextXAlignment.Left
 	made.TextWrapped = true
 	made.Font = F.BODY
@@ -87,16 +86,21 @@ local function text(parent: Instance, size: UDim2, pos: UDim2): TextLabel
 end
 
 -- Beside the Sound button; on short phone screens it goes to the right edge under Rolls.
-local openButton =
-	button(gui, "Auction", P.CARD, UDim2.fromOffset(100, 44), UDim2.fromOffset(130, 290))
+local openButton = button(
+	gui,
+	"Auction",
+	UiKit.PALETTE.CARD,
+	UDim2.fromOffset(100, 44),
+	UDim2.fromOffset(130, 290)
+)
 openButton.Visible = false
-local openButtonStroke = addStroke(openButton, P.GOLD, 1.5, 0.35)
+local openButtonStroke = addStroke(openButton, UiKit.PALETTE.GOLD, 1.5, 0.35)
 UiKit.wireFeedback(openButton, "click")
 
 local backdrop = Instance.new("Frame")
 backdrop.Name = "ModalBackdrop"
 backdrop.Size = UDim2.fromScale(1, 1)
-backdrop.BackgroundColor3 = P.INK
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
 backdrop.BackgroundTransparency = 0.45
 backdrop.BorderSizePixel = 0
 backdrop.Active = true
@@ -106,7 +110,7 @@ backdrop.ZIndex = 4
 backdrop.Parent = gui
 
 local frame = Instance.new("Frame")
-frame.BackgroundColor3 = P.INK
+frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Selectable = false
 frame.Visible = false
 frame.ZIndex = 5
@@ -116,7 +120,7 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	backdrop.Visible = frame.Visible
 end)
 round(frame, 10)
-local frameStroke = addStroke(frame, P.ROW_ACTIVE, 1.5, 0.3)
+local frameStroke = addStroke(frame, UiKit.PALETTE.ROW_ACTIVE, 1.5, 0.3)
 UiKit.fit(frame, 480, 420)
 
 local title = text(frame, UDim2.new(1, -60, 0, 44), UDim2.fromOffset(12, 2))
@@ -129,8 +133,13 @@ do
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = title
 end
-local close =
-	button(frame, Strings.t("CLOSE"), P.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 4))
+local close = button(
+	frame,
+	Strings.t("CLOSE"),
+	UiKit.PALETTE.RED,
+	UDim2.fromOffset(44, 44),
+	UDim2.new(1, -48, 0, 4)
+)
 UiKit.wireFeedback(close, "click")
 
 local tabs: { [string]: TextButton } = {}
@@ -139,7 +148,7 @@ for index, name in TAB_NAMES do
 	local tabBtn = button(
 		frame,
 		name,
-		P.ROW,
+		UiKit.PALETTE.ROW,
 		UDim2.new(1 / 3, -10, 0, 44),
 		UDim2.new((index - 1) / 3, 8, 0, 50)
 	)
@@ -154,7 +163,7 @@ for index, name in TAB_NAMES do
 end
 
 local list = Instance.new("ScrollingFrame")
-list.BackgroundColor3 = P.TRACK
+list.BackgroundColor3 = UiKit.PALETTE.TRACK
 list.BorderSizePixel = 0
 list.Position = UDim2.fromOffset(8, 100)
 list.Size = UDim2.new(1, -16, 1, -196)
@@ -179,13 +188,13 @@ do
 end
 
 local statusBanner = Instance.new("Frame")
-statusBanner.BackgroundColor3 = P.CARD
+statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 statusBanner.Selectable = false
 statusBanner.Size = UDim2.new(1, -16, 0, 38)
 statusBanner.Position = UDim2.new(0, 8, 1, -90)
 statusBanner.Parent = frame
 round(statusBanner)
-local statusStroke = addStroke(statusBanner, P.ROW, 1, 0.35)
+local statusStroke = addStroke(statusBanner, UiKit.PALETTE.ROW, 1, 0.35)
 
 local note = text(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2))
 note.TextScaled = true
@@ -199,7 +208,7 @@ end
 local collect = button(
 	frame,
 	Strings.t("AUCTION_COLLECT"),
-	P.ROW,
+	UiKit.PALETTE.ROW,
 	UDim2.new(1, -16, 0, 44),
 	UDim2.new(0, 8, 1, -48)
 )
@@ -271,41 +280,41 @@ end
 
 local function updateBanner(armedHint: string?)
 	if errorText then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.ERROR
-		note.TextColor3 = P.ERROR
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.ERROR
+		note.TextColor3 = UiKit.PALETTE.ERROR
 		note.Text = TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR"))
 		return
 	end
 	if localError then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.ERROR
-		note.TextColor3 = P.ERROR
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.ERROR
+		note.TextColor3 = UiKit.PALETTE.ERROR
 		note.Text = localError
 		return
 	end
 	if armedHint then
-		statusBanner.BackgroundColor3 = P.CARD
-		statusStroke.Color = P.WARN_TEXT
-		note.TextColor3 = P.WARN_TEXT
+		statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
+		statusStroke.Color = UiKit.PALETTE.WARN_TEXT
+		note.TextColor3 = UiKit.PALETTE.WARN_TEXT
 		note.Text = armedHint
 		return
 	end
-	statusBanner.BackgroundColor3 = P.CARD
+	statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 	if serverMessage ~= "" then
-		statusStroke.Color = P.BLUE
-		note.TextColor3 = P.TEXT
+		statusStroke.Color = UiKit.PALETTE.BLUE
+		note.TextColor3 = UiKit.PALETTE.TEXT
 		note.Text = serverMessage
 	elseif tab == "Sell" then
-		statusStroke.Color = P.ROW
-		note.TextColor3 = P.MUTED
+		statusStroke.Color = UiKit.PALETTE.ROW
+		note.TextColor3 = UiKit.PALETTE.MUTED
 		note.Text = Strings.fmt(
 			"AUCTION_FEE_HINT_FMT",
 			math.floor(((state and state.fee) or 0.1) * 100 + 0.5)
 		)
 	else
-		statusStroke.Color = P.ROW
-		note.TextColor3 = P.MUTED
+		statusStroke.Color = UiKit.PALETTE.ROW
+		note.TextColor3 = UiKit.PALETTE.MUTED
 		note.Text = if tab == "Buy"
 			then Strings.t("AUCTION_BUY_HINT")
 			else Strings.t("AUCTION_MINE_HINT")
@@ -375,7 +384,7 @@ local function addStatusCard(
 		0,
 		(if hasRetry then (if short then 110 else 114) else (if short then 56 else 68)) + scalePad
 	)
-	box.BackgroundColor3 = P.CARD
+	box.BackgroundColor3 = UiKit.PALETTE.CARD
 	box.Parent = list
 	round(box, 8)
 	addStroke(box, accentColor, 1.5, if hasRetry then 0.25 else 0.4)
@@ -404,7 +413,7 @@ local function addStatusCard(
 		UDim2.new(1, -60, 0, if short and not hasRetry then 22 else 28),
 		UDim2.fromOffset(52, 30)
 	)
-	detail.TextColor3 = P.MUTED
+	detail.TextColor3 = UiKit.PALETTE.MUTED
 	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextScaled = true
 	detail.Text = detailText
@@ -417,8 +426,13 @@ local function addStatusCard(
 	end
 
 	if retryLabel and onRetry then
-		local retry =
-			button(box, retryLabel, P.BLUE, UDim2.fromOffset(140, 44), UDim2.new(0.5, -70, 1, -48))
+		local retry = button(
+			box,
+			retryLabel,
+			UiKit.PALETTE.BLUE,
+			UDim2.fromOffset(140, 44),
+			UDim2.new(0.5, -70, 1, -48)
+		)
 		UiKit.wireFeedback(retry, "click")
 		retry.Activated:Connect(onRetry)
 		return retry
@@ -438,12 +452,12 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	local holder = Instance.new("Frame")
 	holder.Selectable = false
 	holder.Size = UDim2.new(1, -4, 0, rowHeight)
-	holder.BackgroundColor3 = if rowMeta.armed then P.ROW_ACTIVE else P.ROW
+	holder.BackgroundColor3 = if rowMeta.armed then UiKit.PALETTE.ROW_ACTIVE else UiKit.PALETTE.ROW
 	holder.Parent = list
 	round(holder, 8)
 	local rowStroke = addStroke(
 		holder,
-		if rowMeta.armed then P.GOLD else info.borderColor,
+		if rowMeta.armed then UiKit.PALETTE.GOLD else info.borderColor,
 		TradeAuctionHelper.rowStrokeWidth(rowMeta.armed),
 		if rowMeta.armed then 0 else 0.25
 	)
@@ -469,7 +483,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	end
 
 	local subLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 20), UDim2.fromOffset(textX, 25))
-	subLbl.TextColor3 = P.TEXT
+	subLbl.TextColor3 = UiKit.PALETTE.TEXT
 	subLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	subLbl.TextScaled = true
 	subLbl.Text = rowMeta.subtitle
@@ -482,7 +496,7 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 	end
 
 	local metaLbl = text(holder, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, 46))
-	metaLbl.TextColor3 = if rowMeta.armed then P.GOLD else info.borderColor
+	metaLbl.TextColor3 = if rowMeta.armed then UiKit.PALETTE.GOLD else info.borderColor
 	metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	metaLbl.TextScaled = true
 	metaLbl.Text = if rowMeta.armed
@@ -496,14 +510,17 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		mLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	end
 
-	local goColor = if rowMeta.armed then P.AMBER elseif tab == "Mine" then P.RED else P.GREEN
+	local goColor = if rowMeta.armed
+		then UiKit.PALETTE.AMBER
+		elseif tab == "Mine" then UiKit.PALETTE.RED
+		else UiKit.PALETTE.GREEN
 	local goSize = if compact then UDim2.fromOffset(120, 44) else UDim2.fromOffset(106, 44)
 	local goPos = if compact then UDim2.new(1, -128, 1, -48) else UDim2.new(1, -112, 0.5, -22)
 	local go = button(holder, rowMeta.actionLabel, goColor, goSize, goPos)
 	go.TextScaled = true
 	UiKit.wireFeedback(go, "click")
 	if rowMeta.armed then
-		go.TextColor3 = P.ON_GOLD
+		go.TextColor3 = UiKit.PALETTE.ON_GOLD
 	end
 	local goLimit = Instance.new("UITextSizeConstraint")
 	goLimit.MaxTextSize = 14
@@ -518,9 +535,9 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 		local made = Instance.new("TextBox")
 		made.Size = if compact then UDim2.new(1, -144, 0, 44) else UDim2.fromOffset(76, 44)
 		made.Position = if compact then UDim2.new(0, 8, 1, -48) else UDim2.new(1, -194, 0.5, -22)
-		made.BackgroundColor3 = P.INK
-		made.TextColor3 = P.TEXT
-		made.PlaceholderColor3 = P.MUTED
+		made.BackgroundColor3 = UiKit.PALETTE.INK
+		made.TextColor3 = UiKit.PALETTE.TEXT
+		made.PlaceholderColor3 = UiKit.PALETTE.MUTED
 		made.PlaceholderText = Strings.t("AUCTION_PRICE_PLACEHOLDER")
 		made.Font = F.BOLD
 		made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
@@ -529,21 +546,21 @@ local function addRow(data: any, rowIndex: number): (RowControls, string?)
 			or tostring(math.clamp(data.value or data.low or 0, data.low or 0, data.high or 0))
 		made.Parent = holder
 		round(made, 6)
-		local boxStroke = addStroke(made, P.ROW_ACTIVE, 1, 0.35)
+		local boxStroke = addStroke(made, UiKit.PALETTE.ROW_ACTIVE, 1, 0.35)
 		made:GetPropertyChangedSignal("Text"):Connect(function()
 			prices[data.id] = made.Text
-			boxStroke.Color = P.ROW_ACTIVE
+			boxStroke.Color = UiKit.PALETTE.ROW_ACTIVE
 			if armed == data.id then
 				armed = nil
-				holder.BackgroundColor3 = P.ROW
+				holder.BackgroundColor3 = UiKit.PALETTE.ROW
 				rowStroke.Color = info.borderColor
 				rowStroke.Thickness = TradeAuctionHelper.rowStrokeWidth(false)
 				rowStroke.Transparency = 0.25
 				metaLbl.TextColor3 = info.borderColor
 				metaLbl.Text = string.format("%s  \u{00B7}  %s", info.rarityLabel, info.kindTag)
 				go.Text = Strings.t("AUCTION_SELL_BTN")
-				go.BackgroundColor3 = P.GREEN
-				go.TextColor3 = P.TEXT
+				go.BackgroundColor3 = UiKit.PALETTE.GREEN
+				go.TextColor3 = UiKit.PALETTE.TEXT
 				updateBanner(nil)
 			end
 		end)
@@ -651,8 +668,8 @@ render = function()
 		end
 	end
 	for name, made in tabs do
-		made.BackgroundColor3 = if name == tab then P.BLUE else P.ROW
-		made.TextColor3 = P.TEXT
+		made.BackgroundColor3 = if name == tab then UiKit.PALETTE.BLUE else UiKit.PALETTE.ROW
+		made.TextColor3 = UiKit.PALETTE.TEXT
 	end
 
 	local rowControls: { RowControls } = {}
@@ -664,7 +681,7 @@ render = function()
 		retryBtn = addStatusCard(
 			Strings.t("AUCTION_LOAD_ERROR_TITLE"),
 			TradeAuctionHelper.formatErrorBanner(errorText, Strings.t("AUCTION_LOAD_ERROR")),
-			P.ERROR,
+			UiKit.PALETTE.ERROR,
 			"error",
 			Strings.t("RETRY"),
 			function()
@@ -674,10 +691,15 @@ render = function()
 		)
 		activeRetryBtn = retryBtn
 	elseif isLoading and not state then
-		addStatusCard(Strings.t("LOADING"), Strings.t("AUCTION_FETCHING"), P.INFO_TEXT, "loading")
+		addStatusCard(
+			Strings.t("LOADING"),
+			Strings.t("AUCTION_FETCHING"),
+			UiKit.PALETTE.INFO_TEXT,
+			"loading"
+		)
 	elseif not state then
 		local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
-		addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
+		addStatusCard(emptyState.title, emptyState.detail, UiKit.PALETTE.MUTED, "empty")
 	else
 		local rows = if tab == "Buy"
 			then state.buy
@@ -692,15 +714,15 @@ render = function()
 		end
 		if #rows == 0 then
 			local emptyState = TradeAuctionHelper.emptyStateText("auction", tab)
-			addStatusCard(emptyState.title, emptyState.detail, P.MUTED, "empty")
+			addStatusCard(emptyState.title, emptyState.detail, UiKit.PALETTE.MUTED, "empty")
 		end
 		local due = state.due or 0
 		collect.Text = if due > 0
 			then Strings.fmt("AUCTION_COLLECT_DUE_FMT", UiKit.money(due))
 			else Strings.t("AUCTION_COLLECT_NONE")
 		collect.AutoButtonColor = due > 0
-		collect.BackgroundColor3 = if due > 0 then P.GREEN else P.DISABLED
-		collect.TextColor3 = if due > 0 then P.TEXT else P.MUTED
+		collect.BackgroundColor3 = if due > 0 then UiKit.PALETTE.GREEN else UiKit.PALETTE.DISABLED
+		collect.TextColor3 = if due > 0 then UiKit.PALETTE.TEXT else UiKit.PALETTE.MUTED
 	end
 
 	updateBanner(activeArmedHint)
@@ -823,21 +845,20 @@ Remotes.get("AuctionState").OnClientEvent:Connect(function(new: any)
 end)
 
 local function applyPalette()
-	P = UiKit.PALETTE
-	backdrop.BackgroundColor3 = P.INK
-	openButton.BackgroundColor3 = P.CARD
-	openButton.TextColor3 = P.TEXT
-	openButtonStroke.Color = P.GOLD
-	frame.BackgroundColor3 = P.INK
-	frameStroke.Color = P.ROW_ACTIVE
-	title.TextColor3 = P.TEXT
-	close.BackgroundColor3 = P.RED
-	close.TextColor3 = P.TEXT
-	list.BackgroundColor3 = P.TRACK
-	statusBanner.BackgroundColor3 = P.CARD
+	backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+	openButton.BackgroundColor3 = UiKit.PALETTE.CARD
+	openButton.TextColor3 = UiKit.PALETTE.TEXT
+	openButtonStroke.Color = UiKit.PALETTE.GOLD
+	frame.BackgroundColor3 = UiKit.PALETTE.INK
+	frameStroke.Color = UiKit.PALETTE.ROW_ACTIVE
+	title.TextColor3 = UiKit.PALETTE.TEXT
+	close.BackgroundColor3 = UiKit.PALETTE.RED
+	close.TextColor3 = UiKit.PALETTE.TEXT
+	list.BackgroundColor3 = UiKit.PALETTE.TRACK
+	statusBanner.BackgroundColor3 = UiKit.PALETTE.CARD
 	if not state then
-		collect.BackgroundColor3 = P.ROW
-		collect.TextColor3 = P.TEXT
+		collect.BackgroundColor3 = UiKit.PALETTE.ROW
+		collect.TextColor3 = UiKit.PALETTE.TEXT
 	end
 	render()
 end

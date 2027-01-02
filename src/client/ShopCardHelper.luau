@@ -15,8 +15,6 @@ local SkinSwatches = require(script.Parent:WaitForChild("SkinSwatches"))
 local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
-local P = UiKit.PALETTE
-
 local ShopCardHelper = {}
 
 ShopCardHelper.MIN_TOUCH_TARGET = 44
@@ -246,15 +244,21 @@ function ShopCardHelper.computeCardState(item: ShopItemInput, ctx: ShopContext?)
 	local rowBg = if owned
 		then ShopCardHelper.ROW_OWNED_BG
 		elseif locked then ShopCardHelper.ROW_LOCKED_BG
-		else P.ROW
-	local strokeColor = if owned then P.GREEN elseif locked then P.AMBER else rarity.color
+		else UiKit.PALETTE.ROW
+	local strokeColor = if owned
+		then UiKit.PALETTE.GREEN
+		elseif locked then UiKit.PALETTE.AMBER
+		else rarity.color
 	local strokeTransparency = if owned then 0.35 elseif locked then 0.45 else 0.25
-	local iconAccent = if owned then P.GREEN elseif locked then P.AMBER else rarity.color
+	local iconAccent = if owned
+		then UiKit.PALETTE.GREEN
+		elseif locked then UiKit.PALETTE.AMBER
+		else rarity.color
 	local detailColor = if owned
-		then P.SUCCESS_TEXT
-		elseif locked then P.MUTED
-		elseif short > 0 then P.WARN_TEXT
-		else P.GOLD
+		then UiKit.PALETTE.SUCCESS_TEXT
+		elseif locked then UiKit.PALETTE.MUTED
+		elseif short > 0 then UiKit.PALETTE.WARN_TEXT
+		else UiKit.PALETTE.GOLD
 	local layoutOffset = if owned then 1000 elseif locked then 500 else 0
 	local detailText = string.format("%s  \u{00B7}  %s", priceText, ownedText)
 	local statusNote = if owned
@@ -340,8 +344,8 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 		return {
 			mode = "owned",
 			text = Strings.t("OWNED"),
-			backgroundColor = P.DISABLED,
-			textColor = P.TEXT,
+			backgroundColor = UiKit.PALETTE.DISABLED,
+			textColor = UiKit.PALETTE.TEXT,
 			borderColor = nil,
 			borderThickness = 0,
 			autoButtonColor = false,
@@ -352,8 +356,8 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 		return {
 			mode = "locked",
 			text = Strings.t("LOCKED"),
-			backgroundColor = P.DISABLED,
-			textColor = P.TEXT,
+			backgroundColor = UiKit.PALETTE.DISABLED,
+			textColor = UiKit.PALETTE.TEXT,
 			borderColor = nil,
 			borderThickness = 0,
 			autoButtonColor = false,
@@ -366,8 +370,8 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 			text = cardState.shortText
 				or Strings.fmt("SHOP_SHORT_FMT", ShopCardHelper.formatPrice(cardState.short)),
 			backgroundColor = ShopCardHelper.SHORT_BTN_BG,
-			textColor = P.TEXT,
-			borderColor = P.AMBER,
+			textColor = UiKit.PALETTE.TEXT,
+			borderColor = UiKit.PALETTE.AMBER,
 			borderThickness = 1,
 			autoButtonColor = true,
 			interactive = true,
@@ -381,9 +385,9 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 		return {
 			mode = "confirm",
 			text = confirmText,
-			backgroundColor = P.AMBER,
-			textColor = P.ON_GOLD,
-			borderColor = P.AMBER,
+			backgroundColor = UiKit.PALETTE.AMBER,
+			textColor = UiKit.PALETTE.ON_GOLD,
+			borderColor = UiKit.PALETTE.AMBER,
 			borderThickness = 2,
 			autoButtonColor = true,
 			interactive = true,
@@ -394,8 +398,8 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 	return {
 		mode = "buy",
 		text = Strings.t("BUY"),
-		backgroundColor = P.GREEN,
-		textColor = P.TEXT,
+		backgroundColor = UiKit.PALETTE.GREEN,
+		textColor = UiKit.PALETTE.TEXT,
 		borderColor = nil,
 		borderThickness = 0,
 		autoButtonColor = true,
