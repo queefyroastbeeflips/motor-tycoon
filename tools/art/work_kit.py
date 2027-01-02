@@ -85,7 +85,7 @@ def build(name):
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.modifier_apply(modifier="b")
         ck.clean_mesh(obj, smooth=(key == "Body"))
-        ck.ensure_uv_and_materials(obj, mats[key])
+        ck.verify_uv_bounds(obj, f"{name}_{key}")
         objs[key] = obj
     return objs
 

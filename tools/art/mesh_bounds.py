@@ -24,6 +24,7 @@ DEFAULT_VEHICLE_FOLDERS = (
     "assets/meshes/cars_narrow_lite",
 )
 DEFAULT_GEOMETRY_FOLDERS = DEFAULT_VEHICLE_FOLDERS + (
+    "assets/meshes/work",
     "assets/meshes/parts",
     "assets/meshes/props",
     "assets/meshes/wrecks",

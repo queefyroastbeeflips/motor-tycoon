@@ -996,12 +996,28 @@ def tri_count(obj):
     return len(obj.data.polygons)
 
 
+def verify_uv_bounds(obj, label):
+    """Verify ensure_uv_and_materials populated a valid [0, 1] UV layer and non-empty material slots."""
+    meta = ensure_uv_and_materials(obj)
+    mesh = obj.data
+    if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
+        raise RuntimeError(f"{label}: invalid UV/material state: {meta}")
+    uv_layer = mesh.uv_layers[0]
+    if len(uv_layer.data) == 0:
+        raise RuntimeError(f"{label}: empty UV layer")
+    for entry in uv_layer.data:
+        u, v = entry.uv[0], entry.uv[1]
+        if not (math.isfinite(u) and math.isfinite(v)):
+            raise RuntimeError(f"{label}: non-finite UV ({u}, {v})")
+        if u < -1e-5 or u > 1.0 + 1e-5 or v < -1e-5 or v > 1.0 + 1e-5:
+            raise RuntimeError(f"{label}: UV out of [0, 1] bounds ({u:.6f}, {v:.6f})")
+    return meta
+
+
 def export(objs, outdir, name):
     total = 0
     for key, obj in objs.items():
-        meta = ensure_uv_and_materials(obj)
-        if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
-            raise RuntimeError(f"Invalid UV/material state on {name}_{key}: {meta}")
+        verify_uv_bounds(obj, f"{name}_{key}")
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.ops.wm.obj_export(filepath=os.path.join(outdir, f"{name}_{key}.obj"), export_selected_objects=True,
