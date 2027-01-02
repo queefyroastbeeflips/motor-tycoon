@@ -178,5 +178,29 @@ if type(CLIENT_SOURCES) == "table" then
 				.. scriptName
 				.. " wires scrollIntoView, PreferredTextSize, and 2-col D-pad focus"
 		)
+		check(
+			string.find(src, "MIN_READABLE_TEXT", 1, true) == nil
+				and string.find(src, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(src, "UiKit.enforceMinBodyText", 1, true) ~= nil
+				and string.find(src, 'GetPropertyChangedSignal("CurrentCamera")', 1, true)
+					~= nil,
+			"G174: "
+				.. scriptName
+				.. " enforces >= 14 px MIN_BODY_TEXT floor and binds CurrentCamera resize"
+		)
 	end
+	local passUiSrc = CLIENT_SOURCES["PassUi.client.luau"] or ""
+	check(
+		string.find(passUiSrc, '"PASS_CLAIMED"', 1, true) ~= nil
+			and string.find(passUiSrc, '"PASS_NEEDS_PASS"', 1, true) ~= nil
+			and string.find(passUiSrc, 'Strings.t("PASS_TRACK_FREE")', 1, true) ~= nil
+			and string.find(passUiSrc, 'Strings.t("PASS_TRACK_COSMETIC")', 1, true) ~= nil
+			and string.find(passUiSrc, 'Strings.t("PASS_LEVEL")', 1, true) ~= nil,
+		"G174: PassUi uses Strings.t localization keys instead of hardcoded status/track/level literals"
+	)
+	local spSrc = CLIENT_SOURCES["SeasonPassUi.client.luau"] or ""
+	check(
+		string.find(spSrc, 'Strings.fmt("SETTINGS_VALUE_PCT_FMT"', 1, true) ~= nil,
+		"G174: SeasonPassUi formats completion percent via Strings.fmt"
+	)
 end

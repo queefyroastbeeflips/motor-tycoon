@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -58,7 +59,7 @@ local function label(parent: Instance, y: number, h: number, size: number, color
 	l.Position = UDim2.fromOffset(12, y)
 	l.Size = UDim2.new(1, -24, 0, h)
 	l.Font = UiKit.FONTS.BODY
-	l.TextSize = UiKit.fontSize(size)
+	l.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(size))
 	l.TextTruncate = Enum.TextTruncate.AtEnd
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextColor3 = color
@@ -141,6 +142,7 @@ local function cell(
 	c: Helper.Cell
 )
 	local pal = UiKit.PALETTE
+	local bodyPx = UiKit.enforceMinBodyText(UiKit.fontSize(14))
 	local b = Instance.new("TextButton")
 	b.Position = UDim2.fromScale(x, 0)
 	b.Size = UDim2.new(0.5, -3, 1, 0)
@@ -150,7 +152,7 @@ local function cell(
 		else pal.CARD
 	b.BorderSizePixel = 0
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = UiKit.fontSize(14)
+	b.TextSize = bodyPx
 	b.TextScaled = true
 	b.TextWrapped = true
 	b.TextTruncate = Enum.TextTruncate.AtEnd
@@ -168,8 +170,8 @@ local function cell(
 	b.Selectable = c.state == "ready"
 	b.Parent = parent
 	local bTextConstraint = Instance.new("UITextSizeConstraint")
-	bTextConstraint.MinTextSize = UiKit.MIN_READABLE_TEXT
-	bTextConstraint.MaxTextSize = UiKit.fontSize(14)
+	bTextConstraint.MinTextSize = UiKit.MIN_BODY_TEXT
+	bTextConstraint.MaxTextSize = bodyPx
 	bTextConstraint.Parent = b
 	local bPad = Instance.new("UIPadding")
 	bPad.PaddingTop = UDim.new(0, 4)
@@ -229,8 +231,7 @@ local function render()
 		.. " / "
 		.. SeasonPass.MAX_LEVEL
 		.. "  -  "
-		.. math.floor(pct * 100)
-		.. "%"
+		.. Strings.fmt("SETTINGS_VALUE_PCT_FMT", math.floor(pct * 100))
 	countdown.Text = Helper.countdown(os.time(), num("PassWeekEnds"))
 	-- the bar snaps (no tween), so reduced motion is respected by construction
 	fill.Size = UDim2.fromScale(pct, 1)
@@ -242,7 +243,8 @@ local function render()
 		player:GetAttribute("PassPremium") == true,
 		claims :: any
 	)
-	local scaleRowH = math.max(56, UiKit.fontSize(14) * 3 + 14)
+	local bodyPx = UiKit.enforceMinBodyText(UiKit.fontSize(14))
+	local scaleRowH = math.max(56, bodyPx * 3 + 18)
 	for _, row in rows do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
@@ -366,28 +368,48 @@ end)
 UiKit.enforce(gui)
 
 local function applyTextScale()
-	title.TextSize = UiKit.fontSize(20)
-	levelText.TextSize = UiKit.fontSize(15)
-	countdown.TextSize = UiKit.fontSize(14)
-	close.TextSize = UiKit.fontSize(18)
-	if UiKit.textScale() > 1 then
-		local titleH = math.max(28, title.TextSize + 6)
-		local lvlH = math.max(22, levelText.TextSize + 5)
-		local cntH = math.max(20, countdown.TextSize + 4)
-		title.Size = UDim2.new(1, -72, 0, titleH)
-		levelText.Position = UDim2.fromOffset(12, 8 + titleH + 2)
-		levelText.Size = UDim2.new(1, -72, 0, lvlH)
-		local barY = 8 + titleH + 2 + lvlH + 4
-		bar.Position = UDim2.fromOffset(12, barY)
-		countdown.Position = UDim2.fromOffset(12, barY + 14)
-		countdown.Size = UDim2.new(1, -24, 0, cntH)
-		local listTop = math.max(106, barY + 14 + cntH + 6)
-		list.Position = UDim2.fromOffset(12, listTop)
-		list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
-	end
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	title.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(20))
+	levelText.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(15))
+	countdown.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(14))
+	close.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(18))
+	local topPad = if short then 6 else 8
+	local rowGap = if short then 2 else 4
+	local titleH = math.max(28, title.TextSize + 6)
+	local lvlH = math.max(22, levelText.TextSize + 5)
+	local cntH = math.max(20, countdown.TextSize + 4)
+	title.Position = UDim2.fromOffset(12, topPad)
+	title.Size = UDim2.new(1, -72, 0, titleH)
+	close.Position = UDim2.new(1, -52, 0, topPad)
+	levelText.Position = UDim2.fromOffset(12, topPad + titleH + 2)
+	levelText.Size = UDim2.new(1, -72, 0, lvlH)
+	local barY = topPad + titleH + 2 + lvlH + rowGap
+	bar.Position = UDim2.fromOffset(12, barY)
+	countdown.Position = UDim2.fromOffset(12, barY + 14)
+	countdown.Size = UDim2.new(1, -24, 0, cntH)
+	local listTop = math.max(if short then 98 else 106, barY + 14 + cntH + 6)
+	list.Position = UDim2.fromOffset(12, listTop)
+	list.Size = UDim2.new(1, -24, 1, -(listTop + 8))
 	if frame.Visible then
 		render()
 	end
 end
-applyTextScale()
+do
+	local viewConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if viewConn then
+			viewConn:Disconnect()
+			viewConn = nil
+		end
+		if camera then
+			viewConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)

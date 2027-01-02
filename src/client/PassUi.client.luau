@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -59,7 +60,7 @@ local function label(y: number, h: number, size: number, color: Color3): TextLab
 	l.Position = UDim2.fromOffset(12, y)
 	l.Size = UDim2.new(1, -76, 0, h)
 	l.Font = UiKit.FONTS.BODY
-	l.TextSize = UiKit.fontSize(size)
+	l.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(size))
 	l.TextTruncate = Enum.TextTruncate.AtEnd
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextColor3 = color
@@ -121,7 +122,12 @@ layout.Padding = UDim.new(0, 6)
 layout.Parent = list
 
 -- Text and a symbol carry the state, never colour alone.
-local STATE_TEXT = { claimed = "Done", locked = "Locked", premium = "Needs pass", ready = "" }
+local STATE_KEYS: { [string]: string } = {
+	claimed = "PASS_CLAIMED",
+	locked = "LOCKED",
+	premium = "PASS_NEEDS_PASS",
+	ready = "PASS_CLAIM",
+}
 
 local function attr(name: string): any
 	return player:GetAttribute(name)
@@ -143,11 +149,12 @@ local function cellButton(
 	local iconKey = IconSheet.keyForSeasonReward(level, isPremium, c.bolts, c.coins)
 	local locked = c.state == "locked" or c.state == "premium"
 
+	local bodyPx = UiKit.enforceMinBodyText(UiKit.fontSize(14))
 	local b = Instance.new("TextButton")
 	b.Position = pos
 	b.Size = UDim2.new(0.5, -3, 1, 0)
 	b.Font = UiKit.FONTS.BODY
-	b.TextSize = UiKit.fontSize(14)
+	b.TextSize = bodyPx
 	b.Text = ""
 	b.BorderSizePixel = 0
 	b.BackgroundColor3 = if c.state == "ready"
@@ -185,7 +192,10 @@ local function cellButton(
 		IconSheet.createIconBadge(b, iconKey, 30, UDim2.new(0, 5, 0.5, -15), iconAccent, locked)
 	end
 
-	local tag = STATE_TEXT[c.state]
+	local trackLabel = if track == "free"
+		then Strings.t("PASS_TRACK_FREE")
+		else Strings.t("PASS_TRACK_COSMETIC")
+	local stateWord = Strings.t(STATE_KEYS[c.state] or "LOCKED")
 	local textX = if hasReward then 40 else 8
 	local rewardLabel = Instance.new("TextLabel")
 	rewardLabel.Name = "RewardLabel"
@@ -193,15 +203,18 @@ local function cellButton(
 	rewardLabel.Position = UDim2.fromOffset(textX, 2)
 	rewardLabel.Size = UDim2.new(1, -(textX + 4), 1, -4)
 	rewardLabel.Font = UiKit.FONTS.BODY
-	rewardLabel.TextSize = UiKit.fontSize(14)
+	rewardLabel.TextSize = bodyPx
+	rewardLabel.TextScaled = true
 	rewardLabel.TextWrapped = true
 	rewardLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	rewardLabel.TextXAlignment = Enum.TextXAlignment.Left
 	rewardLabel.TextColor3 = textColor
-	rewardLabel.Text = (if track == "free" then "Free " else "Pass ")
-		.. c.text
-		.. (if tag ~= "" then " [" .. tag .. "]" else " [Claim]")
+	rewardLabel.Text = trackLabel .. " " .. c.text .. " [" .. stateWord .. "]"
 	rewardLabel.Parent = b
+	local rewardLimit = Instance.new("UITextSizeConstraint")
+	rewardLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	rewardLimit.MaxTextSize = bodyPx
+	rewardLimit.Parent = rewardLabel
 
 	if c.state == "ready" then
 		if not firstReady then
@@ -235,7 +248,11 @@ local function render()
 	local ends = if typeof(attr("PassWeekEnds")) == "number"
 		then attr("PassWeekEnds")
 		else os.time()
-	levelText.Text = "Level " .. SeasonPass.levelFor(xp) .. " of " .. SeasonPass.MAX_LEVEL
+	levelText.Text = Strings.t("PASS_LEVEL")
+		.. " "
+		.. SeasonPass.levelFor(xp)
+		.. " / "
+		.. SeasonPass.MAX_LEVEL
 	countdown.Text = Helper.countdown(os.time(), ends)
 	local size = UDim2.fromScale(Helper.progress(SeasonPass, xp), 1)
 	if Motion.isReduced(player) then
@@ -244,8 +261,9 @@ local function render()
 		Motion.tween(fill, TweenInfo.new(0.3), { Size = size }, { player = player })
 	end
 	local pal = UiKit.PALETTE
-	local bodyPx = UiKit.fontSize(14)
-	local rowH = math.max(58, bodyPx * 3 + 16)
+	local bodyPx = UiKit.enforceMinBodyText(UiKit.fontSize(14))
+	local rowH = math.max(58, bodyPx * 3 + 18)
+	local numW = math.max(26, bodyPx + 8)
 	for _, row in Helper.rows(SeasonPass, xp, tier, attr("PassPremium") == true, attr("PassClaims")) do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = row.level
@@ -266,7 +284,7 @@ local function render()
 		local num = Instance.new("TextLabel")
 		num.BackgroundTransparency = 1
 		num.Position = UDim2.fromOffset(4, 4)
-		num.Size = UDim2.new(0, 26, 1, -8)
+		num.Size = UDim2.new(0, numW, 1, -8)
 		num.Font = UiKit.FONTS.BOLD
 		num.TextSize = bodyPx
 		num.TextColor3 = pal.GOLD
@@ -275,8 +293,8 @@ local function render()
 		num.Parent = item
 
 		local cells = Instance.new("Frame")
-		cells.Position = UDim2.fromOffset(32, 4)
-		cells.Size = UDim2.new(1, -38, 1, -8)
+		cells.Position = UDim2.fromOffset(numW + 6, 4)
+		cells.Size = UDim2.new(1, -(numW + 12), 1, -8)
 		cells.BackgroundTransparency = 1
 		cells.Parent = item
 		cellButton(cells, UDim2.fromScale(0, 0), row.level, "free", row.free)
@@ -347,6 +365,7 @@ local function applyPalette()
 	end
 end
 
+applyPalette()
 UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
@@ -358,26 +377,47 @@ end)
 UiKit.enforce(gui)
 
 local function applyTextScale()
-	title.TextSize = UiKit.fontSize(20)
-	levelText.TextSize = UiKit.fontSize(15)
-	countdown.TextSize = UiKit.fontSize(14)
-	close.TextSize = UiKit.fontSize(18)
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	title.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(20))
+	levelText.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(15))
+	countdown.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(14))
+	close.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(18))
+	local topPad = if short then 6 else 8
 	local titleH = math.max(28, title.TextSize + 6)
 	local lvlH = math.max(20, levelText.TextSize + 4)
 	local cntH = math.max(20, countdown.TextSize + 4)
+	title.Position = UDim2.fromOffset(12, topPad)
 	title.Size = UDim2.new(1, -76, 0, titleH)
-	levelText.Position = UDim2.fromOffset(12, 8 + titleH + 2)
+	close.Position = UDim2.new(1, -52, 0, topPad)
+	levelText.Position = UDim2.fromOffset(12, topPad + titleH + 2)
 	levelText.Size = UDim2.new(1, -76, 0, lvlH)
-	countdown.Position = UDim2.fromOffset(12, 8 + titleH + 2 + lvlH)
-	countdown.Size = UDim2.new(1, -76, 0, cntH)
-	local barY = 8 + titleH + 2 + lvlH + cntH + 4
+	countdown.Position = UDim2.fromOffset(12, topPad + titleH + 2 + lvlH)
+	countdown.Size = UDim2.new(1, -24, 0, cntH)
+	local barY = topPad + titleH + 2 + lvlH + cntH + (if short then 2 else 4)
 	bar.Position = UDim2.fromOffset(12, barY)
-	local listTop = math.max(104, barY + 18)
+	local listTop = math.max(if short then 96 else 104, barY + 18)
 	list.Position = UDim2.fromOffset(12, listTop)
-	list.Size = UDim2.new(1, -24, 1, -(listTop + 12))
+	list.Size = UDim2.new(1, -24, 1, -(listTop + (if short then 8 else 12)))
 	if frame.Visible then
 		render()
 	end
 end
-applyTextScale()
+do
+	local viewConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if viewConn then
+			viewConn:Disconnect()
+			viewConn = nil
+		end
+		if camera then
+			viewConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
