@@ -1704,4 +1704,27 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(initSrc, "MIN_BODY_TEXT", 1, true) ~= nil,
 		"G191: init.client.luau removes MIN_READABLE_TEXT and static local P = UiKit.PALETTE cache"
 	)
+
+	-- 28. G194: Global src/client/ audit — zero MIN_READABLE_TEXT callers and global MIN_BODY_TEXT floor.
+	check(
+		UiKit.MIN_BODY_TEXT >= 14 and UiKit.MIN_READABLE_TEXT >= UiKit.MIN_BODY_TEXT,
+		"G194: UiKit.MIN_BODY_TEXT >= 14 and deprecated MIN_READABLE_TEXT alias raised to >= MIN_BODY_TEXT"
+	)
+	local allClientSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+		or _G.ALL_CLIENT_SOURCES
+		or ALL_CLIENT_SOURCES
+	if type(allClientSources) == "table" then
+		for fname, src in allClientSources do
+			if fname ~= "UiKit.luau" then
+				check(
+					string.find(src, "MIN_READABLE_TEXT", 1, true) == nil,
+					"G194: zero MIN_READABLE_TEXT callers across src/client/" .. fname
+				)
+				check(
+					string.find(src, "initPal", 1, true) == nil,
+					"G194: zero load-time initPal caches across src/client/" .. fname
+				)
+			end
+		end
+	end
 end

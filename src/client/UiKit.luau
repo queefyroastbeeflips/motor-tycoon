@@ -170,8 +170,9 @@ UiKit.TYPE_SCALE = {
 	CAPTION = 12,
 }
 
-UiKit.MIN_READABLE_TEXT = 11
 UiKit.MIN_BODY_TEXT = 14
+-- Deprecated compatibility alias; kept >= MIN_BODY_TEXT while all callers migrate to UiKit.MIN_BODY_TEXT.
+UiKit.MIN_READABLE_TEXT = UiKit.MIN_BODY_TEXT
 
 UiKit.VIEWPORTS = {
 	PHONE_PORTRAIT = Vector2.new(360, 640),
