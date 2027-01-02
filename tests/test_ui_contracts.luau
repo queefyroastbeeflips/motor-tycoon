@@ -1694,4 +1694,14 @@ if type(CLIENT_SOURCES) == "table" then
 			"G183: PreferredTextSize 1.4x wrapping enabled in " .. fname
 		)
 	end
+
+	-- 27. G191: init.client.luau removes MIN_READABLE_TEXT and static local P = UiKit.PALETTE cache.
+	local initSrc = CLIENT_SOURCES["init.client.luau"] or ""
+	check(
+		#initSrc > 0
+			and string.find(initSrc, "MIN_READABLE_TEXT", 1, true) == nil
+			and string.find(initSrc, "local P = UiKit.PALETTE", 1, true) == nil
+			and string.find(initSrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+		"G191: init.client.luau removes MIN_READABLE_TEXT and static local P = UiKit.PALETTE cache"
+	)
 end

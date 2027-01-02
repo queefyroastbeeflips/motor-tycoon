@@ -43,7 +43,6 @@ local Motion = require(script:WaitForChild("Motion"))
 local IconSheet = require(script:WaitForChild("IconSheet"))
 local Strings = require(script:WaitForChild("Strings"))
 local HudPolish = require(script:WaitForChild("HudPolish"))
-local P = UiKit.PALETTE
 local F = UiKit.FONTS
 local formatMoney = UiKit.money
 local function panelLook(panel: Frame): UIStroke
@@ -64,12 +63,13 @@ do
 	local activeTexts: { string } = {}
 
 	local function toneFor(kind: string): (Color3, number)
+		local pal = UiKit.PALETTE
 		if kind == "error" then
-			return P.ERROR, 0.1
+			return pal.ERROR, 0.1
 		elseif kind == "cash" or kind == "success" then
-			return P.GREEN, 0.1
+			return pal.GREEN, 0.1
 		end
-		return P.TEXT, 0.5
+		return pal.TEXT, 0.5
 	end
 
 	local function maxVisibleToasts(): number
@@ -101,8 +101,9 @@ do
 		card.Name = "ToastCard"
 		card.AnchorPoint = Vector2.new(0.5, 0)
 		card.Size = UDim2.new(0.6, 0, 0, HudPolish.TOAST_HEIGHT)
-		card.BackgroundColor3 = P.INK
-		card.TextColor3 = P.TEXT
+		local pal = UiKit.PALETTE
+		card.BackgroundColor3 = pal.INK
+		card.TextColor3 = pal.TEXT
 		card.TextScaled = true
 		card.Font = F.BODY
 		card.Text = item.text
@@ -130,7 +131,7 @@ do
 
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 20
-		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		limit.MinTextSize = UiKit.MIN_BODY_TEXT
 		limit.Parent = card
 
 		table.insert(activeToasts, card)
@@ -208,7 +209,7 @@ local shopFrame = Instance.new("Frame")
 shopFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 shopFrame.Position = UDim2.fromScale(0.5, 0.5)
 shopFrame.Size = UDim2.fromOffset(460, 380)
-shopFrame.BackgroundColor3 = P.INK
+shopFrame.BackgroundColor3 = UiKit.PALETTE.INK
 shopFrame.Visible = false
 shopFrame.Parent = gui
 local shopStroke = panelLook(shopFrame)
@@ -226,7 +227,7 @@ title.Size = UDim2.new(1, -152, 0, 44)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.TextColor3 = P.GOLD
+title.TextColor3 = UiKit.PALETTE.GOLD
 title.TextScaled = true
 title.Font = Enum.Font.GothamBlack
 title.Parent = shopFrame
@@ -239,8 +240,8 @@ local shopCount = Instance.new("TextLabel")
 shopCount.Name = "ShopCount"
 shopCount.Size = UDim2.fromOffset(88, 28)
 shopCount.Position = UDim2.new(1, -144, 0, 11)
-shopCount.BackgroundColor3 = P.CARD
-shopCount.TextColor3 = P.MUTED
+shopCount.BackgroundColor3 = UiKit.PALETTE.CARD
+shopCount.TextColor3 = UiKit.PALETTE.MUTED
 shopCount.Font = F.BOLD
 shopCount.TextScaled = true
 shopCount.Text = ""
@@ -259,9 +260,9 @@ end
 local closeButton = Instance.new("TextButton")
 closeButton.Size = UDim2.fromOffset(44, 44)
 closeButton.Position = UDim2.new(1, -50, 0, 4)
-closeButton.BackgroundColor3 = P.RED
+closeButton.BackgroundColor3 = UiKit.PALETTE.RED
 closeButton.Text = "X"
-closeButton.TextColor3 = P.TEXT
+closeButton.TextColor3 = UiKit.PALETTE.TEXT
 closeButton.TextScaled = true
 closeButton.Font = F.BOLD
 closeButton.Parent = shopFrame
@@ -922,8 +923,8 @@ local hudToggle = Instance.new("TextButton")
 hudToggle.Name = "HudToggle"
 hudToggle.AnchorPoint = Vector2.new(0, 1)
 hudToggle.Size = UDim2.fromOffset(112, 44)
-hudToggle.BackgroundColor3 = P.CARD
-hudToggle.TextColor3 = P.TEXT
+hudToggle.BackgroundColor3 = UiKit.PALETTE.CARD
+hudToggle.TextColor3 = UiKit.PALETTE.TEXT
 hudToggle.Font = F.BOLD
 hudToggle.TextScaled = true
 hudToggle.TextWrapped = true
@@ -936,7 +937,7 @@ do
 	corner.Parent = hudToggle
 	local hudEdge = Instance.new("UIStroke")
 	hudEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	hudEdge.Color = P.GOLD
+	hudEdge.Color = UiKit.PALETTE.GOLD
 	hudEdge.Transparency = 0.45
 	hudEdge.Thickness = 1.5
 	hudEdge.Parent = hudToggle
@@ -946,7 +947,7 @@ do
 	pad.Parent = hudToggle
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = hudToggle
 	UiKit.onPaletteChanged(function()
 		local pal = UiKit.PALETTE
@@ -1208,9 +1209,9 @@ yardButton.Name = "YardButton"
 yardButton.AnchorPoint = Vector2.new(0, 1)
 yardButton.Position = UDim2.new(0, 10, 1, -10)
 yardButton.Size = UDim2.fromOffset(110, 48)
-yardButton.BackgroundColor3 = P.GREEN
+yardButton.BackgroundColor3 = UiKit.PALETTE.GREEN
 yardButton.Text = Strings.t("YARD_BUTTON")
-yardButton.TextColor3 = P.TEXT
+yardButton.TextColor3 = UiKit.PALETTE.TEXT
 yardButton.TextScaled = true
 yardButton.Font = F.BOLD
 yardButton.Parent = gui
@@ -1220,7 +1221,7 @@ ybCorner.Parent = yardButton
 do
 	local ybLimit = Instance.new("UITextSizeConstraint")
 	ybLimit.MaxTextSize = 18
-	ybLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ybLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	ybLimit.Parent = yardButton
 end
 UiKit.wireFeedback(yardButton, "click")
@@ -1230,7 +1231,7 @@ yardPanel.Name = "YardPanel"
 yardPanel.AnchorPoint = Vector2.new(0, 1)
 yardPanel.Position = UDim2.new(0, 10, 1, -64)
 yardPanel.Size = UDim2.fromOffset(300, 220)
-yardPanel.BackgroundColor3 = P.INK
+yardPanel.BackgroundColor3 = UiKit.PALETTE.INK
 yardPanel.Visible = false
 yardPanel.Parent = gui
 local yardStroke = panelLook(yardPanel)
@@ -1248,21 +1249,21 @@ do
 	yardTitle.Size = UDim2.new(1, -64, 0, 32)
 	yardTitle.BackgroundTransparency = 1
 	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
-	yardTitle.TextColor3 = P.GOLD
+	yardTitle.TextColor3 = UiKit.PALETTE.GOLD
 	yardTitle.Font = F.BOLD
 	yardTitle.TextScaled = true
 	yardTitle.Text = Strings.t("YARD_TITLE")
 	yardTitle.Parent = yardPanel
 	local ytLimit = Instance.new("UITextSizeConstraint")
 	ytLimit.MaxTextSize = 20
-	ytLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	ytLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	ytLimit.Parent = yardTitle
 	yardClose.Name = "Close"
 	yardClose.Size = UDim2.fromOffset(44, 44)
 	yardClose.Position = UDim2.new(1, -50, 0, 4)
-	yardClose.BackgroundColor3 = P.RED
+	yardClose.BackgroundColor3 = UiKit.PALETTE.RED
 	yardClose.Text = Strings.t("CLOSE")
-	yardClose.TextColor3 = P.TEXT
+	yardClose.TextColor3 = UiKit.PALETTE.TEXT
 	yardClose.TextScaled = true
 	yardClose.Font = F.BOLD
 	yardClose.Parent = yardPanel
@@ -1271,7 +1272,7 @@ do
 	closeRound.Parent = yardClose
 	local closeLimit = Instance.new("UITextSizeConstraint")
 	closeLimit.MaxTextSize = 22
-	closeLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	closeLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	closeLimit.Parent = yardClose
 	UiKit.wireFeedback(yardClose, "click")
 	yardClose.Activated:Connect(function()
@@ -1301,7 +1302,7 @@ local placeHint = Instance.new("TextLabel")
 placeHint.Size = UDim2.new(1, 0, 0, 20)
 placeHint.Position = UDim2.fromOffset(0, -22)
 placeHint.BackgroundTransparency = 1
-placeHint.TextColor3 = P.TEXT
+placeHint.TextColor3 = UiKit.PALETTE.TEXT
 placeHint.TextStrokeTransparency = 0.5
 placeHint.TextScaled = true
 placeHint.Font = F.BODY
@@ -1310,7 +1311,7 @@ placeHint.Parent = placeBar
 do
 	local phLimit = Instance.new("UITextSizeConstraint")
 	phLimit.MaxTextSize = 16
-	phLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	phLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	phLimit.Parent = placeHint
 end
 
@@ -1320,20 +1321,20 @@ local function barButton(text: string, x: number, color: Color3): TextButton
 	b.Position = UDim2.fromOffset(x, 0)
 	b.BackgroundColor3 = color
 	b.Text = text
-	b.TextColor3 = P.TEXT
+	b.TextColor3 = UiKit.PALETTE.TEXT
 	b.TextScaled = true
 	b.Font = F.BOLD
 	b.Parent = placeBar
 	local bl = Instance.new("UITextSizeConstraint")
 	bl.MaxTextSize = 16
-	bl.MinTextSize = UiKit.MIN_READABLE_TEXT
+	bl.MinTextSize = UiKit.MIN_BODY_TEXT
 	bl.Parent = b
 	UiKit.wireFeedback(b, "click")
 	return b
 end
-local rotateButton = barButton(Strings.t("YARD_ROTATE_BTN"), 0, P.BLUE)
-local cancelButton = barButton(Strings.t("CANCEL"), 220, P.RED)
-local confirmButton = barButton(Strings.t("YARD_PLACE_BTN"), 110, P.GREEN)
+local rotateButton = barButton(Strings.t("YARD_ROTATE_BTN"), 0, UiKit.PALETTE.BLUE)
+local cancelButton = barButton(Strings.t("CANCEL"), 220, UiKit.PALETTE.RED)
+local confirmButton = barButton(Strings.t("YARD_PLACE_BTN"), 110, UiKit.PALETTE.GREEN)
 
 local function myPlot(): Model?
 	local plot = Workspace:FindFirstChild("Yard_" .. player.UserId)
@@ -1440,7 +1441,7 @@ local function refreshYardList()
 		name.Font = F.BOLD
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = math.max(17, UiKit.fontSize(17))
-		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		limit.MinTextSize = UiKit.MIN_BODY_TEXT
 		limit.Parent = name
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
@@ -1455,7 +1456,7 @@ local function refreshYardList()
 		place.Parent = row
 		local pLimit = Instance.new("UITextSizeConstraint")
 		pLimit.MaxTextSize = math.max(16, UiKit.fontSize(16))
-		pLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		pLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		pLimit.Parent = place
 		UiKit.wireFeedback(place, "click")
 		place.Activated:Connect(function()
@@ -1491,7 +1492,7 @@ local function refreshYardList()
 		empty.Parent = yardList
 		local emptyLimit = Instance.new("UITextSizeConstraint")
 		emptyLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
-		emptyLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		emptyLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		emptyLimit.Parent = empty
 	end
 	yardClose.NextSelectionUp = yardClose
@@ -1517,7 +1518,7 @@ end)
 local yardPulse = Instance.new("UIStroke")
 yardPulse.Name = "GoalPulse"
 yardPulse.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-yardPulse.Color = P.GOLD
+yardPulse.Color = UiKit.PALETTE.GOLD
 yardPulse.Thickness = 4
 yardPulse.Enabled = false
 yardPulse.Parent = yardButton
@@ -1720,7 +1721,7 @@ contractFrame.Name = "ContractPanel"
 contractFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 contractFrame.Position = UDim2.fromScale(0.5, 0.5)
 contractFrame.Size = UDim2.fromOffset(420, 330)
-contractFrame.BackgroundColor3 = P.INK
+contractFrame.BackgroundColor3 = UiKit.PALETTE.INK
 contractFrame.Visible = false
 contractFrame.Parent = gui
 local contractStroke = panelLook(contractFrame)
@@ -1733,7 +1734,7 @@ contractTitle.Size = UDim2.new(1, -60, 0, 44)
 contractTitle.Position = UDim2.fromOffset(12, 4)
 contractTitle.BackgroundTransparency = 1
 contractTitle.TextXAlignment = Enum.TextXAlignment.Left
-contractTitle.TextColor3 = P.GOLD
+contractTitle.TextColor3 = UiKit.PALETTE.GOLD
 contractTitle.TextScaled = true
 contractTitle.Font = F.TITLE
 contractTitle.Text = Strings.t("CONTRACT_TITLE")
@@ -1747,9 +1748,9 @@ local contractClose = Instance.new("TextButton")
 contractClose.Name = "Close"
 contractClose.Size = UDim2.fromOffset(44, 44)
 contractClose.Position = UDim2.new(1, -50, 0, 4)
-contractClose.BackgroundColor3 = P.RED
+contractClose.BackgroundColor3 = UiKit.PALETTE.RED
 contractClose.Text = "X"
-contractClose.TextColor3 = P.TEXT
+contractClose.TextColor3 = UiKit.PALETTE.TEXT
 contractClose.TextScaled = true
 contractClose.Font = F.BOLD
 contractClose.Parent = contractFrame
@@ -1997,9 +1998,9 @@ codexButton.Name = "CodexButton"
 codexButton.AnchorPoint = Vector2.new(0, 1)
 codexButton.Position = UDim2.new(0, 130, 1, -10)
 codexButton.Size = UDim2.fromOffset(110, 48)
-codexButton.BackgroundColor3 = P.CARD
+codexButton.BackgroundColor3 = UiKit.PALETTE.CARD
 codexButton.Text = Strings.t("CODEX_BUTTON")
-codexButton.TextColor3 = P.GOLD
+codexButton.TextColor3 = UiKit.PALETTE.GOLD
 codexButton.TextScaled = true
 codexButton.Font = F.BOLD
 codexButton.Parent = gui
@@ -2007,13 +2008,13 @@ Instance.new("UICorner").Parent = codexButton
 do
 	local cbStroke = Instance.new("UIStroke")
 	cbStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	cbStroke.Color = P.GOLD
+	cbStroke.Color = UiKit.PALETTE.GOLD
 	cbStroke.Transparency = 0.45
 	cbStroke.Thickness = 1
 	cbStroke.Parent = codexButton
 	local cbLimit = Instance.new("UITextSizeConstraint")
 	cbLimit.MaxTextSize = 18
-	cbLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	cbLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	cbLimit.Parent = codexButton
 	UiKit.onPaletteChanged(function()
 		local pal = UiKit.PALETTE
@@ -2029,7 +2030,7 @@ codexFrame.Name = "CodexPanel"
 codexFrame.AnchorPoint = Vector2.new(0, 1)
 codexFrame.Position = UDim2.new(0, 130, 1, -64)
 codexFrame.Size = UDim2.fromOffset(380, 330)
-codexFrame.BackgroundColor3 = P.INK
+codexFrame.BackgroundColor3 = UiKit.PALETTE.INK
 codexFrame.Visible = false
 codexFrame.Parent = gui
 local codexStroke = panelLook(codexFrame)
@@ -2052,9 +2053,9 @@ local codexClose = Instance.new("TextButton")
 codexClose.Name = "Close"
 codexClose.Size = UDim2.fromOffset(44, 44)
 codexClose.Position = UDim2.new(1, -50, 0, 4)
-codexClose.BackgroundColor3 = P.RED
+codexClose.BackgroundColor3 = UiKit.PALETTE.RED
 codexClose.Text = Strings.t("CLOSE")
-codexClose.TextColor3 = P.TEXT
+codexClose.TextColor3 = UiKit.PALETTE.TEXT
 codexClose.TextScaled = true
 codexClose.Font = F.BOLD
 codexClose.Parent = codexFrame
@@ -2064,7 +2065,7 @@ do
 	round.Parent = codexClose
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 22
-	limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = codexClose
 end
 UiKit.wireFeedback(codexClose, "click")
@@ -2114,8 +2115,8 @@ do
 		b.Name = "Tab_" .. tab.key
 		b.LayoutOrder = order
 		b.Size = UDim2.fromOffset(44, 44)
-		b.BackgroundColor3 = P.CARD
-		b.TextColor3 = P.TEXT
+		b.BackgroundColor3 = UiKit.PALETTE.CARD
+		b.TextColor3 = UiKit.PALETTE.TEXT
 		b.TextScaled = true
 		b.Font = F.BOLD
 		b.Text = tab.label
@@ -2123,7 +2124,7 @@ do
 		Instance.new("UICorner").Parent = b
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 14
-		limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		limit.MinTextSize = UiKit.MIN_BODY_TEXT
 		limit.Parent = b
 		UiKit.wireFeedback(b, "toggle")
 		codexTabButtons[tab.key] = b
@@ -2146,12 +2147,12 @@ do
 	codexFlavorLine.TextScaled = true
 	codexFlavorLine.TextXAlignment = Enum.TextXAlignment.Left
 	codexFlavorLine.Font = F.REGULAR
-	codexFlavorLine.TextColor3 = P.MUTED
+	codexFlavorLine.TextColor3 = UiKit.PALETTE.MUTED
 	codexFlavorLine.Text = Strings.t("CODEX_TAP_FLAVOR")
 	codexFlavorLine.Parent = codexFrame
 	local flavorLimit = Instance.new("UITextSizeConstraint")
 	flavorLimit.MaxTextSize = 15
-	flavorLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	flavorLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	flavorLimit.Parent = codexFlavorLine
 end
 
@@ -2219,7 +2220,7 @@ renderCodex = function()
 		header.Parent = codexScroll
 		local hLimit = Instance.new("UITextSizeConstraint")
 		hLimit.MaxTextSize = math.max(16, UiKit.fontSize(16))
-		hLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+		hLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		hLimit.Parent = header
 
 		local cellH = math.max(46, UiKit.fontSize(34) + 12)
@@ -2257,7 +2258,7 @@ renderCodex = function()
 			Instance.new("UICorner").Parent = tile
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = math.max(15, UiKit.fontSize(15))
-			limit.MinTextSize = UiKit.MIN_READABLE_TEXT
+			limit.MinTextSize = UiKit.MIN_BODY_TEXT
 			limit.Parent = tile
 			table.insert(codexTileButtons, tile)
 		end
@@ -2481,9 +2482,9 @@ paintButton.Name = "PaintButton"
 paintButton.AnchorPoint = Vector2.new(0, 1)
 paintButton.Position = UDim2.new(0, 250, 1, -10)
 paintButton.Size = UDim2.fromOffset(110, 48)
-paintButton.BackgroundColor3 = P.AMBER
+paintButton.BackgroundColor3 = UiKit.PALETTE.AMBER
 paintButton.Text = Strings.t("GARAGE_BUTTON")
-paintButton.TextColor3 = P.ON_GOLD
+paintButton.TextColor3 = UiKit.PALETTE.ON_GOLD
 paintButton.TextScaled = true
 paintButton.Font = F.BOLD
 paintButton.Parent = gui
@@ -2491,7 +2492,7 @@ Instance.new("UICorner").Parent = paintButton
 do
 	local pbLimit = Instance.new("UITextSizeConstraint")
 	pbLimit.MaxTextSize = 18
-	pbLimit.MinTextSize = UiKit.MIN_READABLE_TEXT
+	pbLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	pbLimit.Parent = paintButton
 end
 UiKit.wireFeedback(paintButton, "click")
@@ -2501,7 +2502,7 @@ paintFrame.Name = "GaragePanel"
 paintFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 paintFrame.Position = UDim2.fromScale(0.5, 0.5)
 paintFrame.Size = UDim2.fromOffset(480, 420)
-paintFrame.BackgroundColor3 = P.INK
+paintFrame.BackgroundColor3 = UiKit.PALETTE.INK
 paintFrame.Visible = false
 paintFrame.Parent = gui
 local paintStroke = panelLook(paintFrame)
