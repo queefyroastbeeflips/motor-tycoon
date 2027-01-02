@@ -185,8 +185,14 @@ local function applyTextScale()
 	zoneLabel.TextSize = zonePx
 	local pinPx = math.clamp(UiKit.fontSize(11), 11, 14)
 	pinDistBadge.TextSize = pinPx
-	north.TextSize = math.clamp(UiKit.fontSize(12), 11, 15)
+	local northPx = math.clamp(UiKit.fontSize(12), 11, 15)
+	north.TextSize = northPx
+	north.Size = UDim2.fromOffset(math.max(16, northPx + 4), math.max(14, northPx + 3))
 	local clearance = MapZones.minimapClearance(SIZE)
+	zoneBadge.Size = UDim2.fromOffset(
+		clearance.zoneBadge.width,
+		math.max(clearance.zoneBadge.height, zonePx + 4)
+	)
 	local extraW = math.max(0, pinPx - 11) * 4
 	pinDistBadge.Size = UDim2.fromOffset(
 		clearance.pinBadgeSize.width + extraW,

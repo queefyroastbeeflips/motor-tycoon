@@ -519,5 +519,39 @@ do
 				and string.find(mapSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
 			"G186: HudBar and MapScreen enforce UiKit.MIN_BODY_TEXT"
 		)
+		check(
+			string.find(minimapSrc, "local northPx = math.clamp(UiKit.fontSize(12)", 1, true) ~= nil
+				and string.find(minimapSrc, "north.Size = UDim2.fromOffset", 1, true) ~= nil
+				and string.find(
+						minimapSrc,
+						"math.max(clearance.zoneBadge.height, zonePx + 4)",
+						1,
+						true
+					)
+					~= nil,
+			"G199: Minimap resizes north label and zoneBadge vertically at PreferredTextSize Largest (1.4x)"
+		)
 	end
+end
+
+-- G199: Minimap badge/frontier contrast checks across Standard & Colorblind Safe palettes
+local UiKit = load("UiKit")
+for _, palSpec in
+	{
+		{ name = "standard", rgb = UiKit.PALETTE_RGB },
+		{ name = "colorblind", rgb = UiKit.COLORBLIND_RGB },
+	}
+do
+	check(
+		UiKit.contrastRatioRgb(palSpec.rgb.TEXT, palSpec.rgb.INK) >= 4.5,
+		"G199: Minimap zoneBadge TEXT on INK contrast >= 4.5:1 (" .. palSpec.name .. ")"
+	)
+	check(
+		UiKit.contrastRatioRgb(palSpec.rgb.GOLD, palSpec.rgb.INK) >= 4.5,
+		"G199: Minimap pinDistBadge & north GOLD on INK contrast >= 4.5:1 (" .. palSpec.name .. ")"
+	)
+	check(
+		UiKit.contrastRatioRgb(palSpec.rgb.INK, MapZones.LOCKED_OVERLAY.borderRgb) >= 4.5,
+		"G199: Minimap frontierDot ! INK on borderColor contrast >= 4.5:1 (" .. palSpec.name .. ")"
+	)
 end

@@ -572,6 +572,7 @@ local badgeSummaryText =
 	text(badgeSummary, UDim2.new(0.55, -10, 1, 0), UDim2.fromOffset(10, 0), 14, true)
 badgeSummaryText.TextColor3 = UiKit.PALETTE.GOLD
 badgeSummaryText.TextScaled = true
+badgeSummaryText.TextWrapped = true
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
@@ -688,6 +689,10 @@ local pumpBadgeToasts: () -> ()
 local function showBadgeToast(key: string)
 	local pal = UiKit.PALETTE
 	local payload = BadgeHelper.earnedToast(key)
+	local textScale = math.max(1, UiKit.textScale())
+	local bannerH = math.max(56, math.floor(56 * textScale + 0.5))
+	local toastTitleH = math.max(20, math.floor(20 * textScale + 0.5))
+	local toastSubH = math.max(22, math.floor(22 * textScale + 0.5))
 	toastShowing = true
 	UiKit.playFeedback("success")
 
@@ -695,7 +700,7 @@ local function showBadgeToast(key: string)
 	banner.Name = "BadgeEarnedToast"
 	banner.AnchorPoint = Vector2.new(0.5, 1)
 	banner.Position = UDim2.new(0.5, 0, 1, -106)
-	banner.Size = UDim2.new(0.86, 0, 0, 56)
+	banner.Size = UDim2.new(0.86, 0, 0, bannerH)
 	banner.BackgroundColor3 = pal.INK
 	banner.BackgroundTransparency = 0.06
 	banner.Active = false
@@ -705,7 +710,7 @@ local function showBadgeToast(key: string)
 	addStroke(banner, pal.GOLD, 2, 0.1)
 
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(340, 56)
+	limit.MaxSize = Vector2.new(340, bannerH)
 	limit.MinSize = Vector2.new(220, 48)
 	limit.Parent = banner
 
@@ -741,17 +746,23 @@ local function showBadgeToast(key: string)
 		tagLim.Parent = tagLbl
 	end
 
-	local toastTitle = text(banner, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(56, 6), 14, true)
+	local toastTitle =
+		text(banner, UDim2.new(1, -64, 0, toastTitleH), UDim2.fromOffset(56, 6), 14, true)
 	toastTitle.TextColor3 = pal.GOLD
 	toastTitle.TextScaled = true
 	toastTitle.Text = payload.title
 	local ttLim = Instance.new("UITextSizeConstraint")
-	ttLim.MaxTextSize = 14
+	ttLim.MaxTextSize = math.max(14, UiKit.fontSize(14))
 	ttLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	ttLim.Parent = toastTitle
 
-	local toastSub =
-		text(banner, UDim2.new(1, -64, 0, 22), UDim2.fromOffset(56, 26), UiKit.MIN_BODY_TEXT, false)
+	local toastSub = text(
+		banner,
+		UDim2.new(1, -64, 0, toastSubH),
+		UDim2.fromOffset(56, 6 + toastTitleH),
+		UiKit.MIN_BODY_TEXT,
+		false
+	)
 	toastSub.TextColor3 = pal.TEXT
 	toastSub.TextScaled = true
 	toastSub.TextWrapped = true
@@ -924,13 +935,14 @@ end
 
 local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 	local pal = UiKit.PALETTE
+	local msgH = math.max(38, UiKit.fontSize(14) * 2 + 8)
 	local box = Instance.new("Frame")
-	box.Size = UDim2.new(1, 0, 0, if showRetry then 96 else 52)
+	box.Size = UDim2.new(1, 0, 0, if showRetry then msgH + 58 else msgH + 14)
 	box.BackgroundColor3 = pal.ROW
 	box.Parent = list
 	round(box, 6)
 
-	local msg = text(box, UDim2.new(1, -16, 0, 38), UDim2.fromOffset(8, 6), 14, false)
+	local msg = text(box, UDim2.new(1, -16, 0, msgH), UDim2.fromOffset(8, 6), 14, false)
 	msg.TextXAlignment = Enum.TextXAlignment.Center
 	msg.TextColor3 = color
 	msg.TextWrapped = true
@@ -939,7 +951,7 @@ local function addMessageRow(message: string, color: Color3, showRetry: boolean)
 	if showRetry then
 		local retry = Instance.new("TextButton")
 		retry.Size = UDim2.fromOffset(140, 44)
-		retry.Position = UDim2.new(0.5, -70, 0, 46)
+		retry.Position = UDim2.new(0.5, -70, 0, msgH + 10)
 		retry.BackgroundColor3 = pal.BLUE
 		retry.TextColor3 = pal.TEXT
 		retry.Font = F.BOLD
@@ -1062,7 +1074,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		emblem.TextScaled = true
 		emblem.Text = meta.tag
 		emblem.TextColor3 = if detail.earned then pal.GOLD else pal.MUTED
-		emblem.TextTransparency = if detail.earned then 0 else 0.55
+		emblem.TextTransparency = if detail.earned then 0 else 0.15
 		emblem.Parent = iconBox
 		local embLim = Instance.new("UITextSizeConstraint")
 		embLim.MaxTextSize = math.max(16, UiKit.fontSize(16))
@@ -1070,12 +1082,21 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 		embLim.Parent = emblem
 	end
 
+	local textScale = math.max(1, UiKit.textScale())
+	local nameH = math.max(20, math.floor(20 * textScale + 0.5))
+	local progH = math.max(18, math.floor(18 * textScale + 0.5))
+	local descTop = 55 + nameH + 2
+	local descReserve = descTop + progH + 14
+
 	if vis.showLock then
 		local lockPill = Instance.new("TextLabel")
 		lockPill.Name = "LockIndicator"
 		lockPill.AnchorPoint = Vector2.new(1, 0)
 		lockPill.Position = UDim2.new(1, -5, 0, 5)
-		lockPill.Size = UDim2.fromOffset(50, 18)
+		lockPill.Size = UDim2.fromOffset(
+			math.max(50, math.floor(50 * textScale + 0.5)),
+			math.max(18, math.floor(18 * textScale + 0.5))
+		)
 		lockPill.BackgroundColor3 = pal.INK
 		lockPill.BackgroundTransparency = 0.1
 		lockPill.Font = F.BOLD
@@ -1093,7 +1114,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	end
 
 	local nameLbl =
-		text(card, UDim2.new(1, -10, 0, 20), UDim2.fromOffset(5, 55), UiKit.MIN_BODY_TEXT, true)
+		text(card, UDim2.new(1, -10, 0, nameH), UDim2.fromOffset(5, 55), UiKit.MIN_BODY_TEXT, true)
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Center
 	nameLbl.TextColor3 = vis.titleColor
 	nameLbl.TextWrapped = true
@@ -1105,8 +1126,13 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 	nameLim.MinTextSize = UiKit.MIN_BODY_TEXT
 	nameLim.Parent = nameLbl
 
-	local descLbl =
-		text(card, UDim2.new(1, -10, 0, 30), UDim2.fromOffset(5, 76), UiKit.MIN_BODY_TEXT, false)
+	local descLbl = text(
+		card,
+		UDim2.new(1, -10, 1, -descReserve),
+		UDim2.fromOffset(5, descTop),
+		UiKit.MIN_BODY_TEXT,
+		false
+	)
 	descLbl.TextXAlignment = Enum.TextXAlignment.Center
 	descLbl.TextColor3 = pal.MUTED
 	descLbl.TextWrapped = true
@@ -1121,7 +1147,7 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 
 	local track = Instance.new("Frame")
 	track.AnchorPoint = Vector2.new(0, 1)
-	track.Position = UDim2.new(0, 8, 1, -24)
+	track.Position = UDim2.new(0, 8, 1, -(progH + 8))
 	track.Size = UDim2.new(1, -16, 0, 6)
 	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
@@ -1137,8 +1163,8 @@ local function createBadgeCard(meta: BadgeHelper.BadgeMeta, badgeStats: { [strin
 
 	local progLbl = text(
 		card,
-		UDim2.new(1, -12, 0, 18),
-		UDim2.new(0, 6, 1, -20),
+		UDim2.new(1, -12, 0, progH),
+		UDim2.new(0, 6, 1, -(progH + 2)),
 		UiKit.MIN_BODY_TEXT,
 		detail.earned
 	)
@@ -1236,7 +1262,7 @@ render = function(state: any)
 			if #titles == 0 then
 				addMessageRow(Strings.t("TITLES_EMPTY"), pal.MUTED, false)
 			else
-				local titleRowH = math.max(44, UiKit.fontSize(26) + 16)
+				local titleRowH = math.max(48, UiKit.fontSize(28) + 20)
 				for i, title in titles do
 					local row = Instance.new("TextButton")
 					row.LayoutOrder = i
@@ -1249,6 +1275,7 @@ render = function(state: any)
 					row.TextColor3 = if title.earned then pal.TEXT else pal.MUTED
 					row.Font = F.BODY
 					row.TextScaled = true
+					row.TextWrapped = true
 					row.TextTruncate = Enum.TextTruncate.AtEnd
 					row.TextXAlignment = Enum.TextXAlignment.Left
 					local tag = if title.id == state.selected
@@ -1493,6 +1520,7 @@ local function applyTextScale()
 	setMax(statsTabBtn, 16)
 	setMax(badgesTabBtn, 16)
 	setMax(badgeSummaryText, 14)
+	badgeSummary.Size = UDim2.new(1, -8, 0, math.max(36, UiKit.fontSize(14) + 20))
 	setMax(seasonHeaderLabel, 14)
 	for _, value in cardValues do
 		setMax(value, 24)

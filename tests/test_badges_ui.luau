@@ -111,4 +111,36 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["StatsUi.client.luau"
 			and string.find(statsSrc, "scaledCellH", 1, true) ~= nil,
 		"G150: StatsUi rescales tabs, cards, titles, and badge cells live on PreferredTextSize"
 	)
+	check(
+		string.find(statsSrc, "local nameH = math.max(20", 1, true) ~= nil
+			and string.find(statsSrc, "local progH = math.max(18", 1, true) ~= nil
+			and string.find(statsSrc, "local bannerH = math.max(56", 1, true) ~= nil
+			and string.find(statsSrc, "row.TextWrapped = true", 1, true) ~= nil
+			and string.find(statsSrc, "if detail.earned then 0 else 0.15", 1, true) ~= nil,
+		"G199: StatsUi scales badge cards/toast/summary/titles cleanly at 1.4x Largest without clipping or dim emblem fade"
+	)
+end
+
+-- G199: BadgeHelper visual contrast (>= 4.5:1 title & border >= 3.0:1) across both palettes
+local UiKit = load("UiKit")
+for _, earned in { false, true } do
+	local vis = BadgeHelper.visualFor(earned)
+	local titleRatio = UiKit.contrastRatioRgb(vis.titleRgb, vis.cardRgb)
+	check(
+		titleRatio >= 4.5,
+		string.format(
+			"G199: badge title contrast earned=%s %.2f >= 4.5",
+			tostring(earned),
+			titleRatio
+		)
+	)
+end
+for _, palSpec in
+	{
+		{ name = "standard", rgb = UiKit.PALETTE_RGB },
+		{ name = "colorblind", rgb = UiKit.COLORBLIND_RGB },
+	}
+do
+	local summaryRatio = UiKit.contrastRatioRgb(palSpec.rgb.GOLD, palSpec.rgb.CARD)
+	check(summaryRatio >= 4.5, "G199: badgeSummary GOLD on CARD >= 4.5:1 (" .. palSpec.name .. ")")
 end
