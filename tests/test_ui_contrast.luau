@@ -1382,3 +1382,26 @@ do
 		"G222: LabelStyle removes raw Color3, wraps/truncates billboard text at 1.4x, and syncs live applyPalette()"
 	)
 end
+
+-- G225: MapScreen & Minimap zero raw Color3.fromRGB tokens & Filter_* button contrast across both palettes
+for _, g225File in { "MapScreen.client.luau", "Minimap.client.luau" } do
+	local msrc = CLIENT_SOURCES[g225File] or ""
+	check(
+		#msrc > 0 and string.find(msrc, "Color3.fromRGB", 1, true) == nil,
+		"G225: " .. g225File .. " has zero remaining Color3.fromRGB tokens"
+	)
+end
+for _, palEntry in
+	{
+		{ name = "STANDARD", rgb = UiKit.PALETTE_RGB },
+		{ name = "COLORBLIND_SAFE", rgb = UiKit.COLORBLIND_RGB },
+	}
+do
+	check(
+		UiKit.contrastRatioRgb(palEntry.rgb.TEXT, palEntry.rgb.ROW_ACTIVE) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.MUTED, palEntry.rgb.CARD) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.TEXT, palEntry.rgb.GREEN) >= 4.5
+			and UiKit.contrastRatioRgb(palEntry.rgb.TEXT, palEntry.rgb.AMBER) >= 4.5,
+		"G225: " .. palEntry.name .. " Filter_* & Reset button states meet >= 4.5:1 AA contrast"
+	)
+end

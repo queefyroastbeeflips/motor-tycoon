@@ -698,4 +698,31 @@ do
 				~= nil,
 		"G214: MapScreen refreshes open-region legend swatch on Colorblind toggle and resets LegendScroll on open"
 	)
+	check(
+		string.find(mapSrc, "ShopCardHelper.connectScrollIntoView(legendScroll, false, 6)", 1, true)
+				~= nil
+			and string.find(mapSrc, "TextWrapped = true", 1, true) ~= nil
+			and string.find(mapSrc, "statePillW = math.max(32, statePx * 2 + 6)", 1, true)
+				~= nil,
+		"G225: MapScreen connects legendScroll scroll-into-view and scales Filter_* wrap/statePill metrics at 1.4x"
+	)
+end
+
+-- G225: Verify 360x640 1.4x Filter_* grid scroll-into-view offset brings lower filter rows into view
+do
+	local ShopCardHelperUi = load("ShopCardHelper")
+	local mapWinH = 220 -- LegendScroll window inside compact 360x640 MapPanel
+	local rowH14 = math.max(44, 16 * 2 + 16) -- 48 px at 1.4x on 360x640
+	local lastFilterTop = 2 * (rowH14 + 4) -- 3rd 2-column row
+	local nextY = ShopCardHelperUi.scrollIntoViewOffset(0, mapWinH, lastFilterTop, rowH14, 6)
+	check(
+		nextY == 0,
+		"G225: initial 360x640 1.4x Filter_* rows fit cleanly within LegendScroll window"
+	)
+	local shortWinH = 120
+	local scrolledY = ShopCardHelperUi.scrollIntoViewOffset(0, shortWinH, lastFilterTop, rowH14, 6)
+	check(
+		scrolledY > 0 and scrolledY + shortWinH >= lastFilterTop + rowH14 + 6,
+		"G225: ShopCardHelper.scrollIntoViewOffset reveals focused Filter_* row when LegendScroll window is short"
+	)
 end

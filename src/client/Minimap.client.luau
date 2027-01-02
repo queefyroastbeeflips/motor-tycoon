@@ -40,9 +40,8 @@ local SIZE = currentSize()
 local initialClearance = MapZones.minimapClearance(SIZE)
 
 local function wildColor(): Color3
-	return if UiKit.isColorblindSafe()
-		then Color3.fromRGB(110, 146, 178)
-		else Color3.fromRGB(140, 156, 108)
+	local pal = UiKit.PALETTE
+	return if UiKit.isColorblindSafe() then pal.INFO_TEXT else pal.SUCCESS_TEXT
 end
 
 local gui = Instance.new("ScreenGui")

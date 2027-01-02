@@ -174,13 +174,21 @@ panelStroke.Parent = panel
 panel.Parent = gui
 UiKit.fit(panel, MAP_SIZE + LEGEND_WIDTH + 24, MAP_SIZE + 24)
 
+local legendSwatchByKey: { [string]: Color3 } = {}
+for _, item in MapZones.legendItems() do
+	legendSwatchByKey[item.key] = item.swatchColor
+end
+
+local function wildCanvasColor(): Color3
+	local pal = UiKit.PALETTE
+	return if UiKit.isColorblindSafe() then pal.ROW_ACTIVE else pal.GREEN
+end
+
 local canvas = Instance.new("Frame")
 canvas.Name = "Canvas"
 canvas.Position = UDim2.fromOffset(12, 12)
 canvas.Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE)
-canvas.BackgroundColor3 = if UiKit.isColorblindSafe()
-	then Color3.fromRGB(82, 108, 126)
-	else Color3.fromRGB(104, 122, 86)
+canvas.BackgroundColor3 = wildCanvasColor()
 canvas.ClipsDescendants = true
 canvas.Parent = panel
 Instance.new("UICorner", canvas).CornerRadius = UDim.new(0, 6)
@@ -562,9 +570,10 @@ local function build()
 		end
 		local points = Roads.polyline(road)
 		local thickness = if road.kind == "Highway" then 3 else 2
+		local pal = UiKit.PALETTE
 		local color = if road.surface == "Dirt"
-			then Color3.fromRGB(150, 118, 80)
-			else Color3.fromRGB(60, 62, 68)
+			then (legendSwatchByKey.dirt_road or pal.WARN_TEXT)
+			else (legendSwatchByKey.highway or pal.ROW)
 		for i = 1, #points - 1 do
 			line(
 				toCanvas(points[i].X, points[i].Z),
@@ -1167,6 +1176,7 @@ for idx, item in MapZones.legendItems() do
 	lbl.TextSize = 14
 	lbl.TextColor3 = UiKit.PALETTE.TEXT
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextWrapped = true
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
 	lbl.Text = item.label
 	lbl.ZIndex = 13
@@ -1332,13 +1342,15 @@ local function layoutPanel()
 	local statePx = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 16)
 	local legendLblPx =
 		math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, if wideMode then 19 else 16)
-	local filterBtnH = math.max(44, UiKit.fontSize(26) + 12)
+	local filterBtnH = math.max(44, pinFilterPx * 2 + 16)
 	local legendCellH = math.max(44, UiKit.fontSize(26) + 12)
 	local keyHeaderH = math.max(18, UiKit.fontSize(14) + 4)
 
+	local resetW = math.max(64, UiKit.fontSize(52))
+	resetFiltersBtn.Size = UDim2.fromOffset(resetW, 44)
 	legendHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	local legHeaderH = math.max(22, legendHeader.TextSize + 6)
-	legendHeader.Size = UDim2.new(1, -78, 0, legHeaderH)
+	legendHeader.Size = UDim2.new(1, -(resetW + 14), 0, legHeaderH)
 	local scrollTopY = math.max(48, 24 + legHeaderH)
 	legendScroll.Position = UDim2.fromOffset(8, scrollTopY)
 	legendScroll.Size = UDim2.new(1, -16, 1, -(scrollTopY + 12))
@@ -1347,9 +1359,13 @@ local function layoutPanel()
 	keyHeader.Size = UDim2.new(1, 0, 0, keyHeaderH)
 	storyRow.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	storyRow.Size = UDim2.new(1, 0, 0, math.max(56, storyRow.TextSize * 3 + 14))
+	local statePillW = math.max(32, statePx * 2 + 6)
+	local statePillH = math.max(24, statePx + 8)
 	for _, entry in filterRows do
 		entry.label.TextSize = pinFilterPx
 		entry.stateLabel.TextSize = statePx
+		entry.statePill.Size = UDim2.fromOffset(statePillW, statePillH)
+		entry.label.Size = UDim2.new(1, -(22 + statePillW + 8), 1, 0)
 	end
 	for _, rowUi in legendRowUis do
 		rowUi.label.TextSize = legendLblPx
@@ -1708,6 +1724,7 @@ for idx, pinType in MapZones.PIN_TYPES do
 	lbl.TextSize = 14
 	lbl.TextColor3 = UiKit.PALETTE.TEXT
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextWrapped = true
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
 	lbl.Text = pinType.label
 	lbl.ZIndex = 14
@@ -1829,9 +1846,7 @@ local function applyPalette()
 	buttonStroke.Color = pal.INFO_TEXT
 	panel.BackgroundColor3 = pal.INK
 	panelStroke.Color = pal.ROW
-	canvas.BackgroundColor3 = if UiKit.isColorblindSafe()
-		then Color3.fromRGB(82, 108, 126)
-		else Color3.fromRGB(104, 122, 86)
+	canvas.BackgroundColor3 = wildCanvasColor()
 	title.TextColor3 = pal.MUTED
 	dot.BackgroundColor3 = pal.ERROR
 	dotStroke.Color = pal.INK

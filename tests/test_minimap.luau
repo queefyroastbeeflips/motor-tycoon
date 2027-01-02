@@ -588,5 +588,25 @@ do
 					~= nil,
 			"G214: MapScreen updates YouDot/open-legend/canvas via live palette tokens and adds 12 px legend scroll headroom"
 		)
+		check(
+			string.find(minimapSrc, "Color3.fromRGB", 1, true) == nil
+				and string.find(mapSrc, "Color3.fromRGB", 1, true) == nil
+				and string.find(mapSrc, "wildCanvasColor()", 1, true) ~= nil
+				and string.find(mapSrc, "legendSwatchByKey", 1, true) ~= nil,
+			"G225: Minimap and MapScreen eliminate all remaining raw Color3.fromRGB tokens via live palette and legend helpers"
+		)
 	end
+end
+
+-- G225: Minimap wildColor accent contrast (>= 4.5:1 on INK) across Standard & Colorblind Safe palettes
+for _, palSpec in
+	{
+		{ name = "standard", tok = "SUCCESS_TEXT", rgb = UiKit.PALETTE_RGB },
+		{ name = "colorblind", tok = "INFO_TEXT", rgb = UiKit.COLORBLIND_RGB },
+	}
+do
+	check(
+		UiKit.contrastRatioRgb(palSpec.rgb[palSpec.tok], palSpec.rgb.INK) >= 4.5,
+		"G225: Minimap wildColor(" .. palSpec.name .. ") " .. palSpec.tok .. " on INK >= 4.5:1"
+	)
 end
