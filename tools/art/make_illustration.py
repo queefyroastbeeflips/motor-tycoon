@@ -140,13 +140,25 @@ def crushed_car(d, x, y):
 
 
 def fonts(size):
+    win_fonts = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    candidates = [
+        os.path.join(win_fonts, "impact.ttf"),
+        os.path.join(win_fonts, "arialbd.ttf"),
+        os.path.join(win_fonts, "segoeuib.ttf"),
+        os.path.join(win_fonts, "verdanab.ttf"),
+    ]
     for pat in ("/usr/share/fonts/**/*Bold*Italic*.ttf", "/usr/share/fonts/**/*Bold*.ttf"):
-        for f in sorted(glob.glob(pat, recursive=True)):
+        candidates.extend(sorted(glob.glob(pat, recursive=True)))
+    for f in candidates:
+        if os.path.exists(f):
             try:
                 return ImageFont.truetype(f, size)
             except Exception:
                 pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def main(out):
@@ -196,14 +208,16 @@ def main(out):
     im = Image.composite(im, Image.blend(im, Image.new("RGBA", im.size, (20, 8, 24, 255)), 0.55), vig)
     im = im.resize((W, H), Image.LANCZOS).convert("RGB")
     # title
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer = Image.new("RGBA", (W, H), (255, 226, 150, 0))
+    shadow_layer = Image.new("RGBA", (W, H), (30, 12, 28, 0))
     ld = ImageDraw.Draw(layer)
+    sd = ImageDraw.Draw(shadow_layer)
     f = fonts(190)
     for i, line in enumerate(("MOTOR", "TYCOON")):
         xy = (90, 50 + i * 172)
-        ld.text((xy[0] + 10, xy[1] + 10), line, font=f, fill=(30, 12, 28, 255))
+        sd.text((xy[0] + 10, xy[1] + 10), line, font=f, fill=(30, 12, 28, 255))
         ld.text(xy, line, font=f, fill=(255, 226, 150, 255))
-    sh = layer.filter(ImageFilter.GaussianBlur(14))
+    sh = shadow_layer.filter(ImageFilter.GaussianBlur(14))
     im.paste(sh, (0, 0), sh)
     im.paste(layer, (0, 0), layer)
     im.save(out)

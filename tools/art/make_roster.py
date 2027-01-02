@@ -29,4 +29,7 @@ def main(out, yaw=235.0):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 235.0)
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    out = args[0] if len(args) > 0 else "roster.png"
+    yaw = float(args[1]) if len(args) > 1 else 235.0
+    main(out, yaw)

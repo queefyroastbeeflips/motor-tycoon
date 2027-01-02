@@ -4,14 +4,21 @@ Writes <name>_raw.png (3D render) and <name>.png (with the title)."""
 import math
 import os
 import random
+import subprocess
 import sys
 
-import bpy
-from mathutils import Vector
+try:
+    import bpy
+    from mathutils import Vector
 
-sys.path.insert(0, os.path.dirname(__file__))
-import car_kit as ck  # noqa: E402
-import scene_kit as sk  # noqa: E402
+    sys.path.insert(0, os.path.dirname(__file__))
+    import car_kit as ck  # noqa: E402
+    import scene_kit as sk  # noqa: E402
+except ModuleNotFoundError:
+    bpy = None
+    Vector = None
+    ck = None
+    sk = None
 
 
 RES, SAMPLES = (1920, 1080), 96
@@ -134,28 +141,43 @@ def scene_icon(out):
 def fonts(size):
     import glob
     from PIL import ImageFont
+    win_fonts = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    candidates = [
+        os.path.join(win_fonts, "impact.ttf"),
+        os.path.join(win_fonts, "arialbd.ttf"),
+        os.path.join(win_fonts, "segoeuib.ttf"),
+        os.path.join(win_fonts, "verdanab.ttf"),
+    ]
     for pat in ("/usr/share/fonts/**/*Bold*Italic*.ttf", "/usr/share/fonts/**/*Bold*.ttf"):
-        for f in sorted(glob.glob(pat, recursive=True)):
+        candidates.extend(sorted(glob.glob(pat, recursive=True)))
+    for f in candidates:
+        if os.path.exists(f):
             try:
                 return ImageFont.truetype(f, size)
             except Exception:
                 pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def title(src, dst, text=("MOTOR", "TYCOON"), size=210, xy=(90, 70)):
     from PIL import Image, ImageDraw, ImageFilter
-    im = Image.open(src).convert("RGB")
-    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    with Image.open(src) as opened:
+        im = opened.convert("RGB")
+    layer = Image.new("RGBA", im.size, (255, 236, 170, 0))
+    shadow_layer = Image.new("RGBA", im.size, (20, 12, 16, 0))
     d = ImageDraw.Draw(layer)
+    sd = ImageDraw.Draw(shadow_layer)
     f = fonts(size)
     y = xy[1]
     for line in text:
-        d.text((xy[0] + 10, y + 10), line, font=f, fill=(20, 12, 16, 255))
-        d.text(xy, line, font=f, fill=(255, 236, 170, 255)) if False else d.text((xy[0], y), line, font=f, fill=(255, 236, 170, 255))
+        sd.text((xy[0] + 10, y + 10), line, font=f, fill=(20, 12, 16, 255))
+        d.text((xy[0], y), line, font=f, fill=(255, 236, 170, 255))
         y += int(size * 0.95)
     w, h = im.size
-    glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    glow = Image.new("RGBA", im.size, (255, 190, 90, 0))
     gd = ImageDraw.Draw(glow)
     cx, cy = int(w * 0.86), int(h * 0.47)
     for r in range(int(h * 0.55), 0, -6):
@@ -168,28 +190,56 @@ def title(src, dst, text=("MOTOR", "TYCOON"), size=210, xy=(90, 70)):
     vig = vig.filter(ImageFilter.GaussianBlur(120))
     dark = Image.new("RGB", im.size, (20, 8, 16))
     im = Image.composite(im, Image.blend(im, dark, 0.55), vig)
-    shadow = layer.filter(ImageFilter.GaussianBlur(14))
+    shadow = shadow_layer.filter(ImageFilter.GaussianBlur(14))
     im.paste(shadow, (0, 0), shadow)
     im.paste(layer, (0, 0), layer)
     im.save(dst)
 
 
+def _composite_item(out, n):
+    raw = os.path.join(out, f"{n}_raw.png")
+    if n == "icon":
+        from PIL import Image
+        with Image.open(raw) as opened:
+            opened.convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(out, "icon_512.png"))
+        return
+    from PIL import Image
+    with Image.open(raw) as opened:
+        scale = opened.size[0] / 1920.0
+    if n == "main":
+        title(raw, os.path.join(out, f"thumb_{n}.png"), size=max(24, int(190 * scale)), xy=(int(90 * scale), int(70 * scale)))
+    else:
+        title(raw, os.path.join(out, f"thumb_{n}.png"), text=("MOTOR TYCOON",), size=max(20, int(108 * scale)), xy=(int(60 * scale), int(44 * scale)))
+
+
 def main():
     global RES, SAMPLES
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    if args and args[0] == "--composite":
+        out = args[1]
+        for n in args[2:]:
+            _composite_item(out, n)
+        return
+    if bpy is None:
+        raise RuntimeError("make_promo.py render mode requires Blender or bpy; pass --composite OUT [name ...] for Pillow-only compositing")
     if os.environ.get("DRAFT"):
         RES, SAMPLES = (960, 540), 32
-    out = sys.argv[1] if len(sys.argv) > 1 else "."
-    names = sys.argv[2:] or ["main", "night", "icon"]
+    out = args[0] if len(args) > 0 else "."
+    names = args[1:] or ["main", "night", "icon"]
     os.makedirs(out, exist_ok=True)
+    need_python_composite = []
     for n in names:
         raw = os.path.join(out, f"{n}_raw.png")
         if n == "icon":
             scene_icon(raw)
-            from PIL import Image
-            Image.open(raw).convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(out, "icon_512.png"))
         else:
             scene_main(raw, night=(n == "night"))
-            title(raw, os.path.join(out, f"thumb_{n}.png"), size=190, xy=(90, 70)) if n == "main" else title(raw, os.path.join(out, f"thumb_{n}.png"), text=("MOTOR TYCOON",), size=108, xy=(60, 44))
+        try:
+            _composite_item(out, n)
+        except ModuleNotFoundError:
+            need_python_composite.append(n)
+    if need_python_composite:
+        subprocess.run(["python", os.path.abspath(__file__), "--composite", out, *need_python_composite], check=True)
 
 
 if __name__ == "__main__":
