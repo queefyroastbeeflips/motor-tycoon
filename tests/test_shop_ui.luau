@@ -688,6 +688,19 @@ if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["init.client.luau"]) 
 				~= nil,
 		"G168: init.client.luau rebinds CurrentCamera for layoutBottom and rescales ContractsUi on PreferredTextSize"
 	)
+	check(
+		(
+			string.sub(initSrc, 1, 10) == "--!strict\n"
+			or string.sub(initSrc, 1, 11) == "--!strict\r\n"
+		)
+			and string.find(initSrc, "chromeAccentColor", 1, true) ~= nil
+			and string.find(initSrc, "wireFocusRing", 1, true) ~= nil
+			and string.find(initSrc, "applyYardPalette()", 1, true) ~= nil
+			and string.find(initSrc, "applyContractPalette()", 1, true) ~= nil
+			and string.find(initSrc, "applyCodexPalette()", 1, true) ~= nil
+			and string.find(initSrc, "cols = if compact then 2 else 3", 1, true) ~= nil,
+		"G236: init.client enforces --!strict, wires focus rings/chrome contrast guards, and adapts Codex grid columns on compact screens"
+	)
 end
 
 -- G145: PreferredTextSize scaling & scrollIntoViewOffset helpers.

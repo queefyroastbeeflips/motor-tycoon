@@ -56,6 +56,40 @@ local function panelLook(panel: Frame): UIStroke
 	return edge
 end
 
+local function chromeAccentColor(preferred: Color3, bg: Color3, fallback: Color3?): Color3
+	if UiKit.meetsChromeContrast(preferred, bg) then
+		return preferred
+	end
+	local pal = UiKit.PALETTE
+	for _, candidate in { fallback, pal.GOLD, pal.TEXT, pal.ON_GOLD, pal.INK } do
+		if candidate and UiKit.meetsChromeContrast(candidate, bg) then
+			return candidate
+		end
+	end
+	return pal.TEXT
+end
+
+local function wireFocusRing(button: GuiButton, stroke: UIStroke, restSync: (() -> ())?)
+	local function applyFocused(focused: boolean)
+		if focused then
+			local pal = UiKit.PALETTE
+			stroke.Enabled = true
+			stroke.Thickness = 3
+			stroke.Transparency = 0
+			stroke.Color = chromeAccentColor(pal.GOLD, button.BackgroundColor3, pal.TEXT)
+		elseif restSync then
+			restSync()
+		end
+	end
+	button.SelectionGained:Connect(function()
+		applyFocused(true)
+	end)
+	button.SelectionLost:Connect(function()
+		applyFocused(false)
+	end)
+	applyFocused(GuiService.SelectedObject == button)
+end
+
 -- Queued toast stack (G18: FIFO bounded queue, non-overlapping slots) ---------------------------
 do
 	local toastQueue: { HudPolish.ToastItem } = {}
@@ -227,6 +261,8 @@ title.Size = UDim2.new(1, -152, 0, 44)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextWrapped = true
+title.TextTruncate = Enum.TextTruncate.AtEnd
 title.TextColor3 = UiKit.PALETTE.GOLD
 title.TextScaled = true
 title.Font = Enum.Font.GothamBlack
@@ -244,6 +280,7 @@ shopCount.BackgroundColor3 = UiKit.PALETTE.CARD
 shopCount.TextColor3 = UiKit.PALETTE.MUTED
 shopCount.Font = F.BOLD
 shopCount.TextScaled = true
+shopCount.TextTruncate = Enum.TextTruncate.AtEnd
 shopCount.Text = ""
 shopCount.Visible = false
 shopCount.Parent = shopFrame
@@ -266,6 +303,16 @@ closeButton.TextColor3 = UiKit.PALETTE.TEXT
 closeButton.TextScaled = true
 closeButton.Font = F.BOLD
 closeButton.Parent = shopFrame
+local shopCloseStroke = Instance.new("UIStroke")
+shopCloseStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+shopCloseStroke.Parent = closeButton
+local function syncShopCloseStroke()
+	local pal = UiKit.PALETTE
+	shopCloseStroke.Thickness = 1.5
+	shopCloseStroke.Transparency = 0.35
+	shopCloseStroke.Color = chromeAccentColor(pal.MUTED, pal.RED, pal.TEXT)
+end
+wireFocusRing(closeButton, shopCloseStroke, syncShopCloseStroke)
 do
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(0, 8)
@@ -357,7 +404,7 @@ local function renderShop(shopId: string)
 	local function sy(px: number): number
 		return math.floor(px * tScale + 0.5)
 	end
-	local countW = math.max(88, UiKit.fontSize(72))
+	local countW = math.max(88, UiKit.fontSize(76))
 	local countH = math.max(28, UiKit.fontSize(14) + 12)
 	shopCount.Size = UDim2.fromOffset(countW, countH)
 	shopCount.Position = UDim2.new(1, -(56 + countW), 0, math.floor((52 - countH) / 2))
@@ -386,7 +433,7 @@ local function renderShop(shopId: string)
 		end
 	end
 
-	local visibleCatalog: { any } = {}
+	local visibleCatalog: { Shops.ShopItem } = {}
 	for _, item in shop.items do
 		if item.needsParts and ReplicatedStorage:GetAttribute("PartsActive") ~= true then
 			continue
@@ -438,6 +485,17 @@ local function renderShop(shopId: string)
 		chipPad.PaddingLeft = UDim.new(0, 6)
 		chipPad.PaddingRight = UDim.new(0, 6)
 		chipPad.Parent = chip
+		local chipStroke = Instance.new("UIStroke")
+		chipStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		chipStroke.Parent = chip
+		wireFocusRing(chip, chipStroke, function()
+			local current = UiKit.PALETTE
+			chipStroke.Thickness = if isSelected then 2 else 1
+			chipStroke.Transparency = if isSelected then 0 else 0.45
+			chipStroke.Color = if isSelected
+				then chromeAccentColor(current.GOLD, current.GOLD, current.TEXT)
+				else chromeAccentColor(current.MUTED, current.CARD, current.TEXT)
+		end)
 		local chipLimit = Instance.new("UITextSizeConstraint")
 		chipLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
 		chipLimit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -481,12 +539,29 @@ local function renderShop(shopId: string)
 		local unlockText = cardState.unlockRequirement
 		local iconKey = IconSheet.keyForShopItem(item.itemId, item.kind)
 
-		local rowHeight = ShopCardHelper.scaledRowHeight(
+		local baseRowHeight = ShopCardHelper.scaledRowHeight(
 			compact,
 			toolInfo ~= nil,
 			unlockText ~= nil,
 			shopMetrics.textScale
 		)
+		local rowHeight = if compact and tScale > 1
+			then math.max(
+				baseRowHeight,
+				if toolInfo ~= nil and unlockText ~= nil
+					then sy(158)
+					elseif toolInfo ~= nil or unlockText ~= nil then sy(134)
+					else sy(108)
+			)
+			elseif
+				not compact
+				and tScale > 1
+				and (toolInfo ~= nil or unlockText ~= nil)
+			then math.max(
+				baseRowHeight,
+				if toolInfo ~= nil and unlockText ~= nil then sy(126) else sy(104)
+			)
+			else baseRowHeight
 		local row = Instance.new("Frame")
 		row.Name = "ShopRow_" .. item.itemId
 		row.Size = UDim2.new(1, -6, 0, rowHeight)
@@ -528,9 +603,10 @@ local function renderShop(shopId: string)
 			label.Size = UDim2.new(1, textWidthOffset, 0, math.max(height, sy(height)))
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = currentPal.TEXT
+			label.TextWrapped = true
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.TextScaled = true
+			label.TextColor3 = currentPal.TEXT
 			label.Font = font
 			label.Parent = row
 			local limit = Instance.new("UITextSizeConstraint")
@@ -545,7 +621,7 @@ local function renderShop(shopId: string)
 		detail.TextColor3 = cardState.detailColor
 		detail.Text = string.format("%s  \u{00B7}  %s", cardState.priceText, cardState.ownedText)
 
-		local badgeW = math.max(88, sy(88))
+		local badgeW = if compact then math.min(math.max(80, sy(76)), 98) else math.max(88, sy(88))
 		local badgeH = math.max(22, sy(22))
 		local rarityBadge = Instance.new("Frame")
 		rarityBadge.Name = "RarityBadge"
@@ -561,15 +637,26 @@ local function renderShop(shopId: string)
 		rarityCorner.Parent = rarityBadge
 		local rarityStroke = Instance.new("UIStroke")
 		rarityStroke.Thickness = 1
-		rarityStroke.Color = cardState.rarity.color
+		rarityStroke.Color =
+			chromeAccentColor(cardState.rarity.color, ShopCardHelper.BADGE_BG, currentPal.GOLD)
 		rarityStroke.Transparency = if cardState.locked then 0.45 else 0.15
 		rarityStroke.Parent = rarityBadge
+		local rarityPad = Instance.new("UIPadding")
+		rarityPad.PaddingLeft = UDim.new(0, 4)
+		rarityPad.PaddingRight = UDim.new(0, 4)
+		rarityPad.Parent = rarityBadge
 		local rarityLabel = Instance.new("TextLabel")
 		rarityLabel.Size = UDim2.fromScale(1, 1)
 		rarityLabel.BackgroundTransparency = 1
 		rarityLabel.Font = F.BOLD
 		rarityLabel.TextScaled = true
-		rarityLabel.TextColor3 = cardState.rarity.color
+		rarityLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		rarityLabel.TextColor3 = if UiKit.meetsTextContrast(
+				cardState.rarity.color,
+				ShopCardHelper.BADGE_BG
+			)
+			then cardState.rarity.color
+			else currentPal.TEXT
 		rarityLabel.Text = string.upper(cardState.rarity.label)
 		rarityLabel.Parent = rarityBadge
 		local rarityLimit = Instance.new("UITextSizeConstraint")
@@ -598,18 +685,22 @@ local function renderShop(shopId: string)
 		kLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		kLimit.Parent = kindTag
 
-		local extraY = if compact then 46 else 70
+		local extraY = if compact then 48 else 70
 		if unlockText then
-			local req = line(extraY, 18, 14, F.BOLD)
+			local reqH = if tScale > 1 then 26 else 18
+			local req = line(extraY, reqH, 14, F.BOLD)
 			req.TextColor3 = currentPal.WARN_TEXT
 			req.Text = unlockText
 			if toolInfo then
-				local blurb = line(extraY + 19, 18, 14, F.REGULAR)
+				local blurbY = extraY + reqH + 2
+				local blurbH = if tScale > 1 then 28 else 18
+				local blurb = line(blurbY, blurbH, 14, F.REGULAR)
 				blurb.TextColor3 = currentPal.MUTED
 				blurb.Text = toolInfo.blurb
 			end
 		elseif toolInfo then
-			local blurb = line(extraY, 18, 14, F.REGULAR)
+			local blurbH = if tScale > 1 then 32 else 18
+			local blurb = line(extraY, blurbH, 14, F.REGULAR)
 			blurb.TextColor3 = currentPal.MUTED
 			blurb.Text = toolInfo.blurb
 		end
@@ -641,6 +732,16 @@ local function renderShop(shopId: string)
 			pinPad.PaddingLeft = UDim.new(0, 4)
 			pinPad.PaddingRight = UDim.new(0, 4)
 			pinPad.Parent = pin
+			local pinStroke = Instance.new("UIStroke")
+			pinStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			pinStroke.Parent = pin
+			wireFocusRing(pin, pinStroke, function()
+				pinStroke.Thickness = if isPinned then 2 else 1
+				pinStroke.Transparency = if isPinned then 0 else 0.45
+				pinStroke.Color = if isPinned
+					then chromeAccentColor(currentPal.GOLD, currentPal.GOLD, currentPal.TEXT)
+					else chromeAccentColor(currentPal.MUTED, currentPal.TRACK, currentPal.TEXT)
+			end)
 			local pinLimit = Instance.new("UITextSizeConstraint")
 			pinLimit.MaxTextSize = math.max(14, UiKit.fontSize(14))
 			pinLimit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -687,14 +788,27 @@ local function renderShop(shopId: string)
 			buy.BackgroundColor3 = btnState.backgroundColor
 			buy.TextColor3 = btnState.textColor
 			buy.AutoButtonColor = btnState.autoButtonColor
-			buyStroke.Enabled = btnState.borderThickness > 0 and btnState.borderColor ~= nil
-			buyStroke.Thickness = btnState.borderThickness
-			if btnState.borderColor then
-				buyStroke.Color = btnState.borderColor
+			if GuiService.SelectedObject == buy then
+				local pal = UiKit.PALETTE
+				buyStroke.Enabled = true
+				buyStroke.Thickness = 3
+				buyStroke.Transparency = 0
+				buyStroke.Color = chromeAccentColor(pal.GOLD, btnState.backgroundColor, pal.TEXT)
+			else
+				buyStroke.Enabled = btnState.borderThickness > 0 and btnState.borderColor ~= nil
+				buyStroke.Thickness = btnState.borderThickness
+				buyStroke.Transparency = 0
+				if btnState.borderColor then
+					buyStroke.Color = chromeAccentColor(
+						btnState.borderColor,
+						btnState.backgroundColor,
+						UiKit.PALETTE.TEXT
+					)
+				end
 			end
 		end
+		wireFocusRing(buy, buyStroke, syncBuyButton)
 		table.insert(buySyncs, syncBuyButton)
-		syncBuyButton()
 		if cardState.locked then
 			UiKit.wireFeedback(buy, "error")
 		elseif cardState.canPurchase then
@@ -732,7 +846,7 @@ local function renderShop(shopId: string)
 		ecCorner.Parent = emptyCard
 		local ecStroke = Instance.new("UIStroke")
 		ecStroke.Thickness = 1
-		ecStroke.Color = pal.GOLD
+		ecStroke.Color = chromeAccentColor(pal.GOLD, pal.CARD, pal.TEXT)
 		ecStroke.Transparency = 0.35
 		ecStroke.Parent = emptyCard
 		local ecLabel = Instance.new("TextLabel")
@@ -740,6 +854,7 @@ local function renderShop(shopId: string)
 		ecLabel.Size = UDim2.new(1, -24, 0, 44)
 		ecLabel.BackgroundTransparency = 1
 		ecLabel.TextWrapped = true
+		ecLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		ecLabel.TextScaled = true
 		ecLabel.TextXAlignment = Enum.TextXAlignment.Left
 		ecLabel.Font = F.BODY
@@ -752,13 +867,13 @@ local function renderShop(shopId: string)
 		ecLimit.Parent = ecLabel
 		if shopMetrics.textScale > 1 then
 			ecLimit.MaxTextSize = math.max(15, UiKit.fontSize(15))
-			ecLabel.Size = UDim2.new(1, -24, 0, math.floor(44 * shopMetrics.textScale + 0.5))
+			ecLabel.Size = UDim2.new(1, -24, 0, math.floor(48 * shopMetrics.textScale + 0.5))
 			emptyCard.Size = UDim2.new(
 				1,
 				-6,
 				0,
 				math.floor(
-					(if activeShopFilter ~= "all" then 120 else 76) * shopMetrics.textScale + 0.5
+					(if activeShopFilter ~= "all" then 128 else 80) * shopMetrics.textScale + 0.5
 				)
 			)
 		end
@@ -774,11 +889,21 @@ local function renderShop(shopId: string)
 			resetBtn.Font = F.BOLD
 			resetBtn.TextScaled = true
 			resetBtn.TextWrapped = true
+			resetBtn.TextTruncate = Enum.TextTruncate.AtEnd
 			resetBtn.Text = Strings.t("SHOP_FILTER_RESET")
 			resetBtn.Parent = emptyCard
 			local rc = Instance.new("UICorner")
 			rc.CornerRadius = UDim.new(0, 8)
 			rc.Parent = resetBtn
+			local resetStroke = Instance.new("UIStroke")
+			resetStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			resetStroke.Parent = resetBtn
+			wireFocusRing(resetBtn, resetStroke, function()
+				local current = UiKit.PALETTE
+				resetStroke.Thickness = 1.5
+				resetStroke.Transparency = 0.25
+				resetStroke.Color = chromeAccentColor(current.ON_GOLD, current.GOLD, current.INK)
+			end)
 			local rLimit = Instance.new("UITextSizeConstraint")
 			rLimit.MaxTextSize = 14
 			rLimit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -894,6 +1019,13 @@ local function applyShopPalette()
 	shopCount.TextColor3 = pal.MUTED
 	closeButton.BackgroundColor3 = pal.RED
 	closeButton.TextColor3 = pal.TEXT
+	if GuiService.SelectedObject == closeButton then
+		shopCloseStroke.Thickness = 3
+		shopCloseStroke.Transparency = 0
+		shopCloseStroke.Color = chromeAccentColor(pal.GOLD, pal.RED, pal.TEXT)
+	else
+		syncShopCloseStroke()
+	end
 	if shopFrame.Visible and currentShop then
 		renderShop(currentShop)
 	end
@@ -1254,12 +1386,21 @@ yardList.Position = UDim2.fromOffset(8, 52)
 yardList.Size = UDim2.new(1, -16, 1, -60)
 local yardTitle = Instance.new("TextLabel")
 local yardClose = Instance.new("TextButton")
+local yardCloseStroke = Instance.new("UIStroke")
+local function syncYardCloseStroke()
+	local pal = UiKit.PALETTE
+	yardCloseStroke.Thickness = 1.5
+	yardCloseStroke.Transparency = 0.35
+	yardCloseStroke.Color = chromeAccentColor(pal.MUTED, pal.RED, pal.TEXT)
+end
 do
 	yardTitle.Name = "YardTitle"
-	yardTitle.Position = UDim2.fromOffset(12, 8)
-	yardTitle.Size = UDim2.new(1, -64, 0, 32)
+	yardTitle.Position = UDim2.fromOffset(12, 6)
+	yardTitle.Size = UDim2.new(1, -64, 0, math.max(36, UiKit.fontSize(20) + 10))
 	yardTitle.BackgroundTransparency = 1
 	yardTitle.TextXAlignment = Enum.TextXAlignment.Left
+	yardTitle.TextWrapped = true
+	yardTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	yardTitle.TextColor3 = UiKit.PALETTE.GOLD
 	yardTitle.Font = F.BOLD
 	yardTitle.TextScaled = true
@@ -1276,6 +1417,7 @@ do
 	yardClose.Text = Strings.t("CLOSE")
 	yardClose.TextColor3 = UiKit.PALETTE.TEXT
 	yardClose.TextScaled = true
+	yardClose.TextTruncate = Enum.TextTruncate.AtEnd
 	yardClose.Font = F.BOLD
 	yardClose.Parent = yardPanel
 	local closeRound = Instance.new("UICorner")
@@ -1285,6 +1427,9 @@ do
 	closeLimit.MaxTextSize = 22
 	closeLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	closeLimit.Parent = yardClose
+	yardCloseStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	yardCloseStroke.Parent = yardClose
+	wireFocusRing(yardClose, yardCloseStroke, syncYardCloseStroke)
 	UiKit.wireFeedback(yardClose, "click")
 	yardClose.Activated:Connect(function()
 		yardPanel.Visible = false
@@ -1319,6 +1464,8 @@ placeHint.BackgroundTransparency = 1
 placeHint.TextColor3 = UiKit.PALETTE.TEXT
 placeHint.TextStrokeTransparency = 0.5
 placeHint.TextScaled = true
+placeHint.TextWrapped = true
+placeHint.TextTruncate = Enum.TextTruncate.AtEnd
 placeHint.Font = F.BODY
 placeHint.Text = Strings.t("YARD_PLACE_MOUSE")
 placeHint.Parent = placeBar
@@ -1329,6 +1476,7 @@ do
 	phLimit.Parent = placeHint
 end
 
+local barButtonStrokes: { { button: TextButton, stroke: UIStroke } } = {}
 local function barButton(text: string, x: number, color: Color3): TextButton
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.fromOffset(100, 48)
@@ -1337,8 +1485,27 @@ local function barButton(text: string, x: number, color: Color3): TextButton
 	b.Text = text
 	b.TextColor3 = UiKit.PALETTE.TEXT
 	b.TextScaled = true
+	b.TextWrapped = true
+	b.TextTruncate = Enum.TextTruncate.AtEnd
 	b.Font = F.BOLD
 	b.Parent = placeBar
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(0, 8)
+	bc.Parent = b
+	local bp = Instance.new("UIPadding")
+	bp.PaddingLeft = UDim.new(0, 4)
+	bp.PaddingRight = UDim.new(0, 4)
+	bp.Parent = b
+	local bStroke = Instance.new("UIStroke")
+	bStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	bStroke.Parent = b
+	wireFocusRing(b, bStroke, function()
+		local pal = UiKit.PALETTE
+		bStroke.Thickness = 1.5
+		bStroke.Transparency = 0.35
+		bStroke.Color = chromeAccentColor(pal.MUTED, b.BackgroundColor3, pal.TEXT)
+	end)
+	table.insert(barButtonStrokes, { button = b, stroke = bStroke })
 	local bl = Instance.new("UITextSizeConstraint")
 	bl.MaxTextSize = 16
 	bl.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -1437,7 +1604,10 @@ local function refreshYardList()
 	end
 	local placeButtons: { TextButton } = {}
 	local any = false
-	local yardRowH = math.max(48, UiKit.fontSize(34) + 14)
+	local tScale = UiKit.textScale()
+	local placeW = math.max(92, UiKit.fontSize(70))
+	local placeH = math.max(44, math.floor(44 * tScale + 0.5))
+	local yardRowH = math.max(52, placeH + 10, UiKit.fontSize(34) + 16)
 	for machineId, count in unplaced do
 		any = true
 		local def = Machines[machineId]
@@ -1445,11 +1615,21 @@ local function refreshYardList()
 		row.Size = UDim2.new(1, -6, 0, yardRowH)
 		row.BackgroundColor3 = pal.CARD
 		row.Parent = yardList
+		local rowCorner = Instance.new("UICorner")
+		rowCorner.CornerRadius = UDim.new(0, 8)
+		rowCorner.Parent = row
+		local rowStroke = Instance.new("UIStroke")
+		rowStroke.Thickness = 1
+		rowStroke.Transparency = 0.6
+		rowStroke.Color = chromeAccentColor(pal.MUTED, pal.CARD, pal.TEXT)
+		rowStroke.Parent = row
 		local name = Instance.new("TextLabel")
-		name.Size = UDim2.new(1, -110, 1, 0)
+		name.Size = UDim2.new(1, -(placeW + 18), 1, 0)
 		name.Position = UDim2.fromOffset(8, 0)
 		name.BackgroundTransparency = 1
 		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextWrapped = true
+		name.TextTruncate = Enum.TextTruncate.AtEnd
 		name.TextColor3 = pal.TEXT
 		name.TextScaled = true
 		name.Font = F.BOLD
@@ -1460,14 +1640,32 @@ local function refreshYardList()
 		name.Text = string.format("%s x%d", def and def.displayName or machineId, count)
 		name.Parent = row
 		local place = Instance.new("TextButton")
-		place.Size = UDim2.fromOffset(92, 44)
-		place.Position = UDim2.new(1, -98, 0, math.max(2, math.floor((yardRowH - 44) / 2)))
+		place.AnchorPoint = Vector2.new(0, 0.5)
+		place.Size = UDim2.fromOffset(placeW, placeH)
+		place.Position = UDim2.new(1, -(placeW + 6), 0.5, 0)
 		place.BackgroundColor3 = pal.GREEN
 		place.Text = Strings.t("YARD_PLACE_BTN")
 		place.TextColor3 = pal.TEXT
 		place.TextScaled = true
+		place.TextWrapped = true
+		place.TextTruncate = Enum.TextTruncate.AtEnd
 		place.Font = F.BOLD
 		place.Parent = row
+		local pCorner = Instance.new("UICorner")
+		pCorner.CornerRadius = UDim.new(0, 8)
+		pCorner.Parent = place
+		local pPad = Instance.new("UIPadding")
+		pPad.PaddingLeft = UDim.new(0, 4)
+		pPad.PaddingRight = UDim.new(0, 4)
+		pPad.Parent = place
+		local placeStroke = Instance.new("UIStroke")
+		placeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		placeStroke.Parent = place
+		wireFocusRing(place, placeStroke, function()
+			placeStroke.Thickness = 1.5
+			placeStroke.Transparency = 0.25
+			placeStroke.Color = chromeAccentColor(pal.SUCCESS_TEXT, pal.GREEN, pal.GOLD)
+		end)
 		local pLimit = Instance.new("UITextSizeConstraint")
 		pLimit.MaxTextSize = math.max(16, UiKit.fontSize(16))
 		pLimit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -1480,14 +1678,15 @@ local function refreshYardList()
 			stopPlacing()
 			local w, d = Yard.footprint(def.footprint, 0)
 			placing = { machineId = machineId, rot = 0, w = w, d = d, cx = 0, cz = 0 }
-			ghost = Instance.new("Part")
-			ghost.Name = "PlacementGhost"
-			ghost.Anchored = true
-			ghost.CanCollide = false
-			ghost.CanQuery = false
-			ghost.Transparency = 0.5
-			ghost.Material = Enum.Material.Neon
-			ghost.Parent = Workspace
+			local nextGhost = Instance.new("Part")
+			nextGhost.Name = "PlacementGhost"
+			nextGhost.Anchored = true
+			nextGhost.CanCollide = false
+			nextGhost.CanQuery = false
+			nextGhost.Transparency = 0.5
+			nextGhost.Material = Enum.Material.Neon
+			nextGhost.Parent = Workspace
+			ghost = nextGhost
 			yardPanel.Visible = false
 			placeBar.Visible = true
 			beginPlacing()
@@ -1496,7 +1695,8 @@ local function refreshYardList()
 	end
 	if not any then
 		local empty = Instance.new("TextLabel")
-		empty.Size = UDim2.new(1, -6, 0, 60)
+		empty.Size = UDim2.new(1, -6, 0, math.max(60, math.floor(64 * tScale + 0.5)))
+		empty.AutomaticSize = Enum.AutomaticSize.Y
 		empty.BackgroundTransparency = 1
 		empty.TextColor3 = pal.MUTED
 		empty.TextWrapped = true
@@ -1537,7 +1737,7 @@ yardPulse.Thickness = 4
 yardPulse.Enabled = false
 yardPulse.Parent = yardButton
 
-UiKit.onPaletteChanged(function()
+local function applyYardPalette()
 	local pal = UiKit.PALETTE
 	yardButton.BackgroundColor3 = pal.GREEN
 	yardButton.TextColor3 = pal.TEXT
@@ -1546,6 +1746,13 @@ UiKit.onPaletteChanged(function()
 	yardTitle.TextColor3 = pal.GOLD
 	yardClose.BackgroundColor3 = pal.RED
 	yardClose.TextColor3 = pal.TEXT
+	if GuiService.SelectedObject == yardClose then
+		yardCloseStroke.Thickness = 3
+		yardCloseStroke.Transparency = 0
+		yardCloseStroke.Color = chromeAccentColor(pal.GOLD, pal.RED, pal.TEXT)
+	else
+		syncYardCloseStroke()
+	end
 	yardPulse.Color = pal.GOLD
 	rotateButton.BackgroundColor3 = pal.BLUE
 	rotateButton.TextColor3 = pal.TEXT
@@ -1553,8 +1760,22 @@ UiKit.onPaletteChanged(function()
 	cancelButton.TextColor3 = pal.TEXT
 	confirmButton.BackgroundColor3 = pal.GREEN
 	confirmButton.TextColor3 = pal.TEXT
+	for _, entry in barButtonStrokes do
+		if GuiService.SelectedObject == entry.button then
+			entry.stroke.Thickness = 3
+			entry.stroke.Transparency = 0
+			entry.stroke.Color =
+				chromeAccentColor(pal.GOLD, entry.button.BackgroundColor3, pal.TEXT)
+		else
+			entry.stroke.Thickness = 1.5
+			entry.stroke.Transparency = 0.35
+			entry.stroke.Color =
+				chromeAccentColor(pal.MUTED, entry.button.BackgroundColor3, pal.TEXT)
+		end
+	end
 	refreshYardList()
-end)
+end
+UiKit.onPaletteChanged(applyYardPalette)
 RunService.RenderStepped:Connect(function()
 	local index = player:GetAttribute("GoalIndex")
 	local def = if typeof(index) == "number" then Objectives[index] else nil
@@ -1587,9 +1808,16 @@ local function takenCells(plot: Model): { [string]: boolean }
 		if machineId then
 			local cx, cz = inst:GetAttribute("Cx"), inst:GetAttribute("Cz")
 			local w, d = inst:GetAttribute("W"), inst:GetAttribute("D")
-			for x = cx, cx + w - 1 do
-				for z = cz, cz + d - 1 do
-					cells[x .. "," .. z] = true
+			if
+				typeof(cx) == "number"
+				and typeof(cz) == "number"
+				and typeof(w) == "number"
+				and typeof(d) == "number"
+			then
+				for x = cx, cx + w - 1 do
+					for z = cz, cz + d - 1 do
+						cells[x .. "," .. z] = true
+					end
 				end
 			end
 		end
@@ -1639,7 +1867,11 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local camera = Workspace.CurrentCamera
-	local origin = plot:GetAttribute("Origin") :: Vector3
+	local originAttr = plot:GetAttribute("Origin")
+	if not camera or typeof(originAttr) ~= "Vector3" then
+		return
+	end
+	local origin = originAttr
 	local mode = inputMode()
 	local ray
 	if mode == "mouse" then
@@ -1673,8 +1905,9 @@ RunService.RenderStepped:Connect(function()
 	placeHint.TextColor3 = if outside then pal.WARN_TEXT else pal.TEXT
 	placeHint.BackgroundColor3 = pal.INK
 	placeHint.BackgroundTransparency = if outside then 0.15 else 1
-	placeHint.Size = UDim2.new(1, 120, 0, 26)
-	placeHint.Position = UDim2.fromOffset(-60, -30)
+	local hintH = math.max(26, UiKit.fontSize(16) * 2 + 6)
+	placeHint.Size = UDim2.new(1, 20, 0, hintH)
+	placeHint.Position = UDim2.fromOffset(-10, -(hintH + 4))
 	if math.abs(ray.Direction.Y) < 1e-4 then
 		return
 	end
@@ -1748,6 +1981,8 @@ contractTitle.Size = UDim2.new(1, -60, 0, 44)
 contractTitle.Position = UDim2.fromOffset(12, 4)
 contractTitle.BackgroundTransparency = 1
 contractTitle.TextXAlignment = Enum.TextXAlignment.Left
+contractTitle.TextWrapped = true
+contractTitle.TextTruncate = Enum.TextTruncate.AtEnd
 contractTitle.TextColor3 = UiKit.PALETTE.GOLD
 contractTitle.TextScaled = true
 contractTitle.Font = F.TITLE
@@ -1766,8 +2001,16 @@ contractClose.BackgroundColor3 = UiKit.PALETTE.RED
 contractClose.Text = "X"
 contractClose.TextColor3 = UiKit.PALETTE.TEXT
 contractClose.TextScaled = true
+contractClose.TextTruncate = Enum.TextTruncate.AtEnd
 contractClose.Font = F.BOLD
 contractClose.Parent = contractFrame
+local contractCloseStroke = Instance.new("UIStroke")
+local function syncContractCloseStroke()
+	local pal = UiKit.PALETTE
+	contractCloseStroke.Thickness = 1.5
+	contractCloseStroke.Transparency = 0.35
+	contractCloseStroke.Color = chromeAccentColor(pal.MUTED, pal.RED, pal.TEXT)
+end
 do
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(0, 8)
@@ -1776,6 +2019,9 @@ do
 	limit.MaxTextSize = 22
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = contractClose
+	contractCloseStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	contractCloseStroke.Parent = contractClose
+	wireFocusRing(contractClose, contractCloseStroke, syncContractCloseStroke)
 end
 UiKit.wireFeedback(contractClose, "click")
 contractClose.Activated:Connect(function()
@@ -1831,7 +2077,7 @@ local function renderContracts()
 		ecCorner.Parent = emptyCard
 		local ecStroke = Instance.new("UIStroke")
 		ecStroke.Thickness = 1
-		ecStroke.Color = pal.GOLD
+		ecStroke.Color = chromeAccentColor(pal.GOLD, pal.CARD, pal.TEXT)
 		ecStroke.Transparency = 0.4
 		ecStroke.Parent = emptyCard
 		local ecPad = Instance.new("UIPadding")
@@ -1862,7 +2108,7 @@ local function renderContracts()
 	local elapsed = math.floor(os.clock() - contractStamp)
 	local deliverW = math.max(110, UiKit.fontSize(84))
 	local deliverH = math.max(56, sy(56))
-	local rowH = math.max(78, sy(80))
+	local rowH = if tScale > 1 then math.max(80, sy(104)) else math.max(78, sy(80))
 	for index, row in contractRows do
 		local def = Materials[row.materialId]
 		local have = player:GetAttribute("Inv_" .. row.materialId)
@@ -1877,6 +2123,11 @@ local function renderContracts()
 		local frameCorner = Instance.new("UICorner")
 		frameCorner.CornerRadius = UDim.new(0, 8)
 		frameCorner.Parent = frame
+		local frameStroke = Instance.new("UIStroke")
+		frameStroke.Thickness = 1
+		frameStroke.Transparency = 0.55
+		frameStroke.Color = chromeAccentColor(pal.GOLD, pal.CARD, pal.TEXT)
+		frameStroke.Parent = frame
 
 		-- What is wanted, what it pays, then how far along you are.
 		local function line(y: number, height: number, size: number, font: Enum.Font): TextLabel
@@ -1885,6 +2136,7 @@ local function renderContracts()
 			label.Size = UDim2.new(1, -(deliverW + 28), 0, math.max(height, sy(height)))
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.TextWrapped = true
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.TextColor3 = pal.TEXT
 			label.TextScaled = true
@@ -1897,12 +2149,13 @@ local function renderContracts()
 			limit.Parent = label
 			return label
 		end
-		line(8, 22, 17, F.BOLD).Text =
+		line(if tScale > 1 then 6 else 8, if tScale > 1 then 32 else 22, 17, F.BOLD).Text =
 			string.format("%d x %s", row.qty, if def then def.displayName else row.materialId)
-		local pay = line(32, 20, 17, F.TITLE)
+		local pay = line(if tScale > 1 then 40 else 32, 20, 17, F.TITLE)
 		pay.TextColor3 = pal.GOLD
 		pay.Text = "$" .. row.reward
-		local sub = line(54, 18, 14, F.REGULAR)
+		local sub =
+			line(if tScale > 1 then 62 else 54, if tScale > 1 then 32 else 18, 14, F.REGULAR)
 		sub.TextColor3 = pal.MUTED
 		sub.Text = string.format("You have %d  |  %s left", haveNumber, formatTime(left))
 		if left <= 0 then
@@ -1937,6 +2190,9 @@ local function renderContracts()
 		deliverLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
 		deliverLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		deliverLimit.Parent = deliver
+		local deliverStroke = Instance.new("UIStroke")
+		deliverStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		deliverStroke.Parent = deliver
 		if keep == deliver.Name then
 			GuiService.SelectedObject = deliver
 		end
@@ -1951,6 +2207,17 @@ local function renderContracts()
 			deliver.AutoButtonColor = false
 			UiKit.wireFeedback(deliver, "error")
 		end
+		wireFocusRing(deliver, deliverStroke, function()
+			if canDeliver and left > 0 then
+				deliverStroke.Thickness = 1.5
+				deliverStroke.Transparency = 0.2
+				deliverStroke.Color = chromeAccentColor(pal.SUCCESS_TEXT, pal.GREEN, pal.GOLD)
+			else
+				deliverStroke.Thickness = 1
+				deliverStroke.Transparency = 0.5
+				deliverStroke.Color = chromeAccentColor(pal.MUTED, pal.DISABLED, pal.TEXT)
+			end
+		end)
 		table.insert(deliverButtons, deliver)
 	end
 	contractClose.NextSelectionUp = contractClose
@@ -1965,17 +2232,25 @@ local function renderContracts()
 	end
 end
 
-UiKit.onPaletteChanged(function()
+local function applyContractPalette()
 	local pal = UiKit.PALETTE
 	contractFrame.BackgroundColor3 = pal.INK
 	contractStroke.Color = pal.GOLD
 	contractTitle.TextColor3 = pal.GOLD
 	contractClose.BackgroundColor3 = pal.RED
 	contractClose.TextColor3 = pal.TEXT
+	if GuiService.SelectedObject == contractClose then
+		contractCloseStroke.Thickness = 3
+		contractCloseStroke.Transparency = 0
+		contractCloseStroke.Color = chromeAccentColor(pal.GOLD, pal.RED, pal.TEXT)
+	else
+		syncContractCloseStroke()
+	end
 	if contractFrame.Visible then
 		renderContracts()
 	end
-end)
+end
+UiKit.onPaletteChanged(applyContractPalette)
 
 Remotes.get("ContractState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) ~= "table" then
@@ -2077,8 +2352,16 @@ codexClose.BackgroundColor3 = UiKit.PALETTE.RED
 codexClose.Text = Strings.t("CLOSE")
 codexClose.TextColor3 = UiKit.PALETTE.TEXT
 codexClose.TextScaled = true
+codexClose.TextTruncate = Enum.TextTruncate.AtEnd
 codexClose.Font = F.BOLD
 codexClose.Parent = codexFrame
+local codexCloseStroke = Instance.new("UIStroke")
+local function syncCodexCloseStroke()
+	local pal = UiKit.PALETTE
+	codexCloseStroke.Thickness = 1.5
+	codexCloseStroke.Transparency = 0.35
+	codexCloseStroke.Color = chromeAccentColor(pal.MUTED, pal.RED, pal.TEXT)
+end
 do
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(0, 8)
@@ -2087,6 +2370,9 @@ do
 	limit.MaxTextSize = 22
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = codexClose
+	codexCloseStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	codexCloseStroke.Parent = codexClose
+	wireFocusRing(codexClose, codexCloseStroke, syncCodexCloseStroke)
 end
 UiKit.wireFeedback(codexClose, "click")
 codexClose.Activated:Connect(function()
@@ -2123,8 +2409,35 @@ codexTabLayout.Padding = UDim.new(0, 3)
 codexTabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexTabLayout.Parent = codexTabRow
 local codexTabButtons: { [string]: TextButton } = {}
+local codexTabStrokes: { [string]: UIStroke } = {}
 local codexTabList: { TextButton } = {}
 local renderCodex: () -> () = function() end
+local function syncCodexTabVisual(key: string)
+	local b = codexTabButtons[key]
+	local st = codexTabStrokes[key]
+	if not b then
+		return
+	end
+	local pal = UiKit.PALETTE
+	local active = key == codexTab
+	b.BackgroundColor3 = if active then pal.ROW_ACTIVE else pal.CARD
+	b.TextColor3 = if active then pal.GOLD else pal.TEXT
+	if st then
+		if GuiService.SelectedObject == b then
+			st.Thickness = 3
+			st.Transparency = 0
+			st.Color = chromeAccentColor(pal.GOLD, b.BackgroundColor3, pal.TEXT)
+		elseif active then
+			st.Thickness = 2
+			st.Transparency = 0
+			st.Color = chromeAccentColor(pal.GOLD, pal.ROW_ACTIVE, pal.TEXT)
+		else
+			st.Thickness = 1
+			st.Transparency = 0.5
+			st.Color = chromeAccentColor(pal.MUTED, pal.CARD, pal.TEXT)
+		end
+	end
+end
 do
 	local tabs = { { key = "all", label = Strings.t("CODEX_TAB_ALL") } }
 	for _, group in CodexConfig.GROUPS do
@@ -2138,17 +2451,30 @@ do
 		b.BackgroundColor3 = UiKit.PALETTE.CARD
 		b.TextColor3 = UiKit.PALETTE.TEXT
 		b.TextScaled = true
+		b.TextWrapped = true
+		b.TextTruncate = Enum.TextTruncate.AtEnd
 		b.Font = F.BOLD
 		b.Text = tab.label
 		b.Parent = codexTabRow
 		Instance.new("UICorner").Parent = b
+		local tPad = Instance.new("UIPadding")
+		tPad.PaddingLeft = UDim.new(0, 4)
+		tPad.PaddingRight = UDim.new(0, 4)
+		tPad.Parent = b
+		local tStroke = Instance.new("UIStroke")
+		tStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		tStroke.Parent = b
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 14
 		limit.MinTextSize = UiKit.MIN_BODY_TEXT
 		limit.Parent = b
 		UiKit.wireFeedback(b, "toggle")
 		codexTabButtons[tab.key] = b
+		codexTabStrokes[tab.key] = tStroke
 		table.insert(codexTabList, b)
+		wireFocusRing(b, tStroke, function()
+			syncCodexTabVisual(tab.key)
+		end)
 		b.Activated:Connect(function()
 			codexTab = tab.key
 			renderCodex()
@@ -2164,6 +2490,7 @@ do
 	codexFlavorLine.Size = UDim2.new(1, -20, 0, 40)
 	codexFlavorLine.BackgroundTransparency = 1
 	codexFlavorLine.TextWrapped = true
+	codexFlavorLine.TextTruncate = Enum.TextTruncate.AtEnd
 	codexFlavorLine.TextScaled = true
 	codexFlavorLine.TextXAlignment = Enum.TextXAlignment.Left
 	codexFlavorLine.Font = F.REGULAR
@@ -2198,16 +2525,22 @@ end
 
 renderCodex = function()
 	local pal = UiKit.PALETTE
-	for key, b in codexTabButtons do
-		local active = key == codexTab
-		b.BackgroundColor3 = if active then pal.ROW_ACTIVE else pal.CARD
-		b.TextColor3 = if active then pal.GOLD else pal.TEXT
+	local selected = GuiService.SelectedObject
+	local keepTile = if selected and selected:IsDescendantOf(codexScroll)
+		then selected.Name
+		else nil
+	for key in codexTabButtons do
+		syncCodexTabVisual(key)
 	end
 	for _, child in codexScroll:GetChildren() do
-		if not child:IsA("UIListLayout") then
+		if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
 			child:Destroy()
 		end
 	end
+	local cam = Workspace.CurrentCamera
+	local viewportX = if cam then cam.ViewportSize.X else 1920
+	local compact = IconSheet.isCompactCard(viewportX)
+	local cols = if compact then 2 else 3
 	local codexTileButtons: { TextButton } = {}
 	for order, group in CodexConfig.GROUPS do
 		if codexTab ~= "all" and group.key ~= codexTab then
@@ -2223,8 +2556,11 @@ renderCodex = function()
 		local header = Instance.new("TextLabel")
 		header.LayoutOrder = order * 2 - 1
 		header.Size = UDim2.new(1, -8, 0, headerH)
+		header.AutomaticSize = Enum.AutomaticSize.Y
 		header.BackgroundTransparency = 1
 		header.TextXAlignment = Enum.TextXAlignment.Left
+		header.TextWrapped = true
+		header.TextTruncate = Enum.TextTruncate.AtEnd
 		header.TextColor3 = pal.GOLD
 		header.Font = F.BOLD
 		header.TextScaled = true
@@ -2243,14 +2579,14 @@ renderCodex = function()
 		hLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		hLimit.Parent = header
 
-		local cellH = math.max(46, UiKit.fontSize(34) + 12)
+		local cellH = math.max(52, UiKit.fontSize(38) + 16)
 		local grid = Instance.new("Frame")
 		grid.LayoutOrder = order * 2
 		grid.BackgroundTransparency = 1
-		grid.Size = UDim2.new(1, -8, 0, math.ceil(#group.ids / 3) * (cellH + 6))
+		grid.Size = UDim2.new(1, -8, 0, math.ceil(#group.ids / cols) * (cellH + 6))
 		grid.Parent = codexScroll
 		local cells = Instance.new("UIGridLayout")
-		cells.CellSize = UDim2.new(0.333, -6, 0, cellH)
+		cells.CellSize = UDim2.new(1 / cols, -6, 0, cellH)
 		cells.CellPadding = UDim2.fromOffset(6, 6)
 		cells.Parent = grid
 		for _, id in group.ids do
@@ -2261,6 +2597,8 @@ renderCodex = function()
 			tile.BackgroundColor3 = if found then pal.GREEN else pal.CARD
 			tile.TextColor3 = if found then pal.TEXT else pal.MUTED
 			tile.TextScaled = true
+			tile.TextWrapped = true
+			tile.TextTruncate = Enum.TextTruncate.AtEnd
 			tile.Font = F.BODY
 			local hint = CodexConfig.CONDITIONS[id]
 			tile.Text = if found then codexName(id) elseif hint then "??? " .. hint else "???"
@@ -2276,6 +2614,29 @@ renderCodex = function()
 				end
 			end)
 			Instance.new("UICorner").Parent = tile
+			local tilePad = Instance.new("UIPadding")
+			tilePad.PaddingLeft = UDim.new(0, 4)
+			tilePad.PaddingRight = UDim.new(0, 4)
+			tilePad.PaddingTop = UDim.new(0, 2)
+			tilePad.PaddingBottom = UDim.new(0, 2)
+			tilePad.Parent = tile
+			local tileStroke = Instance.new("UIStroke")
+			tileStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			tileStroke.Parent = tile
+			if keepTile == tile.Name then
+				GuiService.SelectedObject = tile
+			end
+			wireFocusRing(tile, tileStroke, function()
+				if found then
+					tileStroke.Thickness = 1.5
+					tileStroke.Transparency = 0.15
+					tileStroke.Color = chromeAccentColor(pal.SUCCESS_TEXT, pal.GREEN, pal.GOLD)
+				else
+					tileStroke.Thickness = 1
+					tileStroke.Transparency = 0.55
+					tileStroke.Color = chromeAccentColor(pal.MUTED, pal.CARD, pal.TEXT)
+				end
+			end)
 			local limit = Instance.new("UITextSizeConstraint")
 			limit.MaxTextSize = math.max(15, UiKit.fontSize(15))
 			limit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -2297,11 +2658,11 @@ renderCodex = function()
 	codexClose.NextSelectionLeft = codexTabList[#codexTabList] or codexClose
 	codexClose.NextSelectionDown = firstTile or codexTabList[1] or codexClose
 	for idx, tBtn in codexTileButtons do
-		tBtn.NextSelectionUp = if idx > 3
-			then codexTileButtons[idx - 3]
+		tBtn.NextSelectionUp = if idx > cols
+			then codexTileButtons[idx - cols]
 			else (codexTabButtons[codexTab] or codexTabList[1] or codexClose)
-		tBtn.NextSelectionDown = if idx + 3 <= #codexTileButtons
-			then codexTileButtons[idx + 3]
+		tBtn.NextSelectionDown = if idx + cols <= #codexTileButtons
+			then codexTileButtons[idx + cols]
 			else tBtn
 		tBtn.NextSelectionLeft = if idx > 1 then codexTileButtons[idx - 1] else codexClose
 		tBtn.NextSelectionRight = if idx < #codexTileButtons
@@ -2310,23 +2671,29 @@ renderCodex = function()
 	end
 end
 
-UiKit.onPaletteChanged(function()
+local function applyCodexPalette()
 	local pal = UiKit.PALETTE
 	codexFrame.BackgroundColor3 = pal.INK
 	codexStroke.Color = pal.GOLD
 	codexClose.BackgroundColor3 = pal.RED
 	codexClose.TextColor3 = pal.TEXT
+	if GuiService.SelectedObject == codexClose then
+		codexCloseStroke.Thickness = 3
+		codexCloseStroke.Transparency = 0
+		codexCloseStroke.Color = chromeAccentColor(pal.GOLD, pal.RED, pal.TEXT)
+	else
+		syncCodexCloseStroke()
+	end
 	codexFlavorLine.TextColor3 = pal.MUTED
 	if codexFrame.Visible then
 		renderCodex()
 	else
-		for key, b in codexTabButtons do
-			local active = key == codexTab
-			b.BackgroundColor3 = if active then pal.ROW_ACTIVE else pal.CARD
-			b.TextColor3 = if active then pal.GOLD else pal.TEXT
+		for key in codexTabButtons do
+			syncCodexTabVisual(key)
 		end
 	end
-end)
+end
+UiKit.onPaletteChanged(applyCodexPalette)
 
 Remotes.get("CodexState").OnClientEvent:Connect(function(state: unknown)
 	if typeof(state) ~= "table" then
@@ -2810,6 +3177,12 @@ do
 		if contractFrame.Visible then
 			renderContracts()
 		end
+		if codexFrame.Visible then
+			renderCodex()
+		end
+		if yardPanel.Visible then
+			refreshYardList()
+		end
 	end
 	UiKit.wireFeedback(hudToggle, "toggle")
 	hudToggle.Activated:Connect(function()
@@ -2858,6 +3231,7 @@ do
 	end
 
 	local function applyPanelTextScale()
+		local tScale = UiKit.textScale()
 		setMax(title, 24)
 		setMax(shopCount, 14)
 		setMax(closeButton, 22)
@@ -2865,10 +3239,30 @@ do
 		setMax(contractClose, 22)
 		setMax(yardTitle, 20)
 		setMax(yardClose, 22)
+		setMax(yardButton, 18)
+		setMax(codexButton, 18)
 		setMax(codexClose, 22)
 		setMax(codexFlavorLine, 15)
 		setMax(paintButton, 18)
+		setMax(placeHint, 16)
+		setMax(rotateButton, 16)
+		setMax(confirmButton, 16)
+		setMax(cancelButton, 16)
+		local yardTitleH = math.max(36, UiKit.fontSize(20) + 10)
+		yardTitle.Size = UDim2.new(1, -64, 0, yardTitleH)
+		local yardListTop = math.max(52, yardTitleH + 12)
+		yardList.Position = UDim2.fromOffset(8, yardListTop)
+		yardList.Size = UDim2.new(1, -16, 1, -(yardListTop + 8))
+		local tabW = math.max(48, math.floor(48 * tScale + 0.5))
+		local tabH = math.max(44, math.floor(44 * tScale + 0.5))
+		local tabRowH = math.max(48, tabH + 4)
+		local flavorH = math.max(40, math.floor(42 * tScale + 0.5))
+		codexTabRow.Size = UDim2.new(1, -64, 0, tabRowH)
+		codexFlavorLine.Size = UDim2.new(1, -20, 0, flavorH)
+		codexScroll.Position = UDim2.fromOffset(8, 6 + tabRowH)
+		codexScroll.Size = UDim2.new(1, -16, 1, -(16 + tabRowH + flavorH))
 		for _, tabBtn in codexTabList do
+			tabBtn.Size = UDim2.fromOffset(tabW, tabH)
 			setMax(tabBtn, 14)
 		end
 		refreshYardList()
