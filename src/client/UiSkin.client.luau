@@ -1,6 +1,7 @@
---!nonstrict
+--!strict
 -- UiSkin: one look for every panel and button the game makes (rounded corners, a soft edge, a gentle gradient,
 -- capped button text and press feedback). It only adds decoration; positions, sizes and colours stay as built.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 
 local Motion = require(script.Parent:WaitForChild("Motion"))
@@ -13,6 +14,37 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local SKIP_GUIS = { TouchGui = true, Freecam = true, Chat = true, BubbleChat = true }
 local QUICK = TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+local trackedScales: { [UIScale]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
+local trackedConstraints: { [UITextSizeConstraint]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function refreshTextLimits()
+	local maxSize = UiKit.fontSize(TYPE_SCALE.TITLE)
+	for limit in trackedConstraints do
+		if limit.Parent then
+			limit.MaxTextSize = maxSize
+		else
+			trackedConstraints[limit] = nil
+		end
+	end
+end
+
+local function cleanupReducedMotion()
+	if not Motion.isReduced(player) then
+		return
+	end
+	for scale, resetFn in trackedScales do
+		if scale.Parent then
+			resetFn()
+		else
+			trackedScales[scale] = nil
+		end
+	end
+end
+
+GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(refreshTextLimits)
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(cleanupReducedMotion)
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(cleanupReducedMotion)
 
 local function has(object: Instance, class: string): boolean
 	return object:FindFirstChildOfClass(class) ~= nil
@@ -53,12 +85,22 @@ local function press(button: GuiButton)
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
 	local active: Tween? = nil
+	local function snapReset()
+		if active then
+			active:Cancel()
+			active = nil
+		end
+		Motion.cancel(scale)
+		scale.Scale = 1
+	end
+	trackedScales[scale] = snapReset
 	local function to(value: number)
 		if active then
 			active:Cancel()
 			active = nil
 		end
 		if Motion.isReduced(player) then
+			Motion.cancel(scale)
 			scale.Scale = 1
 			return
 		end
@@ -89,6 +131,15 @@ local function pop(panel: GuiObject)
 	scale.Name = "PanelPop"
 	scale.Parent = panel
 	local active: Tween? = nil
+	local function snapReset()
+		if active then
+			active:Cancel()
+			active = nil
+		end
+		Motion.cancel(scale)
+		scale.Scale = 1
+	end
+	trackedScales[scale] = snapReset
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		if active then
 			active:Cancel()
@@ -96,6 +147,7 @@ local function pop(panel: GuiObject)
 		end
 		if panel.Visible then
 			if Motion.isReduced(player) then
+				Motion.cancel(scale)
 				scale.Scale = 1
 				return
 			end
@@ -129,8 +181,10 @@ local function skin(object: Instance)
 			end
 			if object.TextScaled and not has(object, "UITextSizeConstraint") then
 				local limit = Instance.new("UITextSizeConstraint")
+				limit.Name = "UiSkinTextLimit"
 				limit.MaxTextSize = UiKit.fontSize(TYPE_SCALE.TITLE)
 				limit.Parent = object
+				trackedConstraints[limit] = true
 			end
 		end
 	elseif object:IsA("TextLabel") or object:IsA("TextBox") then
@@ -191,6 +245,7 @@ local FG_KEYS = {
 	"TEXT",
 	"MUTED",
 	"GOLD",
+	"ON_GOLD",
 	"ERROR",
 	"SUCCESS_TEXT",
 	"INFO_TEXT",
@@ -208,6 +263,11 @@ local STROKE_KEYS = {
 	"WARN_TEXT",
 	"ROW",
 	"ROW_ACTIVE",
+	"CARD",
+	"TRACK",
+	"INK",
+	"TEXT",
+	"MUTED",
 }
 
 local MAX_COLOR_DIST = 0.03

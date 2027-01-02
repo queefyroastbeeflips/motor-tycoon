@@ -34,22 +34,21 @@ end
 local function fadeDescendants(root: Instance, duration: number, targetAlpha: number)
 	local info = TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	for _, node in root:GetDescendants() do
-		if node:IsA("Frame") then
-			if node.BackgroundTransparency < 1 then
-				Motion.tween(node, info, { BackgroundTransparency = targetAlpha })
-			end
-		elseif node:IsA("TextLabel") then
+		if node:IsA("TextLabel") then
 			if node.BackgroundTransparency < 1 then
 				Motion.tween(
 					node,
 					info,
-					{ TextTransparency = targetAlpha, BackgroundTransparency = targetAlpha }
+					{ TextTransparency = targetAlpha, BackgroundTransparency = targetAlpha },
+					{ player = player }
 				)
 			else
-				Motion.tween(node, info, { TextTransparency = targetAlpha })
+				Motion.tween(node, info, { TextTransparency = targetAlpha }, { player = player })
 			end
 		elseif node:IsA("UIStroke") then
-			Motion.tween(node, info, { Transparency = targetAlpha })
+			Motion.tween(node, info, { Transparency = targetAlpha }, { player = player })
+		elseif node:IsA("Frame") and node.BackgroundTransparency < 1 then
+			Motion.tween(node, info, { BackgroundTransparency = targetAlpha }, { player = player })
 		end
 	end
 end
@@ -250,13 +249,18 @@ tipStack.Parent = tipCard
 local tipTag = Instance.new("TextLabel")
 tipTag.Name = "TipTag"
 tipTag.LayoutOrder = 1
-tipTag.Size = UDim2.fromOffset(46, 20)
+tipTag.Size = UDim2.fromOffset(52, 24)
+tipTag.AutomaticSize = Enum.AutomaticSize.X
 tipTag.BackgroundColor3 = UiKit.PALETTE.GOLD
 tipTag.Font = F.TITLE
-tipTag.TextSize = 11
+tipTag.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(12))
 tipTag.TextColor3 = UiKit.PALETTE.ON_GOLD
 tipTag.Text = Strings.t("LOADING_TIP_TAG")
 tipTag.Parent = tipCard
+local tipTagPad = Instance.new("UIPadding")
+tipTagPad.PaddingLeft = UDim.new(0, 6)
+tipTagPad.PaddingRight = UDim.new(0, 6)
+tipTagPad.Parent = tipTag
 local tagCorner = Instance.new("UICorner")
 tagCorner.CornerRadius = UDim.new(0, 6)
 tagCorner.Parent = tipTag
@@ -312,16 +316,22 @@ end)
 local function applyLoadingLayout()
 	local vw, vh = currentViewport()
 	local layout = LoadingHelper.loadingCardLayout(vw, vh, UiKit.textScale())
+	local subPx = math.max(UiKit.MIN_BODY_TEXT, layout.subtitleSize)
+	local statusPx = math.max(UiKit.MIN_BODY_TEXT, layout.statusSize)
+	local tipPx = math.max(UiKit.MIN_BODY_TEXT, layout.tipSize)
+	local tipTagPx = math.clamp(UiKit.fontSize(12), UiKit.MIN_BODY_TEXT, 18)
 	container.Size = UDim2.fromOffset(layout.cardWidth, 0)
 	stack.Padding = UDim.new(0, if layout.compact then 8 else 12)
 	badge.Size = UDim2.fromOffset(layout.badgeSize, layout.badgeSize)
 	title.TextSize = layout.titleSize
 	title.Size = UDim2.new(1, 0, 0, layout.titleSize + 4)
-	subtitle.TextSize = layout.subtitleSize
-	subtitle.Size = UDim2.new(1, 0, 0, layout.subtitleSize + 4)
+	subtitle.TextSize = subPx
+	subtitle.Size = UDim2.new(1, 0, 0, subPx + 4)
 	track.Size = UDim2.new(1, 0, 0, layout.barHeight)
-	status.TextSize = layout.statusSize
-	tipLabel.TextSize = layout.tipSize
+	status.TextSize = statusPx
+	tipTag.TextSize = tipTagPx
+	tipTag.Size = UDim2.fromOffset(52, tipTagPx + 8)
+	tipLabel.TextSize = tipPx
 	tipPad.PaddingTop = UDim.new(0, if layout.compact then 8 else 10)
 	tipPad.PaddingBottom = UDim.new(0, if layout.compact then 8 else 10)
 end
@@ -484,7 +494,7 @@ end
 local durations = LoadingHelper.fadeDurations(Motion.isReduced(player))
 local fadeInfo =
 	TweenInfo.new(durations.loadingOut, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-Motion.tween(background, fadeInfo, { BackgroundTransparency = 1 })
+Motion.tween(background, fadeInfo, { BackgroundTransparency = 1 }, { player = player })
 fadeDescendants(background, durations.loadingOut, 1)
 task.wait(durations.loadingOut + 0.08)
 gui:Destroy()
@@ -562,8 +572,21 @@ local function cleanupReducedMotion()
 		Motion.cancel(fill)
 		fill.Size = UDim2.fromScale(shownProgress, 1)
 	end
+	if gui.Parent and closed then
+		Motion.cancel(background)
+		background.BackgroundTransparency = 1
+		for _, node in background:GetDescendants() do
+			if node:IsA("Frame") or node:IsA("TextLabel") or node:IsA("UIStroke") then
+				Motion.cancel(node)
+			end
+		end
+	end
 	Motion.cancel(curtain)
 	Motion.cancel(rLabel)
+	if not respawnGui.Enabled then
+		curtain.BackgroundTransparency = 1
+		rLabel.TextTransparency = 1
+	end
 end
 
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(cleanupReducedMotion)

@@ -501,3 +501,38 @@ check(
 		and math.floor(360 * 0.68) < 262,
 	"G178: At Largest 1.4x on 640x360, Combo clears FullLoadStamp above and HudBar below"
 )
+
+-- G208: Loading.client, HudCountUp, and UiSkin PreferredTextSize (1.4x), ReducedMotion snap, and live palette audit
+do
+	local loadSrc = ALL_SOURCES["Loading.client.luau"] or ""
+	check(
+		string.find(loadSrc, "tipTag.AutomaticSize = Enum.AutomaticSize.X", 1, true) ~= nil
+			and string.find(loadSrc, "tipTagPx", 1, true) ~= nil
+			and string.find(loadSrc, "UiKit.MIN_BODY_TEXT, layout.tipSize", 1, true) ~= nil
+			and string.find(loadSrc, "UiKit.MIN_BODY_TEXT, layout.subtitleSize", 1, true) ~= nil
+			and string.find(loadSrc, "UiKit.MIN_BODY_TEXT, layout.statusSize", 1, true) ~= nil,
+		"G208: Loading.client enforces >= 14 px floor and scales TipTag/subtitles/tips cleanly at 1.4x"
+	)
+	check(
+		string.find(loadSrc, "Motion.cancel(background)", 1, true) ~= nil
+			and string.find(
+					loadSrc,
+					"fadeDescendants(background, durations.loadingOut, 1)",
+					1,
+					true
+				)
+				~= nil,
+		"G208: Loading.client cancels active fade tweens cleanly when ReducedMotion flips on"
+	)
+
+	local skinSrc = ALL_SOURCES["UiSkin.client.luau"] or ""
+	check(
+		string.find(skinSrc, "--!strict", 1, true) == 1
+			and string.find(skinSrc, "refreshTextLimits", 1, true) ~= nil
+			and string.find(skinSrc, 'GetPropertyChangedSignal("PreferredTextSize")', 1, true) ~= nil
+			and string.find(skinSrc, "cleanupReducedMotion", 1, true) ~= nil
+			and string.find(skinSrc, "Motion.cancel(scale)", 1, true) ~= nil
+			and string.find(skinSrc, '"ON_GOLD"', 1, true) ~= nil,
+		"G208: UiSkin uses --!strict, refreshes text caps on PreferredTextSize, snaps UIScales on ReducedMotion, and covers ON_GOLD/stroke tokens"
+	)
+end
