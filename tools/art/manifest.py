@@ -1,34 +1,74 @@
 """Writes docs/CONTENT/MESH_MANIFEST.md: every OBJ under assets/meshes with face count, vertex count and size in studs.
-Usage: python3 tools/art/manifest.py [--root assets/meshes] [--out docs/CONTENT/MESH_MANIFEST.md] [--dry-run]"""
+Usage: python3 tools/art/manifest.py [--root assets/meshes] [--out docs/CONTENT/MESH_MANIFEST.md] [--dry-run] [--audit-uv]"""
 import argparse
 import glob
 import os
 import sys
 
 NOTES_MARKER = "<!-- G8B_NOTES_START -->"
+UV_REQUIRED_GROUPS = {"lod"}
+UNTEXTURED_GROUPS = {
+    "cars",
+    "cars_lite",
+    "cars_game_lite",
+    "cars_narrow",
+    "cars_narrow_lite",
+    "parts",
+    "props",
+    "work",
+    "wrecks",
+}
 
 
 def scan(root):
     rows = {}
+    uv_counts = {}
     pattern = os.path.join(root, "**", "*.obj")
     for f in sorted(glob.glob(pattern, recursive=True)):
         with open(f, "r", encoding="utf-8", errors="replace") as fh:
             verts = []
             faces = 0
+            vts = 0
             for line in fh:
                 if line.startswith("v "):
                     verts.append(tuple(map(float, line.split()[1:4])))
                 elif line.startswith("f "):
                     faces += 1
+                elif line.startswith("vt "):
+                    vts += 1
         if not verts:
             continue
         size = [max(c) - min(c) for c in zip(*verts)]
         rel_dir = os.path.relpath(os.path.dirname(f), root).replace("\\", "/")
         group = "." if rel_dir == "." else rel_dir
-        rows.setdefault(group, []).append((os.path.basename(f), faces, len(verts), size))
+        name = os.path.basename(f)
+        rows.setdefault(group, []).append((name, faces, len(verts), size))
+        uv_counts.setdefault(group, []).append((name, vts))
     for items in rows.values():
         items.sort(key=lambda item: item[0])
-    return dict(sorted(rows.items(), key=lambda kv: kv[0]))
+    for items in uv_counts.values():
+        items.sort(key=lambda item: item[0])
+    return dict(sorted(rows.items(), key=lambda kv: kv[0])), uv_counts
+
+
+def audit_uv_policy(uv_counts):
+    errors = []
+    summary = []
+    for group in sorted(uv_counts):
+        items = uv_counts[group]
+        with_vt = [name for name, vts in items if vts > 0]
+        if group in UV_REQUIRED_GROUPS:
+            missing = [name for name, vts in items if vts == 0]
+            if missing:
+                errors.append(f"{group}: {len(missing)} LOD OBJs missing vt UVs (e.g. {missing[0]})")
+            summary.append(f"  {group:<18} {len(items):>3} OBJs | {len(with_vt):>3} with vt (required)")
+        elif group in UNTEXTURED_GROUPS:
+            if with_vt:
+                errors.append(f"{group}: {len(with_vt)} untextured OBJs unexpectedly have vt UVs (e.g. {with_vt[0]})")
+            summary.append(f"  {group:<18} {len(items):>3} OBJs | {len(with_vt):>3} with vt (untextured Part.Color policy)")
+        else:
+            summary.append(f"  {group:<18} {len(items):>3} OBJs | {len(with_vt):>3} with vt (unclassified)")
+    return summary, errors
 
 
 def render_manifest(rows, existing_notes=""):
@@ -62,9 +102,23 @@ def main(argv=None):
     parser.add_argument("--root", default="assets/meshes")
     parser.add_argument("--out", default="docs/CONTENT/MESH_MANIFEST.md")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--audit-uv", action="store_true", help="Audit vt UV export policy across OBJ groups")
     args = parser.parse_args(argv)
 
-    rows = scan(args.root)
+    rows, uv_counts = scan(args.root)
+    if args.audit_uv:
+        summary, errors = audit_uv_policy(uv_counts)
+        print("UV Export Policy Audit:")
+        for line in summary:
+            print(line)
+        if errors:
+            for err in errors:
+                print(f"ERROR: {err}", file=sys.stderr)
+            sys.exit(1)
+        print("UV audit result: OK (0 policy violations)")
+        if args.dry_run:
+            return
+
     existing_notes = ""
     if os.path.exists(args.out):
         with open(args.out, "r", encoding="utf-8", errors="replace") as fh:

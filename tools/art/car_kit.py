@@ -1014,6 +1014,9 @@ def verify_uv_bounds(obj, label):
     return meta
 
 
+EXPORT_UV = False  # Base kits emit untextured Part.Color MeshPart OBJs (0 vt bloat); lod_budget.py exports vt=True for LODs.
+
+
 def export(objs, outdir, name):
     total = 0
     for key, obj in objs.items():
@@ -1021,7 +1024,7 @@ def export(objs, outdir, name):
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.ops.wm.obj_export(filepath=os.path.join(outdir, f"{name}_{key}.obj"), export_selected_objects=True,
-                              forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=False, export_uv=False)
+                              forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=False, export_uv=EXPORT_UV)
         total += tri_count(obj)
     return total
 

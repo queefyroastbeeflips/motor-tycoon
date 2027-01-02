@@ -729,6 +729,8 @@ def main(argv=None):
                 by_name = {t["name"]: t for t in targets}
                 targets = [by_name[n] for n in default_names if n in by_name]
         print(f"Rendering clearance sheet ({len(targets)} vehicles) -> {args.sheet}")
+        if not targets:
+            raise RuntimeError("No clearance-sheet vehicle targets resolved")
         render_clearance_sheet(targets, args.sheet, args.samples)
         return
 

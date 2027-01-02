@@ -137,3 +137,23 @@ check(
 	"readinessSummary counts fully populated vehicle as ready"
 )
 M.IDS.StarterPickup = nil :: any
+
+-- G227: Every mapped road-vehicle Body geometry satisfies grounded clearance (minY <= -1.20) with finite extents
+for vehicleId, setName in M.SET_OF do
+	if vehicleId ~= "Forklift" and vehicleId ~= "UtilityTrailer" then
+		local geom = M.GEOMETRY[setName]
+		check(geom ~= nil and geom.Body ~= nil, "G227: Body geometry present for " .. vehicleId)
+		if geom and geom.Body then
+			local minY = geom.Body.center[2] - geom.Body.size[2] * 0.5
+			check(
+				minY >= -1.40 and minY <= -1.20,
+				string.format(
+					"G227: %s (%s) Body minY %.2f within grounded wheel-arch clearance",
+					vehicleId,
+					setName,
+					minY
+				)
+			)
+		end
+	end
+end
