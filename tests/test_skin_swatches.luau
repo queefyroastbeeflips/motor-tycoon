@@ -459,3 +459,40 @@ do
 		)
 	)
 end
+
+-- G231: All rarity tiers & mid-tone swatches meet >= 4.5:1 text / >= 3.0:1 chrome contrast across Standard & Colorblind Safe palettes
+for _, cb in { false, true } do
+	UiKit.setColorblindSafe(cb)
+	local palRgb = if cb then UiKit.COLORBLIND_RGB else UiKit.PALETTE_RGB
+	local rarityMap = if cb then SkinSwatches.COLORBLIND_RARITY_RGB else SkinSwatches.RARITY_RGB
+	for rarity = 0, 6 do
+		local col = SkinSwatches.rarityColor(rarity, cb)
+		local rgb = rarityMap[rarity]
+		check(
+			col ~= nil
+				and rgb ~= nil
+				and UiKit.contrastRatioRgb(rgb, palRgb.INK) >= 4.5
+				and UiKit.contrastRatioRgb(rgb, palRgb.CARD) >= 4.5
+				and UiKit.contrastRatioRgb(rgb, palRgb.ROW) >= 3.0,
+			string.format(
+				"G231: rarityColor(%d, cb=%s) meets >= 4.5 INK/CARD & >= 3.0 ROW contrast",
+				rarity,
+				tostring(cb)
+			)
+		)
+	end
+end
+UiKit.setColorblindSafe(false)
+for _, midRgb in { { 120, 125, 130 }, { 45, 140, 75 }, { 195, 120, 48 } } do
+	local fg, ratio = SkinSwatches.readableTextOn(midRgb)
+	check(
+		fg ~= nil and ratio >= 4.5,
+		string.format(
+			"G231: mid-tone readableTextOn(%d,%d,%d) picks >= 4.5:1 foreground (%.2f)",
+			midRgb[1],
+			midRgb[2],
+			midRgb[3],
+			ratio
+		)
+	)
+end

@@ -144,3 +144,19 @@ do
 	local summaryRatio = UiKit.contrastRatioRgb(palSpec.rgb.GOLD, palSpec.rgb.CARD)
 	check(summaryRatio >= 4.5, "G199: badgeSummary GOLD on CARD >= 4.5:1 (" .. palSpec.name .. ")")
 end
+
+-- G231: StatsUi 2-column compact stats grid, lockPill clearance & PaddingBottom 12 px headroom
+do
+	local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+		or _G.CLIENT_UI_SOURCES
+		or CLIENT_UI_SOURCES
+	if type(CLIENT_SOURCES) == "table" then
+		local statsSrc = CLIENT_SOURCES["StatsUi.client.luau"] or ""
+		check(
+			string.find(statsSrc, "applyStatsGridMetrics", 1, true) ~= nil
+				and string.find(statsSrc, "PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+				and string.find(statsSrc, "UiKit.meetsChromeContrast", 1, true) ~= nil,
+			"G231: StatsUi adapts stats grid on narrow screens, adds 12 px scroll headroom & guards chrome stroke contrast"
+		)
+	end
+end

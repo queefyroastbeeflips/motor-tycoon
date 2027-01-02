@@ -252,24 +252,31 @@ function ShopCardHelper.computeCardState(item: ShopItemInput, ctx: ShopContext?)
 
 	local rarity = ShopCardHelper.rarityFor(item)
 
+	local pal = UiKit.PALETTE
 	local rowBg = if owned
 		then ShopCardHelper.ROW_OWNED_BG
 		elseif locked then ShopCardHelper.ROW_LOCKED_BG
-		else UiKit.PALETTE.ROW
+		else pal.ROW
 	local strokeColor = if owned
-		then UiKit.PALETTE.GREEN
-		elseif locked then UiKit.PALETTE.AMBER
-		else rarity.color
+		then (if UiKit.meetsChromeContrast(pal.GREEN, rowBg) then pal.GREEN else pal.SUCCESS_TEXT)
+		elseif locked then (if UiKit.meetsChromeContrast(pal.AMBER, rowBg)
+			then pal.AMBER
+			else pal.WARN_TEXT)
+		else (if UiKit.meetsChromeContrast(rarity.color, rowBg) then rarity.color else pal.GOLD)
 	local strokeTransparency = if owned then 0.35 elseif locked then 0.45 else 0.25
 	local iconAccent = if owned
-		then UiKit.PALETTE.GREEN
-		elseif locked then UiKit.PALETTE.AMBER
-		else rarity.color
+		then (if UiKit.meetsTextContrast(pal.GREEN, pal.INK) then pal.GREEN else pal.SUCCESS_TEXT)
+		elseif locked then (if UiKit.meetsTextContrast(pal.AMBER, pal.TRACK)
+			then pal.AMBER
+			else pal.WARN_TEXT)
+		else (if UiKit.meetsChromeContrast(rarity.color, pal.INK)
+			then rarity.color
+			else pal.GOLD)
 	local detailColor = if owned
-		then UiKit.PALETTE.SUCCESS_TEXT
-		elseif locked then UiKit.PALETTE.MUTED
-		elseif short > 0 then UiKit.PALETTE.WARN_TEXT
-		else UiKit.PALETTE.GOLD
+		then pal.SUCCESS_TEXT
+		elseif locked then pal.MUTED
+		elseif short > 0 then pal.WARN_TEXT
+		else pal.GOLD
 	local layoutOffset = if owned then 1000 elseif locked then 500 else 0
 	local detailText = string.format("%s  \u{00B7}  %s", priceText, ownedText)
 	local statusNote = if owned
@@ -547,8 +554,8 @@ function ShopCardHelper.filterChipWidth(filterKey: FilterKey, compact: boolean?)
 	local isCompact = compact == true
 	local width = if filterKey == "all"
 		then (if isCompact then 58 else 64)
-		elseif filterKey == "affordable" then (if isCompact then 104 else 112)
-		else (if isCompact then 88 else 96)
+		elseif filterKey == "affordable" then (if isCompact then 108 else 116)
+		else (if isCompact then 90 else 98)
 	return math.max(ShopCardHelper.MIN_TOUCH_TARGET, width)
 end
 
@@ -575,6 +582,9 @@ function ShopCardHelper.mobileMetrics(
 
 	local baseBuyW = if compact then 96 else 102
 	local scaledBuyW = math.max(baseBuyW, math.floor(baseBuyW * math.min(scale, 1.3) + 0.5))
+	local baseResetW = if compact then 132 else 140
+	local scaledResetW = math.max(baseResetW, math.floor(baseResetW * math.min(scale, 1.3) + 0.5))
+	local scaledPin = math.max(touch, math.floor(40 * scale + 0.5))
 
 	return {
 		compact = compact,
@@ -585,9 +595,9 @@ function ShopCardHelper.mobileMetrics(
 		panelMaxH = if safeH < 420 then 280 elseif compact then 380 else 420,
 		filterBarHeight = scaledBar,
 		filterChipHeight = scaledBar,
-		resetButtonWidth = if compact then 132 else 140,
+		resetButtonWidth = scaledResetW,
 		resetButtonHeight = scaledBar,
-		pinButtonSize = touch,
+		pinButtonSize = scaledPin,
 		buyButtonWidth = scaledBuyW,
 		buyButtonHeight = scaledBar,
 		emptyCardHeight = math.floor((if compact then 124 else 116) * scale + 0.5),
@@ -604,7 +614,7 @@ function ShopCardHelper.scaledRowHeight(
 	textScaleOverride: number?
 ): number
 	local base = if compact
-		then (if hasBlurb and hasUnlock then 136 elseif hasBlurb or hasUnlock then 118 else 102)
+		then (if hasBlurb and hasUnlock then 142 elseif hasBlurb or hasUnlock then 122 else 102)
 		else (if hasBlurb and hasUnlock then 112 elseif hasBlurb or hasUnlock then 94 else 76)
 	local rawScale = if isFiniteNumber(textScaleOverride)
 		then textScaleOverride :: number

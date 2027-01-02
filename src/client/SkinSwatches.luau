@@ -6,29 +6,29 @@ local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local SkinSwatches = {}
 
-local BASE_RGB: UiKit.RgbTriplet = { 126, 136, 152 }
+local BASE_RGB: UiKit.RgbTriplet = { 136, 146, 162 }
 local BASE_COLOR = Color3.fromRGB(BASE_RGB[1], BASE_RGB[2], BASE_RGB[3])
 
-SkinSwatches.MIN_CONTRAST = 4.0
+SkinSwatches.MIN_CONTRAST = UiKit.MIN_TEXT_CONTRAST
 
 SkinSwatches.RARITY_RGB = {
 	[0] = BASE_RGB,
-	[1] = { 150, 160, 175 }, -- Common
-	[2] = { 65, 175, 95 }, -- Uncommon
-	[3] = { 68, 140, 240 }, -- Rare
-	[4] = { 178, 102, 238 }, -- Epic
+	[1] = { 158, 168, 184 }, -- Common
+	[2] = { 68, 180, 98 }, -- Uncommon
+	[3] = { 82, 152, 248 }, -- Rare
+	[4] = { 188, 114, 246 }, -- Epic
 	[5] = { 255, 170, 30 }, -- Legendary
-	[6] = { 255, 80, 120 }, -- Mythic
+	[6] = { 255, 84, 124 }, -- Mythic
 } :: { [number]: UiKit.RgbTriplet }
 
 SkinSwatches.COLORBLIND_RARITY_RGB = {
 	[0] = BASE_RGB,
-	[1] = { 145, 155, 170 }, -- Common
-	[2] = { 0, 168, 150 }, -- Uncommon (teal-cyan distinct from red/orange)
-	[3] = { 70, 150, 240 }, -- Rare (high-luminance cerulean)
+	[1] = { 154, 164, 180 }, -- Common
+	[2] = { 0, 172, 154 }, -- Uncommon (teal-cyan distinct from red/orange)
+	[3] = { 78, 154, 244 }, -- Rare (high-luminance cerulean)
 	[4] = { 185, 130, 245 }, -- Epic
 	[5] = { 245, 200, 55 }, -- Legendary (gold)
-	[6] = { 230, 95, 45 }, -- Mythic (vermilion distinct from teal-cyan)
+	[6] = { 242, 108, 56 }, -- Mythic (vermilion distinct from teal-cyan)
 } :: { [number]: UiKit.RgbTriplet }
 
 local function buildRarityColors(src: { [number]: UiKit.RgbTriplet }): { [number]: Color3 }
@@ -83,14 +83,14 @@ SkinSwatches.DECALS = {
 		name = "Two-Tone Contrast Roof",
 		tag = "2T",
 		file = "assets/ui/skins/decal_twotone_roof.png",
-		accent = Color3.fromRGB(170, 60, 40),
+		accent = Color3.fromRGB(232, 110, 86),
 	},
 	{
 		id = "decal_guild_emblem",
 		name = "Salvage Guild Crest",
 		tag = "GL",
 		file = "assets/ui/skins/decal_guild_emblem.png",
-		accent = Color3.fromRGB(40, 90, 60),
+		accent = Color3.fromRGB(78, 176, 112),
 	},
 	{
 		id = "decal_star_sprinkle",
@@ -163,10 +163,10 @@ SkinSwatches.PLATES = {
 		id = "plate_founder",
 		code = "LNCH-1",
 		tag = "LAUNCH",
-		bg = Color3.fromRGB(24, 28, 36),
-		fg = Color3.fromRGB(255, 205, 60),
-		bgRgb = { 24, 28, 36 },
-		fgRgb = { 255, 205, 60 },
+		bg = UiKit.STANDARD_PALETTE.INK,
+		fg = UiKit.STANDARD_PALETTE.GOLD,
+		bgRgb = UiKit.PALETTE_RGB.INK,
+		fgRgb = UiKit.PALETTE_RGB.GOLD,
 	},
 } :: { PlatePreset }
 
@@ -203,7 +203,12 @@ function SkinSwatches.contrastRatio(
 	return UiKit.contrastRatioRgb(ta, tb)
 end
 
--- Returns whichever of UiKit TEXT / INK meets >= 4.5:1 contrast over a paint/skin swatch background.
+local PURE_WHITE_RGB: UiKit.RgbTriplet = { 255, 255, 255 }
+local PURE_BLACK_RGB: UiKit.RgbTriplet = { 0, 0, 0 }
+local PURE_WHITE = Color3.new(1, 1, 1)
+local PURE_BLACK = Color3.new(0, 0, 0)
+
+-- Returns whichever of UiKit TEXT / INK (or pure white/black fallback on mid-tones) meets >= 4.5:1 contrast.
 function SkinSwatches.readableTextOn(bg: Color3 | UiKit.RgbTriplet): (Color3, number)
 	local pal = UiKit.PALETTE
 	local rgb = toRgbTriplet(bg)
@@ -213,10 +218,19 @@ function SkinSwatches.readableTextOn(bg: Color3 | UiKit.RgbTriplet): (Color3, nu
 	local palRgb = if UiKit.isColorblindSafe() then UiKit.COLORBLIND_RGB else UiKit.PALETTE_RGB
 	local lightRatio = UiKit.contrastRatioRgb(palRgb.TEXT, rgb)
 	local darkRatio = UiKit.contrastRatioRgb(palRgb.INK, rgb)
-	if darkRatio > lightRatio then
-		return pal.INK, darkRatio
+	local bestCol = if darkRatio > lightRatio then pal.INK else pal.TEXT
+	local bestRatio = math.max(lightRatio, darkRatio)
+	if bestRatio >= UiKit.MIN_TEXT_CONTRAST then
+		return bestCol, bestRatio
 	end
-	return pal.TEXT, lightRatio
+	local whiteRatio = UiKit.contrastRatioRgb(PURE_WHITE_RGB, rgb)
+	local blackRatio = UiKit.contrastRatioRgb(PURE_BLACK_RGB, rgb)
+	if blackRatio > whiteRatio and blackRatio > bestRatio then
+		return PURE_BLACK, blackRatio
+	elseif whiteRatio > bestRatio then
+		return PURE_WHITE, whiteRatio
+	end
+	return bestCol, bestRatio
 end
 
 function SkinSwatches.meetsContrast(
@@ -238,7 +252,7 @@ function SkinSwatches.rarityColor(rarity: number?, colorblindSafe: boolean?): Co
 	if typeof(rarity) == "number" and map[rarity] then
 		return map[rarity]
 	end
-	return BASE_COLOR
+	return map[0] or BASE_COLOR
 end
 
 function SkinSwatches.rarityLabel(rarity: number?): string
@@ -294,16 +308,26 @@ local liveHooksBound = false
 
 local function applySwatchPalette(entry: DecoratedSwatchEntry)
 	local pal = UiKit.PALETTE
-	entry.stroke.Color = if entry.selected
-		then pal.GOLD
-		else (entry.glowColor or SkinSwatches.rarityColor(entry.rarity))
+	local borderColor: Color3
+	if entry.selected then
+		borderColor = pal.GOLD
+	elseif UiKit.isColorblindSafe() and typeof(entry.rarity) == "number" and entry.rarity > 0 then
+		borderColor = SkinSwatches.rarityColor(entry.rarity, true)
+	elseif entry.glowColor and UiKit.meetsChromeContrast(entry.glowColor, pal.CARD) then
+		borderColor = entry.glowColor
+	else
+		borderColor = SkinSwatches.rarityColor(entry.rarity)
+	end
+	entry.stroke.Color = borderColor
 	entry.badge.BackgroundColor3 = pal.TRACK
-	entry.badge.TextColor3 = pal.TEXT
+	entry.badge.TextColor3 = if UiKit.meetsTextContrast(pal.TEXT, pal.TRACK)
+		then pal.TEXT
+		else PURE_WHITE
 end
 
 local function applySwatchTextScale(entry: DecoratedSwatchEntry)
-	local badgeW = math.max(54, UiKit.fontSize(52))
-	local badgeH = math.max(18, UiKit.fontSize(14) + 4)
+	local badgeW = math.max(68, UiKit.fontSize(56))
+	local badgeH = math.max(18, UiKit.fontSize(14) + 6)
 	local maxText = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
 	entry.badge.Size = UDim2.fromOffset(badgeW, badgeH)
 	entry.textLim.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -448,7 +472,26 @@ function SkinSwatches.createDecalPickerRow(
 	local buttons: { TextButton } = {}
 	local textLimits: { UITextSizeConstraint } = {}
 	local strokesById: { [string]: UIStroke } = {}
+	local accentsById: { [string]: { frame: Frame, baseAccent: Color3 } } = {}
 	local activeId = selectedDecalId
+
+	local function resolveDecalAccent(
+		id: string,
+		baseAccent: Color3,
+		pal: { [string]: Color3 }
+	): Color3
+		if UiKit.isColorblindSafe() then
+			if id == "decal_guild_emblem" then
+				return pal.SUCCESS_TEXT
+			elseif id == "decal_flames_side" or id == "decal_twotone_roof" then
+				return pal.ERROR
+			end
+		end
+		if UiKit.meetsChromeContrast(baseAccent, pal.CARD) then
+			return baseAccent
+		end
+		return pal.GOLD
+	end
 
 	local function applySelection(nextId: string?)
 		activeId = nextId
@@ -467,6 +510,9 @@ function SkinSwatches.createDecalPickerRow(
 		for _, btn in buttons do
 			btn.BackgroundColor3 = pal.CARD
 			btn.TextColor3 = pal.TEXT
+		end
+		for id, info in accentsById do
+			info.frame.BackgroundColor3 = resolveDecalAccent(id, info.baseAccent, pal)
 		end
 		applySelection(activeId)
 	end
@@ -504,6 +550,13 @@ function SkinSwatches.createDecalPickerRow(
 		corner.CornerRadius = UDim.new(0, 6)
 		corner.Parent = btn
 
+		local btnPad = Instance.new("UIPadding")
+		btnPad.PaddingTop = UDim.new(0, 2)
+		btnPad.PaddingBottom = UDim.new(0, 8)
+		btnPad.PaddingLeft = UDim.new(0, 4)
+		btnPad.PaddingRight = UDim.new(0, 4)
+		btnPad.Parent = btn
+
 		local textLim = Instance.new("UITextSizeConstraint")
 		textLim.Parent = btn
 		table.insert(textLimits, textLim)
@@ -516,6 +569,7 @@ function SkinSwatches.createDecalPickerRow(
 		accent.BorderSizePixel = 0
 		accent.ZIndex = btn.ZIndex + 1
 		accent.Parent = btn
+		accentsById[decal.id] = { frame = accent, baseAccent = decal.accent }
 		local accentCorner = Instance.new("UICorner")
 		accentCorner.CornerRadius = UDim.new(0, 2)
 		accentCorner.Parent = accent

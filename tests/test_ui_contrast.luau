@@ -1405,3 +1405,42 @@ do
 		"G225: " .. palEntry.name .. " Filter_* & Reset button states meet >= 4.5:1 AA contrast"
 	)
 end
+
+-- G229/G230/G231: WorldArt signage paletteKey sync, init.client/UiSkin palette migration & StatsUi chrome contrast
+do
+	local worldSrc = ALL_CLIENT_SOURCES["WorldArt.client.luau"] or ""
+	local initSrc = ALL_CLIENT_SOURCES["init.client.luau"] or ""
+	local uiSkinSrc = ALL_CLIENT_SOURCES["UiSkin.client.luau"] or ""
+	check(
+		string.find(worldSrc, "paletteParts", 1, true) ~= nil
+			and string.find(worldSrc, 'paletteKey = "GOLD"', 1, true) ~= nil
+			and string.find(worldSrc, 'paletteKey = "SUCCESS_TEXT"', 1, true) ~= nil,
+		"G229: WorldArt registers signage & Neon indicator paletteKeys in live applyPalette()"
+	)
+	check(
+		string.find(initSrc, "applyObjectivePalette()", 1, true) ~= nil
+			and string.find(initSrc, "applyStepToastPalette()", 1, true) ~= nil
+			and string.find(initSrc, "if valid then pal.GREEN else pal.RED", 1, true) ~= nil
+			and string.find(initSrc, "Color3.fromRGB(70, 78, 96)", 1, true) == nil,
+		"G230: init.client migrates ObjectiveLine, StepToast, PlacementGhost & Shop Pin to live UiKit.PALETTE tokens"
+	)
+	check(
+		string.find(uiSkinSrc, "Color3.fromRGB", 1, true) == nil,
+		"G230: UiSkin removes remaining raw Color3.fromRGB literals"
+	)
+	for _, palEntry in
+		{
+			{ name = "STANDARD", rgb = UiKit.PALETTE_RGB },
+			{ name = "COLORBLIND_SAFE", rgb = UiKit.COLORBLIND_RGB },
+		}
+	do
+		check(
+			UiKit.contrastRatioRgb(palEntry.rgb.MUTED, palEntry.rgb.INK) >= 4.5
+				and UiKit.contrastRatioRgb(palEntry.rgb.MUTED, palEntry.rgb.CARD) >= 3.0
+				and UiKit.contrastRatioRgb(palEntry.rgb.TEXT, palEntry.rgb.TRACK) >= 4.5,
+			"G230/G231: "
+				.. palEntry.name
+				.. " MUTED border/card contrast and Track badge meet WCAG AA thresholds"
+		)
+	end
+end
