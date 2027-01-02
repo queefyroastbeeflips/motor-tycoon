@@ -203,4 +203,19 @@ if type(CLIENT_SOURCES) == "table" then
 		string.find(spSrc, 'Strings.fmt("SETTINGS_VALUE_PCT_FMT"', 1, true) ~= nil,
 		"G174: SeasonPassUi formats completion percent via Strings.fmt"
 	)
+	for _, scriptName in { "PassUi.client.luau", "SeasonPassUi.client.luau" } do
+		local src = CLIENT_SOURCES[scriptName] or ""
+		check(
+			string.find(src, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(src, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(src, "backdrop.Visible = frame.Visible", 1, true) ~= nil
+				and string.find(src, "lastExternalFocus", 1, true) ~= nil
+				and string.find(src, "GuiService.SelectedObject = restoreTarget", 1, true) ~= nil
+				and string.find(src, "bodyPx * 4 + 16", 1, true) ~= nil
+				and string.find(src, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+			"G201: "
+				.. scriptName
+				.. " wires ModalBackdrop, focus restoration, and 1.4x scroll headroom"
+		)
+	end
 end

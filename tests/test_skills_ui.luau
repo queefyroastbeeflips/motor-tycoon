@@ -150,4 +150,12 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(skillsSrc, "UiKit.fontSize(", 1, true) ~= nil,
 		"G158: SkillsUi connects scrollIntoView and live PreferredTextSize scaling"
 	)
+	check(
+		string.find(skillsSrc, "lastExternalFocus", 1, true) ~= nil
+			and string.find(skillsSrc, "GuiService.SelectedObject = restoreTarget", 1, true) ~= nil
+			and string.find(skillsSrc, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+			and string.find(skillsSrc, 'GetPropertyChangedSignal("CurrentCamera")', 1, true)
+				~= nil,
+		"G201: SkillsUi restores external focus on close and binds ViewportSize + bottom scroll headroom"
+	)
 end

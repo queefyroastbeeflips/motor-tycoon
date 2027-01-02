@@ -24,11 +24,24 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "PassUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local toggle = Instance.new("BindableEvent")
 toggle.Name = "TogglePass"
 toggle.Parent = gui
+
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -38,6 +51,7 @@ frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 UiKit.fit(frame, 460, 400)
 local corner = Instance.new("UICorner")
@@ -120,6 +134,9 @@ ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 12)
+listPad.Parent = list
 
 -- Text and a symbol carry the state, never colour alone.
 local STATE_KEYS: { [string]: string } = {
@@ -262,7 +279,7 @@ local function render()
 	end
 	local pal = UiKit.PALETTE
 	local bodyPx = UiKit.enforceMinBodyText(UiKit.fontSize(14))
-	local rowH = math.max(58, bodyPx * 3 + 18)
+	local rowH = math.max(62, bodyPx * 4 + 16)
 	local numW = math.max(26, bodyPx + 8)
 	for _, row in Helper.rows(SeasonPass, xp, tier, attr("PassPremium") == true, attr("PassClaims")) do
 		local item = Instance.new("Frame")
@@ -311,9 +328,18 @@ local function render()
 	end
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 local function setOpen(open: boolean)
+	if open then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	end
 	frame.Visible = open
 	if open then
+		list.CanvasPosition = Vector2.zero
 		render()
 		if not Motion.isReduced(player) then
 			panelScale.Scale = 0.96
@@ -330,6 +356,30 @@ local function setOpen(open: boolean)
 		panelScale.Scale = 1
 	end
 end
+
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
+	if not frame.Visible then
+		panelScale.Scale = 1
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
+	end
+end)
 
 toggle.Event:Connect(function()
 	setOpen(not frame.Visible)
@@ -351,6 +401,7 @@ for _, k in { "PassOn", "PassXp", "PassClaims", "PassPremium", "PassWeekEnds" } 
 end
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	frame.BackgroundColor3 = pal.INK
 	frameStroke.Color = pal.GOLD
 	title.TextColor3 = pal.GOLD

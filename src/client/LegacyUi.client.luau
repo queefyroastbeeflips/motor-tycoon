@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local ShopCardHelper = require(script.Parent:WaitForChild("ShopCardHelper"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
@@ -135,6 +136,9 @@ local bodyLayout = Instance.new("UIListLayout")
 bodyLayout.Padding = UDim.new(0, 8)
 bodyLayout.SortOrder = Enum.SortOrder.LayoutOrder
 bodyLayout.Parent = bodyScroll
+local bodyPad = Instance.new("UIPadding")
+bodyPad.PaddingBottom = UDim.new(0, 12)
+bodyPad.Parent = bodyScroll
 
 local stars = text(bodyScroll, 15, UiKit.PALETTE.TEXT)
 stars.LayoutOrder = 1
@@ -224,8 +228,16 @@ local function cancelScaleTween()
 	end
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 local function setOpen(open: boolean)
 	cancelScaleTween()
+	if open then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	end
 	frame.Visible = open
 	if open then
 		bodyScroll.CanvasPosition = Vector2.zero
@@ -265,6 +277,23 @@ frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	if not frame.Visible then
 		cancelScaleTween()
 		panelScale.Scale = 1
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
 	end
 end)
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()
@@ -318,6 +347,9 @@ end)
 UiKit.enforce(gui)
 
 local function applyTextScale()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
+	local topPad = if short then 6 else 8
 	titleConstraint.MaxTextSize = UiKit.fontSize(20)
 	title.TextSize = UiKit.fontSize(20)
 	close.TextSize = UiKit.fontSize(18)
@@ -326,13 +358,31 @@ local function applyTextScale()
 	briefing.TextSize = UiKit.fontSize(14)
 	result.TextSize = UiKit.fontSize(14)
 	local titleH = math.max(44, UiKit.fontSize(20) + 18)
+	title.Position = UDim2.fromOffset(12, topPad)
 	title.Size = UDim2.new(1, -72, 0, titleH)
-	local scrollTop = math.max(56, titleH + 12)
+	close.Position = UDim2.new(1, -52, 0, topPad)
+	local scrollTop = math.max(if short then 52 else 56, topPad + titleH + 6)
 	bodyScroll.Position = UDim2.fromOffset(12, scrollTop)
-	bodyScroll.Size = UDim2.new(1, -24, 1, -(scrollTop + 8))
+	bodyScroll.Size = UDim2.new(1, -24, 1, -(scrollTop + (if short then 6 else 10)))
 	if frame.Visible then
 		render()
 	end
 end
-applyTextScale()
+do
+	local viewConn: RBXScriptConnection? = nil
+	local function bindCamera(camera: Camera?)
+		if viewConn then
+			viewConn:Disconnect()
+			viewConn = nil
+		end
+		if camera then
+			viewConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyTextScale)
+		end
+		applyTextScale()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
+	end)
+end
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
