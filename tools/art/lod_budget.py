@@ -53,6 +53,8 @@ def inspect_obj(path):
     verts = []
     faces = 0
     tris = 0
+    uvs = 0
+    bad_uvs = 0
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
             if line.startswith("v "):
@@ -60,6 +62,21 @@ def inspect_obj(path):
                 if len(coords) != 3 or not all(math.isfinite(c) for c in coords):
                     raise ValueError(f"Non-finite vertex in {path}: {line.strip()}")
                 verts.append(coords)
+            elif line.startswith("vt "):
+                parts = line.split()[1:3]
+                if len(parts) != 2:
+                    bad_uvs += 1
+                else:
+                    u, v = float(parts[0]), float(parts[1])
+                    if (
+                        not (math.isfinite(u) and math.isfinite(v))
+                        or u < -1e-5
+                        or u > 1.0 + 1e-5
+                        or v < -1e-5
+                        or v > 1.0 + 1e-5
+                    ):
+                        bad_uvs += 1
+                uvs += 1
             elif line.startswith("f "):
                 faces += 1
                 tris += max(1, len(line.split()) - 3)
@@ -73,6 +90,8 @@ def inspect_obj(path):
         "faces": faces,
         "tris": tris,
         "verts": len(verts),
+        "uvs": uvs,
+        "bad_uvs": bad_uvs,
         "min": mn,
         "max": mx,
         "size": [b - a for a, b in zip(mn, mx)],
@@ -306,14 +325,8 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
     if lod_mat is None:
         tint = (0.62, 0.44, 0.34) if kit_data["group"] == "wrecks" else (0.58, 0.62, 0.66)
         lod_mat = ck.material(f"{kit_data['kit']}_LOD", tint, 0.75, 0.2)
-    meta = ck.ensure_uv_and_materials(obj, lod_mat)
-    if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
-        raise RuntimeError(f"Invalid LOD UV/material state on {kit_data['kit']}: {meta}")
-    uv_layer = obj.data.uv_layers.active
-    for loop_uv in uv_layer.data:
-        u, v = loop_uv.uv.x, loop_uv.uv.y
-        if not (-1e-5 <= u <= 1.0 + 1e-5 and -1e-5 <= v <= 1.0 + 1e-5):
-            raise RuntimeError(f"UV out of [0, 1] on {kit_data['kit']}_LOD: ({u:.6f}, {v:.6f})")
+    ck.ensure_uv_and_materials(obj, lod_mat)
+    ck.verify_uv_bounds(obj, f"{kit_data['kit']}_LOD")
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     bpy.ops.wm.obj_export(
@@ -322,9 +335,12 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
         forward_axis="NEGATIVE_Z",
         up_axis="Y",
         export_materials=False,
-        export_uv=False,
+        export_uv=True,
     )
-    return inspect_obj(out_path)
+    info = inspect_obj(out_path)
+    if info["uvs"] < 1 or info["bad_uvs"] > 0:
+        raise RuntimeError(f"Exported LOD UV validation failed on {kit_data['kit']}: uvs={info['uvs']}, bad={info['bad_uvs']}")
+    return info
 
 
 def render_contact_sheet(lod_records, sheet_path):
@@ -483,8 +499,12 @@ def audit_headroom_and_geometry(limits, lod_records):
         orig_parts += full_parts
         min_pre_cap = min(min_pre_cap, max_chunk // full_parts)
         g = mb.audit_obj_geometry(rec["lod"]["path"])
-        if g["dup_verts"] or g["degen_faces"] or g["zero_normals"]:
-            geom_issues.append((rec["kit"], g["dup_verts"], g["degen_faces"], g["zero_normals"]))
+        uv_missing = rec["lod"]["uvs"] < 1
+        bad_uvs = rec["lod"]["bad_uvs"]
+        if g["dup_verts"] or g["degen_faces"] or g["zero_normals"] or uv_missing or bad_uvs:
+            geom_issues.append(
+                (rec["kit"], g["dup_verts"], g["degen_faces"], g["zero_normals"], rec["lod"]["uvs"], bad_uvs)
+            )
 
     parts_saved = orig_parts - len(lod_records)
     print("\n=== MapBudget Chunk-Cap Headroom & LOD Geometry Audit ===")
@@ -502,7 +522,7 @@ def audit_headroom_and_geometry(limits, lod_records):
     if geom_issues:
         print(f"LOD GEOMETRY ISSUES ({len(geom_issues)}): {geom_issues}")
     if not over_tri_budget and not geom_issues:
-        print("Headroom & Geometry Status: OK (0 tri-budget overflows, 0 dup verts, 0 degen faces, 0 zero normals)")
+        print("Headroom & Geometry Status: OK (0 tri-budget overflows, 0 dup verts, 0 degen faces, 0 zero normals, all [0, 1] UVs present)")
     return over_tri_budget, geom_issues
 
 

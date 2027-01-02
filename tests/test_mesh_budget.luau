@@ -23,3 +23,16 @@ check(
 	math.floor(MapBudget.MAX_PARTS_PER_CHUNK / maxWreckRawParts) < MapBudget.MAX_PARTS_PER_CHUNK,
 	"LOD reduces per-instance BasePart count vs multi-part mesh kits"
 )
+
+-- G221: CarMeshes GEOMETRY bounds & SET_OF parity sanity across all vehicle mesh sets
+local CarMeshes = load("CarMeshes")
+for vehicleId, setName in CarMeshes.SET_OF do
+	local geom = CarMeshes.GEOMETRY[setName]
+	check(geom ~= nil and geom.Body ~= nil, "CarMeshes.GEOMETRY missing Body for " .. vehicleId)
+	for partName, entry in geom do
+		check(
+			entry.size[1] > 0 and entry.size[2] > 0 and entry.size[3] > 0,
+			string.format("G221 bounds positive for %s.%s", setName, partName)
+		)
+	end
+end

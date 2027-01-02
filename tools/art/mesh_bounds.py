@@ -631,6 +631,54 @@ def audit_parts_props(
     return errors
 
 
+def audit_uv_bounds(path):
+    """Parse vt entries in an OBJ file and count total vs non-finite or out-of-[0, 1] UVs."""
+    uvs = 0
+    bad_uvs = 0
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("vt "):
+                parts = line.split()[1:3]
+                if len(parts) != 2:
+                    bad_uvs += 1
+                else:
+                    u, v = float(parts[0]), float(parts[1])
+                    if (
+                        not (math.isfinite(u) and math.isfinite(v))
+                        or u < -1e-5
+                        or u > 1.0 + 1e-5
+                        or v < -1e-5
+                        or v > 1.0 + 1e-5
+                    ):
+                        bad_uvs += 1
+                uvs += 1
+    return {"path": path, "uvs": uvs, "bad_uvs": bad_uvs}
+
+
+def audit_lod_uvs(lod_dir="assets/meshes/lod"):
+    """Verify every exported *_LOD.obj contains finite [0, 1] vt UV coordinates."""
+    abs_lod = lod_dir if os.path.isabs(lod_dir) else os.path.join(REPO_ROOT, lod_dir)
+    if not os.path.isdir(abs_lod):
+        return [f"LOD folder not found: {abs_lod}"]
+    files = sorted(glob.glob(os.path.join(abs_lod, "*_LOD.obj")))
+    errors = []
+    if not files:
+        errors.append(f"No *_LOD.obj exports found in {abs_lod}")
+    tot_uvs = 0
+    for fpath in files:
+        uv_info = audit_uv_bounds(fpath)
+        tot_uvs += uv_info["uvs"]
+        if uv_info["uvs"] < 1:
+            errors.append(f"lod/{os.path.basename(fpath)}: missing vt UV coordinates")
+        elif uv_info["bad_uvs"] > 0:
+            errors.append(f"lod/{os.path.basename(fpath)}: {uv_info['bad_uvs']} UV(s) outside [0, 1]")
+    print(f"=== LOD [0, 1] UV Export Audit ({len(files)} OBJs, {tot_uvs} total vt entries) ===")
+    print(f"LOD UV status: {'OK (0 errors)' if not errors else f'FAILED ({len(errors)} error(s))'}")
+    for err in errors[:30]:
+        print(f"  ERROR: {err}")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Measure CarMeshes bounds and audit vehicle clearance / lite parity.")
     parser.add_argument("paths", nargs="*", help="Optional mesh folder(s) (defaults to assets/meshes/cars)")
@@ -640,11 +688,12 @@ def main(argv=None):
     parser.add_argument("--compare-lite", action="store_true", help="Compare full vs lite vehicle kits for vertical/bounds drift")
     parser.add_argument("--audit-geometry", action="store_true", help="Audit OBJs for duplicate vertices, degenerate faces, and zero normals")
     parser.add_argument("--audit-parts-props", action="store_true", help="Audit assets/meshes/{parts,props} inventory, ground pivots, and Wreck parity")
+    parser.add_argument("--audit-lod-uvs", action="store_true", help="Audit [0, 1] vt UV bounds across all assets/meshes/lod/*_LOD.obj exports")
     parser.add_argument("--dup-tol", type=float, default=DEFAULT_DUP_VERT_TOL, help="Duplicate vertex distance threshold (default: 1e-4)")
     parser.add_argument("--area-eps", type=float, default=DEFAULT_DEGEN_AREA_EPS, help="Minimum valid face area threshold (default: 1e-8)")
     args = parser.parse_args(argv)
 
-    if args.audit_clearance or args.audit_wrecks or args.compare_lite or args.audit_geometry or args.audit_parts_props:
+    if args.audit_clearance or args.audit_wrecks or args.compare_lite or args.audit_geometry or args.audit_parts_props or args.audit_lod_uvs:
         errors = []
         if args.audit_clearance:
             folders = args.paths if args.paths else list(DEFAULT_VEHICLE_FOLDERS)
@@ -659,6 +708,8 @@ def main(argv=None):
             errors.extend(audit_geometry(folders, dup_tol=args.dup_tol, area_eps=args.area_eps))
         if args.audit_parts_props:
             errors.extend(audit_parts_props())
+        if args.audit_lod_uvs:
+            errors.extend(audit_lod_uvs())
         if errors:
             sys.exit(1)
         return
