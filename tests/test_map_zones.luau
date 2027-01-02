@@ -726,3 +726,23 @@ do
 		"G225: ShopCardHelper.scrollIntoViewOffset reveals focused Filter_* row when LegendScroll window is short"
 	)
 end
+
+-- G230: MapZones live palette refresh & swatchContrast helper
+do
+	local UiKitZones = load("UiKit")
+	UiKitZones.setColorblindSafe(true)
+	check(
+		MapZones.LOCKED_OVERLAY.tintColor == UiKitZones.COLORBLIND_PALETTE.INK
+			and MapZones.swatchContrast(
+				UiKitZones.COLORBLIND_PALETTE.GOLD,
+				UiKitZones.COLORBLIND_PALETTE.INK
+			) >= 3.0
+			and UiKitZones.contrastRatioRgb(
+					MapZones.LOCKED_OVERLAY.borderRgb,
+					UiKitZones.COLORBLIND_RGB.INK
+				)
+				>= 3.0,
+		"G230: MapZones syncs LOCKED_OVERLAY tint to Colorblind INK and verifies >= 3.0 chrome contrast"
+	)
+	UiKitZones.setColorblindSafe(false)
+end

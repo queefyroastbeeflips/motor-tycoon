@@ -221,6 +221,11 @@ check(
 	string.find(guideHelperSrc, "TweenService", 1, true) == nil,
 	"GuideHelper.luau has zero direct TweenService usage"
 )
+check(
+	string.find(guideHelperSrc, "UiKit.PALETTE.GOLD", 1, true) ~= nil
+		and string.find(guideHelperSrc, "Color3.fromRGB", 1, true) == nil,
+	"G230: GuideHelper defaults highlights to live UiKit.PALETTE.GOLD with zero raw Color3.fromRGB"
+)
 
 -- G162: Guide.client.luau wires PreferredTextSize live resize, CurrentCamera rebind, and marker TextWrapped
 check(

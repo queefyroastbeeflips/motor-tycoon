@@ -632,7 +632,7 @@ local function renderShop(shopId: string)
 			pin.TextTruncate = Enum.TextTruncate.AtEnd
 			pin.Font = F.BOLD
 			pin.TextColor3 = if isPinned then currentPal.ON_GOLD else currentPal.TEXT
-			pin.BackgroundColor3 = if isPinned then currentPal.GOLD else Color3.fromRGB(70, 78, 96)
+			pin.BackgroundColor3 = if isPinned then currentPal.GOLD else currentPal.TRACK
 			pin.Parent = row
 			local pinRound = Instance.new("UICorner")
 			pinRound.CornerRadius = UDim.new(0, 8)
@@ -1044,11 +1044,11 @@ objective.Name = "ObjectiveLine"
 objective.AnchorPoint = Vector2.new(0.5, 0)
 objective.Position = UDim2.new(0.5, 0, 0, 62)
 objective.Size = UDim2.new(0.6, 0, 0, 30)
-objective.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+objective.BackgroundColor3 = UiKit.PALETTE.INK
 objective.BackgroundTransparency = 0.05 -- nearly solid: shop signs behind it must not read through
-objective.TextColor3 = Color3.new(1, 1, 1)
+objective.TextColor3 = UiKit.PALETTE.TEXT
 objective.TextScaled = true
-objective.Font = Enum.Font.GothamMedium
+objective.Font = F.BODY
 objective.Visible = false
 objective.ZIndex = 0 -- open panels (shop, codex, contracts) draw over it, like the HUD bar
 objective.Parent = gui
@@ -1061,13 +1061,13 @@ do
 	cap.MaxSize = Vector2.new(560, 34)
 	cap.Parent = objective
 end
+local objectiveEdge = Instance.new("UIStroke")
 do
 	-- Gold edge, as on the welcome card: this line is the thing to follow.
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = Color3.fromRGB(255, 205, 60)
-	edge.Thickness = 2
-	edge.Parent = objective
+	objectiveEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	objectiveEdge.Color = UiKit.PALETTE.GOLD
+	objectiveEdge.Thickness = 2
+	objectiveEdge.Parent = objective
 	local air = Instance.new("UIPadding")
 	air.PaddingTop = UDim.new(0, 3)
 	air.PaddingBottom = UDim.new(0, 3)
@@ -1075,6 +1075,14 @@ do
 	air.PaddingRight = UDim.new(0, 12)
 	air.Parent = objective
 end
+local function applyObjectivePalette()
+	local pal = UiKit.PALETTE
+	objective.BackgroundColor3 = pal.INK
+	objective.TextColor3 = pal.TEXT
+	objectiveEdge.Color = pal.GOLD
+end
+applyObjectivePalette()
+UiKit.onPaletteChanged(applyObjectivePalette)
 
 -- Counted goals show how far along they are, so "save $400" is not a guess.
 local goalText = ""
@@ -1686,7 +1694,7 @@ RunService.RenderStepped:Connect(function()
 	ghost.Position = center + Vector3.new(0, 2.7, 0)
 	local valid = placementValid(plot, p)
 	ghost:SetAttribute("Valid", valid)
-	ghost.Color = if valid then Color3.fromRGB(80, 220, 120) else Color3.fromRGB(230, 70, 70)
+	ghost.Color = if valid then pal.GREEN else pal.RED
 end)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
@@ -2350,14 +2358,21 @@ stepLabel.Name = "StepToast"
 stepLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 stepLabel.Position = UDim2.fromScale(0.5, 0.66)
 stepLabel.Size = UDim2.fromOffset(360, 40)
-stepLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+stepLabel.BackgroundColor3 = UiKit.PALETTE.TRACK
 stepLabel.BackgroundTransparency = 0.25
-stepLabel.TextColor3 = Color3.fromRGB(255, 235, 150)
+stepLabel.TextColor3 = UiKit.PALETTE.GOLD
 stepLabel.TextScaled = true
-stepLabel.Font = Enum.Font.GothamBold
+stepLabel.Font = F.BOLD
 stepLabel.Visible = false
 stepLabel.Parent = gui
 Instance.new("UICorner").Parent = stepLabel
+local function applyStepToastPalette()
+	local pal = UiKit.PALETTE
+	stepLabel.BackgroundColor3 = pal.TRACK
+	stepLabel.TextColor3 = pal.GOLD
+end
+applyStepToastPalette()
+UiKit.onPaletteChanged(applyStepToastPalette)
 local stepToken = 0
 
 local function playDing(step: number, total: number, final: boolean)

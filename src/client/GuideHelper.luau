@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Guide = require(Shared:WaitForChild("Config"):WaitForChild("Guide"))
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 local GuideHelper = {}
 
@@ -16,7 +17,6 @@ export type OutlinePulse = {
 	ringScale: number,
 }
 
-local DEFAULT_HIGHLIGHT_COLOR = Color3.fromRGB(255, 205, 60)
 local DEFAULT_BASE_THICKNESS = 2
 local REDUCED_TRANSPARENCY = 0.08
 local REDUCED_RING_SCALE = 1.0
@@ -224,7 +224,7 @@ function GuideHelper.highlightTarget(
 	if stroke == nil then
 		return nil
 	end
-	local useColor = if color ~= nil then color else DEFAULT_HIGHLIGHT_COLOR
+	local useColor = if color ~= nil then color else UiKit.PALETTE.GOLD
 	GuideHelper.syncOutline(stroke, elapsed or 0, reducedMotion, useColor, baseThickness)
 	return stroke
 end

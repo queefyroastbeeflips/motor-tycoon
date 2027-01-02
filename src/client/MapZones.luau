@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Regions = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Regions") :: ModuleScript
 ) :: any
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 export type ZoneMeta = {
 	id: string,
@@ -96,6 +97,7 @@ export type MinimapClearanceOpts = {
 
 local MapZones = {}
 
+-- Intentional cartographic map-data colors (synced with tools/art/make_map_art.py); UI-aligned tokens refresh via applyPalette().
 local function rgb(r: number, g: number, b: number): ({ number }, Color3)
 	return { r, g, b }, Color3.fromRGB(r, g, b)
 end
@@ -285,6 +287,29 @@ MapZones.PIN_TYPES = {
 local validPinTypes: { [string]: boolean } = {}
 for _, pinType in MapZones.PIN_TYPES do
 	validPinTypes[pinType.id] = true
+end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	MapZones.LOCKED_OVERLAY.tintColor = pal.INK
+	for _, item in MapZones.LEGEND do
+		if item.key == "mystery" then
+			item.swatchColor = pal.GOLD
+		end
+	end
+	for _, pinType in MapZones.PIN_TYPES do
+		if pinType.id == "waypoint" then
+			pinType.swatchColor = pal.GOLD
+		end
+	end
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
+
+-- Computes WCAG contrast ratio for a map swatch against a live UI surface (defaults to UiKit.PALETTE.CARD).
+function MapZones.swatchContrast(swatch: Color3, surface: Color3?): number
+	return UiKit.contrastRatioColor3(swatch, surface or UiKit.PALETTE.CARD)
 end
 
 local sessionFilters: { [string]: boolean }? = nil

@@ -73,7 +73,8 @@ local function sheen(object: GuiObject, bottom: number)
 	if not has(object, "UIGradient") then
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
-		g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(bottom, bottom, bottom))
+		local shade = bottom / 255
+		g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(shade, shade, shade))
 		g.Parent = object
 	end
 end
