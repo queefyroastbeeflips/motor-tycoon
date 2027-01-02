@@ -1,6 +1,6 @@
 {
   "BoxTruck.png": {
-    "hash": "4151df509c4b015ccfb31ac2caf3ec8dd9f43aeece1fb05dafa141a35ec6f6a1",
+    "hash": "504cdabf1a4e784b9390739b4b9b4d8368d1f511acbc431db06e05c63c6f3823",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/BoxTruck_Body.obj",
@@ -12,7 +12,7 @@
     ]
   },
   "Coupe.png": {
-    "hash": "94ca818945bbbd6557760a0aaa1f82b40bf15733ae830f74c2df3a007f6b7744",
+    "hash": "83802e838abafe184770e5773f9e9940a5a4805d803e8da612c6beba5db86564",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Coupe_Body.obj",
@@ -23,7 +23,7 @@
     ]
   },
   "Crawler.png": {
-    "hash": "6f18ba3dbd7ad8f68753a26634f7ec0ca4664ab976bba36f0e01d78a230ee632",
+    "hash": "4b743cfd33b6366fc6be5ae2fd3aeb2f5869f0ce832d1e8571553cc04b2c2e0f",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/Crawler_Body.obj",
@@ -35,7 +35,7 @@
     ]
   },
   "CrewCab.png": {
-    "hash": "33e2be3cedeefde288b338e58e3afb27f96a60d983d6baeac432995195cc6542",
+    "hash": "63d820d3683eacae5941dd51206db2569abd11e32846483ed7cddbd4ae6889ad",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/CrewCab_Body.obj",
@@ -46,7 +46,7 @@
     ]
   },
   "Cruiser.png": {
-    "hash": "da4250f5195f2d5258418d4d586d5a8bd9f5260078bd0f798581cd5780877eb4",
+    "hash": "57e5435faf32dbb2a7a9ae7a50fcbeb79cbbbbe93e602c2996382fae297e59af",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Cruiser_Body.obj",
@@ -70,7 +70,7 @@
     ]
   },
   "DuneBuggy.png": {
-    "hash": "5a240530aa17f3b05ec25e7885f108e230a3a6c02e7fa079f05a8e7a979c4b54",
+    "hash": "b5ddd607e5df37c690940ecc3113056c4662ec48d74d1379394e02b682df03aa",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/DuneBuggy_Body.obj",
@@ -81,7 +81,7 @@
     ]
   },
   "Flatbed.png": {
-    "hash": "15e29c74eb38c57abdb3bfb3eedfc247d7ae5cada3e6d9eef815a77363a71d20",
+    "hash": "228edb2a595688683f8aab71aaca21be59ecf6182c16b7d082f47332c2f6457a",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Flatbed_Beacon.obj",
@@ -103,7 +103,7 @@
     ]
   },
   "Hatchback.png": {
-    "hash": "5901fef4bff51c01b4d6a15fda8f6b2ca78ee0e24d3870730c5c88d55622fbfc",
+    "hash": "71058e9ba7ea9488263ff8a0500c3ddc3cdae7d8e4965fa6c2849aed7e53d1b7",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Hatchback_Body.obj",
@@ -114,7 +114,7 @@
     ]
   },
   "HeavyWrecker.png": {
-    "hash": "4eee6249a909ee5a4a7da4d0bcde13c961fdc4844694ba719cbbc969f6472217",
+    "hash": "5e1b68c874d28faefb69c5dd89eff1ff9c00e99a32aa263b96c5a33d4eb300ab",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_game_lite/HeavyWrecker_Beacon.obj",
@@ -127,7 +127,7 @@
     ]
   },
   "HotRod.png": {
-    "hash": "d9c709646b57188659ebea31be1c454bd0dfd6954811c1b179807f35e5ed22ec",
+    "hash": "9e98822dc2e4c6a73091b3d1fcc3d8dc7c662d2aecadce05d3be4c35d1c7f1d5",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/HotRod_Body.obj",
@@ -140,7 +140,7 @@
     ]
   },
   "Lowrider.png": {
-    "hash": "abd7d8e7a804053c795114c14afa4c175e6e7f394795014d42fb4794360ce084",
+    "hash": "86d7133e1c836b25ddf64c6d4924878304133421b3313c4a5f168cb6890d6943",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/Lowrider_Body.obj",
@@ -154,7 +154,7 @@
     ]
   },
   "Muscle.png": {
-    "hash": "d260b71bf9d4df345c7c41569a1fe764b23a6faaf4556cb5ef068c786ee8c1a3",
+    "hash": "2fb6443cd03298be920ed0f1392506178c30a47c19edfefcf06b43f9427d26b8",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Muscle_Body.obj",
@@ -194,7 +194,7 @@
     ]
   },
   "Part_PassRigTire.png": {
-    "hash": "0b42685dbc091f5ae6463b9e68e9ba832e04210a2a621628d988a38033abb4a1",
+    "hash": "7868da07467c6e241584a87d864fed4adec7322d4b0248101d1c93e8e0ee3ce2",
     "kind": "part",
     "sources": [
       "assets/meshes/parts/part_PassRigTire.obj"
@@ -208,7 +208,7 @@
     ]
   },
   "Part_Wheel.png": {
-    "hash": "72b3a8b053230364429bc21e96a3bfd00d6dd7677434e3876d0d2c8a422929db",
+    "hash": "cb6d0b6937e04d51d032dbea36d9c9b30f45144745c896c76f262ce6a8f22728",
     "kind": "part",
     "sources": [
       "assets/meshes/parts/part_Tyre.obj",
@@ -217,7 +217,7 @@
     ]
   },
   "Pickup.png": {
-    "hash": "9e81f813af44b3f5a705022ae565b3021a1f84ebd1faf0a99ae3b75fe1b6aa47",
+    "hash": "62d105dcd5518bee4ae6535823303fd1779b9baeca88222837b5e89b75ab8605",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Pickup_Body.obj",
@@ -294,7 +294,7 @@
     ]
   },
   "Prop_Crate.png": {
-    "hash": "861075d0d05c6b1e107d78a3d75d2659495386985f90e85f43254a45ffcfc1b5",
+    "hash": "f1ca63ebc4e6f52f8acd7753d9515a3df424058ffce2933afa4cf507299f3747",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Crate_Frame.obj",
@@ -335,7 +335,7 @@
     ]
   },
   "Prop_EngineHoist.png": {
-    "hash": "2f6061041575e0d7a74b63e1bdb3f58e8074a1de8c66366768e9fa0b0066dd53",
+    "hash": "8dddba34e86c5eb12835b1c505671b16062edc92be43d601ea25ae1b78140df7",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_EngineHoist_Chain.obj",
@@ -375,7 +375,7 @@
     ]
   },
   "Prop_Forklift.png": {
-    "hash": "1c8a00b6c338e715b8350f2266ea534f8ef9029aef35e84e868e5bac41bf8ebb",
+    "hash": "478020a79cf0db24a05169599b83dc9dad393d242435a6d5831e870d3c53f02d",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Forklift_Body.obj",
@@ -431,7 +431,7 @@
     ]
   },
   "Prop_PressWreck.png": {
-    "hash": "d0bd4a21657f638a51fa28f845336baaf216eb1a8c34cccdbffc46fc33cbb79c",
+    "hash": "819f6f992ab1e43036f84df9b7b80d5747ac9ccdd17b2e8d46a6adba7493af14",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_PressWreck_Bands.obj",
@@ -440,7 +440,7 @@
     ]
   },
   "Prop_ScrapBin.png": {
-    "hash": "90786c1ff9f85a70630a0d98c4f1a0e046bac03644bee36e1268a8b8bb7411a0",
+    "hash": "16d0e3be8fb46d0dca25963b49338d2514971c17903c1b40ac05a7be484c0a1e",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_ScrapBin_Bin.obj",
@@ -455,7 +455,7 @@
     ]
   },
   "Prop_Shack.png": {
-    "hash": "f14eb9e95bcaa8e4f87f1e8e279aaeed0ad84520ac28dd3728f735936f116037",
+    "hash": "fa32dd222f599ef74c167d462ebaab618fa03f6a5a919e3fe8cdeb39f9691d3b",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Shack_Doors.obj",
@@ -464,7 +464,7 @@
     ]
   },
   "Prop_SignPost.png": {
-    "hash": "618dd5f6fe2ce2bf0fd5daae2831ecd2f697992b50240f9e2ee235f568e485b5",
+    "hash": "23ea9ce9d45130518a8b36a03aee597e921f2ad199900cb4f09c7e24ff836f2c",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_SignPost_Board.obj",
@@ -504,7 +504,7 @@
     ]
   },
   "Prop_TyreStack.png": {
-    "hash": "6db60ef41e4155b9a3c700e3c0a64413e96d5a1725feebe6f6a41f95e30e3eaf",
+    "hash": "37fe8e8cab3dd28eee969f27b56f7b25feaaa87851ea1fe17e97dff388f6298b",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_TyreStack_Tyres.obj"
@@ -518,7 +518,7 @@
     ]
   },
   "Prop_WaterTank.png": {
-    "hash": "531f130403811b1b9da9213e63ba47e1e9556af506d7b2333233c6351e12a4ba",
+    "hash": "1dc96daf60f9993d336538ece7bd504fdeb4be71a3b16df6ae24168fdb8e64b1",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_WaterTank_Legs.obj",
@@ -534,7 +534,7 @@
     ]
   },
   "Prop_Wreck.png": {
-    "hash": "acab9245f48e2f0c218c839e481a85db8be110d25cf05e1aa2bbc43c99ce9776",
+    "hash": "3212a7c8829990e0c6695a7222f801291f0fadebff57d8076427a77f5643f623",
     "kind": "prop",
     "sources": [
       "assets/meshes/props/prop_Wreck_Blocks.obj",
@@ -543,7 +543,7 @@
     ]
   },
   "RallyWagon.png": {
-    "hash": "9a29811999fed5fde41fe386b29c60adbef98a0d03b91eb8873a283921bf08c3",
+    "hash": "45b3096f507b800a82b54f7169119811fcd2c732a768dd9ffb6b10b87ca863c4",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/RallyWagon_Body.obj",
@@ -570,7 +570,7 @@
     ]
   },
   "Roadster.png": {
-    "hash": "c468a379afc227a46669636f34da664eddf2f7eefb653488ac955c17a27ae681",
+    "hash": "7cc06e3eea8ab7a957b94d3f697e134cbb5f123e2c408ac06da5dfa33439ba75",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/Roadster_Body.obj",
@@ -595,7 +595,7 @@
     ]
   },
   "Sedan.png": {
-    "hash": "b55c85f8dbc15b693c8a23a72b4ae6c6c851f5981ee951a80b3a8fd35beabe1d",
+    "hash": "2be33b55caec9463166d579a48b4779cffffa4c6c1e79c71445a0df495f61a3b",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Sedan_Body.obj",
@@ -606,7 +606,7 @@
     ]
   },
   "Supercar.png": {
-    "hash": "2d0eda5c145b474d03685d03d5947c40fdc4d0d7b3a432eb8ffff3cceb84eb88",
+    "hash": "d0ce6c1703c8f08b1224f3990952733c413f95de4117abd6775c4ed52da81d78",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/Supercar_Body.obj",
@@ -619,7 +619,7 @@
     ]
   },
   "TowTruck.png": {
-    "hash": "52151176992308907d68793f0e1eb99253444e0581818f2956fc8608f22b83dd",
+    "hash": "9c56d74fd0a0be35fb5a9a2797be945ef2ecd2c1e19b19a3ca59b85507b68e94",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/TowTruck_Beacon.obj",
@@ -633,7 +633,7 @@
     ]
   },
   "Trail.png": {
-    "hash": "c1183b3b416a0bdd5a457f8608137eccc7a5fd262b5afe226035e4c1865b7fb8",
+    "hash": "cabca53a69e47a7bd89c790ab407a011fb04e120f1b7cbdee4b56da25ff9e127",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Trail_Body.obj",
@@ -644,7 +644,7 @@
     ]
   },
   "UTV.png": {
-    "hash": "a4168894495b8e2d6709a2c032629f80842838a19bdeb635f3d53b8d688d9d9f",
+    "hash": "fe1cfab49505e9539758580b6f0e1aaf0e8c7b19a5ce325a398d0a282d580ec9",
     "kind": "car",
     "sources": [
       "assets/meshes/cars_narrow/UTV_Body.obj",
@@ -665,7 +665,7 @@
     ]
   },
   "Van.png": {
-    "hash": "aee0c7850d9fa08672328649b9f7773379facc5f5e62f2592e1826e8183d1cfd",
+    "hash": "449d9020ab64dded840095e67babb191defd9d17656627cda1475d97c5cc5f13",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Van_Body.obj",
@@ -676,7 +676,7 @@
     ]
   },
   "Wagon.png": {
-    "hash": "c95a7f9a23630e16dec3b6852537949d86fa642fdee344d84f22d3128a429779",
+    "hash": "bf1ebf0f61419edf61b1e0a0401612744aa2f00eef0a5d157016560b2e0ad508",
     "kind": "car",
     "sources": [
       "assets/meshes/cars/Wagon_Body.obj",

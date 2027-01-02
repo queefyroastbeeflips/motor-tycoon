@@ -246,5 +246,16 @@ Headlights (2026-12-09): wider front lamps with a thin daytime strip toward the 
   - **Stale SHA-256 hashes (`34/109` at `samples=12`):** `75/109` match `target_hash(t, 12)`; `34` entries (`22` cars, `2` parts: `Part_PassRigTire`, `Part_Wheel`, and `10` props: `Prop_Crate`, `Prop_EngineHoist`, `Prop_Forklift`, `Prop_PressWreck`, `Prop_ScrapBin`, `Prop_Shack`, `Prop_SignPost`, `Prop_TyreStack`, `Prop_WaterTank`, `Prop_Wreck`) hold pre-G138/G142/G195 hashes and require an incremental `render_previews.py` run in Blender 5.3.1 to refresh.
 - **`scene_kit.py` Blender 5.3.1 headless smoke test:** Verified `sky()`, `ground()`, `car('Coupe', ...)` + `wheels()`, and `render()` (4 samples, `160x100`), plus mesh-datablock cleanup in `wheels()` and `os.makedirs` in `render()`.
 
+---
+
+## G234 & G235 Preview Refresh + `CarMeshes.luau` Sync (2027-01-02)
+
+- **`G234` incremental preview refresh (`blender --background --python tools/art/render_previews.py --`):**
+  - Re-rendered the `34` stale preview PNGs (`75` skipped) and updated `assets/previews/manifest.json` (`109/109` entries at `samples=12`).
+  - Strict `python -W error tools/art/render_previews.py --audit-manifest` exits `0` (`0` stale hashes, `109/109` `800x500` `RGBA`, `0.000%` border clip, balanced luminance); visually inspected `Part_Wheel.png`, `Part_PassRigTire.png`, `Prop_Crate.png`, and `Pickup.png`.
+- **`G235` `CarMeshes.luau` sync (`python tools/art/update_car_meshes.py`):**
+  - Updated `UTVLite.Body.center.y` (`0.88 -> 0.87`) and `PickupGameLite.Glass` (`size.y 1.84 -> 1.83`, `center.y 2.70 -> 2.69`) to match checked-in OBJs.
+  - `python tools/art/update_car_meshes.py --dry-run` now reports `changed=False` (`323` geometry lines, `76` seat entries), and `python tools/art/mesh_bounds.py --audit-clearance --audit-geometry` passes `0` errors across all kits (`Luau = OK`).
+
 
 
