@@ -189,3 +189,10 @@ check(
 		and string.find(jobsUiSrc, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
 	"G203: JobsUi wires ModalBackdrop, focus restoration, and 1.4x scroll headroom"
 )
+check(
+	string.find(jobsUiSrc, 'child:IsA("UIPadding")', 1, true) ~= nil
+		and string.find(jobsUiSrc, "AutomaticSize.Y", 1, true) ~= nil
+		and string.find(jobsUiSrc, '"StatusPill"', 1, true) ~= nil
+		and string.find(jobsUiSrc, "pillContrastColor", 1, true) ~= nil,
+	"G238: JobsUi preserves UIPadding on clearList, grows cards via AutomaticSize.Y, and shows contrast-checked StatusPill"
+)

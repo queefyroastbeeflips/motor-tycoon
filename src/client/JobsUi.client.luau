@@ -82,6 +82,7 @@ local function makeLabel(
 	lbl.Position = pos
 	lbl.Font = font
 	lbl.TextScaled = true
+	lbl.TextWrapped = true
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
 	lbl.TextColor3 = color
 	lbl.TextXAlignment = alignX or Enum.TextXAlignment.Left
@@ -105,6 +106,7 @@ openButton.Name = "JobsButton"
 openButton.Visible = false
 
 local layoutOpen: () -> ()
+local applyTextScale: () -> ()
 do
 	local sizeConn: RBXScriptConnection? = nil
 	layoutOpen = function()
@@ -119,15 +121,22 @@ do
 			then UDim2.new(1, -278, 0, 202)
 			else UDim2.fromOffset(130, 340)
 	end
+	local function onViewportChanged()
+		if applyTextScale then
+			applyTextScale()
+		else
+			layoutOpen()
+		end
+	end
 	local function bindCamera(camera: Camera?)
 		if sizeConn then
 			sizeConn:Disconnect()
 			sizeConn = nil
 		end
 		if camera then
-			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutOpen)
+			sizeConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(onViewportChanged)
 		end
-		layoutOpen()
+		onViewportChanged()
 	end
 	bindCamera(Workspace.CurrentCamera)
 	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
@@ -161,10 +170,14 @@ edge.Transparency = 0.45
 edge.Thickness = 1.5
 edge.Parent = frame
 local lastExternalFocus: GuiObject? = nil
+local list: ScrollingFrame
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 2 else 0
 	backdrop.Visible = frame.Visible
 	if frame.Visible then
+		if list then
+			list.CanvasPosition = Vector2.zero
+		end
 		local currentSel = GuiService.SelectedObject
 		if currentSel and not currentSel:IsDescendantOf(frame) then
 			lastExternalFocus = currentSel
@@ -205,7 +218,7 @@ local closeButton =
 	makeButton(frame, "X", UiKit.PALETTE.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -50, 0, 4))
 closeButton.Name = "Close"
 
-local list = Instance.new("ScrollingFrame")
+list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(10, 54)
 list.Size = UDim2.new(1, -20, 1, -94)
 list.BackgroundTransparency = 1
@@ -257,7 +270,7 @@ end
 
 local function clearList()
 	for _, child in list:GetChildren() do
-		if not child:IsA("UIListLayout") then
+		if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
 			child:Destroy()
 		end
 	end
@@ -281,6 +294,10 @@ local function requestOpen()
 	end)
 end
 
+local function pillContrastColor(accent: Color3, bg: Color3, fallback: Color3): Color3
+	return if UiKit.meetsChromeContrast(accent, bg) then accent else fallback
+end
+
 local function addMessageCard(
 	text: string,
 	color: Color3,
@@ -288,34 +305,41 @@ local function addMessageCard(
 	onAction: (() -> ())?
 )
 	local pal = UiKit.PALETTE
-	local msgH = math.max(48, UiKit.fontSize(UiKit.MIN_BODY_TEXT) * 3 + 16)
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, -6, 0, if onAction then msgH + 68 else msgH + 24)
+	card.Size = UDim2.new(1, -6, 0, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.BackgroundColor3 = pal.ROW
 	card.BorderSizePixel = 0
 	card.Parent = list
 	round(card, 8)
+	local cardPad = Instance.new("UIPadding")
+	cardPad.PaddingTop = UDim.new(0, 10)
+	cardPad.PaddingBottom = UDim.new(0, 10)
+	cardPad.PaddingLeft = UDim.new(0, 10)
+	cardPad.PaddingRight = UDim.new(0, 10)
+	cardPad.Parent = card
+	local cardLayout = Instance.new("UIListLayout")
+	cardLayout.Padding = UDim.new(0, 8)
+	cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	cardLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	cardLayout.Parent = card
 
-	local msg = makeLabel(
-		card,
-		UDim2.new(1, -20, 0, msgH),
-		UDim2.fromOffset(10, 8),
-		UiKit.MIN_BODY_TEXT,
-		Enum.Font.GothamMedium,
-		color,
-		Enum.TextXAlignment.Center
-	)
+	local msg = Instance.new("TextLabel")
+	msg.LayoutOrder = 1
+	msg.BackgroundTransparency = 1
+	msg.Size = UDim2.fromScale(1, 0)
+	msg.AutomaticSize = Enum.AutomaticSize.Y
+	msg.Font = Enum.Font.GothamMedium
+	msg.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(UiKit.MIN_BODY_TEXT))
 	msg.TextWrapped = true
+	msg.TextColor3 = color
+	msg.TextXAlignment = Enum.TextXAlignment.Center
 	msg.Text = text
+	msg.Parent = card
 
 	if actionLabel and onAction then
-		local btn = makeButton(
-			card,
-			actionLabel,
-			pal.BLUE,
-			UDim2.fromOffset(140, 44),
-			UDim2.new(0.5, -70, 0, 14 + msgH)
-		)
+		local btn = makeButton(card, actionLabel, pal.BLUE, UDim2.fromOffset(140, 44), UDim2.new())
+		btn.LayoutOrder = 2
 		btn.Activated:Connect(onAction)
 		primaryControl = btn
 		messageControl = btn
@@ -324,47 +348,70 @@ end
 
 local function addJobRow(row: JobRow, canReroll: boolean)
 	local pal = UiKit.PALETTE
-	local titleH = math.max(28, UiKit.fontSize(15) * 2 + 6)
-	local trackH = math.max(22, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 8)
-	local trackY = 10 + titleH
-	local controlsY = trackY + trackH + 8
-	local cardH = controlsY + 44 + 8
+	local titlePx = UiKit.enforceMinBodyText(UiKit.fontSize(15))
+	local trackH = math.max(24, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 10)
+	local pillH = math.max(26, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 10)
 	local card = Instance.new("Frame")
 	card.Name = "Job" .. row.index
 	card.LayoutOrder = row.index
-	card.Size = UDim2.new(1, -6, 0, cardH)
+	card.Size = UDim2.new(1, -6, 0, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.BackgroundColor3 = pal.ROW
 	card.BorderSizePixel = 0
 	card.Parent = list
 	round(card, 8)
+	local cardPad = Instance.new("UIPadding")
+	cardPad.PaddingTop = UDim.new(0, 8)
+	cardPad.PaddingBottom = UDim.new(0, 8)
+	cardPad.PaddingLeft = UDim.new(0, 8)
+	cardPad.PaddingRight = UDim.new(0, 8)
+	cardPad.Parent = card
+	local cardLayout = Instance.new("UIListLayout")
+	cardLayout.Padding = UDim.new(0, 8)
+	cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	cardLayout.Parent = card
 
-	local title = makeLabel(
-		card,
-		UDim2.new(1, -100, 0, titleH),
-		UDim2.fromOffset(8, 6),
-		15,
-		Enum.Font.GothamBold,
-		pal.TEXT
-	)
-	title.TextWrapped = true
-	title.Text = row.label
+	local headerRow = Instance.new("Frame")
+	headerRow.Name = "Header"
+	headerRow.LayoutOrder = 1
+	headerRow.BackgroundTransparency = 1
+	headerRow.Size = UDim2.fromScale(1, 0)
+	headerRow.AutomaticSize = Enum.AutomaticSize.Y
+	headerRow.Parent = card
 
-	local reward = makeLabel(
-		card,
-		UDim2.fromOffset(84, titleH),
-		UDim2.new(1, -92, 0, 6),
-		15,
-		Enum.Font.GothamBlack,
-		pal.GOLD,
-		Enum.TextXAlignment.Right
-	)
+	local reward = Instance.new("TextLabel")
+	reward.BackgroundTransparency = 1
+	reward.AnchorPoint = Vector2.new(1, 0)
+	reward.Position = UDim2.fromScale(1, 0)
+	reward.Size = UDim2.fromOffset(96, 0)
+	reward.AutomaticSize = Enum.AutomaticSize.Y
+	reward.Font = Enum.Font.GothamBlack
+	reward.TextSize = titlePx
+	reward.TextWrapped = true
+	reward.TextColor3 = pal.GOLD
+	reward.TextXAlignment = Enum.TextXAlignment.Right
+	reward.TextYAlignment = Enum.TextYAlignment.Top
 	reward.Text = "+" .. UiKit.money(row.reward)
+	reward.Parent = headerRow
+
+	local title = Instance.new("TextLabel")
+	title.BackgroundTransparency = 1
+	title.Size = UDim2.new(1, -104, 0, 0)
+	title.AutomaticSize = Enum.AutomaticSize.Y
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = titlePx
+	title.TextWrapped = true
+	title.TextColor3 = pal.TEXT
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextYAlignment = Enum.TextYAlignment.Top
+	title.Text = row.label
+	title.Parent = headerRow
 
 	local rowState = JobsHelper.buildRowState(row, canReroll, armedReroll)
 
 	local track = Instance.new("Frame")
-	track.Position = UDim2.fromOffset(8, trackY)
-	track.Size = UDim2.new(1, -16, 0, trackH)
+	track.LayoutOrder = 2
+	track.Size = UDim2.new(1, 0, 0, trackH)
 	track.BackgroundColor3 = pal.TRACK
 	track.BorderSizePixel = 0
 	track.ClipsDescendants = true
@@ -390,13 +437,70 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 	pctLabel.ZIndex = 2
 	pctLabel.Text = rowState.progressText
 
+	local controlsRow = Instance.new("Frame")
+	controlsRow.Name = "Controls"
+	controlsRow.LayoutOrder = 3
+	controlsRow.BackgroundTransparency = 1
+	controlsRow.Size = UDim2.new(1, 0, 0, 44)
+	controlsRow.Parent = card
+
 	local rerollState = rowState.rerollState
+	local pillText = if row.claimed
+		then Strings.t("PASS_CLAIMED")
+		elseif rowState.done then Strings.t("DONE")
+		elseif rerollState.armed then Strings.t("SHOP_CONFIRM")
+		else Strings.t("NEXT")
+	local pillAccent = if row.claimed
+		then pal.MUTED
+		elseif rowState.done then pal.GREEN
+		elseif rerollState.armed then pal.AMBER
+		else pal.BLUE
+	local pillTextColor = if row.claimed
+		then pal.MUTED
+		elseif rowState.done then pal.SUCCESS_TEXT
+		elseif rerollState.armed then pal.WARN_TEXT
+		else pal.INFO_TEXT
+
+	local statusPill = Instance.new("TextLabel")
+	statusPill.Name = "StatusPill"
+	statusPill.AnchorPoint = Vector2.new(0, 0.5)
+	statusPill.Position = UDim2.fromScale(0, 0.5)
+	statusPill.Size = UDim2.fromOffset(0, pillH)
+	statusPill.AutomaticSize = Enum.AutomaticSize.X
+	statusPill.BackgroundColor3 = pal.TRACK
+	statusPill.BorderSizePixel = 0
+	statusPill.Font = F.BOLD
+	statusPill.TextColor3 = pillTextColor
+	statusPill.TextScaled = true
+	statusPill.TextTruncate = Enum.TextTruncate.AtEnd
+	statusPill.Text = pillText
+	statusPill.Parent = controlsRow
+	round(statusPill, 6)
+	local pillSizeLimit = Instance.new("UISizeConstraint")
+	pillSizeLimit.MinSize = Vector2.new(56, pillH)
+	pillSizeLimit.MaxSize = Vector2.new(96, 44)
+	pillSizeLimit.Parent = statusPill
+	local pillTextLimit = Instance.new("UITextSizeConstraint")
+	pillTextLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	pillTextLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+	pillTextLimit.Parent = statusPill
+	local pillPad = Instance.new("UIPadding")
+	pillPad.PaddingLeft = UDim.new(0, 8)
+	pillPad.PaddingRight = UDim.new(0, 8)
+	pillPad.Parent = statusPill
+	local pillStroke = Instance.new("UIStroke")
+	pillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	pillStroke.Thickness = 1
+	pillStroke.Transparency = 0.25
+	pillStroke.Color = pillContrastColor(pillAccent, pal.TRACK, pillTextColor)
+	pillStroke.Parent = statusPill
+
 	local rerollBtn = makeButton(
-		card,
+		controlsRow,
 		rerollState.label,
 		rerollState.backgroundColor,
 		UDim2.fromOffset(84, 44),
-		UDim2.new(1, -190, 0, controlsY)
+		UDim2.new(1, -184, 0, 0)
 	)
 	rerollBtn.TextColor3 = rerollState.textColor
 	rerollBtn.AutoButtonColor = rerollState.autoButtonColor
@@ -414,11 +518,11 @@ local function addJobRow(row: JobRow, canReroll: boolean)
 
 	local claimState = rowState.claimState
 	local claimBtn = makeButton(
-		card,
+		controlsRow,
 		claimState.label,
 		claimState.backgroundColor,
 		UDim2.fromOffset(96, 44),
-		UDim2.new(1, -104, 0, controlsY)
+		UDim2.new(1, -96, 0, 0)
 	)
 	claimBtn.AutoButtonColor = claimState.autoButtonColor
 	claimBtn.Activated:Connect(function()
@@ -650,7 +754,9 @@ UiKit.focusOnOpen(frame, function()
 	return primaryControl or closeButton
 end)
 
-local function applyTextScale()
+applyTextScale = function()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
 	local titleLim = titleLabel:FindFirstChildOfClass("UITextSizeConstraint")
 	if titleLim then
 		titleLim.MaxTextSize = UiKit.fontSize(UiKit.TYPE_SCALE.TITLE)
@@ -667,7 +773,9 @@ local function applyTextScale()
 	if closeLim then
 		closeLim.MaxTextSize = UiKit.fontSize(16)
 	end
-	local titleH = math.max(40, UiKit.fontSize(UiKit.TYPE_SCALE.TITLE) + 10)
+	local titleH = if not short and UiKit.textScale() > 1
+		then math.max(44, UiKit.fontSize(UiKit.TYPE_SCALE.TITLE) * 2 + 6)
+		else math.max(40, UiKit.fontSize(UiKit.TYPE_SCALE.TITLE) + 10)
 	local footerH = math.max(36, UiKit.fontSize(UiKit.MIN_BODY_TEXT) * 2 + 12)
 	titleLabel.Size = UDim2.new(1, -64, 0, titleH)
 	footerLabel.Size = UDim2.new(1, -20, 0, footerH)

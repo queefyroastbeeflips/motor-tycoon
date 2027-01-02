@@ -108,5 +108,13 @@ if type(CLIENT_SOURCES) == "table" then
 				and string.find(src, "listPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
 			"G203: " .. fname .. " wires ModalBackdrop, focus restoration, and 1.4x scroll headroom"
 		)
+		check(
+			string.find(src, "CanvasPosition = Vector2.zero", 1, true) ~= nil
+				and string.find(src, '"StatusPill"', 1, true) ~= nil
+				and string.find(src, "enforceMinBodyText", 1, true) ~= nil,
+			"G238: "
+				.. fname
+				.. " resets CanvasPosition on open, renders localized StatusPill, and enforces MIN_BODY_TEXT"
+		)
 	end
 end

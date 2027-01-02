@@ -132,10 +132,14 @@ frame.ZIndex = 5
 frame.Parent = gui
 round(frame, 10)
 local lastExternalFocus: GuiObject? = nil
+local list: ScrollingFrame
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if frame.Visible then 1 else 0
 	backdrop.Visible = frame.Visible
 	if frame.Visible then
+		if list then
+			list.CanvasPosition = Vector2.zero
+		end
 		local currentSel = GuiService.SelectedObject
 		if currentSel and not currentSel:IsDescendantOf(frame) then
 			lastExternalFocus = currentSel
@@ -185,7 +189,7 @@ boltsLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 boltsLimit.MaxTextSize = UiKit.fontSize(18)
 boltsLimit.Parent = bolts
 
-local list = Instance.new("ScrollingFrame")
+list = Instance.new("ScrollingFrame")
 list.Size = UDim2.new(1, -28, 1, -188)
 list.Position = UDim2.fromOffset(14, 82)
 list.BackgroundColor3 = UiKit.PALETTE.CARD
@@ -209,6 +213,46 @@ listLayout.Padding = UDim.new(0, 8)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 listLayout.Parent = list
+
+local statusRow = Instance.new("Frame")
+statusRow.Name = "StatusRow"
+statusRow.LayoutOrder = 0
+statusRow.BackgroundTransparency = 1
+statusRow.Size = UDim2.fromScale(1, 0)
+statusRow.AutomaticSize = Enum.AutomaticSize.Y
+statusRow.Parent = list
+
+local statusPill = Instance.new("TextLabel")
+statusPill.Name = "StatusPill"
+statusPill.Size = UDim2.fromOffset(0, math.max(26, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 10))
+statusPill.AutomaticSize = Enum.AutomaticSize.X
+statusPill.BackgroundColor3 = UiKit.PALETTE.TRACK
+statusPill.BorderSizePixel = 0
+statusPill.Font = F.BOLD
+statusPill.TextColor3 = UiKit.PALETTE.MUTED
+statusPill.TextScaled = true
+statusPill.TextTruncate = Enum.TextTruncate.AtEnd
+statusPill.Text = Strings.t("LOADING")
+statusPill.Parent = statusRow
+round(statusPill, 6)
+local statusPillSize = Instance.new("UISizeConstraint")
+statusPillSize.MinSize = Vector2.new(64, math.max(26, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 10))
+statusPillSize.MaxSize = Vector2.new(280, 44)
+statusPillSize.Parent = statusPill
+local statusPillLimit = Instance.new("UITextSizeConstraint")
+statusPillLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+statusPillLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+statusPillLimit.Parent = statusPill
+local statusPillPad = Instance.new("UIPadding")
+statusPillPad.PaddingLeft = UDim.new(0, 10)
+statusPillPad.PaddingRight = UDim.new(0, 10)
+statusPillPad.Parent = statusPill
+local statusPillStroke = Instance.new("UIStroke")
+statusPillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+statusPillStroke.Thickness = 1
+statusPillStroke.Transparency = 0.25
+statusPillStroke.Color = UiKit.PALETTE.MUTED
+statusPillStroke.Parent = statusPill
 
 local odds = makeText(list, UDim2.fromScale(1, 0), UDim2.new(), 16, UiKit.PALETTE.TEXT)
 odds.LayoutOrder = 1
@@ -262,7 +306,7 @@ local function layoutModal()
 	result.Size = UDim2.new(1, -28, 0, resultH)
 	resultLimit.MaxTextSize = UiKit.fontSize(if short then 14 else 16)
 	result.TextSize = resultLimit.MaxTextSize
-	odds.TextSize = UiKit.fontSize(if short then 14 else 16)
+	odds.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(if short then 14 else 16))
 	list.Position = UDim2.fromOffset(14, listTop)
 	list.Size = UDim2.new(1, -28, 1, -(listTop + resultBottom + 6))
 end
@@ -328,12 +372,23 @@ end)
 close.Activated:Connect(function()
 	frame.Visible = false
 end)
+local function syncStatusPill(text: string, accent: Color3, textColor: Color3)
+	local pal = UiKit.PALETTE
+	statusPill.BackgroundColor3 = pal.TRACK
+	statusPill.Text = text
+	statusPill.TextColor3 = textColor
+	statusPillStroke.Color = if UiKit.meetsChromeContrast(accent, pal.TRACK)
+		then accent
+		else textColor
+end
+
 rollButton.Activated:Connect(function()
 	if waiting or isLoading or errorText or not crateId then
 		return
 	end
 	waiting = true
 	result.Text = Strings.t("ROLL_WAIT")
+	syncStatusPill(Strings.t("ROLL_WAIT"), UiKit.PALETTE.BLUE, UiKit.PALETTE.INFO_TEXT)
 	Remotes.get("RollAction"):FireServer("roll", crateId)
 	-- A dropped request must not leave the button stuck.
 	task.delay(5, function()
@@ -341,6 +396,7 @@ rollButton.Activated:Connect(function()
 			waiting = false
 			if frame.Visible then
 				result.Text = Strings.t("ROLL_TIMEOUT")
+				render()
 			end
 		end
 	end)
@@ -360,6 +416,7 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = Strings.t("ROLL_BOLTS_NONE")
+		syncStatusPill(Strings.t("ROLL_UNAVAILABLE"), pal.ERROR, pal.ERROR)
 		odds.TextColor3 = pal.ERROR
 		odds.Text = errorText
 		retryButton.Visible = true
@@ -382,6 +439,7 @@ render = function()
 			tab.Visible = false
 		end
 		bolts.Text = Strings.t("ROLL_BOLTS_LOADING")
+		syncStatusPill(Strings.t("LOADING"), pal.MUTED, pal.MUTED)
 		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("LOADING")
 		rollButton.Text = Strings.t("LOADING")
@@ -398,6 +456,7 @@ render = function()
 		bolts.Text = if state and typeof(state.bolts) == "number"
 			then Strings.fmt("ROLL_BOLTS_FMT", state.bolts)
 			else Strings.fmt("ROLL_BOLTS_FMT", 0)
+		syncStatusPill(Strings.t("ROLL_NO_CRATES"), pal.MUTED, pal.MUTED)
 		odds.TextColor3 = pal.MUTED
 		odds.Text = Strings.t("ROLL_EMPTY")
 		rollButton.Text = Strings.t("ROLL_NO_CRATES")
@@ -431,6 +490,19 @@ render = function()
 	odds.TextColor3 = pal.TEXT
 	odds.Text = table.concat(crate.lines, "\n")
 	local canRoll = state.allowed == true and state.bolts >= crate.price
+	if waiting then
+		syncStatusPill(Strings.t("ROLL_WAIT"), pal.BLUE, pal.INFO_TEXT)
+	elseif state.allowed ~= true then
+		syncStatusPill(Strings.t("LOCKED"), pal.AMBER, pal.WARN_TEXT)
+	elseif state.bolts < crate.price then
+		syncStatusPill(
+			Strings.fmt("ROLL_NEED_BOLTS_FMT", crate.price, state.bolts, crate.price),
+			pal.AMBER,
+			pal.WARN_TEXT
+		)
+	else
+		syncStatusPill(Strings.t("ROLL_BTN_DEFAULT"), pal.GREEN, pal.SUCCESS_TEXT)
+	end
 	rollButton.Text = if state.allowed ~= true
 		then Strings.t("ROLL_NOT_ALLOWED")
 		elseif state.bolts < crate.price then Strings.fmt(
@@ -469,6 +541,7 @@ for i, tab in tabs do
 	tab.Activated:Connect(function()
 		selected = i
 		result.Text = ""
+		list.CanvasPosition = Vector2.zero
 		render()
 	end)
 end
@@ -535,6 +608,10 @@ local function applyTextScale()
 	end
 	boltsLimit.MaxTextSize = UiKit.fontSize(18)
 	bolts.TextSize = boltsLimit.MaxTextSize
+	local pillH = math.max(26, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 10)
+	statusPill.Size = UDim2.fromOffset(0, pillH)
+	statusPillSize.MinSize = Vector2.new(64, pillH)
+	statusPillLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	layoutOpen()
 	layoutModal()
 	if frame.Visible then

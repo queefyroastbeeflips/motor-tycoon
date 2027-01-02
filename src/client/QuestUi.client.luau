@@ -191,6 +191,14 @@ local function refreshHud()
 	hud.Visible = text ~= ""
 end
 
+local function trackStrokeColor(pal: { [string]: Color3 }, active: boolean): Color3
+	local rawColor = if active then pal.GOLD else pal.BLUE
+	return if UiKit.meetsChromeContrast(rawColor, pal.ROW_ACTIVE)
+		then rawColor
+		elseif active then pal.GOLD
+		else pal.INFO_TEXT
+end
+
 local function render()
 	local pal = UiKit.PALETTE
 	for _, c in list:GetChildren() do
@@ -200,7 +208,7 @@ local function render()
 	end
 	local tag = if showHint then Strings.t("QUEST_TAG_ON") else Strings.t("QUEST_TAG_OFF")
 	track.Text = tag .. " " .. Strings.t("QUEST_TRACK")
-	trackStroke.Color = if showHint then pal.GOLD else pal.BLUE
+	trackStroke.Color = trackStrokeColor(pal, showHint)
 	if player:GetAttribute("QuestOn") ~= true then
 		title.Text = Strings.t("QUEST_LOCKED")
 		return
@@ -210,6 +218,8 @@ local function render()
 	if #all == 0 then
 		title.Text = Strings.t("QUEST_EMPTY")
 	end
+	local pillW = math.max(72, math.floor(72 * UiKit.textScale() + 0.5))
+	local pillH = math.max(24, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 8)
 	for i, row in all do
 		local item = Instance.new("Frame")
 		item.LayoutOrder = i
@@ -221,9 +231,13 @@ local function render()
 		local itemCorner = Instance.new("UICorner")
 		itemCorner.CornerRadius = UDim.new(0, 8)
 		itemCorner.Parent = item
+		local rawItemStroke = if row.done then pal.GREEN else pal.ROW
 		local itemStroke = Instance.new("UIStroke")
 		itemStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		itemStroke.Color = if row.done then pal.GREEN else pal.ROW
+		itemStroke.Color = if UiKit.meetsChromeContrast(rawItemStroke, pal.CARD)
+			then rawItemStroke
+			elseif row.done then pal.SUCCESS_TEXT
+			else pal.MUTED
 		itemStroke.Thickness = 1
 		itemStroke.Transparency = 0.35
 		itemStroke.Parent = item
@@ -237,26 +251,71 @@ local function render()
 		itemLayout.Padding = UDim.new(0, 4)
 		itemLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		itemLayout.Parent = item
+
+		local headerRow = Instance.new("Frame")
+		headerRow.Name = "Header"
+		headerRow.LayoutOrder = 1
+		headerRow.BackgroundTransparency = 1
+		headerRow.Size = UDim2.fromScale(1, 0)
+		headerRow.AutomaticSize = Enum.AutomaticSize.Y
+		headerRow.Parent = item
+
+		local statusPill = Instance.new("TextLabel")
+		statusPill.Name = "StatusPill"
+		statusPill.AnchorPoint = Vector2.new(1, 0)
+		statusPill.Position = UDim2.fromScale(1, 0)
+		statusPill.Size = UDim2.fromOffset(pillW, pillH)
+		statusPill.BackgroundColor3 = pal.TRACK
+		statusPill.BorderSizePixel = 0
+		statusPill.Font = UiKit.FONTS.BOLD
+		statusPill.TextScaled = true
+		statusPill.TextTruncate = Enum.TextTruncate.AtEnd
+		local pillTextColor = if row.done then pal.SUCCESS_TEXT else pal.INFO_TEXT
+		local pillAccent = if row.done then pal.GREEN else pal.BLUE
+		statusPill.TextColor3 = pillTextColor
+		statusPill.Text = if row.done then Strings.t("QUEST_STEP_DONE_LABEL") else Strings.t("NEXT")
+		statusPill.Parent = headerRow
+		local pillCorner = Instance.new("UICorner")
+		pillCorner.CornerRadius = UDim.new(0, 6)
+		pillCorner.Parent = statusPill
+		local pillPad = Instance.new("UIPadding")
+		pillPad.PaddingLeft = UDim.new(0, 6)
+		pillPad.PaddingRight = UDim.new(0, 6)
+		pillPad.Parent = statusPill
+		local pillLimit = Instance.new("UITextSizeConstraint")
+		pillLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+		pillLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
+		pillLimit.Parent = statusPill
+		local pillStroke = Instance.new("UIStroke")
+		pillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		pillStroke.Thickness = 1
+		pillStroke.Transparency = 0.25
+		pillStroke.Color = if UiKit.meetsChromeContrast(pillAccent, pal.TRACK)
+			then pillAccent
+			else pillTextColor
+		pillStroke.Parent = statusPill
+
 		local name = Instance.new("TextLabel")
-		name.LayoutOrder = 1
 		name.BackgroundTransparency = 1
-		name.Size = UDim2.new(1, 0, 0, math.max(20, UiKit.fontSize(16) + 4))
+		name.Size = UDim2.new(1, -(pillW + 8), 0, 0)
 		name.AutomaticSize = Enum.AutomaticSize.Y
 		name.Font = UiKit.FONTS.BODY
-		name.TextSize = UiKit.fontSize(16)
+		name.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(16))
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextYAlignment = Enum.TextYAlignment.Top
 		name.TextColor3 = if row.done then pal.GOLD else pal.TEXT
 		-- words as well as colour: "Done" or the step text (colorblind-safe)
-		name.Text = row.title .. (if row.done then "  " .. Strings.t("QUEST_DONE_SUFFIX") else "")
-		name.Parent = item
+		name.Text = row.title
+		name.Parent = headerRow
+
 		local step = Instance.new("TextLabel")
 		step.LayoutOrder = 2
 		step.BackgroundTransparency = 1
-		step.Size = UDim2.new(1, 0, 0, math.max(22, UiKit.fontSize(14) + 4))
+		step.Size = UDim2.fromScale(1, 0)
 		step.AutomaticSize = Enum.AutomaticSize.Y
 		step.Font = UiKit.FONTS.BODY
-		step.TextSize = UiKit.fontSize(14)
+		step.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(14))
 		step.TextWrapped = true
 		step.TextXAlignment = Enum.TextXAlignment.Left
 		step.TextYAlignment = Enum.TextYAlignment.Top
@@ -283,7 +342,7 @@ local function applyPalette()
 	close.TextColor3 = pal.TEXT
 	track.BackgroundColor3 = pal.ROW_ACTIVE
 	track.TextColor3 = pal.TEXT
-	trackStroke.Color = if showHint then pal.GOLD else pal.BLUE
+	trackStroke.Color = trackStrokeColor(pal, showHint)
 	if frame.Visible then
 		render()
 	end
@@ -346,7 +405,13 @@ end)
 
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	backdrop.Visible = frame.Visible
-	if not frame.Visible then
+	if frame.Visible then
+		list.CanvasPosition = Vector2.zero
+		local currentSel = GuiService.SelectedObject
+		if not lastExternalFocus and currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
 		cancelScaleTween()
 		panelScale.Scale = 1
 		local restoreTarget = lastExternalFocus
@@ -406,15 +471,24 @@ end)
 UiKit.enforce(gui)
 
 local function applyTextScale()
+	local camera = Workspace.CurrentCamera
+	local short = camera ~= nil and camera.ViewportSize.Y < 500
 	local scale = UiKit.textScale()
-	hud.TextSize = UiKit.fontSize(14)
+	hud.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(14))
 	hudSize.MaxSize = Vector2.new(420, math.max(48, UiKit.fontSize(14) * 3 + 8))
 	titleLimit.MaxTextSize = UiKit.fontSize(20)
 	title.TextSize = titleLimit.MaxTextSize
-	close.TextSize = UiKit.fontSize(18)
+	close.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(18))
 	trackTextConstraint.MaxTextSize = UiKit.fontSize(14)
-	local titleH = if scale > 1 then math.max(44, UiKit.fontSize(20) * 2 + 6) else 44
-	local trackH = if scale > 1 then math.max(44, UiKit.fontSize(14) * 2 + 16) else 44
+	track.TextSize = UiKit.enforceMinBodyText(UiKit.fontSize(14))
+	local titleH = if short
+		then math.max(44, UiKit.fontSize(20) + 12)
+		elseif scale > 1 then math.max(44, UiKit.fontSize(20) * 2 + 6)
+		else 44
+	local trackH = if short
+		then math.max(44, UiKit.fontSize(14) + 20)
+		elseif scale > 1 then math.max(44, UiKit.fontSize(14) * 2 + 16)
+		else 44
 	local trackY = math.max(56, titleH + 16)
 	local listTop = math.max(108, trackY + trackH + 8)
 	title.Size = UDim2.new(1, -72, 0, titleH)
