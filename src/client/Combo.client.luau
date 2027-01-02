@@ -138,9 +138,8 @@ local function applyPalette()
 	stampBorder.Color = pal.ERROR
 end
 
-UiKit.onPaletteChanged(function()
-	applyPalette()
-end)
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 local count = 0
 local lastStep = 0
@@ -232,6 +231,7 @@ local function cleanupReducedMotion()
 	end
 end
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(cleanupReducedMotion)
+player:GetAttributeChangedSignal("ReducedMotion"):Connect(cleanupReducedMotion)
 GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(cleanupReducedMotion)
 
 player:GetAttributeChangedSignal("FullLoadAt"):Connect(function()

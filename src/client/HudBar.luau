@@ -340,6 +340,11 @@ function HudBar.build(frame: Frame): (State) -> ()
 			lim.MinTextSize = UiKit.MIN_BODY_TEXT
 			lim.MaxTextSize = wordMax
 		end
+		moneyText.TextSize = wordMax
+		carryText.TextSize = wordMax
+		truckText.TextSize = wordMax
+		xpLabel.TextSize = bodyMax
+		extra.TextSize = bodyMax
 		xpLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		xpLimit.MaxTextSize = bodyMax
 		extraLimit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -399,6 +404,53 @@ function HudBar.build(frame: Frame): (State) -> ()
 		end
 	end
 
+	local function onReducedMotion()
+		if destroyed or not Motion.isReduced(Players.LocalPlayer) then
+			return
+		end
+		local currentPal = UiKit.PALETTE
+		cancelTween(moneyText)
+		moneyText.TextColor3 = currentPal.GOLD
+		local activeMoney = moneyCount
+		if activeMoney ~= nil then
+			HudCountUp.setTarget(activeMoney, activeMoney.targetValue, true)
+			moneyText.Text = UiKit.money(math.floor(activeMoney.currentValue + 0.5))
+		end
+		HudCountUp.setTarget(xpCount, xpCount.targetValue, true)
+		local shownXp = math.clamp(xpCount.currentValue, 0, 1)
+		xpFill.Size = UDim2.fromScale(shownXp, 1)
+		xpFill.Visible = shownXp > 0.001
+		if lastState ~= nil then
+			local carryShare = if lastState.carry.limit > 0
+				then math.clamp(lastState.carry.used / lastState.carry.limit, 0, 1)
+				else 0
+			cancelTween(carryFill)
+			carryFill.Size = UDim2.fromScale(carryShare, 1)
+			carryFill.BackgroundColor3 = meterColour(currentPal, lastState.carry)
+			carryFill.Visible = carryShare > 0
+			cancelTween(truckFill)
+			if lastState.truck ~= nil then
+				local truckShare = if lastState.truck.limit > 0
+					then math.clamp(lastState.truck.used / lastState.truck.limit, 0, 1)
+					else 0
+				truckFill.Size = UDim2.fromScale(truckShare, 1)
+				truckFill.BackgroundColor3 = meterColour(currentPal, lastState.truck)
+				truckFill.Visible = truckShare > 0
+			end
+		end
+	end
+
+	local lp = Players.LocalPlayer
+	local rmPrefConn = GuiService:GetPropertyChangedSignal("ReducedMotionEnabled")
+		:Connect(onReducedMotion)
+	local rmAttrConn = if lp
+		then lp:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(onReducedMotion)
+		else nil
+	local rmLegacyConn = if lp
+		then lp:GetAttributeChangedSignal("ReducedMotion"):Connect(onReducedMotion)
+		else nil
+
+	applyPalette()
 	UiKit.onPaletteChanged(function()
 		if destroyed then
 			return
@@ -410,6 +462,13 @@ function HudBar.build(frame: Frame): (State) -> ()
 		destroyed = true
 		stepper:Disconnect()
 		prefConn:Disconnect()
+		rmPrefConn:Disconnect()
+		if rmAttrConn then
+			rmAttrConn:Disconnect()
+		end
+		if rmLegacyConn then
+			rmLegacyConn:Disconnect()
+		end
 		for _, tw in activeTweens do
 			tw:Cancel()
 		end

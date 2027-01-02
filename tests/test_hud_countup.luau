@@ -329,3 +329,13 @@ check(
 		and rapidCount.elapsed == rapidCount.duration,
 	"HudCountUp.snap settles mid-flight counter cleanly to targetValue"
 )
+
+-- G220: HudBar live ReducedMotion rapid snap cleanup, 1.4x TextSize sync & zero raw RGB
+check(
+	string.find(hudBarSrc, "Color3.fromRGB", 1, true) == nil
+		and string.find(hudBarSrc, "applyPalette()", 1, true) ~= nil
+		and string.find(hudBarSrc, "onReducedMotion", 1, true) ~= nil
+		and string.find(hudBarSrc, "rmPrefConn:Disconnect()", 1, true) ~= nil
+		and string.find(hudBarSrc, "moneyText.TextSize = wordMax", 1, true) ~= nil,
+	"G220: HudBar snaps mid-flight tweens/counters cleanly on ReducedMotion, syncs 1.4x TextSize, and uses zero raw RGB"
+)

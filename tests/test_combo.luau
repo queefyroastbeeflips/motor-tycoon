@@ -11,3 +11,26 @@ for i = 1, Combo.CAP do
 	last = i * 2
 end
 check(c == Combo.CAP, "ten quick steps reach the cap")
+
+-- G220: Combo & Celebrate live palette sync, ReducedMotion rapid cleanup & zero raw RGB
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if typeof(CLIENT_SOURCES) == "table" then
+	local comboSrc = CLIENT_SOURCES["Combo.client.luau"] or ""
+	check(
+		#comboSrc > 0
+			and string.find(comboSrc, "Color3.fromRGB", 1, true) == nil
+			and string.find(comboSrc, "applyPalette()", 1, true) ~= nil
+			and string.find(comboSrc, "cleanupReducedMotion", 1, true) ~= nil
+			and string.find(comboSrc, 'GetAttributeChangedSignal("Setting_reducedMotion")', 1, true) ~= nil
+			and string.find(
+					comboSrc,
+					'GetPropertyChangedSignal("ReducedMotionEnabled")',
+					1,
+					true
+				)
+				~= nil,
+		"G220: Combo syncs live palette, handles ReducedMotion cleanup, and uses zero raw RGB"
+	)
+end

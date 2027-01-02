@@ -29,6 +29,7 @@ gui.Parent = playerGui
 
 local activeBanner: Frame? = nil
 local activeBannerLimit: UISizeConstraint? = nil
+local activeBannerScale: UIScale? = nil
 local activeGlow: UIStroke? = nil
 local activeTitle: TextLabel? = nil
 local activeSub: TextLabel? = nil
@@ -71,6 +72,19 @@ local function cleanupActiveEffects()
 		activePulse:Cancel()
 		activePulse = nil
 	end
+	for _, target in
+		{
+			activeBanner :: Instance?,
+			activeBannerScale :: Instance?,
+			activeTitle :: Instance?,
+			activeSub :: Instance?,
+			activeGlow :: Instance?,
+		}
+	do
+		if target then
+			Motion.cancel(target)
+		end
+	end
 	if activeSound then
 		activeSound:Stop()
 		activeSound:Destroy()
@@ -82,6 +96,7 @@ local function cleanupActiveEffects()
 	end
 	activeBanner = nil
 	activeBannerLimit = nil
+	activeBannerScale = nil
 	activeGlow = nil
 	activeTitle = nil
 	activeSub = nil
@@ -171,18 +186,49 @@ local function onMotionOrGraphicsChanged()
 			activePulse:Cancel()
 			activePulse = nil
 		end
+		for _, target in
+			{
+				activeBanner :: Instance?,
+				activeBannerScale :: Instance?,
+				activeTitle :: Instance?,
+				activeSub :: Instance?,
+				activeGlow :: Instance?,
+			}
+		do
+			if target then
+				Motion.cancel(target)
+			end
+		end
 		clearConfetti()
+		if activeBanner and activeBanner.Parent then
+			local _, _, goalY = bannerMetrics()
+			activeBanner.Position = UDim2.new(0.5, 0, 0, goalY)
+			activeBanner.BackgroundTransparency = 0.08
+		end
+		if activeBannerScale and activeBannerScale.Parent then
+			activeBannerScale.Scale = 1
+		end
+		if activeTitle and activeTitle.Parent then
+			activeTitle.TextTransparency = 0
+		end
+		if activeSub and activeSub.Parent then
+			activeSub.TextTransparency = 0
+		end
 		if activeGlow and activeGlow.Parent then
 			activeGlow.Thickness = 2.5
 			activeGlow.Transparency = 0.2
 		end
 	end
 end
+player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(onMotionOrGraphicsChanged)
 player:GetAttributeChangedSignal("ReducedMotion"):Connect(onMotionOrGraphicsChanged)
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(onMotionOrGraphicsChanged)
 player:GetAttributeChangedSignal(Settings.ATTR .. "lowGraphics"):Connect(onMotionOrGraphicsChanged)
 
 local function applyBannerTextScale()
 	local bannerH, bannerMaxW, goalY, titleH, subH = bannerMetrics()
+	local titlePx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(26))
+	local subPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(18))
 	if activeBanner and activeBanner.Parent then
 		activeBanner.Size = UDim2.new(0.84, 0, 0, bannerH)
 		activeBanner.Position = UDim2.new(0.5, 0, 0, goalY)
@@ -192,19 +238,21 @@ local function applyBannerTextScale()
 	end
 	if activeTitle and activeTitle.Parent then
 		activeTitle.Size = UDim2.new(1, -20, 0, titleH)
+		activeTitle.TextSize = titlePx
 		local tLim = activeTitle:FindFirstChildOfClass("UITextSizeConstraint")
 		if tLim then
 			tLim.MinTextSize = UiKit.MIN_BODY_TEXT
-			tLim.MaxTextSize = UiKit.fontSize(26)
+			tLim.MaxTextSize = titlePx
 		end
 	end
 	if activeSub and activeSub.Parent then
 		activeSub.Position = UDim2.fromOffset(10, titleH + 6)
 		activeSub.Size = UDim2.new(1, -20, 0, subH)
+		activeSub.TextSize = subPx
 		local sLim = activeSub:FindFirstChildOfClass("UITextSizeConstraint")
 		if sLim then
 			sLim.MinTextSize = UiKit.MIN_BODY_TEXT
-			sLim.MaxTextSize = UiKit.fontSize(18)
+			sLim.MaxTextSize = subPx
 		end
 	end
 end
@@ -271,6 +319,7 @@ Remotes.get("Celebrate").OnClientEvent:Connect(function(info: any)
 	local bannerScale = Instance.new("UIScale")
 	bannerScale.Scale = 1
 	bannerScale.Parent = banner
+	activeBannerScale = bannerScale
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1

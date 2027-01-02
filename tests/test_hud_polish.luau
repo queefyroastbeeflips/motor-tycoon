@@ -351,5 +351,33 @@ do
 				and string.find(lightsSrc, "pal.ROW_ACTIVE", 1, true) ~= nil,
 			"G215: DriveHud syncs muddy panelStroke live and Sprint/Headlights use high-contrast 2 px touch strokes"
 		)
+
+		-- G220: Celebrate rapid ReducedMotion cleanup, HudDock ExploredLabel live TextColor3, & zero raw RGB
+		local celSrc220 = CLIENT_SRCS["Celebrate.client.luau"] or ""
+		local dockSrc220 = CLIENT_SRCS["HudDock.client.luau"] or ""
+		check(
+			string.find(celSrc220, "Color3.fromRGB", 1, true) == nil
+				and string.find(celSrc220, "activeBannerScale", 1, true) ~= nil
+				and string.find(
+					celSrc220,
+					'GetAttributeChangedSignal("Setting_reducedMotion")',
+					1,
+					true
+				) ~= nil
+				and string.find(
+					celSrc220,
+					'GetPropertyChangedSignal("ReducedMotionEnabled")',
+					1,
+					true
+				) ~= nil
+				and string.find(celSrc220, "activeTitle.TextSize = titlePx", 1, true) ~= nil,
+			"G220: Celebrate cancels mid-flight tweens on Setting_reducedMotion/ReducedMotionEnabled and scales 1.4x TextSize"
+		)
+		check(
+			string.find(dockSrc220, "Color3.fromRGB", 1, true) == nil
+				and string.find(dockSrc220, "explored.TextColor3 = pal.TEXT", 1, true) ~= nil
+				and string.find(dockSrc220, "applyPalette()", 1, true) ~= nil,
+			"G220: HudDock syncs ExploredLabel TextColor3 live via applyPalette() with zero raw RGB"
+		)
 	end
 end

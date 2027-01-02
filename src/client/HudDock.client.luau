@@ -90,6 +90,7 @@ local function applyExploredStyle(explored: TextLabel)
 	local pal = UiKit.PALETTE
 	explored.BackgroundColor3 = pal.INK
 	explored.BackgroundTransparency = 0.1
+	explored.TextColor3 = pal.TEXT
 	local edge = explored:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
 	edge.Color = pal.GOLD
 	edge.Transparency = 0.45
@@ -127,7 +128,7 @@ local function sweep()
 	end
 end
 
-UiKit.onPaletteChanged(function()
+local function applyPalette()
 	for _, screen in playerGui:GetChildren() do
 		if screen:IsA("ScreenGui") then
 			for _, child in screen:GetDescendants() do
@@ -141,7 +142,10 @@ UiKit.onPaletteChanged(function()
 			end
 		end
 	end
-end)
+end
+
+applyPalette()
+UiKit.onPaletteChanged(applyPalette)
 
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(refreshTextScale)
 
