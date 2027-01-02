@@ -1091,3 +1091,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G232-blender53-kit-wreck-audit (Blender 5.3.1 NOPREVIEW=1 car/work/wreck kit smoke sweeps + mesh_bounds --audit-wrecks --audit-geometry & lod_budget --report-only 0 errors; f4966342)
 - 2027-01-02 [gemini-app] DONE: G233-preview-manifest-car-meshes-sync (render_previews pure-Python --audit-manifest 109/109 PNG parity, update_car_meshes --dry-run diff, scene_kit smoke & CAR_MESHES.md sync; de630823)
 - [gemini] RUN SUMMARY 2027-01-02T19:20Z: 6 done (G228-G233: 7acdca93..de630823), 0 blocked (G78/G79 awaiting Claude remotes; G234-G239 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G234-render-previews-refresh (Blender 5.3.1 refreshed 34 stale PNGs + manifest.json, strict --audit-manifest 0 errors/0 stale hashes, CAR_MESHES.md updated; 51059bd6)
+- 2027-01-02 [gemini-app] DONE: G235-carmeshes-geometry-sync (update_car_meshes.py synced UTVLite.Body/PickupGameLite.Glass 0.01-stud drifts, --dry-run changed=False & mesh_bounds 0 errors; bf0b2d39)
+- 2027-01-02 [gemini-app] DONE: G236-init-strict-panels-14x (init.client --!strict 0 diagnostics, chromeAccentColor/wireFocusRing, Shop/Yard/Contracts/Codex 1.4x wrap & 2-col compact Codex; 21aefd35)
+- 2027-01-02 [gemini-app] DONE: G237-auction-trade-convoy-14x (AuctionUi/TradeUi/ConvoyUi 1.4x wrapping/truncation, scaled Retry >=44px, D-pad wrap-around & isObjectVisible restore; 51b7c6d5)
+- 2027-01-02 [gemini-app] DONE: G238-jobs-roll-quest-14x (JobsUi/RollUi/QuestUi AutomaticSize.Y 1.4x cards, localized StatusPill contrast/badges, clearList UIPadding & CanvasPosition reset; 80afb64c)
+- 2027-01-02 [gemini-app] DONE: G239-map-skin-store-pillow-smoke (make_map_art/make_skin_textures/make_store_pack Pillow -W error regeneration, 100% manifest/pixel parity & PNG inspection; c1be61b0)
+- [gemini] RUN SUMMARY 2027-01-02T20:28Z: 6 done (G234-G239: 51059bd6..c1be61b0), 0 blocked (G78/G79 awaiting Claude remotes; G240-G245 queued), see tickets/gemini/LATEST.md
