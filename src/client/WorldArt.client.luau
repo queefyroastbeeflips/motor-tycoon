@@ -482,12 +482,25 @@ local function applyEntryTextScale(entry: StyledWorldGui, scale: number, maxText
 end
 
 local function applyTextScale()
-	local scale = UiKit.textScale()
+	local scale = math.clamp(UiKit.textScale(), 1, 1.4)
 	local maxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
 	for i = #styledWorldGuis, 1, -1 do
 		local entry = styledWorldGuis[i]
 		if entry.gui.Parent and entry.label.Parent and entry.limit.Parent then
 			applyEntryTextScale(entry, scale, maxTextSize)
+		else
+			table.remove(styledWorldGuis, i)
+		end
+	end
+end
+
+local function applyPalette()
+	local pal = UiKit.PALETTE
+	for i = #styledWorldGuis, 1, -1 do
+		local entry = styledWorldGuis[i]
+		if entry.gui.Parent and entry.label.Parent and entry.stroke.Parent then
+			entry.label.BackgroundColor3 = pal.INK
+			entry.stroke.Color = pal.GOLD
 		else
 			table.remove(styledWorldGuis, i)
 		end
@@ -540,22 +553,17 @@ local function styleGui(gui: Instance?)
 		baseTextSize = baseTextSize,
 	}
 	table.insert(styledWorldGuis, entry)
-	applyEntryTextScale(entry, UiKit.textScale(), math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20)))
+	applyEntryTextScale(
+		entry,
+		math.clamp(UiKit.textScale(), 1, 1.4),
+		math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
+	)
 end
 
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 UiKit.onPaletteChanged(function()
-	local pal = UiKit.PALETTE
-	for i = #styledWorldGuis, 1, -1 do
-		local entry = styledWorldGuis[i]
-		if entry.gui.Parent and entry.label.Parent and entry.stroke.Parent then
-			entry.label.BackgroundColor3 = pal.INK
-			entry.stroke.Color = pal.GOLD
-		else
-			table.remove(styledWorldGuis, i)
-		end
-	end
+	applyPalette()
 end)
 
 local function styleName(part: BasePart)

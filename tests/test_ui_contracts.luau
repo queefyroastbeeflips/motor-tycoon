@@ -1745,5 +1745,23 @@ if type(CLIENT_SOURCES) == "table" then
 					.. " wires ModalBackdrop, lastExternalFocus, and 12 px scroll headroom"
 			)
 		end
+
+		-- G210: init.client.luau modal focus restoration, ModalBackdrop, and 12 px scroll headroom + WorldArt guard
+		check(
+			string.find(initSrc, 'Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(initSrc, "lastExternalFocus", 1, true) ~= nil
+				and string.find(initSrc, "shopListPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+				and string.find(initSrc, "yardListPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+				and string.find(initSrc, "contractListPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+				and string.find(initSrc, "codexScrollPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+				and string.find(initSrc, "d.CanvasPosition = Vector2.zero", 1, true) ~= nil,
+			"G210: init.client.luau wires ModalBackdrop, lastExternalFocus restoration, and 12 px scroll headroom across Shop, Contracts, Yard, Codex, and Garage panels"
+		)
+		local worldArtG210 = allClientSources["WorldArt.client.luau"] or ""
+		check(
+			string.find(worldArtG210, "math.clamp(UiKit.textScale(), 1, 1.4)", 1, true) ~= nil
+				and string.find(worldArtG210, "local function applyPalette()", 1, true) ~= nil,
+			"G210: WorldArt clamps textScale [1, 1.4] and separates live applyPalette()"
+		)
 	end
 end

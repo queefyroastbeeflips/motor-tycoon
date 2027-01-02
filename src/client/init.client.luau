@@ -306,6 +306,9 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
+local shopListPad = Instance.new("UIPadding")
+shopListPad.PaddingBottom = UDim.new(0, 12)
+shopListPad.Parent = list
 
 local function displayName(itemId: string): string
 	local machine = Machines[itemId]
@@ -1287,6 +1290,9 @@ yardList.Parent = yardPanel
 local yardLayout = Instance.new("UIListLayout")
 yardLayout.Padding = UDim.new(0, 6)
 yardLayout.Parent = yardList
+local yardListPad = Instance.new("UIPadding")
+yardListPad.PaddingBottom = UDim.new(0, 12)
+yardListPad.Parent = yardList
 
 -- Rotate / cancel bar (touch friendly) shown while placing.
 local placeBar = Instance.new("Frame")
@@ -1780,6 +1786,9 @@ contractList.Parent = contractFrame
 local contractLayout = Instance.new("UIListLayout")
 contractLayout.Padding = UDim.new(0, 8)
 contractLayout.Parent = contractList
+local contractListPad = Instance.new("UIPadding")
+contractListPad.PaddingBottom = UDim.new(0, 12)
+contractListPad.Parent = contractList
 
 type ContractRow = { materialId: string, qty: number, reward: number, secondsLeft: number }
 local contractRows: { ContractRow } = {}
@@ -2048,6 +2057,9 @@ local codexLayout = Instance.new("UIListLayout")
 codexLayout.Padding = UDim.new(0, 6)
 codexLayout.SortOrder = Enum.SortOrder.LayoutOrder
 codexLayout.Parent = codexScroll
+local codexScrollPad = Instance.new("UIPadding")
+codexScrollPad.PaddingBottom = UDim.new(0, 12)
+codexScrollPad.Parent = codexScroll
 
 local codexClose = Instance.new("TextButton")
 codexClose.Name = "Close"
@@ -2550,6 +2562,51 @@ do
 	end
 
 	local panels: { GuiObject } = { shopFrame, contractFrame, codexFrame, yardPanel, paintFrame }
+	local modalBackdrop = Instance.new("TextButton")
+	modalBackdrop.Name = "ModalBackdrop"
+	modalBackdrop.Size = UDim2.fromScale(1, 1)
+	modalBackdrop.BackgroundColor3 = UiKit.PALETTE.INK
+	modalBackdrop.BackgroundTransparency = 0.45
+	modalBackdrop.BorderSizePixel = 0
+	modalBackdrop.AutoButtonColor = false
+	modalBackdrop.Text = ""
+	modalBackdrop.Selectable = false
+	modalBackdrop.Active = true
+	modalBackdrop.ZIndex = 1
+	modalBackdrop.Visible = false
+	modalBackdrop.Parent = gui
+
+	local panelTriggers: { [GuiObject]: GuiObject } = {
+		[yardPanel] = yardButton,
+		[codexFrame] = codexButton,
+		[paintFrame] = paintButton,
+	}
+	local lastExternalFocus: GuiObject? = nil
+
+	local function isInsideAnyPanel(inst: Instance?): boolean
+		if not inst then
+			return false
+		end
+		if inst == modalBackdrop then
+			return true
+		end
+		for _, panel in panels do
+			if inst == panel or inst:IsDescendantOf(panel) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function anyPanelVisible(): boolean
+		for _, panel in panels do
+			if panel.Visible then
+				return true
+			end
+		end
+		return false
+	end
+
 	local function closeOpen(_name: string, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
 			for _, panel in panels do
@@ -2558,11 +2615,17 @@ do
 		end
 		return Enum.ContextActionResult.Sink
 	end
-	local function updateCloseBinding()
-		local open = false
+	modalBackdrop.Activated:Connect(function()
 		for _, panel in panels do
-			open = open or panel.Visible
+			panel.Visible = false
 		end
+	end)
+	UiKit.onPaletteChanged(function()
+		modalBackdrop.BackgroundColor3 = UiKit.PALETTE.INK
+	end)
+	local function updateCloseBinding()
+		local open = anyPanelVisible()
+		modalBackdrop.Visible = open
 		if open then
 			ContextActionService:BindActionAtPriority(
 				"MotorClosePanel",
@@ -2578,6 +2641,7 @@ do
 	end
 
 	for _, panel in panels do
+		panel.ZIndex = 2
 		UiKit.enforce(panel)
 		-- A controller must land on a button, never on the list box behind it.
 		for _, d in panel:GetDescendants() do
@@ -2588,7 +2652,48 @@ do
 		UiKit.focusOnOpen(panel, function()
 			return firstButton(panel)
 		end)
-		panel:GetPropertyChangedSignal("Visible"):Connect(updateCloseBinding)
+		panel:GetPropertyChangedSignal("Visible"):Connect(function()
+			if panel.Visible then
+				local sel = GuiService.SelectedObject
+				if sel and sel:IsDescendantOf(game) and not isInsideAnyPanel(sel) then
+					lastExternalFocus = sel
+				elseif not lastExternalFocus and panelTriggers[panel] then
+					lastExternalFocus = panelTriggers[panel]
+				end
+				for _, d in panel:GetDescendants() do
+					if d:IsA("ScrollingFrame") then
+						d.CanvasPosition = Vector2.zero
+					end
+				end
+				updateCloseBinding()
+			else
+				updateCloseBinding()
+				if not anyPanelVisible() and UserInputService.GamepadEnabled then
+					local fallback = panelTriggers[panel]
+					local restore = if lastExternalFocus
+							and lastExternalFocus:IsDescendantOf(gui)
+						then lastExternalFocus
+						elseif fallback and fallback.Visible then fallback
+						else nil
+					lastExternalFocus = nil
+					if restore then
+						task.defer(function()
+							if
+								not anyPanelVisible()
+								and (GuiService.SelectedObject == nil or GuiService.SelectedObject:IsDescendantOf(
+									panel
+								))
+								and restore:IsDescendantOf(gui)
+							then
+								GuiService.SelectedObject = restore
+							end
+						end)
+					end
+				elseif not anyPanelVisible() then
+					lastExternalFocus = nil
+				end
+			end
+		end)
 	end
 
 	-- The shop, contract and yard lists are rebuilt while open; keep a controller from losing its selection.
