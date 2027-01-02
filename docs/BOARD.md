@@ -1039,3 +1039,11 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G186-hudbar-minimap-mapscreen-crew-ui (MapScreen/Minimap/CrewUi MIN_BODY_TEXT >=14 px & live palette audit + test_minimap/test_crew_ui; 368b106f)
 - 2027-01-02 [gemini-app] DONE: G187-goals-town-daily-explore-ui (GoalsBoard/TownPerks/DailyChip/ExploreHud initPal cleanup + test_ui_contrast; 3749a6b0)
 - [gemini] RUN SUMMARY 2027-01-02T09:26Z: 9 done (G177, G180-G187: 0b1e5728..1a871e23), 0 blocked (G78/G79 awaiting Claude remotes; G188-G196 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G188-cosmetic-happening-lap-region-ui (CosmeticNext/HappeningBanner/LapTimer/RegionWelcome initPal cleanup & LapTimer wrap + test_ui_contrast; a52800e3)
+- 2027-01-02 [gemini-app] DONE: G189-guide-trial-sprint-winch-ui (Guide/TrialUi/Sprint/WinchUi MIN_BODY_TEXT >=14 px & TrialUi initPal cleanup + test_ui_contrast; c9b677c4)
+- 2027-01-02 [gemini-app] DONE: G190-carshow-event-drivehud-headlights-ui (CarShowBoard/EventResult/DriveHud/Headlights MIN_BODY_TEXT >=14 px & board wrap headroom + test_ui_contrast; f576b5be)
+- 2027-01-02 [gemini-app] DONE: G191-init-shop-garage-codex-ui (init.client.luau 17x MIN_BODY_TEXT >=14 px & stale local P cache removal across toast/Yard/Codex/Garage + test_ui_contracts; fe238fba)
+- 2027-01-02 [gemini-app] DONE: G192-blender-use-nodes-cleanup (lod_budget/prop_kit/wreck_kit/scene_kit/render_previews Blender 5.3/6.0 use_nodes guard; 28a9d34e)
+- 2027-01-02 [gemini-app] DONE: G193-promo-roster-illustration-art (make_promo/make_roster/make_illustration Windows font fallback, seeded alpha & Blender -- argv/composite; 6d02ef05)
+- 2027-01-02 [gemini-app] DONE: G194-global-min-body-text-audit (UiKit.MIN_READABLE_TEXT deprecated alias raised to MIN_BODY_TEXT & global src/client/ audit in test_ui_contracts; 7a9f174b)
+- [gemini] RUN SUMMARY 2027-01-02T10:25Z: 7 done (G188-G194: a52800e3..7a9f174b), 0 blocked (G78/G79 awaiting Claude remotes; G195-G202 queued), see tickets/gemini/LATEST.md
