@@ -180,8 +180,8 @@ local round = Instance.new("UICorner")
 round.CornerRadius = UDim.new(0, 10)
 round.Parent = button
 local buttonStroke = Instance.new("UIStroke")
-buttonStroke.Thickness = 1.5
-buttonStroke.Transparency = 0.2
+buttonStroke.Thickness = 2
+buttonStroke.Transparency = 0.15
 buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 buttonStroke.Color = UiKit.PALETTE.GOLD
 buttonStroke.Parent = button
@@ -202,7 +202,9 @@ end)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
-	button.BackgroundColor3 = pal.INK
+	local model = myDrivenVehicle()
+	local lightsOn = model ~= nil and model:GetAttribute("Lights") == true
+	button.BackgroundColor3 = if lightsOn then pal.ROW_ACTIVE else pal.INK
 	button.TextColor3 = pal.TEXT
 	buttonStroke.Color = pal.GOLD
 	horn.BackgroundColor3 = pal.INK
@@ -305,6 +307,9 @@ while true do
 	horn.Visible = model ~= nil
 		and UserInputService.TouchEnabled
 		and ReplicatedStorage:GetAttribute("HornActive") == true
+	button.BackgroundColor3 = if model ~= nil and model:GetAttribute("Lights") == true
+		then UiKit.PALETTE.ROW_ACTIVE
+		else UiKit.PALETTE.INK
 	if dust and (not model or not dust:IsDescendantOf(model)) then
 		dust.Rate = 0
 		dust = nil

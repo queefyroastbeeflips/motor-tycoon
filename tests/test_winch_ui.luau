@@ -53,4 +53,22 @@ do
 			)
 		)
 	end
+
+	-- G215: WinchUi Hook button (ON_GOLD on GOLD) and meter chrome contrast across Standard & Colorblind Safe palettes
+	for _, palName in { "STANDARD_PALETTE", "COLORBLIND_PALETTE" } do
+		local pal = UiKitLarge[palName]
+		check(
+			UiKitLarge.meetsTextContrast(pal.ON_GOLD, pal.GOLD)
+				and UiKitLarge.meetsTextContrast(pal.TEXT, pal.GREEN)
+				and UiKitLarge.meetsTextContrast(pal.TEXT, pal.BLUE)
+				and UiKitLarge.meetsTextContrast(pal.TEXT, pal.RED),
+			"G215: WinchUi hook/reel/drop button text meets >= 4.5:1 WCAG contrast on " .. palName
+		)
+		check(
+			UiKitLarge.meetsChromeContrast(pal.MUTED, pal.TRACK)
+				and UiKitLarge.meetsChromeContrast(pal.GOLD, pal.INK),
+			"G215: WinchUi meter barStroke & panelStroke meet >= 3.0:1 chrome contrast on "
+				.. palName
+		)
+	end
 end

@@ -53,7 +53,14 @@ local function button(parent: Instance, text: string, color: Color3): TextButton
 	return made
 end
 
-local hook = button(gui, Strings.t("WINCH_HOOK_BTN"), UiKit.PALETTE.AMBER)
+local hook = button(gui, Strings.t("WINCH_HOOK_BTN"), UiKit.PALETTE.GOLD)
+hook.TextColor3 = UiKit.PALETTE.ON_GOLD
+do
+	local hs = hook:FindFirstChildOfClass("UIStroke")
+	if hs then
+		hs.Color = UiKit.PALETTE.INK
+	end
+end
 hook.AnchorPoint = Vector2.new(0.5, 1)
 hook.Position = UDim2.new(0.5, 0, 1, -150)
 hook.Size = UDim2.fromOffset(150, 48)
@@ -95,6 +102,8 @@ bar.Size = UDim2.new(1, -20, 0, 14)
 bar.BackgroundColor3 = UiKit.PALETTE.TRACK
 bar.BorderSizePixel = 0
 bar.Parent = panel
+local barStroke = addStroke(bar, UiKit.PALETTE.ROW, 0.15)
+barStroke.Thickness = 1
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
 fill.BorderSizePixel = 0
@@ -119,8 +128,8 @@ local function layoutWinch()
 	local panelW = if compactTouch
 		then math.clamp(math.floor(248 * (0.75 + 0.25 * scale) + 0.5), 248, 272)
 		else math.clamp(math.floor(260 * (0.65 + 0.35 * scale) + 0.5), 260, 296)
-	local titleH = math.clamp(math.floor(22 * (0.65 + 0.35 * scale) + 0.5), 22, 26)
-	local btnH = math.clamp(math.floor(46 * (0.75 + 0.25 * scale) + 0.5), 46, 50)
+	local titleH = math.clamp(math.floor(22 * (0.65 + 0.35 * scale) + 0.5), 22, 28)
+	local btnH = math.clamp(math.floor(46 * (0.75 + 0.25 * scale) + 0.5), 46, 52)
 	local barY = 4 + titleH + 4
 	local btnY = barY + 14 + 8
 	local panelH = btnY + btnH + 8
@@ -182,16 +191,17 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
-	hook.BackgroundColor3 = pal.AMBER
-	hook.TextColor3 = pal.TEXT
+	hook.BackgroundColor3 = pal.GOLD
+	hook.TextColor3 = pal.ON_GOLD
 	local hookStroke = hook:FindFirstChildOfClass("UIStroke")
 	if hookStroke then
-		hookStroke.Color = pal.TEXT
+		hookStroke.Color = pal.INK
 	end
 	panel.BackgroundColor3 = pal.INK
 	panelStroke.Color = pal.GOLD
 	title.TextColor3 = pal.TEXT
 	bar.BackgroundColor3 = pal.TRACK
+	barStroke.Color = pal.MUTED
 	drop.BackgroundColor3 = pal.RED
 	drop.TextColor3 = pal.TEXT
 	local dropStroke = drop:FindFirstChildOfClass("UIStroke")

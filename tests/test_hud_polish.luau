@@ -333,5 +333,23 @@ do
 				and string.find(goalsSrc, "pad.PaddingBottom = UDim.new(0, 10)", 1, true) ~= nil,
 			"G207: Starter/MenuToggle guard focus restoration and TownPerks/GoalsBoard add 10 px scroll headroom"
 		)
+
+		-- G215: DriveHud, Sprint, Headlights stroke contrast, muddy border sync, & 1.4x headroom
+		local driveSrc = CLIENT_SRCS["DriveHud.client.luau"] or ""
+		local sprintSrc = CLIENT_SRCS["Sprint.client.luau"] or ""
+		local lightsSrc = CLIENT_SRCS["Headlights.client.luau"] or ""
+		check(
+			string.find(
+				driveSrc,
+				"panelStroke.Color = if muddy then pal.AMBER else pal.GOLD",
+				1,
+				true
+			)
+					~= nil
+				and string.find(sprintSrc, "btnStroke.Thickness = 2", 1, true) ~= nil
+				and string.find(lightsSrc, "buttonStroke.Thickness = 2", 1, true) ~= nil
+				and string.find(lightsSrc, "pal.ROW_ACTIVE", 1, true) ~= nil,
+			"G215: DriveHud syncs muddy panelStroke live and Sprint/Headlights use high-contrast 2 px touch strokes"
+		)
 	end
 end

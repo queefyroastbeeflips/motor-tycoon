@@ -95,7 +95,7 @@ local function applyTextScale()
 	local numPx = math.clamp(UiKit.fontSize(22), 22, 28)
 	local bodyPx = math.clamp(UiKit.fontSize(minLabelPx), minLabelPx, 18)
 	local panelW = math.clamp(math.floor(150 * (0.5 + 0.5 * scale) + 0.5), 150, 180)
-	local panelH = math.clamp(math.floor(42 * (0.76 + 0.24 * scale) + 0.5), 42, 46)
+	local panelH = math.clamp(math.floor(42 * (0.76 + 0.24 * scale) + 0.5), 42, 48)
 	local numW = math.clamp(math.floor(44 * (0.2 + 0.8 * scale) + 0.5), 44, 58)
 	local unitW = math.clamp(math.floor(36 * (0.3 + 0.7 * scale) + 0.5), 36, 46)
 	local unitX = 10 + numW + 4
@@ -195,6 +195,7 @@ RunService.RenderStepped:Connect(function()
 	number.Text = tostring(math.floor(speed * MPH_PER_STUD + 0.5))
 	fill.Size = UDim2.fromScale(math.clamp(speed / top, 0, 1), 1)
 	fill.BackgroundColor3 = if muddy then pal.AMBER else pal.GREEN
+	panelStroke.Color = if muddy then pal.AMBER else pal.GOLD
 	state.Text = if muddy
 		then "MUD"
 		elseif velocity:Dot(seat.CFrame.LookVector) < -2 then "REV"
