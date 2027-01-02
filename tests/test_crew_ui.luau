@@ -104,5 +104,12 @@ if type(CLIENT_SOURCES) == "table" then
 				and string.find(crewSrc, "UiKit.textScale()", 1, true) ~= nil,
 			"CrewUi wires live PreferredTextSize listener and scales text/panel fit"
 		)
+		check(
+			string.find(crewSrc, "MIN_READABLE_TEXT", 1, true) == nil
+				and string.find(crewSrc, "initPal", 1, true) == nil
+				and string.find(crewSrc, "MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(crewSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
+			"G186: CrewUi uses MIN_BODY_TEXT (>= 14 px) floor and live UiKit.onPaletteChanged without initPal"
+		)
 	end
 end

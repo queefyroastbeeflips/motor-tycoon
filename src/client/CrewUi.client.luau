@@ -119,7 +119,7 @@ hire.TextScaled = true
 hire.TextWrapped = true
 hire.Parent = frame
 local hireTextConstraint = Instance.new("UITextSizeConstraint")
-hireTextConstraint.MinTextSize = 12
+hireTextConstraint.MinTextSize = UiKit.MIN_BODY_TEXT
 hireTextConstraint.MaxTextSize = 16
 hireTextConstraint.Parent = hire
 local hirePad = Instance.new("UIPadding")
@@ -262,7 +262,7 @@ local function applyTextScale()
 	store.TextSize = UiKit.fontSize(14)
 	hint.TextSize = UiKit.fontSize(14)
 	close.TextSize = UiKit.fontSize(18)
-	hireTextConstraint.MaxTextSize = if UiKit.textScale() > 1 then UiKit.fontSize(16) else 16
+	hireTextConstraint.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
 	UiKit.fit(frame, 380, 280 + math.round((UiKit.textScale() - 1) * 44))
 	if frame.Visible then
 		render()

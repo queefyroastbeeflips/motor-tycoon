@@ -86,7 +86,7 @@ zoneBadge.AnchorPoint = Vector2.new(0.5, 1)
 zoneBadge.Position = UDim2.new(0.5, 0, 1, -8)
 zoneBadge.Size =
 	UDim2.fromOffset(initialClearance.zoneBadge.width, initialClearance.zoneBadge.height)
-zoneBadge.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+zoneBadge.BackgroundColor3 = UiKit.PALETTE.INK
 zoneBadge.BackgroundTransparency = 0.22
 zoneBadge.ZIndex = 5
 zoneBadge.Parent = ring
@@ -115,7 +115,7 @@ zoneLabel.Position = UDim2.fromOffset(13, 0)
 zoneLabel.Size = UDim2.new(1, -16, 1, 0)
 zoneLabel.Font = Enum.Font.GothamBold
 zoneLabel.TextSize = 10
-zoneLabel.TextColor3 = Color3.fromRGB(238, 242, 246)
+zoneLabel.TextColor3 = UiKit.PALETTE.TEXT
 zoneLabel.TextXAlignment = Enum.TextXAlignment.Left
 zoneLabel.TextTruncate = Enum.TextTruncate.AtEnd
 zoneLabel.Text = if SIZE <= 105 then "Wild" else "Open Country"

@@ -475,3 +475,49 @@ for _, sizePx in { 100, 120, 170 } do
 		"unobstructed marker keeps exact position at size " .. sizePx
 	)
 end
+
+-- G186: HudBar, Minimap, and MapScreen remove MIN_READABLE_TEXT & initPal and subscribe to UiKit.onPaletteChanged
+do
+	local clientSources = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+		or _G.CLIENT_UI_SOURCES
+		or CLIENT_UI_SOURCES
+	local allClientSources = (getfenv and getfenv(1).ALL_CLIENT_SOURCES)
+		or _G.ALL_CLIENT_SOURCES
+		or ALL_CLIENT_SOURCES
+	if type(clientSources) == "table" and type(allClientSources) == "table" then
+		local hudBarSrc = allClientSources["HudBar.luau"] or ""
+		local minimapSrc = clientSources["Minimap.client.luau"] or ""
+		local mapSrc = clientSources["MapScreen.client.luau"] or ""
+		for _, pair in
+			{
+				{ "HudBar.luau", hudBarSrc },
+				{ "Minimap.client.luau", minimapSrc },
+				{ "MapScreen.client.luau", mapSrc },
+			}
+		do
+			local fname, src = pair[1], pair[2]
+			check(#src > 0, "G186: loaded " .. fname)
+			check(
+				string.find(src, "MIN_READABLE_TEXT", 1, true) == nil,
+				"G186: no MIN_READABLE_TEXT in " .. fname
+			)
+			check(
+				string.find(src, "initPal", 1, true) == nil,
+				"G186: no load-time initPal cache in " .. fname
+			)
+			check(
+				string.find(src, "local P = UiKit.PALETTE", 1, true) == nil,
+				"G186: no static local P = UiKit.PALETTE in " .. fname
+			)
+			check(
+				string.find(src, "UiKit.onPaletteChanged", 1, true) ~= nil,
+				"G186: UiKit.onPaletteChanged wired in " .. fname
+			)
+		end
+		check(
+			string.find(hudBarSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil
+				and string.find(mapSrc, "UiKit.MIN_BODY_TEXT", 1, true) ~= nil,
+			"G186: HudBar and MapScreen enforce UiKit.MIN_BODY_TEXT"
+		)
+	end
+end

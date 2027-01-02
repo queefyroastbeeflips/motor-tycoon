@@ -1323,24 +1323,24 @@ local function layoutPanel()
 	local filterH: number
 	local legendH: number
 	local pinFilterPx =
-		math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, if wideMode then 19 else 16)
-	local statePx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 16)
+		math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, if wideMode then 19 else 16)
+	local statePx = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 16)
 	local legendLblPx =
-		math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, if wideMode then 19 else 16)
+		math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, if wideMode then 19 else 16)
 	local filterBtnH = math.max(44, UiKit.fontSize(26) + 12)
 	local legendCellH = math.max(44, UiKit.fontSize(26) + 12)
 	local keyHeaderH = math.max(18, UiKit.fontSize(14) + 4)
 
-	legendHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	legendHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	local legHeaderH = math.max(22, legendHeader.TextSize + 6)
 	legendHeader.Size = UDim2.new(1, -78, 0, legHeaderH)
 	local scrollTopY = math.max(48, 24 + legHeaderH)
 	legendScroll.Position = UDim2.fromOffset(8, scrollTopY)
 	legendScroll.Size = UDim2.new(1, -16, 1, -(scrollTopY + 6))
-	resetFiltersBtn.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 17)
-	keyHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	resetFiltersBtn.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 17)
+	keyHeader.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	keyHeader.Size = UDim2.new(1, 0, 0, keyHeaderH)
-	storyRow.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	storyRow.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	storyRow.Size = UDim2.new(1, 0, 0, math.max(56, storyRow.TextSize * 3 + 14))
 	for _, entry in filterRows do
 		entry.label.TextSize = pinFilterPx
@@ -1405,12 +1405,12 @@ local function layoutPanel()
 end
 
 local function applyTextScale()
-	local headerBtnPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 17)
-	pinReadout.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_READABLE_TEXT, 18)
+	local headerBtnPx = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 17)
+	pinReadout.TextSize = math.clamp(UiKit.fontSize(14), UiKit.MIN_BODY_TEXT, 18)
 	legendToggle.TextSize = headerBtnPx
 	clearPinBtn.TextSize = headerBtnPx
-	close.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_READABLE_TEXT, 22)
-	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_READABLE_TEXT, 22)
+	close.TextSize = math.clamp(UiKit.fontSize(18), UiKit.MIN_BODY_TEXT, 22)
+	button.TextSize = math.clamp(UiKit.fontSize(16), UiKit.MIN_BODY_TEXT, 22)
 	layoutPanel()
 end
 
