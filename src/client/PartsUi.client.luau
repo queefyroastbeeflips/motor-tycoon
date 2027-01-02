@@ -19,6 +19,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "PartsUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 5 -- over the HUD: on phones the Yard / Codex / Paint row covered the title
 gui.Parent = playerGui
 
@@ -28,13 +29,54 @@ local Strings = require(script.Parent:WaitForChild("Strings"))
 local UiKit = require(script.Parent:WaitForChild("UiKit"))
 local F = UiKit.FONTS
 
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
+
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
 frame.Position = UDim2.new(0.5, 0, 0.5, 40) -- below the goal banner
 frame.Size = UDim2.fromOffset(520, 420)
 frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
+local lastExternalFocus: GuiObject? = nil
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
+	if frame.Visible then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
+	end
+end)
 local firstFocusControl: GuiObject? = nil
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
@@ -97,6 +139,9 @@ ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 12)
+listPad.Parent = list
 
 type RecipeRow = { id: string, name: string, text: string, done: boolean }
 type State = {
@@ -459,6 +504,7 @@ end)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	frame.BackgroundColor3 = pal.INK
 	frameStroke.Color = pal.GOLD
 	title.TextColor3 = pal.GOLD
@@ -473,6 +519,11 @@ UiKit.onPaletteChanged(applyPalette)
 
 local function applyTextScale()
 	titleLimit.MaxTextSize = UiKit.fontSize(22)
+	local titleH = math.max(40, UiKit.fontSize(22) + 12)
+	title.Size = UDim2.new(1, -60, 0, titleH)
+	local listTop = math.max(52, titleH + 12)
+	list.Position = UDim2.fromOffset(10, listTop)
+	list.Size = UDim2.new(1, -20, 1, -(listTop + 8))
 	if frame.Visible then
 		render()
 	end

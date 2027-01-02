@@ -17,13 +17,55 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "PlotAccessUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 1 -- over the HUD buttons, which cover the panel on phones (QA 78)
 gui.Parent = playerGui
+
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
 
 local frame = Instance.new("Frame")
 frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
+local lastExternalFocus: GuiObject? = nil
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
+	if frame.Visible then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
+	end
+end)
 UiKit.fit(frame, 520, 420)
 UiKit.enforce(gui)
 UiKit.closeOnB(frame)
@@ -102,6 +144,9 @@ ShopCardHelper.connectScrollIntoView(list, false, 8)
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 5)
 layout.Parent = list
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 12)
+listPad.Parent = list
 
 local clear =
 	button(frame, Strings.t("PLOT_CLEAR"), UDim2.fromOffset(180, 44), UDim2.new(0, 10, 1, -50))
@@ -195,6 +240,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	frame.BackgroundColor3 = pal.INK
 	frameStroke.Color = pal.GOLD
 	titleLabel.TextColor3 = pal.GOLD
@@ -222,6 +268,15 @@ local function applyTextScale()
 	setMax(descLabel, 18)
 	setMax(close, 16)
 	setMax(clear, 16)
+	local titleH = math.max(30, UiKit.fontSize(18) + 8)
+	local descH = math.max(30, UiKit.fontSize(18) + 8)
+	local descY = 6 + titleH + 4
+	local listTop = math.max(76, descY + descH + 6)
+	titleLabel.Size = UDim2.new(1, -70, 0, titleH)
+	descLabel.Position = UDim2.fromOffset(12, descY)
+	descLabel.Size = UDim2.new(1, -24, 0, descH)
+	list.Position = UDim2.fromOffset(10, listTop)
+	list.Size = UDim2.new(1, -20, 1, -(listTop + 56))
 	if frame.Visible then
 		render(lastRows)
 	end

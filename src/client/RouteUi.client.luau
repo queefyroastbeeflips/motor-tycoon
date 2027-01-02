@@ -26,11 +26,14 @@ local function rarityColors(): { Color3 }
 	}
 end
 
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "RouteUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.DisplayOrder = 2
-gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+gui.Parent = playerGui
 
 local function make(className: string, props: { [string]: any }, parent: Instance): any
 	local object = Instance.new(className)
@@ -93,10 +96,23 @@ do
 	end)
 end
 
+local backdrop = make("Frame", {
+	Name = "ModalBackdrop",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = UiKit.PALETTE.INK,
+	BackgroundTransparency = 0.45,
+	BorderSizePixel = 0,
+	Active = true,
+	Selectable = false,
+	Visible = false,
+	ZIndex = 4,
+}, gui)
+
 local frame = make("Frame", {
 	Name = "RoutePanel",
 	BackgroundColor3 = UiKit.PALETTE.INK,
 	Visible = false,
+	ZIndex = 5,
 }, gui)
 round(frame, 10)
 local frameStroke = make("UIStroke", {
@@ -175,6 +191,7 @@ local list = make("ScrollingFrame", {
 	Selectable = false,
 }, frame)
 ShopCardHelper.connectScrollIntoView(list, false, 8)
+make("UIPadding", { PaddingBottom = UDim.new(0, 12) }, list)
 make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 
 local function routeLineHeight(): number
@@ -277,6 +294,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	openButton.BackgroundColor3 = pal.BLUE
 	openButton.TextColor3 = pal.TEXT
 	frame.BackgroundColor3 = pal.INK
@@ -317,13 +335,40 @@ UiKit.closeOnB(frame)
 UiKit.focusOnOpen(frame, function()
 	return close
 end)
+local lastExternalFocus: GuiObject? = nil
+
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
-	if not frame.Visible and openButton.Visible and UserInputService.GamepadEnabled then
-		task.defer(function()
-			if not frame.Visible and openButton.Visible then
-				GuiService.SelectedObject = openButton
-			end
-		end)
+	backdrop.Visible = frame.Visible
+	if frame.Visible then
+		list.CanvasPosition = Vector2.zero
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	else
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if UserInputService.GamepadEnabled or restoreTarget ~= nil then
+			task.defer(function()
+				if
+					not frame.Visible
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					if
+						restoreTarget
+						and restoreTarget.Parent
+						and restoreTarget:IsDescendantOf(playerGui)
+					then
+						GuiService.SelectedObject = restoreTarget
+					elseif openButton.Visible and UserInputService.GamepadEnabled then
+						GuiService.SelectedObject = openButton
+					end
+				end
+			end)
+		end
 	end
 end)
 openButton.Activated:Connect(function()

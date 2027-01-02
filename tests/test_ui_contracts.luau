@@ -1726,5 +1726,24 @@ if type(CLIENT_SOURCES) == "table" then
 				)
 			end
 		end
+		for _, g206File in
+			{
+				"DecorUi.client.luau",
+				"PartsUi.client.luau",
+				"PlotAccessUi.client.luau",
+				"RouteUi.client.luau",
+			}
+		do
+			local gsrc = allClientSources[g206File] or ""
+			check(
+				#gsrc > 0
+					and string.find(gsrc, 'Name = "ModalBackdrop"', 1, true) ~= nil
+					and string.find(gsrc, "lastExternalFocus", 1, true) ~= nil
+					and string.find(gsrc, "PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+				"G206: "
+					.. g206File
+					.. " wires ModalBackdrop, lastExternalFocus, and 12 px scroll headroom"
+			)
+		end
 	end
 end
