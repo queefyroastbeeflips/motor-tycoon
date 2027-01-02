@@ -340,4 +340,10 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(src, "scrollPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
 		"G204: ConvoyUi captures lastExternalFocus fallback and adds 12 px scroll bottom headroom"
 	)
+	check(
+		string.find(src, "isObjectVisible", 1, true) ~= nil
+			and string.find(src, "colName.TextWrapped = true", 1, true) ~= nil
+			and string.find(src, "TextTruncate.AtEnd", 1, true) ~= nil,
+		"G237: ConvoyUi wraps long item/driver text at 1.4x and checks ancestor visibility on focus restore"
+	)
 end

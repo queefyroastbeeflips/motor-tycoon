@@ -624,4 +624,12 @@ for _, entry in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
 			and string.find(src, "priorFocus", 1, true) ~= nil,
 		"G204: " .. name .. " restores priorFocus and ensures 12 px scroll bottom headroom"
 	)
+	check(
+		string.find(src, "math.round(140 * scale)", 1, true) ~= nil
+			and string.find(src, "TextTruncate.AtEnd", 1, true) ~= nil
+			and string.find(src, "isObjectVisible", 1, true) ~= nil,
+		"G237: "
+			.. name
+			.. " scales Retry at 1.4x, truncates long text cleanly, and guards focus restore visibility"
+	)
 end

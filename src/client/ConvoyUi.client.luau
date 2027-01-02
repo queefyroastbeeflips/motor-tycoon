@@ -143,6 +143,8 @@ local function makeButton(
 	btn.TextColor3 = UiKit.PALETTE.TEXT
 	btn.Font = F.BOLD
 	btn.TextSize = scaledSize(15)
+	btn.TextWrapped = true
+	btn.TextTruncate = Enum.TextTruncate.AtEnd
 	btn.Text = labelText
 	btn.Parent = parent
 	round(btn, 8)
@@ -179,6 +181,13 @@ local chipTop = makeLabel(
 	Enum.Font.GothamBold,
 	UiKit.PALETTE.TEXT
 )
+chipTop.TextScaled = true
+do
+	local chipTopLim = Instance.new("UITextSizeConstraint")
+	chipTopLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	chipTopLim.MaxTextSize = scaledSize(14)
+	chipTopLim.Parent = chipTop
+end
 local chipBottom = makeLabel(
 	hudChip,
 	UDim2.new(1, -16, 0, 18),
@@ -241,6 +250,14 @@ local titleLabel = makeLabel(
 	Enum.Font.GothamBold,
 	UiKit.PALETTE.TEXT
 )
+titleLabel.TextWrapped = true
+titleLabel.TextScaled = true
+do
+	local titleLim = Instance.new("UITextSizeConstraint")
+	titleLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	titleLim.MaxTextSize = scaledSize(19)
+	titleLim.Parent = titleLabel
+end
 local closeButton =
 	makeButton(panel, "X", UiKit.PALETTE.RED, UDim2.fromOffset(44, 44), UDim2.new(1, -48, 0, 2))
 UiKit.wireFeedback(closeButton, "click")
@@ -256,16 +273,16 @@ round(summaryCard, 10)
 
 local sumTopLeft = makeLabel(
 	summaryCard,
-	UDim2.new(0.56, -12, 0, 26),
-	UDim2.fromOffset(10, 6),
+	UDim2.new(0.56, -12, 0, 32),
+	UDim2.fromOffset(10, 4),
 	14,
 	Enum.Font.GothamBold,
 	UiKit.PALETTE.TEXT
 )
 local sumTopRight = makeLabel(
 	summaryCard,
-	UDim2.new(0.44, -10, 0, 26),
-	UDim2.new(0.56, 0, 0, 6),
+	UDim2.new(0.44, -10, 0, 32),
+	UDim2.new(0.56, 0, 0, 4),
 	14,
 	Enum.Font.GothamBold,
 	UiKit.PALETTE.GOLD,
@@ -273,21 +290,29 @@ local sumTopRight = makeLabel(
 )
 local sumBottomLeft = makeLabel(
 	summaryCard,
-	UDim2.new(0.5, -10, 0, 26),
-	UDim2.fromOffset(10, 40),
+	UDim2.new(0.5, -10, 0, 34),
+	UDim2.fromOffset(10, 38),
 	14,
 	Enum.Font.GothamMedium,
 	UiKit.PALETTE.MUTED
 )
 local sumBottomRight = makeLabel(
 	summaryCard,
-	UDim2.new(0.5, -10, 0, 26),
-	UDim2.new(0.5, 0, 0, 40),
+	UDim2.new(0.5, -10, 0, 34),
+	UDim2.new(0.5, 0, 0, 38),
 	14,
 	Enum.Font.GothamMedium,
 	UiKit.PALETTE.TEXT,
 	Enum.TextXAlignment.Right
 )
+for _, sumLbl in { sumTopLeft, sumTopRight, sumBottomLeft, sumBottomRight } do
+	sumLbl.TextWrapped = true
+	sumLbl.TextScaled = true
+	local sumLim = Instance.new("UITextSizeConstraint")
+	sumLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	sumLim.MaxTextSize = scaledSize(14)
+	sumLim.Parent = sumLbl
+end
 
 local scrollList = Instance.new("ScrollingFrame")
 scrollList.BackgroundTransparency = 1
@@ -319,6 +344,14 @@ local footerLabel = makeLabel(
 	UiKit.PALETTE.MUTED,
 	Enum.TextXAlignment.Center
 )
+footerLabel.TextWrapped = true
+footerLabel.TextScaled = true
+do
+	local footerLim = Instance.new("UITextSizeConstraint")
+	footerLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	footerLim.MaxTextSize = scaledSize(14)
+	footerLim.Parent = footerLabel
+end
 
 local receiptFooter = Instance.new("Frame")
 receiptFooter.Name = "ReceiptFooter"
@@ -337,6 +370,13 @@ local doneButton = makeButton(
 	UDim2.fromOffset(180, 44),
 	UDim2.new(0.5, -90, 0.5, -22)
 )
+doneButton.TextScaled = true
+do
+	local doneLim = Instance.new("UITextSizeConstraint")
+	doneLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	doneLim.MaxTextSize = scaledSize(15)
+	doneLim.Parent = doneButton
+end
 doneButton.Visible = false
 UiKit.wireFeedback(doneButton, "click")
 
@@ -554,47 +594,68 @@ local function updateHudChip()
 end
 
 local function addOrderLineRow(line: OrderLine, index: number)
+	local largeText = UiKit.textScale() > 1
+	local nameH = if largeText then 40 else 30
+	local trackY = nameH + 8
+	local trackH = if largeText then 22 else 18
+	local rowH = trackY + trackH + 8
+
 	local row = Instance.new("Frame")
 	row.Name = "Line" .. index
 	row.LayoutOrder = index
 	row.BackgroundColor3 = UiKit.PALETTE.CARD
 	row.BorderSizePixel = 0
 	row.Selectable = false
-	row.Size = UDim2.new(1, 0, 0, 62)
+	row.Size = UDim2.new(1, 0, 0, rowH)
 	row.Parent = scrollList
 	round(row, 8)
 
 	local nameText = if line.unitWeight > 0
 		then string.format("%s (%d kg)", line.name, math.floor(line.unitWeight + 0.5))
 		else line.name
-	makeLabel(
+	local nameLabel = makeLabel(
 		row,
-		UDim2.new(0.62, -10, 0, 24),
-		UDim2.fromOffset(10, 6),
+		UDim2.new(0.62, -10, 0, nameH),
+		UDim2.fromOffset(10, 4),
 		14,
 		Enum.Font.GothamBold,
 		UiKit.PALETTE.TEXT
-	).Text =
-		nameText
+	)
+	nameLabel.TextWrapped = true
+	nameLabel.TextScaled = true
+	do
+		local nameLim = Instance.new("UITextSizeConstraint")
+		nameLim.MinTextSize = UiKit.MIN_BODY_TEXT
+		nameLim.MaxTextSize = scaledSize(14)
+		nameLim.Parent = nameLabel
+	end
+	nameLabel.Text = nameText
 
 	local done = line.qty > 0 and line.delivered >= line.qty
 	local countLabel = makeLabel(
 		row,
-		UDim2.new(0.38, -10, 0, 24),
-		UDim2.new(0.62, 0, 0, 6),
+		UDim2.new(0.38, -10, 0, nameH),
+		UDim2.new(0.62, 0, 0, 4),
 		14,
 		Enum.Font.GothamBold,
 		if done then UiKit.PALETTE.GREEN else UiKit.PALETTE.TEXT,
 		Enum.TextXAlignment.Right
 	)
+	countLabel.TextScaled = true
+	do
+		local cntLim = Instance.new("UITextSizeConstraint")
+		cntLim.MinTextSize = UiKit.MIN_BODY_TEXT
+		cntLim.MaxTextSize = scaledSize(14)
+		cntLim.Parent = countLabel
+	end
 	countLabel.Text = string.format("%d / %d", math.floor(line.delivered), math.floor(line.qty))
 
 	local ratio = if line.qty > 0 then math.clamp(line.delivered / line.qty, 0, 1) else 0
 	local track = Instance.new("Frame")
 	track.BackgroundColor3 = UiKit.PALETTE.TRACK
 	track.BorderSizePixel = 0
-	track.Position = UDim2.fromOffset(10, 34)
-	track.Size = UDim2.new(1, -20, 0, 18)
+	track.Position = UDim2.fromOffset(10, trackY)
+	track.Size = UDim2.new(1, -20, 0, trackH)
 	track.Parent = row
 	round(track, 6)
 
@@ -624,7 +685,7 @@ local function addReceiptHeader()
 	header.LayoutOrder = 0
 	header.BackgroundTransparency = 1
 	header.Selectable = false
-	header.Size = UDim2.new(1, 0, 0, math.max(24, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 6))
+	header.Size = UDim2.new(1, 0, 0, math.max(24, UiKit.fontSize(UiKit.MIN_BODY_TEXT) + 8))
 	header.Parent = scrollList
 
 	local cols = {
@@ -664,6 +725,7 @@ local function addReceiptHeader()
 			col.align
 		)
 		lbl.TextScaled = true
+		lbl.TextWrapped = true
 		local colLim = Instance.new("UITextSizeConstraint")
 		colLim.MinTextSize = UiKit.MIN_BODY_TEXT
 		colLim.MaxTextSize = scaledSize(UiKit.MIN_BODY_TEXT)
@@ -673,6 +735,7 @@ local function addReceiptHeader()
 end
 
 local function addReceiptRow(entry: ReceiptRow, index: number)
+	local largeText = UiKit.textScale() > 1
 	local isYou = entry.userId == player.UserId
 	local row = Instance.new("Frame")
 	row.Name = "Row" .. index
@@ -683,7 +746,7 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		else UiKit.PALETTE.CARD
 	row.BorderSizePixel = 0
 	row.Selectable = false
-	row.Size = UDim2.new(1, 0, 0, 38)
+	row.Size = UDim2.new(1, 0, 0, if largeText then 48 else 40)
 	row.Parent = scrollList
 	round(row, 8)
 
@@ -696,17 +759,18 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		displayName = displayName .. " " .. Strings.t("CONVOY_YOU_TAG")
 	end
 
-	makeLabel(
+	local colName = makeLabel(
 		row,
 		UDim2.new(0.44, -6, 1, 0),
 		UDim2.fromOffset(8, 0),
 		14,
 		if isYou then Enum.Font.GothamBold else Enum.Font.GothamMedium,
 		if entry.leftEarly then UiKit.PALETTE.AMBER else UiKit.PALETTE.TEXT
-	).Text =
-		displayName
+	)
+	colName.TextWrapped = true
+	colName.Text = displayName
 
-	makeLabel(
+	local colWeight = makeLabel(
 		row,
 		UDim2.fromScale(0.18, 1),
 		UDim2.fromScale(0.44, 0),
@@ -714,10 +778,10 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		Enum.Font.GothamMedium,
 		UiKit.PALETTE.MUTED,
 		Enum.TextXAlignment.Right
-	).Text =
-		string.format("%d kg", math.floor(entry.weight + 0.5))
+	)
+	colWeight.Text = string.format("%d kg", math.floor(entry.weight + 0.5))
 
-	makeLabel(
+	local colShare = makeLabel(
 		row,
 		UDim2.fromScale(0.14, 1),
 		UDim2.fromScale(0.62, 0),
@@ -725,8 +789,8 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		Enum.Font.GothamMedium,
 		UiKit.PALETTE.TEXT,
 		Enum.TextXAlignment.Right
-	).Text =
-		string.format("%d%%", math.floor(entry.percent + 0.5))
+	)
+	colShare.Text = string.format("%d%%", math.floor(entry.percent + 0.5))
 
 	local payoutText = if entry.leftEarly and entry.amount <= 0
 		then Strings.t("CONVOY_SETTLED")
@@ -734,7 +798,7 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 	local payoutColor = if entry.leftEarly and entry.amount <= 0
 		then UiKit.PALETTE.MUTED
 		else UiKit.PALETTE.GREEN
-	makeLabel(
+	local colPayout = makeLabel(
 		row,
 		UDim2.new(0.24, -8, 1, 0),
 		UDim2.fromScale(0.76, 0),
@@ -742,8 +806,16 @@ local function addReceiptRow(entry: ReceiptRow, index: number)
 		Enum.Font.GothamBold,
 		payoutColor,
 		Enum.TextXAlignment.Right
-	).Text =
-		payoutText
+	)
+	colPayout.Text = payoutText
+
+	for _, cell in { colName, colWeight, colShare, colPayout } do
+		cell.TextScaled = true
+		local cellLim = Instance.new("UITextSizeConstraint")
+		cellLim.MinTextSize = UiKit.MIN_BODY_TEXT
+		cellLim.MaxTextSize = scaledSize(14)
+		cellLim.Parent = cell
+	end
 end
 
 local function renderOrderView(order: OpenOrder)
@@ -891,6 +963,19 @@ local function isGamepadActive(): boolean
 		or last == Enum.UserInputType.Keyboard
 end
 
+local function isObjectVisible(obj: GuiObject): boolean
+	local cur: Instance? = obj
+	while cur do
+		if cur:IsA("ScreenGui") then
+			return cur.Enabled
+		elseif cur:IsA("GuiObject") and not cur.Visible then
+			return false
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
 local lastExternalFocus: GuiObject? = nil
 
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -916,7 +1001,7 @@ panel:GetPropertyChangedSignal("Visible"):Connect(function()
 					restoreTarget
 					and restoreTarget.Parent
 					and restoreTarget:IsDescendantOf(playerGui)
-					and (restoreTarget :: GuiObject).Visible
+					and isObjectVisible(restoreTarget)
 				then
 					GuiService.SelectedObject = restoreTarget
 				elseif hudChip.Visible then
@@ -1002,21 +1087,33 @@ UiKit.onPaletteChanged(function()
 	applyPalette()
 end)
 
+local function scaleMaxConstraint(obj: GuiObject, baseSize: number)
+	local lim = obj:FindFirstChildOfClass("UITextSizeConstraint")
+	if lim then
+		lim.MaxTextSize = scaledSize(baseSize)
+	end
+end
+
 local function applyTextScale()
 	chipTop.TextSize = scaledSize(UiKit.MIN_BODY_TEXT)
 	chipBottom.TextSize = scaledSize(UiKit.MIN_BODY_TEXT)
-	local chipLim = chipBottom:FindFirstChildOfClass("UITextSizeConstraint")
-	if chipLim then
-		chipLim.MaxTextSize = scaledSize(UiKit.MIN_BODY_TEXT)
-	end
+	scaleMaxConstraint(chipTop, UiKit.MIN_BODY_TEXT)
+	scaleMaxConstraint(chipBottom, UiKit.MIN_BODY_TEXT)
 	titleLabel.TextSize = scaledSize(19)
+	scaleMaxConstraint(titleLabel, 19)
 	closeButton.TextSize = scaledSize(15)
 	sumTopLeft.TextSize = scaledSize(14)
 	sumTopRight.TextSize = scaledSize(14)
 	sumBottomLeft.TextSize = scaledSize(14)
 	sumBottomRight.TextSize = scaledSize(14)
+	scaleMaxConstraint(sumTopLeft, 14)
+	scaleMaxConstraint(sumTopRight, 14)
+	scaleMaxConstraint(sumBottomLeft, 14)
+	scaleMaxConstraint(sumBottomRight, 14)
 	footerLabel.TextSize = scaledSize(14)
+	scaleMaxConstraint(footerLabel, 14)
 	doneButton.TextSize = scaledSize(15)
+	scaleMaxConstraint(doneButton, 15)
 	updateHudChip()
 	if panel.Visible then
 		renderPanel()

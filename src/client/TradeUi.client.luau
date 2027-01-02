@@ -66,6 +66,8 @@ local function button(
 	made.TextColor3 = UiKit.PALETTE.TEXT
 	made.Font = F.BOLD
 	made.TextSize = UiKit.fontSize(UiKit.TYPE_SCALE.BODY)
+	made.TextWrapped = true
+	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Text = labelText
 	made.Parent = parent
 	round(made)
@@ -138,6 +140,7 @@ UiKit.fit(frame, 580, 480)
 local title = label(frame, UDim2.new(1, -108, 0, 40), UDim2.fromOffset(12, 4))
 title.Font = F.TITLE
 title.TextScaled = true
+title.TextTruncate = Enum.TextTruncate.AtEnd
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 20
@@ -161,6 +164,7 @@ local theirsTitle = label(frame, UDim2.new(0.5, -14, 0, 20), UDim2.new(0.5, 4, 0
 theirsTitle.Font = F.BOLD
 for _, header in { yoursTitle, theirsTitle } do
 	header.TextScaled = true
+	header.TextTruncate = Enum.TextTruncate.AtEnd
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
 	limit.MinTextSize = UiKit.MIN_BODY_TEXT
@@ -202,6 +206,7 @@ local statusStroke = addStroke(statusBanner, UiKit.PALETTE.ROW, 1, 0.35)
 
 local note = label(statusBanner, UDim2.new(1, -16, 1, -4), UDim2.fromOffset(8, 2))
 note.TextScaled = true
+note.TextTruncate = Enum.TextTruncate.AtEnd
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 14
@@ -248,50 +253,72 @@ end
 
 local function layoutTrade()
 	local short = isShortViewport()
+	local scale = UiKit.textScale()
+	local cancelW = if scale > 1 then 124 else (if short then 88 else 92)
+	local btnH = if scale > 1 then 48 else 44
 	if short then
 		title.Size = UDim2.new(0.45, -16, 0, 38)
 		title.Position = UDim2.fromOffset(10, 4)
-		cancelButton.Size = UDim2.fromOffset(88, 44)
-		cancelButton.Position = UDim2.new(1, -92, 0, 2)
-		statusBanner.Size = UDim2.new(0.55, -100, 0, 40)
+		cancelButton.Size = UDim2.fromOffset(cancelW, 44)
+		cancelButton.Position = UDim2.new(1, -(cancelW + 4), 0, 2)
+		statusBanner.Size = UDim2.new(0.55, -(cancelW + 12), 0, 40)
 		statusBanner.Position = UDim2.new(0.45, 4, 0, 4)
-		yoursTitle.Size = UDim2.new(0.45, -14, 0, 16)
+		local headerH = if scale > 1 then 20 else 16
+		local offerH = if scale > 1 then 54 else 58
+		yoursTitle.Size = UDim2.new(0.45, -14, 0, headerH)
 		yoursTitle.Position = UDim2.fromOffset(8, 48)
-		yours.Size = UDim2.new(0.45, -14, 0, 58)
-		yours.Position = UDim2.fromOffset(8, 64)
-		theirsTitle.Size = UDim2.new(0.45, -14, 0, 16)
+		yours.Size = UDim2.new(0.45, -14, 0, offerH)
+		yours.Position = UDim2.fromOffset(8, 48 + headerH)
+		theirsTitle.Size = UDim2.new(0.45, -14, 0, headerH)
 		theirsTitle.Position = UDim2.fromOffset(8, 124)
-		theirs.Size = UDim2.new(0.45, -14, 0, 60)
-		theirs.Position = UDim2.fromOffset(8, 140)
+		theirs.Size = UDim2.new(0.45, -14, 0, offerH)
+		theirs.Position = UDim2.fromOffset(8, 124 + headerH)
 		for index, tabDef in TABS do
 			local tabBtn = tabButtons[tabDef[1]]
 			tabBtn.Size = UDim2.new(0.1375, -5, 0, 44)
 			tabBtn.Position = UDim2.new(0.45 + (index - 1) * 0.1375, 4, 0, 48)
 		end
-		inventory.Size = UDim2.new(0.55, -12, 0, 104)
+		inventory.Size = UDim2.new(0.55, -12, 0, 102)
 		inventory.Position = UDim2.new(0.45, 4, 0, 96)
+		lockButton.Size = UDim2.new(0.5, -12, 0, 44)
+		lockButton.Position = UDim2.new(0, 8, 1, -48)
+		confirmButton.Size = UDim2.new(0.5, -12, 0, 44)
+		confirmButton.Position = UDim2.new(0.5, 4, 1, -48)
 	else
-		title.Size = UDim2.new(1, -108, 0, 40)
+		title.Size = UDim2.new(1, -(cancelW + 16), 0, 40)
 		title.Position = UDim2.fromOffset(12, 4)
-		cancelButton.Size = UDim2.fromOffset(92, 44)
-		cancelButton.Position = UDim2.new(1, -98, 0, 4)
-		statusBanner.Size = UDim2.new(1, -16, 0, 40)
-		statusBanner.Position = UDim2.new(0, 8, 1, -94)
-		yoursTitle.Size = UDim2.new(0.5, -14, 0, 20)
-		yoursTitle.Position = UDim2.fromOffset(10, 50)
-		yours.Size = UDim2.new(0.5, -12, 0, 112)
-		yours.Position = UDim2.fromOffset(8, 72)
-		theirsTitle.Size = UDim2.new(0.5, -14, 0, 20)
-		theirsTitle.Position = UDim2.new(0.5, 4, 0, 50)
-		theirs.Size = UDim2.new(0.5, -12, 0, 112)
-		theirs.Position = UDim2.new(0.5, 4, 0, 72)
+		cancelButton.Size = UDim2.fromOffset(cancelW, btnH)
+		cancelButton.Position = UDim2.new(1, -(cancelW + 6), 0, 4)
+		local headerY = if scale > 1 then 54 else 50
+		local headerH = if scale > 1 then 26 else 20
+		local offerY = headerY + headerH + 2
+		local offerH = if scale > 1 then 104 else 112
+		local tabY = offerY + offerH + 6
+		local invY = tabY + 50
+		local bannerH = if scale > 1 then 46 else 40
+		local lockBottom = btnH + 4
+		local bannerBottom = lockBottom + bannerH + 4
+		statusBanner.Size = UDim2.new(1, -16, 0, bannerH)
+		statusBanner.Position = UDim2.new(0, 8, 1, -bannerBottom)
+		yoursTitle.Size = UDim2.new(0.5, -14, 0, headerH)
+		yoursTitle.Position = UDim2.fromOffset(10, headerY)
+		yours.Size = UDim2.new(0.5, -12, 0, offerH)
+		yours.Position = UDim2.fromOffset(8, offerY)
+		theirsTitle.Size = UDim2.new(0.5, -14, 0, headerH)
+		theirsTitle.Position = UDim2.new(0.5, 4, 0, headerY)
+		theirs.Size = UDim2.new(0.5, -12, 0, offerH)
+		theirs.Position = UDim2.new(0.5, 4, 0, offerY)
 		for index, tabDef in TABS do
 			local tabBtn = tabButtons[tabDef[1]]
 			tabBtn.Size = UDim2.new(0.25, -8, 0, 44)
-			tabBtn.Position = UDim2.new((index - 1) / 4, 8, 0, 190)
+			tabBtn.Position = UDim2.new((index - 1) / 4, 8, 0, tabY)
 		end
-		inventory.Size = UDim2.new(1, -16, 1, -338)
-		inventory.Position = UDim2.fromOffset(8, 240)
+		inventory.Size = UDim2.new(1, -16, 1, -(invY + bannerBottom + 4))
+		inventory.Position = UDim2.fromOffset(8, invY)
+		lockButton.Size = UDim2.new(0.5, -12, 0, btnH)
+		lockButton.Position = UDim2.new(0, 8, 1, -lockBottom)
+		confirmButton.Size = UDim2.new(0.5, -12, 0, btnH)
+		confirmButton.Position = UDim2.new(0.5, 4, 1, -lockBottom)
 	end
 end
 
@@ -402,17 +429,20 @@ local function addStatusCard(
 	onRetry: (() -> ())?
 ): TextButton?
 	local hasRetry = retryLabel ~= nil and onRetry ~= nil
-	local short = isShortViewport()
-	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 16) else 0
-	local showIcon = (list == inventory) or not isCompactViewport()
+	local compact = isCompactViewport()
+	local scale = UiKit.textScale()
+	local showIcon = (list == inventory) or not compact
+	local isNarrowPane = (list == yours or list == theirs) and compact
+	local headingH = if isNarrowPane and scale > 1 then 34 elseif scale > 1 then 26 else 20
+	local detailH = if hasRetry
+		then (if scale > 1 then (if compact then 48 else 38) else 28)
+		else (if isNarrowPane and scale > 1 then 46 elseif scale > 1 then 36 else 26)
+	local retryW = if scale > 1 then math.round(140 * scale) else 140
+	local retryH = if scale > 1 then 48 else 44
+	local cardH = 6 + headingH + 2 + detailH + (if hasRetry then retryH + 14 else 8)
 	local card = Instance.new("Frame")
 	card.Selectable = false
-	card.Size = UDim2.new(
-		1,
-		-4,
-		0,
-		(if hasRetry then (if short then 104 else 110) else (if short then 52 else 60)) + scalePad
-	)
+	card.Size = UDim2.new(1, -4, 0, cardH)
 	card.BackgroundColor3 = UiKit.PALETTE.CARD
 	card.Parent = list
 	round(card, 6)
@@ -427,7 +457,7 @@ local function addStatusCard(
 	local textX = if showIcon then 52 else 8
 	local textW = if showIcon then -60 else -16
 
-	local heading = label(card, UDim2.new(1, textW, 0, 20), UDim2.fromOffset(textX, 6))
+	local heading = label(card, UDim2.new(1, textW, 0, headingH), UDim2.fromOffset(textX, 6))
 	heading.Font = F.BOLD
 	heading.TextColor3 = accentColor
 	heading.TextXAlignment = Enum.TextXAlignment.Left
@@ -438,24 +468,22 @@ local function addStatusCard(
 	hLimit.MaxTextSize = 14
 	hLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	hLimit.Parent = heading
-	if UiKit.textScale() > 1 then
+	if scale > 1 then
 		hLimit.MaxTextSize = UiKit.fontSize(14)
 	end
 
-	local detail = label(
-		card,
-		UDim2.new(1, textW, 0, if hasRetry then 28 else 26),
-		UDim2.fromOffset(textX, 26)
-	)
+	local detail =
+		label(card, UDim2.new(1, textW, 0, detailH), UDim2.fromOffset(textX, 6 + headingH + 2))
 	detail.TextColor3 = UiKit.PALETTE.MUTED
 	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextTruncate = Enum.TextTruncate.AtEnd
 	detail.TextScaled = true
 	detail.Text = detailText
 	local dLimit = Instance.new("UITextSizeConstraint")
 	dLimit.MaxTextSize = 14
 	dLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	dLimit.Parent = detail
-	if UiKit.textScale() > 1 then
+	if scale > 1 then
 		dLimit.MaxTextSize = UiKit.fontSize(14)
 	end
 
@@ -467,12 +495,14 @@ local function addStatusCard(
 			UDim2.fromOffset(140, 44),
 			UDim2.new(0.5, -70, 1, -48)
 		)
+		retryBtn.Size = UDim2.fromOffset(retryW, retryH)
+		retryBtn.Position = UDim2.new(0.5, -math.floor(retryW / 2), 1, -(retryH + 6))
 		retryBtn.TextScaled = true
 		local rLimit = Instance.new("UITextSizeConstraint")
 		rLimit.MaxTextSize = 14
 		rLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		rLimit.Parent = retryBtn
-		if UiKit.textScale() > 1 then
+		if scale > 1 then
 			rLimit.MaxTextSize = UiKit.fontSize(14)
 		end
 		UiKit.wireFeedback(retryBtn, "click")
@@ -492,8 +522,13 @@ local function addItemCard(
 	local info = TradeAuctionHelper.classifyItem(row)
 	local short = isShortViewport()
 	local compact = isCompactViewport()
-	local scalePad = if UiKit.textScale() > 1 then math.round((UiKit.textScale() - 1) * 22) else 0
-	local cardHeight = (if short then 52 else 58) + scalePad
+	local scale = UiKit.textScale()
+	local isNarrowPane = (list == yours or list == theirs) and compact
+	local nameH = if scale > 1
+		then (if isNarrowPane then 44 else 38)
+		else (if isNarrowPane then 34 else 26)
+	local metaH = if scale > 1 then (if isNarrowPane then 32 else 24) else 20
+	local cardHeight = math.max(if onTap then 52 else 46, 6 + nameH + 2 + metaH + 6)
 	local iconSize = if short or compact then 36 else 40
 
 	local card: GuiObject
@@ -529,10 +564,12 @@ local function addItemCard(
 	)
 
 	local showTag = actionTag ~= nil and not compact and not short
+	local pillW = if scale > 1 then 82 else 68
+	local pillH = if scale > 1 then 30 else 26
 	local textX = iconSize + 12
-	local textWidthOffset = -(textX + (if showTag then 80 else 8))
+	local textWidthOffset = -(textX + (if showTag then pillW + 14 else 8))
 
-	local nameLbl = label(card, UDim2.new(1, textWidthOffset, 0, 22), UDim2.fromOffset(textX, 5))
+	local nameLbl = label(card, UDim2.new(1, textWidthOffset, 0, nameH), UDim2.fromOffset(textX, 6))
 	nameLbl.Font = F.BOLD
 	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLbl.TextScaled = true
@@ -541,12 +578,12 @@ local function addItemCard(
 	nLimit.MaxTextSize = 14
 	nLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	nLimit.Parent = nameLbl
-	if UiKit.textScale() > 1 then
+	if scale > 1 then
 		nLimit.MaxTextSize = UiKit.fontSize(14)
 	end
 
 	local metaLbl =
-		label(card, UDim2.new(1, textWidthOffset, 0, 18), UDim2.fromOffset(textX, cardHeight - 23))
+		label(card, UDim2.new(1, textWidthOffset, 0, metaH), UDim2.fromOffset(textX, 6 + nameH + 2))
 	metaLbl.TextColor3 = info.borderColor
 	metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	metaLbl.TextScaled = true
@@ -555,7 +592,7 @@ local function addItemCard(
 	mLimit.MaxTextSize = UiKit.MIN_BODY_TEXT
 	mLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 	mLimit.Parent = metaLbl
-	if UiKit.textScale() > 1 then
+	if scale > 1 then
 		mLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 	end
 
@@ -563,12 +600,14 @@ local function addItemCard(
 		local pill = Instance.new("TextLabel")
 		pill.AnchorPoint = Vector2.new(1, 0.5)
 		pill.Position = UDim2.new(1, -8, 0.5, 0)
-		pill.Size = UDim2.fromOffset(68, 26)
+		pill.Size = UDim2.fromOffset(pillW, pillH)
 		pill.BackgroundColor3 = UiKit.PALETTE.INK
 		pill.BackgroundTransparency = 0.25
 		pill.Font = F.BOLD
 		pill.TextColor3 = UiKit.PALETTE.TEXT
 		pill.TextScaled = true
+		pill.TextWrapped = true
+		pill.TextTruncate = Enum.TextTruncate.AtEnd
 		pill.Text = actionTag
 		pill.Parent = card
 		round(pill, 6)
@@ -576,7 +615,7 @@ local function addItemCard(
 		pLimit.MaxTextSize = UiKit.MIN_BODY_TEXT
 		pLimit.MinTextSize = UiKit.MIN_BODY_TEXT
 		pLimit.Parent = pill
-		if UiKit.textScale() > 1 then
+		if scale > 1 then
 			pLimit.MaxTextSize = UiKit.fontSize(UiKit.MIN_BODY_TEXT)
 		end
 	end
@@ -593,18 +632,18 @@ local function wireFocusOrder(yourBtns: { TextButton }, invBtns: { TextButton })
 
 	cancelButton.NextSelectionUp = cancelButton
 	cancelButton.NextSelectionLeft = tabOrder[#tabOrder]
-	cancelButton.NextSelectionRight = cancelButton
+	cancelButton.NextSelectionRight = tabOrder[1]
 	cancelButton.NextSelectionDown = firstYour or activeTabBtn
 
 	for i, btn in yourBtns do
 		btn.NextSelectionUp = if i > 1 then yourBtns[i - 1] else cancelButton
 		btn.NextSelectionDown = if i < #yourBtns then yourBtns[i + 1] else activeTabBtn
-		btn.NextSelectionLeft = btn
-		btn.NextSelectionRight = activeTabBtn
+		btn.NextSelectionLeft = firstInv or btn
+		btn.NextSelectionRight = firstInv or activeTabBtn
 	end
 
 	for i, tabBtn in tabOrder do
-		tabBtn.NextSelectionLeft = if i > 1 then tabOrder[i - 1] else tabOrder[#tabOrder]
+		tabBtn.NextSelectionLeft = if i > 1 then tabOrder[i - 1] else cancelButton
 		tabBtn.NextSelectionRight = if i < #tabOrder then tabOrder[i + 1] else cancelButton
 		tabBtn.NextSelectionUp = lastYour or cancelButton
 		tabBtn.NextSelectionDown = firstInv or lockButton
@@ -614,18 +653,18 @@ local function wireFocusOrder(yourBtns: { TextButton }, invBtns: { TextButton })
 		btn.NextSelectionUp = if i > 1 then invBtns[i - 1] else activeTabBtn
 		btn.NextSelectionDown = if i < #invBtns then invBtns[i + 1] else lockButton
 		btn.NextSelectionLeft = firstYour or btn
-		btn.NextSelectionRight = btn
+		btn.NextSelectionRight = firstYour or btn
 	end
 
 	lockButton.NextSelectionUp = lastInv or activeTabBtn
 	lockButton.NextSelectionDown = lockButton
-	lockButton.NextSelectionLeft = cancelButton
+	lockButton.NextSelectionLeft = confirmButton
 	lockButton.NextSelectionRight = confirmButton
 
 	confirmButton.NextSelectionUp = lastInv or activeTabBtn
 	confirmButton.NextSelectionDown = confirmButton
 	confirmButton.NextSelectionLeft = lockButton
-	confirmButton.NextSelectionRight = cancelButton
+	confirmButton.NextSelectionRight = lockButton
 end
 
 local function updateConfirmControls()
@@ -1145,6 +1184,7 @@ local inviteStroke = addStroke(invite, UiKit.PALETTE.BLUE, 1.5, 0.25)
 local inviteText = label(invite, UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 4))
 inviteText.Font = F.BOLD
 inviteText.TextScaled = true
+inviteText.TextTruncate = Enum.TextTruncate.AtEnd
 do
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 15
@@ -1165,6 +1205,13 @@ local decline = button(
 	UDim2.new(0.5, -12, 0, 44),
 	UDim2.new(0.5, 4, 0, 48)
 )
+for _, invBtn in { accept, decline } do
+	invBtn.TextScaled = true
+	local invLim = Instance.new("UITextSizeConstraint")
+	invLim.MaxTextSize = 15
+	invLim.MinTextSize = UiKit.MIN_BODY_TEXT
+	invLim.Parent = invBtn
+end
 UiKit.wireFeedback(accept, "click")
 UiKit.wireFeedback(decline, "click")
 accept.NextSelectionUp = accept
@@ -1329,6 +1376,18 @@ local function applyTextScale()
 	scaleMaxConstraint(lockButton, 15)
 	scaleMaxConstraint(confirmButton, 15)
 	scaleMaxConstraint(inviteText, 15)
+	scaleMaxConstraint(accept, 15)
+	scaleMaxConstraint(decline, 15)
+	local invScale = UiKit.textScale()
+	local invW = if invScale > 1 then 330 else 296
+	local invBtnH = if invScale > 1 then 48 else 44
+	local invTxtH = if invScale > 1 then 52 else 42
+	invite.Size = UDim2.fromOffset(invW, invTxtH + invBtnH + 12)
+	inviteText.Size = UDim2.new(1, -16, 0, invTxtH)
+	accept.Size = UDim2.new(0.5, -12, 0, invBtnH)
+	accept.Position = UDim2.fromOffset(8, invTxtH + 6)
+	decline.Size = UDim2.new(0.5, -12, 0, invBtnH)
+	decline.Position = UDim2.new(0.5, 4, 0, invTxtH + 6)
 	for _, tabBtn in tabOrder do
 		tabBtn.TextSize = bodyScaled
 		scaleMaxConstraint(tabBtn, 14)
@@ -1342,30 +1401,54 @@ end
 applyTextScale()
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
+local function isObjectVisible(obj: GuiObject): boolean
+	local cur: Instance? = obj
+	while cur do
+		if cur:IsA("ScreenGui") then
+			return cur.Enabled
+		elseif cur:IsA("GuiObject") and not cur.Visible then
+			return false
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
 local priorFocus: GuiObject? = nil
 local wasFrameVisible = false
+local wasInviteVisible = false
 
 local function syncDisplayOrder()
 	gui.DisplayOrder = if frame.Visible or invite.Visible then 2 else 0
 	backdrop.Visible = frame.Visible
-	if frame.Visible and not wasFrameVisible then
+	if (frame.Visible and not wasFrameVisible) or (invite.Visible and not wasInviteVisible) then
 		local current = GuiService.SelectedObject
-		if current and not current:IsDescendantOf(frame) then
+		if current and not current:IsDescendantOf(frame) and not current:IsDescendantOf(invite) then
 			priorFocus = current
 		end
-	elseif wasFrameVisible and not frame.Visible and isGamepadActive() then
+	elseif
+		((wasFrameVisible and not frame.Visible) or (wasInviteVisible and not invite.Visible))
+		and not frame.Visible
+		and not invite.Visible
+		and isGamepadActive()
+	then
+		local restoreTarget = priorFocus
+		priorFocus = nil
 		task.defer(function()
 			if
 				not frame.Visible
-				and priorFocus
-				and priorFocus.Parent
-				and (priorFocus :: GuiObject).Visible
+				and not invite.Visible
+				and restoreTarget
+				and restoreTarget.Parent
+				and (not gui.Parent or restoreTarget:IsDescendantOf(gui.Parent))
+				and isObjectVisible(restoreTarget)
 			then
-				GuiService.SelectedObject = priorFocus
+				GuiService.SelectedObject = restoreTarget
 			end
 		end)
 	end
 	wasFrameVisible = frame.Visible
+	wasInviteVisible = invite.Visible
 	if not frame.Visible then
 		cancelArmed = false
 		if not session then
