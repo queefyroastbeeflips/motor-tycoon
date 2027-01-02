@@ -1070,3 +1070,10 @@ lane.py appends one line per task. The Manager reads this before choosing the ne
 - 2027-01-02 [gemini-app] DONE: G211-car-work-wreck-uv-mesh-parity (car_kit/work_kit/wreck_kit verify_uv_bounds [0,1], cleaned work OBJs, mesh_bounds work audit 0 errors & MESH_MANIFEST 663502 faces; 4e8fbb8e)
 - 2027-01-02 [gemini-app] DONE: G212-pillow13-blender53-illustration-promo-roster-previews (make_illustration/make_promo Resampling.LANCZOS, Blender->Python compositing fix, make_roster CLI options & refreshed Forklift/UtilityTrailer previews; 8d34cd52)
 - [gemini] RUN SUMMARY 2027-01-02T14:29Z: 8 done (G208-G215: b3b8c0c7..8d34cd52), 0 blocked (G78/G79 awaiting Claude remotes; G216-G221 queued), see tickets/gemini/LATEST.md
+- 2027-01-02 [gemini-app] DONE: G216-banner-chip-stacking (RegionWelcome/HappeningBanner/NightWreckMarker/WeatherChip 1.4x multi-chip stacking, banner chip reservation & live palette sync; 9ed2415e)
+- 2027-01-02 [gemini-app] DONE: G217-modal-focus-boards-toast (ComebackPopup ModalBackdrop/lastExternalFocus restore, PassToast phone clearance & CarShowBoard/WeeklyBoard/EventResult 1.4x constraints/camera cleanup; 32fada63)
+- 2027-01-02 [gemini-app] DONE: G218-hud-chip-overlap-contrast (LegendGoal & CosmeticNext 1.4x desktop/chip clearance, ExploreHud/DailyChip TextSize sync & AA contrast audit; c17b2039)
+- 2027-01-02 [gemini-app] DONE: G219-strict-guide-trial-focus (Guide/GuideBeam/TrialUi/TruckHelp --!strict, SelectedObject dismiss guards, 1.4x wrap headroom & applyPalette sync; 63c67b58)
+- 2027-01-02 [gemini-app] DONE: G220-reduced-motion-14x-hud-cleanup (Celebrate/Combo/HudBar rapid ReducedMotion snaps, 1.4x TextSize sync & HudDock ExploredLabel live TextColor3; ac5b1bf7)
+- 2027-01-02 [gemini-app] DONE: G221-lod-uv-export-and-bounds-parity (lod_budget export_uv=True across all 63 LOD OBJs with 123741 vt [0,1] entries, deduplicated part/prop UV verify, mesh_bounds --audit-lod-uvs + --compare-lite & MESH_MANIFEST 663517 faces; 72345135)
+- [gemini] RUN SUMMARY 2027-01-02T15:32Z: 6 done (G216-G221: 9ed2415e..72345135), 0 blocked (G78/G79 awaiting Claude remotes; G222-G227 queued), see tickets/gemini/LATEST.md
