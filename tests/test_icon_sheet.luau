@@ -335,4 +335,39 @@ do
 			)
 		end
 	end
+
+	-- G209: IconSheet & BadgeHelper eliminate raw Color3.fromRGB tokens in favor of live UiKit contrast tokens
+	local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+		or _G.CLIENT_UI_SOURCES
+		or CLIENT_UI_SOURCES
+	if type(CLIENT_SOURCES) == "table" then
+		for _, modName in { "IconSheet.luau", "BadgeHelper.luau", "ShopCardHelper.luau" } do
+			local modSrc = CLIENT_SOURCES[modName] or ""
+			check(
+				string.find(modSrc, "Color3.fromRGB", 1, true) == nil,
+				"G209: " .. modName .. " has zero raw Color3.fromRGB tokens"
+			)
+		end
+	end
+	for _, cb in { false, true } do
+		UiKit.setColorblindSafe(cb)
+		local expectedInk = UiKit.activePalette(cb).INK
+		local expectedTrack = UiKit.activePalette(cb).TRACK
+		check(
+			IconSheet.badgeBackgroundColor(false) == expectedInk
+				and IconSheet.badgeBackgroundColor(true) == expectedTrack,
+			"G209: IconSheet.badgeBackgroundColor tracks live palette cb=" .. tostring(cb)
+		)
+		for _, earned in { false, true } do
+			local vis = BadgeHelper.visualFor(earned)
+			check(
+				UiKit.contrastRatioRgb(vis.titleRgb, vis.cardRgb) >= 4.5,
+				"G209: BadgeHelper title contrast >= 4.5:1 cb="
+					.. tostring(cb)
+					.. " earned="
+					.. tostring(earned)
+			)
+		end
+	end
+	UiKit.setColorblindSafe(false)
 end

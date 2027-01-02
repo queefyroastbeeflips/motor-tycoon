@@ -285,10 +285,10 @@ check(
 check(
 	tap1.buttonState.mode == "confirm"
 		and tap1.buttonState.text == "Confirm?"
-		and tap1.buttonState.borderColor == P.AMBER
+		and tap1.buttonState.borderColor == P.GOLD
 		and tap1.buttonState.backgroundColor == P.AMBER
 		and tap1.buttonState.armed,
-	"armed buttonState uses Confirm? and P.AMBER border/highlight"
+	"armed buttonState uses Confirm?, P.AMBER fill, and P.GOLD border"
 )
 
 -- Tapping a different affordable item switches arm to the second item without purchasing either.
@@ -542,10 +542,33 @@ local cbAvailBtn = ShopCardHelper.buttonState(availableState, false)
 check(
 	cbOwned.detailColor == UiKit.COLORBLIND_PALETTE.SUCCESS_TEXT
 		and cbShort.detailColor == UiKit.COLORBLIND_PALETTE.WARN_TEXT
-		and cbAvailBtn.backgroundColor == UiKit.COLORBLIND_PALETTE.GREEN,
+		and cbAvailBtn.backgroundColor == UiKit.COLORBLIND_PALETTE.GREEN
+		and ShopCardHelper.ROW_OWNED_BG == UiKit.COLORBLIND_PALETTE.ROW_ACTIVE
+		and ShopCardHelper.ROW_LOCKED_BG == UiKit.COLORBLIND_PALETTE.CARD
+		and ShopCardHelper.SHORT_BTN_BG == UiKit.COLORBLIND_PALETTE.TRACK
+		and ShopCardHelper.BADGE_BG == UiKit.COLORBLIND_PALETTE.INK,
 	"ShopCardHelper reflects live colorblind palette tokens"
 )
+local cbShortBtn = ShopCardHelper.buttonState(cbShort, false)
+check(
+	UiKit.meetsTextContrast(cbShortBtn.textColor, cbShortBtn.backgroundColor),
+	"G209: ShopCardHelper short button meets >= 4.5:1 text contrast on colorblind palette"
+)
 UiKit.setColorblindSafe(false)
+
+-- G209: Standard palette token alignment and button text contrast
+check(
+	ShopCardHelper.ROW_OWNED_BG == UiKit.STANDARD_PALETTE.ROW_ACTIVE
+		and ShopCardHelper.ROW_LOCKED_BG == UiKit.STANDARD_PALETTE.CARD
+		and ShopCardHelper.SHORT_BTN_BG == UiKit.STANDARD_PALETTE.TRACK
+		and ShopCardHelper.BADGE_BG == UiKit.STANDARD_PALETTE.INK,
+	"G209: ShopCardHelper card/badge surfaces track live UiKit palette tokens"
+)
+local stdShortBtn = ShopCardHelper.buttonState(shortState, false)
+check(
+	UiKit.meetsTextContrast(stdShortBtn.textColor, stdShortBtn.backgroundColor),
+	"G209: ShopCardHelper short button meets >= 4.5:1 text contrast on standard palette"
+)
 
 if type(CLIENT_SOURCES) == "table" and type(CLIENT_SOURCES["ShopCardHelper.luau"]) == "string" then
 	check(

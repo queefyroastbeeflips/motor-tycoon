@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Badges = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Badges") :: ModuleScript
 ) :: any
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
 
 export type BadgeMeta = {
 	key: string,
@@ -80,8 +81,8 @@ export type GridMetrics = {
 
 local BadgeHelper = {}
 
-local function rgb(r: number, g: number, b: number): ({ number }, Color3)
-	return { r, g, b }, Color3.fromRGB(r, g, b)
+local function cloneTriplet(triplet: { number }): { number }
+	return { triplet[1], triplet[2], triplet[3] }
 end
 
 local function isFinite(n: unknown): boolean
@@ -403,58 +404,56 @@ for _, meta in ORDERED_LIST do
 	table.insert(BadgeHelper.ORDER, meta.key)
 end
 
-local earnedImgRgb, earnedImgColor = rgb(255, 255, 255)
-local earnedFrameRgb, earnedFrameColor = rgb(255, 205, 60)
-local earnedCardRgb, earnedCardColor = rgb(42, 48, 62)
-local earnedBarRgb, earnedBarColor = rgb(255, 205, 60)
-local earnedTitleRgb, earnedTitleColor = rgb(246, 246, 240)
+local function buildVisuals(): { EARNED: BadgeVisual, LOCKED: BadgeVisual }
+	local pal = UiKit.PALETTE
+	local rgbMap = if UiKit.isColorblindSafe() then UiKit.COLORBLIND_RGB else UiKit.PALETTE_RGB
+	return {
+		EARNED = {
+			earned = true,
+			imageRgb = cloneTriplet(rgbMap.TEXT),
+			imageColor = pal.TEXT,
+			imageTransparency = 0,
+			frameRgb = cloneTriplet(rgbMap.GOLD),
+			frameColor = pal.GOLD,
+			cardRgb = cloneTriplet(rgbMap.ROW_ALT),
+			cardColor = pal.ROW_ALT,
+			barRgb = cloneTriplet(rgbMap.GOLD),
+			barColor = pal.GOLD,
+			titleRgb = cloneTriplet(rgbMap.TEXT),
+			titleColor = pal.TEXT,
+			borderThickness = 2,
+			borderTransparency = 0.1,
+			showLock = false,
+			lockText = "",
+			statusText = "Earned",
+		},
+		LOCKED = {
+			earned = false,
+			imageRgb = cloneTriplet(rgbMap.INK),
+			imageColor = pal.INK,
+			imageTransparency = 0.38,
+			frameRgb = cloneTriplet(rgbMap.ROW),
+			frameColor = pal.ROW,
+			cardRgb = cloneTriplet(rgbMap.TRACK),
+			cardColor = pal.TRACK,
+			barRgb = cloneTriplet(rgbMap.BLUE),
+			barColor = pal.BLUE,
+			titleRgb = cloneTriplet(rgbMap.MUTED),
+			titleColor = pal.MUTED,
+			borderThickness = 1,
+			borderTransparency = 0.45,
+			showLock = true,
+			lockText = "LOCKED",
+			statusText = "Locked",
+		},
+	}
+end
 
-local lockedImgRgb, lockedImgColor = rgb(18, 20, 26)
-local lockedFrameRgb, lockedFrameColor = rgb(58, 64, 78)
-local lockedCardRgb, lockedCardColor = rgb(28, 32, 42)
-local lockedBarRgb, lockedBarColor = rgb(60, 110, 170)
-local lockedTitleRgb, lockedTitleColor = rgb(165, 172, 186)
+BadgeHelper.VISUAL = buildVisuals()
 
-BadgeHelper.VISUAL = {
-	EARNED = {
-		earned = true,
-		imageRgb = earnedImgRgb,
-		imageColor = earnedImgColor,
-		imageTransparency = 0,
-		frameRgb = earnedFrameRgb,
-		frameColor = earnedFrameColor,
-		cardRgb = earnedCardRgb,
-		cardColor = earnedCardColor,
-		barRgb = earnedBarRgb,
-		barColor = earnedBarColor,
-		titleRgb = earnedTitleRgb,
-		titleColor = earnedTitleColor,
-		borderThickness = 2,
-		borderTransparency = 0.1,
-		showLock = false,
-		lockText = "",
-		statusText = "Earned",
-	} :: BadgeVisual,
-	LOCKED = {
-		earned = false,
-		imageRgb = lockedImgRgb,
-		imageColor = lockedImgColor,
-		imageTransparency = 0.38,
-		frameRgb = lockedFrameRgb,
-		frameColor = lockedFrameColor,
-		cardRgb = lockedCardRgb,
-		cardColor = lockedCardColor,
-		barRgb = lockedBarRgb,
-		barColor = lockedBarColor,
-		titleRgb = lockedTitleRgb,
-		titleColor = lockedTitleColor,
-		borderThickness = 1,
-		borderTransparency = 0.45,
-		showLock = true,
-		lockText = "LOCKED",
-		statusText = "Locked",
-	} :: BadgeVisual,
-}
+UiKit.onPaletteChanged(function()
+	BadgeHelper.VISUAL = buildVisuals()
+end)
 
 -- Map TitleState earned titles to matching badge keys so existing server TitleState drives badge progress cleanly.
 local TITLE_TO_BADGE: { [string]: string } = {

@@ -2,6 +2,8 @@
 -- Shared icon sheet atlas and semantic card helpers for Shop and Parts screens (G10).
 -- Sheet layout matches tools/art/make_icons.py (7 columns x 5 rows of 256x256 PNG tiles in assets/ui/icons/icons_sheet.png).
 -- Parker fills SHEET_ID after uploading assets/ui/icons/icons_sheet.png in Roblox Studio Asset Manager.
+local UiKit = require(script.Parent:WaitForChild("UiKit"))
+
 local IconSheet = {}
 
 IconSheet.SHEET_ID = "" -- e.g. "rbxassetid://..." once assets/ui/icons/icons_sheet.png is uploaded
@@ -558,6 +560,10 @@ function IconSheet.isCompactCard(viewportWidth: number): boolean
 	return viewportWidth < 460
 end
 
+function IconSheet.badgeBackgroundColor(locked: boolean?): Color3
+	return if locked then UiKit.PALETTE.TRACK else UiKit.PALETTE.INK
+end
+
 -- Renders an icon tile inside a rounded badge frame: draws from the uploaded sprite sheet when SHEET_ID is set,
 -- otherwise displays a crisp fallback code badge so card spacing stays aligned across all viewports.
 function IconSheet.createIconBadge(
@@ -572,7 +578,8 @@ function IconSheet.createIconBadge(
 	box.Name = "ItemIcon"
 	box.Size = UDim2.fromOffset(sizePx, sizePx)
 	box.Position = pos
-	box.BackgroundColor3 = if locked then Color3.fromRGB(28, 31, 40) else Color3.fromRGB(32, 37, 48)
+	local bg = IconSheet.badgeBackgroundColor(locked)
+	box.BackgroundColor3 = bg
 	box.Parent = parent
 
 	local corner = Instance.new("UICorner")
@@ -581,7 +588,7 @@ function IconSheet.createIconBadge(
 
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 1.5
-	stroke.Color = accent
+	stroke.Color = if UiKit.meetsChromeContrast(accent, bg) then accent else UiKit.PALETTE.GOLD
 	stroke.Transparency = if locked then 0.55 else 0.25
 	stroke.Parent = box
 
@@ -608,7 +615,7 @@ function IconSheet.createIconBadge(
 	tag.BackgroundTransparency = 1
 	tag.Font = Enum.Font.GothamBlack
 	tag.TextScaled = true
-	tag.TextColor3 = accent
+	tag.TextColor3 = if UiKit.meetsTextContrast(accent, bg) then accent else UiKit.PALETTE.TEXT
 	tag.TextTransparency = if locked then 0.35 else 0
 	local glyph = IconSheet.fallbackGlyph(key)
 	tag.Text = if locked then "LCK\n" .. glyph else glyph

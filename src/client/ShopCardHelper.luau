@@ -20,10 +20,21 @@ local ShopCardHelper = {}
 ShopCardHelper.MIN_TOUCH_TARGET = 44
 ShopCardHelper.MIN_TEXT_SIZE = UiKit.MIN_BODY_TEXT
 ShopCardHelper.CONFIRM_LABEL = Strings.t("SHOP_CONFIRM")
-ShopCardHelper.ROW_OWNED_BG = Color3.fromRGB(36, 44, 42)
-ShopCardHelper.ROW_LOCKED_BG = Color3.fromRGB(36, 38, 48)
-ShopCardHelper.SHORT_BTN_BG = Color3.fromRGB(96, 80, 54)
-ShopCardHelper.BADGE_BG = Color3.fromRGB(24, 28, 36)
+ShopCardHelper.ROW_OWNED_BG = UiKit.PALETTE.ROW_ACTIVE
+ShopCardHelper.ROW_LOCKED_BG = UiKit.PALETTE.CARD
+ShopCardHelper.SHORT_BTN_BG = UiKit.PALETTE.TRACK
+ShopCardHelper.BADGE_BG = UiKit.PALETTE.INK
+
+local function syncPaletteTokens()
+	local pal = UiKit.PALETTE
+	ShopCardHelper.ROW_OWNED_BG = pal.ROW_ACTIVE
+	ShopCardHelper.ROW_LOCKED_BG = pal.CARD
+	ShopCardHelper.SHORT_BTN_BG = pal.TRACK
+	ShopCardHelper.BADGE_BG = pal.INK
+end
+
+syncPaletteTokens()
+UiKit.onPaletteChanged(syncPaletteTokens)
 
 export type RarityInfo = {
 	tier: number,
@@ -382,12 +393,16 @@ function ShopCardHelper.buttonState(cardState: ShopCardState, armed: boolean?): 
 		if confirmText == "SHOP_CONFIRM" then
 			confirmText = ShopCardHelper.CONFIRM_LABEL
 		end
+		local confirmBg = UiKit.PALETTE.AMBER
+		local confirmFg = if UiKit.meetsTextContrast(UiKit.PALETTE.ON_GOLD, confirmBg)
+			then UiKit.PALETTE.ON_GOLD
+			else UiKit.PALETTE.TEXT
 		return {
 			mode = "confirm",
 			text = confirmText,
-			backgroundColor = UiKit.PALETTE.AMBER,
-			textColor = UiKit.PALETTE.ON_GOLD,
-			borderColor = UiKit.PALETTE.AMBER,
+			backgroundColor = confirmBg,
+			textColor = confirmFg,
+			borderColor = UiKit.PALETTE.GOLD,
 			borderThickness = 2,
 			autoButtonColor = true,
 			interactive = true,
