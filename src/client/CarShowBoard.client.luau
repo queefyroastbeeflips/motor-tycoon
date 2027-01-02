@@ -26,6 +26,7 @@ label.BackgroundTransparency = 0.18
 label.Font = UiKit.FONTS.BODY
 label.TextSize = UiKit.MIN_BODY_TEXT
 label.TextWrapped = true
+label.TextTruncate = Enum.TextTruncate.AtEnd
 label.TextXAlignment = Enum.TextXAlignment.Left
 label.TextYAlignment = Enum.TextYAlignment.Top
 label.AutomaticSize = Enum.AutomaticSize.Y
@@ -44,6 +45,10 @@ pad.PaddingBottom = UDim.new(0, 6)
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+textLimit.Parent = label
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
@@ -74,7 +79,10 @@ local function updatePosition()
 end
 
 local function applyTextScale()
-	label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	local textPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = textPx
+	label.TextSize = textPx
 	updatePosition()
 end
 
@@ -98,15 +106,19 @@ Workspace:GetAttributeChangedSignal("WeatherChip"):Connect(updatePosition)
 Workspace:GetAttributeChangedSignal("Night"):Connect(updatePosition)
 
 do
-	local cam = Workspace.CurrentCamera
-	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-	end
-	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-		local c = Workspace.CurrentCamera
-		if c then
-			c:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-			updatePosition()
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
 		end
+		if cam then
+			sizeConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
+		end
+		updatePosition()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
 	end)
 end

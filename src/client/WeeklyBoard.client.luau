@@ -26,6 +26,7 @@ label.BackgroundTransparency = 0.18
 label.Font = UiKit.FONTS.BODY
 label.TextSize = 14
 label.TextWrapped = true
+label.TextTruncate = Enum.TextTruncate.AtEnd
 label.TextXAlignment = Enum.TextXAlignment.Left
 label.TextYAlignment = Enum.TextYAlignment.Top
 label.AutomaticSize = Enum.AutomaticSize.Y
@@ -44,6 +45,10 @@ pad.PaddingBottom = UDim.new(0, 6)
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+textLimit.Parent = label
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
@@ -68,8 +73,10 @@ local function updatePosition()
 	local playerGui = player:FindFirstChild("PlayerGui")
 	local carShow = if playerGui then playerGui:FindFirstChild("CarShowBoard") else nil
 	local carLabel = if carShow then carShow:FindFirstChildWhichIsA("TextLabel") else nil
+	local carScaleFactor = 1 + (UiKit.textScale() - 1) * 0.75
+	local carMinH = math.round(118 * carScaleFactor)
 	if carLabel and carLabel.Visible then
-		table.insert(priorHeights, math.max(110, carLabel.AbsoluteSize.Y))
+		table.insert(priorHeights, math.max(carMinH, carLabel.AbsoluteSize.Y))
 	end
 	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.5
 	local minH = math.round(108 * scaleFactor)
@@ -88,7 +95,10 @@ local function updatePosition()
 end
 
 local function applyTextScale()
-	label.TextSize = UiKit.fontSize(14)
+	local textPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = textPx
+	label.TextSize = textPx
 	updatePosition()
 end
 
@@ -139,15 +149,19 @@ Workspace:GetAttributeChangedSignal("WeatherChip"):Connect(updatePosition)
 Workspace:GetAttributeChangedSignal("Night"):Connect(updatePosition)
 
 do
-	local cam = Workspace.CurrentCamera
-	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-	end
-	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-		local c = Workspace.CurrentCamera
-		if c then
-			c:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-			updatePosition()
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
 		end
+		if cam then
+			sizeConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
+		end
+		updatePosition()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
 	end)
 end

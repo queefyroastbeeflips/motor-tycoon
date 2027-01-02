@@ -19,11 +19,25 @@ gui.DisplayOrder = 20
 gui.Enabled = false
 gui.Parent = playerGui
 
+local backdrop = Instance.new("TextButton")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.AutoButtonColor = false
+backdrop.Text = ""
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 1
+backdrop.Parent = gui
+
 local card = Instance.new("Frame")
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.45)
 card.Size = UDim2.fromOffset(340, 170)
 card.Visible = false
+card.ZIndex = 2
 card.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
@@ -49,9 +63,10 @@ local function text(
 	l.Font = UiKit.FONTS.BODY
 	l.TextScaled = true
 	l.TextWrapped = true
+	l.TextTruncate = Enum.TextTruncate.AtEnd
 	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = size
-	limit.MinTextSize = 12
+	limit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, size)
+	limit.MinTextSize = UiKit.MIN_BODY_TEXT
 	limit.Parent = l
 	l.Parent = parent
 	return l, limit
@@ -76,10 +91,15 @@ UiKit.wireFeedback(ok)
 local function applyTextScale()
 	local scale = UiKit.textScale()
 	local extraH = math.round((scale - 1) * 90)
-	titleLimit.MaxTextSize = UiKit.fontSize(26)
-	bodyLimit.MaxTextSize = UiKit.fontSize(18)
-	body.Size = UDim2.new(1, -24, 0, 60 + math.round((scale - 1) * 60))
-	ok.TextSize = UiKit.fontSize(20)
+	local titleH = math.max(34, UiKit.fontSize(26) + 2)
+	titleLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	titleLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(26))
+	title.Size = UDim2.new(1, -24, 0, titleH)
+	bodyLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	bodyLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(18))
+	body.Position = UDim2.fromOffset(12, 16 + titleH)
+	body.Size = UDim2.new(1, -24, 0, 56 + math.round((scale - 1) * 56))
+	ok.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(20))
 	UiKit.fit(card, 340, 170 + extraH)
 end
 
@@ -88,6 +108,7 @@ GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	card.BackgroundColor3 = pal.INK
 	stroke.Color = pal.GOLD
 	title.TextColor3 = pal.GOLD
@@ -112,12 +133,41 @@ local function cancelSlideTween()
 	end
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 card:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.Enabled = card.Visible
-	if not card.Visible then
+	backdrop.Visible = card.Visible
+	if card.Visible then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(card) then
+			lastExternalFocus = currentSel
+		end
+	else
 		cancelSlideTween()
 		card.Position = UDim2.fromScale(0.5, 0.45)
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not card.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(card)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
 	end
+end)
+
+backdrop.Activated:Connect(function()
+	card.Visible = false
 end)
 
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()

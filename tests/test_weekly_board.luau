@@ -344,4 +344,15 @@ if type(CLIENT_SOURCES) == "table" then
 			and 640 - (14 + 100 + 10) - 146 > 362,
 		"G173: At Largest 1.4x, WeatherChip & NightWreckMarker fit 32 px slot spacing on 360x640 and clear LegendGoal/CosmeticNext on 640x360"
 	)
+
+	-- G217: WeeklyBoard UITextSizeConstraint, AtEnd truncation, camera disconnect, scaled CarShow minH fallback & zero raw RGB
+	local wbSrc217 = CLIENT_SOURCES["WeeklyBoard.client.luau"] or ""
+	check(
+		string.find(wbSrc217, "Color3.fromRGB", 1, true) == nil
+			and string.find(wbSrc217, "UITextSizeConstraint", 1, true) ~= nil
+			and string.find(wbSrc217, "TextTruncate.AtEnd", 1, true) ~= nil
+			and string.find(wbSrc217, "sizeConn:Disconnect()", 1, true) ~= nil
+			and string.find(wbSrc217, "carMinH", 1, true) ~= nil,
+		"G217: WeeklyBoard enforces UITextSizeConstraint, camera disconnect, scaled prior minH fallback, and zero raw RGB"
+	)
 end

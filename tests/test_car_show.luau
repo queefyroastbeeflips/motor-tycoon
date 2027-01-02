@@ -56,3 +56,23 @@ check(
 	C.boardLines({ { name = "Ann", userId = 1, score = 120 } })[1] == "1. Ann - 120",
 	"board line"
 )
+
+-- G217: CarShowBoard & EventResult 1.4x wrapping, UITextSizeConstraint, CurrentCamera disconnect, and zero raw RGB
+local CLIENT_SOURCES = (getfenv and getfenv(1).CLIENT_UI_SOURCES)
+	or _G.CLIENT_UI_SOURCES
+	or CLIENT_UI_SOURCES
+if typeof(CLIENT_SOURCES) == "table" then
+	for _, boardName in { "CarShowBoard.client.luau", "EventResult.client.luau" } do
+		local bsrc = CLIENT_SOURCES[boardName] or ""
+		check(
+			#bsrc > 0
+				and string.find(bsrc, "Color3.fromRGB", 1, true) == nil
+				and string.find(bsrc, "UITextSizeConstraint", 1, true) ~= nil
+				and string.find(bsrc, "TextTruncate.AtEnd", 1, true) ~= nil
+				and string.find(bsrc, "sizeConn:Disconnect()", 1, true) ~= nil,
+			"G217: "
+				.. boardName
+				.. " enforces UITextSizeConstraint, AtEnd truncation, camera disconnect, and zero raw RGB"
+		)
+	end
+end

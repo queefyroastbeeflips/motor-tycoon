@@ -25,6 +25,7 @@ label.BackgroundTransparency = 0.18
 label.Font = UiKit.FONTS.BODY
 label.TextSize = UiKit.MIN_BODY_TEXT
 label.TextWrapped = true
+label.TextTruncate = Enum.TextTruncate.AtEnd
 label.TextXAlignment = Enum.TextXAlignment.Left
 label.TextYAlignment = Enum.TextYAlignment.Top
 label.AutomaticSize = Enum.AutomaticSize.Y
@@ -43,6 +44,10 @@ pad.PaddingBottom = UDim.new(0, 6)
 pad.PaddingLeft = UDim.new(0, 8)
 pad.PaddingRight = UDim.new(0, 8)
 pad.Parent = label
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+textLimit.Parent = label
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
@@ -65,16 +70,25 @@ local function updatePosition()
 	local hasNightChip = Workspace:GetAttribute("Night") == true
 	local priorHeights: { number } = {}
 	local playerGui = player:FindFirstChild("PlayerGui")
+	local scale = UiKit.textScale()
+	local scaleFactor = 1 + (scale - 1) * 0.75
+	local weeklyFactor = 1 + (scale - 1) * 0.5
+	local priorMinHeights: { [string]: number } = {
+		CarShowBoard = math.round(118 * scaleFactor),
+		WeeklyBoard = math.round(108 * weeklyFactor),
+	}
 	if playerGui then
 		for _, boardName in { "CarShowBoard", "WeeklyBoard" } do
 			local boardGui = playerGui:FindFirstChild(boardName)
 			local lbl = if boardGui then boardGui:FindFirstChildWhichIsA("TextLabel") else nil
 			if lbl and lbl.Visible then
-				table.insert(priorHeights, math.max(106, lbl.AbsoluteSize.Y))
+				table.insert(
+					priorHeights,
+					math.max(priorMinHeights[boardName] or 106, lbl.AbsoluteSize.Y)
+				)
 			end
 		end
 	end
-	local scaleFactor = 1 + (UiKit.textScale() - 1) * 0.75
 	local minH = math.round(80 * scaleFactor)
 	local selfH = math.max(minH, label.AbsoluteSize.Y)
 	local offsetX, topY, boardW = Helper.rightBoardPlacement(
@@ -91,7 +105,10 @@ local function updatePosition()
 end
 
 local function applyTextScale()
-	label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	local textPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(UiKit.MIN_BODY_TEXT))
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = textPx
+	label.TextSize = textPx
 	updatePosition()
 end
 
@@ -126,15 +143,19 @@ for _, attr in { "CarShowBoard", "WeeklyBoard", "WeeklyHaulTop", "WeeklyRescueTo
 end
 
 do
-	local cam = Workspace.CurrentCamera
-	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-	end
-	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-		local c = Workspace.CurrentCamera
-		if c then
-			c:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
-			updatePosition()
+	local sizeConn: RBXScriptConnection? = nil
+	local function bindCamera(cam: Camera?)
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
 		end
+		if cam then
+			sizeConn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(updatePosition)
+		end
+		updatePosition()
+	end
+	bindCamera(Workspace.CurrentCamera)
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+		bindCamera(Workspace.CurrentCamera)
 	end)
 end

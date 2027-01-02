@@ -28,13 +28,18 @@ label.Position = UDim2.new(0.5, 0, 0, 96)
 label.Size = UDim2.fromOffset(200, 28)
 label.BackgroundTransparency = 0.2
 label.Font = UiKit.FONTS.BOLD
-label.TextSize = UiKit.fontSize(15)
+label.TextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
 label.TextWrapped = true
+label.TextTruncate = Enum.TextTruncate.AtEnd
 label.AutomaticSize = Enum.AutomaticSize.Y
 label.Active = false
 label.Selectable = false
 label.Visible = false
 label.Parent = gui
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+textLimit.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+textLimit.Parent = label
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 8)
 corner.Parent = label
@@ -54,16 +59,36 @@ local currentBannerWide = false
 local function toastSize(wide: boolean): UDim2
 	local camera = Workspace.CurrentCamera
 	local vx = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 1280
-	local maxW = math.max(160, vx - 24)
-	local baseW = if wide then 280 else 200
-	local width = math.min(baseW, maxW)
+	local width: number
+	if vx < 520 then
+		local leftMargin = math.max(15, math.ceil(vx * 0.04))
+		width = math.clamp(vx - leftMargin - 144, 160, 200)
+	else
+		local maxW = math.max(160, vx - 24)
+		local baseW = if wide then 280 else 200
+		width = math.min(baseW, maxW)
+	end
 	local height = math.max(28, math.round(28 * UiKit.textScale()))
 	return UDim2.fromOffset(width, height)
 end
 
 local function applyTextScale()
-	label.TextSize = UiKit.fontSize(15)
+	local camera = Workspace.CurrentCamera
+	local vx = if camera and camera.ViewportSize.X > 100 then camera.ViewportSize.X else 1280
+	local vy = if camera and camera.ViewportSize.Y > 100 then camera.ViewportSize.Y else 720
+	local textPx = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(15))
+	textLimit.MinTextSize = UiKit.MIN_BODY_TEXT
+	textLimit.MaxTextSize = textPx
+	label.TextSize = textPx
 	label.Size = toastSize(currentBannerWide)
+	if vx < 520 then
+		local leftMargin = math.max(15, math.ceil(vx * 0.04))
+		label.AnchorPoint = Vector2.new(0, 0)
+		label.Position = UDim2.fromOffset(leftMargin, 60)
+	else
+		label.AnchorPoint = Vector2.new(0.5, 0)
+		label.Position = UDim2.new(0.5, 0, 0, if vy < 500 then 106 else 108)
+	end
 end
 
 applyTextScale()
@@ -113,14 +138,14 @@ local function showBannerToast(text: string, tone: ToastTone)
 	currentTone = tone
 	currentBannerWide = true
 	applyPalette()
-	label.Size = toastSize(true)
+	applyTextScale()
 	label.Text = text
 	label.Visible = true
 	task.delay(SHOW, function()
 		if mine == claimToken then
 			label.Visible = false
 			currentBannerWide = false
-			label.Size = toastSize(false)
+			applyTextScale()
 		end
 	end)
 end
@@ -151,7 +176,7 @@ player:GetAttributeChangedSignal("PassXp"):Connect(function()
 		currentTone = "GOLD"
 		currentBannerWide = false
 		applyPalette()
-		label.Size = toastSize(false)
+		applyTextScale()
 		label.Text = text
 		label.Visible = true
 		task.delay(SHOW, function()
