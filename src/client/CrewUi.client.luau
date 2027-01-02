@@ -18,11 +18,24 @@ local playerGui = player:WaitForChild("PlayerGui")
 local gui = Instance.new("ScreenGui")
 gui.Name = "CrewUi"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local toggle = Instance.new("BindableEvent")
 toggle.Name = "ToggleCrew"
 toggle.Parent = gui
+
+local backdrop = Instance.new("Frame")
+backdrop.Name = "ModalBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = UiKit.PALETTE.INK
+backdrop.BackgroundTransparency = 0.45
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Selectable = false
+backdrop.Visible = false
+backdrop.ZIndex = 4
+backdrop.Parent = gui
 
 local frame = Instance.new("Frame")
 frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -32,6 +45,7 @@ frame.BackgroundColor3 = UiKit.PALETTE.INK
 frame.BackgroundTransparency = 0.06
 frame.BorderSizePixel = 0
 frame.Visible = false
+frame.ZIndex = 5
 frame.Parent = gui
 UiKit.fit(frame, 380, 280)
 local corner = Instance.new("UICorner")
@@ -190,6 +204,7 @@ end
 
 local function applyPalette()
 	local pal = UiKit.PALETTE
+	backdrop.BackgroundColor3 = pal.INK
 	frame.BackgroundColor3 = pal.INK
 	frameStroke.Color = pal.GOLD
 	title.TextColor3 = pal.GOLD
@@ -220,8 +235,16 @@ local function cancelScaleTween()
 	end
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 local function setOpen(open: boolean)
 	cancelScaleTween()
+	if open then
+		local currentSel = GuiService.SelectedObject
+		if currentSel and not currentSel:IsDescendantOf(frame) then
+			lastExternalFocus = currentSel
+		end
+	end
 	frame.Visible = open
 	if open then
 		render()
@@ -256,14 +279,40 @@ UiKit.onPaletteChanged(function()
 end)
 
 local function applyTextScale()
-	title.TextSize = UiKit.fontSize(20)
-	summary.TextSize = UiKit.fontSize(16)
-	wages.TextSize = UiKit.fontSize(14)
-	store.TextSize = UiKit.fontSize(14)
-	hint.TextSize = UiKit.fontSize(14)
+	local titlePx = UiKit.fontSize(20)
+	local sumPx = UiKit.fontSize(16)
+	local bodyPx = UiKit.fontSize(14)
+	title.TextSize = titlePx
+	summary.TextSize = sumPx
+	wages.TextSize = bodyPx
+	store.TextSize = bodyPx
+	hint.TextSize = bodyPx
 	close.TextSize = UiKit.fontSize(18)
-	hireTextConstraint.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(16))
-	UiKit.fit(frame, 380, 280 + math.round((UiKit.textScale() - 1) * 44))
+	hireTextConstraint.MaxTextSize = math.max(UiKit.MIN_BODY_TEXT, sumPx)
+	local titleH = math.max(28, titlePx + 8)
+	local sumH = math.max(22, sumPx + 6)
+	local lineH = math.max(20, bodyPx + 6)
+	local hireH = math.max(44, sumPx * 2 + 12)
+	local y = math.max(54, 12 + titleH + 6)
+	title.Size = UDim2.new(1, -72, 0, titleH)
+	summary.Position = UDim2.fromOffset(12, y)
+	summary.Size = UDim2.new(1, -72, 0, sumH)
+	y += sumH + 4
+	wages.Position = UDim2.fromOffset(12, y)
+	wages.Size = UDim2.new(1, -24, 0, lineH)
+	y += lineH + 4
+	store.Position = UDim2.fromOffset(12, y)
+	store.Size = UDim2.new(1, -24, 0, lineH)
+	y += lineH + 6
+	bar.Position = UDim2.fromOffset(12, y)
+	y += 16
+	hire.Position = UDim2.fromOffset(12, y)
+	hire.Size = UDim2.new(1, -24, 0, hireH)
+	y += hireH + 8
+	hint.Position = UDim2.fromOffset(12, y)
+	local hintReserve = math.max(36, bodyPx * 3 + 12)
+	local minFitH = 280 + math.round((UiKit.textScale() - 1) * 44)
+	UiKit.fit(frame, 380, math.max(minFitH, y + hintReserve + 10))
 	if frame.Visible then
 		render()
 	end
@@ -273,9 +322,27 @@ applyTextScale()
 GuiService:GetPropertyChangedSignal("PreferredTextSize"):Connect(applyTextScale)
 
 frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	backdrop.Visible = frame.Visible
 	if not frame.Visible then
 		cancelScaleTween()
 		panelScale.Scale = 1
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
+		if restoreTarget then
+			task.defer(function()
+				if
+					not frame.Visible
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (
+						GuiService.SelectedObject == nil
+						or GuiService.SelectedObject:IsDescendantOf(frame)
+					)
+				then
+					GuiService.SelectedObject = restoreTarget
+				end
+			end)
+		end
 	end
 end)
 player:GetAttributeChangedSignal("Setting_reducedMotion"):Connect(function()

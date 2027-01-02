@@ -305,6 +305,9 @@ local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 6)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = scrollList
+local scrollPad = Instance.new("UIPadding")
+scrollPad.PaddingBottom = UDim.new(0, 12)
+scrollPad.Parent = scrollList
 ShopCardHelper.connectScrollIntoView(scrollList, false, 8)
 
 local footerLabel = makeLabel(
@@ -888,18 +891,37 @@ local function isGamepadActive(): boolean
 		or last == Enum.UserInputType.Keyboard
 end
 
+local lastExternalFocus: GuiObject? = nil
+
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	gui.DisplayOrder = if panel.Visible then 2 else 0
 	backdrop.Visible = panel.Visible
+	if panel.Visible then
+		local current = GuiService.SelectedObject
+		if current and not current:IsDescendantOf(panel) then
+			lastExternalFocus = current
+		end
+	end
 	if not panel.Visible and pendingReceipt then
 		pendingReceipt = nil
 	end
 	updateModalFocusLinks()
 	updateHudChip()
 	if not panel.Visible and isGamepadActive() then
+		local restoreTarget = lastExternalFocus
+		lastExternalFocus = nil
 		task.defer(function()
-			if not panel.Visible and hudChip.Visible then
-				GuiService.SelectedObject = hudChip
+			if not panel.Visible then
+				if
+					restoreTarget
+					and restoreTarget.Parent
+					and restoreTarget:IsDescendantOf(playerGui)
+					and (restoreTarget :: GuiObject).Visible
+				then
+					GuiService.SelectedObject = restoreTarget
+				elseif hudChip.Visible then
+					GuiService.SelectedObject = hudChip
+				end
 			end
 		end)
 	end

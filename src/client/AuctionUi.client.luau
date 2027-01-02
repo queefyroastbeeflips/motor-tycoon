@@ -178,7 +178,7 @@ round(list)
 do
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 4)
-	pad.PaddingBottom = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 12)
 	pad.PaddingLeft = UDim.new(0, 4)
 	pad.PaddingRight = UDim.new(0, 4)
 	pad.Parent = list

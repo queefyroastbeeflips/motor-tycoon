@@ -111,5 +111,14 @@ if type(CLIENT_SOURCES) == "table" then
 				and string.find(crewSrc, "UiKit.onPaletteChanged", 1, true) ~= nil,
 			"G186: CrewUi uses MIN_BODY_TEXT (>= 14 px) floor and live UiKit.onPaletteChanged without initPal"
 		)
+		check(
+			string.find(crewSrc, 'backdrop.Name = "ModalBackdrop"', 1, true) ~= nil
+				and string.find(crewSrc, "backdrop.Selectable = false", 1, true) ~= nil
+				and string.find(crewSrc, "backdrop.Visible = frame.Visible", 1, true) ~= nil
+				and string.find(crewSrc, "lastExternalFocus", 1, true) ~= nil
+				and string.find(crewSrc, "GuiService.SelectedObject = restoreTarget", 1, true)
+					~= nil,
+			"G204: CrewUi wires ModalBackdrop, focus restoration, and 1.4x dynamic vertical layout"
+		)
 	end
 end

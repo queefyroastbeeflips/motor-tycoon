@@ -335,4 +335,9 @@ if type(CLIENT_SOURCES) == "table" then
 			and string.find(src, "MIN_BODY_TEXT", 1, true) ~= nil,
 		"G181: ConvoyUi removes sub-14 text sizes and enforces UiKit.MIN_BODY_TEXT"
 	)
+	check(
+		string.find(src, "lastExternalFocus", 1, true) ~= nil
+			and string.find(src, "scrollPad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil,
+		"G204: ConvoyUi captures lastExternalFocus fallback and adds 12 px scroll bottom headroom"
+	)
 end

@@ -619,4 +619,9 @@ for _, entry in { { "AuctionUi", auctionSrc }, { "TradeUi", tradeSrc } } do
 			"G181: " .. name .. " literal MaxTextSize >= 14 (got " .. maxStr .. ")"
 		)
 	end
+	check(
+		string.find(src, "pad.PaddingBottom = UDim.new(0, 12)", 1, true) ~= nil
+			and string.find(src, "priorFocus", 1, true) ~= nil,
+		"G204: " .. name .. " restores priorFocus and ensures 12 px scroll bottom headroom"
+	)
 end

@@ -102,7 +102,7 @@ local function listIn(parent: Instance, pos: UDim2, size: UDim2): ScrollingFrame
 	round(list)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 4)
-	pad.PaddingBottom = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 12)
 	pad.PaddingLeft = UDim.new(0, 4)
 	pad.PaddingRight = UDim.new(0, 4)
 	pad.Parent = list
