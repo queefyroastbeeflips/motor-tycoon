@@ -101,7 +101,8 @@ def preview(name, outdir, angle, objs=None):
     bpy.context.object.data.materials.append(ck.material("ground", (0.25, 0.22, 0.2), 0.95))
     world = bpy.data.worlds.new("w")
     scene.world = world
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.95, 0.72, 0.5, 1)
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
     sun = bpy.data.lights.new("sun", "SUN")

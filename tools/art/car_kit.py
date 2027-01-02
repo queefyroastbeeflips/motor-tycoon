@@ -827,7 +827,8 @@ def finish(obj, bevel=0.0, smooth=False, recalc_normals=True):
 
 def material(name, rgb, rough=0.55, metal=0.0, alpha=1.0, emit=0.0):
     mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
+    if getattr(mat, "node_tree", None) is None:
+        mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (*rgb, 1)
     bsdf.inputs["Roughness"].default_value = rough
@@ -998,6 +999,9 @@ def tri_count(obj):
 def export(objs, outdir, name):
     total = 0
     for key, obj in objs.items():
+        meta = ensure_uv_and_materials(obj)
+        if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
+            raise RuntimeError(f"Invalid UV/material state on {name}_{key}: {meta}")
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.ops.wm.obj_export(filepath=os.path.join(outdir, f"{name}_{key}.obj"), export_selected_objects=True,
@@ -1021,7 +1025,8 @@ def preview(name, outdir, objs, angle="front"):
     bpy.context.object.data.materials.append(material("ground", (0.25, 0.22, 0.2), 0.95))
     world = bpy.data.worlds.new("w")
     scene.world = world
-    world.use_nodes = True
+    if getattr(world, "node_tree", None) is None:
+        world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.95, 0.72, 0.5, 1)
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
     sun = bpy.data.lights.new("sun", "SUN")
