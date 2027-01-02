@@ -1141,4 +1141,26 @@ do
 			"G173: " .. chipFile .. " uses UITextSizeConstraint >= 14 px and live applyPalette"
 		)
 	end
+
+	-- G187: GoalsBoard, TownPerks, DailyChip & ExploreHud remove initPal caches and hook UiKit.onPaletteChanged
+	for _, g187File in
+		{
+			"GoalsBoard.client.luau",
+			"TownPerks.client.luau",
+			"DailyChip.client.luau",
+			"ExploreHud.client.luau",
+		}
+	do
+		local gsrc = CLIENT_SOURCES[g187File] or ""
+		check(
+			#gsrc > 0
+				and string.find(gsrc, "initPal", 1, true) == nil
+				and string.find(gsrc, "local P = UiKit.PALETTE", 1, true) == nil
+				and string.find(gsrc, "UiKit.onPaletteChanged", 1, true) ~= nil
+				and string.find(gsrc, "MIN_BODY_TEXT", 1, true) ~= nil,
+			"G187: "
+				.. g187File
+				.. " removes initPal, enforces MIN_BODY_TEXT, and hooks live palette"
+		)
+	end
 end
