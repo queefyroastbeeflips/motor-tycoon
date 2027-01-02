@@ -30,6 +30,8 @@ SKINS = [
 
 
 def style(body_mat, finish, shift_to):
+    if getattr(body_mat, "node_tree", None) is None:
+        body_mat.use_nodes = True
     nodes, links = body_mat.node_tree.nodes, body_mat.node_tree.links
     bsdf = nodes["Principled BSDF"]
     base = tuple(bsdf.inputs["Base Color"].default_value)[:3]
@@ -47,6 +49,10 @@ def style(body_mat, finish, shift_to):
 
 def glow(obj, colour, strength):
     for mat in obj.data.materials:
+        if mat is None:
+            continue
+        if getattr(mat, "node_tree", None) is None:
+            mat.use_nodes = True
         bsdf = mat.node_tree.nodes["Principled BSDF"]
         bsdf.inputs["Base Color"].default_value = (*colour, 1)
         bsdf.inputs["Emission Color"].default_value = (*colour, 1)
@@ -58,6 +64,7 @@ def main(out, name="Sedan"):
     sk.sky(top=(0.55, 0.65, 0.8), mid=(0.8, 0.8, 0.82), horizon=(0.95, 0.9, 0.82))
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
     bpy.context.object.data.materials.append(ck.material("floor", (0.45, 0.45, 0.47), 0.5))
+    orig_stripe = ck.CARS[name].get("stripe")
     for i, (label, colour, finish, stripe, effect) in enumerate(SKINS):
         spec = ck.CARS[name]
         spec["stripe"] = stripe or (0.9, 0.9, 0.9)
@@ -74,7 +81,10 @@ def main(out, name="Sedan"):
                     p.hide_render = True
             if label == "Black Hole" and "lampf" in low:
                 glow(p, c(170, 90, 240), 6.0)
-        ck.CARS[name].pop("stripe", None)
+        if orig_stripe is None:
+            ck.CARS[name].pop("stripe", None)
+        else:
+            ck.CARS[name]["stripe"] = orig_stripe
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.0
     sun.rotation_euler = (0.9, 0.3, 0.6)
@@ -83,4 +93,5 @@ def main(out, name="Sedan"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "Sedan")
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    main(args[0] if args else "skin_preview.png", args[1] if len(args) > 1 else "Sedan")
