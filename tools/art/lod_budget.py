@@ -270,6 +270,9 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
     # Clean collapsed/degenerate faces and zero-length normals produced by Decimate.
     import bmesh
 
+    sys.path.insert(0, os.path.dirname(__file__))
+    import car_kit as ck  # noqa: E402
+
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
@@ -282,9 +285,8 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
             bm.verts.remove(v)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(obj.data)
+    ck._bm_to_mesh_keep_mats(bm, obj.data)
     bm.free()
-    obj.data.update()
     bpy.ops.object.shade_flat()
 
     pts3 = [v.co for v in obj.data.vertices]
@@ -296,6 +298,22 @@ def decimate_kit_in_blender(kit_data, out_path, ratio):
     fshift = Vector((oc.x - fc.x, oc.y - fc.y, omin.z - fmin.z))
     for v in obj.data.vertices:
         v.co += fshift
+
+    # Recompute clean [0, 1] box-projected UVs after DECIMATE and guarantee a non-null material slot.
+    while len(obj.data.uv_layers) > 0:
+        obj.data.uv_layers.remove(obj.data.uv_layers[0])
+    lod_mat = next((m for m in obj.data.materials if m is not None), None)
+    if lod_mat is None:
+        tint = (0.62, 0.44, 0.34) if kit_data["group"] == "wrecks" else (0.58, 0.62, 0.66)
+        lod_mat = ck.material(f"{kit_data['kit']}_LOD", tint, 0.75, 0.2)
+    meta = ck.ensure_uv_and_materials(obj, lod_mat)
+    if meta["uv_layers"] < 1 or meta["mat_slots"] < 1 or meta["empty_mats"] != 0:
+        raise RuntimeError(f"Invalid LOD UV/material state on {kit_data['kit']}: {meta}")
+    uv_layer = obj.data.uv_layers.active
+    for loop_uv in uv_layer.data:
+        u, v = loop_uv.uv.x, loop_uv.uv.y
+        if not (-1e-5 <= u <= 1.0 + 1e-5 and -1e-5 <= v <= 1.0 + 1e-5):
+            raise RuntimeError(f"UV out of [0, 1] on {kit_data['kit']}_LOD: ({u:.6f}, {v:.6f})")
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     bpy.ops.wm.obj_export(
@@ -343,7 +361,7 @@ def render_contact_sheet(lod_records, sheet_path):
         min_z = min(v.co.z for v in obj.data.vertices)
         obj.location = Vector((x, -z, -min_z))
         mat = ck.material(rec["kit"], (0.62, 0.44, 0.34) if rec["group"] == "wrecks" else (0.58, 0.62, 0.66), 0.75, 0.2)
-        obj.data.materials.append(mat)
+        ck.ensure_uv_and_materials(obj, mat)
 
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
