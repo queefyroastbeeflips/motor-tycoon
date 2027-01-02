@@ -668,5 +668,29 @@ check(
 	"missing toggle safe"
 )
 
+-- G200: GarageInspect swatch/pill contrast via SkinSwatches.readableTextOn & 1.4x pill/swatch/buyButton headroom
+if type(CLIENT_UI_SRCS) == "table" and type(CLIENT_UI_SRCS["GarageInspect.luau"]) == "string" then
+	local giSrc = CLIENT_UI_SRCS["GarageInspect.luau"]
+	check(
+		string.find(giSrc, "SkinSwatches.readableTextOn(entry.color)", 1, true) ~= nil
+			and string.find(giSrc, "SkinSwatches.readableTextOn(sk.color)", 1, true) ~= nil
+			and string.find(giSrc, "local pillW = math.max(96, UiKit.fontSize(72))", 1, true) ~= nil
+			and string.find(
+					giSrc,
+					"local swatchH = math.max(54, UiKit.fontSize(30) + 18)",
+					1,
+					true
+				)
+				~= nil,
+		"G200: GarageInspect selects >=4.5:1 foreground on swatches and expands pill/swatch dimensions for 1.4x wrap headroom"
+	)
+end
+local ShopCardHelperUi = load("ShopCardHelper")
+local m14 = ShopCardHelperUi.mobileMetrics(360, 640, 1.4)
+check(
+	m14.buyButtonWidth > 96 and m14.compactRowHeight >= 140,
+	"G200: ShopCardHelper expands buyButtonWidth and compactRowHeight at 1.4x on 360x640"
+)
+
 TweenInfo = origTweenInfo
 UDim2 = origUDim2

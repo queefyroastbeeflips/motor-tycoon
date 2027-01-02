@@ -558,6 +558,9 @@ function ShopCardHelper.mobileMetrics(
 	local minText = math.floor(math.max(14, ShopCardHelper.MIN_TEXT_SIZE) * scale + 0.5)
 	local scaledBar = math.max(touch, math.floor(44 * scale + 0.5))
 
+	local baseBuyW = if compact then 96 else 102
+	local scaledBuyW = math.max(baseBuyW, math.floor(baseBuyW * math.min(scale, 1.3) + 0.5))
+
 	return {
 		compact = compact,
 		textScale = scale,
@@ -570,7 +573,7 @@ function ShopCardHelper.mobileMetrics(
 		resetButtonWidth = if compact then 132 else 140,
 		resetButtonHeight = scaledBar,
 		pinButtonSize = touch,
-		buyButtonWidth = if compact then 96 else 102,
+		buyButtonWidth = scaledBuyW,
 		buyButtonHeight = scaledBar,
 		emptyCardHeight = math.floor((if compact then 124 else 116) * scale + 0.5),
 		rowHeight = math.floor(76 * scale + 0.5),

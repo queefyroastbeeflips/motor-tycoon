@@ -423,11 +423,11 @@ do
 			"G175: DecalPickerRow scales cell size (>= 62 px) and text constraint (20 px) at 1.4x"
 		)
 		check(
-			tag.Size.X.Offset >= 67
+			tag.Size.X.Offset >= 73
 				and tag.Size.Y.Offset >= 24
 				and tagLim.MinTextSize == 14
 				and tagLim.MaxTextSize == 20,
-			"G175: decorateSwatch FinishTag scales badge (67x24) and text constraint (20 px) at 1.4x"
+			"G175/G200: decorateSwatch FinishTag scales badge (>=73x24) and text constraint (20 px) at 1.4x"
 		)
 	end)
 	Instance.new = origNew
@@ -435,4 +435,27 @@ do
 	if not scaleOk then
 		error(scaleErr)
 	end
+end
+
+-- G200: SkinSwatches.readableTextOn chooses >= 4.5:1 contrast across light, yellow, mid, and dark swatches
+for _, sampleRgb in
+	{
+		{ 240, 240, 240 },
+		{ 245, 205, 48 },
+		{ 215, 108, 36 },
+		{ 70, 150, 220 },
+		{ 24, 28, 36 },
+	}
+do
+	local fg, ratio = SkinSwatches.readableTextOn(sampleRgb)
+	check(
+		fg ~= nil and ratio >= 4.5,
+		string.format(
+			"G200: readableTextOn(%d,%d,%d) ratio %.2f >= 4.5",
+			sampleRgb[1],
+			sampleRgb[2],
+			sampleRgb[3],
+			ratio
+		)
+	)
 end

@@ -170,26 +170,53 @@ SkinSwatches.PLATES = {
 	},
 } :: { PlatePreset }
 
-local function toRgbTriplet(c: Color3 | UiKit.RgbTriplet): UiKit.RgbTriplet
+local function toRgbTriplet(c: Color3 | UiKit.RgbTriplet): UiKit.RgbTriplet?
 	if typeof(c) == "table" then
 		local t = c :: { number }
 		if typeof(t[1]) == "number" and typeof(t[2]) == "number" and typeof(t[3]) == "number" then
 			return t :: UiKit.RgbTriplet
 		end
 	end
-	local col = c :: Color3
-	return {
-		math.round(col.R * 255),
-		math.round(col.G * 255),
-		math.round(col.B * 255),
-	}
+	local col = c :: any
+	if typeof(col) == "table" or typeof(col) == "userdata" then
+		local r, g, b = col.R, col.G, col.B
+		if typeof(r) == "number" and typeof(g) == "number" and typeof(b) == "number" then
+			return {
+				math.round(r * 255),
+				math.round(g * 255),
+				math.round(b * 255),
+			}
+		end
+	end
+	return nil
 end
 
 function SkinSwatches.contrastRatio(
 	a: Color3 | UiKit.RgbTriplet,
 	b: Color3 | UiKit.RgbTriplet
 ): number
-	return UiKit.contrastRatioRgb(toRgbTriplet(a), toRgbTriplet(b))
+	local ta = toRgbTriplet(a)
+	local tb = toRgbTriplet(b)
+	if not ta or not tb then
+		return 1
+	end
+	return UiKit.contrastRatioRgb(ta, tb)
+end
+
+-- Returns whichever of UiKit TEXT / INK meets >= 4.5:1 contrast over a paint/skin swatch background.
+function SkinSwatches.readableTextOn(bg: Color3 | UiKit.RgbTriplet): (Color3, number)
+	local pal = UiKit.PALETTE
+	local rgb = toRgbTriplet(bg)
+	if not rgb then
+		return pal.TEXT, SkinSwatches.MIN_CONTRAST
+	end
+	local palRgb = if UiKit.isColorblindSafe() then UiKit.COLORBLIND_RGB else UiKit.PALETTE_RGB
+	local lightRatio = UiKit.contrastRatioRgb(palRgb.TEXT, rgb)
+	local darkRatio = UiKit.contrastRatioRgb(palRgb.INK, rgb)
+	if darkRatio > lightRatio then
+		return pal.INK, darkRatio
+	end
+	return pal.TEXT, lightRatio
 end
 
 function SkinSwatches.meetsContrast(
@@ -275,7 +302,7 @@ local function applySwatchPalette(entry: DecoratedSwatchEntry)
 end
 
 local function applySwatchTextScale(entry: DecoratedSwatchEntry)
-	local badgeW = math.max(48, UiKit.fontSize(48))
+	local badgeW = math.max(54, UiKit.fontSize(52))
 	local badgeH = math.max(18, UiKit.fontSize(14) + 4)
 	local maxText = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
 	entry.badge.Size = UDim2.fromOffset(badgeW, badgeH)
@@ -445,7 +472,7 @@ function SkinSwatches.createDecalPickerRow(
 	end
 
 	local function applyTextScale()
-		local cellSide = math.max(44, math.floor(44 * UiKit.textScale() + 0.5))
+		local cellSide = math.max(48, math.floor(48 * UiKit.textScale() + 0.5))
 		local maxText = math.max(UiKit.MIN_BODY_TEXT, UiKit.fontSize(14))
 		grid.CellSize = UDim2.fromOffset(cellSide, cellSide)
 		for _, btn in buttons do

@@ -1412,7 +1412,7 @@ local function renderPartSlotsSection(
 	makeSectionHeader(body, 30, tr("GARAGE_SLOTS_HEADER"))
 	local slotLineH = math.max(20, UiKit.fontSize(14) + 4)
 	local slotRowH = math.max(48, slotLineH * 2 + 10)
-	local pillW = math.max(88, UiKit.fontSize(64))
+	local pillW = math.max(96, UiKit.fontSize(72))
 	local pillH = math.max(26, UiKit.fontSize(14) + 8)
 	for idx, slot in Parts.SLOTS do
 		local partId = fittedBySlot[slot]
@@ -1474,6 +1474,7 @@ local function renderPartSlotsSection(
 		tierPill.AnchorPoint = Vector2.new(1, 0.5)
 		tierPill.BackgroundTransparency = 0
 		tierPill.BackgroundColor3 = if part.price > 0 then pal.BLUE else pal.TRACK
+		tierPill.TextTruncate = Enum.TextTruncate.AtEnd
 		local tpCorner = Instance.new("UICorner")
 		tpCorner.CornerRadius = UDim.new(0, 6)
 		tpCorner.Parent = tierPill
@@ -1506,10 +1507,10 @@ local function renderPaintAndSkinsSection(
 	sgPad.PaddingRight = UDim.new(0, 8)
 	sgPad.Parent = swatchGridHolder
 
-	local swatchH = math.max(GarageInspect.MIN_TOUCH_TARGET, UiKit.fontSize(26) + 12)
+	local swatchH = math.max(54, UiKit.fontSize(30) + 18)
 	local swatchW = if compact
-		then math.max(68, UiKit.fontSize(52))
-		else math.max(78, UiKit.fontSize(60))
+		then math.max(84, UiKit.fontSize(62))
+		else math.max(92, UiKit.fontSize(68))
 	local grid = Instance.new("UIGridLayout")
 	grid.CellSize = UDim2.fromOffset(swatchW, swatchH)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
@@ -1526,6 +1527,7 @@ local function renderPaintAndSkinsSection(
 			elseif entry.requiresDiscovery then tr("GARAGE_PAINT_SECRET")
 			elseif entry.requiresItem then tr("GARAGE_PAINT_CRATE")
 			else entry.name
+		local swatchFg = SkinSwatches.readableTextOn(entry.color)
 		local swatch = makeActionButton(
 			swatchGridHolder,
 			"Swatch" .. i,
@@ -1533,11 +1535,12 @@ local function renderPaintAndSkinsSection(
 			grid.CellSize,
 			UDim2.new(),
 			entry.color,
-			pal.TEXT,
+			swatchFg,
 			14
 		)
 		swatch.LayoutOrder = i
-		swatch.TextStrokeTransparency = 0.35
+		swatch.TextYAlignment = Enum.TextYAlignment.Top
+		swatch.TextStrokeTransparency = 1
 		if matchedSkin then
 			SkinSwatches.decorateSwatch(
 				swatch,
@@ -1572,8 +1575,8 @@ local function renderPaintAndSkinsSection(
 	local activeSkin = VehicleSkins.byId(selectedSkinId) or VehicleSkins.SKINS[1]
 	local activePlate = SkinSwatches.PLATES[((selectedPlateIdx - 1) % #SkinSwatches.PLATES) + 1]
 
-	local previewLineH = math.max(20, UiKit.fontSize(14) + 4)
-	local previewH = math.max(56, previewLineH * 2 + 16)
+	local previewLineH = math.max(22, UiKit.fontSize(16) + 8)
+	local previewH = math.max(60, previewLineH * 2 + 18)
 	local plateW = math.max(104, UiKit.fontSize(78))
 	local skinPreviewBar = Instance.new("Frame")
 	skinPreviewBar.LayoutOrder = 47
@@ -1669,6 +1672,7 @@ local function renderPaintAndSkinsSection(
 	skinGrid.Parent = skinsHolder
 
 	for idx, sk in VehicleSkins.SKINS do
+		local skinFg = SkinSwatches.readableTextOn(sk.color)
 		local sBtn = makeActionButton(
 			skinsHolder,
 			"Skin_" .. sk.id,
@@ -1676,11 +1680,12 @@ local function renderPaintAndSkinsSection(
 			skinGrid.CellSize,
 			UDim2.new(),
 			sk.color,
-			pal.TEXT,
+			skinFg,
 			14
 		)
 		sBtn.LayoutOrder = idx
-		sBtn.TextStrokeTransparency = 0.35
+		sBtn.TextYAlignment = Enum.TextYAlignment.Top
+		sBtn.TextStrokeTransparency = 1
 		SkinSwatches.decorateSwatch(
 			sBtn,
 			sk.finish,
