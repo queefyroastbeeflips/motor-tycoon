@@ -4,6 +4,7 @@ Writes <name>_raw.png (3D render) and <name>.png (with the title)."""
 import math
 import os
 import random
+import shutil
 import subprocess
 import sys
 
@@ -201,7 +202,7 @@ def _composite_item(out, n):
     if n == "icon":
         from PIL import Image
         with Image.open(raw) as opened:
-            opened.convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(out, "icon_512.png"))
+            opened.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(out, "icon_512.png"))
         return
     from PIL import Image
     with Image.open(raw) as opened:
@@ -239,7 +240,8 @@ def main():
         except ModuleNotFoundError:
             need_python_composite.append(n)
     if need_python_composite:
-        subprocess.run(["python", os.path.abspath(__file__), "--composite", out, *need_python_composite], check=True)
+        py_exe = shutil.which("python") or shutil.which("python3") or sys.executable
+        subprocess.run([py_exe, os.path.abspath(__file__), "--composite", out, *need_python_composite], check=True)
 
 
 if __name__ == "__main__":

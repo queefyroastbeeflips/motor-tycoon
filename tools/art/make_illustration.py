@@ -206,7 +206,7 @@ def main(out):
     ImageDraw.Draw(vig).ellipse([-w * 0.2, -h * 0.3, w * 1.2, h * 1.3], fill=255)
     vig = vig.filter(ImageFilter.GaussianBlur(160 * K))
     im = Image.composite(im, Image.blend(im, Image.new("RGBA", im.size, (20, 8, 24, 255)), 0.55), vig)
-    im = im.resize((W, H), Image.LANCZOS).convert("RGB")
+    im = im.resize((W, H), Image.Resampling.LANCZOS).convert("RGB")
     # title
     layer = Image.new("RGBA", (W, H), (255, 226, 150, 0))
     shadow_layer = Image.new("RGBA", (W, H), (30, 12, 28, 0))
@@ -220,6 +220,7 @@ def main(out):
     sh = shadow_layer.filter(ImageFilter.GaussianBlur(14))
     im.paste(sh, (0, 0), sh)
     im.paste(layer, (0, 0), layer)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     im.save(out)
 
 

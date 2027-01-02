@@ -95,7 +95,7 @@
     ]
   },
   "Forklift.png": {
-    "hash": "39374822478066830120ba79caba9e9add63d11714f9bae3a3486e1f18d69f95",
+    "hash": "4df272dcf58a1229cb94d3dca4be48c9193267f0947484266b7c3a904430d604",
     "kind": "work",
     "sources": [
       "assets/meshes/work/Forklift_Body.obj",
@@ -656,7 +656,7 @@
     ]
   },
   "UtilityTrailer.png": {
-    "hash": "85cc7a30eefe334e869d1f637c63bb29fd596f527c9ac104201ecf8a9096207d",
+    "hash": "99ad048961fe77e85a2a411b94e5730271c34f7a09dc6aee2e16a586d147544c",
     "kind": "work",
     "sources": [
       "assets/meshes/work/UtilityTrailer_Body.obj",
